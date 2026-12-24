@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Nou dies · La neu en xifres</title>
+<!-- GSAP: el posa xarxes/hf/renderitza.py -->
+<script src="dades.js"></script>
+<style>
+@font-face{font-family:Sofia;src:url(lletra/SofiaSansSemiCondensed.ttf);font-weight:1 1000}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--nit:#0d2654;--neu:#fff;--gel:#b0cbf0;--blau:#5b8fd6}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--nit)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#071634;font-family:Sofia,sans-serif;color:var(--neu)}
+#mon{position:absolute;left:0;top:0;transform-origin:0 0}
+#mon>img,#mon>svg,#mon>div{position:absolute;left:0;top:0;display:block}
+#mon img{width:100%;height:100%}
+.dia{visibility:hidden}#s2,#s2neu,#relleu,#zones,#estacions,#fosc{visibility:hidden}
+#tall{overflow:hidden}
+#tall img{position:absolute;left:0;top:0;max-width:none}
+#fosc{background:#071634;opacity:0}
+#cel{position:absolute;left:0;top:0;width:1080px;height:900px}
+#marca{position:absolute;left:70px;top:246px;font-size:40px;font-weight:700;color:var(--gel);line-height:1}
+.bloc{position:absolute;left:70px;top:298px;width:960px;white-space:nowrap;opacity:0}
+.gran{font-size:172px;font-weight:750;line-height:.98;letter-spacing:-.01em;white-space:nowrap}
+.gran small{font-size:104px;font-weight:750}
+.tit{font-size:110px;font-weight:750;line-height:.98;letter-spacing:-.005em}
+.sub{font-size:54px;font-weight:700;line-height:1.05;margin-top:6px}
+.font{font-size:35px;font-weight:600;line-height:1.14;color:var(--gel);margin-top:14px}
+.data{position:absolute;top:1380px;font-size:84px;font-weight:750;line-height:1;white-space:nowrap;padding:12px 24px 16px;background:var(--nit)}
+#cortina{position:absolute;top:560px;left:0;width:8px;height:1360px;background:#fff;opacity:0}
+.nota{position:absolute;font-size:34px;font-weight:650;line-height:1;white-space:nowrap;opacity:0}
+.nota i{position:absolute;display:block;background:#fff;width:3px;height:56px;left:50%;bottom:44px}
+#regle{position:absolute;left:70px;top:1336px;width:760px;height:150px;opacity:0}
+#recta{position:absolute;left:0;top:1352px;width:1080px;height:200px;opacity:0}
+#recta svg{position:absolute;left:0;top:0}
+.est{position:absolute;width:0;height:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="30.7895" data-width="1080" data-height="1920" data-fps="30">
+  <div id="mon"></div>
+  <div id="cortina"></div>
+  <div class="data" id="d15" style="left:0">15 des.</div>
+  <div id="d24w"><div class="data" id="d24" style="left:70px">24 des.</div></div>
+  <div id="regle"></div>
+  <div id="recta"></div>
+  <svg id="cel" viewBox="0 0 1080 900"><path id="carena" fill="#0d2654"/></svg>
+  <div id="marca">La neu en xifres</div>
+
+  <div class="bloc" id="b1"><div class="tit">Nou dies separen<br>aquestes dues fotos</div>
+    <div class="font">El Pirineu des del satèl·lit NOAA-20, el 15 i el 24 de desembre<br>de 2026. Imatges: NASA</div></div>
+  <div class="bloc" id="b2"><div class="gran"><span id="km">532</span> km²</div>
+    <div class="sub">de neu el 15 de desembre: el mínim<br>dels vuit hiverns que podem comparar</div>
+    <div class="font">Pirineu català, imatges Sentinel-2 de mitjans de desembre</div></div>
+  <div class="bloc" id="b3a"><div class="tit">Després van arribar<br>els núvols…</div>
+    <div class="font">Satèl·lit NOAA-20, NASA. Del 17 al 22,<br>gairebé tot el blanc són núvols</div></div>
+  <div class="bloc" id="b3b"><div class="tit">…i a sota<br>va nevar</div>
+    <div class="font">Satèl·lit NOAA-20, NASA. Del 17 al 22,<br>gairebé tot el blanc són núvols</div></div>
+  <div class="bloc" id="b4a"><div class="gran"><span id="cma">20</span> <small>cm</small></div>
+    <div class="sub">a Sasseuva, a l'Aran, a 2.226 m.<br>Nou dies abans n'hi havia 20</div>
+    </div>
+  <div class="bloc" id="l4" style="top:594px"><div class="font" style="margin-top:0">Estacions del Meteocat. En blau, el gruix del 15 de desembre;<br>en blanc, el que s'hi ha afegit fins al 24, a les 16.30 h</div></div>
+  <div class="bloc" id="b4b"><div class="gran"><span id="cmb">0</span> <small>cm</small></div>
+    <div class="sub">a Malniu, a la Cerdanya: mateixa altitud<br>i menys d'un terç de la neu</div>
+    </div>
+  <div class="bloc" id="b5"><div class="tit">Quanta superfície<br>nevada hi ha ara?</div>
+    <div class="font" style="font-size:42px">El Sentinel-2 torna a passar el dia de Nadal.<br>Si els núvols ho permeten, ho sabrem.</div></div>
+  <div class="bloc" id="b6"><div class="tit">La resposta, a<br>laneuenxifres.cat</div>
+    <div class="font" style="font-size:42px">La neu del Pirineu català, mesurada<br>des del satèl·lit</div></div>
+  <audio id="musica" src="musica.wav" data-start="0" data-duration="30.7895" data-volume="1"></audio>
+</div>
+<script>
+const D=window.DADES,$=s=>document.querySelector(s),M=D.mon,NS='http://www.w3.org/2000/svg';
+const mon=$('#mon');mon.style.width=M.w+'px';mon.style.height=M.h+'px';
+$('#carena').setAttribute('d',D.carena);
+const caixa=(e,b)=>{e.style.left=b[0]+'px';e.style.top=b[1]+'px';e.style.width=b[2]+'px';e.style.height=b[3]+'px';return e;};
+const im=(src,id,pare)=>{const i=new Image();i.src=src;i.id=id;(pare||mon).append(i);return i;};
+// ---- capes del món, de sota a dalt
+D.dies.forEach(d=>im('img/dia_'+d.slice(8)+'.jpg','f'+d.slice(8)).className='dia');
+$('#f15').style.visibility='visible';
+const bo=document.createElement('div');bo.id='boira';bo.textContent='Boira';bo.style.cssText='font-size:62px;font-weight:700;color:#0d2654;line-height:1;left:'+D.boira[0]+'px;top:'+D.boira[1]+'px;transform:translate(-50%,-50%)';mon.append(bo);
+const tall=document.createElement('div');tall.id='tall';tall.style.cssText='width:0;height:'+M.h+'px';mon.append(tall);
+const ti=im('img/dia_24.jpg','f24b',tall);ti.style.width=M.w+'px';ti.style.height=M.h+'px';
+// els núvols del dia 24 porten etiqueta: són blancs com la neu
+const nuvols=(id,pare)=>{const e=document.createElement('div');e.id=id;e.textContent='Núvols';e.style.cssText='position:absolute;font-size:64px;font-weight:700;color:#fff;background:#0d2654;padding:8px 20px 14px;white-space:nowrap;line-height:1;left:1110px;top:2816px;transform:translate(-50%,-50%)';pare.append(e);};
+nuvols('nuv1',tall);nuvols('nuv2',mon);$('#nuv2').style.visibility='hidden';
+const fosc=document.createElement('div');fosc.id='fosc';fosc.style.cssText='width:100%;height:100%';mon.append(fosc);
+caixa(im('img/s2.webp','s2'),D.s2).style.opacity=0;
+caixa(im('img/s2_neu.webp','s2neu'),D.s2).style.opacity=0;
+caixa(im('img/relleu.webp','relleu'),D.relleu).style.opacity=0;
+const svg=document.createElementNS(NS,'svg');svg.id='zones';svg.setAttribute('width',M.w);svg.setAttribute('height',M.h);svg.style.opacity=0;mon.append(svg);
+[['#0d2654',9,.75],['#fff',3.6,1]].forEach(([co,gr,op])=>Object.values(D.zones).flat().forEach(d=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('pathLength',1);
+ p.setAttribute('fill','none');p.setAttribute('stroke',co);p.setAttribute('opacity',op);p.setAttribute('stroke-width',gr);p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-dasharray','1 1');svg.append(p);}));
+// ---- estacions: columna a escala (blau, el que hi havia el dia 15; blanc, el que s'hi ha afegit)
+const S4=1.376,CM=3.9,capaE=document.createElement('div');capaE.id='estacions';capaE.style.opacity=0;mon.append(capaE);
+const COSTAT={VS:'r',Z6:'r',Z2:'r',Z1:'r',Z5:'r',Z7:'r',ZB:'r',Z9:'b',Z3:'b',DG:'b',ZC:'b',ZE:'b'};
+const G=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e;};
+D.est.forEach(e=>{const s=document.createElementNS(NS,'svg');s.id='e'+e.codi;s.setAttribute('width',500);s.setAttribute('height',420);s.setAttribute('viewBox','-250 -300 500 420');
+ s.style.cssText='position:absolute;overflow:visible;transform-origin:250px 300px;left:'+(e.p[0]-250)+'px;top:'+(e.p[1]-300)+'px;transform:scale('+1/S4+')';capaE.append(s);
+ G('ellipse',{cx:0,cy:0,rx:33,ry:9,fill:'#071634',opacity:.7},s);
+ G('rect',{x:-22,y:-Math.max(2,e.abans*CM),width:44,height:Math.max(2,e.abans*CM),fill:'#5b8fd6'},s);
+ G('rect',{class:'puja',x:-22,y:0,width:44,height:0,fill:'#fff'},s);
+ const n=G('text',{class:'num',x:0,y:-e.abans*CM-12,'text-anchor':'middle','font-size':e.codi==='Z6'||e.codi==='Z3'?70:46,'font-weight':750,fill:'#fff',stroke:'#0b2147','stroke-width':8,'paint-order':'stroke'},s);n.textContent=e.abans;
+ const r=COSTAT[e.codi]==='r',t=G('text',{x:r?34:0,y:r?2:40,'text-anchor':r?'start':'middle','font-size':32,'font-weight':650,fill:'#dbe8fb',stroke:'#0b2147','stroke-width':7,'paint-order':'stroke'},s);
+ t.textContent=e.nom.replace('Cadí Nord - ','').replace('El Port','Port');});
+// ---- regle dels dies
+const reg=G('svg',{width:760,height:150},$('#regle'));
+D.dies.forEach((d,i)=>{G('rect',{x:i*78,y:128,width:70,height:8,fill:'#fff',opacity:.35},reg);G('rect',{id:'t'+i,x:i*78,y:128,width:70,height:8,fill:'#fff',opacity:0},reg);});
+const td=G('g',{},reg);G('rect',{x:0,y:0,width:300,height:108,fill:'#0d2654'},td);
+D.dies.forEach((d,i)=>{const t=G('text',{id:'n'+i,x:24,y:80,'font-size':84,'font-weight':750,fill:'#fff',opacity:0},td);t.textContent=+d.slice(8)+' des.';});
+// ---- recta dels vuit hiverns
+const rec=G('svg',{width:1080,height:200},$('#recta')),XR=v=>100+(v-400)/2200*880;
+G('rect',{x:0,y:-10,width:1080,height:200,fill:'#071634',opacity:.0},rec);
+G('text',{x:70,y:24,'font-size':35,'font-weight':600,fill:'#b0cbf0'},rec).textContent='Superfície amb neu a mitjans de desembre, hivern per hivern';
+G('line',{id:'eix',x1:XR(400),x2:XR(2600),y1:104,y2:104,stroke:'#b0cbf0','stroke-width':3},rec);
+D.hiverns.forEach(([t,v],i)=>{const u=i===D.hiverns.length-1,g=G('g',{class:u?'':'hiv',id:'h'+i},rec);
+ G('circle',{cx:XR(v),cy:104,r:u?17:12,fill:u?'#fff':'#5b8fd6'},g);
+ if(u||v===Math.max(...D.hiverns.map(q=>q[1]))){const a=G('text',{x:XR(v),y:74,'text-anchor':'middle','font-size':40,'font-weight':750,fill:'#fff'},g);a.textContent=u?'532':v.toLocaleString('de-DE')+' km²';
+  const b=G('text',{x:XR(v),y:156,'text-anchor':'middle','font-size':34,'font-weight':650,fill:'#dbe8fb'},g);b.textContent=u?'Aquest hivern':t;}});
+// ---- càmera
+const cam=(cx,cy,sy,s)=>({x:540-cx*s,y:sy-cy*s,scale:s});
+const AMPLA=cam(1200,2080,1035,.585),PROP=cam(1130,2080,1045,.70),
+ S2A=cam(D.s2[0]+D.s2[2]/2,D.s2[1]+D.s2[3]/2,1012,.845),S2B=cam(D.s2[0]+D.s2[2]/2-12,D.s2[1]+D.s2[3]/2,1012,.87),
+ OEST=cam(840,2000,1262,S4),EST_=cam(1370,2190,1215,S4),NADAL=cam(1115,2110,1045,.72),NADAL2=cam(1115,2110,1045,.78);
+const P=60/76,T=n=>n*P;                       // la música va a 76 pulsacions: tots els canvis cauen a temps
+const tl=gsap.timeline({paused:true}),io='power2.inOut',o='power3.out';
+const bloc=(id,a,b)=>{if(a>0)tl.fromTo(id,{opacity:0,y:26},{opacity:1,y:0,duration:.4,ease:o},a);else tl.set(id,{opacity:1},0);if(b)tl.to(id,{opacity:0,duration:.18,ease:'none'},b-.18);};
+const compta=(id,a,b,t,d)=>{const q={v:a},e=$(id);tl.to(q,{v:b,duration:d,ease:'power2.out',onUpdate:()=>{e.textContent=Math.round(q.v).toLocaleString('de-DE');}},t);};
+tl.set(mon,AMPLA,0);
+// 1 · 0-6: la cortina passa d'oest a est
+const C1=.55,CD=2.5;
+bloc('#b1',0,T(6));
+tl.to(mon,{...PROP,duration:T(6),ease:'sine.inOut'},0);
+const cort={p:0},cX=()=>{const p=cort.p*1088-8,s=gsap.getProperty(mon,'scale'),x=gsap.getProperty(mon,'x');
+ tall.style.width=Math.max(0,(p+4-x)/s)+'px';$('#cortina').style.transform='translateX('+p+'px)';
+ $('#d24').style.opacity=Math.min(1,Math.max(0,(p-400)/80));$('#d15').style.transform='translateX('+Math.max(p+8,70)+'px)';};
+tl.set('#cortina',{opacity:1},C1-.05);
+tl.to(cort,{p:1,duration:CD,ease:'sine.inOut',onUpdate:cX},C1);
+tl.to(cort,{p:1.0001,duration:T(6)-C1-CD,ease:'none',onUpdate:cX},C1+CD);
+tl.set('#cortina',{opacity:0},C1+CD);
+// 2 · 6-12: el mapa Sentinel-2 del 15
+const t2=T(6);
+tl.to(['#d24w','#d15','#tall','#boira'],{autoAlpha:0,duration:.35},t2-.2);
+tl.to(mon,{...S2A,duration:1.1,ease:io},t2-.1);
+tl.to('#fosc',{autoAlpha:.86,duration:.7},t2+.2);
+tl.to('#s2',{autoAlpha:1,duration:.7},t2+.25);
+tl.to('#s2neu',{autoAlpha:1,duration:.6},t2+1.1);
+tl.to(mon,{...S2B,duration:T(6)-1.1,ease:'sine.out'},t2+1);
+bloc('#b2',t2,T(12));compta('#km',0,532,t2+.1,1.3);
+tl.to('#recta',{opacity:1,duration:.4},t2+1.3);
+tl.from('.hiv',{opacity:0,duration:.25,stagger:.09},t2+1.6);
+tl.from('#h'+(D.hiverns.length-1),{opacity:0,scale:.3,transformOrigin:'50% 50%',duration:.5,ease:'back.out(1.6)'},t2+2.4);
+// 3 · 12-18: una foto cada dia
+const t3=T(12);
+tl.to(['#recta','#s2','#s2neu'],{autoAlpha:0,duration:.35},t3-.15);
+tl.to('#fosc',{autoAlpha:0,duration:.45},t3-.1);
+tl.to(mon,{...AMPLA,duration:1,ease:io},t3-.15);
+tl.to('#regle',{opacity:1,duration:.3},t3+.1);
+D.dies.forEach((d,i)=>{const t=i?t3+T(.5+i*.5):t3-.2;
+ if(i){tl.fromTo('#f'+d.slice(8),{autoAlpha:0},{autoAlpha:1,duration:.1,ease:'none',immediateRender:false},t);tl.set('#f'+D.dies[i-1].slice(8),{visibility:'hidden'},t+.2);tl.set('#n'+(i-1),{opacity:0},t+.05);}
+ const q=i?t+.05:t;tl.set('#n'+i,{opacity:1},q);tl.set('#t'+i,{opacity:1},q);});
+tl.set('#nuv2',{visibility:'visible'},t3+T(.5+(D.dies.length-1)*.5)+.05);
+tl.to(mon,{...PROP,duration:T(6)-1,ease:'sine.inOut'},t3+.85);
+bloc('#b3a',t3,t3+T(3));bloc('#b3b',t3+T(3),T(18));
+// 4 · 18-28: les estacions, d'oest a est
+const t4=T(18),t5_=T(28);
+tl.to('#regle',{opacity:0,duration:.25},t4-.2);
+tl.to(mon,{...OEST,duration:1.2,ease:io},t4-.2);
+tl.to('#fosc',{autoAlpha:.8,duration:.7},t4);
+tl.to('#relleu',{autoAlpha:1,duration:.7},t4+.1);
+tl.to('#zones',{autoAlpha:.55,duration:.6},t4+.3);
+tl.to('#estacions',{autoAlpha:1,duration:.4},t4+.6);
+const puja=(c,t,d)=>{const e=D.est.find(q=>q.codi===c),q={v:e.abans},r=$('#e'+c+' .puja'),n=$('#e'+c+' .num');
+ tl.to(q,{v:e.ara,duration:d,ease:'power2.out',onUpdate:()=>{const a=Math.max(e.abans,q.v);r.setAttribute('y',-a*CM);r.setAttribute('height',Math.max(0,a-e.abans)*CM);n.setAttribute('y',-a*CM-12);n.textContent=Math.round(q.v);}},t);};
+['Z6','VS','Z2','Z1','Z7','Z5','ZB'].forEach((c,i)=>puja(c,t4+1+i*.1,1.3));
+bloc('#b4a',t4,T(23));bloc('#l4',t4,T(28));compta('#cma',20,59,t4+1,1.3);
+const t4b=T(23);
+tl.to(mon,{x:'-=26',y:'-=6',duration:t4b-.45-t4-1,ease:'none'},t4+1);
+tl.to(mon,{x:'-=22',duration:t5_-t4b-1.05-.2,ease:'none'},t4b+1.05);
+tl.to(mon,{...EST_,duration:1.5,ease:io},t4b-.45);
+['ZE','Z9','Z3','DG'].forEach((c,i)=>puja(c,t4b+.5+i*.1,1.1));
+bloc('#b4b',t4b,T(28));compta('#cmb',0,18,t4b+.7,1.1);
+// 5 · 28-33 i 6 · 33-36
+const t5=T(28);
+tl.to('#estacions',{autoAlpha:0,duration:.16},t5-.25);tl.to('#relleu',{autoAlpha:0,duration:.45},t5-.15);
+tl.to('#fosc',{autoAlpha:0,duration:.6},t5-.1);
+tl.to(mon,{...NADAL,duration:1.3,ease:io},t5-.2);
+tl.set('#zones',{opacity:0},t5);tl.set('#zones path',{strokeDashoffset:1},t5+.05);
+tl.set('#zones',{autoAlpha:1},t5+.8);tl.to('#zones path',{strokeDashoffset:0,duration:1.8,ease:'power1.inOut'},t5+.8);
+tl.to(mon,{...NADAL2,duration:T(11)-1.1,ease:'sine.out'},t5+1.1);
+bloc('#b5',t5,T(35));bloc('#b6',T(35));
+cX();
+window.__timelines=window.__timelines||{};window.__timelines.root=tl;
+</script>
+</body>
+</html>

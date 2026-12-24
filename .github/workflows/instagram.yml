@@ -15,7 +15,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ['xarxes/instagram*', 'xarxes/lletra/**', 'xarxes/reels-marti/**', '.github/workflows/instagram.yml']
+    paths: ['xarxes/instagram*', 'xarxes/lletra/**', 'xarxes/reels-marti/**', 'xarxes/reels-dia/**', 'xarxes/hf/**', '.github/workflows/instagram.yml']
   workflow_dispatch:
     inputs:
       dia:
@@ -32,7 +32,7 @@ concurrency:
 jobs:
   paquet:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
         with:
@@ -66,9 +66,23 @@ jobs:
             --data-urlencode "\$limit=1000" -o /tmp/estacions.json
           node xarxes/instagram_xema.js /tmp/lectures.json /tmp/estacions.json /tmp/xema.json
 
+      # Els vídeos ja fets es guarden d'una execució a l'altra. Si aquest pas falla, a aquella hora surt la peça de sempre.
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/reels-dia
+          key: reels-dia-${{ hashFiles('xarxes/reels-dia/**', 'xarxes/hf/**') }}
+
+      - name: Munta els reels amb dia i hora fixats (xarxes/reels-dia)
+        continue-on-error: true
+        timeout-minutes: 14
+        env:
+          DIA: ${{ github.event.inputs.dia }}
+        run: bash xarxes/hf/munta.sh "${DIA:-$(TZ=Europe/Madrid date +%Y-%m-%d)}" /tmp/reels-dia
+
       - name: Fa el paquet d'avui i dels dos dies següents
         env:
           DIA: ${{ github.event.inputs.dia }}
+          REELS_DIA: /tmp/reels-dia
         run: |
           DIA=${DIA:-$(TZ=Europe/Madrid date +%Y-%m-%d)}
           echo "DIA=$DIA" >> "$GITHUB_ENV"
