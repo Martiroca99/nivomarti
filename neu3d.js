@@ -162,7 +162,7 @@ let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
 const ESPERA_GRA = 150, gra = { falta: false, posant: false };
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=10', import.meta.url)), cua: [], marxa: 0 };
+  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=11', import.meta.url)), cua: [], marxa: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
   T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
   return T;
