@@ -1,0 +1,69 @@
+/* Gruix per altitud i evolució d'un punt (gruix-evolucio.js). Es baixa amb el mapa de gruix */
+.ga { margin: 8px 0 6px; }
+.ga .ga-cap { margin: 0 0 6px; }
+.ga-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 460px; margin: 0; }
+.ga-tres > div { padding: 2px 8px 2px 10px; border-left: 1px solid var(--targeta-vora); }
+.ga-tres > div:first-child { padding-left: 0; border-left: 0; }
+.ga-tres dt { color: var(--suau); font-variant-numeric: tabular-nums; }
+.ga-tres dd { margin: 0; line-height: 1.25; }
+.ga b { display: block; font-variant-numeric: tabular-nums; }
+.ga-tres b { font-size: 1.35em; }
+.ga small { display: block; color: var(--suau); font-size: .92em; font-variant-numeric: tabular-nums; }
+.ga-sense, .ga-nuvol, .ga-poc { color: var(--suau); }
+.ga-zones { margin: 6px 0 0; }
+.ga details.ga-zones p { font-size: 1em; }
+.ga-zones summary { cursor: pointer; padding: 4px 0; }
+.ga details.plec.ga-zones[open] > :not(summary) { border-left: 0; padding-left: 0; margin-left: 0; }
+.ga-zones table { width: 100%; max-width: 620px; margin: 4px 0; border-collapse: collapse; }
+.ga-zones :is(th, td) { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--targeta-vora); text-align: left; vertical-align: top; font-weight: 400; line-height: 1.25; }
+.ga-zones td { width: 20%; }
+.ga-zones thead th { color: var(--suau); }
+.ga-zones td b { font-weight: 700; }
+.ga-zones .ga-tria th { font-weight: 700; }
+@media (max-width: 800px) { .ga-zones summary { padding: 12px 0; } }
+@media (max-width: 560px) {   /* el nom de la zona, a sobre; les tres altituds, a sota */
+  .ga-zones :is(table, thead, tbody) { display: block; }
+  .ga-zones tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px 0; border-bottom: 1px solid var(--targeta-vora); }
+  .ga-zones :is(th, td) { width: auto; padding: 0 6px 0 0; border: 0; }
+  .ga-zones tbody th { grid-column: 1 / -1; margin-bottom: 2px; font-weight: 600; }
+  .ga-zones thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+.ge-obre { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: 5px; padding: 4px 11px; font: inherit; font-weight: 600; color: var(--neu-text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; cursor: pointer; }
+.ge-obre:hover { border-color: var(--neu); }
+.ge-obre svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ge { --ge-meu: #1f5fd1; --ge-altres: #a3afbf; --ge-res: #c2410c; }
+:root[data-tema="fosc"] .ge { --ge-meu: #7fb5ff; --ge-altres: #5f6d80; --ge-res: #fb923c; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ge { --ge-meu: #7fb5ff; --ge-altres: #5f6d80; --ge-res: #fb923c; } }
+.ge-torna { min-height: 32px; margin: 0; padding: 0 8px 0 0; font: inherit; font-weight: 600; color: var(--neu-text); background: none; border: 0; cursor: pointer; }
+.ge-cap b { font-size: 1.1rem; color: var(--xifra); }
+.leaflet-popup-content .ge p, .ge p { margin: 4px 0 0; }
+.ge-frase { min-height: 2.8em; font-weight: 600; }
+.ge-refes { padding: 0; font: inherit; color: var(--neu-text); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.ge-graf { margin-top: 6px; touch-action: pan-y; cursor: crosshair; border-radius: 6px; }
+.ge-graf:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+.ge-graf svg { display: block; max-width: 100%; }
+.ge-t { fill: var(--suau); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ge-reixa { stroke: var(--targeta-vora); stroke-width: 1; }
+.ge-l { fill: none; stroke: var(--ge-altres); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.ge-l.ge-res { stroke: var(--ge-res); stroke-width: 2.2; }
+.ge-l.ge-meu { stroke: var(--ge-meu); stroke-width: 2.6; }
+.ge-marge { fill: var(--ge-meu); opacity: .15; }
+.ge-cursor line { stroke: var(--suau); stroke-width: 1; }
+.ge-cursor circle { stroke: var(--targeta-b, #fff); stroke-width: 2; }
+.ge-cursor circle.ge-meu { fill: var(--ge-meu); } .ge-cursor circle.ge-res { fill: var(--ge-res); }
+.ge-dia { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ge-hiverns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 4px; }
+.ge-h { min-height: 44px; padding: 4px 6px; font: inherit; text-align: left; color: var(--text); background: none; border: 1.5px solid var(--targeta-vora); border-radius: 8px; line-height: 1.25; }
+button.ge-h { cursor: pointer; }
+button.ge-h:hover { border-color: var(--ge-altres); }
+.ge-h span, .ge-h b { display: block; font-variant-numeric: tabular-nums; }
+.ge-h span { color: var(--suau); font-size: .8rem; white-space: nowrap; }
+.ge-h span::before { content: ""; display: inline-block; width: 9px; height: 3px; margin-right: 4px; border-radius: 2px; vertical-align: middle; background: var(--ge-altres); }
+.ge-h-meu span::before { background: var(--ge-meu); }
+.ge-h[aria-pressed="true"] { border-color: var(--ge-res); } .ge-h[aria-pressed="true"] span::before { background: var(--ge-res); }
+.ge-nota, .ge-peu { color: var(--suau); font-size: .8rem; }
+@media (max-width: 800px) { .ge-obre, .ge-torna { min-height: 44px; } }
+.ge details { margin-top: 4px; } .ge summary { cursor: pointer; }
+.fa-pop .ge > :not(.ge-torna):not(.ge-cap) { margin-right: -40px; }   /* només la primera línia ha d'esquivar la × del full */
+@media (max-width: 800px) { .ge summary { padding: 12px 0; } }

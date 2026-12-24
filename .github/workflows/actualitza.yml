@@ -103,6 +103,8 @@ jobs:
             pas neu_blanca || echo "::warning::No s'han pogut fer les capes de neu blanques"
             pas timelapse_ara || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
             pas gruix_dies || echo "::warning::No s'ha pogut desar el gruix d'ahir de les estacions (dades/gruix/dies/)"
+            pas gruix_vist || echo "::warning::No s'han pogut partir els mapes setmanals de l'hivern passat (dades/gruix/vist/)"
+            pas gruix_encert || echo "::warning::No s'ha pogut calcular l'encert del mapa de gruix (dades/gruix/encert/)"
             pas nevades || echo "::warning::No s'han pogut fer les fitxes de les nevades (dades/nevades/)"
             pas fusio || echo "::warning::No s'ha pogut calcular dades/fusio.json"
             pas episodis || echo "::warning::No s'ha pogut fer el catàleg de nevades (dades/episodis.json)"

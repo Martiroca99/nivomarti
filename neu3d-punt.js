@@ -166,7 +166,7 @@ export function creaPunt(c) {
         pinta();
       }
       if (!calcula || f.gruix === 'no2021' || (f.dia && f.dia < '2021-11-01')) { return; }
-      try { const r = await c.calculaGruix(f.dia || 'avui'); f.gruix = r.punt(lat, lon) || (seu ? 'no' : undefined); } catch (e) { console.warn('gruix del punt', e); f.gruix = seu ? 'falla' : undefined; }
+      try { const r = await c.calculaGruix(f.dia || 'avui'); f.gruix = (await r.punt(lat, lon)) || (seu ? 'no' : undefined); } catch (e) { console.warn('gruix del punt', e); f.gruix = seu ? 'falla' : undefined; }
       pinta();
     }));
     pinta(true);

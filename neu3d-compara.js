@@ -13,7 +13,7 @@
 // Si el mapa va just (lent()), mentre et mous es dibuixa només la data de la dreta, i la cortina torna quan pares.
 const PRE = 'cmp-', TALL = 'cmp-tall', DAVANT = 'ruta-punts';
 const PLANES = { background: 1, fill: 1, line: 1, raster: 1, hillshade: 1, 'color-relief': 1 };
-const FORA = { neu: 1, neu2: 1, terreny: 1, gruix: 1 };   // la neu va a part; les capes de dades tanquen la comparació
+const FORA = { 'orto-hd': 1, neu: 1, neu2: 1, terreny: 1, gruix: 1 };   // la neu va a part; les capes de dades tanquen la comparació
 
 const TXT = {
   ca: { a: 'Data de l\'esquerra', b: 'Data de la dreta', linia: 'Línia que separa les dues dates', valor: '{x}\u00a0% del mapa amb la data de l\'esquerra',
@@ -87,7 +87,7 @@ export function posaRetall(mapa, retall) {
 }
 
 // ---------- La comparació ----------
-// c: el que cal de neu3d.js (mapa, caixa, E, capes, enviaCapa, oblida, urlNeu, lleuger, canviant, LANG, MOBIL, reduit, dataL, nfL, nota, canvia)
+// c: el que cal de neu3d.js (mapa, caixa, E, capes, enviaCapa, oblida, urlNeu, lleuger, detall, canviant, LANG, MOBIL, reduit, dataL, nfL, nota, canvia)
 export function creaCompara(c, inici) {
   const { mapa, caixa, E, capes, LANG } = c, T = TXT[LANG] || TXT.ca, idx = capes._tl;
   if (!idx || !idx.temporades) { return null; }
@@ -133,6 +133,8 @@ export function creaCompara(c, inici) {
   const originals = mapa.getStyle().layers, fi = originals.findIndex((l) => l.id === DAVANT), planes = originals.slice(0, fi).filter((l) => PLANES[l.type]);
   mapa.addLayer({ id: TALL, type: 'circle', source: 'ruta-punts', filter: ['==', ['get', 't'], '-'] }, DAVANT);
   const copies = [];
+  // El detall de quan el mapa és quiet (textures grans i foto més fina) s'atura mentre es compara: amb dos relleus demanaria el doble de memòria
+  c.detall(false);
   planes.forEach((l) => {
     if (l.id === 'neu') { mapa.addLayer(capaNeu(PRE + 'neu-a', PRE + 'a'), DAVANT); return; }
     if (FORA[l.id]) { return; }
@@ -250,7 +252,7 @@ export function creaCompara(c, inici) {
       treuRetall();
       mapa.getStyle().layers.filter((l) => l.id.startsWith(PRE)).forEach((l) => mapa.removeLayer(l.id));
       [PRE + 'a', PRE + 'b'].forEach((s) => mapa.removeSource(s));
-      mapa.setLayoutProperty('neu', 'visibility', E.capa === 'cap' ? 'visible' : 'none');
+      mapa.setLayoutProperty('neu', 'visibility', E.capa === 'cap' ? 'visible' : 'none'); c.detall(true);
       vives.forEach((k) => { delete capes[k]; c.oblida(k); }); vives.clear();
       linia.remove(); dates.remove(); st.remove(); escena.classList.remove('n3-cmp-on', 'n3-cmp-nomes'); c.nota.hidden = true; c.nota.innerHTML = '';
     }
