@@ -81,7 +81,7 @@ function retol(nom, ele) {
 }
 
 // ---------------- Mapa ----------------
-const treballador = new Worker(new URL('../neu3d-tesseles.js?v=10', import.meta.url));
+const treballador = new Worker(new URL('../neu3d-tesseles.js?v=11', import.meta.url));
 const pendents = new Map();
 let idT = 0;
 treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok({ data: e.data.bm }); } };
