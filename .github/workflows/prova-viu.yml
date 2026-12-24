@@ -1,0 +1,78 @@
+name: Prova el web en viu
+
+# Després de cada publicació, obre laneuenxifres.cat amb un mòbil que ja hi havia entrat abans (el navegador que va desar la
+# prova anterior) i amb un de nou a qui un fitxer arriba tard. No atura res, perquè el web ja és fora: si falla dos cops
+# seguits obre un avís, que es tanca sol quan torna a anar bé. Vegeu .github/scripts/prova_viu.py
+on:
+  workflow_run:
+    workflows: ["Publica el web"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/scripts/prova_viu.py', '.github/workflows/prova-viu.yml']
+
+permissions:
+  contents: read
+
+# Si es publica una altra versió, la prova que esperava o corria ja no cal. Una publicació cancel·lada o fallida també fa
+# arrencar aquest workflow, encara que no faci res: va en un grup a part, perquè no aturi la prova de la que sí que ha sortit
+concurrency:
+  group: prova-viu-${{ github.event_name == 'pull_request' && github.ref || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && github.run_id || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  viu:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: .github
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      # Va en un artefacte i no a la memòria cau de GitHub, que en un workflow_run només es pot llegir. Només se n'agafa un de
+      # main d'aquest repositori. Si no n'hi ha cap (caduquen al cap de 30 dies), es fa la prova com una primera visita
+      - name: El navegador de l'última prova
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=perfil-viu&per_page=20" --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].id // empty')
+          if [ -z "$id" ]; then echo "::notice::No hi ha cap navegador desat: serà una primera visita"; exit 0; fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/perfil.zip"
+          unzip -q "$RUNNER_TEMP/perfil.zip" -d "$RUNNER_TEMP" && tar -xzf "$RUNNER_TEMP/perfil.tgz" -C ~ && cat ~/perfil/publicat.txt
+      - name: S'ha publicat res de nou?
+        id: nou
+        run: |
+          sha=$(git ls-remote origin refs/heads/publicat | cut -f1)
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && [ "$(cat ~/perfil/publicat.txt 2> /dev/null)" = "$sha" ]; then echo "Res de nou."; else echo "cal=si" >> "$GITHUB_OUTPUT"; fi
+      - run: bash .github/scripts/navegador.sh
+        if: steps.nou.outputs.cal
+      - name: Obre el web en viu
+        id: prova
+        if: steps.nou.outputs.cal
+        run: python3 .github/scripts/prova_viu.py ~/perfil
+      - name: Prepara el navegador per a la pròxima
+        id: desa
+        if: ${{ !cancelled() && steps.nou.outputs.cal && steps.prova.conclusion != 'skipped' }}
+        run: tar -czf "$RUNNER_TEMP/perfil.tgz" -C ~ --exclude='*GPUCache' --exclude='*ShaderCache' --exclude='Singleton*' perfil && ls -lh "$RUNNER_TEMP/perfil.tgz"
+      - name: Desa'l
+        if: ${{ !cancelled() && steps.desa.conclusion == 'success' && github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: perfil-viu
+          path: ${{ runner.temp }}/perfil.tgz
+          retention-days: 30
+          compression-level: 0
+      - name: Avisa
+        if: ${{ !cancelled() && steps.nou.outputs.cal && github.event_name != 'pull_request' && steps.prova.conclusion != 'skipped' }}
+        env:
+          QUE: ${{ steps.prova.conclusion == 'success' && 'tanca' || 'obre' }}
+        run: python3 .github/scripts/avis_publicacio.py "$QUE" viu
