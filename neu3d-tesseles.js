@@ -3,7 +3,7 @@
 //   dem://z/x/y          relleu Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, codificació
 //                        Terrarium; on no n'hi ha, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, espera} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau}
+// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, espera} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau} · {tipus:'espera', espera}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
@@ -184,9 +184,10 @@ async function campsHD(capa, lon0, lon1, my0, my1, T) {
 }
 // Textura de l'ortofoto de l'ICGC (només el detall fi, el «passa-alt» de la lluminositat): fa que la neu tingui
 // el gra del terreny com en una foto aèria. No canvia on hi ha neu ni on no n'hi ha. Si no hi ha ortofoto, res.
-// Amb la xarxa lenta, la neu no espera el gra de l'ortofoto indefinidament (config.espera, en ms): surt llisa
+// La neu no s'espera que arribi el gra de l'ortofoto (config.espera, en ms; 0 = sí): surt llisa, la resposta ho diu (faltaGra) i
+// la pàgina la torna a demanar quan el mapa ja és quiet i l'ortofoto és a la memòria cau. Abans era el que més feia esperar
 let ESPERA = 0;
-const ambLimit = (p) => (ESPERA ? Promise.race([p, new Promise((ok) => setTimeout(() => ok(null), ESPERA))]) : p);
+const ambLimit = (p) => (ESPERA ? Promise.race([p, new Promise((ok) => setTimeout(ok, ESPERA))]) : p);
 async function texturaOrto(z, x, y, T) {
   if (!ORTO || z < 13 || z > 18) { return null; }
   const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
@@ -195,7 +196,8 @@ async function texturaOrto(z, x, y, T) {
     const u = ORTO.replace('{z}', Z).replace('{x}', 2 * x + (k & 1)).replace('{y}', 2 * y + (k >> 1));
     return fetch(u).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? createImageBitmap(b) : null)).catch(() => null);
   })));
-  if (!ims || ims.some((m) => !m)) { return null; }
+  if (!ims) { return undefined; }   // encara no ha arribat
+  if (ims.some((m) => !m)) { return null; }
   ims.forEach((m, k) => { cx.drawImage(m, (k & 1) * h, (k >> 1) * h, h, h); m.close && m.close(); });
   const d = cx.getImageData(0, 0, T, T).data, N = T * T, L = new Float32Array(N), B = new Float32Array(N), tmp = new Float32Array(N);
   for (let q = 0; q < N; q++) { L[q] = 0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2]; }
@@ -223,6 +225,7 @@ async function tesselaNeu(url) {
   const LL = m && m[3] != null ? llumHora(Number(m[3]), Number(m[4])) : LLUM_FIXA;
   const z = m ? Number(m[5]) : 0, T = T_NEU;
   const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
+  let faltaGra = false;
   if (capa) {
     const x = Number(m[6]), y = Number(m[7]), n = Math.pow(2, z);
     const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180;
@@ -247,6 +250,7 @@ async function tesselaNeu(url) {
     if (res) {
       const llum = mode === 'real' ? await llumNeu(z, x, y, LL.v) : null;
       const tex = mode === 'real' && hd && hd.cob.some((v) => v > 0.4) ? await texturaOrto(z, x, y, T) : null, FT = forcaTextura(z);
+      faltaGra = tex === undefined;
       const d = hd ? new ImageData(T, T) : cx.getImageData(0, 0, T, T), px = d.data;
       for (let j = 0, k = 0; j < T; j++) {
         // fila del relleu (bilineal) per a aquesta fila de la tessel·la
@@ -278,14 +282,14 @@ async function tesselaNeu(url) {
             const O = LL.ombra, C = LL.clar;   // el color de la neu (o de les clapes) tenyit per la llum
             R = O[0] + (C[0] * R / 255 - O[0]) * t; G = O[1] + (C[1] * G / 255 - O[1]) * t; B = O[2] + (C[2] * B / 255 - O[2]) * t;
           }
-          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; }
+          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; } else if (neu && faltaGra) { R *= BASE_TEXTURA; G *= BASE_TEXTURA; B *= BASE_TEXTURA; }
           px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = c3 * cob;
         }
       }
       cx.putImageData(d, 0, 0);
     }
   }
-  return c.transferToImageBitmap();
+  return { bm: c.transferToImageBitmap(), faltaGra };
 }
 
 // ---------- Relleu ----------
@@ -459,11 +463,12 @@ self.onmessage = async (e) => {
     try { self.postMessage({ id: d.id, perfil: await perfil(d.punts, d.clau) }); } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
     return;
   }
+  if (d.tipus === 'espera') { ESPERA = d.espera; return; }
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {
-      const bm = d.url.startsWith('dem:') ? await tesselaRelleu(d.url) : await tesselaNeu(d.url);
-      self.postMessage({ id: d.id, bm }, [bm]);
+      const r = d.url.startsWith('dem:') ? { bm: await tesselaRelleu(d.url) } : await tesselaNeu(d.url);
+      self.postMessage({ id: d.id, bm: r.bm, faltaGra: r.faltaGra }, [r.bm]);
     } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
   }
 };

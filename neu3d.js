@@ -158,10 +158,12 @@ const NUCLIS = navigator.hardwareConcurrency || 4, N_TREB = NUCLIS <= 2 ? 1 : MO
 const A_LA_VEGADA = 8;   // peces en marxa per treballador (moltes estan esperant la xarxa); la resta fa cua aquí
 const pendents = new Map();
 let idTessela = 0;
+// Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
+const ESPERA_GRA = 150, gra = { falta: false, posant: false };
 const treballadors = Array.from({ length: N_TREB }, () => {
   const T = { w: new Worker(new URL('neu3d-tesseles.js?v=9', import.meta.url)), cua: [], marxa: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
-  T.w.onmessage = (e) => acaba(e.data.id, (p) => { if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } });
+  T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
   return T;
 });
 const avisaTots = (m) => treballadors.forEach((T) => T.w.postMessage(m));
@@ -171,6 +173,12 @@ function seguent(T) {
     const i = T.cua.findIndex((q) => q.url.startsWith('dem:')), q = T.cua.splice(Math.max(0, i), 1)[0];
     T.marxa++; pendents.set(q.id, q); T.w.postMessage({ tipus: 'tessel·la', id: q.id, url: q.url });
   }
+}
+function posaGra() {
+  if (gra.posant) { gra.posant = false; gra.falta = false; avisaTots({ tipus: 'espera', espera: ESPERA_GRA }); return; }   // ja està
+  if (!gra.falta || E.play || E.mode !== 'real' || E.capa !== 'cap') { return; }
+  gra.falta = false; gra.posant = true;
+  avisaTots({ tipus: 'espera', espera: 4000 }); refesNeu();
 }
 // La neu i el relleu d'un mateix lloc, sempre al mateix treballador (la neu aprofita el relleu ja calculat). Les vistes de
 // lluny, totes al primer: necessiten les imatges senceres de totes les peces i només cal tenir-les un cop a la memòria
@@ -388,6 +396,7 @@ function creaMapa(inici) {
   // Els colors d'altitud ja no calen quan el fons és sencer
   mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); });
   mapa.on('moveend', desaURL);
+  mapa.on('idle', posaGra);
   vigilaFluidesa();
   ['dragstart', 'wheel', 'touchstart', 'mousedown'].forEach((ev) => mapa.on(ev, (e) => { if (e.originalEvent) { aturaGir(); } }));
   mapa.on('error', (e) => { if (e && e.error && /terrarium|elevation/.test(String(e.error.url || e.error.message || ''))) { avisRelleu(); } });
@@ -1094,7 +1103,7 @@ if (!suportaWebGL()) {
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   $('n3-nom').textContent = u.nom || tx('Pirineu català');
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
-    avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB), espera: 2500 });
+    avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB), espera: ESPERA_GRA });
     E.actual = actual; E.regions = regions.filter(Boolean);
     const m = actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
     E.avuiData = m.data;
