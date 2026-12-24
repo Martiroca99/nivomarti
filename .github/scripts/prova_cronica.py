@@ -93,7 +93,8 @@ for nom, x in (('estacions', (t, t2, t3)), ('cims', (u, u2, u3, u4))):
         mira('cims: sempre diu que és una estimació BETA', all('BETA' in v[l] for v in x for l in v), True)
         mira('cims: el text no parla mai de mesures', any(re.search('mesura|medid|measured', v[l]) for v in x for l in v), False)
 mira('cims: fora de desembre-abril, res', G.compara_cims(dt.date(2026, 11, 29)), None)
-mira('la regla de les fitxes (gruix.js) no ha canviat', 'var v = Math.min(g, canvi(aj, lat, lon, alt)), c = C[quin]' in open(os.path.join(ARREL, 'gruix.js'), encoding='utf-8').read(), True)
+font = [open(os.path.join(ARREL, *f), encoding='utf-8').read() for f in (('gruix.js',), ('scripts', 'gruix_cims.js'))]
+mira('fitxes i crònica treuen la xifra i el marge de la mateixa funció (gruix.js «xifraCanvi»)', ['return xifraCanvi(C[quin], ' in font[0], 'G.xifraCanvi(C, ' in font[1], 'marge' in re.sub('//.*', '', font[1])], [True, True, False])
 if C.llegeix('dades', 'gruix', 'llocs.json')['temporada'] == 2026:      # només hi ha la vista del satèl·lit de la temporada en curs
     c = G.compara_cims(dt.date(2026, 12, 20))
     v = [e['v'] for e in c['cims'].values() if e['v'] is not None]
