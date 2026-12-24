@@ -298,6 +298,8 @@ function posaFotoPirineu() {
   mapa.addSource('orto-lluny', { type: 'image', url: new URL('img/fons-regions/pirineu.webp', document.baseURI).href, coordinates: [[o, n], [e, n], [e, s], [o, s]] });
   mapa.addLayer({ id: 'orto-lluny', type: 'raster', source: 'orto-lluny', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } }, 'orto-prop');
 }
+// La foto de tot el Pirineu ja ha baixat
+const fotoASota = () => { const f = mapa.getSource('orto-lluny'); return !!f && f.loaded(); };
 let mapa = null;
 const BUIT = { type: 'FeatureCollection', features: [] };
 function estil(limits) {
@@ -391,7 +393,8 @@ function creaMapa(inici) {
   }, 20000);
   // El mapa s'ensenya quan ja hi ha el relleu i la neu del que es veu; la foto de fons es demana llavors i va
   // caient a sobre dels colors d'altitud. Demanar-la alhora que el relleu era pitjor: cada rajola fa repintar el terreny, i
-  // l'obertura trigava gairebé el doble
+  // l'obertura trigava gairebé el doble. La de tot el Pirineu també es demana llavors (abans, l'obertura trigava de 0,15 a 0,6 s més),
+  // sense esperar el primer repòs: si et mous de seguida i no pares, el repòs no arriba i s'hi veia el relleu pelat
   let obert = false; const vistes = {};
   const obre = () => {
     if (obert) { return; }
@@ -400,14 +403,14 @@ function creaMapa(inici) {
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     json('dades/cims.json').then((d) => { cimsLlista = d.cims || []; mapa.getSource('cims').setData(cimsGeo(cimsLlista)); }).catch(() => {});
-    aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); aplicaCapa();
+    posaFotoPirineu(); aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); aplicaCapa();
   };
   const mira = (e) => { if (e.tile) { vistes[e.sourceId] = true; } };
   const prou = () => { if (['dem', 'demo', 'neu'].every((x) => vistes[x] && mapa.isSourceLoaded(x))) { obre(); } };
   mapa.on('sourcedata', mira); mapa.on('render', prou);
   mapa.once('load', obre);
   // Els colors d'altitud ja no calen quan el fons és sencer
-  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; posaFotoPirineu(); aplicaFons(); demanaDetall(); });
+  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); demanaDetall(); });
   mapa.on('moveend', desaURL);
   mapa.on('idle', posaGra); mapa.on('idle', pintaDetall);
   vigilaFluidesa();
@@ -454,7 +457,7 @@ function posaNivell(n) { aprimaTerreny(); fluid.lleuger = n > 0; posaMalla(NIVEL
 const PAUSA_REPINTA = 150, repinta = { cua: new Set(), seguent: 0, fet: false };
 const alleujat = () => detall.carrega || (fluid.lleuger && mapa.isMoving());
 // Un tros pintat abans que arribés cap foto no espera el seu torn: es repinta tan bon punt n'hi ha una, encara que sigui la borrosa
-const senseFoto = (pintats) => E.fons === 'orto' && fonsSencer && pintats.some((o) => o && o.fingerprint && !/(^|;)orto-(lluny|prop):/.test(o.fingerprint._tileKeys));
+const senseFoto = (pintats) => E.fons === 'orto' && fotoASota() && pintats.some((o) => o && o.fingerprint && !/(^|;)orto-(lluny|prop):/.test(o.fingerprint._tileKeys));
 function aprimaTerreny() {
   const T = mapa.terrain, rt = mapa.painter && mapa.painter.renderToTexture, tm = T && T.tileManager;
   if (!tm || !rt || tm.n3Aprimat || !tm.releaseRTT || !rt._stackDifference) { return; }

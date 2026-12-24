@@ -58,11 +58,11 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`'].forEach((x) => {
       assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla i aprimaTerreny a neu3d.js'); });
     const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
-    let mou = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
+    let mou = true, foto = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
     for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
     const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
     const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, setPixelRatio() {} };
-    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true });
+    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => foto });
     vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto };', f);
     const id = { isChildOf: () => false };
     assert.strictEqual(f.x.NIVELLS_MOU.at(-1).pr, 0.75);
@@ -79,6 +79,9 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     { mou = true; f.x.posaNivell(1); const pintat = (k) => ({ fingerprint: { _tileKeys: k } }), nu = pintat('neu:a;orto:b'), vestit = pintat('neu:a;orto:b;orto-lluny:c');
       assert(lib.includes('this._tileKeys=Object.keys(e).sort().map(t=>`${t}:'), 'MapLibre ha canviat per dins: mira senseFoto a neu3d.js');
       assert(f.x.senseFoto([nu]) && !f.x.senseFoto([vestit]) && !f.x.senseFoto([]));
+      foto = false; assert(!f.x.senseFoto([nu])); foto = true;   // si encara no ha baixat, no serveix de res repintar
+      // Es demana en obrir i no al primer repòs, que no arriba si no pares de moure't
+      assert(/const obre = [\s\S]{0,900}posaFotoPirineu\(\); aplicaFons\(\);[\s\S]*const mira = /.test(s) && !/once\('idle'[^\n]*posaFotoPirineu/.test(s), 'la foto de sota s\'ha de demanar en obrir el mapa');
       f.x.repinta.seguent = ara + 100; assert.strictEqual(rt._stackDifference(0, vestit), 'none'); assert.strictEqual(rt._stackDifference(0, nu), 'sourceTiles');
       peces.p.rttObjects = [nu]; soltes.length = 0; f.x.repinta.cua.clear(); tm.releaseRTT(id); assert.deepStrictEqual(soltes, ['p']); assert.strictEqual(f.x.repinta.cua.size, 0);
       peces.p.rttObjects = [vestit]; tm.releaseRTT(id); assert.deepStrictEqual(soltes, ['p']); assert.strictEqual(f.x.repinta.cua.size, 1);
