@@ -86,4 +86,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
-      - run: node .github/scripts/prova_justificat.js || { echo "::warning::Ha fallat i es torna a provar"; node .github/scripts/prova_justificat.js; }
+      # Triga uns 3 minuts. El 24-12-2026 es va quedar penjada 17: amb un límit, es torna a provar en lloc d'encallar la publicació
+      - run: timeout -k 10 420 node .github/scripts/prova_justificat.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 420 node .github/scripts/prova_justificat.js; }
