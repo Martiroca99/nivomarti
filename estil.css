@@ -5042,7 +5042,7 @@ main .m-h3, main .resposta-dia h3, main .ll-vista h3, main .ll-pag > h3 { font-s
 .rd-graella { gap: var(--esp-3) var(--esp-5); }
 .rd-k { border: 0; border-left: 3px solid color-mix(in srgb, var(--neu) 35%, transparent); border-radius: 0; background: none; box-shadow: none; padding: 2px 18px 2px var(--esp-3); }
 .rd-v > * { flex: none; }
-@media (max-width: 600px) { .rd-k { padding-right: 0; } .rd-v { font-size: 1.28rem; } .rd-graella { gap: var(--esp-3) var(--esp-4); } }
+@media (max-width: 600px) { .rd-k { padding-right: 0; } a.rd-k .rd-et { padding-right: 22px; } .rd-v { font-size: 1.28rem; } .rd-graella { gap: var(--esp-3) var(--esp-4); } }
 a.rd-k:hover, a.rd-k:focus-visible { transform: none; border-left-color: var(--neu); }
 .avanc-emb .avanc-clima { border: 0; border-radius: var(--radi); background: var(--panell); box-shadow: none; padding: var(--esp-4); }
 .avanc-clima b.avanc-n { font-family: var(--lletra-t); font-size: 1.4rem; line-height: 1.15; }
