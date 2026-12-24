@@ -1,6 +1,6 @@
 ﻿# Superficie nevada y cota de nieve por zona y orientación (Sentinel-2), cada imagen desde 2017
 # Fuente: Copernicus Sentinel-2 (ESA) procesado con Google Earth Engine; NDSI ≥ 0.5 (0.4 en el bosque), píxel 30 m
-# Datos actualizados: 2026-12-23T13:37Z
+# Datos actualizados: 2026-12-24T05:45Z
 # Versión del método (metode_versio): 2.0-ndsi0.5
 # Versión del cálculo (cambia cuando se recalcula la serie): 5
 # Área de cada zona (km², terreno por encima de 1.000 m): tot 3.746 · aran 865 · ribagorcana 487 · pallaresa 1.046 · perafita 270 · cadi 133 · ter 434 · prepirineu 509
