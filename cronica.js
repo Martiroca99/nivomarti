@@ -311,7 +311,7 @@
     var s = document.createElement('style'); s.id = 'cr-st-css';
     s.textContent =
       '.cr-st{position:fixed;inset:0;z-index:3000;background:#06101f;color:#f2f6fb;display:flex;flex-direction:column;touch-action:none;-webkit-user-select:none;user-select:none;' +
-        'padding:calc(env(safe-area-inset-top) + 8px) 0 env(safe-area-inset-bottom);transition:transform .25s ease,opacity .25s ease;overscroll-behavior:contain}' +
+        'padding:calc(env(safe-area-inset-top) + 8px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:transform .25s ease,opacity .25s ease;overscroll-behavior:contain}' +
       '.cr-st.surt{opacity:0;transform:translateY(40px)}' +
       '.cr-st-barres{display:flex;gap:4px;padding:0 10px}.cr-st-barres i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}' +
       '.cr-st-barres i b{display:block;height:100%;width:0;background:#fff}.cr-st-barres i.fet b{width:100%}' +
@@ -344,7 +344,8 @@
       '.cr-st-bots{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.cr-st-bots button{flex:1 1 auto;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600}' +
       '.cr-st-bots button.pri{background:#5aa2ff;border-color:#5aa2ff;color:#06101f}' +
       '.cr-st-toca{margin-top:auto;text-align:center;font-size:.8rem;color:#8a98ad}' +
-      '@media (max-height:500px){.cr-st-mapa{height:42vh;align-self:center;margin:0 0 8px}.cr-st-tit{font-size:1.3rem;margin:.1rem 0 .3rem}.cr-st-sl.mig .cr-st-toca{margin-top:.2rem}.cr-st-et{margin-bottom:.2rem}}' +
+      '@media (max-height:500px){.cr-st-mapa{height:42vh;align-self:center;margin:0 0 8px}.cr-st-tit{font-size:1.3rem;margin:.1rem 0 .3rem}.cr-st-sl.mig .cr-st-toca{margin-top:.2rem}.cr-st-et{margin-bottom:.2rem}' +
+        '.cr-st-vis{margin-bottom:10px}.cr-st-vis svg{height:48px}.cr-st-gran{font-size:2.3rem}.cr-st-sub{margin-top:3px}.cr-st-hb{margin-top:10px}.cr-st-zb{grid-template-columns:auto 1fr auto auto 1fr auto;gap:5px 10px}.cr-st-zb em:nth-of-type(odd){margin-right:16px}}' +
       '@media (prefers-reduced-motion:reduce){.cr-st,.cr-st-sl.entra{animation:none;transition:none}}';
     document.head.appendChild(s);
   }

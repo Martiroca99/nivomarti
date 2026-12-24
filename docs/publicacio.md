@@ -28,6 +28,12 @@ A cada proposta de canvi, a més, hi ha dues proves informatives, i una altra ca
   el Chrome i el Safari de cada sistema. Troben errors de codi i de disseny propis d'aquells navegadors; no diuen res de la
   velocitat, la memòria ni la pantalla d'un mòbil físic.
 
+## Després de publicar
+
+`prova-viu.yml` obre laneuenxifres.cat amb el navegador que va desar la prova anterior, com un mòbil que ja hi havia entrat, i
+comprova que rebi sencera la versió nova. També hi entra com algú nou a qui un fitxer arriba tard. Si falla dos cops seguits,
+obre la issue «El web publicat té un error», que es tanca sola quan torna a anar bé.
+
 ## Posar una proposta al dia amb `main`
 
 Quan una altra proposta es publica abans, la teva xoca en 100 o 200 fitxers, gairebé tots generats. No els resolguis a mà:

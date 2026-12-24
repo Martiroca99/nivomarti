@@ -157,7 +157,7 @@ header .boira i { width: 900px; height: 34px;
   background: radial-gradient(closest-side, var(--nc), transparent) center / 100% 100% no-repeat; }
 header .boira i:nth-child(1) { top: 20%; --t: 340s; --d: -60s; }
 header .boira i:nth-child(2) { top: 55%; width: 700px; height: 26px; --t: 420s; --d: -290s; }
-/* Sol als cims (scripts/cel.js): sortida i posta d'avui a Montardo, Pica d'Estats i Puigmal, amb l'arc del sol */
+/* Sol als cims (scripts/cel.js): sortida i posta d'avui a tres cims, que canvien cada dia, amb l'arc del sol */
 /* Dins del contingut, sota els enllaços; a pantalles amples, en columna al marge de dalt a l'esquerra */
 header .sol-cims { position: relative; z-index: 2; display: inline-flex; align-items: stretch; margin-top: 14px; max-width: 100%;
   padding: 6px 6px 6px 12px; border-radius: 14px; color: #fff; line-height: 1.2; font-variant-numeric: tabular-nums;
@@ -1775,7 +1775,7 @@ details.parametres[open] > summary { margin-bottom: 6px; }
   .lab-modes .xip { padding: 6px 10px; font-size: .84rem; }
 }
 .lab-mida { display: block; font-size: .84rem; color: var(--suau); margin-top: 2px; }
-/* Novetat flotant (comu.js): Laboratori de dades */
+/* Novetat flotant (comu.js): mapa de gruix de neu */
 .novetat { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1900; display: flex; align-items: center; gap: 10px; max-width: min(440px, calc(100vw - 32px));
   padding: 10px 8px 10px 12px; border: 1px solid var(--targeta-vora); border-radius: 16px; text-decoration: none; color: var(--text); font-size: .86rem; line-height: 1.3;
   background: var(--fons, #fff); box-shadow: 0 8px 24px rgba(15, 23, 42, .18); animation: novetat-entra .3s ease-out both; }
@@ -2050,6 +2050,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .mapa-neu .llegenda-mapa { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 .mapa-neu .llegenda-mapa > span { white-space: nowrap; }
 @media (max-width: 700px) { .mapa-int .leaflet-control-scale { display: none; } }   /* al mòbil l'atribució la tapava */
+@media (orientation: landscape) and (max-height: 500px) { .mapa-int:not(.mapa-gran) .leaflet-control-scale { display: none; } }   /* i de costat, també */
 
 
 /* Pàgines dels cims i de les estacions (cims/*.html, estacions/*.html, scripts/llocs.py) */
@@ -3601,6 +3602,7 @@ html.app-mobil header nav .seccions .et-seccions { display: none; }
   footer { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
   .tria-clima, .pest-barra, .cap-mini, .salt-fix { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
   .novetat, .avis-app { left: max(16px, env(safe-area-inset-left)); }
+  .cos-pagina > .visor { width: auto; margin-left: max(12px, env(safe-area-inset-left)); margin-right: max(12px, env(safe-area-inset-right)); }   /* sense això sortia per la dreta */
 }
 /* QA mòbil: textos llargs plegats (comu.js): 2 línies visibles + plec «Més detalls»; a l'ordinador, sencers */
 html.app-mobil .pl-tallat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
@@ -3663,7 +3665,8 @@ html.app-mobil .pest-barra, html.app-mobil .tria-clima { -webkit-backdrop-filter
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .97); } }
 /* Mapes al mòbil: l'atribució (Leaflet, ICGC, OSM, Sentinel-2) ocupava 3 línies a sobre del mapa. Ara una sola línia
    amb punts suspensius; tocar-la la desplega sencera (comu.js) */
-html.app-mobil .leaflet-control-attribution { max-width: calc(100vw - 72px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+html.app-mobil .leaflet-bottom.leaflet-right { max-width: 100%; }   /* de costat, el mapa de dins la pàgina és més estret que la pantalla */
+html.app-mobil .leaflet-control-attribution { box-sizing: border-box; max-width: min(100%, calc(100vw - 72px - env(safe-area-inset-left) - env(safe-area-inset-right))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 html.app-mobil .leaflet-control-attribution.attr-oberta { white-space: normal; }
 /* Amb la llista de capes oberta, els botons 3D i Previsió (a sota) quedaven mig tapats i tallats: s'amaguen fins que es plega */
 html.app-mobil .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded) .eina-mapa { visibility: hidden; }
@@ -3717,6 +3720,8 @@ header .idiomes { right: min(0px, calc((1200px - 100vw) / 2 + 24px)); }
 @supports (-webkit-touch-callout: none) and (height: 1lh) {
   html.app-mobil .pl-tallat { display: block; max-height: 2lh; }
   html.app-mobil .plega-p:not(.plega-obert), html.app-mobil #avanc-s { display: block; max-height: 3lh; }
+  /* El requadre té marge interior i es menjava mitja línia. El de baix passa a ser vora transparent, que no deixa veure la quarta */
+  html.app-mobil .cr-records.plega-p:not(.plega-obert) { max-height: calc(3lh + 1.1rem); padding-bottom: 0; border-bottom: .55rem solid transparent; }
 }
 @supports (-webkit-touch-callout: none) and (not (height: 1lh)) {
   html.app-mobil .pl-tallat, html.app-mobil .plega-p:not(.plega-obert), html.app-mobil #avanc-s { text-align: start; }
@@ -3749,6 +3754,9 @@ html.mapa-gran-obert .barra-app { visibility: hidden; }
 .mapa-gran .leaflet-top { top: env(safe-area-inset-top); }
 .mapa-gran .leaflet-top.leaflet-right { top: calc(58px + env(safe-area-inset-top)); }
 .mapa-gran .leaflet-bottom { bottom: env(safe-area-inset-bottom); }
+/* iPhone de costat: els botons dels dos costats no han de quedar sota l'illa (Dynamic Island) ni l'osca */
+.mapa-gran .leaflet-left { left: env(safe-area-inset-left); }
+.mapa-gran .leaflet-right { right: env(safe-area-inset-right); }
 .mapa-gran .qa-dos-dits { display: none; }
 .mg-avis { position: absolute; z-index: 1001; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translate(-50%, -8px); max-width: calc(100% - 140px); padding: 8px 14px;
   border-radius: 999px; background: rgba(5, 14, 30, .82); color: #fff; font-size: .9rem; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
@@ -4624,7 +4632,7 @@ html.app-mobil .mapa-gran .leaflet-top { top: auto; bottom: calc(26px + env(safe
 html.app-mobil .mapa-gran .leaflet-top.leaflet-right { top: auto; bottom: calc(26px + 56px + env(safe-area-inset-bottom)); }
 html.app-mobil .mapa-gran .leaflet-top .leaflet-control { margin-top: 0; margin-bottom: 10px; }
 html.app-mobil .mapa-gran > .mg-tanca { top: auto; bottom: calc(36px + env(safe-area-inset-bottom)); right: calc(10px + env(safe-area-inset-right)); width: 48px; height: 48px; }
-html.app-mobil .mapa-gran .leaflet-bottom.leaflet-left { bottom: calc(26px + env(safe-area-inset-bottom)); left: 64px; }
+html.app-mobil .mapa-gran .leaflet-bottom.leaflet-left { bottom: calc(26px + env(safe-area-inset-bottom)); left: calc(64px + env(safe-area-inset-left)); }
 @media (prefers-reduced-motion: reduce) { html.app-mobil .pest-barra.pb-baix { animation: none; } }
 @media print { .pb-buit, .pb-fi { display: none; } }
 /* Cortina «Abans i ara» a pantalla completa: la × també a baix, a l'abast del polze (el botó de mida, just a sobre) */
@@ -4761,6 +4769,10 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
 @keyframes gx-espera { to { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .boto-gruix[aria-busy="true"] svg { animation: none; } }
 @media (max-width: 700px) { .boto-gruix { min-height: 44px; } }
+/* Etiqueta «Nou» a la cantonada del botó: no ocupa lloc a la fila, i la data de caducitat és a index.html */
+.boto-gruix { position: relative; }
+.boto-nou { position: absolute; top: -10px; right: 10px; padding: 2px 8px; border: 1.5px solid var(--targeta-b); border-radius: var(--radi-pill); background: var(--ple); color: var(--ple-text); font-size: .72rem; font-weight: 700; line-height: 1.2; pointer-events: none; }
+.boto-nou[hidden] { display: none; }
 /* On no cap al costat del títol, comparteix fila amb «Altres regions» en lloc d'ocupar-ne una de sola */
 /* Capçalera de la portada al mòbil: el títol, la zona i, a sota, els dos botons iguals de costat. La barra de la
    temporada (.accions) no hi entra: els seus desplegables quedaven a mitja amplada, «202» i «c» */
@@ -4784,6 +4796,8 @@ html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top))
 /* Res no es posa sobre res: amb la llista de capes oberta, les llegendes i els avisos s'aparten; l'avís del mapa de fons va a dalt */
 html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa, .terreny-caixa, .fons-ko):not(.gx-caixa) { visibility: hidden; }
 html.app-mobil .mapa-gran .leaflet-control-layers-expanded { max-width: calc(100vw - 80px - env(safe-area-inset-left) - env(safe-area-inset-right)); box-sizing: border-box; }
+/* Leaflet calcula l'alçada de la llista sense comptar el botó de tancar ni la barra d'inici de l'iPhone: de costat, la primera capa quedava fora */
+html.app-mobil .mapa-gran .leaflet-control-layers-expanded .leaflet-control-layers-list { max-height: calc(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; }
 html.app-mobil .mapa-gran > .fons-ko { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
 html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(165px + env(safe-area-inset-top)); }
 @media (orientation: landscape) and (max-height: 500px) { html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(92px + env(safe-area-inset-top)); } }
@@ -4900,6 +4914,19 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
   header .sc-efem .sc-txt { flex-direction: column; align-items: flex-start; gap: 1px; }
   header .sc-efem .sc-hores { white-space: normal; }
 }
+/* Entremig, com ara un portàtil de 1920 px amb la pantalla al 125 % (1.536 px), també va al lateral: una columna estreta
+   al marge, amb el nom i l'arc a dalt i les hores a sota. Els dies amb efemèride no hi cap i es queda a la dreta */
+@media screen and (min-width: 1510px) and (max-width: 1759px) {
+  header .sol-cims:not(:has(.sc-efem)) { grid-area: auto; position: absolute; top: 0; left: calc((1200px - 100vw) / 2 + 16px); width: 132px; margin: 0; flex-direction: column; padding: 6px 8px 5px; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-tit { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 0 4px; margin: 0 0 2px;
+    font-size: .6rem; letter-spacing: .04em; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+  :is(:lang(es), :lang(en)) header .sol-cims:not(:has(.sc-efem)) .sc-tit small { display: none; }   /* el títol sol ja omple la línia */
+  header .sol-cims:not(:has(.sc-efem)) .sc-cim { display: grid; grid-template-columns: 1fr auto; gap: 0 4px; padding: 3px 0; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-cim + .sc-cim { box-shadow: none; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-txt { display: contents; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-arc { grid-area: 1 / 2; width: 24px; height: 12px; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-hores { grid-column: 1 / -1; }
+}
 /* Fitxa de lloc al mòbil: les dues columnes no s'eixamplen mai per una paraula llarga («Considerable», en anglès, treia les targetes de la pantalla) */
 @media (max-width: 700px) {
   #f-xifres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -4909,3 +4936,93 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
 /* Filtres de la llista de llocs: en pantalles estretes, sense icona, perquè hi càpiguen tots quatre sense lliscar */
 @media (max-width: 400px) { .m-filtre .ico { display: none; } }
 @media (max-width: 345px) { .m-filtre { padding-inline: 3px; font-size: .78rem; } .m-filtres { gap: 1px; } }
+
+/* ============================================================================================
+   Una lletra pròpia, una resposta gran i menys caixes (24-XII-2026)
+   1. Títols i xifres amb Sofia Sans Semi Condensed (OFL, vendor/lletra, 24 kB): estreta i de numerals clars, com la
+      retolació de camins i els mapes. El text corregut, els botons i els gràfics continuen amb la lletra del sistema.
+   2. Dins d'una secció blanca hi ha un sol nivell de panells, de fons gris blavós i sense marc (--panell). Dins d'un
+      panell no hi ha més caixes: les parts se separen amb una ratlla fina i espai.
+      Conserven el marc el mapa, les imatges, les taules, els avisos i tot el que es prem com un botó.
+   La capçalera de cada pàgina no canvia.
+   ============================================================================================ */
+@font-face { font-family: "Neu Xifres"; src: url("vendor/lletra/sofia-sans-sc.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: swap; }
+/* Mentre arriba: la lletra del sistema estreta fins a la mateixa amplada, perquè res no salti de lloc */
+@font-face { font-family: "Neu Xifres prov"; src: local("Arial"), local("Roboto"), local("Liberation Sans"); size-adjust: 88%; ascent-override: 102%; descent-override: 34%; line-gap-override: 0%; }
+:root {
+  --lletra-t: "Neu Xifres", "Neu Xifres prov", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sep: color-mix(in srgb, var(--text) 13%, transparent);   /* separa blocs dins d'una secció */
+  --panell: color-mix(in srgb, var(--targeta-a) 55%, var(--fons-base));   /* fons dels panells dins d'una secció */
+  --neu-panell: color-mix(in srgb, var(--text) 12%, var(--neu-text));   /* el blau dels enllaços sobre un panell: contrast AA */
+  --t-seccio: clamp(1.65rem, 1.4rem + .8vw, 2rem);              /* títol de secció */
+  --t-xifra: clamp(1.85rem, 1.6rem + .8vw, 2.3rem);             /* xifra d'una fitxa */
+  --t-resposta: clamp(2rem, 1.2rem + 3.4vw, 3.6rem);            /* la resposta de la portada: el text més gros del web */
+}
+main :is(h2, h3), section.bloc-main h2, .xifra .valor, .record b, .rd-v, .ra-x b, .orients b, .rc-v, .resposta-text, .m-frase, .cr-film-xifres b,
+#fz-nom, .fz-xifres b, .lh-pct, .m-pct, .enllac-pagina strong { font-family: var(--lletra-t); font-feature-settings: "tnum"; }
+
+/* Títols: mida segons el nivell; fora el guionet de color de sota, que no deia res */
+main h2 { font-size: var(--t-seccio); line-height: 1.12; letter-spacing: -.008em; border-bottom: 0; padding-bottom: 0; }
+main h2::after { content: none; }
+main h3 { font-size: 1.3rem; line-height: 1.2; letter-spacing: 0; }
+main :is(h2, h3) :is(.quan-img, .beta, .boto-ajuda) { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main .cr-titol { font-size: clamp(1.8rem, 1.4rem + 1.8vw, 2.6rem); line-height: 1.08; }
+main .grafic h3 { font-size: 1.2rem; line-height: 1.2; font-weight: 700; }
+main .m-h3, main .resposta-dia h3, main .ll-vista h3, main .ll-pag > h3 { font-size: 1.4rem; line-height: 1.15; }
+
+/* Portada: la pregunta és petita i la resposta, gran */
+#estat > .barra:first-child > h2 { font-size: 1.3rem; font-weight: 600; color: var(--suau); }
+#estat .resposta-curta { margin: var(--esp-2) 0 var(--esp-4); font-size: 1.12rem; }
+#estat .resposta-curta .rc-v { margin-bottom: var(--esp-2); font-size: var(--t-resposta); line-height: 1.02; font-weight: 750; letter-spacing: -.015em; }
+.ra-x b { font-size: var(--t-xifra); line-height: 1.05; }
+/* Al mòbil la mida segueix l'amplada: «Molt menys neu de l'habitual» omple just una línia i el text justificat no deixa forats */
+@media (max-width: 600px) { #estat .resposta-curta { font-size: 1.02rem; } #estat .resposta-curta .rc-v { font-size: clamp(1.5rem, calc((100vw - 42px) / 11.8), 2.6rem); line-height: 1.08; } .ra-x b { font-size: 1.45rem; } }
+
+/* Fitxes de xifra: panell gris sense marc */
+:is(.estat, .xifres, .dd-xifres, .gruix-cap) > .xifra, .records > .record { border: 0; border-radius: var(--radi); background: var(--panell); box-shadow: none; padding: var(--esp-3) var(--esp-4); }
+.xifres > .xifra { text-align: left; }
+.estat, .xifres, .records { gap: var(--esp-3); }
+.xifra .valor, .record b, .rd-v { font-size: var(--t-xifra); line-height: 1.1; letter-spacing: -.005em; font-weight: 750; }
+.record b, .rd-v { font-size: 1.7rem; }
+@media (max-width: 700px) { .ll-pag .estat .xifra.ll-ample .valor { font-size: var(--t-xifra); } }
+
+/* «Avui al Pirineu» i «Comparat amb l'habitual»: un panell cadascun, i a dins només ratlles */
+.resposta-dia { border: 0; border-radius: var(--radi); background: var(--panell); box-shadow: none; padding: var(--esp-4); }
+/* «Des d'ahir…»: la frase que obre el panell. Mentre arriben les dades reserva el seu espai (una línia a l'ordinador, tres al mòbil) */
+.rd-ahir { margin: 0 0 var(--esp-3); }
+.rd-ahir .rd-t { flex: 1; min-width: 0; }
+.rd-ahir.esq-l { min-height: 1.45em; }
+@media (max-width: 700px) { .rd-ahir.esq-l { min-height: 4.35em; } }
+.rd-graella { gap: var(--esp-3) var(--esp-5); }
+.rd-k { border: 0; border-left: 3px solid color-mix(in srgb, var(--neu) 35%, transparent); border-radius: 0; background: none; box-shadow: none; padding: 2px 18px 2px var(--esp-3); }
+.rd-v > * { flex: none; }
+@media (max-width: 600px) { .rd-k { padding-right: 0; } .rd-v { font-size: 1.28rem; } .rd-graella { gap: var(--esp-3) var(--esp-4); } }
+a.rd-k:hover, a.rd-k:focus-visible { transform: none; border-left-color: var(--neu); }
+.avanc-emb .avanc-clima { border: 0; border-radius: var(--radi); background: var(--panell); box-shadow: none; padding: var(--esp-4); }
+.avanc-clima b.avanc-n { font-family: var(--lletra-t); font-size: 1.4rem; line-height: 1.15; }
+
+/* Gràfics: panell gris sense marc */
+.grafics { gap: var(--esp-4); }
+.grafics > .grafic:not(.grafic-gran) { border: 0; border-radius: var(--radi); background: var(--panell); box-shadow: none; padding: var(--esp-3) var(--esp-3) var(--esp-2); }
+
+/* Llistes de cims, estacions, refugis i rutes: files d'una taula, no un centenar de botons. La ratlla de sota és la barra */
+.ll-altres { gap: var(--esp-2) var(--esp-5); padding: var(--esp-2) var(--esp-4) var(--esp-4); border-radius: var(--radi); background: var(--panell); }
+.ll-altres a, .ll-altres a:hover { border: 0; border-radius: 0; box-shadow: none; transform: none; }
+.ll-altres a { padding: 8px 0 9px; background-color: transparent;
+  background-image: linear-gradient(var(--c, var(--neu)), var(--c, var(--neu))), linear-gradient(var(--sep), var(--sep));
+  background-position: left bottom, left bottom; background-size: var(--pv) 3px, 100% 1px; }
+.ll-altres a:hover span:first-child { color: var(--neu-text); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) { .ll-altres { padding: var(--esp-1) var(--esp-3) var(--esp-3); } .ll-altres:not(.ll-rutes) { gap: 6px var(--esp-4); } .ll-altres:not(.ll-rutes) a, .ll-altres.ll-rutes a { padding-left: 0; padding-right: 0; } }
+.ll-altres b { font-family: var(--lletra-t); font-size: 1.12rem; }
+
+/* Sobre el gris, el blau dels textos i enllaços és un pèl més fosc (prova_lectura.js) */
+:is(.estat, .xifres, .dd-xifres, .gruix-cap) > .xifra, .records > .record, .resposta-dia, .avanc-emb .avanc-clima, .grafics > .grafic:not(.grafic-gran), .ll-altres { --neu: var(--neu-panell); --neu-text: var(--neu-panell); }
+.grafics > .grafic:not(.grafic-gran) .nota-grafic { opacity: 1; }
+@media (max-width: 600px) { .grafics > .grafic:not(.grafic-gran) { padding-left: 8px; padding-right: 8px; } }
+
+/* Enllaços a les altres pàgines, al peu de la portada */
+.amb-icones .enllac-pagina strong { font-size: 1.35rem; line-height: 1.15; }
+
+/* Crònica: l'article conserva el fons; a dins, ratlles */
+.cr-film-xifres > div { border: 0; border-top: 1px solid var(--sep); border-radius: 0; background: none; padding: var(--esp-2) 0 0; }
+.cr-article > .cr-grafic { border: 0; border-top: 1px solid var(--sep); border-radius: 0; background: none; box-shadow: none; padding: var(--esp-3) 0 0; }

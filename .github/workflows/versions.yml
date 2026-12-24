@@ -80,6 +80,10 @@ jobs:
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js
+
+      - name: Sol als cims (tres de diferents cada dia)
+        run: node .github/scripts/prova_sol_cims.js
+
       # El mapa 3D: relleu correcte a la vora de les dades i cap tessel·la calculada per res
       - name: Relleu i cua del mapa 3D
         run: node .github/scripts/prova_neu3d.js
@@ -111,6 +115,12 @@ jobs:
       # Un gruix que balla mitja nit no pot sortir en un post, i la pista d'un cim no pot contradir la solució
       - name: Dades del paquet d'Instagram
         run: python3 .github/scripts/prova_instagram_dades.py
+      # Els cinc tuits de cada dia: 60 dies seguits sense faltes ni repeticions, horaris i un Buffer de mentida
+      - name: Tuits del dia
+        run: |
+          python3 -c "import PIL, numpy, requests" 2>/dev/null || pip install -q -c requirements.txt pillow numpy requests
+          command -v hunspell > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-ca fonts-inter > /dev/null; }
+          python3 .github/scripts/prova_x.py
       # Les xifres: fitxers sencers, dins de rang i iguals a tot arreu. Aquí per a les propostes de canvi;
       # publica.yml ho torna a mirar abans de cada publicació, amb les dades del moment
       - name: Prova de les dades
