@@ -3,6 +3,35 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2026-12-24",
+   "tipus": "metode",
+   "titol": {
+    "ca": "Neu falsa de MODIS als hiverns des del 2024-25",
+    "es": "Nieve falsa de MODIS en los inviernos desde 2024-25",
+    "en": "False MODIS snow in winters since 2024-25"
+   },
+   "abans": {
+    "ca": "Dies de neu del 2024-25 i del 2025-26: 65 i 93 a tota l'àrea; 62 i 89 al vessant nord del Cadí.",
+    "es": "Días de nieve de 2024-25 y de 2025-26: 65 y 93 en toda el área; 62 y 89 en la vertiente norte del Cadí.",
+    "en": "Snow days in 2024-25 and 2025-26: 65 and 93 over the whole area; 62 and 89 on the northern side of the Cadí."
+   },
+   "ara": {
+    "ca": "66 i 92 a tota l'àrea; 54 i 80 al vessant nord del Cadí.",
+    "es": "66 y 92 en toda el área; 54 y 80 en la vertiente norte del Cadí.",
+    "en": "66 and 92 over the whole area; 54 and 80 on the northern side of the Cadí."
+   },
+   "motiu": {
+    "ca": "Els satèl·lits de MODIS passen amb el sol més baix que abans i a l'ombra veien neu on no n'hi havia. De novembre a febrer ara es fa servir VIIRS, que no ha canviat d'hora.",
+    "es": "Los satélites de MODIS pasan con el sol más bajo que antes y en la sombra veían nieve donde no la había. De noviembre a febrero ahora se usa VIIRS, que no ha cambiado de hora.",
+    "en": "The MODIS satellites pass with a lower sun than before and in the shade they saw snow where there was none. From November to February we now use VIIRS, whose overpass time has not changed."
+   },
+   "abast": {
+    "ca": "Clima i tendències, i les comparacions amb els anys des del 2000. No canvien les xifres de Sentinel-2 ni el catàleg de nevades.",
+    "es": "Clima y tendencias, y las comparaciones con los años desde 2000. No cambian las cifras de Sentinel-2 ni el catálogo de nevadas.",
+    "en": "Climate and trends, and the comparisons with the years since 2000. The Sentinel-2 figures and the snowfall catalogue do not change."
+   }
+  },
+  {
    "data": "2026-12-23",
    "tipus": "error",
    "titol": {
@@ -61,76 +90,265 @@
    }
   },
   {
-   "data": "2026-12-22", "tipus": "error",
-   "titol": {"ca": "Validació: el gruix de les estacions d'abans del 15 de novembre de 2021 era deu vegades massa gran", "es": "Validación: el espesor de las estaciones anterior al 15 de noviembre de 2021 era diez veces demasiado grande", "en": "Validation: station snow depth before 15 November 2021 was ten times too large"},
-   "abans": {"ca": "Sentinel-2: 87,2 % d'encert, kappa 0,74, detecció 88,7 %, falsa alarma 10,7 %", "es": "Sentinel-2: 87,2 % de acierto, kappa 0,74, detección 88,7 %, falsa alarma 10,7 %", "en": "Sentinel-2: 87.2 % accuracy, kappa 0.74, detection 88.7 %, false alarm 10.7 %"},
-   "ara": {"ca": "87,1 % d'encert, kappa 0,74, detecció 89,9 %, falsa alarma 12,2 %", "es": "87,1 % de acierto, kappa 0,74, detección 89,9 %, falsa alarma 12,2 %", "en": "87.1 % accuracy, kappa 0.74, detection 89.9 %, false alarm 12.2 %"},
-   "motiu": {"ca": "Fins al 14 de novembre de 2021 la font dona el gruix en mil·límetres, i el llegíem en centímetres.", "es": "Hasta el 14 de noviembre de 2021 la fuente da el espesor en milímetros, y lo leíamos en centímetros.", "en": "Until 14 November 2021 the source gives depth in millimetres, and we read it as centimetres."},
-   "abast": {"ca": "Validació amb les estacions i proves que en depenen. Hi falten 4.772 dies d'estació amb neu, gairebé tots amb més de 60 cm, que el filtre havia descartat. No canvia cap superfície ni cap cota.", "es": "Validación con las estaciones y pruebas que dependen de ella. Faltan 4.772 días de estación con nieve, casi todos con más de 60 cm, que el filtro había descartado. No cambia ninguna superficie ni cota.", "en": "Validation against the stations and the tests that depend on it. Still missing are 4,772 station-days with snow, nearly all deeper than 60 cm, which the filter had discarded. No snow-covered area or snow line changes."}
+   "data": "2026-12-22",
+   "tipus": "error",
+   "titol": {
+    "ca": "Validació: el gruix de les estacions d'abans del 15 de novembre de 2021 era deu vegades massa gran",
+    "es": "Validación: el espesor de las estaciones anterior al 15 de noviembre de 2021 era diez veces demasiado grande",
+    "en": "Validation: station snow depth before 15 November 2021 was ten times too large"
+   },
+   "abans": {
+    "ca": "Sentinel-2: 87,2 % d'encert, kappa 0,74, detecció 88,7 %, falsa alarma 10,7 %",
+    "es": "Sentinel-2: 87,2 % de acierto, kappa 0,74, detección 88,7 %, falsa alarma 10,7 %",
+    "en": "Sentinel-2: 87.2 % accuracy, kappa 0.74, detection 88.7 %, false alarm 10.7 %"
+   },
+   "ara": {
+    "ca": "87,1 % d'encert, kappa 0,74, detecció 89,9 %, falsa alarma 12,2 %",
+    "es": "87,1 % de acierto, kappa 0,74, detección 89,9 %, falsa alarma 12,2 %",
+    "en": "87.1 % accuracy, kappa 0.74, detection 89.9 %, false alarm 12.2 %"
+   },
+   "motiu": {
+    "ca": "Fins al 14 de novembre de 2021 la font dona el gruix en mil·límetres, i el llegíem en centímetres.",
+    "es": "Hasta el 14 de noviembre de 2021 la fuente da el espesor en milímetros, y lo leíamos en centímetros.",
+    "en": "Until 14 November 2021 the source gives depth in millimetres, and we read it as centimetres."
+   },
+   "abast": {
+    "ca": "Validació amb les estacions i proves que en depenen. Hi falten 4.772 dies d'estació amb neu, gairebé tots amb més de 60 cm, que el filtre havia descartat. No canvia cap superfície ni cap cota.",
+    "es": "Validación con las estaciones y pruebas que dependen de ella. Faltan 4.772 días de estación con nieve, casi todos con más de 60 cm, que el filtro había descartado. No cambia ninguna superficie ni cota.",
+    "en": "Validation against the stations and the tests that depend on it. Still missing are 4,772 station-days with snow, nearly all deeper than 60 cm, which the filter had discarded. No snow-covered area or snow line changes."
+   }
   },
   {
-   "data": "2026-12-22", "tipus": "error",
-   "titol": {"ca": "Fitxes d'«A la muntanya»: estacions i refugis mal situats al mapa", "es": "Fichas de «En la montaña»: estaciones y refugios mal situados en el mapa", "en": "Mountain page: ski resorts and huts misplaced on the map"},
-   "abans": {"ca": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, refugi Ventosa i Calvell 12 % (imatge del 15 de desembre)", "es": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, refugio Ventosa i Calvell 12 % (imagen del 15 de diciembre)", "en": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, Ventosa i Calvell hut 12 % (15 December image)"},
-   "ara": {"ca": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, refugi Ventosa i Calvell 33 %", "es": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, refugio Ventosa i Calvell 33 %", "en": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, Ventosa i Calvell hut 33 %"},
-   "motiu": {"ca": "El punt de cada estació era massa avall i el d'alguns refugis, fins a 5 km fora de lloc.", "es": "El punto de cada estación estaba demasiado abajo y el de algunos refugios, hasta 5 km fuera de sitio.", "en": "Each resort's point was too low, and some huts were up to 5 km off."},
-   "abast": {"ca": "El % de neu de les estacions i dels refugis moguts. Lles ja no dona % de pistes: les que comptàvem eren d'Aransa. Les rutes no canvien.", "es": "El % de nieve de las estaciones y de los refugios movidos. Lles ya no da % de pistas: las que contábamos eran de Aransa. Las rutas no cambian.", "en": "The snow % of the resorts and huts that moved. Lles no longer shows a piste %: the ones we counted belong to Aransa. Routes do not change."}
+   "data": "2026-12-22",
+   "tipus": "error",
+   "titol": {
+    "ca": "Fitxes d'«A la muntanya»: estacions i refugis mal situats al mapa",
+    "es": "Fichas de «En la montaña»: estaciones y refugios mal situados en el mapa",
+    "en": "Mountain page: ski resorts and huts misplaced on the map"
+   },
+   "abans": {
+    "ca": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, refugi Ventosa i Calvell 12 % (imatge del 15 de desembre)",
+    "es": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, refugio Ventosa i Calvell 12 % (imagen del 15 de diciembre)",
+    "en": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, Ventosa i Calvell hut 12 % (15 December image)"
+   },
+   "ara": {
+    "ca": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, refugi Ventosa i Calvell 33 %",
+    "es": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, refugio Ventosa i Calvell 33 %",
+    "en": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, Ventosa i Calvell hut 33 %"
+   },
+   "motiu": {
+    "ca": "El punt de cada estació era massa avall i el d'alguns refugis, fins a 5 km fora de lloc.",
+    "es": "El punto de cada estación estaba demasiado abajo y el de algunos refugios, hasta 5 km fuera de sitio.",
+    "en": "Each resort's point was too low, and some huts were up to 5 km off."
+   },
+   "abast": {
+    "ca": "El % de neu de les estacions i dels refugis moguts. Lles ja no dona % de pistes: les que comptàvem eren d'Aransa. Les rutes no canvien.",
+    "es": "El % de nieve de las estaciones y de los refugios movidos. Lles ya no da % de pistas: las que contábamos eran de Aransa. Las rutas no cambian.",
+    "en": "The snow % of the resorts and huts that moved. Lles no longer shows a piste %: the ones we counted belong to Aransa. Routes do not change."
+   }
   },
   {
-   "data": "2026-12-22", "tipus": "error",
-   "titol": {"ca": "% de l'habitual: el valor era d'un dia abans", "es": "% de lo habitual: el valor era de un día antes", "en": "% of normal: the value was from the day before"},
-   "abans": {"ca": "30 de novembre: 84 % al web i 92 % a la crònica", "es": "30 de noviembre: 84 % en la web y 92 % en la crónica", "en": "30 November: 84 % on the website and 92 % in the weekly report"},
-   "ara": {"ca": "66 %", "es": "66 %", "en": "66 %"},
-   "motiu": {"ca": "La sèrie es calculava cada dos dies i, si la imatge queia entremig, es prenia el valor del dia anterior. Ara es calcula cada dia.", "es": "La serie se calculaba cada dos días y, si la imagen caía en medio, se tomaba el valor del día anterior. Ahora se calcula cada día.", "en": "The series was computed every two days and, when the image fell in between, the previous day's value was used. It is now computed daily."},
-   "abast": {"ca": "Cròniques del 23 i del 30 de novembre i del 7 de desembre i informe de novembre, refets amb una nota. Les superfícies en km² no canvien.", "es": "Crónicas del 23 y del 30 de noviembre y del 7 de diciembre e informe de noviembre, rehechos con una nota. Las superficies en km² no cambian.", "en": "The 23 November, 30 November and 7 December weekly reports and the November report were redone with a note. The km² figures do not change."}
+   "data": "2026-12-22",
+   "tipus": "error",
+   "titol": {
+    "ca": "% de l'habitual: el valor era d'un dia abans",
+    "es": "% de lo habitual: el valor era de un día antes",
+    "en": "% of normal: the value was from the day before"
+   },
+   "abans": {
+    "ca": "30 de novembre: 84 % al web i 92 % a la crònica",
+    "es": "30 de noviembre: 84 % en la web y 92 % en la crónica",
+    "en": "30 November: 84 % on the website and 92 % in the weekly report"
+   },
+   "ara": {
+    "ca": "66 %",
+    "es": "66 %",
+    "en": "66 %"
+   },
+   "motiu": {
+    "ca": "La sèrie es calculava cada dos dies i, si la imatge queia entremig, es prenia el valor del dia anterior. Ara es calcula cada dia.",
+    "es": "La serie se calculaba cada dos días y, si la imagen caía en medio, se tomaba el valor del día anterior. Ahora se calcula cada día.",
+    "en": "The series was computed every two days and, when the image fell in between, the previous day's value was used. It is now computed daily."
+   },
+   "abast": {
+    "ca": "Cròniques del 23 i del 30 de novembre i del 7 de desembre i informe de novembre, refets amb una nota. Les superfícies en km² no canvien.",
+    "es": "Crónicas del 23 y del 30 de noviembre y del 7 de diciembre e informe de noviembre, rehechos con una nota. Las superficies en km² no cambian.",
+    "en": "The 23 November, 30 November and 7 December weekly reports and the November report were redone with a note. The km² figures do not change."
+   }
   },
   {
-   "data": "2026-12-22", "tipus": "error",
-   "titol": {"ca": "Cota de neu: 299 textos deien una causa equivocada", "es": "Cota de nieve: 299 textos daban una causa equivocada", "en": "Snow line: 299 texts gave the wrong reason"},
-   "abans": {"ca": "«El % nevat no arriba al 50 %»", "es": "«El % nevado no llega al 50 %»", "en": "“Snow cover does not reach 50 %”"},
-   "ara": {"ca": "«No es pot ajustar una cota fiable»", "es": "«No se puede ajustar una cota fiable»", "en": "“No reliable snow line can be fitted”"},
-   "motiu": {"ca": "Alguna franja sí que arribava al 50 %, però les dades no permetien donar una cota fiable.", "es": "Alguna franja sí llegaba al 50 %, pero los datos no permitían dar una cota fiable.", "en": "Some bands did reach 50 %, but the data did not allow a reliable snow line."},
-   "abast": {"ca": "76 textos de zona i 223 d'orientació, des del 2017. Cap cota ni cap superfície no canvia.", "es": "76 textos de zona y 223 de orientación, desde 2017. No cambia ninguna cota ni superficie.", "en": "76 zone texts and 223 aspect texts, since 2017. No snow line or area changes."}
+   "data": "2026-12-22",
+   "tipus": "error",
+   "titol": {
+    "ca": "Cota de neu: 299 textos deien una causa equivocada",
+    "es": "Cota de nieve: 299 textos daban una causa equivocada",
+    "en": "Snow line: 299 texts gave the wrong reason"
+   },
+   "abans": {
+    "ca": "«El % nevat no arriba al 50 %»",
+    "es": "«El % nevado no llega al 50 %»",
+    "en": "“Snow cover does not reach 50 %”"
+   },
+   "ara": {
+    "ca": "«No es pot ajustar una cota fiable»",
+    "es": "«No se puede ajustar una cota fiable»",
+    "en": "“No reliable snow line can be fitted”"
+   },
+   "motiu": {
+    "ca": "Alguna franja sí que arribava al 50 %, però les dades no permetien donar una cota fiable.",
+    "es": "Alguna franja sí llegaba al 50 %, pero los datos no permitían dar una cota fiable.",
+    "en": "Some bands did reach 50 %, but the data did not allow a reliable snow line."
+   },
+   "abast": {
+    "ca": "76 textos de zona i 223 d'orientació, des del 2017. Cap cota ni cap superfície no canvia.",
+    "es": "76 textos de zona y 223 de orientación, desde 2017. No cambia ninguna cota ni superficie.",
+    "en": "76 zone texts and 223 aspect texts, since 2017. No snow line or area changes."
+   }
   },
   {
-   "data": "2026-12-22", "tipus": "error",
-   "titol": {"ca": "Perill d'allaus: es mostrava només el primer grau del butlletí", "es": "Peligro de aludes: solo se mostraba el primer grado del boletín", "en": "Avalanche danger: only the bulletin's first level was shown"},
-   "abans": {"ca": "Aran, 21 de desembre: grau 2", "es": "Arán, 21 de diciembre: grado 2", "en": "Aran, 21 December: level 2"},
-   "ara": {"ca": "Grau 3, el més alt dels dos que donava l'ICGC", "es": "Grado 3, el más alto de los dos que daba el ICGC", "en": "Level 3, the higher of the two given by the ICGC"},
-   "motiu": {"ca": "Quan el perill canvia amb l'altitud, l'hora o el dia, el butlletí dona dos graus. Ara es mostra sempre el més alt, i cap si el butlletí ha caducat.", "es": "Cuando el peligro cambia con la altitud, la hora o el día, el boletín da dos grados. Ahora se muestra siempre el más alto, y ninguno si el boletín ha caducado.", "en": "When danger changes with elevation, time or day, the bulletin gives two levels. The highest is now always shown, and none if the bulletin has expired."},
-   "abast": {"ca": "Totes les pàgines que mostren el perill d'allaus. El butlletí oficial de l'ICGC era correcte i és el que mana.", "es": "Todas las páginas que muestran el peligro de aludes. El boletín oficial del ICGC era correcto y es el que manda.", "en": "Every page showing avalanche danger. The official ICGC bulletin was correct and always prevails."}
+   "data": "2026-12-22",
+   "tipus": "error",
+   "titol": {
+    "ca": "Perill d'allaus: es mostrava només el primer grau del butlletí",
+    "es": "Peligro de aludes: solo se mostraba el primer grado del boletín",
+    "en": "Avalanche danger: only the bulletin's first level was shown"
+   },
+   "abans": {
+    "ca": "Aran, 21 de desembre: grau 2",
+    "es": "Arán, 21 de diciembre: grado 2",
+    "en": "Aran, 21 December: level 2"
+   },
+   "ara": {
+    "ca": "Grau 3, el més alt dels dos que donava l'ICGC",
+    "es": "Grado 3, el más alto de los dos que daba el ICGC",
+    "en": "Level 3, the higher of the two given by the ICGC"
+   },
+   "motiu": {
+    "ca": "Quan el perill canvia amb l'altitud, l'hora o el dia, el butlletí dona dos graus. Ara es mostra sempre el més alt, i cap si el butlletí ha caducat.",
+    "es": "Cuando el peligro cambia con la altitud, la hora o el día, el boletín da dos grados. Ahora se muestra siempre el más alto, y ninguno si el boletín ha caducado.",
+    "en": "When danger changes with elevation, time or day, the bulletin gives two levels. The highest is now always shown, and none if the bulletin has expired."
+   },
+   "abast": {
+    "ca": "Totes les pàgines que mostren el perill d'allaus. El butlletí oficial de l'ICGC era correcte i és el que mana.",
+    "es": "Todas las páginas que muestran el peligro de aludes. El boletín oficial del ICGC era correcto y es el que manda.",
+    "en": "Every page showing avalanche danger. The official ICGC bulletin was correct and always prevails."
+   }
   },
   {
-   "data": "2026-12-22", "tipus": "metode",
-   "titol": {"ca": "Isoterma de 0 °C a l'hivern: tendència més baixa", "es": "Isoterma de 0 °C en invierno: tendencia más baja", "en": "Winter 0 °C isotherm: smaller trend"},
-   "abans": {"ca": "+237 m per dècada (18 hiverns)", "es": "+237 m por década (18 inviernos)", "en": "+237 m per decade (18 winters)"},
-   "ara": {"ca": "+158 m per dècada (24 hiverns; interval del 95 %, de +33 a +294)", "es": "+158 m por década (24 inviernos; intervalo del 95 %, de +33 a +294)", "en": "+158 m per decade (24 winters; 95 % interval, +33 to +294)"},
-   "motiu": {"ca": "Ara es calcula sempre amb les mateixes 10 estacions, i no amb les que hi havia cada any.", "es": "Ahora se calcula siempre con las mismas 10 estaciones, y no con las que había cada año.", "en": "It is now always computed with the same 10 stations, not with those available each year."},
-   "abast": {"ca": "Pàgina Clima i tendències i nota tècnica.", "es": "Página Clima y tendencias y nota técnica.", "en": "Climate and trends page and technical note."}
+   "data": "2026-12-22",
+   "tipus": "metode",
+   "titol": {
+    "ca": "Isoterma de 0 °C a l'hivern: tendència més baixa",
+    "es": "Isoterma de 0 °C en invierno: tendencia más baja",
+    "en": "Winter 0 °C isotherm: smaller trend"
+   },
+   "abans": {
+    "ca": "+237 m per dècada (18 hiverns)",
+    "es": "+237 m por década (18 inviernos)",
+    "en": "+237 m per decade (18 winters)"
+   },
+   "ara": {
+    "ca": "+158 m per dècada (24 hiverns; interval del 95 %, de +33 a +294)",
+    "es": "+158 m por década (24 inviernos; intervalo del 95 %, de +33 a +294)",
+    "en": "+158 m per decade (24 winters; 95 % interval, +33 to +294)"
+   },
+   "motiu": {
+    "ca": "Ara es calcula sempre amb les mateixes 10 estacions, i no amb les que hi havia cada any.",
+    "es": "Ahora se calcula siempre con las mismas 10 estaciones, y no con las que había cada año.",
+    "en": "It is now always computed with the same 10 stations, not with those available each year."
+   },
+   "abast": {
+    "ca": "Pàgina Clima i tendències i nota tècnica.",
+    "es": "Página Clima y tendencias y nota técnica.",
+    "en": "Climate and trends page and technical note."
+   }
   },
   {
-   "data": "2026-12-21", "tipus": "metode",
-   "titol": {"ca": "% de l'habitual: regla més estricta per omplir els dies sense imatge", "es": "% de lo habitual: regla más estricta para rellenar los días sin imagen", "en": "% of normal: stricter rule for days without an image"},
-   "abans": {"ca": "15 de desembre: 33 %", "es": "15 de diciembre: 33 %", "en": "15 December: 33 %"},
-   "ara": {"ca": "31 %", "es": "31 %", "en": "31 %"},
-   "motiu": {"ca": "Només s'uneixen imatges clares separades 15 dies o menys (abans, 35) i ja no se suposa que l'1 de novembre no hi ha neu.", "es": "Solo se unen imágenes despejadas separadas 15 días o menos (antes, 35) y ya no se supone que el 1 de noviembre no hay nieve.", "en": "Only clear images 15 days apart or less are joined (previously 35), and 1 November is no longer assumed to be snow-free."},
-   "abast": {"ca": "Tots els % de l'habitual i els gràfics de temporades.", "es": "Todos los % de lo habitual y los gráficos de temporadas.", "en": "Every % of normal and the season charts."}
+   "data": "2026-12-21",
+   "tipus": "metode",
+   "titol": {
+    "ca": "% de l'habitual: regla més estricta per omplir els dies sense imatge",
+    "es": "% de lo habitual: regla más estricta para rellenar los días sin imagen",
+    "en": "% of normal: stricter rule for days without an image"
+   },
+   "abans": {
+    "ca": "15 de desembre: 33 %",
+    "es": "15 de diciembre: 33 %",
+    "en": "15 December: 33 %"
+   },
+   "ara": {
+    "ca": "31 %",
+    "es": "31 %",
+    "en": "31 %"
+   },
+   "motiu": {
+    "ca": "Només s'uneixen imatges clares separades 15 dies o menys (abans, 35) i ja no se suposa que l'1 de novembre no hi ha neu.",
+    "es": "Solo se unen imágenes despejadas separadas 15 días o menos (antes, 35) y ya no se supone que el 1 de noviembre no hay nieve.",
+    "en": "Only clear images 15 days apart or less are joined (previously 35), and 1 November is no longer assumed to be snow-free."
+   },
+   "abast": {
+    "ca": "Tots els % de l'habitual i els gràfics de temporades.",
+    "es": "Todos los % de lo habitual y los gráficos de temporadas.",
+    "en": "Every % of normal and the season charts."
+   }
   },
   {
-   "data": "2026-12-21", "tipus": "metode",
-   "titol": {"ca": "Sèries per zones: fora els dies massa tapats", "es": "Series por zonas: fuera los días demasiado cubiertos", "en": "Zone series: days with too much cloud removed"},
-   "abans": {"ca": "Comptaven els dies en què no es veia més de la meitat de la zona", "es": "Contaban los días en que no se veía más de la mitad de la zona", "en": "Days with more than half of the zone hidden were counted"},
-   "ara": {"ca": "Aquests dies ja no compten", "es": "Estos días ya no cuentan", "en": "Those days no longer count"},
-   "motiu": {"ca": "Sota els núvols la neu s'estima, i amb tan poc terreny visible l'estimació surt massa alta.", "es": "Bajo las nubes la nieve se estima, y con tan poco terreno visible la estimación sale demasiado alta.", "en": "Snow under clouds is estimated, and with so little ground visible the estimate comes out too high."},
-   "abast": {"ca": "Gràfics de temporades i comparacions de cada zona.", "es": "Gráficos de temporadas y comparaciones de cada zona.", "en": "Season charts and comparisons for each zone."}
+   "data": "2026-12-21",
+   "tipus": "metode",
+   "titol": {
+    "ca": "Sèries per zones: fora els dies massa tapats",
+    "es": "Series por zonas: fuera los días demasiado cubiertos",
+    "en": "Zone series: days with too much cloud removed"
+   },
+   "abans": {
+    "ca": "Comptaven els dies en què no es veia més de la meitat de la zona",
+    "es": "Contaban los días en que no se veía más de la mitad de la zona",
+    "en": "Days with more than half of the zone hidden were counted"
+   },
+   "ara": {
+    "ca": "Aquests dies ja no compten",
+    "es": "Estos días ya no cuentan",
+    "en": "Those days no longer count"
+   },
+   "motiu": {
+    "ca": "Sota els núvols la neu s'estima, i amb tan poc terreny visible l'estimació surt massa alta.",
+    "es": "Bajo las nubes la nieve se estima, y con tan poco terreno visible la estimación sale demasiado alta.",
+    "en": "Snow under clouds is estimated, and with so little ground visible the estimate comes out too high."
+   },
+   "abast": {
+    "ca": "Gràfics de temporades i comparacions de cada zona.",
+    "es": "Gráficos de temporadas y comparaciones de cada zona.",
+    "en": "Season charts and comparisons for each zone."
+   }
   },
   {
-   "data": "2026-12-20", "tipus": "metode",
-   "titol": {"ca": "Gruix de neu a les estacions: la mateixa lectura que el Meteocat", "es": "Espesor de nieve en las estaciones: la misma lectura que el Meteocat", "en": "Snow depth at stations: the same reading as Meteocat"},
-   "abans": {"ca": "Mediana de les tres últimes lectures, menys la desviació del sensor", "es": "Mediana de las tres últimas lecturas, menos la desviación del sensor", "en": "Median of the last three readings, minus the sensor offset"},
-   "ara": {"ca": "L'última lectura, sense retocar", "es": "La última lectura, sin retocar", "en": "The latest reading, unadjusted"},
-   "motiu": {"ca": "Els centímetres no coincidien amb els de meteo.cat. Només es descarten els pics impossibles del sensor.", "es": "Los centímetros no coincidían con los de meteo.cat. Solo se descartan los picos imposibles del sensor.", "en": "The centimetres did not match meteo.cat. Only impossible sensor spikes are discarded."},
-   "abast": {"ca": "Gruixos de les estacions XEMA a tot el web.", "es": "Espesores de las estaciones XEMA en toda la web.", "en": "XEMA station depths across the website."}
+   "data": "2026-12-20",
+   "tipus": "metode",
+   "titol": {
+    "ca": "Gruix de neu a les estacions: la mateixa lectura que el Meteocat",
+    "es": "Espesor de nieve en las estaciones: la misma lectura que el Meteocat",
+    "en": "Snow depth at stations: the same reading as Meteocat"
+   },
+   "abans": {
+    "ca": "Mediana de les tres últimes lectures, menys la desviació del sensor",
+    "es": "Mediana de las tres últimas lecturas, menos la desviación del sensor",
+    "en": "Median of the last three readings, minus the sensor offset"
+   },
+   "ara": {
+    "ca": "L'última lectura, sense retocar",
+    "es": "La última lectura, sin retocar",
+    "en": "The latest reading, unadjusted"
+   },
+   "motiu": {
+    "ca": "Els centímetres no coincidien amb els de meteo.cat. Només es descarten els pics impossibles del sensor.",
+    "es": "Los centímetros no coincidían con los de meteo.cat. Solo se descartan los picos imposibles del sensor.",
+    "en": "The centimetres did not match meteo.cat. Only impossible sensor spikes are discarded."
+   },
+   "abast": {
+    "ca": "Gruixos de les estacions XEMA a tot el web.",
+    "es": "Espesores de las estaciones XEMA en toda la web.",
+    "en": "XEMA station depths across the website."
+   }
   }
  ]
 }

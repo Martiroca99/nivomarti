@@ -45,8 +45,11 @@ import json
 import math
 import os
 import statistics as st
+import sys
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+from modis_original import original  # noqa: E402
 D = lambda *p: os.path.join(ARREL, 'dades', *p)
 ZT = "Tota l'àrea"
 LLINDAR_CM = 2          # com a la validació de la detecció (validacio.json)
@@ -727,14 +730,16 @@ ZONA_OMBRA = 'Vessant Nord del Cadí - Moixeró'
 
 def modis_hiverns():
     """MODIS de novembre a febrer, fins al 2023-24 i cada temporada des del 2024-25, amb dues referències:
-    - Sentinel-2: diferència en punts (MODIS - Sentinel-2) del % nevat de la zona els dies d'imatge de Sentinel-2. És la
-      sèrie que surt a Clima (Terra + Aqua, suavitzada). Només dies que tots dos veuen almenys el 50 % (Sentinel-2, de la
+    - Sentinel-2: diferència en punts (MODIS - Sentinel-2) del % nevat de la zona els dies d'imatge de Sentinel-2. Amb la
+      sèrie de MODIS sense corregir (Terra + Aqua, suavitzada) i amb la que surt a Clima, corregida amb VIIRS
+      (scripts/clima_viirs.py). «correccio»: error absolut mitjà de totes dues a les 7 zones. Només dies que tots dos veuen almenys el 50 % (Sentinel-2, de la
       zona; MODIS, de tota l'àrea).
     - Estacions XEMA: només Terra, i només els dies i estacions que també veu clar Sentinel-2."""
     import csv
     serie = llegeix('serie.json')
-    dif = {}                                # zona -> temporada -> diferències
-    clima = {}
+    dif, dif_c = {}, {}                     # zona -> temporada -> diferències (MODIS, i la sèrie corregida amb VIIRS)
+    errors = {'nov_des': [], 'gen_feb': []}  # error absolut (MODIS, corregida) de cada zona i dia de les temporades corregides
+    clima, originals = {}, {}
     for d in serie['dies']:
         data = dt.date.fromisoformat(d['data'])
         t = temporada(d['data'])
@@ -745,19 +750,25 @@ def modis_hiverns():
                 clima[t] = llegeix('clima', 'temporada_%d.json' % t)
             except OSError:
                 clima[t] = None
-        c = clima[t]
-        if not c:
+        corr = clima[t]
+        if not corr:
             continue
+        c = originals.setdefault(t, original(corr))
         i = (data - dt.date.fromisoformat(c['inici'])).days
         clar = c['modis']['clar']
         if not 0 <= i < len(clar) or clar[i] is None or clar[i] < MIN_VIST:
             continue
-        for z in (ZT, ZONA_OMBRA):
+        for z in c['modis']['zones']:
             s = d['zones'].get(z) or {}
             m = c['modis']['zones'][z]['total'][i]
             if m is None or s.get('pct_nevat') is None or (s.get('pct_sense_dades') or 0) > 100 - MIN_VIST:
                 continue
             dif.setdefault(z, {}).setdefault(t, []).append(m - s['pct_nevat'])
+            if corr['modis'].get('correccio'):
+                m2 = corr['modis']['zones'][z]['total'][i]
+                dif_c.setdefault(z, {}).setdefault(t, []).append(m2 - s['pct_nevat'])
+                if z != ZT:
+                    errors['nov_des' if data.month >= 11 else 'gen_feb'].append((abs(m - s['pct_nevat']), abs(m2 - s['pct_nevat'])))
     s2, md = {}, {}
     with open(D('validacio_parelles.csv'), encoding='utf-8') as fh:
         for r in csv.DictReader(fh):
@@ -775,6 +786,9 @@ def modis_hiverns():
                 mt = [st.mean(l) for l in per.values() if l]
                 out['sentinel2'][clau] = {'dif_punts': round(st.mean(tots), 1), 'n': len(tots),
                                           'min_temporada': round(min(mt), 1), 'max_temporada': round(max(mt), 1)}
+                nous = [v for t in ts for v in dif_c.get(z, {}).get(t) or []]
+                if len(nous) == len(tots):
+                    out['sentinel2'][clau]['dif_corregida'] = round(st.mean(nous), 1)
         ks = [k for k in comuns if temporada(k[1]) in ts]
         if ks:
             par = lambda q: matriu_parelles([(q[k]['satel_lit_neu'] == '1', q[k]['neu_terreny'] == '1') for k in ks])
@@ -793,6 +807,8 @@ def modis_hiverns():
     if ultima is None:
         return None
     return {'mesos': list(MESOS_HIVERN), 'min_vist_pct': MIN_VIST, 'zona_ombra': ZONA_OMBRA,
+            'correccio': {k: {'n': len(v), 'error_modis': round(st.mean(a for a, _ in v), 1), 'error_corregida': round(st.mean(b for _, b in v), 1)}
+                          for k, v in errors.items() if v},
             'abans': grup(list(range(MODIS_PRIMER, MODIS_CANVI))),
             'despres': [grup([t]) for t in range(MODIS_CANVI, ultima + 1)]}
 

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=d10c825c"></script>
+  <script src="i18n/en.js?v=2b712e39"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="estil.min.css?v=29aa336f">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
+  @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -641,12 +642,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p><b>MODIS winters since 2024-25, on their own</b></p>
   <p id="mh-resum"></p>
   <p id="mh-causa">The most likely cause is that the MODIS satellites now pass at a different time: in winter the sun is lower when they pass, and in the shade they see snow where there is none.</p>
+  <p id="mh-correccio">So, since 2024-25, Climate and trends uses VIIRS from November to February.</p>
+  <p id="mh-error"></p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-hiverns">
     <thead><tr><th>November to February</th><th class="n">Whole area</th><th class="n">Northern side of the Cadí</th><th class="n">MODIS agreement</th><th class="n">Sentinel-2 agreement</th></tr></thead>
     <tbody></tbody>
   </table></div>
   <details class="plec"><summary>How to read the table</summary>
-  <p class="nota-grafic"><b>Whole area and northern side of the Cadí:</b> percentage points of snow cover that MODIS (Terra and Aqua, the Climate and trends series) gives above Sentinel-2. Only days when both see at least half of the terrain count.</p>
+  <p class="nota-grafic"><b>Whole area and northern side of the Cadí:</b> percentage points of snow cover that MODIS (Terra and Aqua, uncorrected) gives above Sentinel-2. “Corrected” is the Climate and trends series, with VIIRS. Only days when both see at least half of the terrain count.</p>
   <p class="nota-grafic"><b>Agreement:</b> % of days when each satellite matches the stations, on the same days and at the same places. Here MODIS is Terra only.</p>
   <p class="nota-grafic"><span id="mh-estacions"></span> <span id="mh-2024"></span></p>
   </details>
@@ -783,6 +786,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=189"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=35" defer></script>
+<script src="validacio.js?v=36" defer></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-23T19:20Z",
+ "generat": "2026-12-24T07:54Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -3187,6 +3187,18 @@
   ],
   "min_vist_pct": 50,
   "zona_ombra": "Vessant Nord del Cadí - Moixeró",
+  "correccio": {
+   "nov_des": {
+    "n": 130,
+    "error_modis": 10.6,
+    "error_corregida": 6.7
+   },
+   "gen_feb": {
+    "n": 69,
+    "error_modis": 8.4,
+    "error_corregida": 8.0
+   }
+  },
   "abans": {
    "temporades": [
     "2017-18",
@@ -3228,13 +3240,15 @@
       "dif_punts": 4.7,
       "n": 13,
       "min_temporada": 4.7,
-      "max_temporada": 4.7
+      "max_temporada": 4.7,
+      "dif_corregida": 4.9
      },
      "cadi": {
       "dif_punts": 12.3,
       "n": 13,
       "min_temporada": 12.3,
-      "max_temporada": 12.3
+      "max_temporada": 12.3,
+      "dif_corregida": 5.0
      }
     },
     "estacions": {
@@ -3258,13 +3272,15 @@
       "dif_punts": 8.2,
       "n": 14,
       "min_temporada": 8.2,
-      "max_temporada": 8.2
+      "max_temporada": 8.2,
+      "dif_corregida": 5.9
      },
      "cadi": {
       "dif_punts": 24.0,
       "n": 13,
       "min_temporada": 24.0,
-      "max_temporada": 24.0
+      "max_temporada": 24.0,
+      "dif_corregida": 10.1
      }
     },
     "estacions": {
@@ -3288,13 +3304,15 @@
       "dif_punts": 10.2,
       "n": 3,
       "min_temporada": 10.2,
-      "max_temporada": 10.2
+      "max_temporada": 10.2,
+      "dif_corregida": -7.5
      },
      "cadi": {
       "dif_punts": 35.0,
       "n": 3,
       "min_temporada": 35.0,
-      "max_temporada": 35.0
+      "max_temporada": 35.0,
+      "dif_corregida": -6.5
      }
     },
     "estacions": {
