@@ -579,7 +579,7 @@
   // Colors de «On és més fiable». Un píxel de fiable.webp és 40 x motiu: 1 més fiable, 2 menys (2.300-2.700 m), 3 pendent, 4 bosc dens,
   // 5 més de 2.700 m, 6 menys de 1.400 m. Del 3 al 6 no s'ha pogut comprovar
   var FIABLE = ['#1f6fd6', '#f2a33a', '#8b93a1'], fiable = false, mascara = null, mascaraP = null;
-  var MOTIUS = { 2: 'Entre 2.300 i 2.700\u00a0m l\'error sol ser més gran, sobretot pel vent.', 3: 'Cap estació no és en un pendent tan dret: aquí no s\'ha pogut comprovar.',
+  var MOTIUS = { 2: 'Entre 2.300 i 2.700\u00a0m hi ha carenes on el vent s\'emporta la neu: allà el mapa en posa de més.', 3: 'Cap estació no és en un pendent tan dret: aquí no s\'ha pogut comprovar.',
     4: 'Dins del bosc dens no hi ha cap estació: aquí no s\'ha pogut comprovar.', 5: 'Per sobre de 2.700\u00a0m no hi ha cap estació per comprovar-ho.', 6: 'Per sota de 1.400\u00a0m no s\'ha comprovat.' };
   function demanaMascara() {
     return mascaraP || (mascaraP = Promise.all([pixels('./dades/gruix/fiable.webp?v=1'), json('./dades/cota/hipsometria.json')]).then(function (r) {
@@ -663,10 +663,11 @@
   }
   function llegendaFiable() {
     return titol() + '<ul class="gx-fiable">' + [
-      ['Més fiable:', 's\'equivoca, de mitjana, d\'una tercera part de la neu que hi ha.'],
-      ['Menys fiable:', 'de 2.300 a 2.700\u00a0m, de la meitat, sobretot pel vent.'],
+      ['Més fiable:', 'de 1.400 a 2.300\u00a0m.'],
+      ['Menys fiable:', 'de 2.300 a 2.700\u00a0m. A les carenes on el vent s\'emporta la neu pot fallar del tot.'],
       ['Sense comprovar:', 'pendents de més de 26°, bosc dens, per sobre de 2.700\u00a0m i per sota de 1.400\u00a0m.']
     ].map(function (x, i) { return '<li><i style="background:' + FIABLE[i] + '"></i><span><b>' + x[0] + '</b> <span>' + x[1] + '</span></span></li>'; }).join('') + '</ul>' +
+      '<p><span>Amb poca neu, l\'error pesa més: on el mapa ensenya de 30 a 60\u00a0cm és de la meitat, i on en passa de 100, d\'una quarta part.</span></p>' +
       '<p><button type="button" class="gx-enllac" data-fiable>Torna al gruix</button> · <a href="com-funciona.html#gruix-fiable">Com ho sabem</a></p>';
   }
   function llegenda24() {
