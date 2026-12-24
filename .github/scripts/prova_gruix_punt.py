@@ -6,6 +6,7 @@ gruix.js). Es comprova amb els mapes d'aquí i lectures inventades (les de prova
   - Gruix.imatge().punt (el mapa sol, sense la pàgina): el mateix a uns quants milers de punts, a Catalunya i a Andorra, i també a la seva pàgina;
   - Gruix.htmlPunt (la fitxa del mapa): el mateix text avui i en dies passats, en gruix total, canvi i neu nova;
   - Gruix.ruta (el gràfic del planificador): el mateix a cada punt de les rutes publicades, que hi podien diferir fins a 42 cm;
+  - que la fitxa oberta amb un toc no torna a dir «Calculant…» quan el mapa es recol·loca (Leaflet hi reescriu el text del principi);
   - que sense xarxa el mòbil diu el valor del píxel pintat i no es queda «Calculant…».
 
 python3 .github/scripts/prova_gruix_punt.py   (cal: pip install playwright && playwright install chromium)
@@ -45,6 +46,18 @@ FITXA = """async () => {
   c.remove(); return surt;
 }"""
 
+
+# El píxel pintat més a prop del mig de la pantalla on un toc arriba al mapa
+PINTAT = """() => {
+  const cv = document.querySelector('.leaflet-gruix-pane canvas'), r = cv.getBoundingClientRect(), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, l = [];
+  for (let y = 60; y < innerHeight - 60; y += 6) { for (let x = 20; x < innerWidth - 20; x += 6) {
+    const a = Math.floor((x - r.left) / r.width * cv.width), b = Math.floor((y - r.top) / r.height * cv.height);
+    if (a > 0 && b > 0 && a < cv.width && b < cv.height && d[(b * cv.width + a) * 4 + 3]) { l.push([Math.hypot(x - innerWidth / 2, y - innerHeight / 2), x, y]); }
+  } }
+  const q = l.sort((p, q) => p[0] - q[0]).find(([, x, y]) => { const e = document.elementFromPoint(x, y); return e && e.closest('path.zona-contorn'); });
+  return q && [q[1], q[2]];
+}"""
+FITXES = "() => [...document.querySelectorAll('.punt-pop')].map((e) => e.textContent)"
 
 RUTES = """async (rutes) => {
   const d = (await (await fetch('dades/actual.json')).json()).mapa.data, surt = {};
@@ -104,8 +117,8 @@ def main():
         if dif:
             mal.append('rutes: el mòbil diu un altre gruix a %d rutes: %s' % (len(dif), dif[:3]))
 
-        def engega(amplada):
-            br, pg = pagina(p, base, dades, amplada, 844, mal, 'fitxa a %d px' % amplada)
+        def engega(amplada, alt=844):
+            br, pg = pagina(p, base, dades, amplada, alt, mal, 'fitxa a %d px' % amplada)
             pg.goto(base + 'index.html', wait_until='domcontentloaded')
             pg.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
             pg.wait_for_selector('#boto-gruix', state='attached', timeout=30000)
@@ -138,6 +151,29 @@ def main():
                 mal.append('fitxa, %s, %s: %d textos diferents: %s' % (dia or 'avui', mode, len(dif), dif[:2]))
         br1.close()
         br2.close()
+
+        for amplada, alt in ((390, 844), (844, 390)):
+            br, pg = engega(amplada, alt)
+            pg.wait_for_timeout(3000)
+            pg.evaluate("""() => { const f = L.Popup.prototype.openOn; L.Popup.prototype.openOn = function (m) { window.mapaProva = m; return f.call(this, m); };
+              document.getElementById('mapa-int').scrollIntoView({ block: 'center' }); }""")
+            pg.wait_for_timeout(500)
+            for _ in range(5):
+                q = pg.evaluate(PINTAT)
+                if q:
+                    pg.mouse.click(*q)
+                pg.wait_for_timeout(1800)
+                if pg.query_selector('.punt-pop'):
+                    break
+            pg.wait_for_timeout(9000)       # el temps màxim d'espera d'una peça és de 8 s
+            abans = pg.evaluate(FITXES)
+            pg.evaluate("() => { if (window.mapaProva) { window.mapaProva.fire('moveend'); } }")
+            pg.wait_for_timeout(1000)
+            ara = pg.evaluate(FITXES)
+            print('toc a %dx%d: %d fitxa' % (amplada, alt, len(ara)))
+            if not ara or any('Calculant' in t for t in abans + ara) or abans != ara:
+                mal.append('toc a %dx%d: la fitxa no queda com era quan el mapa es mou: %s -> %s' % (amplada, alt, [t[-90:] for t in abans], [t[-90:] for t in ara]))
+            br.close()
 
         br, mobil = engega(390)
         mobil.route('**/gruix/peces/**', lambda r: r.abort())

@@ -1137,9 +1137,14 @@
     if (!dins) { return ''; }
     var id = ++espera, m = mode, d = passat;
     puntDe(C, o.lat, o.lon).then(function (v) {
-      var el = document.querySelector('[data-gx-punt="' + id + '"]'), t = textPunt(v, m, d), pare = el && el.parentNode;
+      var el = document.querySelector('[data-gx-punt="' + id + '"]'), t = textPunt(v, m, d), pare = el && el.parentNode, f = null, cos;
       if (!el) { return; }
+      if (op.leaflet) { op.leaflet.eachLayer(function (c) { if (c.options && c.options.className === 'punt-popup') { f = c; } }); }
+      cos = f && f.getElement() && f.getElement().querySelector('.leaflet-popup-content');
+      if (cos && !cos.contains(el)) { cos = null; }
       if (t) { el.innerHTML = t; } else { pare.removeChild(el); if (!pare.firstChild) { pare.parentNode.removeChild(pare); } }
+      // Leaflet torna a escriure el text amb què s'ha obert la fitxa cada cop que la recol·loca, i hi sortiria «Calculant…» per sempre
+      if (cos) { f.setContent(cos.firstElementChild); }
     });
     return '<span data-gx-punt="' + id + '"><b><span>' + (mode === 'total' ? 'Gruix estimat' : mode === 'nova' ? 'Neu nova estimada en 24\u00a0h' : 'Canvi estimat en 24\u00a0h') + ':</span> <span>Calculant…</span></b></span>';
   }
