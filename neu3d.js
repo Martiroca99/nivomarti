@@ -473,13 +473,21 @@ function buidaRepinta() {
 // tornen a pintar a 2.048 px, un per fotograma. En moure't no es demana res més ni es repinta a 2.048: es queda el que ja hi ha.
 // Cada textura gran són ~21 MB: se'n limita el nombre segons la memòria. A l'ordinador amb pantalla normal no cal, i no es fa.
 const MEMORIA = navigator.deviceMemory || 0;
-const detall = { max: DPR < 1.5 || (MEMORIA && MEMORIA < 4) ? 0 : MEMORIA >= 8 ? 6 : 4, mida: 2048, zoom: 12.5, foto: 0.8, actiu: false, carrega: false, espera: 0, limit: 0, tic: 0 };
+const detall = { max: DPR < 1.5 || (MEMORIA && MEMORIA < 4) ? 0 : MEMORIA >= 8 ? 6 : 4, mida: 2048, zoom: 12.5, foto: 0.8, zmin: 12, actiu: false, carrega: false, espera: 0, limit: 0, tic: 0 };
 const estalviDades = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '')); };
 const gestorHD = () => { const t = mapa.style && mapa.style.tileManagers; return (t && t['orto-hd']) || null; };
 // Zoom de les peces fines segons la distància a la càmera (d) respecte del centre (c); més enllà d'1,25 vegades, cap (0 < minzoom).
 // Es demana just el zoom que dona almenys detall.foto píxels de foto per píxel de pantalla: 0,8, o 0,7 amb dades mòbils (cada zoom de
 // més són quatre cops més dades). Si la foto normal ja hi arriba, són les mateixes peces i no es baixa res
-function zoomHD(z, dist, alt, c) { const d = Math.hypot(dist, alt); return d > 1.25 * c ? 0 : z - Math.max(0, 1.5 - Math.log2(detall.foto * DPR)) - Math.max(-0.5, Math.log2(d / c)); }
+const restaHD = () => Math.max(0, 1.5 - Math.log2(detall.foto * DPR));
+function zoomHD(z, dist, alt, c) { const d = Math.hypot(dist, alt); return d > 1.25 * c ? 0 : z - restaHD() - Math.max(-0.5, Math.log2(d / c)); }
+// La capa fina va sobre la normal: una peça més grollera que les que es demanen la taparia i es veuria borrosa. Per això el zoom mínim
+// de la font és el de la peça més llunyana que es vol, i la capa només es veu a prop del zoom on s'ha fet
+function ajustaHD() {
+  const z = mapa.getZoom(), f = mapa.getSource('orto-hd'); detall.zmin = f.minzoom = Math.min(19, Math.round(z + 3 - restaHD() - Math.log2(1.25)));
+  f.hasTile = (id) => id.canonical.z >= detall.zmin;   // en carregar-se, la font torna a posar el minzoom d'origen
+  mapa.setLayerZoomRange('orto-hd', Math.max(0, z - 1.5), z + 0.8);
+}
 function muntaHD() {
   if (mapa.getSource('orto-hd')) { return; }
   mapa.addSource('orto-hd', { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 64, minzoom: 12, maxzoom: 19, attribution: ATR_ICGC });
@@ -510,7 +518,7 @@ function demanaDetall() {
     detall.actiu = true;
     if (E.fons === 'orto' && !estalviDades()) {
       detall.foto = navigator.connection && navigator.connection.type === 'cellular' ? 0.7 : 0.8;
-      detall.carrega = true; muntaHD(); const g = gestorHD(); if (g) { g.resume(); }
+      detall.carrega = true; muntaHD(); ajustaHD(); const g = gestorHD(); if (g) { g.resume(); }
       clearInterval(detall.tic); detall.tic = setInterval(() => mapa.triggerRepaint(), PAUSA_REPINTA);   // mentre baixa, el que arriba es pinta espaiat
       detall.limit = setTimeout(acabaCarrega, 12000);   // si l'ICGC no respon, es pinta amb el que hi hagi
     }
