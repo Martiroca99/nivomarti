@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=48a2d72c"></script>
+  <script src="i18n/es.js?v=54e73f33"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=b6c28972">
+  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
   <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -172,9 +172,12 @@ function altSol(t, c) {
 var d = (t - 946728000000) / 864e5, s = eq(solLon(d), 0, 23.439 - 3.6e-7 * d);
 return altaz(s[0], s[1], d, c.lat, c.lon)[0];
 }
-function hores(ara, c) {
+function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
+function fus(ms) { var y = new Date(ms).getUTCFullYear(); return (ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1) * 36e5; }
+function diaPirineu(ara) { var t = ara.getTime(); return Math.floor((t + fus(t)) / 864e5); }
+function hores(n, c) {
 var h0 = -0.833 - 2.076 * Math.sqrt(c.alt) / 60;
-var t0 = new Date(ara.getFullYear(), ara.getMonth(), ara.getDate()).getTime(), pas = 12e4, r = [], a0 = altSol(t0, c);
+var t0 = n * 864e5 - fus(n * 864e5), pas = 12e4, r = [], a0 = altSol(t0, c);
 for (var t = t0 + pas; t <= t0 + 864e5 && r.length < 2; t += pas) {
 var a1 = altSol(t, c);
 if ((a0 - h0) * (a1 - h0) <= 0 && (r.length || a1 > a0)) r.push(t - pas + pas * (h0 - a0) / (a1 - a0));
@@ -183,10 +186,14 @@ a0 = a1;
 return r;
 }
 var CIMS = [
-{ nom: 'Montardo', llarg: "Montardo d'Aran", alt: 2833, lat: 42.6333, lon: 0.8753 },
-{ nom: "Pica d'Estats", llarg: "Pica d'Estats", alt: 3143, lat: 42.667, lon: 1.3979 },
-{ nom: 'Puigmal', llarg: 'Puigmal', alt: 2910, lat: 42.3833, lon: 2.1168 }
-];
+[['Molières', 3010, 42.6295, 0.6986, 'Tuc de Molières'], ['Besiberri', 3009, 42.6053, 0.8263, 'Besiberri Nord'], ['Comaloforno', 3029, 42.5914, 0.8278],
+['Montardo', 2833, 42.6333, 0.8753, "Montardo d'Aran"], ['Maubèrme', 2880, 42.7938, 0.9171, 'Tuc de Maubèrme'], ['Bassiero', 2903, 42.6067, 0.9954], ['Peguera', 2982, 42.5405, 1.012]],
+[['Mont-roig', 2864, 42.7107, 1.1768], ['Certascan', 2853, 42.712, 1.2777, 'Pic de Certascan'], ['Monteixo', 2905, 42.6017, 1.3616],
+['Salòria', 2789, 42.5145, 1.3851], ["Pica d'Estats", 3143, 42.667, 1.3979], ['Vulturó', 2648, 42.2858, 1.6364, 'Vulturó (Cadí)'], ['Pedraforca', 2506, 42.2399, 1.7029]],
+[['Puigpedrós', 2914, 42.4876, 1.7619], ["Tosa d'Alp", 2536, 42.3206, 1.8927], ['Puigmal', 2910, 42.3833, 2.1168], ['Taga', 2040, 42.2808, 2.2099],
+['Balandrau', 2585, 42.3701, 2.2196], ['Bastiments', 2881, 42.4262, 2.2329], ['Gra de Fajol', 2714, 42.4155, 2.2478]]
+].map(function (g) { return g.map(function (c) { return { nom: c[0], alt: c[1], lat: c[2], lon: c[3], llarg: c[4] || c[0] }; }); });
+function cimsDelDia(n) { var s = Math.floor(n / 7); return [CIMS[0][n % 7], CIMS[1][(2 * n + s) % 7], CIMS[2][(3 * n + 2 * s) % 7]]; }
 var TXT = {
 ca: { tit: 'Sol als cims', avui: 'avui', surt: 'surt el sol a les', pon: 'es pon a les', mil: '.' },
 es: { tit: 'Sol en las cimas', avui: 'hoy', surt: 'sale el sol a las', pon: 'se pone a las', mil: '.' },
@@ -208,14 +215,15 @@ pluja: 'Meteor shower', max: 'peak tonight', flama: 'Canigó Flame', flamaT: "St
 ecl: 'Solar eclipse', eclT: 'partial in the Pyrenees', a: ['Quadrantids', 'Lyrids', 'Perseids', 'Orionids', 'Geminids'] }
 };
 var PLUGES = [[0, 3], [3, 22], [7, 12], [9, 21], [11, 14]];
-function efemeride(ara, hsEstats) {
+function efemeride(ara, ambDurada) {
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = EF[l] || EF.ca, m = ara.getMonth(), dd = ara.getDate(), y = ara.getFullYear();
 var t0 = new Date(y, m, dd).getTime(), d0 = (t0 - 946728000000) / 864e5, a0 = solLon(d0), a1 = solLon(d0 + 1);
 for (var k = 0; k < 4; k++) {
 var q = 90 * k, u0 = ((a0 - q) % 360 + 540) % 360 - 180, u1 = ((a1 - q) % 360 + 540) % 360 - 180;
 if (u0 < 0 && u1 >= 0) {
 var durada = '';
-if (hsEstats && hsEstats.length === 2) { var mn = Math.round((hsEstats[1] - hsEstats[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
+var hs = ambDurada ? hores(diaPirineu(ara), CIMS[1][4]) : [];
+if (hs.length === 2) { var mn = Math.round((hs[1] - hs[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
 return { tit: x['eq' + q], txt: x['d' + q] + durada, ico: 'sol' };
 }
 }
@@ -232,11 +240,10 @@ var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
 (h.querySelector('.contingut') || h).appendChild(solCims);
-function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
 function hm(t) {
-var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+var ms = new Date(t).getTime();
 if (isNaN(ms)) return '';
-var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+var l = new Date(ms + fus(ms));
 return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
 }
 var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
@@ -255,14 +262,14 @@ setInterval(function () {
 if (estret && estret.matches && !(quiet && quiet.matches) && !document.hidden && !h.classList.contains('cel-fora')) mostra(idxCim + 1);
 }, 5000);
 function pintaHores(ara) {
-var dia = ara.toDateString();
+var n = diaPirineu(ara), dia = n + ara.toDateString();
 if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
-marques = CIMS.map(function (c, i) {
-var hs = hores(ara, c);
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
+marques = cimsDelDia(n).map(function (c, i) {
+var hs = hores(n, c);
 if (hs.length < 2) return null;
 var a = hm(hs[0]), b = hm(hs[1]), alt = String(c.alt).replace(/(\d)(\d{3})$/, '$1' + x.mil + '$2') + ' m';
 var tit = c.llarg + ' (' + alt + '): ' + x.surt + ' ' + a + ', ' + x.pon + ' ' + b;
@@ -274,7 +281,7 @@ html += '<div class="sc-cim" role="img" aria-label="' + tit.replace(/"/g, '&quot
 '<span class="sc-txt"><b>' + c.nom + '</b><span class="sc-hores"><i class="sc-amunt"></i>' + a + '<i class="sc-avall"></i>' + b + '</span></span></div>';
 return hs;
 });
-efAvui = efemeride(ara, marques[1]);
+efAvui = efemeride(ara, true);
 var punts = '<i></i><i></i><i></i>';
 if (efAvui) {
 html += '<div class="sc-cim sc-efem" role="note" aria-label="' + (efAvui.tit + ': ' + efAvui.txt).replace(/"/g, '&quot;') + '">' +
@@ -689,7 +696,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Isoterma de 0 °C</td><td>Método estándar</td><td class="ajusta">Gradiente de temperatura con la altitud, 10 estaciones XEMA fijas desde 2002-03</td><td class="ajusta">Invierno a invierno, correlación de 0,96 con la isoterma del reanálisis ERA5. Aún no comparada con sondeos</td></tr>
       <tr><td class="ajusta">Peligro de aludes y espesor de nieve en las estaciones</td><td>Fuente oficial</td><td class="ajusta">ICGC y Meteocat</td><td class="ajusta">La de cada organismo</td></tr>
       <tr><td class="ajusta">Pendientes del planificador</td><td>Método estándar</td><td class="ajusta">Relieve Copernicus de 30 m; 30° como umbral de terreno de aludes (McClung y Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">Un relieve de 30 m suaviza las pendientes: la real puede ser más empinada. Solo indica la pendiente, no el peligro: la referencia es el BPA y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC</td></tr>
-      <tr><td class="ajusta">Cota de nieve diaria VIIRS (portada, «Día a día»)</td><td><span class="beta">BETA</span></td><td class="ajusta">Producto VIIRS NDSI Snow Cover de la NASA (NDSI ≥ 0,4) y el mismo ajuste de cota que Sentinel-2 (Krajčí et al. 2014); el mapa pinta el relieve de 30 m por encima de la cota</td><td class="ajusta">Contra la cota de Sentinel-2 del mismo día, temporadas 2021-22 a 2026-27: 66 m de diferencia media, 96 % a menos de 200 m (83 días). Aún no comparada directamente con las estaciones XEMA</td></tr>
+      <tr><td class="ajusta">Cota de nieve diaria VIIRS (portada, «Día a día»)</td><td><span class="beta">BETA</span></td><td class="ajusta">Producte VIIRS NDSI Snow Cover de la NASA (NDSI ≥ 0,4) i el mateix ajust de cota que Sentinel-2 (Krajčí et al. 2014); el mapa pinta el relleu de 30 m per sobre de la cota</td><td class="ajusta">Contra la cota de Sentinel-2 del mateix dia, temporades 2021-22 a 2026-27: 66 m de diferència mitjana, 96 % a menys de 200 m (83 dies). Encara no comparada directament amb les estacions XEMA</td></tr>
       <tr><td class="ajusta">Grandes nevadas y fusiones desde 2000 (Clima)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Saltos de la superficie nevada MODIS entre días despejados (≤ 7 días) mayores que el ruido (p95 de los cambios sin nieve caída, 49&nbsp;km² en 3 días), con nieve caída o fusión de ERA5-Land; firma oeste/este con la ganancia relativa de cada zona</td><td class="ajusta">XEMA (≥ 1.900&nbsp;m, 2016–2026): el 86&nbsp;% de las nevadas traen ≥ 5&nbsp;cm de nieve nueva (29&nbsp;% por azar), pero solo recoge el 53&nbsp;% de las nevadas de las estaciones. Sentinel-2 confirma 44 de 62 y 13 de 13 fusiones</td></tr>
       <tr><td class="ajusta">Rutas clásicas de esquí de montaña</td><td><span class="beta">BETA</span></td><td class="ajusta">Trazado: camino de menor coste sobre el relieve de 30 m entre salida, puntos de paso y cumbre (siguiendo los trazados de esquí de montaña de OpenStreetMap donde los hay). Nieve y terreno de 30° o más con las mismas reglas que el planificador</td><td class="ajusta">El trazado es aproximado, no el de una guía: puede pasar por otro lado del valle distinto del de la ruta real. Hereda la validación del mapa de nieve</td></tr>
       <tr><td class="ajusta">Semanas con nieve en las pistas y en las rutas (páginas de cada estación y ruta)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Fotogramas semanales del timelapse (última observación despejada Sentinel-2 de 14 días, píxeles de ~75 m) sobre las pistas de OpenStreetMap y el trazado aproximado de cada ruta; umbrales del 50 % de pistas y el 90 % de ruta, ventana típica = ≥ 5 de 9 temporadas</td><td class="ajusta">Sin validar aparte: hereda la validación del mapa de nieve, pero no distingue la nieve fabricada ni la pisada, y las pistas estrechas o de bosque quedan mezcladas con el terreno de al lado</td></tr>
@@ -851,11 +858,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>En la ficha de cada cumbre también se indica cuántos centímetros ha ganado o perdido en 24 horas y en 7 días. Solo aparece un número cuando el cambio es lo bastante grande para saber si el espesor sube o baja: 5&nbsp;cm en 24 horas y 10&nbsp;cm en 7 días. Por debajo, la ficha dice «sin cambio claro».</p>
   <details class="plec"><summary>Más detalles</summary>
   <ul>
-    <li><b>Cálculo:</b> el mismo del mapa de cambio en 24 h, aplicado a la cumbre. Para los 7 días se usa el espesor de ahora menos el de hace una semana en cada estación. Una cumbre no puede haber ganado más nieve de la que se estima ahora.</li>
-    <li><b>Por qué estos umbrales:</b> ocultando cada estación, de diciembre a abril de 2021 a 2026, el error medio es de 2,5&nbsp;cm en 24 horas y de 7,9&nbsp;cm en 7 días. Cuando el cálculo da 5 y 10&nbsp;cm o más, la estación ha ido hacia el mismo lado unas 8 de cada 10 veces, y hacia el contrario, 1 de cada 10.</li>
-    <li><b>Margen:</b> donde ha quedado el cambio medido 8 de cada 10 veces. Es ancho: el día que una estación cambia 5&nbsp;cm o más, el error medio es de 6&nbsp;cm en 24 horas y de 10&nbsp;cm en 7 días.</li>
+    <li><b>Cálculo:</b> el mismo del mapa de cambio en 24 h, aplicado a la cumbre. Para los 7 días se usa el espesor de ahora menos el de hace una semana en cada estación. Una cumbre no puede haber ganado más nieve de la que se estima ahora, ni haber perdido más de la que se estimaba antes.</li>
+    <li><b>Por qué estos umbrales:</b> ocultando cada estación, de diciembre a abril de 2021 a 2026, el error medio es de 2,4&nbsp;cm en 24 horas y de 7,4&nbsp;cm en 7 días. Cuando el cálculo da 5 y 10&nbsp;cm o más, la estación ha ido hacia el mismo lado unas 8 de cada 10 veces, y hacia el contrario, 1 de cada 10.</li>
+    <li><b>Margen:</b> donde ha quedado el cambio medido 8 de cada 10 veces. Se ensancha cuanto mayor es el cambio: para una bajada de 20&nbsp;cm en 7 días va de −35 a 0&nbsp;cm, y para una de 50, de −65 a −5. Ajustado con tres inviernos y probado con los siguientes (2024-2026), contiene el 80&nbsp;% de las medidas. Es ancho: el día que una estación cambia 5&nbsp;cm o más, el error medio es de 6&nbsp;cm en 24 horas y de 10&nbsp;cm en 7 días. Y las bajadas fuertes en 24 horas suelen salir exageradas: cuando el cálculo da 10&nbsp;cm o más, la estación ha perdido de media la mitad.</li>
     <li><b>Qué no sabemos:</b> no hay ninguna estación por encima de los 2.700&nbsp;m, y en las cumbres el viento mueve mucha nieve. Por eso la ficha enseña al lado el cambio medido en la estación alta más cercana.</li>
-    <li><b>Comparar dos lugares:</b> en el <a href="es/laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">laboratorio</a>, si la diferencia entre dos lugares es menor que el error medio del espesor (unos 26&nbsp;cm), no se dice cuál tiene más. Cuando es mayor, el cálculo acierta cuál tiene más en el 83&nbsp;% de 7.997 parejas de estaciones.</li>
+    <li><b>Comparar dos lugares:</b> en el <a href="es/laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">laboratorio</a>, si la diferencia entre dos lugares es menor que el error medio del espesor (unos 26&nbsp;cm), no se dice cuál tiene más. Cuando es mayor, el cálculo acierta cuál tiene más en el 84&nbsp;% de 7.506 parejas de estaciones.</li>
     <li><b>La temporada en movimiento:</b> el botón «Reproduce la temporada» repite, día a día, el cálculo de los días pasados, con la mitad de resolución para que vaya fluido. Una temporada entera va de tres en tres días. Al pararla, ese día se vuelve a calcular con todo el detalle.</li>
     <li><b>Cálculo completo:</b> <code>qualitat/gruix/valida_canvi.js</code>.</li>
   </ul>
@@ -1170,7 +1177,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=190"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

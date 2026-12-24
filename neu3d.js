@@ -89,7 +89,9 @@ const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E
 const ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
 const ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
 const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const ATR_DEM = 'Relleu: Copernicus GLO-30 © DLR, Airbus; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (EU-DEM © Copernicus)';
+const ATR_DEM = 'Relleu: 5\u00a0m © ICGC (CC BY 4.0); Copernicus GLO-30 © DLR, Airbus; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (EU-DEM © Copernicus)';
+// Relleu de prop: tessel·les del model de 5 m de l'ICGC (les llegeix neu3d-tesseles.js, relleu fi)
+const ICGC5 = 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/{z}/{x}/{y}.png';
 const ATR_NEU = 'Neu: Sentinel-2 © Copernicus';
 
 // =================== LLUM DE L'HORA ===================
@@ -162,7 +164,7 @@ let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
 const ESPERA_GRA = 150, gra = { falta: false, posant: false };
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=11', import.meta.url)), cua: [], marxa: 0 };
+  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=12', import.meta.url)), cua: [], marxa: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
   T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
   return T;
@@ -395,7 +397,7 @@ function creaMapa(inici) {
   mapa.on('sourcedata', mira); mapa.on('render', prou);
   mapa.once('load', obre);
   // Els colors d'altitud ja no calen quan el fons és sencer
-  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); });
+  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); afinaRelleu(); });
   mapa.on('moveend', desaURL);
   mapa.on('idle', posaGra);
   vigilaFluidesa();
@@ -448,6 +450,27 @@ function vigilaFluidesa() {
     } else if (m < 18) { sobrat = true; }
   });
 }
+// ---------- Relleu fi de prop (model de 5 m de l'ICGC) ----------
+// El mapa s'obre amb el relleu de 30 m, que ja és al web. Quan tot el que es veu ja és a lloc, les fonts de relleu passen a tenir
+// un nivell més (z14) i el que hi ha a prop es va afinant sense que hi falti mai el d'abans. Amb estalvi de dades o una
+// connexió lenta, es queda com estava.
+let relleuFi = false;
+function afinaRelleu() {
+  const c = navigator.connection || {};
+  if (relleuFi || c.saveData || /2g|3g/.test(c.effectiveType || '')) { return; }
+  relleuFi = true;
+  avisaTots({ tipus: 'fi', icgc: ICGC5 });
+  ['dem', 'demo'].forEach((id) => { mapa.getSource(id).maxzoom = 14; });
+  mallaFina();
+  gra.falta = true; mapa.triggerRepaint();   // la llum de la neu també: posaGra la torna a demanar quan el mapa és quiet
+}
+// MapLibre dona a cada tros de terreny les altituds del nivell anterior (deltaZoom = 1), encara que ja té baixades les del seu:
+// amb 0, els cims de prop es dibuixen amb tot el detall i sense ni un triangle més
+function mallaFina() {
+  const tm = relleuFi && mapa.terrain && mapa.terrain.tileManager;
+  if (!tm || tm.deltaZoom === 0) { return; }
+  tm.deltaZoom = 0; mapa.terrain.resetElevationCache(); tm.releaseAllRTT(); mapa.triggerRepaint();
+}
 let avisat = false;
 function avisRelleu() { if (avisat) { return; } avisat = true; $('n3-avis').hidden = false; }
 
@@ -498,7 +521,7 @@ document.addEventListener('visibilitychange', () => {
   refesNeu(); aplicaLlum();
 });
 document.querySelectorAll('input[name="n3-fons"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { E.fons = r.value; aplicaFons(); desaURL(); } }));
-$('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); if (mou && mou.actiu() && mou.actiu().relleu) { mou.actiu().relleu(); } } });
+$('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); mallaFina(); if (mou && mou.actiu() && mou.actiu().relleu) { mou.actiu().relleu(); } } });
 $('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); aplicaLlum(); });
 function aplicaCims() { if (mapa && mapa.getLayer('cims0')) { NIVELLS.forEach((n, k) => mapa.setLayoutProperty('cims' + k, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); } }
 $('n3-cims').addEventListener('change', aplicaCims);
@@ -525,7 +548,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=19'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=22'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 const codiGruix = () => gx.codi || (gx.codi = GX_JS.reduce((p, u) => p.then(() => new Promise((ok, ko) => {
   const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.append(sc);
