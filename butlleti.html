@@ -249,14 +249,16 @@
     }).join('');
     var cap = '<div class="cap"><div class="marca">' + T.marca + '<small>' + T.sub + '</small></div><div class="dates"><b>' + fw(T.setmana, dt(c.data, true)) + '</b><br>' + fw(T.imatge, dt(im, true)) + '</div></div>';
     var peu = function (n) { return '<div class="peu-full"><span>' + WEB.replace('https://', '') + '</span><span>' + fw(T.fet, new Date().toLocaleDateString(LOCD, { day: 'numeric', month: 'long', year: 'numeric' })) + ' · ' + fw(T.pagina, n) + '</span></div>'; };
-    // Els paràgrafs de zones i cims (dades/croniques: tipus) van al full 2, sota la taula de zones: al full 1 no hi caben
+    // Els paràgrafs de zones i cims (dades/croniques: tipus) van al full 2, sota la taula de zones: al full 1 no hi caben. El del gruix
+    // estimat, al full 1, sota el gràfic
     var tipus = c.tipus || [], full2 = function (i) { return tipus[i] === 'zones' || tipus[i] === 'cims'; };
     var pars = c.paragrafs[L] || c.paragrafs.ca;
-    var par = pars.map(function (p, i) { return full2(i) ? '' : '<p>' + esc(p) + '</p>'; }).join('');
+    var par = pars.map(function (p, i) { return full2(i) || tipus[i] === 'gruix_cims' ? '' : '<p>' + esc(p) + '</p>'; }).join('');
     var par2 = pars.map(function (p, i) { return full2(i) ? '<p>' + esc(p) + '</p>' : ''; }).join('');
+    var parG = pars.filter(function (p, i) { return tipus[i] === 'gruix_cims'; }).map(function (p) { return '<div class="text text-zones"><p>' + esc(p) + '</p></div>'; }).join('');
     document.getElementById('fulls').innerHTML = (senseDia ? '<p class="sense-dia" role="status">' + esc(fw(T.noDia, senseDia)) + '</p>' : '') +
       '<section class="full">' + cap + '<h1>' + esc((c.titol && (c.titol[L] || c.titol.ca)) || '') + '</h1><div class="xifres' + (caixes.split('class="xifra"').length > 5 ? ' cinc' : '') + '">' + caixes + '</div>' +
-        '<h2>' + T.resum + '</h2><div class="dues"><div class="text">' + par + '</div><div class="mapa">' + mapa + '<h2>' + T.temporada + '</h2>' + temporada(c.serie, im) + '</div></div>' + peu(1) + '</section>' +
+        '<h2>' + T.resum + '</h2><div class="dues"><div class="text">' + par + '</div><div class="mapa">' + mapa + '<h2>' + T.temporada + '</h2>' + temporada(c.serie, im) + parG + '</div></div>' + peu(1) + '</section>' +
       '<section class="full">' + cap + '<h2>' + T.zones + '</h2><table tabindex="0" aria-label="' + T.zones + '"><thead><tr><th>' + T.zona + '</th><th>' + T.km2 + '</th><th>' + T.pct + '</th><th>' + T.cota + '</th><th>' + T.or.N + '</th><th>' + T.or.E + '</th><th>' + T.or.S + '</th><th>' + T.or.O + '</th></tr></thead><tbody>' + files + '</tbody></table>' +
         '<p class="peu">' + fw(T.unitats, dt(im, true)) + '</p>' +
         (par2 || c.correccio ? '<div class="text text-zones">' + (c.correccio ? '<p><b>' + esc(c.correccio[L] || c.correccio.ca) + '</b></p>' : '') + par2 + '</div>' : '') +
