@@ -70,7 +70,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=4a750b97">
+  <link rel="stylesheet" href="estil.min.css?v=07ed4e78">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a la Catalunya Nord i l'Arieja» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -3224,6 +3224,8 @@ quanScripts(function () {
     // Temporades que no entren a la comparació (cap parella d'imatges clares a 15 dies o menys al voltant d'aquesta data): es diu quantes, perquè altres
     // gràfics en mostren més
     if (h.r != null && !h.poca && h.fora && h.fora.length) { det.push(L.fora(h.fora)); }
+    // La mateixa comparació amb la imatge d'abans, per a la frase «Des d'ahir» (resposta.js)
+    window.canviImatge = { zona: zona, tapada: !araVista, km: canvis.length ? canvis[0].v : 0, data: canvis.length ? dies[dies.length - 1].data : null };
     var pD = document.getElementById('ra-detall');
     pD.textContent = det.join(' ');
   }
