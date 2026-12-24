@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es-cronica.js?v=65ec3a66"></script>
+  <script src="i18n/es-cronica.js?v=b6f8c0f8"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
+  <link rel="stylesheet" href="estil.min.css?v=48d771bf">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
     /* Al mòbil, comu.js plega els «Destacats» llargs a tres ratlles i hi afegeix el botó de desplegar: el lloc (tres ratlles
        i el botó) es guarda des del principi i hi cap també un text de quatre ratlles, que no es plega. Així el mapa de sota
@@ -654,6 +654,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Cómo se escribe: un programa lee cada semana los mismos datos que muestra la web y los convierte en frases. Las cifras principales son siempre de Sentinel-2: superficie nevada, cota y comparación con lo habitual (las mismas que en la <a href="es/">portada</a>) y agua en la nieve (Sentinel-2 con las estaciones, la misma cifra que en <a href="es/hidrologia.html">Hidrología</a>). MODIS y ERA5-Land, de menos detalle, solo aparecen para situarlo entre los inviernos desde 2000. Para explicar el cambio de la semana solo usa imágenes con más del 90 % del territorio sin nubes. No interviene nadie, así que si un dato sale extraño, lo mejor es mirarlo en el <a href="es/">mapa</a>.</p>
+  <p class="peu">El espesor de nieve sale de dos maneras que no hay que mezclar. El medido es el del mediodía de cada estación del Meteocat de 2.000&nbsp;m o más, de domingo a domingo; decimos que sube o baja a partir de 3&nbsp;cm, porque con menos puede ser ruido del sensor. El estimado es un cálculo (BETA) para las cimas, hecho con las estaciones catalanas y andorranas, el mismo de la ficha de cada cima. Solo decimos si sube o baja a partir de 10&nbsp;cm y de diciembre a abril, que es cuando se ha comprobado, y el margen es el de 8 de cada 10 comprobaciones ocultando cada estación. <a href="es/com-funciona.html#gruix-estimat">Cómo se calcula el espesor estimado</a>.</p>
   </details>
 </main>
 
@@ -668,7 +669,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=55" defer></script>
+<script src="cronica.js?v=56" defer></script>
 <script src="fitxa-nevada.js?v=3" defer></script>
 </body>
 </html>

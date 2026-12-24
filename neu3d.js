@@ -304,8 +304,9 @@ function estil(limits) {
       topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 18, attribution: ATR_ICGC },
       ...Object.fromEntries(Object.keys(FOTOS).map((nom) => [idFoto(nom), { type: 'raster', tiles: ['foto://' + nom + '/{z}/{x}/{y}'], tileSize: 256,
         minzoom: FOTOS[nom][0], maxzoom: FOTOS[nom][1], attribution: 'Sentinel-2 © Copernicus' }])),
-      // 512 px per tessel·la de 256: neu nítida a les pantalles d'alta densitat; fins al zoom 14 (~5 m per píxel de pantalla)
-      neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 14, bounds: boundsNeu, attribution: ATR_NEU },
+      // 512 px per tessel·la de 256: neu nítida a les pantalles d'alta densitat; fins al zoom 15. La forma és sempre la dels píxels
+      // de 20 m del satèl·lit: el zoom de més només evita que la vora s'emboiri de prop
+      neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 15, bounds: boundsNeu, attribution: ATR_NEU },
       ter: { type: 'raster', tiles: [urlTer()], tileSize: 256, minzoom: 10, maxzoom: 15, bounds, attribution: ATR_TER },
       cims: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
       ruta: { type: 'geojson', data: BUIT },
@@ -394,20 +395,28 @@ function creaMapa(inici) {
   mapa.on('sourcedata', mira); mapa.on('render', prou);
   mapa.once('load', obre);
   // Els colors d'altitud ja no calen quan el fons és sencer
-  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); });
+  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); demanaDetall(); });
   mapa.on('moveend', desaURL);
-  mapa.on('idle', posaGra);
+  mapa.on('idle', posaGra); mapa.on('idle', pintaDetall);
   vigilaFluidesa();
   ['dragstart', 'wheel', 'touchstart', 'mousedown'].forEach((ev) => mapa.on(ev, (e) => { if (e.originalEvent) { aturaGir(); } }));
   mapa.on('error', (e) => { if (e && e.error && /terrarium|elevation/.test(String(e.error.url || e.error.message || ''))) { avisRelleu(); } });
 }
-// ---------- Fluïdesa: resolució adaptativa ----------
-// Quiet, el mapa es dibuixa a la resolució real de la pantalla (fins a 3 píxels per punt): nítid del tot, i com que
-// quiet no es redibuixa, no costa res. Mentre et mous es mesura el temps entre fotogrames: si la mitjana passa de
-// 22 ms (menys de ~45 imatges per segon), es baixa la resolució un graó (un 28 % menys de píxels) només mentre et mous,
-// fins a 0,75 a l'ordinador i 1,2 al mòbil. En parar, torna a HD. Si un gest va sobrat (a ~60 imatges per segon), el següent comença un graó amunt.
+// ---------- Fluïdesa: el mapa s'alleugereix mentre es mou ----------
+// Quiet, es dibuixa sencer i a la resolució real de la pantalla (fins a 3 píxels per punt); com que quiet no es redibuixa,
+// no costa res. Mentre et mous hi ha nivells, i es passa d'un a l'altre segons el temps entre fotogrames:
+//   0  quiet: sencer (mentre et mous no es fa servir mai);
+//   1  malla del terreny de 64 en lloc de 128 (4 cops menys triangles) i repintats del terreny espaiats (vegeu aprimaTerreny);
+//   2… a més, un graó menys de resolució cada cop (un 28 % menys de píxels), fins a 0,75 a l'ordinador i 1,2 al mòbil.
+// Es comença a l'1, el que es veu igual que quiet, o al nivell de l'última visita. Si la mitjana passa de 22 ms (menys de ~45 imatges per segon) es baixa; si
+// diversos gestos seguits van a ~60 imatges per segon, se'n puja un. En parar, torna a sencer.
 const DPR = Math.max(1, window.devicePixelRatio || 1);
-const resolucio = { quiet: Math.min(DPR, 3), mou: Math.min(DPR, 3), min: MOBIL ? Math.min(DPR, 1.2) : 0.75, actual: 0 };
+const resolucio = { quiet: Math.min(DPR, 3), min: MOBIL ? Math.min(DPR, 1.2) : 0.75, actual: 0 };
+const NIVELLS_MOU = [{ malla: 128, pr: resolucio.quiet }, { malla: 64, pr: resolucio.quiet }];
+for (let pr = resolucio.quiet; pr > resolucio.min;) { pr = Math.max(resolucio.min, Math.round(pr * 0.85 * 100) / 100); NIVELLS_MOU.push({ malla: 64, pr }); }
+const CLAU_NIVELL = 'n3-nivell';
+const fluid = { nivell: 1, lleuger: false };
+try { const v = parseInt(localStorage.getItem(CLAU_NIVELL), 10); if (v >= 1) { fluid.nivell = Math.min(v, NIVELLS_MOU.length - 1); } } catch (e) { /* sense emmagatzematge */ }
 // El canvi es fa en un fotograma propi (mai dins del dibuix de MapLibre) i es redibuixa al moment: si no, el llenç
 // redimensionat sortiria un instant en blanc
 let resPendent = 0, canviant = false;
@@ -419,31 +428,147 @@ function posaResolucio(pr) {
     resolucio.actual = v; canviant = true; mapa.setPixelRatio(v); canviant = false; mapa.redraw();
   });
 }
+// La malla de MapLibre és fixa (meshSize) i la desa a _meshCache: en guardem una per mida i només es canvia de l'una a l'altra
+function posaMalla(n) {
+  const T = mapa.terrain; if (!T || !T._meshCache || T.meshSize === n) { return; }
+  const M = T.n3Malles || (T.n3Malles = { [T.meshSize]: T._meshCache });
+  T._meshCache = M[n] || (M[n] = {}); T.meshSize = n; mapa.triggerRepaint();
+}
+// El que cal retocar de MapLibre és intern: prova_neu3d.js avisa si una versió nova ho canvia
+function posaNivell(n) { aprimaTerreny(); fluid.lleuger = n > 0; posaMalla(NIVELLS_MOU[n].malla); posaResolucio(NIVELLS_MOU[n].pr); }
+// MapLibre pinta cada tros de terreny en una textura de 1.024 píxels, i la torna a pintar sencera cada vegada que hi arriba una
+// rajola o que el conjunt de rajoles visibles canvia: girant, gairebé un cop per fotograma. En una gràfica integrada és el més car.
+// En mode lleuger, com a molt un tros cada PAUSA_REPINTA ms: mentrestant es veu la textura que ja hi havia. En parar, es pinta tot.
+const PAUSA_REPINTA = 150, repinta = { cua: new Set(), seguent: 0, fet: false };
+const alleujat = () => detall.carrega || (fluid.lleuger && mapa.isMoving());
+function aprimaTerreny() {
+  const T = mapa.terrain, rt = mapa.painter && mapa.painter.renderToTexture, tm = T && T.tileManager;
+  if (!tm || !rt || tm.n3Aprimat || !tm.releaseRTT || !rt._stackDifference) { return; }
+  tm.n3Aprimat = true;
+  const solta = tm.releaseRTT, diferencia = rt._stackDifference;
+  tm.releaseRTT = function (id) {
+    if (!alleujat()) { return solta.call(this, id); }
+    for (const k in this._tiles) { const q = this._tiles[k].tileID; if (q.equals(id) || q.isChildOf(id) || id.isChildOf(q)) { repinta.cua.add(k); } }
+  };
+  rt._stackDifference = function (...a) {
+    const d = diferencia.apply(this, a);
+    if (d !== 'sourceTiles' || !alleujat()) { return d; }
+    if (performance.now() < repinta.seguent) { return 'none'; }
+    repinta.fet = true; return d;
+  };
+}
+// Després de cada fotograma: solta els trossos que esperaven per repintar-se
+function buidaRepinta() {
+  const ara = performance.now(), tm = mapa.terrain && mapa.terrain.tileManager, mou = alleujat();
+  if (repinta.fet) { repinta.fet = false; repinta.seguent = ara + PAUSA_REPINTA; }
+  if (!repinta.cua.size || !tm || (mou && ara < repinta.seguent)) { return; }
+  let n = mou ? 1 : 4;
+  for (const k of repinta.cua) { repinta.cua.delete(k); if (tm._tiles[k]) { tm._tiles[k].releaseRTT(mapa.painter); if (!--n) { break; } } }
+  if (mou) { repinta.seguent = ara + PAUSA_REPINTA; }
+  mapa.triggerRepaint();
+}
+// ---------- Detall: quiet i de prop, el mapa es veu a la resolució de la pantalla ----------
+// En una pantalla de 2 o 3 píxels per punt, la textura de 1.024 px de cada tros de terreny i la foto de fons queden curtes. Quan
+// el mapa fa estona que és quiet, es baixa la foto un zoom més fina (capa «orto-hd», només a prop) i els trossos que ho necessiten es
+// tornen a pintar a 2.048 px, un per fotograma. En moure't no es demana res més ni es repinta a 2.048: es queda el que ja hi ha.
+// Cada textura gran són ~21 MB: se'n limita el nombre segons la memòria. A l'ordinador amb pantalla normal no cal, i no es fa.
+const MEMORIA = navigator.deviceMemory || 0;
+const detall = { max: DPR < 1.5 || (MEMORIA && MEMORIA < 4) ? 0 : MEMORIA >= 8 ? 6 : 4, mida: 2048, zoom: 12.5, foto: 0.8, zmin: 12, actiu: false, carrega: false, espera: 0, limit: 0, tic: 0 };
+const estalviDades = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '')); };
+const gestorHD = () => { const t = mapa.style && mapa.style.tileManagers; return (t && t['orto-hd']) || null; };
+// Zoom de les peces fines segons la distància a la càmera (d) respecte del centre (c); més enllà d'1,25 vegades, cap (0 < minzoom).
+// Es demana just el zoom que dona almenys detall.foto píxels de foto per píxel de pantalla: 0,8, o 0,7 amb dades mòbils (cada zoom de
+// més són quatre cops més dades). Si la foto normal ja hi arriba, són les mateixes peces i no es baixa res
+const restaHD = () => Math.max(0, 1.5 - Math.log2(detall.foto * DPR));
+function zoomHD(z, dist, alt, c) { const d = Math.hypot(dist, alt); return d > 1.25 * c ? 0 : z - restaHD() - Math.max(-0.5, Math.log2(d / c)); }
+// La capa fina va sobre la normal: una peça més grollera que les que es demanen la taparia i es veuria borrosa. Per això el zoom mínim
+// de la font és el de la peça més llunyana que es vol, i la capa només es veu a prop del zoom on s'ha fet
+function ajustaHD() {
+  const z = mapa.getZoom(), f = mapa.getSource('orto-hd'); detall.zmin = f.minzoom = Math.min(19, Math.round(z + 3 - restaHD() - Math.log2(1.25)));
+  f.hasTile = (id) => id.canonical.z >= detall.zmin;   // en carregar-se, la font torna a posar el minzoom d'origen
+  mapa.setLayerZoomRange('orto-hd', Math.max(0, z - 1.5), z + 0.8);
+}
+function muntaHD() {
+  if (mapa.getSource('orto-hd')) { return; }
+  mapa.addSource('orto-hd', { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 64, minzoom: 12, maxzoom: 19, attribution: ATR_ICGC });
+  mapa.getSource('orto-hd').calculateTileZoom = zoomHD;
+  mapa.addLayer({ id: 'orto-hd', type: 'raster', source: 'orto-hd', paint: { 'raster-fade-duration': 0 } }, mapa.getLayer(IDS_FOTO[0]) ? IDS_FOTO[0] : 'topo');
+  aplicaLlum();
+}
+// Trossos de terreny que a la pantalla es veuen més grans que la seva textura, del més proper al més llunyà
+function trossosHD() {
+  const mon = 512 * Math.pow(2, mapa.getZoom()), D = mapa.getContainer().clientHeight * 0.5 / Math.tan(mapa.getVerticalFieldOfView() * Math.PI / 360);
+  const c = ml.MercatorCoordinate.fromLngLat(mapa.getCenter()), inc = mapa.getPitch() * Math.PI / 180, az = mapa.getBearing() * Math.PI / 180;
+  const X = c.x * mon - Math.sin(az) * Math.sin(inc) * D, Y = c.y * mon + Math.cos(az) * Math.sin(inc) * D, H = Math.cos(inc) * D;
+  return mapa.terrain.tileManager.getRenderableTiles().map((t) => {
+    const q = t.tileID.canonical, m = mon / Math.pow(2, q.z), fora = (v, k) => Math.max(k * m - v, 0, v - (k + 1) * m);
+    const d = Math.hypot(fora(X, q.x), fora(Y, q.y), H);
+    return { t, d, cal: m * D / d * DPR / 1024 };
+  }).filter((x) => x.cal > 1.15).sort((a, b) => a.d - b.d).slice(0, detall.max).map((x) => x.t);
+}
+const midaTros = (t) => Math.max(0, ...t.rttObjects.map((o) => (o ? o.size : 0)));
+function aturaDetall() {
+  clearTimeout(detall.espera); clearTimeout(detall.limit); clearInterval(detall.tic); detall.actiu = false; detall.carrega = false;
+  const rt = mapa.painter && mapa.painter.renderToTexture, g = gestorHD(); if (rt) { rt.rttSize = 1024; } if (g) { g.pause(); }
+}
+function demanaDetall() {
+  clearTimeout(detall.espera); if (!detall.max) { return; }
+  detall.espera = setTimeout(() => {
+    if (mapa.isMoving() || document.hidden || E.play || !fonsSencer || !mapa.terrain || mapa.getZoom() < detall.zoom || !mapa.painter.renderToTexture) { return; }
+    detall.actiu = true;
+    if (E.fons === 'orto' && !estalviDades()) {
+      detall.foto = navigator.connection && navigator.connection.type === 'cellular' ? 0.7 : 0.8;
+      detall.carrega = true; muntaHD(); ajustaHD(); const g = gestorHD(); if (g) { g.resume(); }
+      clearInterval(detall.tic); detall.tic = setInterval(() => mapa.triggerRepaint(), PAUSA_REPINTA);   // mentre baixa, el que arriba es pinta espaiat
+      detall.limit = setTimeout(acabaCarrega, 12000);   // si l'ICGC no respon, es pinta amb el que hi hagi
+    }
+    mapa.triggerRepaint();
+  }, 400);
+}
+function acabaCarrega() { clearTimeout(detall.limit); clearInterval(detall.tic); detall.carrega = false; mapa.triggerRepaint(); }
+// Cada cop que el mapa queda quiet i pintat: un tros més a 2.048 px
+function pintaDetall() {
+  if (!detall.actiu || mapa.isMoving() || !mapa.terrain) { return; }
+  if (detall.carrega) { acabaCarrega(); return; }
+  const rt = mapa.painter.renderToTexture, cua = mapa.painter._rttObjectRecyclePool; if (!rt || !cua) { return; }
+  for (let i = cua.length - 1; i >= 0; i--) { if (cua[i].size > 1024) { cua[i].texture.destroy(); cua.splice(i, 1); } }   // memòria que ja no cal
+  const volen = trossosHD(), tots = Object.values(mapa.terrain.tileManager._tiles);
+  const sobra = tots.find((t) => midaTros(t) > 1024 && !volen.includes(t)), falta = volen.find((t) => midaTros(t) && midaTros(t) < detall.mida);
+  if (!sobra && !falta) { return; }
+  if (sobra) { sobra.releaseRTT(mapa.painter); } else { rt.rttSize = detall.mida; falta.releaseRTT(mapa.painter); mapa.once('render', () => { rt.rttSize = 1024; }); }
+  mapa.triggerRepaint();
+}
 const mediana = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
 function vigilaFluidesa() {
   resolucio.actual = resolucio.quiet;
-  let ant = 0, mostres = [], suma = 0, sobrat = false, torna = 0, anim = false;
+  let ant = 0, mostres = [], suma = 0, sobrats = 0, calen = 1, sobrat = false, torna = 0, anim = false;
+  const canvia = (n) => { fluid.nivell = n; posaNivell(n); try { localStorage.setItem(CLAU_NIVELL, String(n)); } catch (e) { /* sense emmagatzematge */ } };
+  aprimaTerreny(); mapa.on('terrain', aprimaTerreny);
   mapa.on('movestart', (e) => {
     if (canviant) { return; }
     anim = !e.originalEvent;   // vol o gir automàtic (no el dit): es dibuixa sense parar
-    clearTimeout(torna); ant = 0; mostres = []; suma = 0;
-    if (sobrat && resolucio.mou < resolucio.quiet) { resolucio.mou = Math.min(resolucio.quiet, Math.round(resolucio.mou / 0.85 * 100) / 100); }
+    clearTimeout(torna); aturaDetall(); ant = 0; mostres = []; suma = 0;
+    // Cada cop que un nivell més alt no aguanta, calen el doble de gestos bons abans de tornar-lo a provar
+    if (sobrat && ++sobrats >= calen && fluid.nivell > 1) { sobrats = 0; canvia(fluid.nivell - 1); } else { posaNivell(fluid.nivell); }
     sobrat = false;
-    posaResolucio(resolucio.mou);
   });
-  // Un moment després de parar (no entre dos gestos seguits): resolució plena
-  mapa.on('moveend', () => { if (canviant) { return; } clearTimeout(torna); torna = setTimeout(() => { if (!mapa.isMoving()) { posaResolucio(resolucio.quiet); } }, 300); });
+  // Un moment després de parar (no entre dos gestos seguits): tot sencer
+  mapa.on('moveend', () => {
+    if (canviant) { return; }
+    clearTimeout(torna); torna = setTimeout(() => { if (!mapa.isMoving()) { posaNivell(0); demanaDetall(); mapa.triggerRepaint(); } }, 300);
+  });
   mapa.on('render', () => {
+    buidaRepinta();
     if (!mapa.isMoving()) { ant = 0; return; }
     const ara = performance.now(), dt = ara - ant; ant = ara;
     if (dt > (anim ? 1000 : 250)) { return; }   // una pausa del dit o del ratolí no és un fotograma lent
     mostres.push(dt); suma += dt;
-    if (mostres.length < 10 && !(suma > 1000 && mostres.length >= 3)) { return; }   // 10 fotogrames o 1 s
+    if (mostres.length < 10 && !(suma > 500 && mostres.length >= 3)) { return; }   // 10 fotogrames o mig segon
     suma = 0;
     const m = mediana(mostres); mostres = [];
-    if (m > 22 && resolucio.mou > resolucio.min) {
-      resolucio.mou = Math.max(resolucio.min, Math.round(resolucio.mou * 0.85 * 100) / 100); sobrat = false;
-      posaResolucio(resolucio.mou);
+    if (m > 22 && fluid.nivell < NIVELLS_MOU.length - 1) {
+      sobrat = false; sobrats = 0; calen = Math.min(32, calen * 2);
+      canvia(Math.min(NIVELLS_MOU.length - 1, fluid.nivell + (m > 33 ? 2 : 1)));
     } else if (m < 18) { sobrat = true; }
   });
 }
@@ -456,6 +581,7 @@ function aplicaFons() {
   if (!mapa || !mapa.getLayer('orto')) { return; }
   const f = E.fons;
   ['orto', ...IDS_FOTO].forEach((id) => mapa.setLayoutProperty(id, 'visibility', f === 'orto' ? 'visible' : 'none'));
+  if (mapa.getLayer('orto-hd')) { mapa.setLayoutProperty('orto-hd', 'visibility', f === 'orto' ? 'visible' : 'none'); }
   mapa.setLayoutProperty('topo', 'visibility', f === 'topo' ? 'visible' : 'none');
   mapa.setLayoutProperty('altitud', 'visibility', f === 'relleu' || !fonsSencer ? 'visible' : 'none');
   // Sobre l'ortofoto (que ja té ombres) l'ombrejat va molt fluix
@@ -469,7 +595,7 @@ function aplicaLlum() {
   const dades = E.mode === 'mapa' || E.capa !== 'cap';
   mapa.setPaintProperty('llum', 'fill-color', LLUM.vel);
   mapa.setPaintProperty('llum', 'fill-opacity', dades ? 0 : LLUM.op);
-  ['orto', 'topo', ...IDS_FOTO].forEach((id) => {
+  ['orto', 'topo', ...IDS_FOTO, ...(mapa.getLayer('orto-hd') ? ['orto-hd'] : [])].forEach((id) => {
     mapa.setPaintProperty(id, 'raster-brightness-max', dades ? 1 : LLUM.brill);
     if (id !== 'topo') { mapa.setPaintProperty(id, 'raster-saturation', dades ? 0 : LLUM.satur); }
   });
@@ -496,7 +622,7 @@ document.addEventListener('visibilitychange', () => {
   mapa.setPaintProperty('ombra', 'hillshade-illumination-direction', Math.round(LLUM.az) % 360);
   refesNeu(); aplicaLlum();
 });
-document.querySelectorAll('input[name="n3-fons"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { E.fons = r.value; aplicaFons(); desaURL(); } }));
+document.querySelectorAll('input[name="n3-fons"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { E.fons = r.value; aplicaFons(); if (mapa && !mapa.isMoving()) { demanaDetall(); } desaURL(); } }));
 $('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); } });
 $('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); aplicaLlum(); });
 function aplicaCims() { if (mapa && mapa.getLayer('cims0')) { NIVELLS.forEach((n, k) => mapa.setLayoutProperty('cims' + k, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); } }
@@ -520,7 +646,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=22'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=28'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 const codiGruix = () => gx.codi || (gx.codi = GX_JS.reduce((p, u) => p.then(() => new Promise((ok, ko) => {
   const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.append(sc);
@@ -693,6 +819,7 @@ function triaData(d) {
 }
 function atura() {
   if (E.play) { clearTimeout(E.play); E.play = null; }
+  if (mapa && !mapa.isMoving()) { demanaDetall(); }
   $('n3-play').setAttribute('aria-pressed', 'false'); $('n3-play').textContent = '▶ Passa les setmanes';
 }
 $('n3-play').addEventListener('click', () => {
@@ -700,7 +827,7 @@ $('n3-play').addEventListener('click', () => {
   $('n3-play').setAttribute('aria-pressed', 'true'); $('n3-play').textContent = '⏸ Atura';
   let i = 0;
   const pas = () => { triaData(E.dates[i]); $('n3-play').style.setProperty('--p', (E.dates.length > 1 ? i / (E.dates.length - 1) * 100 : 100).toFixed(1) + '%'); i++; if (i >= E.dates.length) { E.play = null; atura(); return; } E.play = setTimeout(pas, reduit ? 2500 : 1600); };
-  E.play = setTimeout(pas, 10);
+  E.play = setTimeout(pas, 10); if (mapa) { aturaDetall(); }
 });
 
 // ---------- Enllaç per compartir ----------

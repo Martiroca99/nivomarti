@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="La neu en xifres · Crònica setmanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
+  <link rel="stylesheet" href="estil.min.css?v=48d771bf">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
     /* Al mòbil, comu.js plega els «Destacats» llargs a tres ratlles i hi afegeix el botó de desplegar: el lloc (tres ratlles
        i el botó) es guarda des del principi i hi cap també un text de quatre ratlles, que no es plega. Així el mapa de sota
@@ -650,6 +650,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Com s'escriu: un programa llegeix cada setmana les mateixes dades que mostra el web i les converteix en frases. Les xifres principals són sempre de Sentinel-2: superfície nevada, cota i comparació amb l'habitual (les mateixes que a la <a href="./">portada</a>) i aigua a la neu (Sentinel-2 amb les estacions, la mateixa xifra que a <a href="hidrologia.html">Hidrologia</a>). MODIS i ERA5-Land, de menys detall, només hi surten per situar-ho entre els hiverns des del 2000. Per explicar el canvi de la setmana només fa servir imatges amb més del 90 % del territori sense núvols. No hi intervé ningú, així que si una dada surt estranya, el millor és mirar-la al <a href="./">mapa</a>.</p>
+  <p class="peu">El gruix de neu hi surt de dues maneres que no s'han de barrejar. El mesurat és el del migdia de cada estació del Meteocat de 2.000&nbsp;m o més, de diumenge a diumenge; diem que puja o baixa a partir de 3&nbsp;cm, perquè amb menys pot ser soroll del sensor. L'estimat és un càlcul (BETA) per als cims, fet amb les estacions catalanes i andorranes, el mateix de la fitxa de cada cim. Només en diem el sentit a partir de 10&nbsp;cm i de desembre a abril, que és quan s'ha comprovat, i el marge és el de 8 de cada 10 comprovacions amagant cada estació. <a href="com-funciona.html#gruix-estimat">Com es calcula el gruix estimat</a>.</p>
   </details>
 </main>
 
@@ -664,7 +665,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=55" defer></script>
+<script src="cronica.js?v=56" defer></script>
 <script src="fitxa-nevada.js?v=3" defer></script>
 </body>
 </html>

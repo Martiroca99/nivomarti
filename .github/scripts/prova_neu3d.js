@@ -52,5 +52,51 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   obrers.forEach((o) => { o.rebuts.length = 0; });
   demana('dem://13/4131/3021'); demana('neu://avui/real0@1,2/14/8262/6043'); demana('neu://avui/real0/13/4131/3021');
   assert.deepStrictEqual(obrers.map((o) => o.rebuts.length).sort(), [0, 0, 3]);
-  console.log('Mapa 3D, relleu i cua de tessel·les: correcte');
+  // Fluïdesa: mentre et mous, malla de 64 i repintats espaiats; en parar, tot sencer i res pendent
+  {
+    const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
+    ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`'].forEach((x) => {
+      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla i aprimaTerreny a neu3d.js'); });
+    const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
+    let mou = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
+    for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k) }; }
+    const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
+    const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, setPixelRatio() {} };
+    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false } });
+    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros };', f);
+    const id = { isChildOf: () => false };
+    assert.strictEqual(f.x.NIVELLS_MOU.at(-1).pr, 0.75);
+    f.x.posaNivell(1); assert.strictEqual(T.meshSize, 64); assert(!T._meshCache.m);
+    assert.strictEqual(rt._stackDifference(), 'sourceTiles'); f.x.buidaRepinta(); assert.strictEqual(rt._stackDifference(), 'none');   // un, i pausa
+    dif = 'visibleLayers'; assert.strictEqual(rt._stackDifference(), 'visibleLayers'); dif = 'sourceTiles';                           // canviar de capa no espera mai
+    tm.releaseRTT(id); f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []);
+    ara += 1000; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['p']);
+    tm.releaseRTT(id); mou = false; f.x.posaNivell(0); f.x.buidaRepinta();
+    assert.deepStrictEqual(soltes, ['p', 'p']); assert.strictEqual(f.x.repinta.cua.size, 0);
+    assert.strictEqual(T.meshSize, 128); assert.strictEqual(T._meshCache.m, 1); assert.strictEqual(rt._stackDifference(), 'sourceTiles');
+    tm.releaseRTT(id); assert.strictEqual(soltes.at(-1), 'totes');
+    // Detall amb el mapa quiet: en una pantalla normal no es fa mai; en una de densa, textures grans d'una en una, amb límit, i res en moure's
+    ['this.rttSize=t.tileManager.tileSize*t.qualityFactor', 'r.acquireRTT(i,e,this.rttSize)', '_rttObjectRecyclePool=[]', 'calculateTileZoom:this._source.calculateTileZoom', 'pause(){this._paused=!0}', 'this._source.hasTile&&(r=r.filter(e=>this._source.hasTile(e)))'].forEach((x) => {
+      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira el detall en repòs a neu3d.js'); });
+    assert.strictEqual(f.x.detall.max, 0);
+    assert.strictEqual(f.x.zoomHD(16, 300, 0, 100), 0); 
+    const cam = { getZoom: () => 14, getPitch: () => 0, getBearing: () => 0, getCenter: () => 0, getContainer: () => ({ clientHeight: 700 }), getVerticalFieldOfView: () => 36.87 };
+    const n = Math.pow(2, 14), tros = (x) => { const o = { tileID: { canonical: { z: 14, x, y: 8000 } }, rttObjects: [{ size: 1024 }], releaseRTT() { this.rttObjects = [{ size: rt.rttSize }]; } }; return o; };
+    const trossos = Array.from({ length: 12 }, (_, i) => tros(8000 + i)); let despres = null;
+    Object.assign(mapa, cam, { once: (e, fn) => { despres = fn; } }); mapa.painter._rttObjectRecyclePool = [{ size: 2048, texture: { destroy: () => soltes.push('memoria') } }, { size: 1024 }];
+    tm.getRenderableTiles = () => trossos; tm._tiles = Object.assign({}, trossos); rt.rttSize = 1024;
+    vm.runInContext("ml = { MercatorCoordinate: { fromLngLat: () => ({ x: " + 8000.5 / n + ", y: " + 8000.5 / n + " }) } }; mapa.style = null;", f);
+    const g2 = vm.createContext(Object.assign({}, f, { window: { devicePixelRatio: 3 }, MOBIL: true }));
+    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { detall, pintaDetall, aturaDetall, midaTros, zoomHD, ajustaHD };', g2);
+    for (let z = 14; z < 15; z += 0.1) { const peca = Math.round(g2.x.zoomHD(z + 3, 100, 0, 100)), dens = Math.pow(2, peca - z - 1) / 3; assert(dens >= 0.79 && dens < 1.61, 'foto per píxel: ' + dens); }
+    assert.strictEqual(g2.x.detall.max, 6); g2.x.detall.actiu = true; mou = true; g2.x.pintaDetall(); assert.strictEqual(trossos.filter((q) => g2.x.midaTros(q) > 1024).length, 0);
+    mou = false; for (let i = 0; i < 20; i++) { g2.x.pintaDetall(); if (despres) { despres(); despres = null; } assert.strictEqual(rt.rttSize, 1024); }
+    const grans = trossos.filter((q) => g2.x.midaTros(q) > 1024).length; assert(grans >= 1 && grans <= 6, 'textures grans: ' + grans);
+    assert.strictEqual(soltes.at(-1), 'memoria'); assert.strictEqual(mapa.painter._rttObjectRecyclePool.length, 1);
+    // Cap peça de la capa fina més grollera que les que es demanen: taparia la foto bona amb una de borrosa
+    { const font = {}; let rang = null; Object.assign(mapa, { getSource: () => font, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); g2.x.ajustaHD();
+      const vol = Math.round(g2.x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15); }
+    g2.x.aturaDetall(); assert.strictEqual(g2.x.detall.actiu, false);
+  }
+  console.log('Mapa 3D, relleu, cua de tessel·les i fluïdesa: correcte');
 })().catch((e) => { console.error(e); process.exit(1); });
