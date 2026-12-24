@@ -1007,22 +1007,18 @@ def video_propi(dia, out):
     return {'hora': cua['hora'], 'tipus': 'reel', 'fitxer': f, 'text': v['text'], 'portada_ms': v.get('portada_ms', 0)}
 
 
-FIXATS = os.path.join(ARREL, 'xarxes', 'reels-dia')
-
-
-def posa_fixats(dia, out, pla):
-    """Reels aprovats per a un dia i una hora concrets (xarxes/reels-dia/<dia>_<HH>/): prenen el lloc de la peça d'aquella hora.
-
-    El vídeo el munta abans xarxes/hf/renderitza.py a la carpeta REELS_DIA. Si no hi és, es queda la peça de sempre."""
-    for f in sorted(glob.glob(os.path.join(FIXATS, dia + '_[0-2][0-9]', 'reel.json'))):
-        clau = os.path.basename(os.path.dirname(f))
-        mp4 = os.path.join(os.environ.get('REELS_DIA', ''), clau + '.mp4')
-        if not os.path.exists(mp4):
-            print('::warning::Falta el vídeo del reel %s: surt la peça de sempre' % clau)
-            continue
-        v, hora = json.load(open(f, encoding='utf-8')), clau[-2:]
+def posa_reels_fets(dia, out, pla):
+    """Vídeos que xarxes/hf ja ha muntat (<dia>_<HH>.mp4 i .json a les carpetes de REELS_DIA): prenen el lloc de la peça d'aquella hora.
+    Els fixats a xarxes/reels-dia passen davant dels automàtics. Si no n'hi ha cap, es queda la peça de sempre."""
+    fets = {}
+    for carpeta in os.environ.get('REELS_DIA', '').split(':'):
+        for f in glob.glob(os.path.join(carpeta, dia + '_[0-2][0-9].json')) if carpeta else []:
+            if os.path.exists(f[:-5] + '.mp4'):
+                fets.setdefault(f[-7:-5], f)
+    for hora, f in sorted(fets.items()):
+        v = json.load(open(f, encoding='utf-8'))
         nom = 'reel_%s_%s.mp4' % (hora, v['nom'])
-        shutil.copyfile(mp4, os.path.join(out, nom))
+        shutil.copyfile(f[:-5] + '.mp4', os.path.join(out, nom))
         for p in [p for p in pla['peces'] if p['hora'][:2] == hora]:
             pla['peces'].remove(p)
             for g in p.get('fitxers') or [p['fitxer']]:
@@ -1133,7 +1129,7 @@ def paquet(dia, out, xema=None):
     story('17:00', X.story_gruix(D, out) if amb_xema and D.nova else X.story_cims(D, out))
     story('19:00', X.story_joc(D, out, t['joc']))
     story('20:00', X.story_resposta(D, out, t['joc']))
-    posa_fixats(dia, out, pla)
+    posa_reels_fets(dia, out, pla)
     # Revisió: les peces amb errors no surten (millor una peça menys que una peça amb faltes)
     pla['descartades'] = []
     if 'story7_joc.jpg' in ERRORS or 'story8_resposta.jpg' in ERRORS:      # la pregunta i la resposta surten juntes o no surten
@@ -1173,6 +1169,9 @@ if __name__ == '__main__':
             subprocess.run([sys.executable, os.path.abspath(__file__), '--dia', d, '--out', o] + (['--xema', a.xema] if a.xema else []))
             fets.append((d, json.load(open(os.path.join(o, 'pla.json'), encoding='utf-8'))))
         publicables(a.out, fets)
+        for carpeta in os.environ.get('REELS_DIA', '').split(':'):      # quina història ha sortit cada dia (xarxes/hf/automatic.py)
+            if carpeta and os.path.exists(os.path.join(carpeta, 'historial.json')):
+                shutil.copyfile(os.path.join(carpeta, 'historial.json'), os.path.join(a.out, 'historial.json'))
         for f in os.listdir(os.path.join(a.out, 'dies', a.dia)):   # el paquet d'avui també a l'arrel (stories i textos a mà)
             shutil.copyfile(os.path.join(a.out, 'dies', a.dia, f), os.path.join(a.out, f))
         for d, p in fets:
