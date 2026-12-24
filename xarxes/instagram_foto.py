@@ -284,6 +284,12 @@ class Zoom:
         return im, (sx, sy)
 
 
+def on_es(cid, c):
+    """On és el cim, per a les pistes i les respostes. El Vulturó és a la carena del Cadí, just al costat sud del límit entre
+    zones: la seva zona és el Prepirineu, però la solució en diu «Vulturó (Cadí)» i la pista ha de portar al mateix lloc."""
+    return 'a la serra del Cadí' if cid == 'vulturo' else nom_zona(c['zona'])
+
+
 def nom_zona(z):
     return {'Aran - Franja Nord de la Pallaresa': "a l'Aran o al nord del Pallars", 'Ribagorçana - Vall Fosca': 'a la Ribagorçana o a la Vall Fosca',
             'Pallaresa': 'a la Pallaresa', 'Perafita - Puigpedrós': 'entre Perafita i el Puigpedrós', 'Ter - Freser': 'al Ter-Freser',
@@ -310,7 +316,7 @@ def reel_cim(D, cami, cid='pedraforca'):
     msk = degradat(W, H, 600, 1060)
     v = V.Video(cami, Image.new('RGB', (W, H)), I.NOMS[0])
     fi, fin_zoom, resposta = 13.5, 8.0, 9.0
-    pistes = [(0, None), (2.6, 'Pista 1: és %s.' % nom_zona(c['zona'])), (5.4, 'Pista 2: fa %s m.' % I.num(c['alt']))]
+    pistes = [(0, None), (2.6, 'Pista 1: és %s.' % on_es(cid, c)), (5.4, 'Pista 2: fa %s m.' % I.num(c['alt']))]
 
     def text(t):
         im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -397,7 +403,7 @@ def carrusel_cims(D, out, cims=('pica-estats', 'puigmal', 'montardo', 'pedraforc
         d.ellipse((540 - 52, 675 - 52, 540 + 52, 675 + 52), outline=GROC, width=8)
         d.text((66, 56), str(i + 1), font=lletra('InterDisplay-ExtraBold', 230), fill=GROC)
         d.text((76, 1180), 'Fa %s m' % I.num(c['alt']), font=lletra('InterDisplay-ExtraBold', 76), fill=BLANC)
-        z = nom_zona(c['zona'])
+        z = on_es(cid, c)
         d.text((76, 1272), 'És %s' % z, font=lletra('InterDisplay-SemiBold', 42), fill=SUAU)
         errors += desa(im, out, 'carrusel_%d.jpg' % (i + 2))
     im = Image.new('RGB', (w, h), FONS)
@@ -567,7 +573,7 @@ def text_cim(D, k, cid):
     fi = ["Quantes pistes t'han calgut? Digues-ho als comentaris: 0, 1 o 2.", "Hi has pujat? Explica'ns per on.",
           "Envia-ho a qui diu que se'ls sap tots."][k % 3]
     # la pista pot ser vaga («a l'Aran o al nord del Pallars»); la resposta, no
-    zona = 'a la zona %s' % c['zona'].replace(' - ', '-') if ' o ' in nom_zona(c['zona']) else nom_zona(c['zona'])
+    zona = 'a la zona %s' % c['zona'].replace(' - ', '-') if ' o ' in nom_zona(c['zona']) else on_es(cid, c)
     return ('%s\n\n%s\n\nLa resposta: %s, de %s m, %s. La foto és del satèl·lit Sentinel-2, del %s, amb el nord a dalt. '
             "La neu que es veu blava és a l'ombra.\n\nQuin cim vols que busquem a la pròxima?\n\n📷 Copernicus Sentinel-2"
             % (ganxo, fi, c['nom'], I.num(c['alt']), zona, dia_(data)))
