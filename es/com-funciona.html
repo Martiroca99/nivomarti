@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=448753bd"></script>
+  <script src="i18n/es.js?v=6f6845bf"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -760,6 +760,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Fecha de fusión de una franja</td><td class="ajusta">Cuando baja del 50 % nevado en primavera</td><td class="ajusta">En las estaciones XEMA la nieve dura más: 17 días de mediana (67 casos). Validación cruzada: error medio de 20 días; solo el 45 % de las fechas cae dentro de la franja que se muestra</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr><td class="ajusta">Estimación de la temporada</td><td class="ajusta">Se muestra si r ≥ 0,4</td><td class="ajusta">Valor elegido</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Avisos en el móvil</th></tr>
+      <tr><td class="ajusta">Aviso de nieve nueva en tu rincón (estaciones)</td><td class="ajusta">El espesor sube 10 cm o más en 24 horas en una estación de la zona, con 2 °C o menos, sin ningún salto de más de 15 cm entre dos lecturas, y en otra estación a menos de 60 km también sube 3 cm o más. Un aviso cada 48 horas como mucho, salvo que el espesor suba 30 cm más</td><td class="ajusta">Probado con 11 inviernos que no se usaron para elegirlo: de 1.178 avisos, 1.133 los confirma la precipitación medida o ERA5-Land, 41 son dudosos y 4, falsos. De 763 nevadas de 10 cm o más, contadas zona por zona, 14 se quedan sin aviso</td><td><span class="estat-ok">Contraste propio</span></td></tr>
       <tr><td class="ajusta">Aviso de nieve nueva en tu rincón (Sentinel-2)</td><td class="ajusta">Cambio entre imágenes seguidas (≤ 50 % sin datos) ≥ percentil 90 del ruido de la zona, y el modelo Open-Meteo (horas ya pasadas, no previsión) ≥ 0,5 cm de nieve a 2.000 m algún día del intervalo</td><td class="ajusta">La regla de las nevadas del gráfico de superficie, con Open-Meteo en lugar de ERA5-Land (que llega con una semana de retraso). Sin validar aparte</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr><td class="ajusta">Aviso de aludes</td><td class="ajusta">Peligro ≥ 3 (notable)</td><td class="ajusta">Escala europea de peligro de aludes (EAWS), boletín del ICGC</td><td>Fuente oficial</td></tr>
       <tr class="grup"><th colspan="4">En la montaña</th></tr>

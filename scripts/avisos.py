@@ -9,11 +9,14 @@ No fem avisos de previsió pròpia (desembre 2026): la previsió és la del Mete
   3. Nova crònica setmanal (dades/croniques/index.json).
 A més, els avisos del «meu racó» (raco.js, campaneta de la portada) van a un tema per zona i idioma,
 TEMA-z<i>-<idioma> (z0 = tot el Pirineu, z1..z7 = ZONES), i no surten a la llista general:
+  4. Ha nevat: el gruix mesurat a les estacions de la zona (XEMA) ha pujat 10 cm o més en 24 h. La regla i les estacions,
+     a scripts/neu_mesurada.py; la prova amb els hiverns passats, a qualitat/avisos/prova_neu_mesurada.py.
   5. Neu nova vista per Sentinel-2 (BETA): entre dues imatges seguides amb almenys la meitat de la zona visible,
      la superfície nevada creix més que el p90 del soroll de la zona (dades/validacio_productes.json, la mateixa
      regla que les nevades del gràfic de la portada) i algun dia de l'interval el model (Open-Meteo, hores ja passades,
      no previsió) hi dóna >= 0,5 cm de neu a 2.000 m (el mateix llindar que ERA5-Land a la portada; ERA5-Land arriba
-     amb una setmana de retard). De nit (22-7 h) no s'envia res.
+     amb una setmana de retard). Si les estacions ja han avisat d'aquella nevada, el satèl·lit no hi torna.
+De nit (22-7 h) no s'envia res.
 L'estat (què s'ha avisat) es desa a dades/avisos.json; així no es repeteix cap avís.
 
   python scripts/avisos.py            # comprova i envia
@@ -32,6 +35,7 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 import avisos_servidor
+import neu_mesurada
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -60,6 +64,7 @@ ZONES = [
     ('Prepirineu', 42.22, 1.75, ('el Prepirineu', 'el Prepirineo', 'the Pre-Pyrenees'), ('Prepirineu', 'Prepirineo', 'Pre-Pyrenees')),
 ]
 TOTA = ("Tota l'àrea", None, None, ('tot el Pirineu', 'todo el Pirineo', 'the whole Pyrenees'), ('Pirineu', 'Pirineo', 'Pyrenees'))
+PIRINEU = ('el Pirineu', 'el Pirineo', 'the Pyrenees')      # amb tres estacions n'hi ha prou: no vol dir que hagi nevat a «tot» el Pirineu
 ZONES_RACO = [TOTA] + ZONES        # z0..z7: el mateix ordre que ZONES_AV de raco.js
 GRAUS = {'ca': ['', 'feble', 'moderat', 'marcat', 'fort', 'molt fort'], 'es': ['', 'débil', 'limitado', 'notable', 'fuerte', 'muy fuerte'],
          'en': ['', 'low', 'moderate', 'considerable', 'high', 'very high']}
@@ -69,6 +74,9 @@ T = {
            'rn_t': '{0}: fins a {1} cm de neu nova {2}', 'rmes_t': '{0}: la nevada creix, fins a {1} cm {2}',
            'rn': '{0}, a 2.000 m a {1}. Cota de neu fins als {2} m. Previsió orientativa (Open-Meteo). Avís del teu racó.',
            'zmes': '{0} zones més', 'zmes1': '1 zona més',
+           'ne_t': 'Ha nevat a {0}: fins a {1} cm', 'nm_t': 'Més neu a {0}: fins a {1} cm més', 'ne_altres': '{0} més',
+           'ne': 'Neu nova en 24 h: {0}. Mesurat a les estacions del Meteocat fins a les {1}. Abans de sortir, mira el butlletí d\'allaus: bpa.icgc.cat',
+           'nm': 'Des de l\'últim avís: {0}. Mesurat a les estacions del Meteocat fins a les {1}. Abans de sortir, mira el butlletí d\'allaus: bpa.icgc.cat',
            'rs_t': 'Neu nova a {0}: +{1} km²', 'rs': 'Sentinel-2 hi veu {0} km² més de neu que el {1} (imatge del {2}): ara hi ha un {3} % de la zona nevat. Estimació BETA. Avís del teu racó.',
            'mesos': ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'],
            'dies': ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'], 'avui': 'avui', 'dema': 'demà',
@@ -80,6 +88,9 @@ T = {
            'rn_t': '{0}: hasta {1} cm de nieve nueva {2}', 'rmes_t': '{0}: la nevada crece, hasta {1} cm {2}',
            'rn': '{0}, a 2.000 m en {1}. Cota de nieve hasta los {2} m. Previsión orientativa (Open-Meteo). Aviso de tu rincón.',
            'zmes': '{0} zonas más', 'zmes1': '1 zona más',
+           'ne_t': 'Ha nevado en {0}: hasta {1} cm', 'nm_t': 'Más nieve en {0}: hasta {1} cm más', 'ne_altres': '{0} más',
+           'ne': 'Nieve nueva en 24 h: {0}. Medido en las estaciones del Meteocat hasta las {1}. Antes de salir, mira el boletín de aludes: bpa.icgc.cat',
+           'nm': 'Desde el último aviso: {0}. Medido en las estaciones del Meteocat hasta las {1}. Antes de salir, mira el boletín de aludes: bpa.icgc.cat',
            'rs_t': 'Nieve nueva en {0}: +{1} km²', 'rs': 'Sentinel-2 ve {0} km² más de nieve que el {1} (imagen del {2}): ahora hay un {3} % de la zona nevado. Estimación BETA. Aviso de tu rincón.',
            'mesos': ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'],
            'dies': ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], 'avui': 'hoy', 'dema': 'mañana',
@@ -91,6 +102,9 @@ T = {
            'rn_t': '{0}: up to {1} cm of new snow {2}', 'rmes_t': '{0}: more snow ahead, up to {1} cm {2}',
            'rn': '{0}, at 2,000 m in {1}. Snow line down to {2} m. Indicative forecast (Open-Meteo). Alert for your spot.',
            'zmes': '{0} more zones', 'zmes1': '1 more zone',
+           'ne_t': 'It has snowed in {0}: up to {1} cm', 'nm_t': 'More snow in {0}: up to {1} cm more', 'ne_altres': '{0} more',
+           'ne': 'New snow in 24 h: {0}. Measured at Meteocat stations up to {1}. Before you go, check the avalanche bulletin: bpa.icgc.cat',
+           'nm': 'Since the last alert: {0}. Measured at Meteocat stations up to {1}. Before you go, check the avalanche bulletin: bpa.icgc.cat',
            'rs_t': 'New snow in {0}: +{1} km²', 'rs': 'Sentinel-2 sees {0} km² more snow than on {1} (image of {2}): {3} % of the zone is now snow-covered. BETA estimate. Alert for your spot.',
            'mesos': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
            'dies': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], 'avui': 'today', 'dema': 'tomorrow',
@@ -362,9 +376,45 @@ def dies_s2(estat):
     return mes
 
 
-def racons(estat, n):
-    """Avisos del «meu racó»: un per zona (tema TEMA-z<i>-<idioma>). Retorna [{clau, tema, titol{}, text{}, click{}}]."""
+def llista_estacions(est, l):
+    """«Bonaigua (2.262 m) 28 cm, Sasseuva (2.226 m) 18 cm i 2 més», de més a menys."""
+    v = ['%s (%s m) %d cm' % (neu_mesurada.ESTACIONS[c][0], nf(neu_mesurada.ESTACIONS[c][1], l), round(cm)) for cm, c in est[:3]]
+    if len(est) > 3:
+        v.append(f(T[l]['ne_altres'], len(est) - 3))
+    return llista(v, l)
+
+
+def ha_nevat(estat, ara=None):
+    """4. Avisos de neu nova mesurada a les estacions, un per zona. Desa a estat['neu_mesurada'] {zona: {quan, gruix}}."""
+    ara = int(ara or time.time())
+    vist = estat.setdefault('neu_mesurada', {})
+    try:
+        lectures = neu_mesurada.baixa(ara)
+    except (OSError, ValueError, KeyError, http.client.HTTPException) as e:
+        print('::warning::Sense lectures de les estacions per als avisos del racó (%s)' % e)
+        return []
+    G = {c: neu_mesurada.guany(s, ara) for c, s in lectures.items() if c in neu_mesurada.ESTACIONS}
+    neva = neu_mesurada.nevant(G)
     nous = []
+    for k, z in enumerate(ZONES_RACO):
+        a = neu_mesurada.zona_nova(z[0], G, neva, vist.get(z[0]), ara)
+        if not a:
+            continue
+        vist[z[0]] = {'quan': ara, 'gruix': a['gruix']}
+        cm = round(a['est'][0][0])
+        h = dt.datetime.fromtimestamp(max(G[c]['t'] for _, c in a['est']), ZoneInfo('Europe/Madrid'))
+        hora = '%d:%02d' % (h.hour, h.minute)
+        noms = PIRINEU if k == 0 else z[3]
+        nous.append({'clau': 'raco-z%d-neu-%s' % (k, dt.datetime.fromtimestamp(ara, dt.timezone.utc).strftime('%Y-%m-%dT%H')), 'zona': k, 'tags': 'snowflake',
+                     'titol': {l: f(T[l]['nm_t' if a['mes'] else 'ne_t'], noms[IDI.index(l)], cm) for l in IDI},
+                     'text': {l: f(T[l]['nm' if a['mes'] else 'ne'], llista_estacions(a['est'], l), hora) for l in IDI},
+                     'click': {l: URL + PAG[l] + '#gruix' for l in IDI}})
+    return nous
+
+
+def racons(estat, n):
+    """Avisos del «meu racó»: un per zona (tema TEMA-z<i>-<idioma>). Retorna [{clau, zona, titol{}, text{}, click{}}]."""
+    nous = ha_nevat(estat)
     i_ = lambda l: IDI.index(l)
     # 5. Neu nova vista per Sentinel-2 (BETA)
     try:
@@ -385,6 +435,9 @@ def racons(estat, n):
         primera, abans = z[0] not in vistes, vistes.get(z[0])
         vistes[z[0]] = db
         if primera or (avui - dt.date.fromisoformat(db)).days > S2_DIES:   # la primera vegada només es desa
+            continue
+        # Si les estacions ja han avisat d'aquesta nevada (després de la primera imatge), el satèl·lit no hi torna
+        if estat.get('neu_mesurada', {}).get(z[0], {}).get('quan', 0) > neu_mesurada.segons(da + 'T12:00:00'):
             continue
         dv = (b['neu_est_ha'] - a['neu_est_ha']) / 100.0
         p90 = (soroll.get(z[0]) or {}).get('p90_km2')

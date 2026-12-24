@@ -94,6 +94,7 @@ def files():
     val = dades('validacio.json')
     bosc = dades('bosc/index.json')['validacio']
     pe = dades('persistencia.json')['validacio']
+    av = json.loads(font('qualitat/avisos/prova_neu_mesurada.json'))['zones']['reserva']
     s2 = (val.get('s2') or {}).get('global') or {}
     vp = dades('validacio_productes.json')
     ce = (vp.get('cota_estacions') or {})
@@ -184,6 +185,11 @@ def files():
         ('Quan es fondrà la neu', 'Data de fusió d\'una franja', 'Quan baixa del %s %% nevat a la primavera' % py('scripts/fusio.py', 'LLINDAR'), 'scripts/fusio.py',
          ('A les estacions XEMA la neu dura més: %s dies de mediana (%s casos). Validació creuada: error mitjà de %s dies; només el %s %% de les dates cau dins la franja que es mostra' % (n(abs(fm.get('mediana', 0))), fm.get('n'), n(round(fc.get('eam', 0))), fc.get('dins_p20_p80'))) if fm and fc else 'Pendent', 'beta'),
         ('Quan es fondrà la neu', 'Estimació de la temporada', 'Es mostra si r ≥ %s' % n(py('scripts/fusio.py', 'R_MIN')), 'scripts/fusio.py', 'Valor triat', 'beta'),
+        ('Avisos al mòbil', 'Avís de neu nova al teu racó (estacions)',
+         'El gruix puja %s cm o més en 24 hores a una estació de la zona, amb %s °C o menys, sense cap salt de més de %s cm entre dues lectures, i a una altra estació a menys de %s km també puja %s cm o més. Un avís cada %s hores com a molt, si no és que el gruix puja %s cm més' % tuple(
+             py('scripts/neu_mesurada.py', x) for x in ('MIN_CM', 'T_MAX', 'SALT', 'VEINA_KM', 'VEINA_CM', 'ESPERA', 'MES_CM')), 'scripts/neu_mesurada.py',
+         'Provat amb %s hiverns que no es van fer servir per triar-lo: de %s avisos, %s els confirma la precipitació mesurada o ERA5-Land, %s són dubtosos i %s, falsos. De %s nevades de %s cm o més, comptades zona per zona, %s es queden sense avís' % (
+             av['hiverns'], n(av['avisos']), n(av['bons']), av['dubtosos'], av['falsos'], n(av['nevades']), py('scripts/neu_mesurada.py', 'MIN_CM'), av['perdudes']), 'contrast'),
         ('Avisos al mòbil', 'Avís de neu nova al teu racó (Sentinel-2)',
          'Canvi entre imatges seguides (≤ %s %% sense dades) ≥ percentil 90 del soroll de la zona, i el model Open-Meteo (hores ja passades, no previsió) ≥ %s cm de neu a %s m algun dia de l\'interval' % (py('scripts/avisos.py', 'S2_MAX_NUVOLS'), n(py('scripts/avisos.py', 'S2_NEU_CM')), n(py('scripts/avisos.py', 'ALT'))), 'scripts/avisos.py',
          'La regla de les nevades del gràfic de superfície, amb Open-Meteo en lloc d\'ERA5-Land (que arriba amb una setmana de retard). Sense validar a part', 'beta'),

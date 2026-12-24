@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=5717ad6d"></script>
+  <script src="i18n/en.js?v=68849df8"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -760,6 +760,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Melt date of a band</td><td class="ajusta">When it drops below 50 % snow cover in spring</td><td class="ajusta">At the XEMA stations snow lasts longer: 17 days median (67 cases). Cross-validation: mean error of 20 days; only 45 % of the dates fall within the band shown</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
       <tr><td class="ajusta">Season estimate</td><td class="ajusta">Shown if r ≥ 0.4</td><td class="ajusta">Chosen value</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Phone alerts</th></tr>
+      <tr><td class="ajusta">New-snow alert for your spot (stations)</td><td class="ajusta">The snow depth rises 10 cm or more in 24 hours at a station in the zone, at 2 °C or below, with no jump of more than 15 cm between two readings, and at another station less than 60 km away it also rises 3 cm or more. One alert every 48 hours at most, unless the depth rises another 30 cm</td><td class="ajusta">Tested on 11 winters that were not used to choose it: of 1,178 alerts, 1,133 are confirmed by measured precipitation or ERA5-Land, 41 are doubtful and 4 are false. Of 763 snowfalls of 10 cm or more, counted zone by zone, 14 get no alert</td><td><span class="estat-ok">Our own check</span></td></tr>
       <tr><td class="ajusta">New-snow alert for your spot (Sentinel-2)</td><td class="ajusta">Change between consecutive images (≤ 50 % without data) ≥ 90th percentile of the zone noise, and the Open-Meteo model (past hours, not a forecast) ≥ 0.5 cm of snow at 2,000 m on some day of the interval</td><td class="ajusta">The snowfall rule of the area chart, with Open-Meteo instead of ERA5-Land (which arrives a week late). Not validated separately</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
       <tr><td class="ajusta">Avalanche alert</td><td class="ajusta">Danger ≥ 3 (Considerable)</td><td class="ajusta">European avalanche danger scale (EAWS), ICGC bulletin</td><td>Official source</td></tr>
       <tr class="grup"><th colspan="4">In the mountains</th></tr>
