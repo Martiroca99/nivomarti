@@ -88,7 +88,7 @@ const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E
 const ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
 const ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
 const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const ATR_DEM = 'Relleu: 5 m © ICGC (CC BY 4.0); Copernicus GLO-30 © DLR, Airbus; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (EU-DEM © Copernicus)';
+const ATR_DEM = 'Relleu: 5\u00a0m © ICGC (CC BY 4.0); Copernicus GLO-30 © DLR, Airbus; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (EU-DEM © Copernicus)';
 // Relleu de prop: tessel·les del model de 5 m de l'ICGC (les llegeix neu3d-tesseles.js, relleu fi)
 const ICGC5 = 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/{z}/{x}/{y}.png';
 const ATR_NEU = 'Neu: Sentinel-2 © Copernicus';
