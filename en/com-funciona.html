@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=5717ad6d"></script>
+  <script src="i18n/en.js?v=8e68d2f9"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=04322d85">
+  <link rel="stylesheet" href="estil.min.css?v=486be8e0">
   <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -696,7 +696,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">0 °C isotherm</td><td>Standard method</td><td class="ajusta">Temperature gradient with altitude, 10 fixed XEMA stations since 2002-03</td><td class="ajusta">Winter by winter, correlation of 0.96 with the isotherm of the ERA5 reanalysis. Not yet compared with radiosondes</td></tr>
       <tr><td class="ajusta">Avalanche danger and station snow depth</td><td>Official source</td><td class="ajusta">ICGC and Meteocat</td><td class="ajusta">That of each agency</td></tr>
       <tr><td class="ajusta">Trip planner slopes</td><td>Standard method</td><td class="ajusta">Copernicus 30 m terrain model; 30° as the avalanche-terrain threshold (McClung and Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">A 30 m elevation model smooths slopes: the real slope can be steeper. It only gives the slope, not the danger: always follow the BPA and the ICGC <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">avalanche Geoíndex</a></td></tr>
-      <tr><td class="ajusta">Daily VIIRS snow line (home page, “Day by day”)</td><td><span class="beta">BETA</span></td><td class="ajusta">NASA VIIRS NDSI Snow Cover product (NDSI ≥ 0.4) and the same snow line fit as Sentinel-2 (Krajčí et al. 2014); the map paints the 30 m terrain above the line</td><td class="ajusta">Against the same-day Sentinel-2 snow line, 2021-22 to 2026-27 seasons: 66 m mean difference, within 200 m 96 % of the time (83 days). Not yet compared directly with XEMA stations</td></tr>
+      <tr><td class="ajusta">Daily VIIRS snow line (home page, “Day by day”)</td><td><span class="beta">BETA</span></td><td class="ajusta">Producte VIIRS NDSI Snow Cover de la NASA (NDSI ≥ 0,4) i el mateix ajust de cota que Sentinel-2 (Krajčí et al. 2014); el mapa pinta el relleu de 30 m per sobre de la cota</td><td class="ajusta">Contra la cota de Sentinel-2 del mateix dia, temporades 2021-22 a 2026-27: 66 m de diferència mitjana, 96 % a menys de 200 m (83 dies). Encara no comparada directament amb les estacions XEMA</td></tr>
       <tr><td class="ajusta">Major snowfalls and melts since 2000 (Climate)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Jumps in the MODIS snow-covered area between clear days (≤ 7 days) larger than the noise (p95 of changes without snowfall, 49&nbsp;km² in 3 days), with ERA5-Land snowfall or melt; west/east signature from the relative gain of each zone</td><td class="ajusta">XEMA (≥ 1,900&nbsp;m, 2016–2026): 86&nbsp;% of the snowfalls bring ≥ 5&nbsp;cm of new snow (29&nbsp;% by chance), but it only picks up 53&nbsp;% of the station snowfalls. Sentinel-2 confirms 44 of 62, and 13 of 13 melts</td></tr>
       <tr><td class="ajusta">Classic ski touring routes</td><td><span class="beta">BETA</span></td><td class="ajusta">Track: least-cost path over the 30 m elevation model between start, waypoints and summit (following OpenStreetMap ski touring tracks where there are any). Snow and terrain of 30° or more with the same rules as the trip planner</td><td class="ajusta">The track is approximate, not a guidebook one: it may take another side of the valley than the real route. Inherits the snow map validation</td></tr>
       <tr><td class="ajusta">Weeks with snow on the pistes and routes (each resort and route page)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Weekly timelapse frames (latest clear Sentinel-2 observation within 14 days, ~75 m pixels) over the OpenStreetMap pistes and the approximate track of each route; thresholds of 50 % of the pistes and 90 % of the route, typical window = ≥ 5 of 9 seasons</td><td class="ajusta">Not validated separately: inherits the validation of the snow map, but it cannot tell machine-made or groomed snow apart, and narrow or forest pistes are mixed with the ground next to them</td></tr>

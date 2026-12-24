@@ -44,10 +44,12 @@ jobs:
           python scripts/modis_diari.py
           [ -f dades/modis_diari.json ] || exit 0
           cp dades/modis_diari.json /tmp/modis_diari.json
+          rm -rf /tmp/viirs && cp -r dades/viirs /tmp/viirs      # l'NDSI de cada dia, per al mapa
           for intent in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
             cp /tmp/modis_diari.json dades/modis_diari.json
-            git add dades/modis_diari.json
+            rm -rf dades/viirs && cp -r /tmp/viirs dades/viirs   # els dies que ja no surten se'n van
+            git add -A dades/modis_diari.json dades/viirs
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Neu diària MODIS ($(date -u +%Y-%m-%d))"
             if git push origin HEAD:main; then exit 0; fi
