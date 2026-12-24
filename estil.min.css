@@ -3078,7 +3078,7 @@ main .m-h3,main .resposta-dia h3,main .ll-vista h3,main .ll-pag > h3{font-size: 
 #estat .resposta-curta{margin: var(--esp-2) 0 var(--esp-4);font-size: 1.12rem}
 #estat .resposta-curta .rc-v{margin-bottom: var(--esp-2);font-size: var(--t-resposta);line-height: 1.02;font-weight: 750;letter-spacing: -.015em}
 .ra-x b{font-size: var(--t-xifra);line-height: 1.05}
-@media (max-width: 600px){#estat .resposta-curta{font-size: 1.02rem}#estat .resposta-curta .rc-v{font-size: clamp(1.5rem,calc((100vw - 42px) / 11.8),2.6rem);line-height: 1.08}.ra-x b{font-size: 1.45rem}}
+@media (max-width: 600px){#estat .resposta-curta{font-size: 1.02rem}#estat .resposta-curta .rc-v{font-size: clamp(1.35rem,calc((100vw - 42px) / 12.1),2.6rem);line-height: 1.08}.ra-x b{font-size: 1.45rem}}
 :is(.estat,.xifres,.dd-xifres,.gruix-cap) > .xifra,.records > .record{border: 0;border-radius: var(--radi);background: var(--panell);box-shadow: none;padding: var(--esp-3) var(--esp-4)}
 .xifres > .xifra{text-align: left}
 .estat,.xifres,.records{gap: var(--esp-3)}

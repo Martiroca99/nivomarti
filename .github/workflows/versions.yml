@@ -33,6 +33,11 @@ jobs:
       - name: Números i unitats a la mateixa línia (s'arregla amb «python3 scripts/unitats.py»)
         if: github.event_name == 'pull_request'
         run: python3 scripts/unitats.py --comprova
+      # «Molta menys neu»: el quantificador concorda amb el nom que ve després
+      - name: Concordança de «molta més» i «molta menys»
+        if: github.event_name == 'pull_request'
+        run: |
+          if git grep -nE "\b[Mm]olt (més|menys) (neu|aigua|pluja|superfície|nevades|hores|setmanes|temporades|estacions|zones)\b"; then echo "::error::Ha de ser «molta» o «moltes»"; exit 1; fi
       # Les pàgines llegeixen les sèries partides (dades/web/): tornades a ajuntar han de ser idèntiques als fitxers públics
       - name: Sèries partides iguals que les públiques
         run: |
