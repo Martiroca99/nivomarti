@@ -2706,6 +2706,9 @@
  "El 7 des. la neu estava un 46 % per sota de l'habitual": "On 7 Dec snow was 46 % below normal",
  "El 7 des. la neu estava un 46 % per sobre de l'habitual": "On 7 Dec snow was 46 % above normal",
  "El 7 des. hi havia la neu habitual per aquella data": "On 7 Dec snow was at normal levels for that date",
+ "No es veia: núvol o fora de la imatge": "Not visible: cloud or outside the image",
+ "A la zona, a aquesta altitud i orientació, no se sap quanta neu hi ha: no es veia a la imatge": "In this zone, at this altitude and aspect, it is unknown how much snow there is: not visible in the image",
+ "A la zona, a aquesta altitud, no se sap quanta neu hi ha: no es veia a la imatge": "In this zone, at this altitude, it is unknown how much snow there is: not visible in the image",
  "Núvol: a la imatge no es veia": "Cloud: not visible in the image",
  "Els llocs amb més neu": "Places with the most snow",
  "Privadesa": "Privacy",
@@ -4390,5 +4393,9 @@
  "Zona Pro": "Pro area",
  "Accés privat, amb contrasenya": "Private access, password required",
  "Connectant…": "Connecting…",
- "Ara mateix no està disponible. Torna-ho a provar més tard.": "Not available right now. Please try again later."
+ "Ara mateix no està disponible. Torna-ho a provar més tard.": "Not available right now. Please try again later.",
+ "· 12 km² estimats on no arriba la imatge": "· 12 km² estimated where the image does not reach",
+ "No es veu: núvol o fora de la imatge": "Not visible: cloud or outside the image",
+ "Esquerra: imatge del 30 nov. 2026. Dreta: última imatge amb el cel clar, del 7 des. 2026 (7 dies després); la del 9 des. 2026 no cobreix prou terreny per comparar. Arrossega la línia per comparar-les.": "Left: image from 30 Nov 2026. Right: latest clear-sky image, from 7 Dec 2026 (7 days later); the one from 9 Dec 2026 does not cover enough ground to compare. Drag the line to compare them.",
+ "Esquerra: imatge del 6 des. 2026. Dreta: última imatge amb el cel clar, del 7 des. 2026 (1 dia després); la del 9 des. 2026 no cobreix prou terreny per comparar. Arrossega la línia per comparar-les.": "Left: image from 6 Dec 2026. Right: latest clear-sky image, from 7 Dec 2026 (1 day later); the one from 9 Dec 2026 does not cover enough ground to compare. Drag the line to compare them."
 }

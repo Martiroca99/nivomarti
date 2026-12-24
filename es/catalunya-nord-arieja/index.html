@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=2e598e17"></script>
+  <script src="i18n/es.js?v=67ea98a6"></script>
   <script src="i18n/idioma.js?v=14"></script>
 <script>/* Regió: les peticions de «dades/…» van a catalunya-nord-arieja/dades/ (el relleu és el mateix per a tota la Catalunya Nord i l\'Arieja) */
   (function () {
@@ -995,7 +995,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=30', 'terreny.js?v=3', 'xema-mapa.js?v=32',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=31', 'terreny.js?v=3', 'xema-mapa.js?v=32',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -1064,6 +1064,13 @@ quanScripts(function () {
     el.appendChild(fa);
     if (zona) { el.appendChild(document.createTextNode(' · ' + zona)); }
   }
+  // Terreny on no arriba la passada (actual.fora, scripts/neu_regio.py; només a les regions que cap òrbita no veu senceres): si és
+  // la major part del que no es veu, no es dona la culpa als núvols
+  function foraImatge(zona) {
+    var z = ((actual || {}).zones || {})[zona], f = ((actual || {}).fora || {})[zona] || 0;
+    return !!z && f >= 1 && f >= z.pct_sense_dades / 2;
+  }
+  function estimatsOn(zona) { return foraImatge(zona) ? 'estimats on no arriba la imatge' : 'estimats sota núvols'; }
   // Darrera vista clara d'una zona: la imatge més nova on els núvols no tapaven més de la meitat de la zona
   function vistaClara(zona) {
     var clara = function (z) { return z && (z.pct_sense_dades == null || z.pct_sense_dades <= 50); }, d = null;
@@ -1480,7 +1487,7 @@ quanScripts(function () {
       afegeixZona(document.getElementById('e-pct'), zona);
       // Part estimada sota núvols (la part tapada de cada franja es suposa com la vista): es diu a part
       var sotaNuvols = z.neu_est_ha != null && z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
-      if (sotaNuvols >= 1) { document.getElementById('e-pct').appendChild(document.createTextNode(' · ' + num(sotaNuvols) + '\u00a0km² estimats sota núvols')); }
+      if (sotaNuvols >= 1) { document.getElementById('e-pct').appendChild(document.createTextNode(' · ' + num(sotaNuvols) + '\u00a0km² ' + estimatsOn(zona))); }
       pintaCotes(z);
     }
     pintaResum(zona, z);
@@ -2482,7 +2489,7 @@ quanScripts(function () {
       ? 'Esquerra: imatge del ' + dataLlarga(ant.data) + '. Dreta: última imatge, del ' + dataLlarga(ara.data) + despres +
         '. Només es comparen dies amb el cel clar. Arrossega la línia per comparar-les.'
       : 'Esquerra: imatge del ' + dataLlarga(ant.data) + '. Dreta: última imatge amb el cel clar, del ' + dataLlarga(ara.data) + despres +
-        '; la del ' + dataLlarga(m.data) + ' té massa núvols per comparar. Arrossega la línia per comparar-les.';
+        '; la del ' + dataLlarga(m.data) + (foraImatge(ZONA_TOTA) ? ' no cobreix prou terreny per comparar.' : ' té massa núvols per comparar.') + ' Arrossega la línia per comparar-les.';
     document.getElementById('comp-explica').appendChild(document.createTextNode(' En ocre, núvols o terreny sense dades.'));
     bloc.hidden = false;
   }
@@ -2634,6 +2641,7 @@ quanScripts(function () {
       document.getElementById('mapa-fora').parentNode.hidden = false;
       document.getElementById('mapa-fora').textContent = 'Fora de l\'àmbit';
       document.getElementById('ll-dubte').hidden = !!(actual && actual.visible >= 100);
+      if (foraImatge(ZONA_TOTA)) { document.getElementById('ll-dubte').lastChild.textContent = ' No es veu: núvol o fora de la imatge'; }
       document.getElementById('mapa-ajuda').hidden = false;
       document.getElementById('mapa-peu-estatic').hidden = true;
       document.getElementById('mapa-neu').classList.add('interactiu');
@@ -3157,7 +3165,7 @@ quanScripts(function () {
     afegeixZona(document.getElementById('ra-pct-t'), zona);
     // Part estimada sota els núvols: es diu a part (la mateixa regla que «e-pct»)
     var sota = z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
-    if (sota >= 1) { document.getElementById('ra-pct-t').appendChild(document.createTextNode(' · ' + num(sota) + '\u00a0km² estimats sota núvols')); }
+    if (sota >= 1) { document.getElementById('ra-pct-t').appendChild(document.createTextNode(' · ' + num(sota) + '\u00a0km² ' + estimatsOn(zona))); }
     var h = habitualZona(zona), bH = document.getElementById('ra-hab'), tH = document.getElementById('ra-hab-t');
     bH.className = '';
     // Primer els km² i la posició entre temporades; el % del terreny i el % de l'habitual, a la segona fila
