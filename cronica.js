@@ -281,15 +281,15 @@
   // text (una sola veritat). El mapa és el de la imatge de la crònica. Sense dades noves ni Earth Engine.
   var ST = {
     ca: { obre: 'Mira-la en stories', tanca: 'Tanca', km2: 'km² nevats', terr: 'del terreny per sobre de 1.000\u00a0m', hab: 'de l\'habitual per aquestes dates',
-          zones: 'Terreny nevat per zones', cota: 'Cota de neu', gruix: 'Gruix a les estacions', gruixD: 'de mitjana a {0} estacions de 2.000\u00a0m o més', cims: 'Els cims', aigua: 'Aigua a la neu', temp: 'La superfície nevada aquesta temporada (Sentinel-2)',
+          zones: 'Terreny nevat per zones', cota: 'Cota de neu', gruix: 'Gruix a les estacions', gruixD: 'de mitjana a {0} estacions de 2.000\u00a0m o més', gcims: 'Gruix estimat al mapa', de: 'de', puja: 'cims on puja', baixa: 'cims on baixa', clar: 'Cap canvi prou clar', cims: 'Els cims', aigua: 'Aigua a la neu', temp: 'La superfície nevada aquesta temporada (Sentinel-2)',
           sencera: 'Llegeix-la sencera', ant: '← Setmana anterior', toca: 'Toca per continuar', normal: 'normal', img: 'Imatge Sentinel-2 · {0}', story: 'Història {0} de {1}',
           ZN: ['Aran', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Prepirineu'] },
     es: { obre: 'Mírala en stories', tanca: 'Cerrar', km2: 'km² nevados', terr: 'del terreno por encima de 1.000\u00a0m', hab: 'de lo habitual para estas fechas',
-          zones: 'Terreno nevado por zonas', cota: 'Cota de nieve', gruix: 'Espesor en las estaciones', gruixD: 'de media en {0} estaciones de 2.000\u00a0m o más', cims: 'Las cimas', aigua: 'Agua en la nieve', temp: 'La superficie nevada esta temporada (Sentinel-2)',
+          zones: 'Terreno nevado por zonas', cota: 'Cota de nieve', gruix: 'Espesor en las estaciones', gruixD: 'de media en {0} estaciones de 2.000\u00a0m o más', gcims: 'Espesor estimado en el mapa', de: 'de', puja: 'cimas donde sube', baixa: 'cimas donde baja', clar: 'Ningún cambio claro', cims: 'Las cimas', aigua: 'Agua en la nieve', temp: 'La superficie nevada esta temporada (Sentinel-2)',
           sencera: 'Léela entera', ant: '← Semana anterior', toca: 'Toca para continuar', normal: 'normal', img: 'Imagen Sentinel-2 · {0}', story: 'Historia {0} de {1}',
           ZN: ['Arán', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Prepirineo'] },
     en: { obre: 'View as stories', tanca: 'Close', km2: 'km² of snow', terr: 'of the ground above 1,000\u00a0m', hab: 'of normal for the date',
-          zones: 'Snow-covered ground by zone', cota: 'Snow line', gruix: 'Depth at the stations', gruixD: 'on average at {0} stations at 2,000\u00a0m or higher', cims: 'The peaks', aigua: 'Water in the snow', temp: 'Snow-covered area this season (Sentinel-2)',
+          zones: 'Snow-covered ground by zone', cota: 'Snow line', gruix: 'Depth at the stations', gruixD: 'on average at {0} stations at 2,000\u00a0m or higher', gcims: 'Depth estimated on the map', de: 'of', puja: 'peaks where it rises', baixa: 'peaks where it falls', clar: 'No clear change', cims: 'The peaks', aigua: 'Water in the snow', temp: 'Snow-covered area this season (Sentinel-2)',
           sencera: 'Read it in full', ant: '← Previous week', toca: 'Tap to continue', normal: 'normal', img: 'Sentinel-2 image · {0}', story: 'Story {0} of {1}',
           ZN: ['Aran', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Pre-Pyrenees'] }
   }[LANG] || null;
@@ -311,7 +311,7 @@
     var s = document.createElement('style'); s.id = 'cr-st-css';
     s.textContent =
       '.cr-st{position:fixed;inset:0;z-index:3000;background:#06101f;color:#f2f6fb;display:flex;flex-direction:column;touch-action:none;-webkit-user-select:none;user-select:none;' +
-        'padding:calc(env(safe-area-inset-top) + 8px) 0 env(safe-area-inset-bottom);transition:transform .25s ease,opacity .25s ease;overscroll-behavior:contain}' +
+        'padding:calc(env(safe-area-inset-top) + 8px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:transform .25s ease,opacity .25s ease;overscroll-behavior:contain}' +
       '.cr-st.surt{opacity:0;transform:translateY(40px)}' +
       '.cr-st-barres{display:flex;gap:4px;padding:0 10px}.cr-st-barres i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}' +
       '.cr-st-barres i b{display:block;height:100%;width:0;background:#fff}.cr-st-barres i.fet b{width:100%}' +
@@ -334,6 +334,8 @@
       '.cr-st-mapa span{position:absolute;left:12px;bottom:10px;padding:3px 11px;border-radius:999px;background:rgba(11,20,36,.72);font-size:.78rem}' +
       '.cr-st-zb{display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;font-size:.92rem}' +
       '.cr-st-zb i{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.cr-st-zb i b{display:block;height:100%;background:#5aa2ff;border-radius:5px}' +
+      '.cr-st-gb{margin-top:12px}.cr-st-gb i b.baixa{background:#f0a53a}' +
+      '.cr-st-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px 18px}.cr-st-sl.just .cr-st-gb{display:none}.cr-st-sl.just .cr-st-gran{font-size:2.3rem}.cr-st-sl.just .cr-st-vis{margin-bottom:12px}.cr-st-sl.just .cr-st-sub{font-size:.82rem}.cr-st-sl.just .cr-st-text{line-height:1.42}' +
       '.cr-st-zb em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}' +
       '.cr-st-hb{position:relative;height:12px;margin:14px 0 4px;border-radius:6px;background:rgba(255,255,255,.14)}.cr-st-hb b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#5aa2ff}' +
       '.cr-st-hb i{position:absolute;top:-5px;bottom:-5px;left:50%;width:2px;background:#fff}.cr-st-hb+small{display:flex;justify-content:space-between;font-size:.75rem;color:#b9c6d8}' +
@@ -342,7 +344,8 @@
       '.cr-st-bots{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.cr-st-bots button{flex:1 1 auto;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600}' +
       '.cr-st-bots button.pri{background:#5aa2ff;border-color:#5aa2ff;color:#06101f}' +
       '.cr-st-toca{margin-top:auto;text-align:center;font-size:.8rem;color:#8a98ad}' +
-      '@media (max-height:500px){.cr-st-mapa{height:42vh;align-self:center;margin:0 0 8px}.cr-st-tit{font-size:1.3rem;margin:.1rem 0 .3rem}.cr-st-sl.mig .cr-st-toca{margin-top:.2rem}.cr-st-et{margin-bottom:.2rem}}' +
+      '@media (max-height:500px){.cr-st-mapa{height:42vh;align-self:center;margin:0 0 8px}.cr-st-tit{font-size:1.3rem;margin:.1rem 0 .3rem}.cr-st-sl.mig .cr-st-toca{margin-top:.2rem}.cr-st-et{margin-bottom:.2rem}' +
+        '.cr-st-vis{margin-bottom:10px}.cr-st-vis svg{height:48px}.cr-st-gran{font-size:2.3rem}.cr-st-sub{margin-top:3px}.cr-st-hb{margin-top:10px}.cr-st-zb{grid-template-columns:auto 1fr auto auto 1fr auto;gap:5px 10px}.cr-st-zb em:nth-of-type(odd){margin-right:16px}}' +
       '@media (prefers-reduced-motion:reduce){.cr-st,.cr-st-sl.entra{animation:none;transition:none}}';
     document.head.appendChild(s);
   }
@@ -378,6 +381,17 @@
         '<text x="' + (x(cur[0]) > W / 2 ? x(cur[0]) - 12 : x(cur[0]) + 12).toFixed(1) + '" y="' + Math.max(16, y(cur[1]) - 14).toFixed(1) + '" fill="#fff" font-size="15" font-weight="700" text-anchor="' + (x(cur[0]) > W / 2 ? 'end' : 'start') + '">' + esc(nf(cur[1])) + '\u00a0km²</text>' : '') +
       '<text x="6" y="' + (H) + '" fill="#8a98ad" font-size="11">' + esc(data(s[0][0])) + '</text><text x="' + (W - 6) + '" y="' + H + '" fill="#8a98ad" font-size="11" text-anchor="end">' + esc(data(s[s.length - 1][0])) + '</text></svg>';
   }
+  // Les estacions on més ha canviat el gruix mesurat (x.gruix.est, de scripts/gruix_estacions.py): fins a tres que pugen i tres que baixen,
+  // les mateixes que diu el text. Les cròniques d'abans del 28-12-2026 no en porten la llista.
+  function barresGruix(est) {
+    var v = (est || []).map(function (e) { return { n: e[1].replace(/^el /, ''), d: e[3] - e[2] }; });
+    v = v.filter(function (e) { return e.d >= 3; }).slice(0, 3).concat(v.filter(function (e) { return e.d <= -3; }).slice(-3));
+    if (!v.length) { return ''; }
+    var mx = Math.max.apply(null, v.map(function (e) { return Math.abs(e.d); }));
+    return '<div class="cr-st-zb cr-st-gb">' + v.map(function (e) {
+      return '<span>' + esc(e.n) + '</span><i><b' + (e.d < 0 ? ' class="baixa"' : '') + ' style="width:' + (Math.abs(e.d) / mx * 100).toFixed(1) + '%"></b></i><em>' + (e.d < 0 ? '\u2212' : '+') + Math.abs(e.d) + '\u00a0cm</em>';
+    }).join('') + '</div>';
+  }
   function histories(c, fr) {
     var x = c.xifres || {}, ps = c.paragrafs[LANG] || c.paragrafs.ca, tp = c.tipus || [], v = [];
     var titol = txt(c.titol), tdel = /([+\u2212-])\s?\d[\d.,\u00a0]*\s?km²/.test(titol);
@@ -401,11 +415,19 @@
           '<div class="cr-st-hb"><b style="width:' + Math.min(100, h / 2).toFixed(1) + '%"></b><i></i></div><small><span>0\u00a0%</span><span>100\u00a0% · ' + esc(ST.normal) + '</span><span>200\u00a0%</span></small>';
       } else if (t === 'gruix' && x.gruix) {
         et = ST.gruix;
-        vis = '<div class="cr-st-gran">' + esc(nf(x.gruix.cm)) + '<small>cm</small></div><div class="cr-st-sub">' + esc(ST.gruixD.replace('{0}', x.gruix.n)) + '</div>';
+        vis = '<div class="cr-st-gran">' + esc(nf(x.gruix.cm)) + '<small>cm</small></div><div class="cr-st-sub">' + esc(ST.gruixD.replace('{0}', x.gruix.n)) + '</div>' + barresGruix(x.gruix.est);
+      } else if (t === 'gruix_cims' && x.gruix_cims) {
+        et = ST.gcims;
+        var gc = Object.keys(x.gruix_cims.cims).map(function (k) { return x.gruix_cims.cims[k].v; });
+        vis = [['puja', 1], ['baixa', -1]].map(function (q) {
+          var n = gc.filter(function (u) { return u != null && u * q[1] > 0; }).length;
+          return n ? '<div><div class="cr-st-gran">' + n + '<small>' + esc(ST.de) + ' ' + gc.length + '</small></div><div class="cr-st-sub">' + esc(ST[q[0]]) + '</div></div>' : '';
+        }).join('');
+        vis = vis ? '<div class="cr-st-duo">' + vis + '</div>' : '<div class="cr-st-sub">' + esc(ST.clar) + '</div>';
       } else if (t === 'cota') { et = ST.cota; vis = SVG.cota; }
       else if (t === 'cims') { et = ST.cims; vis = SVG.cims; }
       else if (t === 'aigua') { et = ST.aigua; vis = SVG.aigua; }
-      v.push({ dur: Math.min(16000, 5000 + p.length * 40), html: (et ? '<p class="cr-st-et">' + esc(et) + (t === 'aigua' ? '<span class="cr-st-beta">BETA</span>' : '') + '</p>' : '') +
+      v.push({ dur: Math.min(16000, 5000 + p.length * 40), html: (et ? '<p class="cr-st-et">' + esc(et) + (t === 'aigua' || t === 'gruix_cims' ? '<span class="cr-st-beta">BETA</span>' : '') + '</p>' : '') +
         (vis ? '<div class="cr-st-vis">' + vis + '</div>' : '') + '<p class="cr-st-text">' + esc(p) + '</p>' });
     });
     var i = index.findIndex(function (e) { return e.data === c.data; }), ant = i >= 0 && i < index.length - 1 ? index[i + 1].data : null;
@@ -443,7 +465,10 @@
     cont.innerHTML = h.html; cont.classList.toggle('mig', !h.fi); cont.classList.remove('entra'); void cont.offsetWidth; cont.classList.add('entra');
     // Paràgrafs llargs en pantalles petites: la lletra s'encongeix una mica fins que hi cap (no hi ha scroll a les stories)
     var tx = cont.querySelector('.cr-st-text'), mida = 1.12;
-    while (tx && cont.scrollHeight > cont.clientHeight + 1 && mida > 0.86) { mida -= 0.04; tx.style.fontSize = mida.toFixed(2) + 'rem'; }
+    function encongeix() { while (tx && cont.scrollHeight > cont.clientHeight + 1 && mida > 0.86) { mida -= 0.04; tx.style.fontSize = mida.toFixed(2) + 'rem'; } }
+    cont.classList.remove('just'); encongeix();
+    // Si encara no hi cap, s'amaguen les barres d'estacions (el text ja diu les mateixes xifres) i la lletra torna a créixer fins on pugui
+    if (tx && cont.scrollHeight > cont.clientHeight + 1) { cont.classList.add('just'); mida = 1.12; tx.style.fontSize = ''; encongeix(); }
     cont.setAttribute('aria-label', ST.story.replace('{0}', i + 1).replace('{1}', s.sl.length));
     Array.prototype.forEach.call(s.el.querySelectorAll('.cr-st-barres i'), function (b, j) {
       b.className = j < i ? 'fet' : j === i ? (h.dur ? 'ara' : 'fet') : '';

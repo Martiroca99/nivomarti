@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=b2a106bd">
+  <link rel="stylesheet" href="estil.min.css?v=a12bff2c">
   <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -168,9 +168,12 @@ function altSol(t, c) {
 var d = (t - 946728000000) / 864e5, s = eq(solLon(d), 0, 23.439 - 3.6e-7 * d);
 return altaz(s[0], s[1], d, c.lat, c.lon)[0];
 }
-function hores(ara, c) {
+function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
+function fus(ms) { var y = new Date(ms).getUTCFullYear(); return (ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1) * 36e5; }
+function diaPirineu(ara) { var t = ara.getTime(); return Math.floor((t + fus(t)) / 864e5); }
+function hores(n, c) {
 var h0 = -0.833 - 2.076 * Math.sqrt(c.alt) / 60;
-var t0 = new Date(ara.getFullYear(), ara.getMonth(), ara.getDate()).getTime(), pas = 12e4, r = [], a0 = altSol(t0, c);
+var t0 = n * 864e5 - fus(n * 864e5), pas = 12e4, r = [], a0 = altSol(t0, c);
 for (var t = t0 + pas; t <= t0 + 864e5 && r.length < 2; t += pas) {
 var a1 = altSol(t, c);
 if ((a0 - h0) * (a1 - h0) <= 0 && (r.length || a1 > a0)) r.push(t - pas + pas * (h0 - a0) / (a1 - a0));
@@ -179,10 +182,14 @@ a0 = a1;
 return r;
 }
 var CIMS = [
-{ nom: 'Montardo', llarg: "Montardo d'Aran", alt: 2833, lat: 42.6333, lon: 0.8753 },
-{ nom: "Pica d'Estats", llarg: "Pica d'Estats", alt: 3143, lat: 42.667, lon: 1.3979 },
-{ nom: 'Puigmal', llarg: 'Puigmal', alt: 2910, lat: 42.3833, lon: 2.1168 }
-];
+[['Molières', 3010, 42.6295, 0.6986, 'Tuc de Molières'], ['Besiberri', 3009, 42.6053, 0.8263, 'Besiberri Nord'], ['Comaloforno', 3029, 42.5914, 0.8278],
+['Montardo', 2833, 42.6333, 0.8753, "Montardo d'Aran"], ['Maubèrme', 2880, 42.7938, 0.9171, 'Tuc de Maubèrme'], ['Bassiero', 2903, 42.6067, 0.9954], ['Peguera', 2982, 42.5405, 1.012]],
+[['Mont-roig', 2864, 42.7107, 1.1768], ['Certascan', 2853, 42.712, 1.2777, 'Pic de Certascan'], ['Monteixo', 2905, 42.6017, 1.3616],
+['Salòria', 2789, 42.5145, 1.3851], ["Pica d'Estats", 3143, 42.667, 1.3979], ['Vulturó', 2648, 42.2858, 1.6364, 'Vulturó (Cadí)'], ['Pedraforca', 2506, 42.2399, 1.7029]],
+[['Puigpedrós', 2914, 42.4876, 1.7619], ["Tosa d'Alp", 2536, 42.3206, 1.8927], ['Puigmal', 2910, 42.3833, 2.1168], ['Taga', 2040, 42.2808, 2.2099],
+['Balandrau', 2585, 42.3701, 2.2196], ['Bastiments', 2881, 42.4262, 2.2329], ['Gra de Fajol', 2714, 42.4155, 2.2478]]
+].map(function (g) { return g.map(function (c) { return { nom: c[0], alt: c[1], lat: c[2], lon: c[3], llarg: c[4] || c[0] }; }); });
+function cimsDelDia(n) { var s = Math.floor(n / 7); return [CIMS[0][n % 7], CIMS[1][(2 * n + s) % 7], CIMS[2][(3 * n + 2 * s) % 7]]; }
 var TXT = {
 ca: { tit: 'Sol als cims', avui: 'avui', surt: 'surt el sol a les', pon: 'es pon a les', mil: '.' },
 es: { tit: 'Sol en las cimas', avui: 'hoy', surt: 'sale el sol a las', pon: 'se pone a las', mil: '.' },
@@ -204,14 +211,15 @@ pluja: 'Meteor shower', max: 'peak tonight', flama: 'Canigó Flame', flamaT: "St
 ecl: 'Solar eclipse', eclT: 'partial in the Pyrenees', a: ['Quadrantids', 'Lyrids', 'Perseids', 'Orionids', 'Geminids'] }
 };
 var PLUGES = [[0, 3], [3, 22], [7, 12], [9, 21], [11, 14]];
-function efemeride(ara, hsEstats) {
+function efemeride(ara, ambDurada) {
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = EF[l] || EF.ca, m = ara.getMonth(), dd = ara.getDate(), y = ara.getFullYear();
 var t0 = new Date(y, m, dd).getTime(), d0 = (t0 - 946728000000) / 864e5, a0 = solLon(d0), a1 = solLon(d0 + 1);
 for (var k = 0; k < 4; k++) {
 var q = 90 * k, u0 = ((a0 - q) % 360 + 540) % 360 - 180, u1 = ((a1 - q) % 360 + 540) % 360 - 180;
 if (u0 < 0 && u1 >= 0) {
 var durada = '';
-if (hsEstats && hsEstats.length === 2) { var mn = Math.round((hsEstats[1] - hsEstats[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
+var hs = ambDurada ? hores(diaPirineu(ara), CIMS[1][4]) : [];
+if (hs.length === 2) { var mn = Math.round((hs[1] - hs[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
 return { tit: x['eq' + q], txt: x['d' + q] + durada, ico: 'sol' };
 }
 }
@@ -228,11 +236,10 @@ var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
 (h.querySelector('.contingut') || h).appendChild(solCims);
-function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
 function hm(t) {
-var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+var ms = new Date(t).getTime();
 if (isNaN(ms)) return '';
-var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+var l = new Date(ms + fus(ms));
 return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
 }
 var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
@@ -251,14 +258,14 @@ setInterval(function () {
 if (estret && estret.matches && !(quiet && quiet.matches) && !document.hidden && !h.classList.contains('cel-fora')) mostra(idxCim + 1);
 }, 5000);
 function pintaHores(ara) {
-var dia = ara.toDateString();
+var n = diaPirineu(ara), dia = n + ara.toDateString();
 if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
-marques = CIMS.map(function (c, i) {
-var hs = hores(ara, c);
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
+marques = cimsDelDia(n).map(function (c, i) {
+var hs = hores(n, c);
 if (hs.length < 2) return null;
 var a = hm(hs[0]), b = hm(hs[1]), alt = String(c.alt).replace(/(\d)(\d{3})$/, '$1' + x.mil + '$2') + ' m';
 var tit = c.llarg + ' (' + alt + '): ' + x.surt + ' ' + a + ', ' + x.pon + ' ' + b;
@@ -270,7 +277,7 @@ html += '<div class="sc-cim" role="img" aria-label="' + tit.replace(/"/g, '&quot
 '<span class="sc-txt"><b>' + c.nom + '</b><span class="sc-hores"><i class="sc-amunt"></i>' + a + '<i class="sc-avall"></i>' + b + '</span></span></div>';
 return hs;
 });
-efAvui = efemeride(ara, marques[1]);
+efAvui = efemeride(ara, true);
 var punts = '<i></i><i></i><i></i>';
 if (efAvui) {
 html += '<div class="sc-cim sc-efem" role="note" aria-label="' + (efAvui.tit + ': ' + efAvui.txt).replace(/"/g, '&quot;') + '">' +
@@ -760,7 +767,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Avís d'allaus</td><td class="ajusta">Perill ≥ 3 (marcat)</td><td class="ajusta">Escala europea de perill d'allaus (EAWS), butlletí de l'ICGC</td><td>Font oficial</td></tr>
       <tr class="grup"><th colspan="4">A la muntanya</th></tr>
       <tr><td class="ajusta">Terreny d'allaus (només al planificador de rutes)</td><td class="ajusta">Pendent ≥ 30° amb relleu de 30 m</td><td class="ajusta">Cal un pendent d'uns 30° perquè surti una allau de placa (Schweizer et al. 2021). Un relleu de 30 m suavitza els pendents. No és una valoració del perill: mana el BPA i el Geoíndex d'allaus de l'ICGC</td><td>Publicat</td></tr>
-      <tr><td class="ajusta">Neu habitual a cada punt i «On falta la neu» (calendari per píxel)</td><td class="ajusta">Fotogrames setmanals del timelapse (Sentinel-2, mateixa regla de neu que el mapa), 9 temporades completes des del 2017; forats de núvol ≤ 2 setmanes omplerts; mediana si hi ha ≥ 5 temporades vistes</td><td class="ajusta">Setmanes amb neu al píxel vs setmanes amb ≥ 5 cm de gruix a 16 estacions XEMA (86 temporades-estació): el satèl·lit en compta 2,6 setmanes més de mitjana, error absolut mitjà de 5,1 setmanes, r = 0,62. Molt bé a Boí, Bonaigua, Certascan o Lac Redon (±2 setmanes); molt més neu al satèl·lit que a l'estació a Ulldeter i Núria (+11 setmanes), segurament perquè l'estació no representa el píxel (vent, terreny del voltant)</td><td><a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></td></tr>
+      <tr><td class="ajusta">Neu habitual a cada punt i «On falta la neu» (calendari per píxel)</td><td class="ajusta">Fotogrames setmanals del timelapse (Sentinel-2, mateixa regla de neu que el mapa), 9 temporades completes des del 2017; forats de núvol ≤ 2 setmanes omplerts; mediana si hi ha ≥ 5 temporades vistes</td><td class="ajusta">Setmanes amb neu al píxel vs setmanes amb ≥ 5 cm de gruix a 16 estacions XEMA (86 temporades-estació): el satèl·lit en compta 2,6 setmanes més de mitjana, error absolut mitjà de 5,1 setmanes, r = 0,62. Molt bé a Boí, Bonaigua, Certascan o Lac Redon (±2 setmanes); molta més neu al satèl·lit que a l'estació a Ulldeter i Núria (+11 setmanes), segurament perquè l'estació no representa el píxel (vent, terreny del voltant)</td><td><a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></td></tr>
       <tr><td class="ajusta">Dies seguits amb neu</td><td class="ajusta">Tirada més llarga de setmanes amb neu; no la talla una sola setmana sense neu ni un forat de núvol de 2 setmanes o menys. Franges de 200 m, sense bosc dens</td><td class="ajusta">A les estacions XEMA, quan el satèl·lit veu una sola setmana sense neu entre dues amb neu, el 52 % de les vegades n'hi havia (29 de 56 casos). Contra 86 hiverns-estació: biaix de 6,9 dies, error mitjà de 44 dies i r = 0,48</td><td><a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></td></tr>
       <tr><td class="ajusta">Parcs naturals: temporada «semblant»</td><td class="ajusta">Diferència ≤ 10 % de la mitjana del parc o ≤ 2 km²</td><td class="ajusta">Valor triat, més gran que l'error de la graella de ~72 m dels mapes setmanals (un 3 % en 20 mapes de prova)</td><td>Valor triat, sense prova pròpia</td></tr>
       <tr class="grup"><th colspan="4">Aigua a la neu (hidrologia)</th></tr>
@@ -851,11 +858,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>A la fitxa de cada cim hi ha també quants centímetres ha guanyat o perdut en 24 hores i en 7 dies. Només hi surt un número quan el canvi és prou gran per saber si el gruix puja o baixa: 5&nbsp;cm en 24 hores i 10&nbsp;cm en 7 dies. Per sota, la fitxa diu «sense canvi clar».</p>
   <details class="plec"><summary>Més detalls</summary>
   <ul>
-    <li><b>Càlcul:</b> el mateix del mapa de canvi en 24 h, aplicat al cim. Per als 7 dies es fa servir el gruix d'ara menys el de fa una setmana a cada estació. Un cim no pot haver guanyat més neu de la que s'hi estima ara.</li>
-    <li><b>Per què aquests llindars:</b> amagant cada estació, de desembre a abril del 2021 al 2026, l'error mitjà és de 2,5&nbsp;cm en 24 hores i de 7,9&nbsp;cm en 7 dies. Quan el càlcul dona 5 i 10&nbsp;cm o més, l'estació ha anat cap al mateix costat unes 8 de cada 10 vegades, i cap al contrari, 1 de cada 10.</li>
-    <li><b>Marge:</b> on ha quedat el canvi mesurat 8 de cada 10 vegades. És ample: el dia que una estació canvia 5&nbsp;cm o més, l'error mitjà és de 6&nbsp;cm en 24 hores i de 10&nbsp;cm en 7 dies.</li>
+    <li><b>Càlcul:</b> el mateix del mapa de canvi en 24 h, aplicat al cim. Per als 7 dies es fa servir el gruix d'ara menys el de fa una setmana a cada estació. Un cim no pot haver guanyat més neu de la que s'hi estima ara, ni haver-ne perdut més de la que s'hi estimava abans.</li>
+    <li><b>Per què aquests llindars:</b> amagant cada estació, de desembre a abril del 2021 al 2026, l'error mitjà és de 2,4&nbsp;cm en 24 hores i de 7,4&nbsp;cm en 7 dies. Quan el càlcul dona 5 i 10&nbsp;cm o més, l'estació ha anat cap al mateix costat unes 8 de cada 10 vegades, i cap al contrari, 1 de cada 10.</li>
+    <li><b>Marge:</b> on ha quedat el canvi mesurat 8 de cada 10 vegades. S'eixampla com més gran és el canvi: per a una baixada de 20&nbsp;cm en 7 dies va de −35 a 0&nbsp;cm, i per a una de 50, de −65 a −5. Ajustat amb tres hiverns i provat amb els següents (2024-2026), hi cau el 80&nbsp;% de les mesures. És ample: el dia que una estació canvia 5&nbsp;cm o més, l'error mitjà és de 6&nbsp;cm en 24 hores i de 10&nbsp;cm en 7 dies. I les baixades fortes en 24 hores solen sortir exagerades: quan el càlcul en dona 10&nbsp;cm o més, l'estació n'ha perdut de mitjana la meitat.</li>
     <li><b>Què no sabem:</b> no hi ha cap estació per sobre dels 2.700&nbsp;m, i als cims el vent hi mou molta neu. Per això la fitxa ensenya al costat el canvi mesurat a l'estació alta més propera.</li>
-    <li><b>Comparar dos llocs:</b> al <a href="laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">laboratori</a>, si la diferència entre dos llocs és més petita que l'error mitjà del gruix (uns 26&nbsp;cm), no es diu quin en té més. Quan és més gran, el càlcul encerta quin en té més en el 83&nbsp;% de 7.997 parelles d'estacions.</li>
+    <li><b>Comparar dos llocs:</b> al <a href="laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">laboratori</a>, si la diferència entre dos llocs és més petita que l'error mitjà del gruix (uns 26&nbsp;cm), no es diu quin en té més. Quan és més gran, el càlcul encerta quin en té més en el 84&nbsp;% de 7.506 parelles d'estacions.</li>
     <li><b>La temporada en moviment:</b> el botó «Reprodueix la temporada» repeteix, dia a dia, el càlcul dels dies passats, amb la meitat de resolució perquè vagi seguit. Una temporada sencera va de tres en tres dies. En aturar-la, aquell dia es torna a calcular amb tot el detall.</li>
     <li><b>Càlcul complet:</b> <code>qualitat/gruix/valida_canvi.js</code>.</li>
   </ul>
@@ -1175,7 +1182,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=190"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

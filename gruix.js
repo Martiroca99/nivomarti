@@ -2,6 +2,7 @@
 // Tot al navegador, sense Earth Engine:
 //   dades/gruix_v6.json                 càlcul del gruix total (versió 6): paràmetres, estacions i error (qualitat/gruix/v6/)
 //   dades/gruix_model.json              càlcul de les 24 h: paràmetres i estacions que no hi entren (qualitat/gruix/calibra_gruix.py)
+//   dades/gruix_canvi.json              marge i llindar del canvi en 24 h i en 7 dies i de la neu nova (qualitat/gruix/valida_canvi.js)
 //   dades/gruix/relleu_*.webp           altitud, índex d'orientació i zona de cada punt (també de calibra_gruix.py)
 //   dades/gruix/patro_*.webp            on s'acumula més o menys neu segons Sentinel-2 i forma del relleu (qualitat/gruix/v6/mapa_web.py)
 //   capes de neu dels mapes             on hi havia neu a l'última imatge Sentinel-2 (Pirineu català i Andorra, cadascuna amb la seva data)
@@ -59,6 +60,17 @@
     var x = lon * KM * COS, y = lat * KM, s = aj.a + aj.c * (lat - aj.M.lat_0);
     for (var i = 0; i < aj.P.length; i++) { s += aj.w[i] * Math.exp(-Math.hypot(aj.P[i].x - x, aj.P[i].y - y) / aj.M.abast_km); }
     return s;
+  }
+  // Entre quins canvis cauen 8 de cada 10 mesures quan el càlcul dona v cm: una recta per costat, que creix amb v, i v sempre hi queda dins.
+  // m: «marge» de dades/gruix_canvi.json (qualitat/gruix/valida_canvi.js)
+  function margeCanvi(m, v) { var q = v < 0 ? m.baixa : m.puja; return { p10: q.p10[0] + q.p10[1] * v, p90: q.p90[0] + q.p90[1] * v }; }
+  // Canvi que s'escriu d'un lloc, igual a les fitxes («canvis») i a la crònica (scripts/gruix_cims.js). v: canvi calculat, en cm; c: dades/gruix_canvi.json,
+  // «dia» o «set». No pot haver pujat més que el gruix d'ara (g1) ni baixat més que el que hi havia (g0; null si no se sap).
+  // Torna {v (de 5 en 5, o null si no arriba al llindar), llindar, p10, p90}
+  function xifraCanvi(c, v, g1, g0) {
+    v = Math.min(g1, v); if (g0 != null) { v = Math.max(-g0, v); }
+    var m = margeCanvi(c.marge, v);
+    return { v: Math.abs(v) < c.llindar ? null : rodo5(v), llindar: c.llindar, p10: fora5(m.p10, 'floor'), p90: fora5(m.p90, 'ceil') };
   }
   // Paràmetres de les 24 h: sense arrel ni orientació, i sense les estacions irregulars
   function model24(M) {
@@ -157,7 +169,31 @@
   function interval6(V, g) { var k = 0; while (k + 1 < V.classes.length && g >= V.classes[k + 1]) { k++; } return { p10: g < V.tall_cm ? 0 : V.marge[k][0], p90: Math.max(g, V.marge[k][1]) }; }
   // Un píxel de patro_*.webp (qualitat/gruix/v6/mapa_web.py)
   function llegeixPatro(R, G, B) { return { p: R ? (R - 1) / 25 : null, r: (G >> 4) / 7, t: [((G & 15) - 6) / 2, (Math.floor(B / 13) - 6) / 2, (B % 13 - 6) / 2] }; }
-  var nucli = { model24: model24, canvi: canvi, ajusta: ajusta, regional: regional, ajusta6: ajusta6, guany6: guany6, punt6: punt6, interval6: interval6, rampa: rampa, llegeixPatro: llegeixPatro, rodo5: rodo5, fora5: fora5, guanys: guanys };
+  // Mitjana dels punts d'un lloc (llocs.py): [altitud, índex d'orientació x 100, 1 si la imatge hi veia neu, i el píxel de patro_2000.webp]
+  function mitjanaPunts(aj, pp, lat, lon, tall) {   // tall(i): el que s'ha guanyat (guany6) si allà no hi veia neu, o null
+    return pp.reduce(function (s, p, i) { var q = llegeixPatro(p[3], p[4], p[5]); return s + punt6(aj, { lat: lat, lon: lon, alt: p[0], nord: p[1] / 100, p: q.p, r: q.r, t: q.t }, tall(i)).g; }, 0) / pp.length;
+  }
+  function dies(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
+  // Gruix al migdia d'un dia passat (d), amb el retall de la imatge d'aquells dies. H: dades/gruix/dies/AAAA.json; imatges: les de dades/gruix/llocs.json.
+  // Torna una funció lloc -> cm, amb lloc = {lat, lon, p, v}, o null si falten lectures. Sense v (un refugi) no es retalla: és el màxim que hi podia haver
+  function gruixDia(V, H, imatges, d) {
+    var k = dies(H.inici, d), val = {}, inc = {}, q = -1, aj, G, k0;
+    [H.est, H.fr || {}].forEach(function (E) { Object.keys(E).forEach(function (c) { if (E[c].g[k] != null) { val[c] = E[c].g[k]; } }); });
+    aj = ajusta6(V, val, d);
+    if (!aj) { return null; }
+    imatges.forEach(function (x, i) { if (x <= d) { q = i; } });
+    if (q >= 0 && dies(imatges[q], d) > V.apres.vista_dies) { q = -1; }
+    if (q >= 0) {   // el que ha pujat cada estació des del mínim que hi ha hagut a partir de 14 dies abans de la imatge
+      k0 = Math.max(0, dies(H.inici, imatges[q]) - 14);
+      Object.keys(val).forEach(function (c) {
+        var s = (H.est[c] || H.fr[c]).g.slice(k0, k), bons = s.filter(function (v) { return v != null; });
+        if (bons.length && (s[0] != null || bons.length > 0.6 * s.length)) { inc[c] = val[c] - Math.min(val[c], Math.min.apply(null, bons)); }
+      });
+      G = guany6(V, inc);
+    }
+    return function (o) { return mitjanaPunts(aj, o.p, o.lat, o.lon, function (i) { return q < 0 || !o.v || o.v[q].charAt(i) === '1' ? null : G; }); };
+  }
+  var nucli = { model24: model24, canvi: canvi, margeCanvi: margeCanvi, xifraCanvi: xifraCanvi, gruixDia: gruixDia, ajusta: ajusta, regional: regional, ajusta6: ajusta6, guany6: guany6, guanys: guanys, punt6: punt6, interval6: interval6, rampa: rampa, llegeixPatro: llegeixPatro, rodo5: rodo5, fora5: fora5 };
   if (typeof module !== 'undefined' && module.exports) { module.exports = nucli; return; }
 
   // =================== DADES ===================
@@ -193,11 +229,12 @@
 
   // Les dues imatges de satèl·lit: la de les zones del Pirineu català (1-7) i la d'Andorra (parròquies, 8-14). La pàgina d'Andorra
   // només en necessita la seva; a la portada, si la d'Andorra no arriba, el mapa surt igualment sense Andorra.
-  var PAR = 8, AND = window.regio === 'andorra';
+  var PAR = 8, AND = window.regio === 'andorra', RELLEU = 7;   // RELLEU: versió de relleu_*, patro_* i peces/ (es puja si es refan)
   function llegeixImatge(carpeta, m) {
     return (m ? Promise.resolve(m) : json(carpeta + 'actual.json').then(function (a) { return a.mapa; })).then(function (m) {
-      return pixels(m.capes.neu.replace(/^dades\//, carpeta) + '?v=' + encodeURIComponent(m.v || m.data)).then(function (im) {
-        return { im: im, data: m.data, l: m.limits, y1: mercY(m.limits[1][0]), y0: mercY(m.limits[0][0]) };
+      var u = m.capes.neu.replace(/^dades\//, carpeta) + '?v=' + encodeURIComponent(m.v || m.data);
+      return pixels(u).then(function (im) {
+        return { im: im, data: m.data, l: m.limits, y1: mercY(m.limits[1][0]), y0: mercY(m.limits[0][0]), gran: u };
       });
     });
   }
@@ -213,27 +250,30 @@
     indexs[carpeta] = indexs[carpeta] || json(carpeta + 'timelapse/index.json').catch(function (e) { delete indexs[carpeta]; throw e; });
     return indexs[carpeta].then(function (j) {
       var f = (j.temporades[temporada(d)] || []).filter(function (x) { return x.f && !x.amaga && x.d <= d; }).pop();
-      return !f || dies(f.d, d) > 20 ? { data: d, vella: true } : { data: f.d, l: j.limits, petita: f.f.replace(/^dades\//, carpeta), url: (op.petit || !f.hd ? f.f : f.hd).replace(/^dades\//, carpeta) };
+      return !f || dies(f.d, d) > 20 ? { data: d, vella: true } : { data: f.d, l: j.limits, petita: f.f.replace(/^dades\//, carpeta), url: (op.petit || !f.hd ? f.f : f.hd).replace(/^dades\//, carpeta), gran: (f.hd || f.f).replace(/^dades\//, carpeta) };
     });
   }
   function imatgesDe(d) {
     function una(carpeta) {
       return triaFoto(carpeta, d).then(function (f) {
-        return f.vella ? f : pixels(f.url).then(function (im) { return { im: im, data: f.data, l: f.l, y1: mercY(f.l[1][0]), y0: mercY(f.l[0][0]) }; });
+        return f.vella ? f : pixels(f.url).then(function (im) { return { im: im, data: f.data, l: f.l, y1: mercY(f.l[1][0]), y0: mercY(f.l[0][0]), gran: f.gran }; });
       });
     }
     return Promise.all([AND ? null : una('./dades/'), una('andorra/dades/').catch(function (e) { if (AND) { throw e; } return null; })]);
   }
-  function dies(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
   function temporada(d) { return Number(d.slice(0, 4)) - (Number(d.slice(5, 7)) < 8 ? 1 : 0); }
   // Què hi veia la imatge a cada píxel (4 bits alts de F.inf): 0 sense neu, 1 neu, 2 clapes, 3 núvol
+  function queVeu(d, q) { return d[q + 3] > 40 ? (d[q + 2] > d[q] + 40 ? (d[q] < 100 ? 1 : 2) : 3) : 0; }
+  function pixelImatge(I, w, h, my, lon) {   // [x, y] d'un punt a una imatge de w x h, o null si és a fora
+    var x = Math.floor((lon - I.l[0][1]) / (I.l[1][1] - I.l[0][1]) * w), y = Math.floor((I.y1 - my) / (I.y1 - I.y0) * h);
+    return x < 0 || y < 0 || x >= w || y >= h ? null : [x, y];
+  }
   function retalla(F, ims, ara) {
     var W = F.w, h = F.h, l = F.l, y1 = mercY(l[1][0]), y0 = mercY(l[0][0]), fila = 0;
     function vist(I, my, lon) {
       var p = I.im, x = Math.floor((lon - I.l[0][1]) / (I.l[1][1] - I.l[0][1]) * p.w), y = Math.floor((I.y1 - my) / (I.y1 - I.y0) * p.h);
       if (x < 0 || y < 0 || x >= p.w || y >= p.h) { return 0; }
-      var q = (y * p.w + x) * 4;
-      return p.d[q + 3] > 40 ? (p.d[q + 2] > p.d[q] + 40 ? (p.d[q] < 100 ? 1 : 2) : 3) : 0;
+      return queVeu(p.d, (y * p.w + x) * 4);
     }
     var meu = F.tall = (F.tall || 0) + 1;   // si mentrestant es tria un altre dia, aquest es deixa estar
     F.im = null; F.ara = false;
@@ -255,17 +295,28 @@
     return tros();
   }
 
+  // Un píxel del mapa, a partir del relleu (d, de w píxels d'ample) i el patró: cau entre els píxels xx i xx + 1, yy i yy + 1
+  function posaPixel(F, i, d, w, pat, xx, yy, fx, fy) {
+    var k = ((yy + (fy > 0.5 ? 1 : 0)) * w + xx + (fx > 0.5 ? 1 : 0)) * 4, zona = d[k + 2];
+    if (!zona) { return; }
+    var a = (yy * w + xx) * 4, b = a + w * 4, dins = d[a] && d[a + 4] && d[b] && d[b + 4];
+    var w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+    F.alt[i] = 570 + 10 * ((dins ? d[a] * w0 + d[a + 4] * w1 + d[b] * w2 + d[b + 4] * w3 : d[k]) - 1);
+    F.nord[i] = (dins ? d[a + 1] * w0 + d[a + 5] * w1 + d[b + 1] * w2 + d[b + 5] * w3 : d[k + 1]) - 128;
+    F.inf[i] = zona; F.pat[i * 3] = pat[k]; F.pat[i * 3 + 1] = pat[k + 1]; F.pat[i * 3 + 2] = pat[k + 2];
+  }
   // Per a cada píxel del mapa: altitud, orientació i zona, que no canvien, i què hi veia la imatge (retalla)
   function prepara() {
     if (fix) { return fix.ara ? Promise.resolve(fix) : imatgesAra().then(function (I) { return retalla(fix, I, true); }); }
     if (!passat) { avanca(op.mapa.data); }
     var petit = op.petit, m = op.mapa, AC = './dades/', AA = 'andorra/dades/';
-    var MIDA = (AND ? 'andorra' : petit ? 1000 : 2000) + '.webp?v=7';
+    var MIDA = (AND ? 'andorra' : petit ? 1000 : 2000) + '.webp?v=' + RELLEU;
     return Promise.all([json(AC + 'gruix_model.json'), pixels(AC + 'gruix/relleu_' + MIDA),
-      imatgesAra(), noms(AND ? AA : AC), json(AC + 'cota/hipsometria.json'), json(V6), pixels(AC + 'gruix/patro_' + MIDA)]).then(function (r) {
+      imatgesAra(), noms(AND ? AA : AC), json(AC + 'cota/hipsometria.json'), json(V6), pixels(AC + 'gruix/patro_' + MIDA), json(CANVI)]).then(function (r) {
       var rel = r[1], pat = r[6].d, cat = r[2][0], and = r[2][1], ref = (cat || and).im, W = petit || AND ? Math.round(ref.w / 2) : ref.w, h = petit || AND ? Math.round(ref.h / 2) : ref.h;
       var l = m.limits, lr = AND ? l : r[4].limits;
-      var F = { M: r[0], V: r[5], w: W, h: h, alt: new Int16Array(W * h), nord: new Int8Array(W * h), inf: new Uint8Array(W * h), pat: new Uint8Array(W * h * 3), lat: new Float64Array(h), noms: r[3], l: l };
+      var F = { M: r[0], C: r[7], V: r[5], w: W, h: h, alt: new Int16Array(W * h), nord: new Int8Array(W * h), inf: new Uint8Array(W * h), pat: new Uint8Array(W * h * 3), lat: new Float64Array(h), noms: r[3], l: l,
+        sencera: !petit ? null : AND ? { w: W, h: h } : { w: ref.w, h: ref.h, lr: lr } };   // la graella de l'ordinador, si la d'aquí en té menys (puntSencer)
       var y1 = mercY(l[1][0]), y0 = mercY(l[0][0]), r1 = mercY(lr[1][0]), r0 = mercY(lr[0][0]), fila = 0;
       function tros() {
         var fi = Math.min(h, fila + 160);
@@ -275,15 +326,9 @@
           var ry = (r1 - my) / (r1 - r0) * rel.h - 0.5, yy = Math.floor(ry), fy = ry - yy;
           if (yy < 0 || yy >= rel.h - 1) { continue; }
           for (var x = 0; x < W; x++) {
-            var lon = l[0][1] + (x + 0.5) / W * (l[1][1] - l[0][1]), rx = (lon - lr[0][1]) / (lr[1][1] - lr[0][1]) * rel.w - 0.5, xx = Math.floor(rx), fx = rx - xx;
+            var lon = l[0][1] + (x + 0.5) / W * (l[1][1] - l[0][1]), rx = (lon - lr[0][1]) / (lr[1][1] - lr[0][1]) * rel.w - 0.5, xx = Math.floor(rx);
             if (xx < 0 || xx >= rel.w - 1) { continue; }
-            var k = ((yy + (fy > 0.5 ? 1 : 0)) * rel.w + xx + (fx > 0.5 ? 1 : 0)) * 4, zona = rel.d[k + 2];
-            if (!zona) { continue; }
-            var a = (yy * rel.w + xx) * 4, b = a + rel.w * 4, dins = rel.d[a] && rel.d[a + 4] && rel.d[b] && rel.d[b + 4], i = fila * W + x;
-            var w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
-            F.alt[i] = 570 + 10 * ((dins ? rel.d[a] * w0 + rel.d[a + 4] * w1 + rel.d[b] * w2 + rel.d[b + 4] * w3 : rel.d[k]) - 1);
-            F.nord[i] = (dins ? rel.d[a + 1] * w0 + rel.d[a + 5] * w1 + rel.d[b + 1] * w2 + rel.d[b + 5] * w3 : rel.d[k + 1]) - 128;
-            F.inf[i] = zona; F.pat[i * 3] = pat[k]; F.pat[i * 3 + 1] = pat[k + 1]; F.pat[i * 3 + 2] = pat[k + 2];
+            posaPixel(F, fila * W + x, rel.d, rel.w, pat, xx, yy, rx - xx, fy);
           }
         }
         if (fila < h) { return respira().then(tros); }
@@ -294,7 +339,7 @@
     });
   }
 
-  var V6 = './dades/gruix_v6.json?v=6', FR_VELL_H = 36;
+  var CANVI = './dades/gruix_canvi.json?v=2', V6 = './dades/gruix_v6.json?v=6', FR_VELL_H = 36;
   // Les lectures que entren al càlcul del gruix total van dins la llista d'estacions: l6 = {codi: cm}, g6 = el que han guanyat des de la imatge
   function estacions(data) {   // «dImg», el canvi des de la imatge, depèn de la data
     var X = window.XemaMapa, avui = new Date().toISOString().slice(0, 10);
@@ -356,15 +401,11 @@
   function avuiIso() { return new Date().toISOString().slice(0, 10); }
   // El càlcul d'ara o d'un dia passat. est: el que tornen estacions() o estacionsDe()
   function ajust(V, est, d) { return ajusta6(V, est.l6, d || avuiIso()); }
-  // Mitjana dels punts d'un lloc (llocs.py): [altitud, índex d'orientació x 100, 1 si la imatge hi veia neu, i el píxel de patro_2000.webp]
-  function mitjanaPunts(aj, pp, lat, lon, tall) {   // tall(i): el que s'ha guanyat (guany6) si allà no hi veia neu, o null
-    return pp.reduce(function (s, p, i) { var q = llegeixPatro(p[3], p[4], p[5]); return s + punt6(aj, { lat: lat, lon: lon, alt: p[0], nord: p[1] / 100, p: q.p, r: q.r, t: q.t }, tall(i)).g; }, 0) / pp.length;
-  }
   // Canvi de gruix d'un lloc en 24 h i en 7 dies: el mateix càlcul que el mapa «Canvi 24 h», al punt del lloc. C: dades/gruix_canvi.json
-  // (qualitat/gruix/valida_canvi.js), amb el llindar per sota del qual no es dona cap número. g: gruix d'ara; no pot haver pujat més que això.
+  // (qualitat/gruix/valida_canvi.js), amb el llindar per sota del qual no es dona cap número. g: gruix d'ara; g0(n): el de n dies abans
   // Torna {dia, set, mes}: {v (null si no és prou clar), llindar, p10, p90}, o null si falten lectures; mes: l'estació més propera, mesurada
   var ALT_MES = 1900;
-  function canvis(M, C, est, lat, lon, alt, g) {
+  function canvis(M, C, est, lat, lon, alt, g, g0) {
     var P = model24(M), H = est.hist, k = H ? dies(H.inici, avuiIso()) - 7 : -1;
     var bones = est.filter(function (e) { return !e.salt; }).map(function (e) {
       var h = k >= 0 && H.est[e.codi], abans = h ? h.g[k] : null;
@@ -373,8 +414,7 @@
     function un(quin) {
       var aj = ajusta(P, bones.filter(function (e) { return e[quin] != null; }).map(function (e) { return { codi: e.codi, alt: e.alt, lat: e.lat, lon: e.lon, v: e[quin] }; }));
       if (!aj) { return null; }
-      var v = Math.min(g, canvi(aj, lat, lon, alt)), c = C[quin], m = c.marges.filter(function (q) { return v >= q.de && v < q.a; })[0];
-      return { v: Math.abs(v) < c.llindar || !m ? null : rodo5(v), llindar: c.llindar, p10: m && fora5(m.p10, 'floor'), p90: m && fora5(m.p90, 'ceil') };
+      return xifraCanvi(C[quin], canvi(aj, lat, lon, alt), g, g0(quin === 'dia' ? 1 : 7));
     }
     var mes = bones.filter(function (e) { return e.alt >= ALT_MES && M.vent.indexOf(e.codi) < 0 && e.dia != null; })
       .map(function (e) { return { nom: e.nom, alt: e.alt, km: km(e, lat, lon), dia: e.dia, set: e.set }; }).sort(function (a, b) { return a.km - b.km; })[0] || null;
@@ -388,14 +428,26 @@
       lectLlocs = { data: data, t: Date.now(), p: estacions(data) };
       lectLlocs.p.catch(function () { lectLlocs = null; });
     }
-    return Promise.all([json(V6), lectLlocs.p].concat(alt ? [json('./dades/gruix_model.json'), json('./dades/gruix_canvi.json')] : [])).then(function (r) {
+    return Promise.all([json(V6), lectLlocs.p].concat(alt ? [json('./dades/gruix_model.json'), json(CANVI)] : [])).then(function (r) {
       var V = r[0], ara = ajust(V, r[1]), vella = esVella(V, data), G = vella ? null : guany6(V, r[1].g6);
       if (!ara) { throw new Error('poques'); }
       var res = grups.map(function (pp) {
         var g = mitjanaPunts(ara, pp, lat, lon, function (i) { return pp[i][2] ? null : G; }), m = interval6(V, g);
         return { g: g, p10: rodo5(m.p10), p90: rodo5(m.p90) };
       });
-      return { t: Math.max.apply(null, r[1].map(function (e) { return e.t; })), grups: res, error: V.prova.error, canvi: alt ? canvis(r[2], r[3], r[1], lat, lon, alt, res[res.length - 1].g) : null };
+      var tot = { t: Math.max.apply(null, r[1].map(function (e) { return e.t; })), grups: res, error: V.prova.error, canvi: null }, H = r[1].hist;
+      if (!alt) { return tot; }
+      function ambLimit(g0) { tot.canvi = canvis(r[2], r[3], r[1], lat, lon, alt, res[res.length - 1].g, g0); return tot; }
+      ambLimit(function () { return null; });
+      if (!H || !['dia', 'set'].some(function (q) { return tot.canvi[q] && tot.canvi[q].v < 0; })) { return tot; }
+      // Només si baixa: el gruix que hi havia n dies abans n'és el límit. La neu que la imatge veia aquells dies és a llocs.json (els cims)
+      return json('./dades/gruix/llocs.json').catch(function () { return { imatges: [], llocs: {} }; }).then(function (L) {
+        var o = Object.keys(L.llocs).map(function (k) { return L.llocs[k]; }).filter(function (x) { return x.lat === lat && x.lon === lon; })[0] || { lat: lat, lon: lon, p: grups[grups.length - 1] };
+        return ambLimit(function (n) {
+          var d = new Date(Date.parse(avuiIso()) - n * 864e5).toISOString().slice(0, 10), f = d >= H.inici ? gruixDia(V, H, L.imatges, d) : null;
+          return f ? f(o) : null;
+        });
+      });
     });
   }
   // Gruix de cada dia de la temporada en uns quants llocs de dades/gruix/llocs.json (laboratori.js), amb la regla del mapa d'un dia passat.
@@ -405,17 +457,9 @@
       var V = r[0], H = r[1], n = 0, k = 0, series = ids.map(function () { return []; });
       Object.keys(H.est).forEach(function (c) { n = Math.max(n, H.est[c].g.length); });
       function un() {
-        var d = new Date(Date.parse(H.inici) + k * 864e5).toISOString().slice(0, 10), q = -1;
-        L.imatges.forEach(function (x, i) { if (x <= d) { q = i; } });
-        if (q >= 0 && dies(L.imatges[q], d) > 20) { q = -1; }
-        return estacionsDe(d, q < 0 ? d : L.imatges[q]).then(function (est) {
-          var aj = ajust(V, est, d), G = q < 0 ? null : guany6(V, est.g6);
-          ids.forEach(function (id, i) {
-            var o = L.llocs[id];
-            series[i].push(aj ? mitjanaPunts(aj, o.p, o.lat, o.lon, function (j) { return q < 0 || o.v[q].charAt(j) === '1' ? null : G; }) : null);
-          });
-          return ++k >= n ? { inici: H.inici, imatges: L.imatges, series: series } : k % 10 ? un() : respira().then(un);
-        });
+        var d = new Date(Date.parse(H.inici) + k * 864e5).toISOString().slice(0, 10), f = gruixDia(V, H, L.imatges, d);
+        ids.forEach(function (id, i) { series[i].push(f ? f(L.llocs[id]) : null); });
+        return ++k >= n ? { inici: H.inici, imatges: L.imatges, series: series } : k % 10 ? un() : respira().then(un);
       }
       return un();
     });
@@ -423,25 +467,22 @@
   // Gruix al llarg d'una ruta (ruta.js), amb la mateixa regla que el mapa. punts: [{lat, lon, alt, neu}], amb neu = 1 si la imatge n'hi
   // veu, 0 si no i null si no se sap (núvol: es dona el gruix calculat, com al mapa). Torna {t, vella, g: [cm o null]}
   function ruta(data, punts) {
-    var mida = (window.matchMedia('(max-width: 800px)').matches ? 1000 : 2000) + '.webp?v=7';   // la mateixa graella que el mapa de la portada
-    return Promise.all([json(V6), estacions(data), pixels('./dades/gruix/relleu_' + mida), json('./dades/cota/hipsometria.json'), pixels('./dades/gruix/patro_' + mida)]).then(function (r) {
-      var V = r[0], R = r[2], P = r[4].d, l = r[3].limits, ara = ajust(V, r[1]), vella = esVella(V, data), G = vella ? null : guany6(V, r[1].g6);
+    return Promise.all([json(V6), estacions(data), json('./dades/cota/hipsometria.json').then(function (H) { return peces(punts, H.limits); })]).then(function (r) {
+      var V = r[0], R = r[2], ara = ajust(V, r[1]), vella = esVella(V, data), G = vella ? null : guany6(V, r[1].g6);
       if (!ara) { throw new Error('poques'); }
-      var y1 = mercY(l[1][0]), y0 = mercY(l[0][0]);
       function nord(p) {   // índex d'orientació: bilineal entre píxels amb relleu
-        var x = (p.lon - l[0][1]) / (l[1][1] - l[0][1]) * R.w - 0.5, y = (y1 - mercY(p.lat)) / (y1 - y0) * R.h - 0.5, X = Math.floor(x), Y = Math.floor(y), s = 0, w = 0;
+        var x = R.x(p) - 0.5, y = R.y(p) - 0.5, X = Math.floor(x), Y = Math.floor(y), s = 0, w = 0;
         for (var j = 0; j < 2; j++) {
           for (var i = 0; i < 2; i++) {
-            if (X + i < 0 || Y + j < 0 || X + i >= R.w || Y + j >= R.h) { continue; }
-            var k = ((Y + j) * R.w + X + i) * 4, q = R.d[k + 2] ? Math.abs(1 - i - (x - X)) * Math.abs(1 - j - (y - Y)) : 0;
-            s += q * (R.d[k + 1] - 128); w += q;
+            var d = R.pixel(X + i, Y + j), q = d && d[2] ? Math.abs(1 - i - (x - X)) * Math.abs(1 - j - (y - Y)) : 0;
+            if (q) { s += q * (d[1] - 128); w += q; }
           }
         }
         return w ? s / w / 100 : 0;
       }
       function patro(p) {
-        var x = Math.floor((p.lon - l[0][1]) / (l[1][1] - l[0][1]) * R.w), y = Math.floor((y1 - mercY(p.lat)) / (y1 - y0) * R.h), k = (y * R.w + x) * 4;
-        return x >= 0 && y >= 0 && x < R.w && y < R.h && R.d[k + 2] ? llegeixPatro(P[k], P[k + 1], P[k + 2]) : { p: null, r: 0, t: [0, 0, 0] };
+        var d = R.pixel(Math.floor(R.x(p)), Math.floor(R.y(p)));
+        return d && d[2] ? llegeixPatro(d[3], d[4], d[5]) : { p: null, r: 0, t: [0, 0, 0] };
       }
       return { t: Math.max.apply(null, r[1].map(function (e) { return e.t; })), vella: vella, g: punts.map(function (p) {
         if (p.alt == null) { return null; }
@@ -451,6 +492,8 @@
       }), interval: function (i, g) { return interval6(V, g); } };
     });
   }
+  // Longitud del centre d'una columna. F pot ser només una finestra (ox: on comença) d'una graella de F.W columnes (puntSencer)
+  function lonDe(F, x) { return F.l[0][1] + (x + (F.ox || 0) + 0.5) / (F.W || F.w) * (F.l[1][1] - F.l[0][1]); }
   function calcula(F, per) {   // per: {data de la imatge: estacions}
     var V = F.V, est = per[Object.keys(per)[0]], ara = ajust(V, est, passat);
     if (!ara) { return Promise.reject(new Error('poques')); }
@@ -459,10 +502,13 @@
       if (!I) { return; }
       vella[q] = passat ? !!I.vella : esVella(V, I.data); nova[q] = vella[q] ? null : guany6(V, per[I.data].g6);
     });
-    var W = F.w, h = F.h, PAS = 24, l = op.mapa.limits, nx = Math.ceil(W / PAS) + 2, Z0 = V.apres.z_min, DZ = 100, nz = 24;   // 1.000 a 3.300 m
+    return pinta(F, ara, nova).then(function (r) { r.vella = vella; r.t = Math.max.apply(null, est.map(function (e) { return e.t; })); return r; });
+  }
+  var PAS = 24;
+  function pinta(F, ara, nova) {   // ara, nova: el gruix d'ara i el que ha nevat des de cada imatge (ajusta6 i guany6)
+    var V = F.V, W = F.w, h = F.h, nx = Math.ceil(W / PAS) + 2, Z0 = V.apres.z_min, DZ = 100, nz = 24;   // 1.000 a 3.300 m
     var img = cv.getContext('2d').createImageData(W, h), px = new Uint32Array(img.data.buffer), val = new Uint16Array(W * h), color = colors(CLASSES);
     var suma = new Float64Array(16), pes = new Float64Array(16), dalt2 = new Float64Array(16), pes2 = new Float64Array(16), y0 = 0;
-    function lonDe(x) { return l[0][1] + (x + 0.5) / W * (l[1][1] - l[0][1]); }
     // Les parts que depenen de la distància a les estacions canvien a poc a poc: es calculen cada 24 píxels i cada 100 m, i s'interpolen.
     // Només a les columnes on hi ha mapa: usat[banda][columna]
     if (!F.usat) {
@@ -473,12 +519,12 @@
       }
     }
     function linia(f, y) {
-      var lat = F.lat[Math.min(h - 1, y)], c = new Float64Array(nx), a = new Float64Array(nx * nz), n = f.a.e.length, i, j, k, t;
+      var lat = F.lat[Math.min(F.lat.length - 1, y)], c = new Float64Array(nx), a = new Float64Array(nx * nz), n = f.a.e.length, i, j, k, t;
       f.dz = f.dz || f.a.e.map(function (e) { for (var v = new Float64Array(nz), k = 0; k < nz; k++) { v[k] = Math.exp(-Math.abs(e.z - Z0 - k * DZ) / f.a.sz); } return v; });
       var dalt = F.usat[y / PAS - 1], sota = F.usat[y / PAS];
       for (i = 0; i < nx; i++) {
         if (!(dalt && dalt[i]) && !(sota && sota[i])) { continue; }
-        var lon = lonDe(i * PAS);
+        var lon = lonDe(F, i * PAS);
         c[i] = lloc5(f.c, lat, lon);
         for (k = 0; k < nz; k++) { a[i * nz + k] = f.a.s0; }
         for (j = 0; j < n; j++) {
@@ -532,7 +578,7 @@
       }
       if (y0 < h) { return respira().then(tros); }
       function mitjana(de, fins, a2000) { var s = 0, p = 0; for (var z = de; z <= fins; z++) { s += (a2000 ? dalt2 : suma)[z]; p += (a2000 ? pes2 : pes)[z]; } return p ? s / p : null; }
-      return { img: img, val: val, F: F, n: ara.n, aj: ara, vella: vella, t: Math.max.apply(null, est.map(function (e) { return e.t; })), mitjana: mitjana };
+      return { img: img, val: val, F: F, n: ara.n, aj: ara, nova: nova, mitjana: mitjana };
     }
     return Promise.resolve().then(tros);
   }
@@ -544,12 +590,18 @@
     var bones = per[Object.keys(per)[0]].filter(function (e) { return e.d24 != null && e.nova24 != null && !e.salt; });
     var M = model24(F.M), aj = ajusta(M, bones.map(function (e) { return { codi: e.codi, alt: e.alt, lat: e.lat, lon: e.lon, v: quin === 'nova' ? e.nova24 : e.d24 }; }));
     if (!aj) { return Promise.reject(new Error('poques')); }
-    var W = F.w, h = F.h, PAS = 24, l = op.mapa.limits, nx = Math.ceil(W / PAS) + 2, min = F.M.dia.llindar;
+    return pinta24(F, aj, quin, tot).then(function (r) {
+      r.mes = bones.filter(function (e) { return !AND || e.andorra; }).sort(function (a, b) { return quin === 'nova' ? b.nova24 - a.nova24 : Math.abs(b.d24) - Math.abs(a.d24); });
+      return r;
+    });
+  }
+  function pinta24(F, aj, quin, tot) {
+    var M = model24(F.M), W = F.w, h = F.h, nx = Math.ceil(W / PAS) + 2, min = F.M.dia.llindar;
     var img = cv.getContext('2d').createImageData(W, h), px = new Uint32Array(img.data.buffer), val = new Int16Array(W * h);
     var puja = colors(quin === 'nova' ? NOVA : PUJA), baixa = colors(BAIXA), suma = new Float64Array(16), pes = new Float64Array(16), y0 = 0;
     function linia(y) {
-      var v = new Float64Array(nx), lat = F.lat[Math.min(h - 1, y)];
-      for (var i = 0; i < nx; i++) { v[i] = regional(aj, lat, l[0][1] + (i * PAS + 0.5) / W * (l[1][1] - l[0][1])); }
+      var v = new Float64Array(nx), lat = F.lat[Math.min(F.lat.length - 1, y)];
+      for (var i = 0; i < nx; i++) { v[i] = regional(aj, lat, lonDe(F, i * PAS)); }
       return v;
     }
     function tros() {
@@ -569,8 +621,7 @@
         }
       }
       if (y0 < h) { return respira().then(tros); }
-      var mes = bones.filter(function (e) { return !AND || e.andorra; }).sort(function (a, b) { return quin === 'nova' ? b.nova24 - a.nova24 : Math.abs(b.d24) - Math.abs(a.d24); });
-      return { quin: quin, img: img, val: val, n: aj.n, mes: mes, suma: suma, pes: pes };
+      return { quin: quin, img: img, val: val, n: aj.n, aj: aj, suma: suma, pes: pes };
     }
     return Promise.resolve().then(tros);
   }
@@ -598,6 +649,10 @@
       }
     }
     return F.mot[i];
+  }
+  function motiuPunt(lat, lon, alt) {   // el de la fitxa d'un punt: directament de la màscara, igual al mòbil que a l'ordinador
+    var p = mascara && pixelMapa(mascara.l, mascara.w, mascara.h, lat, lon);
+    return p ? Math.round(mascara.d[(p[1] * mascara.w + p[0]) * 4] / 40) : alt > 2700 ? 5 : 0;
   }
   function imatgeFiable() {   // només on el mapa dona gruix
     var F = res.F, img = cv.getContext('2d').createImageData(F.w, F.h), px = new Uint32Array(img.data.buffer), c = FIABLE.map(rgba);
@@ -709,7 +764,7 @@
   // La resta (què pinta, dia, comparteix, baixa, temporada, error) s'obre en un full des de baix (obreFull)
   var IC_OPCIONS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
   function htmlTira() {
-    var obre = '<button type="button" class="gx-obre" data-obre aria-haspopup="dialog">' + IC_OPCIONS + '<span>Opcions</span></button>', avis = error && '<p role="status"><span>' + error + '</span></p>';
+    var obre = '<button type="button" class="gx-obre" data-obre aria-haspopup="dialog">' + IC_OPCIONS + '<span class="gx-obre-t">Opcions</span></button>', avis = error && '<p role="status"><span>' + error + '</span></p>';
     if (film) {
       return '<button type="button" class="gx-va" data-film aria-label="' + (film.viu ? 'Atura' : film.i >= film.dies.length - 1 ? 'Torna-hi' : 'Continua') + '">' + (film.viu ? ICONA.pausa : ICONA.play) + '</button>' +
         '<div class="gx-text"><b data-film-dia>' + diaAny(film.dies[film.i]) + '</b> ' + BETA + (avis || (film.viu ? '<p data-film-txt>' + textFilm(true) + '</p>' : mitjanaTotal(true))) + '</div>' + obre + liniaFilm() + escalaMode();
@@ -1010,7 +1065,9 @@
       return calcula(fix, per);
     }).then(function (r) {
       cv.getContext('2d').putImageData(r.img, 0, 0);
-      return { cv: cv, limits: o.mapa.limits, classes: CLASSES, t: r.t, retallat: !r.vella[0], error: r.F.V.prova.error };
+      // F.inf i F.im canvien quan es calcula un altre dia: cada imatge en guarda la seva còpia per poder dir el valor d'un punt
+      var F = r.F, C = { F: F, l: o.mapa.limits, val: r.val, vella: r.vella, inf: F.inf.slice(), ara: r.aj, nova: r.nova, im: F.im.map(function (I) { return I && { data: I.data, l: I.l, y1: I.y1, y0: I.y0, gran: I.gran }; }) };
+      return { cv: cv, limits: o.mapa.limits, classes: CLASSES, t: r.t, retallat: !r.vella[0], error: F.V.prova.error, punt: function (lat, lon) { return puntDe(C, lat, lon); } };   // una promesa
     });
   }
   function zona() { if (engegat && res && !error) { pintaLlegenda(); } }   // també quan la zona es tria tocant el mapa
@@ -1023,11 +1080,11 @@
     peu();
     caixes.forEach(function (c) { c.hidden = true; });
   }
-  function punt24(v) {
-    var nova = mode === 'nova', D = res.F.M.dia, m = D[mode].marges.filter(function (q) { return v >= q.de && v < q.a; })[0];
+  function punt24(v, mode, passat) {
+    var nova = mode === 'nova', D = res.F.M.dia, m = margeCanvi(res.F.C[nova ? 'nova' : 'dia'].marge, v);
     var cap = '<b><span>' + (nova ? 'Neu nova estimada en 24\u00a0h' : 'Canvi estimat en 24\u00a0h') + (passat ? ' el ' + diaAny(passat) : '') + ':</span> ';
     if (Math.abs(v) < D.llindar) { return cap + '<span>' + (nova ? 'gens o quasi gens' : 'igual o quasi') + '</span></b>'; }
-    return cap + '<span>uns ' + (nova ? nf(v) : signe(v)) + '\u00a0cm</span></b> ' + BETA + (m ? '<br><small><span>En llocs així, 8 de cada 10 vegades són entre ' + (nova ? nf(m.p10) : signe(m.p10)) + ' i ' + (nova ? nf(m.p90) : signe(m.p90)) + '\u00a0cm</span></small>' : '');
+    return cap + '<span>uns ' + (nova ? nf(v) : signe(v)) + '\u00a0cm</span></b> ' + BETA + '<br><small><span>En llocs així, 8 de cada 10 vegades són entre ' + (nova ? nf(Math.max(0, Math.floor(m.p10))) : signe(Math.floor(m.p10))) + ' i ' + (nova ? nf(Math.ceil(m.p90)) : signe(Math.ceil(m.p90))) + '\u00a0cm</span></small>';
   }
   // Imatge per compartir (gruix-imatge.js, es baixa en tocar el botó): el que es veu ara al mapa, tal com és
   function estat() {
@@ -1075,37 +1132,157 @@
       b.parentNode.insertAdjacentHTML('beforeend', '<span role="status">No s\'ha pogut baixar. Torna-ho a provar.</span>');
     }).then(function () { b.removeAttribute('aria-busy'); });
   }
-  function pixel(lat, lon) {
-    var F = res.F, l = op.mapa.limits, x = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * F.w);
-    var y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * F.h);
-    return x < 0 || y < 0 || x >= F.w || y >= F.h ? -1 : y * F.w + x;
+  // Valor d'un punt del mapa. C: {F, l (límits), val, val24, vella, inf, im, ara, nova, aj24, quin}. null si allà no es calcula.
+  // nord, q (patró) i and (Andorra): per refer-ne el gruix d'un altre dia. vist: què hi veia la imatge (0 = sense neu); nou: ha nevat després de la imatge; p10 i p90: on cauen 8 de cada 10 casos; v24: neu nova o canvi
+  function valorDe(C, F, i, inf, g, v24) {
+    var q = (inf & 15) >= PAR ? 1 : 0, m = interval6(F.V, g), vist = inf >> 4;
+    return { g: g, vist: vist, nou: g > 0 && !C.vella[q] && !vist, data: C.im[q] && C.im[q].data, p10: rodo5(m.p10), p90: rodo5(m.p90), alt: F.alt[i], v24: v24,
+      nord: F.nord[i] / 100, q: llegeixPatro(F.pat[i * 3], F.pat[i * 3 + 1], F.pat[i * 3 + 2]), and: q === 1 };
   }
-  // Un punt del mapa, amb tot el que cal per refer-ne el gruix d'un altre dia (gruix-evolucio.js)
+  function pixelMapa(l, w, h, lat, lon) {
+    var y1 = mercY(l[1][0]), x = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * w), y = Math.floor((y1 - mercY(lat)) / (y1 - mercY(l[0][0])) * h);
+    return x < 0 || y < 0 || x >= w || y >= h ? null : [x, y];
+  }
+  function valorPunt(C, lat, lon) {   // el del píxel que es pinta
+    var F = C.F, p = pixelMapa(C.l, F.w, F.h, lat, lon), i = p && p[1] * F.w + p[0];
+    return !p || !C.inf[i] || F.alt[i] < F.M.z_min ? null : valorDe(C, F, i, C.inf[i], C.val[i], C.val24 ? C.val24[i] : null);
+  }
+  // Al mòbil el mapa es pinta amb la meitat de detall, i el píxel d'un punt no és el mateix que a l'ordinador: el gruix en podia sortir
+  // 30 cm diferent. El número que es diu surt sempre de la graella sencera (F.sencera): es refà el càlcul del mapa (pinta) en un sol
+  // píxel, amb la peça del relleu on cau (dades/gruix/peces/, scripts/gruix_peces.py) i la imatge del satèl·lit amb tot el detall
+  var GRAN = { w: 2000, h: 1152, T: 128 }, baixades = {};
+  function foto(u) {   // les últimes, desades: un segon toc a prop no torna a baixar res
+    var claus = Object.keys(baixades);
+    if (!baixades[u]) {
+      if (claus.length > 7) { delete baixades[claus[0]]; }
+      baixades[u] = new Promise(function (ok, ko) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = ko; im.src = u; })
+        .then(function (im) { return im.decode ? im.decode().then(function () { return im; }, function () { return im; }) : im; });   // es descodifica sense aturar la pàgina
+      baixades[u].catch(function () { delete baixades[u]; });
+    }
+    return baixades[u];
+  }
+  function tros(im, x, y, w, h) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, x, y, w, h, 0, 0, w, h);
+    return g.getImageData(0, 0, w, h).data;
+  }
+  // El relleu i el patró al voltant d'uns quants punts (ruta), només amb les peces que calen: a tot arreu el mateix detall, i menys de baixar
+  // que els fitxers sencers. pixel(x, y): [altitud, orientació, zona i els tres del patró], o null fora del mapa
+  function peces(punts, l) {
+    var y1 = mercY(l[1][0]), y0 = mercY(l[0][0]), T = GRAN.T, cal = {}, dades = {};
+    function X(p) { return (p.lon - l[0][1]) / (l[1][1] - l[0][1]) * GRAN.w; }
+    function Y(p) { return (y1 - mercY(p.lat)) / (y1 - y0) * GRAN.h; }
+    function dins(x, y) { return x >= 0 && y >= 0 && x < GRAN.w && y < GRAN.h; }
+    punts.forEach(function (p) {
+      if (p.alt == null) { return; }
+      var x = Math.floor(X(p) - 0.5), y = Math.floor(Y(p) - 0.5);
+      [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (q) { if (dins(x + q[0], y + q[1])) { cal[Math.floor((y + q[1]) / T) + '_' + Math.floor((x + q[0]) / T)] = 1; } });
+    });
+    return Promise.all(Object.keys(cal).map(function (k) {
+      return foto('./dades/gruix/peces/' + k + '.webp?v=' + RELLEU).then(function (im) { dades[k] = tros(im, 0, 0, T + 1, 2 * (T + 1)); });
+    })).then(function () {
+      return { x: X, y: Y, pixel: function (x, y) {
+        if (!dins(x, y)) { return null; }
+        var d = dades[Math.floor(y / T) + '_' + Math.floor(x / T)], a = ((y % T) * (T + 1) + x % T) * 4, b = a + (T + 1) * (T + 1) * 4;
+        return d ? [d[a], d[a + 1], d[a + 2], d[b], d[b + 1], d[b + 2]] : null;
+      } };
+    });
+  }
+  function posaPeca(f, i, my, lon, lr) {   // el que fa prepara(), només al píxel i
+    var r1 = mercY(lr[1][0]), r0 = mercY(lr[0][0]), T = GRAN.T, rx = (lon - lr[0][1]) / (lr[1][1] - lr[0][1]) * GRAN.w - 0.5, ry = (r1 - my) / (r1 - r0) * GRAN.h - 0.5;
+    var xx = Math.floor(rx), yy = Math.floor(ry), px = Math.floor(xx / T), py = Math.floor(yy / T);
+    if (xx < 0 || yy < 0 || xx >= GRAN.w - 1 || yy >= GRAN.h - 1) { return Promise.resolve(); }
+    return foto('./dades/gruix/peces/' + py + '_' + px + '.webp?v=' + RELLEU).then(function (im) {
+      var x = xx - px * T, y = yy - py * T;
+      posaPixel(f, i, tros(im, x, y, 2, 2), 2, tros(im, x, y + T + 1, 2, 2), 0, 0, rx - xx, ry - yy);
+    });
+  }
+  function puntSencer(C, lat, lon) {
+    var F = C.F, S = F.sencera, l = C.l, p = pixelMapa(l, S.w, S.h, lat, lon);
+    if (!p) { return Promise.resolve(null); }
+    var y1 = mercY(l[1][0]), y0 = mercY(l[0][0]), ox = p[0] - p[0] % PAS, oy = p[1] - p[1] % PAS, w = PAS, h = Math.min(PAS, S.h - oy), i = (p[1] - oy) * w + p[0] - ox;
+    var f = { M: F.M, V: F.V, l: l, w: w, h: h, W: S.w, ox: ox, alt: new Int16Array(w * h), nord: new Int8Array(w * h), inf: new Uint8Array(w * h), pat: new Uint8Array(w * h * 3), lat: new Float64Array(Math.min(PAS + 1, S.h - oy)) };
+    for (var y = 0; y < f.lat.length; y++) { f.lat[y] = (2 * Math.atan(Math.exp(y1 - (oy + y + 0.5) / S.h * (y1 - y0))) - Math.PI / 2) * 180 / Math.PI; }
+    var my = y1 - (p[1] + 0.5) / S.h * (y1 - y0), x = lonDe(f, p[0] - ox), k = p[1] * F.w + p[0];
+    if (!S.lr) { f.alt[i] = F.alt[k]; f.nord[i] = F.nord[k]; f.inf[i] = F.inf[k] & 15; for (var c = 0; c < 3; c++) { f.pat[i * 3 + c] = F.pat[k * 3 + c]; } }   // Andorra: només canvia la imatge
+    return (S.lr ? posaPeca(f, i, my, x, S.lr) : Promise.resolve()).then(function () {
+      if (!f.inf[i] || f.alt[i] < F.M.z_min) { return null; }
+      var I = C.im[f.inf[i] >= PAR ? 1 : 0];
+      return (!I || !I.gran ? Promise.resolve(0) : foto(I.gran).then(function (im) {
+        var q = pixelImatge(I, im.naturalWidth, im.naturalHeight, my, x);
+        return q ? queVeu(tros(im, q[0], q[1], 1, 1), 0) : 0;
+      })).then(function (vist) {
+        f.inf[i] |= vist << 4;
+        return pinta(f, C.ara, C.nova);
+      }).then(function (r) {
+        return (C.aj24 ? pinta24(f, C.aj24, C.quin, r) : Promise.resolve(null)).then(function (d) { return valorDe(C, f, i, f.inf[i], r.val[i], d ? d.val[i] : null); });
+      });
+    });
+  }
+  // El valor que es diu d'un punt, igual a tot arreu. Sense xarxa, o si tarda massa, el del píxel pintat
+  function puntDe(C, lat, lon) {
+    if (!C.F.sencera) { return Promise.resolve(valorPunt(C, lat, lon)); }
+    return new Promise(function (ok, ko) { puntSencer(C, lat, lon).then(ok, ko); setTimeout(ko, 8000); }).catch(function () { return valorPunt(C, lat, lon); });
+  }
+  function contextPunt() {
+    var F = res.F, d = mode !== 'total' && dia24;
+    return { F: F, l: op.mapa.limits, val: res.val, vella: res.vella, inf: F.inf, im: F.im, ara: res.aj, nova: res.nova, val24: d && d.val, aj24: d && d.aj, quin: d && d.quin };
+  }
+  function fitxaOberta() {
+    var f = null;
+    op.leaflet.eachLayer(function (c) { if (c.options && c.options.className === 'punt-popup') { f = c; } });
+    return f;
+  }
+  // Un punt del mapa, amb tot el que cal per refer-ne el gruix d'un altre dia (gruix-evolucio.js). valor() és una promesa: al mòbil surt,
+  // com a la fitxa, de la graella sencera (puntDe). lat i lon, al centre del píxel d'aquesta graella
   function punt(lat, lon) {
     if (!engegat || !res || error) { return null; }
-    var F = res.F, l = op.mapa.limits, i = pixel(lat, lon), inf = i < 0 ? 0 : F.inf[i], pop = null; if (!inf) { return null; }
-    var q = (inf & 15) >= PAR ? 1 : 0, x = i % F.w;
-    op.leaflet.eachLayer(function (c) { if (c.options && c.options.className === 'punt-popup') { pop = c; } });
-    return { V: F.V, lat: F.lat[(i - x) / F.w], lon: l[0][1] + (x + 0.5) / F.w * (l[1][1] - l[0][1]), alt: F.alt[i], nord: F.nord[i] / 100, q: llegeixPatro(F.pat[i * 3], F.pat[i * 3 + 1], F.pat[i * 3 + 2]),
-      and: q === 1, g: res.val[i], d: passat || avuiIso(), passat: !!passat, im: passat || !F.im[q] ? null : { data: F.im[q].data, vist: !!(inf >> 4) }, historia: historia, popup: pop, ample: op.leaflet.getSize().x, alcada: op.leaflet.getSize().y };
+    var C = contextPunt(), S = C.F.sencera || C.F, l = C.l, p = pixelMapa(l, S.w, S.h, lat, lon), d = passat, mida = op.leaflet.getSize(); if (!p) { return null; }
+    var y1 = mercY(l[1][0]), y0 = mercY(l[0][0]);
+    return { V: C.F.V, lat: (2 * Math.atan(Math.exp(y1 - (p[1] + 0.5) / S.h * (y1 - y0))) - Math.PI / 2) * 180 / Math.PI, lon: l[0][1] + (p[0] + 0.5) / S.w * (l[1][1] - l[0][1]),
+      d: d || avuiIso(), passat: !!d, historia: historia, popup: fitxaOberta(), ample: mida.x, alcada: mida.y,
+      valor: function () {
+        return puntDe(C, lat, lon).then(function (v) {
+          if (!v) { throw new Error('punt fora del mapa'); }
+          return { g: v.g, alt: v.alt, nord: v.nord, q: v.q, and: v.and, im: d || !v.data ? null : { data: v.data, vist: !!v.vist } };
+        });
+      } };
   }
+  // Línia de la fitxa del punt (punt.js): el gruix i entre quins gruixos cauen 8 de cada 10 casos. Al mòbil s'omple quan arriba la peça
+  var espera = 0;
   function htmlPunt(o) {
-    var t = textPunt(o), mes = Number((passat || avuiIso()).slice(5, 7));
+    if (!engegat || !res || error || (mode !== 'total' && !(dia24 && dia24.quin === mode))) { return ''; }
+    var C = contextPunt(), F = C.F;
+    if (!F.sencera) { return ambBoto(textPunt(valorPunt(C, o.lat, o.lon), mode, passat, o), mode, passat, o); }
+    var p = pixelMapa(C.l, F.w, F.h, o.lat, o.lon), dins = false;
+    for (var y = -1; p && y <= 1; y++) { for (var x = -1; x <= 1; x++) { dins = dins || F.inf[(p[1] + y) * F.w + p[0] + x] > 0; } }
+    if (!dins) { return ''; }
+    var id = ++espera, m = mode, d = passat;
+    Promise.all([puntDe(C, o.lat, o.lon), new Promise(function (ok) { demanaMascara().then(ok, ok); setTimeout(ok, 8000); })]).then(function (r) {
+      var v = r[0], el = document.querySelector('[data-gx-punt="' + id + '"]'), t = ambBoto(textPunt(v, m, d, o), m, d, o), pare = el && el.parentNode, f = null, cos;
+      if (!el) { return; }
+      if (op.leaflet) { f = fitxaOberta(); }
+      cos = f && f.getElement() && f.getElement().querySelector('.leaflet-popup-content');
+      if (cos && !cos.contains(el)) { cos = null; }
+      if (t) { el.innerHTML = t; } else { pare.removeChild(el); if (!pare.firstChild) { pare.parentNode.removeChild(pare); } }
+      // Leaflet torna a escriure el text amb què s'ha obert la fitxa cada cop que la recol·loca, i hi sortiria «Calculant…» per sempre
+      if (cos) { f.setContent(cos.firstElementChild); }
+    });
+    return '<span data-gx-punt="' + id + '"><b><span>' + (mode === 'total' ? 'Gruix estimat' : mode === 'nova' ? 'Neu nova estimada en 24\u00a0h' : 'Canvi estimat en 24\u00a0h') + ':</span> <span>Calculant…</span></b></span>';
+  }
+  // «Com ha evolucionat», de novembre a maig (gruix-evolucio.js)
+  function ambBoto(t, mode, passat, o) {
+    var mes = Number((passat || avuiIso()).slice(5, 7));
     return t && mode === 'total' && window.GruixEvolucio && (mes < 6 || mes > 10) ? t + '<br>' + window.GruixEvolucio.boto(o.lat, o.lon, o.alt) : t;
   }
-  // Línia de la fitxa del punt (punt.js): el mateix valor que pinta el mapa i entre quins gruixos cauen 8 de cada 10 casos
-  function textPunt(o) {
-    if (!engegat || !res || error) { return ''; }
-    var F = res.F, i = pixel(o.lat, o.lon); if (i < 0) { return ''; }
-    var inf = F.inf[i], q = (inf & 15) >= PAR ? 1 : 0, g = res.val[i];
-    if (!inf || F.alt[i] < F.M.z_min) { return ''; }
-    if (mode !== 'total') { return dia24 && dia24.quin === mode ? punt24(dia24.val[i]) : ''; }
-    if (!g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + (inf >> 4 ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
-    var m = interval6(F.V, g);
-    var cap = '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + rodo(g) + '</span></b> ' + BETA + '<br><small>';
-    if (!res.vella[q] && !(inf >> 4)) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge del ' + dia(F.im[q].data)) + '</span></small>'; }
-    return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(rodo5(m.p10)) + ' i ' + nf(rodo5(m.p90)) + '\u00a0cm</span>' +
-      (MOTIUS[motiu(F, i)] ? ' <span>' + MOTIUS[motiu(F, i)] + '</span>' : '') + '</small>';
+  function textPunt(v, mode, passat, o) {   // el dia i el que es mirava en tocar: mentre arriba la peça es poden haver canviat
+    if (!v) { return ''; }
+    if (v.v24 != null && mode !== 'total') { return punt24(v.v24, mode, passat); }
+    if (!v.g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + (v.vist ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
+    var mot = motiuPunt(o.lat, o.lon, v.alt), cap = '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + rodo(v.g) + '</span></b> ' + BETA + '<br><small>';
+    if (v.nou) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge del ' + dia(v.data)) + '</span></small>'; }
+    return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(v.p10) + ' i ' + nf(v.p90) + '\u00a0cm</span>' +
+      (MOTIUS[mot] ? ' <span>' + MOTIUS[mot] + '</span>' : '') + '</small>';
   }
   arrel.Gruix = { nucli: nucli, engega: engega, atura: atura, falla: falla, zona: zona, llocs: llocs, evolucio: evolucio, ruta: ruta, imatge: imatge, htmlPunt: htmlPunt, punt: punt };
 })(typeof window !== 'undefined' ? window : this);

@@ -1,0 +1,43 @@
+{
+ "dies_provats": 149,
+ "dies_bons": 130,
+ "cota_viirs_menys_sentinel2": {
+  "total": {
+   "n": 117,
+   "biaix_m": -3,
+   "error_mitja_m": 43,
+   "dins_200m": 0.991
+  },
+  "N": {
+   "n": 123,
+   "biaix_m": 107,
+   "error_mitja_m": 108,
+   "dins_200m": 0.919
+  },
+  "E": {
+   "n": 119,
+   "biaix_m": -35,
+   "error_mitja_m": 55,
+   "dins_200m": 1.0
+  },
+  "S": {
+   "n": 108,
+   "biaix_m": -106,
+   "error_mitja_m": 117,
+   "dins_200m": 0.926
+  },
+  "O": {
+   "n": 116,
+   "biaix_m": 34,
+   "error_mitja_m": 56,
+   "dins_200m": 0.974
+  }
+ },
+ "solana_menys_obaga": {
+  "n": 106,
+  "viirs_m": 52,
+  "sentinel2_m": 252,
+  "viirs_al_reves": 0.19,
+  "sentinel2_al_reves": 0.01
+ }
+}

@@ -117,22 +117,34 @@ def nom_curt(n):
     return n[:1].upper() + n[1:]
 
 
-def perxes(d, E, terra, alt):
-    """Una perxa de neu per estació, totes a la mateixa escala, amb el gruix, el nom i l'altitud. «alt» és l'alçada màxima en píxels."""
+def perxes(d, E, terra, alt, tinta=TINTA):
+    """Una perxa de neu per estació, totes a la mateixa escala, amb el gruix, el nom i l'altitud. «alt» és l'alçada màxima en píxels.
+    Si la neu fa menys que l'alçada de la xifra, la xifra va a sobre, amb el color «tinta»: a dins trepitjaria el nom."""
     ample = (W - 2 * MARGE) / len(E)
     dalt = 10 * math.ceil((max(e['gruix'] for e in E) + 5) / 10)
     k, m = alt / dalt, round(ample * .39)           # k: píxels per centímetre
     fx, fn, fa = T(round(ample * .55)), T(38 if ample > 160 else 32, 700), cos(28 if ample > 160 else 24)
     for i, e in enumerate(E):
         cx, y = MARGE + ample * (i + .5), terra - e['gruix'] * k
+        curta = e['gruix'] * k < fx.size + 24
         for c in range(0, dalt, 10):                # una franja cada 10 cm
+            if curta and terra - (c + 10) * k < y and terra - c * k > y - fx.size - 10:
+                continue                            # la xifra hi va a sobre
             d.rectangle((cx - 9, terra - (c + 10) * k, cx + 9, terra - c * k), fill=TINTA if c // 10 % 2 else (214, 64, 48))
         d.rectangle((cx - m, y, cx + m, terra), fill=NEU)
-        d.text((cx, y + 14), '%d' % e['gruix'], font=fx, fill=TINTA, anchor='ma')
+        t, fg = '%d' % e['gruix'], fx
+        if d.textlength(t, font=fg) > 2 * m - 8:    # tres xifres: que no surtin de la perxa
+            fg = T(int(fx.size * (2 * m - 8) / d.textlength(t, font=fg)))
+        if terra - y >= fg.size + 24:
+            d.text((cx, y + 14), t, font=fg, fill=TINTA, anchor='ma')
+        else:
+            d.text((cx, y - 12), t, font=fg, fill=tinta, anchor='ms')
         L = [t.rstrip(' -') for t in I.parteix(d, nom_curt(e['nom']), fn, ample - 14)[:2]]
         for j, t in enumerate(L):
             d.text((cx, terra + 30 + j * (fn.size + 2)), t, font=fn, fill=TINTA, anchor='ma')
-        d.text((cx, terra + 34 + len(L) * (fn.size + 2)), '%s m' % I.num(e['alt']), font=fa, fill=(80, 95, 120), anchor='ma')
+        sota = e['sota'] if 'sota' in e else '%s m' % I.num(e['alt'])
+        if sota:
+            d.text((cx, terra + 34 + len(L) * (fn.size + 2)), sota, font=fa, fill=(80, 95, 120), anchor='ma')
 
 
 def post_gruix(D, out):

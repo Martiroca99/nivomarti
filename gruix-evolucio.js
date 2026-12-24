@@ -295,7 +295,8 @@
     function segueix() { return viu && el.isConnected; }
     function comenca() {
       H = []; acabat = false; $('.ge-frase').textContent = T.hiverns; el.classList.add('ge-espera');
-      calcula(o, segueix, function (h) { if (!segueix()) { return; } H.push(h); pinta(); }).then(function (falten) {
+      // El gruix del punt, que al mòbil es calcula amb la graella sencera
+      o.valor().then(function (v) { Object.keys(v).forEach(function (k) { o[k] = v[k]; }); return calcula(o, segueix, function (h) { if (!segueix()) { return; } H.push(h); pinta(); }); }).then(function (falten) {
         if (!segueix()) { return; }
         acabat = true; el.classList.remove('ge-espera'); cursor(); $('.ge-frase').textContent = H.length < 2 && falten ? T.falta : frase(o, H) + (falten ? ' ' + T.algun : '');
         $('.ge-frase').hidden = !$('.ge-frase').textContent; encaixa();
