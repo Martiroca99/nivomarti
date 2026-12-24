@@ -1775,7 +1775,7 @@ details.parametres[open] > summary { margin-bottom: 6px; }
   .lab-modes .xip { padding: 6px 10px; font-size: .84rem; }
 }
 .lab-mida { display: block; font-size: .84rem; color: var(--suau); margin-top: 2px; }
-/* Novetat flotant (comu.js): Laboratori de dades */
+/* Novetat flotant (comu.js): mapa de gruix de neu */
 .novetat { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1900; display: flex; align-items: center; gap: 10px; max-width: min(440px, calc(100vw - 32px));
   padding: 10px 8px 10px 12px; border: 1px solid var(--targeta-vora); border-radius: 16px; text-decoration: none; color: var(--text); font-size: .86rem; line-height: 1.3;
   background: var(--fons, #fff); box-shadow: 0 8px 24px rgba(15, 23, 42, .18); animation: novetat-entra .3s ease-out both; }
