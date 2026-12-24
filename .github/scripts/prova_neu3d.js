@@ -52,5 +52,29 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   obrers.forEach((o) => { o.rebuts.length = 0; });
   demana('dem://13/4131/3021'); demana('neu://avui/real0@1,2/14/8262/6043'); demana('neu://avui/real0/13/4131/3021');
   assert.deepStrictEqual(obrers.map((o) => o.rebuts.length).sort(), [0, 0, 3]);
-  console.log('Mapa 3D, relleu i cua de tessel·les: correcte');
+  // Fluïdesa: mentre et mous, malla de 64 i repintats espaiats; en parar, tot sencer i res pendent
+  {
+    const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
+    ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`'].forEach((x) => {
+      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla i aprimaTerreny a neu3d.js'); });
+    const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
+    let mou = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
+    for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k) }; }
+    const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
+    const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, setPixelRatio() {} };
+    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set });
+    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU };', f);
+    const id = { isChildOf: () => false };
+    assert.strictEqual(f.x.NIVELLS_MOU.at(-1).pr, 0.75);
+    f.x.posaNivell(1); assert.strictEqual(T.meshSize, 64); assert(!T._meshCache.m);
+    assert.strictEqual(rt._stackDifference(), 'sourceTiles'); f.x.buidaRepinta(); assert.strictEqual(rt._stackDifference(), 'none');   // un, i pausa
+    dif = 'visibleLayers'; assert.strictEqual(rt._stackDifference(), 'visibleLayers'); dif = 'sourceTiles';                           // canviar de capa no espera mai
+    tm.releaseRTT(id); f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []);
+    ara += 1000; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['p']);
+    tm.releaseRTT(id); mou = false; f.x.posaNivell(0); f.x.buidaRepinta();
+    assert.deepStrictEqual(soltes, ['p', 'p']); assert.strictEqual(f.x.repinta.cua.size, 0);
+    assert.strictEqual(T.meshSize, 128); assert.strictEqual(T._meshCache.m, 1); assert.strictEqual(rt._stackDifference(), 'sourceTiles');
+    tm.releaseRTT(id); assert.strictEqual(soltes.at(-1), 'totes');
+  }
+  console.log('Mapa 3D, relleu, cua de tessel·les i fluïdesa: correcte');
 })().catch((e) => { console.error(e); process.exit(1); });

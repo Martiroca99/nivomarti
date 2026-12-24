@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=6f6845bf"></script>
+  <script src="i18n/es.js?v=4c360226"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>¿Hay nieve en Port del Comte? Espesor de nieve y pistas nevadas</title>
   <meta name="description" content="¿Hay nieve en Port del Comte? Espesor de nieve natural estimado: casi nada (23 de diciembre). 52 % de las pistas con nieve según el Sentinel-2 el 15 de diciembre de 2026.">
@@ -38,7 +38,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=b6c28972">
+  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/port-comte.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/port-comte.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/port-comte.html">
@@ -163,9 +163,12 @@ function altSol(t, c) {
 var d = (t - 946728000000) / 864e5, s = eq(solLon(d), 0, 23.439 - 3.6e-7 * d);
 return altaz(s[0], s[1], d, c.lat, c.lon)[0];
 }
-function hores(ara, c) {
+function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
+function fus(ms) { var y = new Date(ms).getUTCFullYear(); return (ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1) * 36e5; }
+function diaPirineu(ara) { var t = ara.getTime(); return Math.floor((t + fus(t)) / 864e5); }
+function hores(n, c) {
 var h0 = -0.833 - 2.076 * Math.sqrt(c.alt) / 60;
-var t0 = new Date(ara.getFullYear(), ara.getMonth(), ara.getDate()).getTime(), pas = 12e4, r = [], a0 = altSol(t0, c);
+var t0 = n * 864e5 - fus(n * 864e5), pas = 12e4, r = [], a0 = altSol(t0, c);
 for (var t = t0 + pas; t <= t0 + 864e5 && r.length < 2; t += pas) {
 var a1 = altSol(t, c);
 if ((a0 - h0) * (a1 - h0) <= 0 && (r.length || a1 > a0)) r.push(t - pas + pas * (h0 - a0) / (a1 - a0));
@@ -174,10 +177,14 @@ a0 = a1;
 return r;
 }
 var CIMS = [
-{ nom: 'Montardo', llarg: "Montardo d'Aran", alt: 2833, lat: 42.6333, lon: 0.8753 },
-{ nom: "Pica d'Estats", llarg: "Pica d'Estats", alt: 3143, lat: 42.667, lon: 1.3979 },
-{ nom: 'Puigmal', llarg: 'Puigmal', alt: 2910, lat: 42.3833, lon: 2.1168 }
-];
+[['Molières', 3010, 42.6295, 0.6986, 'Tuc de Molières'], ['Besiberri', 3009, 42.6053, 0.8263, 'Besiberri Nord'], ['Comaloforno', 3029, 42.5914, 0.8278],
+['Montardo', 2833, 42.6333, 0.8753, "Montardo d'Aran"], ['Maubèrme', 2880, 42.7938, 0.9171, 'Tuc de Maubèrme'], ['Bassiero', 2903, 42.6067, 0.9954], ['Peguera', 2982, 42.5405, 1.012]],
+[['Mont-roig', 2864, 42.7107, 1.1768], ['Certascan', 2853, 42.712, 1.2777, 'Pic de Certascan'], ['Monteixo', 2905, 42.6017, 1.3616],
+['Salòria', 2789, 42.5145, 1.3851], ["Pica d'Estats", 3143, 42.667, 1.3979], ['Vulturó', 2648, 42.2858, 1.6364, 'Vulturó (Cadí)'], ['Pedraforca', 2506, 42.2399, 1.7029]],
+[['Puigpedrós', 2914, 42.4876, 1.7619], ["Tosa d'Alp", 2536, 42.3206, 1.8927], ['Puigmal', 2910, 42.3833, 2.1168], ['Taga', 2040, 42.2808, 2.2099],
+['Balandrau', 2585, 42.3701, 2.2196], ['Bastiments', 2881, 42.4262, 2.2329], ['Gra de Fajol', 2714, 42.4155, 2.2478]]
+].map(function (g) { return g.map(function (c) { return { nom: c[0], alt: c[1], lat: c[2], lon: c[3], llarg: c[4] || c[0] }; }); });
+function cimsDelDia(n) { var s = Math.floor(n / 7); return [CIMS[0][n % 7], CIMS[1][(2 * n + s) % 7], CIMS[2][(3 * n + 2 * s) % 7]]; }
 var TXT = {
 ca: { tit: 'Sol als cims', avui: 'avui', surt: 'surt el sol a les', pon: 'es pon a les', mil: '.' },
 es: { tit: 'Sol en las cimas', avui: 'hoy', surt: 'sale el sol a las', pon: 'se pone a las', mil: '.' },
@@ -199,14 +206,15 @@ pluja: 'Meteor shower', max: 'peak tonight', flama: 'Canigó Flame', flamaT: "St
 ecl: 'Solar eclipse', eclT: 'partial in the Pyrenees', a: ['Quadrantids', 'Lyrids', 'Perseids', 'Orionids', 'Geminids'] }
 };
 var PLUGES = [[0, 3], [3, 22], [7, 12], [9, 21], [11, 14]];
-function efemeride(ara, hsEstats) {
+function efemeride(ara, ambDurada) {
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = EF[l] || EF.ca, m = ara.getMonth(), dd = ara.getDate(), y = ara.getFullYear();
 var t0 = new Date(y, m, dd).getTime(), d0 = (t0 - 946728000000) / 864e5, a0 = solLon(d0), a1 = solLon(d0 + 1);
 for (var k = 0; k < 4; k++) {
 var q = 90 * k, u0 = ((a0 - q) % 360 + 540) % 360 - 180, u1 = ((a1 - q) % 360 + 540) % 360 - 180;
 if (u0 < 0 && u1 >= 0) {
 var durada = '';
-if (hsEstats && hsEstats.length === 2) { var mn = Math.round((hsEstats[1] - hsEstats[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
+var hs = ambDurada ? hores(diaPirineu(ara), CIMS[1][4]) : [];
+if (hs.length === 2) { var mn = Math.round((hs[1] - hs[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
 return { tit: x['eq' + q], txt: x['d' + q] + durada, ico: 'sol' };
 }
 }
@@ -223,11 +231,10 @@ var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
 (h.querySelector('.contingut') || h).appendChild(solCims);
-function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
 function hm(t) {
-var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+var ms = new Date(t).getTime();
 if (isNaN(ms)) return '';
-var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+var l = new Date(ms + fus(ms));
 return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
 }
 var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
@@ -246,14 +253,14 @@ setInterval(function () {
 if (estret && estret.matches && !(quiet && quiet.matches) && !document.hidden && !h.classList.contains('cel-fora')) mostra(idxCim + 1);
 }, 5000);
 function pintaHores(ara) {
-var dia = ara.toDateString();
+var n = diaPirineu(ara), dia = n + ara.toDateString();
 if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
-marques = CIMS.map(function (c, i) {
-var hs = hores(ara, c);
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
+marques = cimsDelDia(n).map(function (c, i) {
+var hs = hores(n, c);
 if (hs.length < 2) return null;
 var a = hm(hs[0]), b = hm(hs[1]), alt = String(c.alt).replace(/(\d)(\d{3})$/, '$1' + x.mil + '$2') + ' m';
 var tit = c.llarg + ' (' + alt + '): ' + x.surt + ' ' + a + ', ' + x.pon + ' ' + b;
@@ -265,7 +272,7 @@ html += '<div class="sc-cim" role="img" aria-label="' + tit.replace(/"/g, '&quot
 '<span class="sc-txt"><b>' + c.nom + '</b><span class="sc-hores"><i class="sc-amunt"></i>' + a + '<i class="sc-avall"></i>' + b + '</span></span></div>';
 return hs;
 });
-efAvui = efemeride(ara, marques[1]);
+efAvui = efemeride(ara, true);
 var punts = '<i></i><i></i><i></i>';
 if (efAvui) {
 html += '<div class="sc-cim sc-efem" role="note" aria-label="' + (efAvui.tit + ': ' + efAvui.txt).replace(/"/g, '&quot;') + '">' +
@@ -597,10 +604,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=190"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=30" defer></script>
-<script>window.LLOC = {"tipus": "estacio", "id": "port-comte", "nom": "Port del Comte", "pct": 52, "data": "2026-12-15", "lat": 42.1638, "lon": 1.5535, "caixa": [[42.1596, 1.5326], [42.1778, 1.5633]], "gx": {"p": [[[1750, 30, 0, 0, 6, 85], [1760, 30, 0, 0, 7, 85], [1760, 30, 0, 0, 5, 72], [1760, 30, 0, 0, 6, 98], [1760, 40, 0, 0, 6, 72], [1770, 30, 0, 0, 6, 98], [1780, 40, 0, 0, 4, 72], [1780, 20, 0, 0, 5, 72], [1770, 40, 0, 0, 5, 72], [1790, 30, 0, 0, 5, 72], [1770, 40, 0, 0, 4, 72], [1800, 50, 1, 0, 4, 72], [1780, 40, 0, 0, 5, 72], [1800, 40, 0, 0, 4, 72], [1800, 40, 0, 0, 6, 72], [1790, 40, 0, 0, 4, 72], [1790, 50, 0, 0, 5, 72], [1800, 50, 0, 0, 5, 72], [1810, 50, 0, 0, 4, 72], [1800, 20, 0, 0, 4, 72], [1800, 40, 1, 0, 5, 85], [1800, 40, 1, 0, 6, 85], [1810, 40, 0, 0, 5, 99], [1820, 50, 0, 0, 5, 86], [1820, 0, 0, 0, 5, 72], [1820, 40, 1, 0, 5, 86], [1830, 40, 0, 0, 5, 99], [1830, 40, 1, 0, 4, 72], [1870, 60, 0, 0, 4, 73], [1840, 40, 1, 0, 7, 72], [1830, 50, 1, 0, 7, 85], [1850, 40, 1, 0, 4, 73], [1850, 30, 0, 0, 3, 59], [1860, 60, 0, 0, 5, 99], [1840, 60, 0, 0, 5, 86], [1860, 60, 1, 0, 7, 86]], [[2030, 40, 1, 35, 20, 86], [2030, 40, 1, 43, 23, 100], [2040, 60, 0, 0, 4, 100], [2030, 60, 0, 0, 6, 100], [2030, 40, 0, 0, 6, 86], [2040, 50, 1, 35, 55, 113], [2050, 50, 0, 0, 5, 86], [2040, 10, 1, 0, 5, 86], [2040, 40, 0, 0, 5, 100], [2050, 60, 1, 0, 7, 113], [2050, 60, 1, 31, 89, 127], [2040, 50, 0, 0, 6, 99], [2050, 10, 0, 0, 5, 86], [2050, 30, 1, 42, 23, 100], [2040, 20, 0, 44, 7, 100], [2050, 40, 1, 0, 5, 86], [2060, 30, 0, 0, 6, 100], [2060, 40, 1, 0, 6, 100], [2060, 50, 1, 33, 55, 127], [2060, 30, 0, 40, 6, 100], [2070, 50, 1, 28, 73, 127], [2070, 20, 0, 0, 6, 113], [2070, 30, 0, 0, 6, 100], [2080, 50, 0, 40, 39, 114], [2070, 30, 1, 37, 6, 100], [2070, 50, 0, 0, 6, 86], [2080, 30, 0, 34, 6, 100], [2090, 30, 1, 37, 7, 100], [2090, 30, 0, 0, 6, 100], [2090, 40, 1, 0, 7, 100], [2100, 40, 1, 29, 40, 127], [2100, 30, 1, 38, 7, 100], [2110, 20, 0, 31, 8, 127], [2100, 20, 1, 38, 7, 100], [2110, 30, 1, 0, 8, 140], [2120, 30, 1, 34, 24, 127]]], "js": ["xema-mapa.js?v=32", "gruix.js?v=19"], "t": {"que": "de nieve natural, de abajo arriba de las pistas", "marge": ". Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones"}}};</script>
+<script>window.LLOC = {"tipus": "estacio", "id": "port-comte", "nom": "Port del Comte", "pct": 52, "data": "2026-12-15", "lat": 42.1638, "lon": 1.5535, "caixa": [[42.1596, 1.5326], [42.1778, 1.5633]], "gx": {"p": [[[1750, 30, 0, 0, 6, 85], [1760, 30, 0, 0, 7, 85], [1760, 30, 0, 0, 5, 72], [1760, 30, 0, 0, 6, 98], [1760, 40, 0, 0, 6, 72], [1770, 30, 0, 0, 6, 98], [1780, 40, 0, 0, 4, 72], [1780, 20, 0, 0, 5, 72], [1770, 40, 0, 0, 5, 72], [1790, 30, 0, 0, 5, 72], [1770, 40, 0, 0, 4, 72], [1800, 50, 1, 0, 4, 72], [1780, 40, 0, 0, 5, 72], [1800, 40, 0, 0, 4, 72], [1800, 40, 0, 0, 6, 72], [1790, 40, 0, 0, 4, 72], [1790, 50, 0, 0, 5, 72], [1800, 50, 0, 0, 5, 72], [1810, 50, 0, 0, 4, 72], [1800, 20, 0, 0, 4, 72], [1800, 40, 1, 0, 5, 85], [1800, 40, 1, 0, 6, 85], [1810, 40, 0, 0, 5, 99], [1820, 50, 0, 0, 5, 86], [1820, 0, 0, 0, 5, 72], [1820, 40, 1, 0, 5, 86], [1830, 40, 0, 0, 5, 99], [1830, 40, 1, 0, 4, 72], [1870, 60, 0, 0, 4, 73], [1840, 40, 1, 0, 7, 72], [1830, 50, 1, 0, 7, 85], [1850, 40, 1, 0, 4, 73], [1850, 30, 0, 0, 3, 59], [1860, 60, 0, 0, 5, 99], [1840, 60, 0, 0, 5, 86], [1860, 60, 1, 0, 7, 86]], [[2030, 40, 1, 35, 20, 86], [2030, 40, 1, 43, 23, 100], [2040, 60, 0, 0, 4, 100], [2030, 60, 0, 0, 6, 100], [2030, 40, 0, 0, 6, 86], [2040, 50, 1, 35, 55, 113], [2050, 50, 0, 0, 5, 86], [2040, 10, 1, 0, 5, 86], [2040, 40, 0, 0, 5, 100], [2050, 60, 1, 0, 7, 113], [2050, 60, 1, 31, 89, 127], [2040, 50, 0, 0, 6, 99], [2050, 10, 0, 0, 5, 86], [2050, 30, 1, 42, 23, 100], [2040, 20, 0, 44, 7, 100], [2050, 40, 1, 0, 5, 86], [2060, 30, 0, 0, 6, 100], [2060, 40, 1, 0, 6, 100], [2060, 50, 1, 33, 55, 127], [2060, 30, 0, 40, 6, 100], [2070, 50, 1, 28, 73, 127], [2070, 20, 0, 0, 6, 113], [2070, 30, 0, 0, 6, 100], [2080, 50, 0, 40, 39, 114], [2070, 30, 1, 37, 6, 100], [2070, 50, 0, 0, 6, 86], [2080, 30, 0, 34, 6, 100], [2090, 30, 1, 37, 7, 100], [2090, 30, 0, 0, 6, 100], [2090, 40, 1, 0, 7, 100], [2100, 40, 1, 29, 40, 127], [2100, 30, 1, 38, 7, 100], [2110, 20, 0, 31, 8, 127], [2100, 20, 1, 38, 7, 100], [2110, 30, 1, 0, 8, 140], [2120, 30, 1, 34, 24, 127]]], "js": ["xema-mapa.js?v=32", "gruix.js?v=22"], "t": {"que": "de nieve natural, de abajo arriba de las pistas", "marge": ". Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones"}}};</script>
 <script src="raco.js?v=20" defer></script>
 <script src="llocs.js?v=38" defer></script>
 <script src="targeta.js?v=23" defer></script>

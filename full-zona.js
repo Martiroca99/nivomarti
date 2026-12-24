@@ -15,7 +15,7 @@ window.fullZona = function (P) {
   var TOT = "Tota l'àrea", MIN_DIES_MES = 10, POCA = 0.05;
   var X = {
     ca: { titol: 'Com va l\'hivern', noms: { "Tota l'àrea": 'Tot el Pirineu català' }, comp: 'Comparteix la imatge', torna: '← La zona al mapa',
-      jud: { molt_menys: 'Molt menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
+      jud: { molt_menys: 'Molta menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
       kmDia: '{0} de neu el {1}', cota: 'La cota de neu era cap als {0}\u00a0m.', inici: 'La neu començava cap als {0}\u00a0m.',
       poc: 'En aquesta imatge no es veia el {0}\u00a0% de la zona: per això no es compara amb altres dies.',
       kSup: 'Superfície nevada', dSup: '{0}\u00a0% de la zona', dSupT: '{0}\u00a0% del terreny per sobre de 1.000\u00a0m', kMax: 'El dia amb més neu', dMax: '{0}, fins ara aquest hivern', dHab: '{0}\u00a0% de l\'habitual', dMitj: 'per aquesta data, de mitjana {0}\u00a0km²', sense: 'encara sense prou dades', tapada: 'massa tapada per comparar-la', dispersa: 'neu dispersa',

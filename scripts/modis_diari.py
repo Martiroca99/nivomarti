@@ -14,10 +14,12 @@ el successor de MODIS, que surten poques hores després de cada passada, i per a
   3. Calcula el % nevat i la cota de neu (50 %, mateix ajust que Sentinel-2) per zona i orientació
      amb les funcions de scripts/actualitza_neu.py.
 
-Amb la cota de cada zona i orientació, la pàgina pinta el terreny que queda per sobre en el relleu de
-30 m (diari.js): és un mapa modelat a partir del relleu, no observat píxel a píxel.
+El mapa de la pàgina (diari.js) és l'observació mateixa, no un model: per a cada dia es desa l'NDSI combinat, el mateix
+que compta per a les xifres, a dades/viirs/AAAA-MM-DD.png (un byte per píxel de 500 m: 0-100 = NDSI × 100, 255 = no
+vist). Es desa aquí perquè el navegador no el pot llegir de les tessel·les: GIBS dibuixa transparents tant l'NDSI 0 com
+els núvols. La imatge en color real la posa GIBS directament; «foto» diu quin satèl·lit veia més bé les zones.
 
-Desa dades/modis_diari.json amb els últims DIES dies.
+Desa dades/modis_diari.json i dades/viirs/ amb els últims DIES dies.
   python scripts/modis_diari.py
 """
 import datetime as dt
@@ -44,6 +46,10 @@ GIBS = 'https://gibs.earthdata.nasa.gov'
 # (validacio/valida_modis_diari.py, 2017-2026): VIIRS sol dona la cota més semblant a la de Sentinel-2 i més dies vistos
 # que MODIS Aqua (Terra no té dades des del 2 de desembre de 2026, i Aqua s'acosta al final de la missió).
 CAPES = {'SNPP': 'VIIRS_SNPP_NDSI_Snow_Cover', 'NOAA-20': 'VIIRS_NOAA20_NDSI_Snow_Cover', 'NOAA-21': 'VIIRS_NOAA21_NDSI_Snow_Cover'}
+D_MAPES = os.path.join(ARREL, 'dades', 'viirs')
+# Finestra del mapa: oest, sud, est, nord (graus). Més gran que les zones, perquè es pugui comparar amb tota la imatge
+FINESTRA = (0.3, 41.95, 2.9, 43.05)
+NO_VIST = 255
 PALETA = GIBS + '/colormaps/v1.3/MODIS_NDSI_Snow_Cover.xml'   # la mateixa per a MODIS i VIIRS
 TESSEL = 512                       # píxels per tessel·la a GIBS EPSG:4326
 NIVELL = 7                         # conjunt «500m»: 0,5625 / 2^7 graus per píxel
@@ -138,17 +144,47 @@ def combina(valors):
     return m
 
 
-def calcula_dia(data, g, pal):
-    valors, sensors = [], []
+def finestra_mapa(g):
+    """La graella del mapa: mateixos píxels que la de les zones, però amb la finestra més gran. fila0, col0, amplada i alçada."""
+    res = float(g['res'])
+    o, s, e, n = FINESTRA
+    f0, f1 = int((90 - n) / res), int(round((90 - s) / res))
+    c0, c1 = int((o + 180) / res), int(round((e + 180) / res))
+    return {'fila0': f0, 'col0': c0, 'amplada': c1 - c0, 'alcada': f1 - f0, 'px': np.array([(f1 - f0) * (c1 - c0) - 1])}
+
+
+def limits_mapa(fm, res):
+    """[[sud, oest], [nord, est]] exactes de la graella del mapa, com els vol Leaflet."""
+    return [[round(90 - (fm['fila0'] + fm['alcada']) * res, 6), round(fm['col0'] * res - 180, 6)],
+            [round(90 - fm['fila0'] * res, 6), round((fm['col0'] + fm['amplada']) * res - 180, 6)]]
+
+
+def desa_mapa(data, m):
+    os.makedirs(D_MAPES, exist_ok=True)
+    im = np.where(m >= 0, m, NO_VIST).astype('uint8')
+    Image.fromarray(im).save(os.path.join(D_MAPES, data + '.png'), optimize=True)
+
+
+def calcula_dia(data, g, pal, mapa=False):
+    """Xifres del dia. Amb mapa=True, també desa l'NDSI combinat per pintar-lo (desa_mapa)."""
+    fm = finestra_mapa(g)
+    # Fila i columna de cada píxel de les zones, dins la finestra gran
+    amp = int(g['amplada'])
+    fil = g['px'] // amp + int(g['fila0']) - fm['fila0']
+    col = g['px'] % amp + int(g['col0']) - fm['col0']
+    valors, sensors, sencers = [], [], []
     for nom, capa in CAPES.items():
-        m = mosaic(capa, data, g, pal)
+        m = mosaic(capa, data, fm, pal)
         if m is None:
             continue
-        v = m.ravel()[g['px']]
+        v = m[fil, col]
         if (v >= 0).any():
-            valors.append(v); sensors.append(nom)
+            valors.append(v); sensors.append(nom); sencers.append(m)
     if not valors:
         return None
+    if mapa:
+        desa_mapa(data, combina(sencers))
+    foto = max(range(len(valors)), key=lambda i: float(g['ha'][valors[i] >= 0].sum()))
     v = combina(valors)
     clar = v >= 0
     neu = clar & (v >= NDSI_NEU)
@@ -172,7 +208,7 @@ def calcula_dia(data, g, pal):
     vis = float(ha[clar].sum() / ha.sum())
     # Senyal de boira o núvol prim (validacio/valida_modis_diari.py): part de l'àrea vista amb NDSI entre 0,1 i 0,4
     boira = float(ha[clar & (v >= 10) & (v < NDSI_NEU)].sum() / max(ha[clar].sum(), 1))
-    return {'data': data, 'sensors': sensors, 'visible': round(100 * vis), 'boira': round(boira, 3),
+    return {'data': data, 'sensors': sensors, 'foto': sensors[foto].replace('-', ''), 'visible': round(100 * vis), 'boira': round(boira, 3),
             'dubtos': boira >= BOIRA_MAX, 'zones': zones}
 
 
@@ -187,7 +223,7 @@ def main():
         d = (avui - dt.timedelta(days=i)).isoformat()
         r = None
         try:
-            r = calcula_dia(d, g, pal)
+            r = calcula_dia(d, g, pal, mapa=True)
         except Exception as e:      # un dia que falla no atura els altres
             print('  %s: error %s' % (d, e))
         if r is None and d in previs:
@@ -202,11 +238,17 @@ def main():
     if not dies:
         print('Cap dia amb dades: no es desa res.')
         return
+    # Només es guarden els mapes dels dies de la llista
+    bons = {d['data'] + '.png' for d in dies}
+    for f in (os.listdir(D_MAPES) if os.path.isdir(D_MAPES) else []):
+        if f.endswith('.png') and f not in bons:
+            os.remove(os.path.join(D_MAPES, f))
     desa(F_SORTIDA, {
         'versio': VERSIO,
         'actualitzat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
         'font': 'VIIRS NDSI Snow Cover (SNPP, NOAA-20, NOAA-21; NASA LANCE/GIBS), graella de 500 m',
         'parametres': {'ndsi': NDSI_NEU / 100, 'cota_min': 1000, 'pas': 100},
+        'mapa': {'limits': limits_mapa(finestra_mapa(g), float(g['res'])), 'no_vist': NO_VIST},
         'dies': dies,
     })
     print('Desat %s' % os.path.relpath(F_SORTIDA, ARREL))
