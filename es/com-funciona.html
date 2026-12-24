@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=448753bd"></script>
+  <script src="i18n/es.js?v=2d962e58"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=0d17c9df">
+  <link rel="stylesheet" href="estil.min.css?v=da2a81ed">
   <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -696,7 +696,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Isoterma de 0 °C</td><td>Método estándar</td><td class="ajusta">Gradiente de temperatura con la altitud, 10 estaciones XEMA fijas desde 2002-03</td><td class="ajusta">Invierno a invierno, correlación de 0,96 con la isoterma del reanálisis ERA5. Aún no comparada con sondeos</td></tr>
       <tr><td class="ajusta">Peligro de aludes y espesor de nieve en las estaciones</td><td>Fuente oficial</td><td class="ajusta">ICGC y Meteocat</td><td class="ajusta">La de cada organismo</td></tr>
       <tr><td class="ajusta">Pendientes del planificador</td><td>Método estándar</td><td class="ajusta">Relieve Copernicus de 30 m; 30° como umbral de terreno de aludes (McClung y Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">Un relieve de 30 m suaviza las pendientes: la real puede ser más empinada. Solo indica la pendiente, no el peligro: la referencia es el BPA y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC</td></tr>
-      <tr><td class="ajusta">Cota de nieve diaria VIIRS (portada, «Día a día»)</td><td><span class="beta">BETA</span></td><td class="ajusta">Producto VIIRS NDSI Snow Cover de la NASA (NDSI ≥ 0,4) y el mismo ajuste de cota que Sentinel-2 (Krajčí et al. 2014); el mapa pinta el relieve de 30 m por encima de la cota</td><td class="ajusta">Contra la cota de Sentinel-2 del mismo día, temporadas 2021-22 a 2026-27: 66 m de diferencia media, 96 % a menos de 200 m (83 días). Aún no comparada directamente con las estaciones XEMA</td></tr>
+      <tr><td class="ajusta">Cota de nieve diaria VIIRS (portada, «Día a día»)</td><td><span class="beta">BETA</span></td><td class="ajusta">Producte VIIRS NDSI Snow Cover de la NASA (NDSI ≥ 0,4) i el mateix ajust de cota que Sentinel-2 (Krajčí et al. 2014); el mapa pinta el relleu de 30 m per sobre de la cota</td><td class="ajusta">Contra la cota de Sentinel-2 del mateix dia, temporades 2021-22 a 2026-27: 66 m de diferència mitjana, 96 % a menys de 200 m (83 dies). Encara no comparada directament amb les estacions XEMA</td></tr>
       <tr><td class="ajusta">Grandes nevadas y fusiones desde 2000 (Clima)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Saltos de la superficie nevada MODIS entre días despejados (≤ 7 días) mayores que el ruido (p95 de los cambios sin nieve caída, 49&nbsp;km² en 3 días), con nieve caída o fusión de ERA5-Land; firma oeste/este con la ganancia relativa de cada zona</td><td class="ajusta">XEMA (≥ 1.900&nbsp;m, 2016–2026): el 86&nbsp;% de las nevadas traen ≥ 5&nbsp;cm de nieve nueva (29&nbsp;% por azar), pero solo recoge el 53&nbsp;% de las nevadas de las estaciones. Sentinel-2 confirma 44 de 62 y 13 de 13 fusiones</td></tr>
       <tr><td class="ajusta">Rutas clásicas de esquí de montaña</td><td><span class="beta">BETA</span></td><td class="ajusta">Trazado: camino de menor coste sobre el relieve de 30 m entre salida, puntos de paso y cumbre (siguiendo los trazados de esquí de montaña de OpenStreetMap donde los hay). Nieve y terreno de 30° o más con las mismas reglas que el planificador</td><td class="ajusta">El trazado es aproximado, no el de una guía: puede pasar por otro lado del valle distinto del de la ruta real. Hereda la validación del mapa de nieve</td></tr>
       <tr><td class="ajusta">Semanas con nieve en las pistas y en las rutas (páginas de cada estación y ruta)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Fotogramas semanales del timelapse (última observación despejada Sentinel-2 de 14 días, píxeles de ~75 m) sobre las pistas de OpenStreetMap y el trazado aproximado de cada ruta; umbrales del 50 % de pistas y el 90 % de ruta, ventana típica = ≥ 5 de 9 temporadas</td><td class="ajusta">Sin validar aparte: hereda la validación del mapa de nieve, pero no distingue la nieve fabricada ni la pisada, y las pistas estrechas o de bosque quedan mezcladas con el terreno de al lado</td></tr>

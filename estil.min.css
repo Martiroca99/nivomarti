@@ -1522,20 +1522,41 @@ details.dia-a-dia > .dd-cos{padding: 0 18px}
 .dd-dia .dd-ic{margin-left: 4px}
 .dd-xifres{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 12px;margin: 0 0 10px}
 .dd-xifres .xifra .valor{font-size: 1.6rem}
-.dd-mapa{height: min(56vh,460px);border-radius: 12px;border: 1px solid var(--targeta-vora);overflow: hidden}
+.dd-xifres .xifra .etiqueta{padding: 0 16px}
+.dd-parell{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 14px;margin: 0 0 6px}
+.dd-fig{margin: 0;min-width: 0}
+.dd-fig figcaption{margin: 0 0 6px;font-size: .92rem}
+.dd-fig figcaption b{font-size: 1.02rem}
+.dd-fig figcaption span{opacity: .78;margin-left: 4px}
+.dd-mapa:not(.mapa-gran){aspect-ratio: 16 / 10}
+.dd-mapa{border-radius: 12px;border: 1px solid var(--targeta-vora);overflow: hidden;background: #eef2f7}
+.dd-mapa-foto{background: #10151d}
 .dd-mapa .carregant{padding: 1em}
-@media (max-width: 600px){.dd-mapa{height: min(52vh,340px)}details.dia-a-dia > .dd-cos{padding: 0 12px}.dd-xifres .xifra .valor{font-size: 1.3rem}}
-.leaflet-container canvas.dd-capa{max-width: none !important;max-height: none !important}
-.dd-mapa.dd-original .dd-orig{image-rendering: pixelated}
-.dd-llegenda{text-align: left;display: flex;flex-wrap: wrap;justify-content: space-between;gap: 6px 18px}
-.dd-orig-et{cursor: pointer;white-space: nowrap}
-.dd-ll{display: inline}
-.dd-ll > span{margin-left: 14px;white-space: nowrap}
-.dd-ll i{display: inline-block;width: 14px;height: 14px;border-radius: 3px;vertical-align: -2px;margin-right: 6px}
-.dd-q-neu{background: rgba(31,111,235,.84)}
-.dd-q-nuvol{background: rgba(138,138,138,.55)}
-[data-tema="fosc"] .dd-q-neu{background: rgba(138,194,255,.85)}
-@media (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .dd-q-neu{background: rgba(138,194,255,.85)}}
+.dd-mapa-foto .carregant{color: #e2e8f0}
+.leaflet-container canvas.dd-capa{max-width: none !important;max-height: none !important;image-rendering: pixelated}
+.dd-mapa .dd-fons{opacity: .5}
+.dd-mapa .dd-fora{fill: #e9eef5}
+[data-tema="fosc"] .dd-mapa .dd-fora{fill: #10151d}
+@media (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .dd-mapa .dd-fora{fill: #10151d}}
+.dd-lloc span{position: absolute;transform: translate(-50%,-50%);white-space: nowrap;font: 600 11.5px/1 system-ui,sans-serif;color: #fff;text-shadow: 0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+.dd-mapa:not(.mapa-gran) .leaflet-top.leaflet-left{left: auto;right: 0}
+.dd-mapa:not(.mapa-gran) .leaflet-left .leaflet-control{margin-left: 0;margin-right: 10px}
+.dd-avis{position: absolute;z-index: 800;left: 50%;top: 50%;transform: translate(-50%,-50%);margin: 0;padding: 8px 12px;border-radius: 8px;background: rgba(15,23,42,.88);color: #fff;font-size: .86rem;text-align: center;width: max-content;max-width: 84%}
+.dd-avis[hidden]{display: none}
+.dd-clau{margin: 6px 0 0;font-size: .84rem}
+.dd-llegenda{display: flex;flex-wrap: wrap;gap: 4px 16px}
+.dd-ll{display: inline-flex;align-items: center;gap: 6px;white-space: nowrap}
+.dd-ll i{display: inline-block;width: 16px;height: 14px;border-radius: 3px;flex: none}
+.dd-ll .dd-q-neu{width: 48px;background: linear-gradient(90deg,#6fa8f7 33.3%,#2563eb 33.3% 66.6%,#172f7a 66.6%)}
+.dd-q-nuvol{background: #bec6d1;box-shadow: inset 0 0 0 1px #94a3b8}
+.dd-q-res{background: #eef3e6;box-shadow: inset 0 0 0 1px #94a3b8}
+[data-tema="fosc"] .dd-ll .dd-q-neu{background: linear-gradient(90deg,#2f6fe0 33.3%,#7ab4ff 33.3% 66.6%,#e2efff 66.6%)}
+[data-tema="fosc"] .dd-q-nuvol{background: #5c687a}
+[data-tema="fosc"] .dd-q-res{background: #26332c}
+@media (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .dd-ll .dd-q-neu{background: linear-gradient(90deg,#2f6fe0 33.3%,#7ab4ff 33.3% 66.6%,#e2efff 66.6%)}:root:not([data-tema="clar"]) .dd-q-nuvol{background: #5c687a}:root:not([data-tema="clar"]) .dd-q-res{background: #26332c}:root:not([data-tema="clar"]) .dd-mapa:not(.dd-mapa-foto){background: #10151d}}
+[data-tema="fosc"] .dd-mapa:not(.dd-mapa-foto){background: #10151d}
+.dd-punt{margin: 4px 0 12px;font-size: .88rem;min-height: 1.5em}
+@media (max-width: 700px){.dd-parell{grid-template-columns: minmax(0,1fr)}details.dia-a-dia > .dd-cos{padding: 0 12px}.dd-xifres .xifra .valor{font-size: 1.3rem}}
 details.dia-a-dia{background: linear-gradient(180deg,#eaf3ff,#dcebff);border-color: #a9cdfc}
 details.dia-a-dia > summary b{color: #0b4fb3}
 details.dia-a-dia > summary b::before{content: '';display: inline-block;width: 1.05em;height: 1.05em;margin-right: 7px;vertical-align: -.15em;background: currentColor;-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 7L9 3 5 7l4 4'/%3E%3Cpath d='M17 11l4 4-4 4-4-4'/%3E%3Cpath d='M8 12l4 4 6-6-4-4z'/%3E%3Cpath d='M16 8l3-3'/%3E%3Cpath d='M9 21a6 6 0 0 0-6-6'/%3E%3C/svg%3E") center / contain no-repeat;mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 7L9 3 5 7l4 4'/%3E%3Cpath d='M17 11l4 4-4 4-4-4'/%3E%3Cpath d='M8 12l4 4 6-6-4-4z'/%3E%3Cpath d='M16 8l3-3'/%3E%3Cpath d='M9 21a6 6 0 0 0-6-6'/%3E%3C/svg%3E") center / contain no-repeat}
@@ -1936,7 +1957,6 @@ header :where(a,button,select,summary,[tabindex]):focus-visible{outline-color: #
 @media (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .v3d-obre{color: var(--neu)}}
 @media (max-width: 600px){.ll-temp .ll-eix{font-size: 18px}.rt-perfil .rt-eix{font-size: 20px}svg.ll-temp,svg.rt-perfil{overflow: visible}.rt-perfil{width: calc(100% - 13px);margin-left: 13px}}
 @media (max-width: 359px){.ll-temp{width: calc(100% - 8px);margin-left: 8px}.ll-temp .ll-eix{font-size: 21.8px}.rt-perfil .rt-eix{font-size: 24.5px}}
-@media (max-width: 600px){.dd-ll > span{display: block;margin: 4px 0 0}}
 @media (max-width: 600px){.m-veredicte{justify-content: center}.m-veredicte .m-indicador{width: 180px}.m-veredicte > div > .m-frase{text-align: center}}
 .eina-mapa .eina-ic{font-size: 0;display: block;width: 18px;height: 18px;margin: 0 auto 1px;background: currentColor;-webkit-mask: var(--ic) center / contain no-repeat;mask: var(--ic) center / contain no-repeat}
 .eina-3d .eina-ic{--ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E")}
