@@ -718,7 +718,7 @@ async function obreCompara(inici) {
     const m = await import('./neu3d-compara.js?v=1');
     if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
-    nova = m.creaCompara({ mapa, caixa, E, capes, enviaCapa, oblida: (clau) => avisaTots({ tipus: 'oblida', clau }), urlNeu, resolucio, posaResolucio, LANG, MOBIL, reduit,
+    nova = m.creaCompara({ mapa, caixa, E, capes, enviaCapa, oblida: (clau) => avisaTots({ tipus: 'oblida', clau }), urlNeu, resolucio, posaResolucio, canviant: () => canviant, LANG, MOBIL, reduit,
       dataL, nfL, nota: $('n3-cmp-nota'), canvia: (data) => { if (data && punt) { punt.tanca(); } desaURL(); }, minVist: 0.9 }, inici || { a: E.clau === 'avui' ? null : E.clau });
   } catch (e) { console.warn('compara 3D', e); if (torn !== comparaVol) { return; } }
   if (!nova) { casella.checked = false; $('n3-cmp-nota').textContent = tx('Ara no es poden comparar dues dates.'); $('n3-cmp-nota').hidden = false; return; }
@@ -1114,13 +1114,15 @@ async function obreCim(f) {
     if (toc === tocCim) { pinta(); }
   }
   // Gruix estimat: als cims amb pàgina, el de la pàgina (els mateixos punts del voltant del cim, dades/gruix/llocs.json); als altres, el del
-  // píxel del mapa de gruix. Fora del Pirineu català i d'Andorra no es calcula
-  if (!L && ((and && and.R.carpeta !== 'andorra') || estat == null)) { return; }
+  // píxel del mapa de gruix. Fora del Pirineu català i d'Andorra no es
+  // calcula: només surt si el mapa n'hi pinta (la franja just a l'altra banda del límit)
+  if (!L && estat == null) { return; }
+  const seu = L || !and || and.R.carpeta === 'andorra';
   try {
     const m = await import(JS_PUNT), cx = { LANG, dataL, nfL }, peu = m.peuAllaus(cx, and && (await allausDe(and.R.carpeta)), true);
     const posa = (v) => { if (toc === tocCim) { gruix = { fila: m.filaGruix(v, cx), peu }; pinta(); } };
-    posa('pendent');
-    gruixCim(L, lat, lon).then((v) => posa(v || 'no'), () => posa('falla'));
+    if (seu) { posa('pendent'); }
+    gruixCim(L, lat, lon).then((v) => { if (v || seu) { posa(v || 'no'); } }, (e) => { console.warn('gruix del cim', e); if (seu) { posa('falla'); } });
   } catch (e) { console.warn('gruix del cim', e); }
 }
 let llocsGruix = null;

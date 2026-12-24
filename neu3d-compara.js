@@ -16,11 +16,11 @@ const PLANES = { background: 1, fill: 1, line: 1, raster: 1, hillshade: 1, 'colo
 const FORA = { neu: 1, neu2: 1, terreny: 1, gruix: 1 };   // la neu va a part; les capes de dades tanquen la comparació
 
 const TXT = {
-  ca: { a: 'Data de l\'esquerra', b: 'Data de la dreta', linia: 'Línia que separa les dues dates', valor: '{x} % del mapa amb la data de l\'esquerra',
+  ca: { a: 'Data de l\'esquerra', b: 'Data de la dreta', linia: 'Línia que separa les dues dates', valor: '{x}\u00a0% del mapa amb la data de l\'esquerra',
     temp: 'Temporada', aquesta: 'Aquesta temporada', altres: 'Els mateixos dies, altres anys', ultima: 'última',
     nota: '<b>Esquerra, {A}:</b> {x} de neu al Pirineu català. <b>Dreta, {B}:</b> {y}.', notaSense: '<b>Esquerra:</b> {A}. <b>Dreta:</b> {B}.',
     setm: 'Són mapes setmanals de Sentinel-2: a cada punt hi ha l\'última observació sense núvols dels 14 dies anteriors, amb menys detall que la imatge de l\'última passada. Diuen on hi havia neu, no quanta ni com estava.' },
-  es: { a: 'Fecha de la izquierda', b: 'Fecha de la derecha', linia: 'Línea que separa las dos fechas', valor: '{x} % del mapa con la fecha de la izquierda',
+  es: { a: 'Fecha de la izquierda', b: 'Fecha de la derecha', linia: 'Línea que separa las dos fechas', valor: '{x}\u00a0% del mapa con la fecha de la izquierda',
     temp: 'Temporada', aquesta: 'Esta temporada', altres: 'Los mismos días, otros años', ultima: 'última',
     nota: '<b>Izquierda, {A}:</b> {x} de nieve en el Pirineo catalán. <b>Derecha, {B}:</b> {y}.', notaSense: '<b>Izquierda:</b> {A}. <b>Derecha:</b> {B}.',
     setm: 'Son mapas semanales de Sentinel-2: en cada punto está la última observación sin nubes de los 14 días anteriores, con menos detalle que la imagen de la última pasada. Dicen dónde había nieve, no cuánta ni cómo estaba.' },
@@ -40,7 +40,9 @@ const ESTIL = '.n3-cmp-linia{position:absolute;top:0;bottom:0;left:50%;width:0;p
   'background:rgba(8,17,32,.78) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 12 12\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'1.8\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M2.5 4.5 6 8l3.5-3.5\'/%3E%3C/svg%3E") no-repeat right 12px center/12px}' +
   '.n3-cmp-dates select:focus-visible{outline:3px solid #ffd43b;outline-offset:1px}.n3-cmp-dates option,.n3-cmp-dates optgroup{color:#0a1628;background:#fff}' +
   '.n3-cmp-on .n3-data,.n3-cmp-on .n3-llum{display:none}.n3-cmp-nomes .n3-cmp-linia{opacity:.35}.n3-cmp-nomes .n3-cmp-dates select:first-child{opacity:.45}' +
-  '@media (max-width:700px){.n3-cmp-dates{padding-right:0}.n3-cmp-dates select{min-height:44px;font-size:16px}.n3-cmp-on.n3-escena-caixa .maplibregl-ctrl-top-right{top:6rem}}';
+  '@media (max-width:700px){.n3-cmp-dates{padding-right:0}.n3-cmp-dates{gap:8px}.n3-cmp-dates select{flex:1 1 0;min-width:0;max-width:170px;min-height:44px;font-size:16px}.n3-cmp-on.n3-escena-caixa .maplibregl-ctrl-top-right{top:6rem}}' +
+  // A les pantalles estretes l'any s'ha de llegir sencer
+  '@media (max-width:385px){.n3-cmp-dates select{padding:0 22px 0 9px;background-position:right 8px center;background-size:10px}}@media (max-width:345px){.n3-cmp-dates select{padding:0 5px;background-image:none;text-align:center;text-align-last:center}}';
 
 const posa = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 const temporada = (d) => { const a = Number(d.slice(0, 4)); return Number(d.slice(5, 7)) >= 8 ? a : a - 1; };
@@ -85,7 +87,7 @@ export function posaRetall(mapa, retall) {
 }
 
 // ---------- La comparació ----------
-// c: el que cal de neu3d.js (mapa, caixa, E, capes, enviaCapa, oblida, urlNeu, resolucio, posaResolucio, LANG, MOBIL, reduit, dataL, nfL, nota, canvia)
+// c: el que cal de neu3d.js (mapa, caixa, E, capes, enviaCapa, oblida, urlNeu, resolucio, posaResolucio, canviant, LANG, MOBIL, reduit, dataL, nfL, nota, canvia)
 export function creaCompara(c, inici) {
   const { mapa, caixa, E, capes, LANG } = c, T = TXT[LANG] || TXT.ca, idx = capes._tl;
   if (!idx || !idx.temporades) { return null; }
@@ -154,8 +156,10 @@ export function creaCompara(c, inici) {
   const segueix = () => { if (!penja) { penja = requestAnimationFrame(mira); } };
   let viva = true;
   mapa.on('styledata', segueix);
-  const refeta = () => { treuRetall = posaRetall(mapa, retall) || treuRetall; };
-  mapa.on('webglcontextrestored', refeta);
+  // Si el telèfon pren la memòria gràfica (en tornar d'una altra aplicació), MapLibre es fa un pintor nou: s'hi torna a posar el retall
+  let pintor = mapa.painter;
+  const refeta = () => { if (mapa.painter !== pintor) { const t = posaRetall(mapa, retall); if (t) { treuRetall = t; pintor = mapa.painter; mapa.triggerRepaint(); } } };
+  mapa.on('render', refeta);
 
   // ----- La línia i les dates -----
   const escena = caixa.closest('.n3-escena-caixa'), st = document.createElement('style'); st.textContent = ESTIL; document.head.append(st);
@@ -217,9 +221,10 @@ export function creaCompara(c, inici) {
   });
 
   // ----- Si el mapa va just -----
+  // (canviar la resolució també dispara movestart i moveend: aquests no compten, canviant)
   let lleuger = false;
-  const comenca = () => { if (lleuger) { retall.nomes = true; escena.classList.add('n3-cmp-nomes'); } };
-  const para = () => { if (retall.nomes) { retall.nomes = false; escena.classList.remove('n3-cmp-nomes'); mapa.triggerRepaint(); } };
+  const comenca = () => { if (lleuger && !c.canviant()) { retall.nomes = true; escena.classList.add('n3-cmp-nomes'); } };
+  const para = () => { if (retall.nomes && !c.canviant()) { retall.nomes = false; escena.classList.remove('n3-cmp-nomes'); mapa.triggerRepaint(); } };
   mapa.on('movestart', comenca); mapa.on('moveend', para);
 
   // ----- Un moviment curt, el primer cop, perquè es vegi que la línia es mou -----
@@ -241,7 +246,7 @@ export function creaCompara(c, inici) {
     lent() { if (!lleuger) { lleuger = true; if (mapa.isMoving()) { comenca(); } } },
     tanca() {
       viva = false; atura(); cancelAnimationFrame(penja);
-      mapa.off('styledata', segueix); mapa.off('movestart', comenca); mapa.off('moveend', para); mapa.off('webglcontextrestored', refeta); mapa.off('idle', ensenya);
+      mapa.off('styledata', segueix); mapa.off('movestart', comenca); mapa.off('moveend', para); mapa.off('render', refeta); mapa.off('idle', ensenya);
       treuRetall();
       mapa.getStyle().layers.filter((l) => l.id.startsWith(PRE)).forEach((l) => mapa.removeLayer(l.id));
       [PRE + 'a', PRE + 'b'].forEach((s) => mapa.removeSource(s));

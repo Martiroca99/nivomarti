@@ -7,6 +7,7 @@ const TXT = {
   ca: { cara: { N: 'Cara nord', NE: 'Cara nord-est', E: 'Cara est', SE: 'Cara sud-est', S: 'Cara sud', SO: 'Cara sud-oest', O: 'Cara oest', NO: 'Cara nord-oest' }, pla: 'Terreny pla', senseAlt: 'Sense altitud', punt: 'Punt del mapa',
     neu: 'El satèl·lit hi veu', estat: { neu: 'Neu', clapes: 'Clapes', sense: 'Sense neu', nuvol: 'Núvol: no es veu' }, fora: 'Fora de l\'àrea que analitzem', mira: 'Mirant la neu…', setm: 'mapa setmanal',
     gruix: 'Gruix estimat', betaT: 'Estimació amb un error gran, no una mesura. Mira com es calcula.', calcula: 'Calculant…', cap: 'Sense neu o quasi gens', m5: 'Menys de 5\u00a0cm', m10: 'Menys de 10\u00a0cm', uns: 'Uns {x}\u00a0cm',
+    entre: 'de {a} a {b}\u00a0cm', setmanals: 'Mapes setmanals de les dues dates.', margeQue: 'Sota el gruix, on cauen 8 de cada 10 casos.',
     marge: 'En llocs així, 8 de cada 10 vegades n\'hi ha entre {a} i {b}\u00a0cm.', alt: 'Per sobre de 2.700\u00a0m no hi ha cap estació per comprovar-ho.', nou: 'És el que hi ha nevat després de la imatge del {d}.', nouP: 'És neu nova: el satèl·lit no n\'hi veia.',
     falla: 'Ara no es pot calcular', no: 'Aquí no es calcula', no2021: 'Només des del novembre del 2021',
     vist: 'Vist per última vegada el {d}: {e}.', vistE: { neu: 'amb neu', clapes: 'amb clapes', sense: 'sense neu' }, bosc: 'Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.',
@@ -14,6 +15,7 @@ const TXT = {
   es: { cara: { N: 'Cara norte', NE: 'Cara nordeste', E: 'Cara este', SE: 'Cara sudeste', S: 'Cara sur', SO: 'Cara suroeste', O: 'Cara oeste', NO: 'Cara noroeste' }, pla: 'Terreno llano', senseAlt: 'Sin altitud', punt: 'Punto del mapa',
     neu: 'El satélite ve', estat: { neu: 'Nieve', clapes: 'Manchas', sense: 'Sin nieve', nuvol: 'Nube: no se ve' }, fora: 'Fuera del área que analizamos', mira: 'Mirando la nieve…', setm: 'mapa semanal',
     gruix: 'Espesor estimado', betaT: 'Estimación con un error grande, no una medida. Mira cómo se calcula.', calcula: 'Calculando…', cap: 'Sin nieve o casi nada', m5: 'Menos de 5\u00a0cm', m10: 'Menos de 10\u00a0cm', uns: 'Unos {x}\u00a0cm',
+    entre: 'de {a} a {b}\u00a0cm', setmanals: 'Mapas semanales de las dos fechas.', margeQue: 'Bajo el espesor, donde caen 8 de cada 10 casos.',
     marge: 'En lugares así, 8 de cada 10 veces hay entre {a} y {b}\u00a0cm.', alt: 'Por encima de 2.700\u00a0m no hay ninguna estación para comprobarlo.', nou: 'Es lo que ha nevado después de la imagen del {d}.', nouP: 'Es nieve nueva: el satélite no la veía.',
     falla: 'Ahora no se puede calcular', no: 'Aquí no se calcula', no2021: 'Solo desde noviembre de 2021',
     vist: 'Visto por última vez el {d}: {e}.', vistE: { neu: 'con nieve', clapes: 'con manchas', sense: 'sin nieve' }, bosc: 'Bosque denso: bajo los árboles puede haber nieve que desde arriba no se ve.',
@@ -21,6 +23,7 @@ const TXT = {
   en: { cara: { N: 'North face', NE: 'North-east face', E: 'East face', SE: 'South-east face', S: 'South face', SO: 'South-west face', O: 'West face', NO: 'North-west face' }, pla: 'Flat ground', senseAlt: 'No altitude', punt: 'Point on the map',
     neu: 'The satellite sees', estat: { neu: 'Snow', clapes: 'Patches', sense: 'No snow', nuvol: 'Cloud: not visible' }, fora: 'Outside the area we analyse', mira: 'Checking the snow…', setm: 'weekly map',
     gruix: 'Estimated depth', betaT: 'An estimate with a large error, not a measurement. See how it is calculated.', calcula: 'Calculating…', cap: 'No snow or hardly any', m5: 'Less than 5\u00a0cm', m10: 'Less than 10\u00a0cm', uns: 'About {x}\u00a0cm',
+    entre: '{a} to {b}\u00a0cm', setmanals: 'Weekly maps of both dates.', margeQue: 'Below the depth, the range that holds 8 cases out of 10.',
     marge: 'In places like this, 8 times out of 10 there is between {a} and {b}\u00a0cm.', alt: 'Above 2,700\u00a0m there is no station to check it against.', nou: 'This is what has fallen since the image of {d}.', nouP: 'This is new snow: the satellite did not see any.',
     falla: 'Cannot be calculated right now', no: 'Not calculated here', no2021: 'Only since November 2021',
     vist: 'Last seen on {d}: {e}.', vistE: { neu: 'with snow', clapes: 'with patches', sense: 'no snow' }, bosc: 'Dense forest: there may be snow under the trees that cannot be seen from above.',
@@ -64,15 +67,27 @@ export function creaPunt(c) {
     return o;
   }
 
+  const estat = (f) => (f.neu === 'pendent' ? '<span class="n3-cim-calc">…</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.neu] : T.fora);
+  // Quan es comparen dues dates, una columna per a cada una: es llegeixen de costat, com al mapa
+  function taula(files) {
+    const g = files.map((f) => (f.gruix === undefined ? null : filaGruix(f.gruix, c, true))), ambMarge = files.map((f) => f.gruix && f.gruix.g && !f.gruix.nou);
+    const marge = (f, k) => (ambMarge[k] ? '<small class="n3-punt-marge">' + posa(T.entre, { a: c.nfL(f.gruix.p10), b: c.nfL(f.gruix.p90) }) + '</small>' : g[k].nota ? '<small>' + g[k].nota + '</small>' : '');
+    return '<table class="n3-punt-taula"><thead><tr><td></td>' + files.map((f) => '<th scope="col">' + f.cap + '</th>').join('') + '</tr></thead><tbody>' +
+      '<tr><th scope="row">' + T.neu + '</th>' + files.map((f) => '<td><span class="n3-punt-est">' + estat(f) + '</span></td>').join('') + '</tr>' +
+      (g[0] && g[1] ? '<tr><th scope="row">' + g[0].nom + '</th>' + files.map((f, k) => '<td>' + g[k].val + marge(f, k) + '</td>').join('') + '</tr>' : '') + '</tbody></table>' +
+      '<small class="n3-cim-data">' + T.setmanals + (ambMarge.some(Boolean) ? ' ' + T.margeQue : '') + '</small>';
+  }
   function html(o, files) {
     const lloc = o.zona || (o.regio && o.regio.nom), cara = o.alt == null ? '' : o.pend == null ? '' : o.or ? T.cara[o.or] : T.pla;
     let h = '<div class="n3-cim-cap"><b class="n3-cim-nom n3-punt-alt">' + (o.alt != null ? c.nfL(o.alt) + '\u00a0m' : T.senseAlt) + '</b>' + (cara ? '<span class="n3-punt-cara">' + cara + '</span>' : '') + '</div>' +
       (lloc ? '<small class="n3-cim-data n3-punt-lloc">' + c.escH(c.tx(lloc)) + '</small>' : '');
-    const dins = o.zona || o.regio; let ambGruix = false;
+    const dins = o.zona || o.regio, dues = files.length === 2; let ambGruix = false;
+    if (dues) { h += taula(files); ambGruix = files.some((f) => f.gruix !== undefined && f.gruix !== 'no'); }
     files.forEach((f) => {
+      if (dues) { return; }
       const fg = f.gruix === undefined ? null : filaGruix(f.gruix, c, !!f.dia), nom = [];
       ambGruix = ambGruix || (fg && f.gruix !== 'no');
-      nom.push('<div><dt>' + T.neu + '</dt><dd>' + (f.neu === 'pendent' ? '<span class="n3-cim-calc">' + T.mira + '</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.neu] : T.fora) + '</dd></div>');
+      nom.push('<div><dt>' + (f.neu == null ? T.estat.neu : T.neu) + '</dt><dd>' + estat(f) + '</dd></div>');
       if (fg) { nom.push('<div><dt>' + fg.nom + '</dt><dd>' + fg.val + '</dd></div>'); }
       h += (f.cap ? '<b class="n3-punt-dia">' + f.cap + '</b>' : '') + '<dl class="n3-cim-files">' + nom.join('') + '</dl>' + (fg && fg.nota ? '<small class="n3-cim-data">' + fg.nota + '</small>' : '');
     });
@@ -92,16 +107,19 @@ export function creaPunt(c) {
     if (pop) { const p = pop; pop = null; p.remove(); }
     if (marca) { marca.remove(); marca = null; }
   }
-  // La fitxa creix quan arriben les dades: es torna a col·locar i, si encara queda tallada per dalt o per baix, el mapa es mou el que cal
-  function encaixa(meu) {
+  // La fitxa creix quan arriben les dades: es torna a col·locar cada cop i, quan ja hi són totes, si queda tallada per dalt o per baix
+  // el mapa es mou un sol cop, el que cal
+  function encaixa(meu, ultima) {
     if (!pop) { return; }
     pop.setOffset(14);
-    requestAnimationFrame(() => {
-      if (!pop || meu !== torn || mapa.isMoving()) { return; }
-      const f = pop.getElement().getBoundingClientRect(), m = mapa.getContainer().getBoundingClientRect();
-      const dy = f.top < m.top + 8 ? f.top - m.top - 8 : f.bottom > m.bottom - 8 ? Math.min(f.bottom - m.bottom + 8, f.top - m.top - 8) : 0;
-      if (Math.abs(dy) > 1) { mapa.panBy([0, dy], { duration: c.reduit ? 0 : 300 }); }
-    });
+    if (ultima) {
+      requestAnimationFrame(() => {
+        if (!pop || meu !== torn || mapa.isMoving()) { return; }
+        const f = pop.getElement().getBoundingClientRect(), m = mapa.getContainer().getBoundingClientRect();
+        const dy = f.top < m.top + 8 ? f.top - m.top - 8 : f.bottom > m.bottom - 8 ? f.bottom - m.bottom + 8 : 0;
+        if (Math.abs(dy) > 1) { mapa.panBy([0, Math.max(-160, Math.min(160, dy))], { duration: c.reduit ? 0 : 300 }); }
+      });
+    }
   }
   async function obre(ll) {
     c.tanca(); tanca();
@@ -115,26 +133,29 @@ export function creaPunt(c) {
       window.fullApp.obre(el, { titol: T.punt, classe: 'fa-full-cim', enTancar: () => { if (meu === torn) { tanca(); } } });
       if (!c.reduit) { mapa.easeTo({ center: ll, offset: [0, -mapa.getContainer().clientHeight * 0.18], duration: 650 }); }
     } else {
-      pop = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop', maxWidth: '310px', offset: 14, focusAfterOpen: false }).setLngLat(ll).setDOMContent(el).addTo(mapa);
+      pop = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop', maxWidth: c.dates().length === 2 ? '340px' : '310px', offset: 14, focusAfterOpen: false }).setLngLat(ll).setDOMContent(el).addTo(mapa);
       pop.on('close', () => { if (meu === torn) { tanca(); } });
     }
     let o; try { o = await llegeix(lat, lon); } catch (e) { if (meu === torn) { el.innerHTML = '<p class="n3-cim-peu">' + T.ko + '</p>'; } return; }
     if (meu !== torn) { return; }
     // Les dates que es miren ara: l'última imatge, una setmana passada, o les dues de la comparació
-    const calcula = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu,
-      cap: d.dia ? c.dataL(d.dia) + (LANG === 'en' ? ', ' : ' ') + d.dia.slice(0, 4) + ' <span>· ' + T.setm + '</span>' : '',
-      gruix: !calcula ? undefined : d.dia && d.dia < '2021-11-01' ? 'no2021' : 'pendent' }));
-    const pinta = () => { if (meu === torn) { el.innerHTML = html(o, files); encaixa(meu); } };
+    // El gruix es calcula al Pirineu català i a Andorra. Just a l'altra banda del límit el mapa encara en pinta una franja: si
+    // en aquell punt n'hi ha, es diu el mateix valor; si no, la fila no surt
+    const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu,
+      cap: d.dia ? c.dataL(d.dia) + (LANG === 'en' ? ', ' : ' ') + d.dia.slice(0, 4) + (c.dates().length === 2 ? '' : ' <span>· ' + T.setm + '</span>') : '',
+      gruix: !seu ? undefined : d.dia && d.dia < '2021-11-01' ? 'no2021' : 'pendent' }));
+    const pinta = (ultima) => { if (meu === torn) { el.innerHTML = html(o, files); encaixa(meu, ultima); } };
     pinta();
     await Promise.all(files.map(async (f) => {
       if (f.dia) {
         try { const r = await c.demanaPerfil([{ lat, lon }], f.clau); f.neu = o.zona || o.regio ? r[0].neu : null; } catch (e) { f.neu = null; }
         pinta();
       }
-      if (f.gruix !== 'pendent') { return; }
-      try { const r = await c.calculaGruix(f.dia || 'avui'); f.gruix = r.punt(lat, lon) || 'no'; } catch (e) { f.gruix = 'falla'; }
+      if (!calcula || f.gruix === 'no2021' || (f.dia && f.dia < '2021-11-01')) { return; }
+      try { const r = await c.calculaGruix(f.dia || 'avui'); f.gruix = r.punt(lat, lon) || (seu ? 'no' : undefined); } catch (e) { console.warn('gruix del punt', e); f.gruix = seu ? 'falla' : undefined; }
       pinta();
     }));
+    pinta(true);
   }
   return { obre, tanca, get obert() { return !!marca; } };
 }
