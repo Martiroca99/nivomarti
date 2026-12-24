@@ -81,6 +81,9 @@ def enquadra(D, zona, w, h, dalt, marge=1.14):
     k = min(k, m.width / w, m.height / h)
     x0 = min(max(0, (min(xs) + max(xs)) / 2 - w * k / 2), m.width - w * k)
     y0 = max(-dalt * k, min((min(ys) + max(ys)) / 2 - (h + dalt) * k / 2, m.height - h * k))
+    y1 = int(max(0, y0))
+    x0, y2 = D.dins_imatge(int(x0), y1, int(w * k), int(y0 + h * k - y1), (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, marge=200)
+    y0 += y2 - y1
     dins = max(0, y0)                                # al nord de l'Aran el mapa s'acaba: la resta és terra sense imatge
     sobra = round((dins - y0) / k)
     foto = m.resize((w, h - sobra), Image.LANCZOS, (x0, dins, x0 + w * k, y0 + h * k))

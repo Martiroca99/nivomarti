@@ -57,6 +57,12 @@ def main():
         for z in F.I.J('dades/timelapse/index.json')['temporades'].values():
             if any(w.get('amaga') and F.V.compta(w) for w in z):
                 errors.append('una setmana amagada al web compta als reels')
+        D = F.I.Dades(ARA.date().isoformat())
+        for z in F.I.CURT:
+            if D.anells(z):
+                foto = D.retall(*F.centre_zona(D, z), 1080, 820)[0].convert('L')
+                if sum(foto.histogram()[:2]) > .02 * 1080 * 820:
+                    errors.append('%s: la foto té un tros sense imatge' % z)
     print('\n'.join('ERROR ' + e for e in errors) or "Dades d'Instagram: correcte")
     sys.exit(1 if errors else 0)
 
