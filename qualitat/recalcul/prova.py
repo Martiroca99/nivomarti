@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prova del recàlcul sense Earth Engine amb imatges inventades (no baixa res)."""
+import json
 import os
 import sys
 import tempfile
@@ -98,6 +99,24 @@ for merc in (False, True):
     m = mapes.Marc(1.46, 42.47, 1.54, 42.53, 800, mercator=merc)
     f, k = np.nonzero(m.mostra(quadrat, g, mapes.Resampling.nearest))
     prova('mapa: posició %s' % m.crs, abs(f.mean() - m.forma[0] / 2) < 2 and abs(k.mean() - 400) < 2)
+
+# ---- la capa d'una altra regió: on la passada no arriba s'ha de pintar com a no vist, no deixar-ho com si no hi hagués neu
+with tempfile.TemporaryDirectory() as d:
+    buit = {k: np.full((500, 500), v, 'uint16') for k, v in
+            {'B02': 1000, 'B03': 1000, 'B04': 1000, 'B08': 2000, 'B11': 2500, 'SCL': 4}.items()}
+    for v in buit.values():
+        v[:, :250] = 0                      # la meitat oest queda fora de la imatge
+    v5, n5 = np.zeros((500, 500), bool), np.zeros((500, 500), bool)
+    v5[:, 250:] = True
+    lat, lon = [42.47, 42.53], [1.46, 1.54]
+    marc = [[lon[0], lat[0]], [lon[1], lat[0]], [lon[1], lat[1]], [lon[0], lat[1]], [lon[0], lat[0]]]
+    f = os.path.join(d, 'zones.geojson')
+    with open(f, 'w', encoding='utf-8') as s:
+        json.dump({'features': [{'geometry': {'type': 'Polygon', 'coordinates': [marc]}}]}, s)
+    g5 = dict(g, zona=np.ones((500, 500), 'uint8'), noms=['Prova'], bosc=np.zeros((500, 500), 'uint8'), aigua=np.zeros((500, 500), bool))
+    mapes.fes_mapes('2026-12-24', {'A': buit}, v5, n5, g5, d, f_zones=f)
+    k = np.array(mapes.Image.open(os.path.join(d, 'dades', 'mapa_neu_capa.png')))
+    prova('mapa d\'una regió: fora de la imatge és «no vist»', k[:, :1300].min() == mapes.DUBTE and k[:, 1700:].max() == 0)
 
 # ---- retall i reducció de 10 m a 20 m
 with tempfile.TemporaryDirectory() as d:
