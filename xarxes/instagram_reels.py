@@ -1,4 +1,4 @@
-"""Reels diaris per a Instagram: vídeos verticals (1080x1920, 30 fps) amb música de fons pròpia (instagram_musica.py) fets amb les mateixes dades del web.
+"""Reels diaris per a Instagram: vídeos verticals (1080x1920, 30 fps) amb música de fons (instagram_musica.py) fets amb les mateixes dades del web.
 
   python xarxes/instagram_reels.py [--dia AAAA-MM-DD] [--out carpeta] [--nomes hivern|zones|mateix_dia|corba]
 
@@ -22,13 +22,14 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import instagram as I  # noqa: E402
+import instagram_musica  # noqa: E402
 import instagram_revisio as R  # noqa: E402
 
 W, H, FPS = 1080, 1920, 30
 T = I.TOT
 BLAU, BLANC, SUAU, TENUE, LINIA = (90, 170, 255), (255, 255, 255), (200, 215, 240), (150, 170, 205), (36, 54, 90)
 MX, MY, MW, MH = 20, 500, 1040, 596          # caixa del mapa (tot l'àmbit hi cap sencer)
-LLAVOR = [0]        # llavor de la música del reel que s'està fent (canvia cada dia i a cada reel)
+MUSICA = ['arpent']        # peça de música del reel que s'està fent (instagram_musica.torn)
 MES_NOM = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre']
 
 
@@ -85,11 +86,9 @@ class Video:
         self.p.stdin.close()
         if self.p.wait():
             self.errors.append('ffmpeg ha fallat')
-        # Música de fons pròpia (xarxes/instagram_musica.py): una peça diferent per a cada llavor
         wav = self.cami[:-4] + '.wav'
         try:
-            import instagram_musica
-            instagram_musica.desa(wav, self.n / FPS, LLAVOR[0])
+            instagram_musica.desa(wav, self.n / FPS, MUSICA[0])
             r = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', self.mut, '-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
                                 '-ar', '44100', '-shortest', '-movflags', '+faststart', self.cami])
             if r.returncode:
@@ -554,12 +553,12 @@ def fes(D, out, quin, arg=None, nom=None, dibuix=None):
     X = dibuix or sys.modules[__name__]
     nom = nom or 'reel_%s%s.mp4' % (quin, '_' + I.temporada('%s-11-01' % arg) if arg else '')
     cami = os.path.join(out, nom)
-    LLAVOR[0] = D.n * 2 + ['hivern', 'zones', 'mateix_dia', 'corba'].index(quin) % 2
+    MUSICA[0] = instagram_musica.torn('migdia', D.n + 2)      # dues peces més enllà de la del migdia: no coincideixen ni dos dies seguits
     r = {'hivern': lambda: X.reel_hivern(D, cami, arg), 'zones': lambda: X.reel_zones(D, cami),
          'mateix_dia': lambda: X.reel_mateix_dia(D, cami), 'corba': lambda: X.reel_corba(D, cami)}[quin]()
     errors, text, etq = r
     errors = errors + ['peu del reel: ' + x for x in R.revisa_text(text, I.AVUI_IMG[0], I.NOMS[0])]
-    return nom, text.strip() + '\n.\n' + I.etiquetes(D.n + len(quin), *etq), errors
+    return nom, text.strip() + '\n\n' + instagram_musica.credit(MUSICA[0]) + '\n.\n' + I.etiquetes(D.n + len(quin), *etq), errors
 
 
 if __name__ == '__main__':

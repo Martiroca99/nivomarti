@@ -1,0 +1,126 @@
+{
+ "llicencia": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+ "font": "FreePD.com, pieces.txt (desembre del 2025; la web va tancar aquell mes). Fitxers: https://huggingface.co/datasets/Youmiel/FreePD-Data, còpia de l'Internet Archive. Consulta: 24-12-2026",
+ "tall": "38 segons de cada peça, a -14 LUFS",
+ "torns": {
+  "migdia": [
+   "forest-night",
+   "painting-room",
+   "wisdom-in-the-sun",
+   "trip-up-north"
+  ],
+  "vespre": [
+   "la-citadelle",
+   "infinite-wonder",
+   "arpent",
+   "driving-concern"
+  ],
+  "hiverns": [
+   "from-page-to-practice"
+  ],
+  "puja": [
+   "inventing-flight",
+   "slice-of-life"
+  ],
+  "baixa": [
+   "champ-de-tournesol"
+  ],
+  "dades": [
+   "icicles-melting",
+   "city-sunshine",
+   "river-meditation"
+  ]
+ },
+ "peces": {
+  "inventing-flight": {
+   "titol": "Inventing Flight",
+   "autor": "Bryan Teoh",
+   "ppm": 72.5,
+   "so": "orquestra"
+  },
+  "slice-of-life": {
+   "titol": "Slice of Life",
+   "autor": "Bryan Teoh",
+   "ppm": 72.5,
+   "so": "orquestra lleugera"
+  },
+  "icicles-melting": {
+   "titol": "Icicles Melting",
+   "autor": "Kevin MacLeod",
+   "ppm": 80,
+   "so": "cordes pinçades"
+  },
+  "city-sunshine": {
+   "titol": "City Sunshine",
+   "autor": "Kevin MacLeod",
+   "ppm": 85,
+   "so": "electrònica amb baix"
+  },
+  "river-meditation": {
+   "titol": "River Meditation",
+   "autor": "Jason Shaw",
+   "ppm": 90,
+   "so": "guitarres i bateria"
+  },
+  "champ-de-tournesol": {
+   "titol": "Champ de tournesol",
+   "autor": "Komiku",
+   "ppm": null,
+   "so": "guitarra acústica"
+  },
+  "from-page-to-practice": {
+   "titol": "From Page to Practice",
+   "autor": "Bryan Teoh",
+   "ppm": 80,
+   "so": "piano que creix"
+  },
+  "forest-night": {
+   "titol": "Forest Night",
+   "autor": "Phase Shift",
+   "ppm": null,
+   "so": "sintetitzadors i orquestra"
+  },
+  "painting-room": {
+   "titol": "Painting Room",
+   "autor": "Kevin MacLeod",
+   "ppm": null,
+   "so": "arpa"
+  },
+  "wisdom-in-the-sun": {
+   "titol": "Wisdom in the Sun",
+   "autor": "Kevin MacLeod",
+   "ppm": null,
+   "so": "guitarra i campanes"
+  },
+  "trip-up-north": {
+   "titol": "Trip Up North",
+   "autor": "Bryan Teoh",
+   "ppm": null,
+   "so": "guitarres elèctriques"
+  },
+  "la-citadelle": {
+   "titol": "La Citadelle",
+   "autor": "Komiku",
+   "ppm": null,
+   "so": "guitarra que va fent"
+  },
+  "infinite-wonder": {
+   "titol": "Infinite Wonder",
+   "autor": "Kevin MacLeod",
+   "ppm": null,
+   "so": "sintetitzadors antics"
+  },
+  "arpent": {
+   "titol": "Arpent",
+   "autor": "Kevin MacLeod",
+   "ppm": null,
+   "so": "electrònica lluminosa"
+  },
+  "driving-concern": {
+   "titol": "Driving Concern",
+   "autor": "Kevin MacLeod",
+   "ppm": null,
+   "so": "pols constant"
+  }
+ }
+}

@@ -41,7 +41,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--nit)}
   <div id="blocs"></div>
 </div>
 <script>
-const D=window.DADES,$=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',P=60/76,T=n=>n*P;
+const D=window.DADES,$=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',P=D.pols,T=n=>n*P;
 $('#root').dataset.duration=D.durada;
 const au=document.createElement('audio');au.id='musica';au.src='musica.wav';au.dataset.start=0;au.dataset.duration=D.durada;au.dataset.volume=1;$('#root').append(au);
 const E=(t,a,p,x)=>{const e=document.createElement(t);for(const k in a)k==='css'?e.style.cssText=a[k]:e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.append(e);return e;};

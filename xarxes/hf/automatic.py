@@ -116,7 +116,7 @@ def main():
         r = fes(X, d, historial, a.out, a.clau if a.prova else None)
         historial.pop(d, None)
         if r:
-            historial[d] = {k: r[k] for k in ('clau', 'imatge', 'codis', 'zona', 'nom', 'text', 'portada_ms')} | {'fet': ara.date().isoformat()}
+            historial[d] = {k: r[k] for k in ('clau', 'imatge', 'codis', 'zona', 'musica', 'nom', 'text', 'portada_ms')} | {'fet': ara.date().isoformat()}
             print('%s: %s' % (d, r['clau']), flush=True)
         else:
             print('%s: cap història; surt el reel de sempre' % d, flush=True)

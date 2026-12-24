@@ -1,18 +1,24 @@
-"""Música de fons per als reels: una peça d'ambient feta amb sintetitzador, generada pel mateix programa.
+"""Música de fons dels reels: 15 peces d'autors i estils diferents, amb llicència CC0 (xarxes/musica/musica.json en diu la font).
 
-  python xarxes/instagram_musica.py sortida.wav [--durada 20] [--llavor 1]
+  python xarxes/instagram_musica.py peça sortida.wav [--durada 20]
 
-No fa servir cap gravació ni cap peça de ningú: tot el so es calcula aquí (ones, envolupants i reverberació),
-així que no hi ha drets d'autor de tercers i es pot publicar a qualsevol xarxa.
-Cada «llavor» dona una peça diferent (tonalitat, acords, tempo i arpegi), sempre dins del mateix caràcter:
-coixí d'acords, baix, arpegi amb eco, campana a cada compàs i un pols suau. Entra i surt amb una fosa.
-"""
+Cada hora de publicació té el seu grup de peces, sense cap en comú, i dins de cada grup van per torns: la mateixa peça no surt mai dos
+dies seguits. «migdia» és el reel de les 13 h, «vespre» el de les 21 h (el dels hiverns en té una de fixa, perquè les fotos canvien a
+80 pulsacions per minut) i «puja», «baixa» i «dades», els de les 18 h (xarxes/hf/historia.py), segons la història.
+Les peces són a -14 LUFS, com demanen les xarxes. Per treure'n una, n'hi ha prou d'esborrar-la del seu torn.
+
+Els números són la música antiga, feta amb sintetitzador; només els fa servir el reel del 24 de desembre de 2026."""
 import argparse
+import json
+import os
+import subprocess
 import wave
 
 import numpy as np
 
 SR = 44100
+CARPETA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'musica')
+M = json.load(open(os.path.join(CARPETA, 'musica.json'), encoding='utf-8'))
 # Progressions de quatre acords (graus sobre l'escala major): cada acord dura un compàs.
 PROGRESSIONS = [
     [(9, 'm'), (5, 'M'), (0, 'M'), (7, 'M')],      # vi  IV  I   V
@@ -157,8 +163,23 @@ def peca(durada, llavor=0):
     return np.tanh(mix * 1.6) / np.tanh(1.6) * .6           # una mica de compressió; queda cap a -14 LUFS, com demanen les xarxes
 
 
-def desa(cami, durada, llavor=0):
-    x = (peca(durada, llavor).T * 32767).astype('<i2')
+def torn(grup, n):
+    """La peça que toca el dia número n."""
+    g = M['torns'][grup]
+    return g[n % len(g)]
+
+
+def credit(peca_):
+    p = M['peces'][peca_]
+    return 'Música: «%s», de %s (CC0).' % (p['titol'], p['autor'])
+
+
+def desa(cami, durada, musica):
+    if isinstance(musica, str):        # si el reel fos més llarg que el tros, torna a començar: sense so, «-shortest» tallaria el vídeo
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-stream_loop', '-1', '-i', os.path.join(CARPETA, musica + '.opus'), '-t', '%.4f' % durada, '-af',
+                        'volume=-1dB,afade=t=out:st=%.4f:d=2.2' % max(0, durada - 2.2), '-ar', str(SR), '-ac', '2', cami], check=True)
+        return cami
+    x = (peca(durada, musica).T * 32767).astype('<i2')
     with wave.open(cami, 'wb') as w:
         w.setnchannels(2)
         w.setsampwidth(2)
@@ -169,8 +190,8 @@ def desa(cami, durada, llavor=0):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
+    ap.add_argument('peca')
     ap.add_argument('sortida')
     ap.add_argument('--durada', type=float, default=20)
-    ap.add_argument('--llavor', type=int, default=0)
     a = ap.parse_args()
-    desa(a.sortida, a.durada, a.llavor)
+    desa(a.sortida, a.durada, a.peca)

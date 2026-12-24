@@ -38,7 +38,7 @@ def problemes(caixes, protagonistes):
 def revisa(carpeta, captures=None, temps=()):
     from playwright.sync_api import sync_playwright
     D = json.loads(open(os.path.join(carpeta, 'dades.js'), encoding='utf-8').read()[len('window.DADES='):])
-    P, err = 60 / 76, []
+    P, err = D['pols'], []
     nav = os.environ.get('CHROME')
     with sync_playwright() as s:
         b = s.chromium.launch(**({'executable_path': nav} if nav else {}))

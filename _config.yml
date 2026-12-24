@@ -5,5 +5,6 @@ exclude:
   - xarxes/reels-marti
   - xarxes/reels-dia
   - xarxes/hf
+  - xarxes/musica
   - qualitat
   - android

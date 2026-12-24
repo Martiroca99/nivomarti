@@ -43,7 +43,7 @@ def un_dia(d, lectures, estacions, historial):
                 p = os.path.join(t, h[1])
                 err = H.projecte(X, h, p)
                 r = json.load(open(os.path.join(p, 'reel.json'), encoding='utf-8'))
-                out.append({'punts': h[0], 'clau': h[1], 'imatge': None, 'zona': None, 'codis': r['codis'], 'text': r['text'], 'durada': r['durada'], 'errors': err})
+                out.append({'punts': h[0], 'clau': h[1], 'imatge': None, 'zona': None, 'musica': r['musica'], 'codis': r['codis'], 'text': r['text'], 'durada': r['durada'], 'errors': err})
     return out
 
 
@@ -59,7 +59,12 @@ def un_tram(dies):
         v = [h for h in hs if H.ajusta((h['punts'], h['clau']), d, None, historial) is not None]
         if v:
             historial[d] = max(v, key=lambda h: h['punts'])
-            linies.append('%s %s · %s' % (d, historial[d]['clau'], historial[d]['text'].split('\n')[0]))
+            linies.append('%s %s [%s] · %s' % (d, historial[d]['clau'], historial[d]['musica'], historial[d]['text'].split('\n')[0]))
+    dies_ = sorted(historial)
+    for a, b in zip(dies_, dies_[1:]):
+        if b == H.dies_enrere(a, -1) and historial[a]['musica'] == historial[b]['musica']:
+            dolents += 1
+            linies.append('::error::%s i %s porten la mateixa música' % (a, b))
     parelles = [frozenset(e['codis']) for e in historial.values() if e['clau'] == 'contrast']
     if len(parelles) != len(set(parelles)):
         dolents += 1

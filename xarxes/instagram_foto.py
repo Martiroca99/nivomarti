@@ -26,6 +26,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import instagram as I  # noqa: E402
+import instagram_musica  # noqa: E402
 import instagram_reels as V  # noqa: E402
 import instagram_revisio as R  # noqa: E402
 
@@ -641,7 +642,7 @@ def fes(D, out, clau, arg, nom=None, dibuix=None):
     X = dibuix or sys.modules[__name__]
     k = (dt.date.fromisoformat(D.dia) - INICI).days
     cami = os.path.join(out, nom or 'reel_%s.mp4' % clau)
-    V.LLAVOR[0] = 1 if clau == 'hiverns' else abs(k) * 2 + (clau == 'cortina')      # la 1 va a 80 ppm, com els canvis de foto
+    V.MUSICA[0] = instagram_musica.torn({'cim': 'migdia', 'hiverns': 'hiverns'}.get(clau, 'vespre'), D.n)
     if clau == 'hiverns':
         errors, text = X.reel_hiverns(D, cami), text_hiverns()
     elif clau == 'cortina':
@@ -655,6 +656,7 @@ def fes(D, out, clau, arg, nom=None, dibuix=None):
     else:
         errors, text = X.carrusel_zones(D, out), text_carrusel_zones(D)
     errors = errors + ['peu: ' + x for x in R.revisa_text(text, I.AVUI_IMG[0], I.NOMS[0])]
+    text += '' if clau.startswith('carrusel') else '\n\n' + instagram_musica.credit(V.MUSICA[0])
     text += '\n\n#LaNeuEnXifres #Pirineu #Muntanya ' + ('#Cims #Endevina' if 'cim' in clau else '#Neu #Sentinel2' if clau == 'carrusel_zones' else '#Neu #Landsat')
     fitxers = ['carrusel_%d.jpg' % (i + 1) for i in range(MIDA_CARRUSEL)] if clau.startswith('carrusel') else [os.path.basename(cami)]
     return fitxers, text, list(dict.fromkeys(errors))

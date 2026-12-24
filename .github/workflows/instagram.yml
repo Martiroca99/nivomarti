@@ -15,7 +15,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ['xarxes/instagram*', 'xarxes/lletra/**', 'xarxes/reels-marti/**', 'xarxes/reels-dia/**', 'xarxes/hf/**', '.github/workflows/instagram.yml']
+    paths: ['xarxes/instagram*', 'xarxes/lletra/**', 'xarxes/musica/**', 'xarxes/reels-marti/**', 'xarxes/reels-dia/**', 'xarxes/hf/**', '.github/workflows/instagram.yml']
   workflow_dispatch:
     inputs:
       dia:

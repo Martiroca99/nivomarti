@@ -20,12 +20,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mon  # noqa: E402
 import instagram as I  # noqa: E402
 import instagram_carena as C  # noqa: E402
+import instagram_musica as MU  # noqa: E402
 import instagram_reels as V  # noqa: E402
 import instagram_revisio as R  # noqa: E402
 
 DES_DE = '2026-12-27'       # primer dia amb aquests reels a les 18 h: el 26 s'acaben els vídeos de xarxes/reels-marti
 HORA = '18'
-P = 60 / 76                 # la música va a 76 pulsacions: tots els canvis d'escena cauen a temps
+PUJA = {'nevada', 'imatge', 'dues_fotos'}      # la música va segons la història: les altres fan servir el grup «dades»
 ESCALA = 1.376              # ampliació del món a les escenes d'estacions
 LLOC = {'Aran - Franja Nord de la Pallaresa': "a l'Aran i el nord del Pallars", 'Ribagorçana - Vall Fosca': 'a la Ribagorçana i la Vall Fosca',
         'Pallaresa': 'a la Pallaresa', 'Perafita - Puigpedrós': 'a Perafita-Puigpedrós', 'Vessant Nord del Cadí - Moixeró': 'al nord del Cadí-Moixeró',
@@ -98,6 +99,7 @@ class Dia:
         self.vistes = []        # parelles d'estacions comparades fa poc
         self.zones_vistes = {}  # dies que fa que va sortir cada zona (h_zona)
         self.fa_nevada = 999
+        self.musiques = {}      # dies que fa que va sonar cada peça
         self.fotos = {x['data']: x for x in I.J('dades/modis_diari.json')['dies']}
         self.ultima_foto = max(d for d in self.fotos if d <= dia)
 
@@ -593,6 +595,7 @@ def recorda(X, historial):
         fa = (dt.date.fromisoformat(X.dia) - dt.date.fromisoformat(d)).days
         if fa <= 0:
             continue
+        X.musiques[x.get('musica')] = min(fa, X.musiques.get(x.get('musica'), 999))
         if x['clau'] == 'contrast':
             X.vistes.append(set(x['codis']))
         if x['clau'] == 'zona':
@@ -614,9 +617,15 @@ def candidates(X):
     return out
 
 
+def grup_musica(clau):
+    return 'puja' if clau in PUJA else 'baixa' if clau == 'baixada' else 'dades'
+
+
 def projecte(X, h, desti):
     _, clau, escenes, est, dies, peu, etq = h
-    t, falta = 0, max(0, 27 - sum(e['beats'] for e in escenes))      # 27 pulsacions = 21 segons
+    musica = max(MU.M['torns'][grup_musica(clau)], key=lambda m: X.musiques.get(m, 999))        # la que fa més que no surt
+    P = 60 / (MU.M['peces'][musica]['ppm'] or 76)       # els canvis d'escena cauen a temps amb la música
+    t, falta = 0, max(0, 21.3 / P - sum(e['beats'] for e in escenes))      # 21 segons com a mínim
     for i in range(int(falta + .99)):
         escenes[i % (len(escenes) - 1)]['beats'] += 1
     for e in escenes:
@@ -644,18 +653,18 @@ def projecte(X, h, desti):
         v = pf['dies'].get(X.D.img, {}).get(I.TOT)
         baixa = next((int(f.split('-')[0]) for f, p in zip(pf['franges'], v[0]) if p and p >= 5), None) if v else None
         nuvols = [[round(X.s2[0] + x * X.s2[2], 1), round(X.s2[1] + y * X.s2[3], 1)] for x, y in mon.nuvols(baixa - 300)] if baixa else []
-    dades = dict(nuvols=nuvols, durada=durada, escala_est=ESCALA, px_cm=min(3.9, 235 / mxcm), dies=dfotos, est=list(E.values()), zones=X.zones, s2=X.s2 if any(e['tipus'] == 'mapa' for e in escenes) else None,
+    dades = dict(pols=P, nuvols=nuvols, durada=durada, escala_est=ESCALA, px_cm=min(3.9, 235 / mxcm), dies=dfotos, est=list(E.values()), zones=X.zones, s2=X.s2 if any(e['tipus'] == 'mapa' for e in escenes) else None,
                  mon=dict(w=2560, h=(mon.F1 - mon.F0 + 1) * 512), relleu=[218.45, 1504.98, 1929.67, 1526.73], escenes=escenes,
                  carena='M0 0H1080V%gL' % (690 + f[-1]) + 'L'.join('%d %.1f' % (x, 690 + f[x]) for x in range(1079, -1, -2)) + 'L0 %.1fZ' % (690 + f[0]))
-    text = '\n\n'.join(peu) + '\n.\n' + I.etiquetes(X.D.n, *etq)
+    text = '\n\n'.join(peu + [MU.credit(musica)]) + '\n.\n' + I.etiquetes(X.D.n, *etq)
     noms = I.noms_propis(X.D) | set(R.paraules(' '.join(q.get('nom_estacio', '') + ' ' + str(q.get('nom_comarca', '')) for q in X.E.values()))) | {'NOAA', 'Puigpedrós', 'obaga', 'nivoclimàtiques'}
-    textos = [text] + [l['t'] for e in escenes for l in e['text'] if 't' in l] + [' '.join(l['t'] for l in e['text'] if 't' in l) for e in escenes]
+    textos = [text.replace(MU.credit(musica), '')] + [l['t'] for e in escenes for l in e['text'] if 't' in l] + [' '.join(l['t'] for l in e['text'] if 't' in l) for e in escenes]
     errors = list(dict.fromkeys(x for q in textos for x in R.revisa_text(q, False, noms) if not x.startswith('minúscula')))
     os.makedirs(desti, exist_ok=True)
     pagina = open(os.path.join(mon.ARREL, 'xarxes', 'hf', 'escenes.html'), encoding='utf-8').read()
     open(os.path.join(desti, 'index.html'), 'w', encoding='utf-8').write(pagina.replace('<!-- DADES: les posa xarxes/hf/historia.py -->', '<script src="dades.js"></script>'))
     open(os.path.join(desti, 'dades.js'), 'w', encoding='utf-8').write('window.DADES=' + json.dumps(dades, ensure_ascii=False))
-    r = dict(nom=clau, clau=clau, imatge=X.D.img, portada_ms=round(min(1.95, escenes[0]['final'] * P - .5) * 1000) if escenes[0]['tipus'] != 'pelicula' else 400, durada=durada, musica=10 + X.D.n % 97, fotos=dfotos, text=text,
+    r = dict(nom=clau, clau=clau, imatge=X.D.img, portada_ms=round(min(1.95, escenes[0]['final'] * P - .5) * 1000) if escenes[0]['tipus'] != 'pelicula' else 400, durada=durada, musica=musica, fotos=dfotos, text=text,
              codis=[e['codis'][0] for e in escenes if e['tipus'] == 'estacions'],
              zona=next((e['zona'] for e in escenes if e.get('zona', '*') != '*'), None))
     if dades['s2']:

@@ -4,7 +4,7 @@ name: Prova dels reels
 # No publica res: els vídeos queden com a artefacte.
 on:
   pull_request:
-    paths: ['xarxes/reels-dia/**', 'xarxes/hf/**', '.github/workflows/reels-prova.yml']
+    paths: ['xarxes/reels-dia/**', 'xarxes/hf/**', 'xarxes/musica/**', 'xarxes/instagram_musica.py', '.github/workflows/reels-prova.yml']
 
 permissions:
   contents: read
