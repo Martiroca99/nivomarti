@@ -32,6 +32,22 @@ PREDICCIO_METEOCAT = {
     'refugi-dulldeter': ['ulldeter'], 'refugi-coma-de-vaca': ['coma de vaca'], 'xalet-refugi-pere-carne': ['pere carne'],
 }
 
+# Adreces d'OSM que ja no van (el domini no existeix, el certificat és d'un altre web o la pàgina no hi és) i la que
+# les substitueix: web propi, del gestor o de l'oficina de turisme. None = no se n'ha trobat cap que respongui.
+# Comprovades el 24 de desembre del 2026. Quan OSM es corregeixi, l'adreça deixa de coincidir i s'usa la d'OSM.
+WEB_CORREGIT = {
+    'http://www.santjoandelerm.com/basseta.htm': 'https://www.montferrercastellbo.cat/el-municipi/turisme/campings-i-refugis/refugi-la-basseta',
+    'https://www.catalunya.com/bassa-dolles-era-piusa-17-13006-8?language=ca': None,
+    'http://www.refugicertascan.cat': 'https://refugicertascan.cat/',
+    'https://www.lacentralderefugis.com/refugios/conangles/': 'https://www.eraportadaran.com/refugi-de-conangles/',
+    'https://www.lacentralderefugis.com/refugios/restanca/': 'https://www.visitvaldaran.com/ca/item/refugi-restanca-2/',
+    'https://www.refugicomesderubio.com/': 'https://turisme.pallarssobira.cat/serveis/refugi-comes-de-rubio/',
+    'http://refugidelfornet.es': None,
+    'http://www.talim.cat/organitzacio/refugi-ras-de-conques': 'https://www.catalunya.com/ras-de-conques-17-13006-84?language=ca',
+    'https://www.niudelaliga.cat/': 'https://www.cavallsdelvent.com/ca/project/refugio-niu-de-laliga',
+    'http://rasosdepeguerarefugi.blogspot.com.es/': 'https://xaletrefugirasosdepeguera.wordpress.com/',
+}
+
 
 def pla(t):
     t = unicodedata.normalize('NFD', t.lower().replace('’', "'"))
@@ -81,7 +97,7 @@ def main():
             continue
         if slug:
             usats.add(slug)
-        refugis.append([nom, round(lat, 4), round(lon, 4), alt, w, slug])
+        refugis.append([nom, round(lat, 4), round(lon, 4), alt, WEB_CORREGIT.get(w, w), slug])
     refugis.sort(key=lambda r: pla(r[0]))
     out = os.path.join(ARREL, 'dades', 'refugis.json')
     json.dump({'font': '© OpenStreetMap contributors (ODbL); predicció: Servei Meteorològic de Catalunya',
