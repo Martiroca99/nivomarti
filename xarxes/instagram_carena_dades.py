@@ -81,6 +81,9 @@ def enquadra(D, zona, w, h, dalt, marge=1.14):
     k = min(k, m.width / w, m.height / h)
     x0 = min(max(0, (min(xs) + max(xs)) / 2 - w * k / 2), m.width - w * k)
     y0 = max(-dalt * k, min((min(ys) + max(ys)) / 2 - (h + dalt) * k / 2, m.height - h * k))
+    y1 = int(max(0, y0))
+    x0, y2 = D.dins_imatge(int(x0), y1, int(w * k), int(y0 + h * k - y1), (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, marge=200)
+    y0 += y2 - y1
     dins = max(0, y0)                                # al nord de l'Aran el mapa s'acaba: la resta és terra sense imatge
     sobra = round((dins - y0) / k)
     foto = m.resize((w, h - sobra), Image.LANCZOS, (x0, dins, x0 + w * k, y0 + h * k))
@@ -151,33 +154,33 @@ def story_cims(D, out):
 ESTAT = {'n': (NEU, 'neu'), 'c': ((196, 208, 224), 'clapes'), 's': ((112, 100, 92), 'sense neu')}
 
 
-def story_ruta(D, out, rid):
-    """El perfil de la ruta fa de carena, pintat segons la neu de cada tram."""
+def story_ruta(D, out, rid, h=H, terra=1340, y1=Y1, desa=None, quin=''):
+    """El perfil de la ruta fa de carena, pintat segons la neu de cada tram. Amb h, terra i y1, en un altre format (xarxes/x_dia.py)."""
     r, l = D.rutes[rid], D.llocs['rutes'][rid]
-    im = Image.new('RGB', (W, H), DIA[0])
+    im = Image.new('RGB', (W, h), DIA[0])
     d = ImageDraw.Draw(im)
-    signa(d, DIA, Y1)
+    signa(d, DIA, y1)
     f = T(120)
-    y = titol(d, MARGE, 240, I.parteix(d, r['nom'], f, AMPLE)[:3], 120, TINTA) + 16
+    y = titol(d, MARGE, y1 + 56, I.parteix(d, r['nom'], f, AMPLE)[:3], 120, TINTA) + 16
     s = '%s km de pujada, +%s m' % (('%.1f' % (r['dist'] / 1000)).replace('.', ','), I.num(r['puja']))
     d.text((MARGE, y), s, font=T(58, 700), fill=DIA[2])
-    d.text((MARGE, y + 66), '%d %% del recorregut amb neu' % l['pct'], font=T(58, 700), fill=DIA[2])
+    d.text((MARGE, y + 66), quin or '%d %% del recorregut amb neu' % l['pct'], font=T(58, 700), fill=DIA[2])
     y += 150
-    M, est, terra = r['mostres'], l['estat'], 1340
+    M, est = r['mostres'], l['estat']
     a0, a1 = min(m[3] for m in M), max(m[3] for m in M)
-    dalt = max(y + 150, 780)
+    dalt = max(y + 150, terra - 560)
     S = 2
     X = lambda v: W * v / M[-1][0]                   # noqa: E731
     Y = lambda a: terra - 60 - (a - a0) * (terra - 60 - dalt) / max(1, a1 - a0)      # noqa: E731
-    capa = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0))
+    capa = Image.new('RGBA', (W * S, h * S), (0, 0, 0, 0))
     g = ImageDraw.Draw(capa)
     for i in range(len(M) - 1):
         k = ESTAT.get(est[i] if i < len(est) else 's', ESTAT['s'])[0]
         xa, xb = X(M[i][0]) * S, X(M[i + 1][0]) * S
         g.polygon([(xa, terra * S), (xa, Y(M[i][3]) * S), (xb + 1, Y(M[i + 1][3]) * S), (xb + 1, terra * S)], fill=k + (255,))
-    capa = capa.resize((W, H), Image.LANCZOS)
+    capa = capa.resize((W, h), Image.LANCZOS)
     im.paste(capa, (0, 0), capa)
-    d.rectangle((0, terra, W, H), fill=TINTA)
+    d.rectangle((0, terra, W, h), fill=TINTA)
     cf = D.llocs['cims'].get(r.get('cim_id') or '')  # el mateix nom i altitud que la fitxa del cim
     nom_cim, alt_cim = (cf['nom'], cf['alt']) if cf else (r['cim'], r['cim_alt'])
     f = T(42, 700)
@@ -202,7 +205,7 @@ def story_ruta(D, out, rid):
         y += 74
     I.paragraf(d, MARGE, y, "%s. Traçat aproximat: no substitueix el mapa ni el butlletí de perill d'allaus (BPA) de l'ICGC." % quan(D),
                cos(28), AMPLE, NIT[2], 40)
-    return F.desa(im, out, 'story4_ruta_del_dia.jpg')
+    return desa(im) if desa else F.desa(im, out, 'story4_ruta_del_dia.jpg')
 
 
 def story_arxiu(D, out, cid):
