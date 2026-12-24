@@ -106,16 +106,19 @@ def programa(carpeta, ara=None):
         return 1
     fets = estat.setdefault('dia', {}).setdefault(avui, {})
     vius = [p for p in posts if p['status'] != 'error']
-    for p in posts:
-        if p['status'] == 'error' and p['quan'] and p['quan'].date() == ara.date():
-            print("::warning::Buffer no ha pogut publicar el tuit de les %s: %s" % (p['quan'].strftime('%H:%M'), p['text'][:60]))
+    fallat = 0
+    recents = [p for p in posts if p['quan'] and dt.timedelta(0) <= ara - p['quan'] <= dt.timedelta(hours=26)]
+    print('Últimes 26 hores: %d tuits publicats.' % sum(p['status'] == 'sent' for p in recents))
+    for p in recents:                                   # acaba en vermell: si no, un tuit que Buffer no publica no el veuria ningú
+        if p['status'] == 'error':
+            print("::error::Buffer no ha pogut publicar el tuit de les %s: %s" % (p['quan'].strftime('%d-%m %H:%M'), p['text'][:60]))
+            fallat = 1
     for h, p in pla.items():                            # programats en una execució que no va poder desar l'estat
         if h not in fets and any(v['quan'] == a_les(ara, h) or v['text'].strip() == p['text'].strip() for v in vius):
             print('%s ja és a Buffer.' % h)
             fets[h] = p['clau']
     lliures = MAX_CUA - sum(p['status'] == 'scheduled' for p in vius)
     quan = horari(ara, fets, [p['quan'] for p in vius if p['quan'] and p['quan'].date() == ara.date()])
-    fallat = 0
     for h, t in sorted(quan.items(), key=lambda x: x[1]):
         p = pla.get(h)
         if not p:
