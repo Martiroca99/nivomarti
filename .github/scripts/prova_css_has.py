@@ -39,8 +39,9 @@ def dolentes(css):
             if not any(':has(' in p for p in peces[:-1]) or sel in PERMESES:
                 continue
             final = peces[-1]
-            while re.search(r'\([^()]*\)', final):   # el que hi ha dins de :not(), :nth-child()… no serveix de clau
-                final = re.sub(r'\([^()]*\)', '', final)
+            # :is() i :where() serveixen de clau si totes les opcions en tenen; el que hi ha dins de :not(), :nth-child()… no
+            while re.search(r'\([^()]*\)', final):
+                final = re.sub(r':([\w-]+)\(([^()]*)\)', lambda m: '.clau' if m[1] in ('is', 'where') and all(re.search(r'[.#\[]', o) for o in m[2].split(',')) else '', final)
             if not re.search(r'[.#\[]', final) and final not in SOLS:
                 yield sel
 
@@ -48,7 +49,8 @@ def dolentes(css):
 def main():
     if '--prova' in sys.argv:
         for css, n in (('.a:has([b]) .c span { x: y }', 1), ('@media screen { #e .b:not(:has(.d)) > h2, .z { x: y } }', 1),
-                       ('.a:has(> i) > * { x: y }', 1), ('.a:has(.b) :not(.c) { x: y }', 1), ('.a:has([b]) .c .d { x: y }', 0),
+                       ('.a:has(> i) > * { x: y }', 1), ('.a:has(.b) :not(.c) { x: y }', 1), ('.a:has([b]) .c .d { x: y }', 0), ('.a:has([b]) :is(.c, .d):not(.e) { x: y }', 0),
+                       ('.a:has([b]) :is(.c, p) { x: y }', 1),
                        ('html:has(.b) body { x: y }', 0), ('.a span:has(.b) { x: y }', 0), ('.a .b span { x: y }', 0)):
             assert len(list(dolentes(css))) == n, css
         print('La prova detecta les regles lentes.')
