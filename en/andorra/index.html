@@ -70,7 +70,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=b6c28972">
+  <link rel="stylesheet" href="estil.min.css?v=0d17c9df">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -430,7 +430,7 @@ var EF = {
 ca: { eq0: 'Equinocci de primavera', eq90: "Solstici d'estiu", eq180: 'Equinocci de tardor', eq270: "Solstici d'hivern",
 d0: 'dia i nit iguals', d90: 'el dia més llarg', d180: 'dia i nit iguals', d270: 'el dia més curt', sol: 'de sol',
 pluja: 'Pluja d\'estels', max: 'màxim aquesta nit', flama: 'Flama del Canigó', flamaT: 'nit de Sant Joan',
-ecl: 'Eclipsi de sol', eclT: 'parcial al Pirineu', a: ['Quadràntides', 'Lírides', 'Perseides', 'Oriònides', 'Gemínides'] },
+ecl: 'Eclipsi de sol', eclT: 'parcial a Andorra', a: ['Quadràntides', 'Lírides', 'Perseides', 'Oriònides', 'Gemínides'] },
 es: { eq0: 'Equinoccio de primavera', eq90: 'Solsticio de verano', eq180: 'Equinoccio de otoño', eq270: 'Solsticio de invierno',
 d0: 'día y noche iguales', d90: 'el día más largo', d180: 'día y noche iguales', d270: 'el día más corto', sol: 'de sol',
 pluja: 'Lluvia de estrellas', max: 'máximo esta noche', flama: 'Llama del Canigó', flamaT: 'noche de San Juan',
@@ -438,7 +438,7 @@ ecl: 'Eclipse de sol', eclT: 'parcial en el Pirineo', a: ['Cuadrántidas', 'Lír
 en: { eq0: 'Spring equinox', eq90: 'Summer solstice', eq180: 'Autumn equinox', eq270: 'Winter solstice',
 d0: 'equal day and night', d90: 'the longest day', d180: 'equal day and night', d270: 'the shortest day', sol: 'of sun',
 pluja: 'Meteor shower', max: 'peak tonight', flama: 'Canigó Flame', flamaT: "St John's Eve",
-ecl: 'Solar eclipse', eclT: 'partial in the Pyrenees', a: ['Quadrantids', 'Lyrids', 'Perseids', 'Orionids', 'Geminids'] }
+ecl: 'Solar eclipse', eclT: 'partial in Andorra', a: ['Quadrantids', 'Lyrids', 'Perseids', 'Orionids', 'Geminids'] }
 };
 var PLUGES = [[0, 3], [3, 22], [7, 12], [9, 21], [11, 14]];
 function efemeride(ara, ambDurada) {
@@ -659,7 +659,7 @@ var fi = mix(calid, neu, 1 - t);
 [].forEach.call(neus, function (el, i) {
 var f = franges[+el.getAttribute('data-f')], dy = f ? f.dy : 0, g = llums[i], st = g.childNodes, a, b;
 if (rosa) { var y = yDe(Math.max(z, 600), dy); a = y - 2; b = y + 2; }
-else { a = yDe(3100, dy); b = yDe(1700, dy); }
+else { a = yDe(3000, dy); b = yDe(1700, dy); }
 st[0].setAttribute('offset', Math.max(0, Math.min(1, a / 300)).toFixed(4)); st[0].setAttribute('stop-color', fi);
 st[1].setAttribute('offset', Math.max(0, Math.min(1, b / 300)).toFixed(4)); st[1].setAttribute('stop-color', neu);
 el.style.fill = 'url(#sk-llum' + i + ')';
@@ -744,7 +744,7 @@ else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTi
 var REAL = {
 ca: { b: 'Què és real en aquest paisatge?', t: 'Què és real en aquest paisatge',
 c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta, la claror de la lluna sobre la neu i, a la pantalla d\'entrada, els estels del cel del nord.',
-d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
+d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva a Andorra.',
 i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, els estels de la capçalera i els estels fugaços de les nits de pluja d\'estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
 del: 'del {d} ({c}\u00a0m)', ult: 'més recent', tanca: 'Tanca',
 mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'] },
@@ -756,7 +756,7 @@ del: 'del {d} ({c}\u00a0m)', ult: 'más reciente', tanca: 'Cerrar',
 mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'] },
 en: { b: 'What is real in this landscape?', t: 'What is real in this landscape',
 c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset, the moonlight on the snow and, on the entry screen, the stars of the northern sky.',
-d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
+d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in Andorra now.',
 i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, the stars in the header and the shooting stars on meteor-shower nights. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
 del: 'of {d} ({c}\u00a0m)', ult: 'most recent', tanca: 'Close',
 mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
@@ -3231,6 +3231,8 @@ quanScripts(function () {
     // Temporades que no entren a la comparació (cap parella d'imatges clares a 15 dies o menys al voltant d'aquesta data): es diu quantes, perquè altres
     // gràfics en mostren més
     if (h.r != null && !h.poca && h.fora && h.fora.length) { det.push(L.fora(h.fora)); }
+    // La mateixa comparació amb la imatge d'abans, per a la frase «Des d'ahir» (resposta.js)
+    window.canviImatge = { zona: zona, tapada: !araVista, km: canvis.length ? canvis[0].v : 0, data: canvis.length ? dies[dies.length - 1].data : null };
     var pD = document.getElementById('ra-detall');
     pD.textContent = det.join(' ');
   }
