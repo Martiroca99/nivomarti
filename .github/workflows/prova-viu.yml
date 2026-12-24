@@ -1,0 +1,68 @@
+name: Prova el web en viu
+
+# Després de cada publicació, obre laneuenxifres.cat amb un mòbil que ja hi havia entrat abans (el navegador que va desar la
+# prova anterior) i amb un de nou a qui un fitxer arriba tard. No atura res, perquè el web ja és fora: si falla dos cops
+# seguits obre un avís, que es tanca sol quan torna a anar bé. Vegeu .github/scripts/prova_viu.py
+on:
+  workflow_run:
+    workflows: ["Publica el web"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/scripts/prova_viu.py', '.github/workflows/prova-viu.yml']
+
+permissions:
+  contents: read
+
+# Si es publica una altra versió, la prova que esperava o corria ja no cal
+concurrency:
+  group: prova-viu-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  viu:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: .github
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: El navegador de l'última prova
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/perfil
+          key: perfil-viu-${{ github.run_id }}
+          restore-keys: perfil-viu-
+      - name: S'ha publicat res de nou?
+        id: nou
+        run: |
+          sha=$(git ls-remote origin refs/heads/publicat | cut -f1)
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && [ "$(cat ~/perfil/publicat.txt 2> /dev/null)" = "$sha" ]; then echo "Res de nou."; else echo "cal=si" >> "$GITHUB_OUTPUT"; fi
+      - run: bash .github/scripts/navegador.sh
+        if: steps.nou.outputs.cal
+      - name: Obre el web en viu
+        id: prova
+        if: steps.nou.outputs.cal
+        run: python3 .github/scripts/prova_viu.py ~/perfil
+      - name: Desa el navegador per a la pròxima
+        if: ${{ !cancelled() && steps.nou.outputs.cal && steps.prova.conclusion != 'skipped' }}
+        uses: actions/cache/save@v5
+        with:
+          path: ~/perfil
+          key: perfil-viu-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Avisa
+        if: ${{ !cancelled() && steps.nou.outputs.cal && github.event_name != 'pull_request' && steps.prova.conclusion != 'skipped' }}
+        env:
+          QUE: ${{ steps.prova.conclusion == 'success' && 'tanca' || 'obre' }}
+        run: python3 .github/scripts/avis_publicacio.py "$QUE" viu
