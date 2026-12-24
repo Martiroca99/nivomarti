@@ -15,9 +15,10 @@ on:
 permissions:
   contents: read
 
-# Si es publica una altra versió, la prova que esperava o corria ja no cal
+# Si es publica una altra versió, la prova que esperava o corria ja no cal. Una publicació cancel·lada o fallida també fa
+# arrencar aquest workflow, encara que no faci res: va en un grup a part, perquè no aturi la prova de la que sí que ha sortit
 concurrency:
-  group: prova-viu-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  group: prova-viu-${{ github.event_name == 'pull_request' && github.ref || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && github.run_id || 'main' }}
   cancel-in-progress: true
 
 jobs:
