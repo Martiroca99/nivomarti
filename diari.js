@@ -184,19 +184,25 @@
       $('dd-cota').textContent = '–';
       $('dd-cota-d').textContent = 'massa núvols per calcular-la';
       $('dd-pct').textContent = '–';
-      $('dd-pct-d').textContent = z ? nf(z.pct_sense_dades) + ' % tapat per núvols' : '';
+      $('dd-pct-d').textContent = z ? nf(z.pct_sense_dades) + '\u00a0% tapat per núvols' : '';
     } else {
       var oN = z.orient && z.orient.N, oS = z.orient && z.orient.S;
-      $('dd-cota').textContent = z.cota != null ? '≈ ' + nf(cota50(z.cota)) + ' m' : z.cota_text;
-      $('dd-cota-d').textContent = [oN && oN.cota ? 'obaga ≈ ' + nf(cota50(oN.cota)) + ' m' : '', oS && oS.cota ? 'solana ≈ ' + nf(cota50(oS.cota)) + ' m' : ''].filter(Boolean).join(' · ');
+      $('dd-cota').textContent = z.cota != null ? '≈\u00a0' + nf(cota50(z.cota)) + '\u00a0m' : (z.cota_text || '').replace(/(\d) (?=[%m])/g, '$1\u00a0');
+      // Cada orientació, en una línia: juntes no caben al mòbil i la frase es partia pel mig
+      $('dd-cota-d').textContent = '';
+      [['obaga', oN], ['solana', oS]].forEach(function (o) {
+        if (!o[1] || !o[1].cota) { return; }
+        var li = document.createElement('span'); li.style.display = 'block'; li.textContent = o[0] + ' ≈\u00a0' + nf(cota50(o[1].cota)) + '\u00a0m';
+        $('dd-cota-d').appendChild(li);
+      });
       // El mateix dia de l'última imatge, Sentinel-2 pot no donar cap cota (neu a clapes): es diu al costat de la de VIIRS
       var zS = actual && actual.data === d.data && actual.zones && actual.zones[d.zones[triada] ? triada : TOT];
       if (z.cota != null && zS && zS.cota == null) {
-        var sp = document.createElement('span'); sp.textContent = 'Sentinel-2, el mateix dia: sense cota del 50 %';
-        $('dd-cota-d').appendChild(document.createTextNode(' · ')); $('dd-cota-d').appendChild(sp);
+        var sp = document.createElement('span'); sp.textContent = 'Sentinel-2, el mateix dia: sense cota del 50\u00a0%';
+        sp.style.display = 'block'; $('dd-cota-d').appendChild(sp);
       }
-      $('dd-pct').textContent = nf(z.pct_nevat) + ' %';
-      $('dd-pct-d').textContent = (z.pct_sense_dades || 0) >= 1 ? nf(z.pct_sense_dades) + ' % tapat per núvols' : 'sense núvols';
+      $('dd-pct').textContent = nf(z.pct_nevat) + '\u00a0%';
+      $('dd-pct-d').textContent = (z.pct_sense_dades || 0) >= 1 ? nf(z.pct_sense_dades) + '\u00a0% tapat per núvols' : 'sense núvols';
     }
     var s2 = actual && actual.data;
     $('dd-s2').textContent = s2 ? dataCat(s2) : '–';

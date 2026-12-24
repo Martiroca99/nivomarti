@@ -33,6 +33,12 @@ for (const c of require(path.join(arrel, 'qualitat/gruix/proves_24h.json'))) {
     if (!(d <= 0.05)) { mal++; console.error(`${c.dia} ${c.mode} ${e.codi}: gruix.js ${g.toFixed(2)} cm, calibració ${c.esperat[e.codi]} cm`); }
   }
 }
+// El canvi que s'escriu («≈ −10 cm») no pot quedar mai fora del marge que porta al costat («entre −9 i 0»)
+for (const [quin, c] of Object.entries(require(path.join(arrel, 'dades/gruix_canvi.json')))) {
+  for (const m of c.marges || []) { for (let v = m.p10; v <= m.p90; v += 0.5) {
+    if (G.fora5(m.p10, 'floor') > G.rodo5(v) || G.fora5(m.p90, 'ceil') < G.rodo5(v)) { mal++; console.error(`canvi ${quin}: ${v} cm s'escriu ${G.rodo5(v)}, fora de ${m.p10}…${m.p90}`); }
+  } }
+}
 // Historial per triar un dia passat (dades/gruix/dies/, scripts/gruix_dies.py): tantes dades com dies, i valors possibles
 const fs = require('fs'), dies = path.join(arrel, 'dades/gruix/dies');
 for (const f of fs.readdirSync(dies)) {

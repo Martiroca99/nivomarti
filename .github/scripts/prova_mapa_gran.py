@@ -6,11 +6,13 @@ Ara a sobre del mapa només hi ha una tira, i les opcions s'obren en un full des
   - que les zones queden senceres a la pantalla i n'aprofiten l'amplada (o l'alçada);
   - que cap control no se superposa a un altre ni surt de la pantalla, amb cada capa engegada, amb la llista de capes oberta i sense mapa
     de fons, en tots els mapes que es poden ampliar (portada, Andorra, A la muntanya, planificador, fitxes i rutes);
+  - que arrossegant amb el dit s'arriba a l'Aragó i a dalt de tot de França, i que el Pirineu no es pot perdre;
   - que el gruix es pinta, que totes les opcions són al full i que «enrere» el tanca sense tancar el mapa.
 Les lectures de les estacions són inventades i les fonts externes es tallen.
 
 python3 .github/scripts/prova_mapa_gran.py   (cal: pip install playwright && playwright install chromium)
 """
+import base64
 import concurrent.futures
 import datetime as dt
 import functools
@@ -81,13 +83,18 @@ def estacions():
     return lect, [{'codi_estacio': c, 'nom_estacio': 'Estació ' + c, 'altitud': str(e['z']), 'latitud': str(e['lat']), 'longitud': str(e['lon'])} for c, e in est.items()]
 
 
+TESELA = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')     # un píxel
+
+
 def pagina(pw, base, dades, w, h, errors, nom):
     lect, est = dades
 
     def fora(r):
         u = r.request.url
         cos = lect if 'nzvn-apee' in u and '38' in u.split('codi_variable')[-1][:12] else est if 'yqwd-vj5e' in u else [] if 'nzvn-apee' in u else None
-        if cos is None:
+        if r.request.resource_type == 'image':      # el mapa de fons hi és: sense, hi surt l'avís «Torna-ho a provar» (el mira prova_estats.py)
+            r.fulfill(status=200, content_type='image/png', body=TESELA)
+        elif cos is None:
             r.abort()
         else:
             r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(cos))
@@ -225,11 +232,85 @@ def un(base, dades, cas):
     return errors
 
 
+# Extrems on s'ha de poder arribar arrossegant: l'Aragó, dalt de tot de França i el Canigó, amb el centre de la pantalla a sobre
+# (nom, cap on va el dit, condició i des d'on se surt, ja a prop: amb menys passades la prova és més curta)
+EXTREMS = [("l'oest de l'Aragó", 1, 0, 'c.lng < -0.8', [42.6, -0.4]), ('dalt de tot de França', 0, 1, 'c.lat > 42.97', [42.75, 1.3]),
+           ("l'est de França", -1, 0, 'c.lng > 2.65', [42.55, 2.3]), ('el sud del Pirineu', 0, -1, 'c.lat < 42.15', [42.4, 1.5])]
+MOU = [('index.html', 360, 740), ('index.html', 412, 915), ('index.html', 844, 390)]
+
+
+def mou(base, dades, cas):
+    """El 23-12-2026 el mapa del mòbil dibuixava l'Aragó i França, però el límit de moviment era encara el del Pirineu català."""
+    pag, w, h = cas
+    nom, errors = '%s %dx%d, moure' % cas, []
+    with sync_playwright() as pw:
+        br, p = pagina(pw, base, dades, w, h, errors, nom)
+        p.add_init_script("""(() => { let l; Object.defineProperty(window, 'L', { configurable: true, get: () => l, set: (v) => { l = v; const f = v.map;
+            v.map = function (a, b) { const m = f.call(this, a, b); if (a === 'mapa-int') { window.__mapa = m; } return m; }; } }); })()""")
+        p.goto(base + pag, wait_until='load')
+        p.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
+        p.wait_for_selector('path.zona-contorn', state='attached')
+        p.wait_for_timeout(2500)
+        cdp = p.context.new_cdp_session(p)
+
+        def arrossega(dx, dy):
+            q = p.evaluate("(() => { const r = document.getElementById('mapa-int').getBoundingClientRect(), t = Math.max(r.top, 60), b = Math.min(r.bottom, innerHeight - 70); return [(r.left + r.right) / 2, (t + b) / 2, r.width, b - t]; })()")
+            llarg = 0.3 * min(q[2], q[3])
+            punt = lambda k: [{'x': q[0] + dx * llarg * k, 'y': q[1] + dy * llarg * k}]
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': punt(-1)})
+            for i in range(-4, 6):
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': punt(i / 5)})
+                p.wait_for_timeout(16)
+            p.wait_for_timeout(120)    # sense embranzida
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            p.wait_for_timeout(120)
+
+        def passa(on):
+            for apropa in (0, 2):
+                p.evaluate('(z) => { __mapa.setZoom(__mapa.getMinZoom() + 0.5 + z, { animate: false }); }', apropa)
+                for lloc, dx, dy, cond, des in EXTREMS:
+                    p.evaluate('(c) => { __mapa.setView(c, __mapa.getZoom(), { animate: false }); }', des)
+                    p.wait_for_timeout(300)
+                    hi, abans, parat = False, None, 0
+                    for _ in range(12):
+                        arrossega(dx, dy)
+                        hi = p.evaluate('(() => { const c = __mapa.getCenter(); return %s; })()' % cond)
+                        ara = p.evaluate('(() => { const c = __mapa.getCenter(); return [c.lat, c.lng]; })()')
+                        parat = parat + 1 if abans and max(abs(ara[0] - abans[0]), abs(ara[1] - abans[1])) < 0.004 else 0
+                        abans = ara
+                        if hi or parat > 1:
+                            break
+                    if not hi:
+                        errors.append("%s, %s, zoom %+d: no s'arriba a %s" % (nom, on, apropa, lloc))
+            for dx, dy in ((1, 0), (0, 1)):    # i tampoc no es pot perdre el Pirineu
+                for _ in range(6):
+                    arrossega(dx, dy)
+            p.wait_for_timeout(500)
+            if not p.evaluate("__mapa.getBounds().intersects([[42.1, -0.9], [43, 2.75]])"):
+                errors.append('%s, %s: el Pirineu surt de la pantalla' % (nom, on))
+        passa('mapa de la pàgina')
+        p.evaluate("document.querySelector('.mg-obre').click()")
+        p.wait_for_selector('.mapa-gran')
+        p.wait_for_timeout(800)
+        passa('mapa gran')
+        p.go_back()
+        p.wait_for_function("!document.querySelector('.mapa-gran')")
+        p.evaluate("document.getElementById('boto-gruix').click()")
+        p.wait_for_selector('.amb-gruix')
+        p.evaluate("document.querySelector('.mg-obre').click()")
+        p.wait_for_selector('.mapa-gran')
+        p.wait_for_timeout(800)
+        passa('mapa gran amb el gruix')
+        print('%s: %s' % (nom, 'MALAMENT' if errors else 'bé'))
+        br.close()
+    return errors
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base, dades = 'http://127.0.0.1:%d/' % srv.server_port, estacions()
-    casos = [(f, c) for f, l in ((un, CASOS), (capes, ALTRES)) for c in l if len(sys.argv) < 2 or sys.argv[1] in '%s %s %dx%d' % ((f.__name__,) + c)]
+    casos = [(f, c) for f, l in ((un, CASOS), (capes, ALTRES), (mou, MOU)) for c in l if len(sys.argv) < 2 or sys.argv[1] in '%s %s %dx%d' % ((f.__name__,) + c)]
 
     def prova(fc):
         try:

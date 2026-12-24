@@ -24,24 +24,24 @@
     'quasi gens': ['casi nada', 'hardly any'],
     'sense canvi clar': ['sin cambio claro', 'no clear change'],
     'Marge en un punt': ['Margen en un punto', 'Range at any one point'],
-    'de {0} a {1} cm': ['de {0} a {1} cm', '{0} to {1} cm'],
-    'Canvi en 24 h': ['Cambio en 24 h', 'Change in 24 h'],
+    'de {0} a {1}\u00a0cm': ['de {0} a {1}\u00a0cm', '{0} to {1}\u00a0cm'],
+    'Canvi en 24\u00a0h': ['Cambio en 24\u00a0h', 'Change in 24\u00a0h'],
     'Canvi en 7 dies': ['Cambio en 7 días', 'Change in 7 days'],
     'Cota de neu a la zona': ['Cota de nieve en la zona', 'Snow line in the zone'],
     'Mesurat a {0}, en 7 dies': ['Medido en {0}, en 7 días', 'Measured at {0}, in 7 days'],
-    'de gruix estimat ara, 500 m al voltant del cim ({0} m)': ['de espesor estimado ahora, 500 m alrededor de la cumbre ({0} m)', 'estimated depth now, within 500 m of the summit ({0} m)'],
-    'de gruix estimat ara a la part alta de les pistes (uns {0} m)': ['de espesor estimado ahora en la parte alta de las pistas (unos {0} m)', 'estimated depth now on the upper slopes (about {0} m)'],
+    'de gruix estimat ara, 500\u00a0m al voltant del cim ({0}\u00a0m)': ['de espesor estimado ahora, 500\u00a0m alrededor de la cumbre ({0}\u00a0m)', 'estimated depth now, within 500\u00a0m of the summit ({0}\u00a0m)'],
+    'de gruix estimat ara a la part alta de les pistes (uns {0}\u00a0m)': ['de espesor estimado ahora en la parte alta de las pistas (unos {0}\u00a0m)', 'estimated depth now on the upper pistes (about {0}\u00a0m)'],
     'El gruix estimat de cada dia': ['El espesor estimado de cada día', 'Estimated depth day by day'],
     'La cota de neu a la zona de cada lloc': ['La cota de nieve en la zona de cada lugar', 'The snow line in the zone of each place'],
     'El càlcul dona el mateix gruix a tots dos llocs.': ['El cálculo da el mismo espesor en los dos lugares.', 'The estimate gives the same depth in both places.'],
-    '{0} surt amb uns {1} cm més, però el càlcul falla uns {2} cm de mitjana: no es pot dir quin dels dos en té més.': ['{0} sale con unos {1} cm más, pero el cálculo falla unos {2} cm de media: no se puede decir cuál de los dos tiene más.', '{0} comes out about {1} cm deeper, but the estimate is off by about {2} cm on average, so we cannot say which of the two has more.'],
-    '{0} surt amb uns {1} cm més. Amb una diferència així, el càlcul encerta quin lloc en té més unes 8 de cada 10 vegades.': ['{0} sale con unos {1} cm más. Con una diferencia así, el cálculo acierta qué lugar tiene más unas 8 de cada 10 veces.', '{0} comes out about {1} cm deeper. With a gap this size, the estimate picks the right place about 8 times out of 10.'],
+    '{0} surt amb uns {1}\u00a0cm més, però el càlcul falla uns {2}\u00a0cm de mitjana: no es pot dir quin dels dos en té més.': ['{0} sale con unos {1}\u00a0cm más, pero el cálculo falla unos {2}\u00a0cm de media: no se puede decir cuál de los dos tiene más.', '{0} comes out about {1}\u00a0cm deeper, but the estimate is off by about {2}\u00a0cm on average, so we cannot say which of the two has more.'],
+    '{0} surt amb uns {1}\u00a0cm més. Amb una diferència així, el càlcul encerta quin lloc en té més unes 8 de cada 10 vegades.': ['{0} sale con unos {1}\u00a0cm más. Con una diferencia así, el cálculo acierta qué lugar tiene más unas 8 de cada 10 veces.', '{0} comes out about {1}\u00a0cm deeper. With a gap this size, the estimate picks the right place about 8 times out of 10.'],
     'Cims': ['Cumbres', 'Peaks'],
     'Estacions d\'esquí': ['Estaciones de esquí', 'Ski resorts'],
     'Ara no es pot calcular el gruix: falten lectures de les estacions.': ['Ahora no se puede calcular el espesor: faltan lecturas de las estaciones.', 'Depth cannot be computed right now: station readings are missing.'],
     '{0} i {1} · gruix de neu estimat · temporada {2}': ['{0} y {1} · espesor de nieve estimado · temporada {2}', '{0} and {1} · estimated snow depth · {2} season'],
     'El gruix és una estimació, no una mesura: el mateix càlcul que el mapa «Gruix de neu» de la portada.': ['El espesor es una estimación, no una medida: el mismo cálculo que el mapa «Espesor de nieve» de la portada.', 'Depth is an estimate, not a measurement: the same calculation as the “Snow depth” map on the home page.'],
-    'El canvi només porta número quan és prou gran per saber si puja o baixa: 5 cm en 24 h i 10 cm en 7 dies.': ['El cambio solo lleva número cuando es lo bastante grande para saber si sube o baja: 5 cm en 24 h y 10 cm en 7 días.', 'The change only gets a number when it is large enough to tell up from down: 5 cm in 24 h and 10 cm in 7 days.'],
+    'El canvi només porta número quan és prou gran per saber si puja o baixa: 5\u00a0cm en 24\u00a0h i 10\u00a0cm en 7 dies.': ['El cambio solo lleva número cuando es lo bastante grande para saber si sube o baja: 5\u00a0cm en 24\u00a0h y 10\u00a0cm en 7 días.', 'The change only gets a number when it is large enough to tell up from down: 5\u00a0cm in 24\u00a0h and 10\u00a0cm in 7 days.'],
     'Com es calcula': ['Cómo se calcula', 'How it is calculated'],
     "molt per sota de l'habitual": ["muy por debajo de lo habitual", "well below usual"],
     "molt per sobre de l'habitual": ["muy por encima de lo habitual", "well above usual"],
@@ -53,22 +53,22 @@
     'Posició entre temporades': ["Posición entre temporadas", "Rank among seasons"],
     'Cota de neu': ["Cota de nieve", "Snow line"],
     'gairebé sense neu': ["casi sin nieve", "almost no snow"],
-    'no arriba al 50 % nevat': ["no llega al 50 % nevado", "under 50 % snow-covered"],
+    'no arriba al 50\u00a0% nevat': ["no llega al 50\u00a0% nevado", "under 50\u00a0% snow-covered"],
     'no fiable en aquesta imatge': ["no fiable en esta imagen", "not reliable in this image"],
     'neu a clapes, sense cota clara': ["nieve a manchas, sin cota clara", "patchy snow, no clear snow line"],
     'punts': ["puntos", "points"],
     'Treu la corba {0}': ["Quita la curva {0}", "Remove the curve {0}"],
     'No s\'han pogut carregar: {0}. Torna-ho a provar.': ["No se han podido cargar: {0}. Vuelve a intentarlo.", "Could not be loaded: {0}. Please try again."],
-    'Abans del 15 de novembre del 2021 falten els dies amb més de 60 cm: es van descartar en validar les dades i encara s\'han de recuperar.': ["Antes del 15 de noviembre de 2021 faltan los días con más de 60 cm: se descartaron al validar los datos y aún hay que recuperarlos.", "Before 15 November 2021, days with more than 60 cm are missing: they were discarded when the data were validated and still have to be recovered."],
+    'Abans del 15 de novembre del 2021 falten els dies amb més de 60\u00a0cm: es van descartar en validar les dades i encara s\'han de recuperar.': ["Antes del 15 de noviembre de 2021 faltan los días con más de 60\u00a0cm: se descartaron al validar los datos y aún hay que recuperarlos.", "Before 15 November 2021, days with more than 60\u00a0cm are missing: they were discarded when the data were validated and still have to be recovered."],
     'Alguns punts ({0}) són de dies amb més de la meitat de la zona tapada: allà el valor és sobretot estimat.': ["Algunos puntos ({0}) son de días con más de la mitad de la zona tapada: ahí el valor es sobre todo estimado.", "Some points ({0}) are from days with more than half of the zone hidden by cloud: there the value is mostly estimated."],
     'Cota a les obagues (N)': ["Cota en las umbrías (N)", "Snow line on shady slopes (N)"],
     'Cota a les solanes (S)': ["Cota en las solanas (S)", "Snow line on sunny slopes (S)"],
     "Respecte a l'habitual": ["Respecto a lo habitual", "Compared with usual"],
     'de la zona nevada · {0}': ["de la zona nevada · {0}", "of zone snow-covered · {0}"],
-    '{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.': ["{0}: {1} tiene un {2} % del terreno nevado y {3}, un {4} %.", "{0}: {1} has {2} % of its ground snow-covered and {3}, {4} %."],
-    'Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.': ["Respecto a lo habitual para esta fecha, {0} está al {1} % y {2}, al {3} %.", "Compared with what is usual for this date, {0} is at {1} % and {2} at {3} %."],
-    'Respecte al que és habitual per aquesta data, {0} és al {1} % i {2} no arriba a l\'1 %.': ["Respecto a lo habitual para esta fecha, {0} está al {1} % y {2} no llega al 1 %.", "Compared with what is usual for this date, {0} is at {1} % and {2} is below 1 %."],
-    'Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1 %.': ["Respecto a lo habitual para esta fecha, ninguna de las dos llega al 1 %.", "Compared with what is usual for this date, both are below 1 %."],
+    '{0}: {1} té un {2}\u00a0% del terreny nevat i {3}, un {4}\u00a0%.': ["{0}: {1} tiene un {2}\u00a0% del terreno nevado y {3}, un {4}\u00a0%.", "{0}: {1} has {2}\u00a0% of its ground snow-covered and {3}, {4}\u00a0%."],
+    'Respecte al que és habitual per aquesta data, {0} és al {1}\u00a0% i {2}, al {3}\u00a0%.': ["Respecto a lo habitual para esta fecha, {0} está al {1}\u00a0% y {2}, al {3}\u00a0%.", "Compared with what is usual for this date, {0} is at {1}\u00a0% and {2} at {3}\u00a0%."],
+    'Respecte al que és habitual per aquesta data, {0} és al {1}\u00a0% i {2} no arriba a l\'1\u00a0%.': ["Respecto a lo habitual para esta fecha, {0} está al {1}\u00a0% y {2} no llega al 1\u00a0%.", "Compared with what is usual for this date, {0} is at {1}\u00a0% and {2} is below 1\u00a0%."],
+    'Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1\u00a0%.': ["Respecto a lo habitual para esta fecha, ninguna de las dos llega al 1\u00a0%.", "Compared with what is usual for this date, both are below 1\u00a0%."],
     '{0}: en aquesta imatge no es veia més de la meitat de la zona {1}. Per això no comparem les dues xifres.': ["{0}: en esta imagen no se veía más de la mitad de la zona {1}. Por eso no comparamos las dos cifras.", "{0}: more than half of the {1} zone could not be seen in this image, so the two figures are not compared."],
     'Habitual · {0}': ["Habitual · {0}", "Usual · {0}"],
     '% de la zona nevat': ["% de la zona nevado", "% of zone snow-covered"],
@@ -76,8 +76,8 @@
     '{0} contra {1} · % de la zona nevat (Sentinel-2) · temporada {2}': ["{0} contra {1} · % de la zona nevado (Sentinel-2) · temporada {2}", "{0} vs. {1} · % of zone snow-covered (Sentinel-2) · {2} season"],
     'Terreny nevat per altitud · {0}': ["Terreno nevado por altitud · {0}", "Snow-covered ground by altitude · {0}"],
     "Xifres de l'última imatge Sentinel-2, les mateixes de la portada. Es compara el % de cada zona, perquè no fan la mateixa mida.": ["Cifras de la última imagen Sentinel-2, las mismas de la portada. Se compara el % de cada zona, porque no tienen el mismo tamaño.", "Figures from the latest Sentinel-2 image, the same as on the home page. The % of each zone is compared, because zones differ in size."],
-    'La cota de neu només es dona quan és fiable (almenys un 2 % de la zona nevat i R² ≥ 0,7) i alguna altitud arriba al 50 % nevat.': ["La cota de nieve solo se da cuando es fiable (al menos un 2 % de la zona nevado y R² ≥ 0,7) y alguna altitud llega al 50 % nevado.", "The snow line is only given when reliable (at least 2 % of the zone snow-covered and R² ≥ 0.7) and some altitude reaches 50 % snow cover."],
-    'Barres: % del terreny de cada franja de 200 m que és nevat; sense barra, la zona no arriba a aquesta altitud.': ["Barras: % del terreno de cada franja de 200 m que está nevado; sin barra, la zona no llega a esa altitud.", "Bars: % of the ground in each 200 m band that is snow-covered; no bar means the zone does not reach that altitude."],
+    'La cota de neu només es dona quan és fiable (almenys un 2\u00a0% de la zona nevat i R² ≥\u00a00,7) i alguna altitud arriba al 50\u00a0% nevat.': ["La cota de nieve solo se da cuando es fiable (al menos un 2\u00a0% de la zona nevado y R² ≥\u00a00,7) y alguna altitud llega al 50\u00a0% nevado.", "The snow line is only given when reliable (at least 2\u00a0% of the zone snow-covered and R² ≥\u00a00.7) and some altitude reaches 50\u00a0% snow cover."],
+    'Barres: % del terreny de cada franja de 200\u00a0m que és nevat; sense barra, la zona no arriba a aquesta altitud.': ["Barras: % del terreno de cada franja de 200\u00a0m que está nevado; sin barra, la zona no llega a esa altitud.", "Bars: % of the ground in each 200\u00a0m band that is snow-covered; no bar means the zone does not reach that altitude."],
     'Sense valor habitual (no es dibuixa en mode diferència): {0}.': ['Sin valor habitual (no se dibuja en modo diferencia): {0}.', 'No usual value (not drawn in difference mode): {0}.'],
     'Sense valor habitual: {0}.': ['Sin valor habitual: {0}.', 'No usual value: {0}.'],
     'Com a màxim es poden combinar dues unitats: {0} ({1}) no es dibuixa.': ['Como máximo se pueden combinar dos unidades: {0} ({1}) no se dibuja.', 'At most two units can be combined: {0} ({1}) is not drawn.'],
@@ -105,7 +105,7 @@
     ', després a {0}': [', después a {0}', ', then {0}'],
     ' i {0}': [' y {0}', ' and {0}'],
     'No hi ha cap altra temporada amb prou dies per comparar.': ['No hay ninguna otra temporada con suficientes días para comparar.', 'No other season has enough days to compare.'],
-    'La diferència mitjana amb {0} és de {1}, un {2} % del valor mitjà de {3} en aquests dies.': ['La diferencia media con {0} es de {1}, un {2} % del valor medio de {3} en estos días.', 'The mean difference with {0} is {1}, {2} % of the mean value of {3} over these days.'],
+    'La diferència mitjana amb {0} és de {1}, un {2}\u00a0% del valor mitjà de {3} en aquests dies.': ['La diferencia media con {0} es de {1}, un {2}\u00a0% del valor medio de {3} en estos días.', 'The mean difference with {0} is {1}, {2}\u00a0% of the mean value of {3} over these days.'],
     'Diferència mitjana entre les corbes de l\'1 de novembre al {0}: com més petita, més semblants. La barra més curta és la temporada més semblant. És una comparació, no una previsió.': ['Diferencia media entre las curvas del 1 de noviembre al {0}: cuanto más pequeña, más parecidas. La barra más corta es la temporada más parecida. Es una comparación, no una previsión.', 'Mean difference between the curves from 1 November to {0}: the smaller, the more alike. The shortest bar is the most similar season. It is a comparison, not a forecast.'],
     'Diferència mitjana entre les corbes de l\'1 d\'octubre al {0}: com més petita, més semblants. La barra més curta és la temporada més semblant. És una comparació, no una previsió.': ['Diferencia media entre las curvas del 1 de octubre al {0}: cuanto más pequeña, más parecidas. La barra más corta es la temporada más parecida. Es una comparación, no una previsión.', 'Mean difference between the curves from 1 October to {0}: the smaller, the more alike. The shortest bar is the most similar season. It is a comparison, not a forecast.'],
     'Sentinel-2 interpolat dia a dia, com a la portada.': ['Sentinel-2 interpolado día a día, como en la portada.', 'Sentinel-2 interpolated day by day, as on the home page.'],
@@ -120,17 +120,17 @@
     'sense estacions': ['sin estaciones', 'no stations'],
     '{0} estació': ['{0} estación', '{0} station'],
     '{0} estacions': ['{0} estaciones', '{0} stations'],
-    'Més de {0} m': ['Más de {0} m', 'Above {0} m'],
-    '{0} cm de mitjana (de {1} a {2} cm): {3}': ['{0} cm de media (de {1} a {2} cm): {3}', '{0} cm on average ({1} to {2} cm): {3}'],
-    '{0}: per sobre de 2.000 m, les estacions marquen uns {1} cm de mitjana (de {2} a {3} cm segons l\'estació).': ['{0}: por encima de 2.000 m, las estaciones marcan unos {1} cm de media (de {2} a {3} cm según la estación).', '{0}: above 2,000 m, stations show about {1} cm on average ({2} to {3} cm depending on the station).'],
-    '{0}: cap estació de més de 2.000 m amb dades.': ['{0}: ninguna estación de más de 2.000 m con datos.', '{0}: no station above 2,000 m with data.'],
-    'Són {0} cm més que el {1}.': ['Son {0} cm más que el {1}.', 'That is {0} cm more than on {1}.'],
-    'Són {0} cm menys que el {1}.': ['Son {0} cm menos que el {1}.', 'That is {0} cm less than on {1}.'],
+    'Més de {0}\u00a0m': ['Más de {0}\u00a0m', 'Above {0}\u00a0m'],
+    '{0}\u00a0cm de mitjana (de {1} a {2}\u00a0cm): {3}': ['{0}\u00a0cm de media (de {1} a {2}\u00a0cm): {3}', '{0}\u00a0cm on average ({1} to {2}\u00a0cm): {3}'],
+    '{0}: per sobre de 2.000\u00a0m, les estacions marquen uns {1}\u00a0cm de mitjana (de {2} a {3}\u00a0cm segons l\'estació).': ['{0}: por encima de 2.000\u00a0m, las estaciones marcan unos {1}\u00a0cm de media (de {2} a {3}\u00a0cm según la estación).', '{0}: above 2,000\u00a0m, stations show about {1}\u00a0cm on average ({2} to {3}\u00a0cm depending on the station).'],
+    '{0}: cap estació de més de 2.000\u00a0m amb dades.': ['{0}: ninguna estación de más de 2.000\u00a0m con datos.', '{0}: no station above 2,000\u00a0m with data.'],
+    'Són {0}\u00a0cm més que el {1}.': ['Son {0}\u00a0cm más que el {1}.', 'That is {0}\u00a0cm more than on {1}.'],
+    'Són {0}\u00a0cm menys que el {1}.': ['Son {0}\u00a0cm menos que el {1}.', 'That is {0}\u00a0cm less than on {1}.'],
     'Igual que el {1}.': ['Igual que el {1}.', 'The same as on {1}.'],
-    'Punts: cada estació a la seva altitud. Zona blava: % del terreny nevat que veu Sentinel-2 a cada franja de 100 m (eix de dalt).': ['Puntos: cada estación a su altitud. Zona azul: % del terreno nevado que ve Sentinel-2 en cada franja de 100 m (eje de arriba).', 'Points: each station at its altitude. Blue area: % of snow-covered ground seen by Sentinel-2 in each 100 m band (top axis).'],
-    'Línia lila: gruix estimat per franges de 200 m, orientatiu': ['Línea lila: espesor estimado por franjas de 200 m, orientativo', 'Purple line: estimated depth in 200 m bands, indicative'],
-    'Gruix estimat per a tota l\'àrea, setmana del {0}: uns {1} cm a 1.500 m, {2} cm a 2.000 m i {3} cm per sobre de 2.200 m.': ['Espesor estimado para toda el área, semana del {0}: unos {1} cm a 1.500 m, {2} cm a 2.000 m y {3} cm por encima de 2.200 m.', 'Estimated depth for the whole area, week of {0}: about {1} cm at 1,500 m, {2} cm at 2,000 m and {3} cm above 2,200 m.'],
-    'El gruix estimat parteix de les estacions de més de 2.100 m i és orientatiu.': ['El espesor estimado parte de las estaciones de más de 2.100 m y es orientativo.', 'The estimated depth is based on stations above 2,100 m and is indicative.'],
+    'Punts: cada estació a la seva altitud. Zona blava: % del terreny nevat que veu Sentinel-2 a cada franja de 100\u00a0m (eix de dalt).': ['Puntos: cada estación a su altitud. Zona azul: % del terreno nevado que ve Sentinel-2 en cada franja de 100\u00a0m (eje de arriba).', 'Points: each station at its altitude. Blue area: % of snow-covered ground seen by Sentinel-2 in each 100\u00a0m band (top axis).'],
+    'Línia lila: gruix estimat per franges de 200\u00a0m, orientatiu': ['Línea lila: espesor estimado por franjas de 200\u00a0m, orientativo', 'Purple line: estimated depth in 200\u00a0m bands, indicative'],
+    'Gruix estimat per a tota l\'àrea, setmana del {0}: uns {1}\u00a0cm a 1.500\u00a0m, {2}\u00a0cm a 2.000\u00a0m i {3}\u00a0cm per sobre de 2.200\u00a0m.': ['Espesor estimado para toda el área, semana del {0}: unos {1}\u00a0cm a 1.500\u00a0m, {2}\u00a0cm a 2.000\u00a0m y {3}\u00a0cm por encima de 2.200\u00a0m.', 'Estimated depth for the whole area, week of {0}: about {1}\u00a0cm at 1,500\u00a0m, {2}\u00a0cm at 2,000\u00a0m and {3}\u00a0cm above 2,200\u00a0m.'],
+    'El gruix estimat parteix de les estacions de més de 2.100\u00a0m i és orientatiu.': ['El espesor estimado parte de las estaciones de más de 2.100\u00a0m y es orientativo.', 'The estimated depth is based on stations above 2,100\u00a0m and is indicative.'],
     'Gruix estimat (BETA) · {0}': ['Espesor estimado (BETA) · {0}', 'Estimated depth (BETA) · {0}'],
     'Estacions XEMA (cm) · {0}': ['Estaciones XEMA (cm) · {0}', 'XEMA stations (cm) · {0}'],
     'Nevat S2 (%) · {0}': ['Nevado S2 (%) · {0}', 'Snow-covered S2 (%) · {0}'],
@@ -140,8 +140,8 @@
     'nevat': ['nevado', 'snow-covered'],
     'Gruix de neu (cm)': ['Espesor de nieve (cm)', 'Snow depth (cm)'],
     'Terreny nevat, Sentinel-2 (%)': ['Terreno nevado, Sentinel-2 (%)', 'Snow-covered ground, Sentinel-2 (%)'],
-    '{0}: {1} estacions de la XEMA amb dades. La que en té més és {2} ({3} m), amb {4} cm.': ['{0}: {1} estaciones de la XEMA con datos. La que tiene más es {2} ({3} m), con {4} cm.', '{0}: {1} XEMA stations with data. The deepest is {2} ({3} m), with {4} cm.'],
-    'Per sobre de 2.000 m, de {0} a {1} cm.': ['Por encima de 2.000 m, de {0} a {1} cm.', 'Above 2,000 m, from {0} to {1} cm.'],
+    '{0}: {1} estacions de la XEMA amb dades. La que en té més és {2} ({3}\u00a0m), amb {4}\u00a0cm.': ['{0}: {1} estaciones de la XEMA con datos. La que tiene más es {2} ({3}\u00a0m), con {4}\u00a0cm.', '{0}: {1} XEMA stations with data. The deepest is {2} ({3}\u00a0m), with {4}\u00a0cm.'],
+    'Per sobre de 2.000\u00a0m, de {0} a {1}\u00a0cm.': ['Por encima de 2.000\u00a0m, de {0} a {1}\u00a0cm.', 'Above 2,000\u00a0m, from {0} to {1}\u00a0cm.'],
     'Les estacions mesuren un sol punt: el vent pot escombrar o acumular la neu. Dades de la XEMA (Meteocat), consultades en directe.': ['Las estaciones miden un solo punto: el viento puede barrer o acumular la nieve. Datos de la XEMA (Meteocat), consultados en directo.', 'Stations measure a single point: wind can scour or pile up snow. XEMA data (Meteocat), queried live.'],
     'El gruix estimat per franja és orientatiu': ['El espesor estimado por franja es orientativo', 'The estimated depth per band is indicative'],
     'Estació': ['Estación', 'Station'],
@@ -167,6 +167,7 @@
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   // Un formatador per a cada nombre de decimals (crear-lo a cada xifra costava desenes de ms al mòbil lent; mateix resultat)
   function num(x, d) { if (x == null || isNaN(x)) { return '–'; } d = d || 0; var f = (num.c || (num.c = {}))[d] || (num.c[d] = new Intl.NumberFormat('ca-ES', { maximumFractionDigits: d, minimumFractionDigits: d })); return f.format(Number(x)); }
+  function kmNeu(x) { return x > 0 && x < 1 ? '<\u00a01' : num(x); }   // com a la portada: mai «1» ni «0» si n'hi ha menys d'1 km²
   function parseData(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function mesDia(x) { var d = typeof x === 'number' ? new Date(x) : parseData(x); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
@@ -217,9 +218,9 @@
   var VARS = [
     { k: 's2_km2', f: 's2', nom: 'Superfície nevada', u: 'km²', dec: 0, hab: 's2', punts: true },
     { k: 's2_pct', f: 's2', nom: '% de la zona nevat', u: '%', dec: 1, hab: 's2', punts: true },
-    { k: 's2_cota', f: 's2', nom: 'Cota de neu (50 %)', u: 'm', dec: 0, or: true, punts: true },
+    { k: 's2_cota', f: 's2', nom: 'Cota de neu (50\u00a0%)', u: 'm', dec: 0, or: true, punts: true },
     { k: 'est', f: 'xema', nom: "Gruix de neu a l'estació", u: 'cm', dec: 0, est: true },
-    { k: 'iso', f: 'xema', nom: 'Isoterma de 0 °C', u: 'm', dec: 0, tota: true, hab: 'isoterma' },
+    { k: 'iso', f: 'xema', nom: 'Isoterma de 0\u00a0°C', u: 'm', dec: 0, tota: true, hab: 'isoterma' },
     { k: 'alta_mm', f: 'alta', nom: 'Aigua a la neu', u: 'mm', dec: 1, beta: true, punts: true },
     { k: 'alta_hm3', f: 'alta', nom: 'Aigua a la neu (volum)', u: 'hm³', dec: 1, beta: true, punts: true },
     { k: 'modis_pct', f: 'modis', nom: '% de superfície nevada', u: '%', dec: 1, or: true, hab: 'neu' },
@@ -242,7 +243,7 @@
     return D.resum.temporades.slice();
   }
   function estacions() { return D.valid ? D.valid.estacions.slice().sort(function (a, b) { return b.alt - a.alt; }) : []; }
-  function nomEst(codi) { var e = estacions().filter(function (x) { return x.codi === codi; })[0]; return e ? e.nom.replace(/ \([\d.]+ m\)/, '') + ' (' + num(e.alt) + ' m)' : codi; }
+  function nomEst(codi) { var e = estacions().filter(function (x) { return x.codi === codi; })[0]; return e ? e.nom.replace(/ \([\d.]+ m\)/, '') + ' (' + num(e.alt) + '\u00a0m)' : codi; }
 
   // ---------- sèries d'una corba: [{x (calendari de referència), y, d (data real)}]
   function cotaS2(q, o) {
@@ -532,7 +533,7 @@
       var unitats = [], ds = [], min = Infinity, max = -Infinity, files = [], beta = false, ctx = false, nTapats = 0;
       corbes.forEach(function (cb, i) {
         var v = VAR[cb.v], pts = series[i], hab = habitual(cb), col = c.pal[i % 6], error = pts.error;
-        if (pts.falten) { nota.push(F('Abans del 15 de novembre del 2021 falten els dies amb més de 60 cm: es van descartar en validar les dades i encara s\'han de recuperar.')); }
+        if (pts.falten) { nota.push(F('Abans del 15 de novembre del 2021 falten els dies amb més de 60\u00a0cm: es van descartar en validar les dades i encara s\'han de recuperar.')); }
         var u = (E.dif ? 'Δ ' : '') + v.u;
         if (E.dif) {
           if (!hab) { nota.push(F('Sense valor habitual (no es dibuixa en mode diferència): {0}.', tt(v.nom) + ' (' + CURT[v.f] + ')')); return; }
@@ -594,22 +595,22 @@
     { k: 's2_mitjana', f: 's2', nom: 'Superfície nevada mitjana', u: 'km²', desc: 'Superfície nevada mitjana entre l\'1 de novembre i l\'1 de juny (Sentinel-2, com al rànquing de la portada).' },
     { k: 's2_max', f: 's2', nom: 'Superfície nevada màxima', u: 'km²', desc: 'La superfície nevada més gran vista en una imatge Sentinel-2 de la temporada.' },
     { k: 'alta_max', f: 'alta', nom: "Màxim d'aigua a la neu", u: 'mm', dec: 1, beta: true, desc: "El màxim setmanal d'aigua a la neu de la millor estimació (Sentinel-2 + XEMA), des del 2021." },
-    { k: 'isoterma_hivern', f: 'xema', nom: "Isoterma de 0 °C d'hivern", u: 'm', tota: true, desc: 'Altitud mitjana de la isoterma de 0 °C de desembre a març, sempre amb les mateixes 10 estacions de la XEMA. Només per a tota l\'àrea, des de la temporada 2002-03.' },
+    { k: 'isoterma_hivern', f: 'xema', nom: "Isoterma de 0\u00a0°C d'hivern", u: 'm', tota: true, desc: 'Altitud mitjana de la isoterma de 0\u00a0°C de desembre a març, sempre amb les mateixes 10 estacions de la XEMA. Només per a tota l\'àrea, des de la temporada 2002-03.' },
     { k: 'dies_neu', f: 'modis', nom: 'Dies de neu', u: 'dies', desc: 'Nombre mitjà de dies que un punt de la zona ha estat nevat (de l\'1 d\'octubre al 31 de juliol).' },
     { k: 'dies_50', f: 'modis', nom: 'Dies amb més de mitja zona nevada', u: 'dies', desc: 'Dies en què més de la meitat de la zona era nevada.' },
     { k: 'sup_max_km2', f: 'modis', nom: 'Superfície màxima', u: 'km²', desc: 'La superfície nevada més gran de la temporada (MODIS).' },
     { k: 'inici', f: 'modis', nom: 'Arribada de la neu', data: true, desc: 'Primer dia en què la superfície nevada arriba a la meitat del màxim de la temporada.' },
     { k: 'data_max', f: 'modis', nom: 'Dia de la superfície màxima', data: true, desc: 'Dia en què la superfície nevada va ser més gran.' },
     { k: 'fusio', f: 'modis', nom: 'Data de fusió', data: true, desc: 'Primer dia en què la superfície nevada baixa definitivament per sota de la meitat del màxim.' },
-    { k: 'vel_fusio_km2_dia', f: 'modis', nom: 'Velocitat de fusió', u: 'km²/dia', dec: 1, desc: 'Superfície nevada que es perd cada dia mentre es fon, entre el 80 % i el 20 % del màxim.' },
+    { k: 'vel_fusio_km2_dia', f: 'modis', nom: 'Velocitat de fusió', u: 'km²/dia', dec: 1, desc: 'Superfície nevada que es perd cada dia mentre es fon, entre el 80\u00a0% i el 20\u00a0% del màxim.' },
     { k: 'albedo_primavera', f: 'modis', nom: 'Albedo de primavera', u: '%', dec: 1, beta: true, desc: 'Albedo mitjà de la neu al març i l\'abril. Com més baix, més bruta o envellida és la neu.' },
     { k: 'swe_max_mm', f: 'era5', mesura: 'swe_max', nom: 'Aigua màxima a la neu', u: 'mm', desc: 'El màxim d\'aigua emmagatzemada a la neu de la temporada, en mm (ERA5-Land).' },
     { k: 'swe_max_hm3', f: 'era5', mesura: 'swe_max', nom: 'Aigua màxima a la neu (volum)', u: 'hm³', desc: 'El màxim d\'aigua emmagatzemada a la neu de la temporada, en hm³ (ERA5-Land).' },
     { k: 'data_swe_max', f: 'era5', nom: "Dia del màxim d'aigua", data: true, desc: 'Dia en què la neu guardava més aigua (ERA5-Land).' },
-    { k: 'fi_neu_swe', f: 'era5', nom: "Fi de l'aigua a la neu", data: true, desc: 'Primer dia, després del màxim, en què l\'aigua a la neu baixa del 10 % del màxim (ERA5-Land).' },
-    { k: 'fusio_mm_dia', f: 'era5', nom: 'Fusió mitjana', u: 'mm/dia', dec: 1, desc: 'Aigua que perd la neu cada dia de mitjana, des del màxim fins que en queda el 10 % (ERA5-Land).' },
+    { k: 'fi_neu_swe', f: 'era5', nom: "Fi de l'aigua a la neu", data: true, desc: 'Primer dia, després del màxim, en què l\'aigua a la neu baixa del 10\u00a0% del màxim (ERA5-Land).' },
+    { k: 'fusio_mm_dia', f: 'era5', nom: 'Fusió mitjana', u: 'mm/dia', dec: 1, desc: 'Aigua que perd la neu cada dia de mitjana, des del màxim fins que en queda el 10\u00a0% (ERA5-Land).' },
     { k: 'neu_caiguda_mm', f: 'era5', nom: 'Neu caiguda', u: 'mm', desc: 'Total de neu caiguda a la temporada, en mm d\'aigua (ERA5-Land).' },
-    { k: 't_hivern', f: 'era5', nom: "Temperatura d'hivern", u: '°C', dec: 1, desc: 'Temperatura mitjana a 2 m per sobre dels 1.000 m, de desembre a febrer (ERA5-Land).' }
+    { k: 't_hivern', f: 'era5', nom: "Temperatura d'hivern", u: '°C', dec: 1, desc: 'Temperatura mitjana a 2\u00a0m per sobre dels 1.000\u00a0m, de desembre a febrer (ERA5-Land).' }
   ];
   var IND = { any: { k: 'any', nom: 'Temporada', u: '' } }; INDS.forEach(function (x) { IND[x.k] = x; });
   function opcionsInd(sel, valor, ambAny, altre) {
@@ -807,7 +808,7 @@
       $('p-veredicte').innerHTML = rank.length ? '<span>' + F('Fins al {0}, la temporada {1} s\'assembla més a {2}', esc(dataLlarga(dataFi)), bS(E.pa), bS(rank[0].a)) +
         (rank[1] ? F(', després a {0}', nomTemp(rank[1].a)) + (rank[2] ? F(' i {0}', nomTemp(rank[2].a)) : '') : '') + '.</span>' : '<span>' + F('No hi ha cap altra temporada amb prou dies per comparar.') + '</span>';
       var vT = T.slice(0, L + 1).filter(function (y) { return y != null; }), mT = vT.reduce(function (p, q) { return p + q; }, 0) / vT.length;
-      if (rank.length && mT > 0) { $('p-veredicte').innerHTML += ' <span class="lab-mida">' + F('La diferència mitjana amb {0} és de {1}, un {2} % del valor mitjà de {3} en aquests dies.', nomTemp(rank[0].a), num(rank[0].d, R.dec) + ' ' + uD, num(100 * rank[0].d / mT), nomTemp(E.pa)) + '</span>'; }
+      if (rank.length && mT > 0) { $('p-veredicte').innerHTML += ' <span class="lab-mida">' + F('La diferència mitjana amb {0} és de {1}, un {2}\u00a0% del valor mitjà de {3} en aquests dies.', nomTemp(rank[0].a), num(rank[0].d, R.dec) + ' ' + uD, num(100 * rank[0].d / mT), nomTemp(E.pa)) + '</span>'; }
       var mx = rank.length ? rank[rank.length - 1].d : 1;
       $('p-llista').innerHTML = rank.map(function (r, k) {
         return '<li><span class="pos">' + (k + 1) + '</span><span class="nom-t">' + nomTemp(r.a) + '</span><span class="barra-r"><i style="width:' + Math.max(2, 100 * r.d / mx).toFixed(1) + '%"></i></span><span class="val">' + num(r.d, R.dec) + ' ' + uD + '</span></li>';
@@ -841,7 +842,7 @@
         scales: { x: { min: 0, max: max ? max * 1.18 : Math.ceil(mx * 1.35 / (mx > 20 ? 10 : 5)) * (mx > 20 ? 10 : 5), ticks: { color: c.suau, stepSize: max ? 50 : (mx > 20 ? 10 : 5), maxRotation: 0, callback: function (v) { return max && v > max ? '' : v; } }, title: { display: true, text: u.trim(), color: c.suau }, grid: { color: c.reixa } },
           y: { ticks: { color: c.text, autoSkip: false, font: { size: 11 } }, grid: { display: false } } } } });
   }
-  function nomFranja(fr) { return fr[1] > 5000 ? F('Més de {0} m', num(fr[0])) : num(fr[0]) + '–' + num(fr[1]) + ' m'; }
+  function nomFranja(fr) { return fr[1] > 5000 ? F('Més de {0}\u00a0m', num(fr[0])) : num(fr[0]) + '–' + num(fr[1]) + '\u00a0m'; }
   function socrata(taula, q) { return fetch(SOCRATA + taula + '.json?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&')).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   // Només el Pirineu i el Prepirineu: el mateix límit que xema-mapa.js (LAT_MIN), sense el Montseny ni els Ports
   var LAT_MIN = 42.0;
@@ -928,10 +929,10 @@
       var ll = Object.keys(files).map(function (k) { return files[k]; }).sort(function (a, b) { return b.alt - a.alt; });
       // detall 1: una barra per estació, ordenades per altitud
       $('g-lab-e').parentNode.style.setProperty('height', Math.max(220, ll.length * (dd.length > 1 ? 34 : 24) + 70) + 'px', 'important');
-      barresH('g-lab-e', ll.map(function (f) { var n = f.nom.replace(/ - .*$/, ''); return (estret && n.length > 14 ? n.slice(0, 13) + '…' : n) + ' · ' + num(f.alt) + ' m'; }),
+      barresH('g-lab-e', ll.map(function (f) { var n = f.nom.replace(/ - .*$/, ''); return (estret && n.length > 14 ? n.slice(0, 13) + '…' : n) + ' · ' + num(f.alt) + '\u00a0m'; }),
         dd.map(function (d, k) { return { nom: dataLlarga(d), col: cols[k], dades: ll.map(function (f) { return f['d' + k] == null ? null : Math.round(f['d' + k]); }) }; }), ' cm', null);
       // detall 2: % nevat Sentinel-2 per franges de 200 m
-      var etS = FR200.slice().reverse().map(function (a) { return num(a) + '–' + num(a + 200) + ' m'; });
+      var etS = FR200.slice().reverse().map(function (a) { return num(a) + '–' + num(a + 200) + '\u00a0m'; });
       barresH('g-lab-n', etS, dd.map(function (d, k) { return { nom: dataLlarga(d), col: cols[k], dades: s2s[k].slice().reverse().map(function (v) { return v == null ? null : Math.round(v); }) }; }), ' %', 100);
       // vista principal: gruix mesurat per franges de 500 m (mitjana de les estacions de cada franja)
       var mitjanes = dd.map(function (d, k) {
@@ -951,7 +952,7 @@
         var cx = ch.ctx; cx.save(); cx.font = '600 13px system-ui, sans-serif'; cx.fillStyle = c.text; cx.textBaseline = 'middle';
         ch.data.datasets.forEach(function (x, i) {
           ch.getDatasetMeta(i).data.forEach(function (el, j) {
-            var m = x.info[j]; var t = m ? num(Math.round(m.cm)) + ' cm' : x.sense;
+            var m = x.info[j]; var t = m ? num(Math.round(m.cm)) + '\u00a0cm' : x.sense;
             if (m && !estret) { t += ' · ' + F(m.n === 1 ? '{0} estació' : '{0} estacions', m.n); }
             cx.fillText(t, (m ? el.x : ch.scales.x.left) + 6, el.y);
           });
@@ -961,19 +962,19 @@
         indexAxis: 'y', locale: 'ca-ES', responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
         layout: { padding: { right: 8 } },
         plugins: { legend: { display: dd.length > 1, position: 'bottom', labels: { color: c.text, boxWidth: 14 } },
-          tooltip: { callbacks: { label: function (it) { var m = it.dataset.info[it.dataIndex]; return m ? F('{0} cm de mitjana (de {1} a {2} cm): {3}', num(m.cm), num(m.min), num(m.max), m.noms.join(', ')) : it.dataset.sense; } } } },
+          tooltip: { callbacks: { label: function (it) { var m = it.dataset.info[it.dataIndex]; return m ? F('{0}\u00a0cm de mitjana (de {1} a {2}\u00a0cm): {3}', num(m.cm), num(m.min), num(m.max), m.noms.join(', ')) : it.dataset.sense; } } } },
         scales: { x: { min: 0, max: Math.ceil(maxB * (estret ? 1.45 : 1.6) / 5) * 5, title: { display: true, text: F('Gruix de neu (cm)'), color: c.suau }, ticks: { color: c.suau }, grid: { color: c.reixa } },
           y: { ticks: { color: c.text, font: { weight: '600' } }, grid: { display: false } } } } });
       var e0 = r[0][0] || [], alts = e0.filter(function (e) { return e.alt >= 2000; });
       if (e0.length) {
         var fr = [];
         if (alts.length) { var mA = alts.reduce(function (s_, e) { return s_ + e.cm; }, 0) / alts.length;
-          fr.push(F('{0}: per sobre de 2.000 m, les estacions marquen uns {1} cm de mitjana (de {2} a {3} cm segons l\'estació).', dataLlarga(E.gd), num(Math.round(mA)), num(Math.min.apply(null, alts.map(function (e) { return e.cm; }))), num(Math.max.apply(null, alts.map(function (e) { return e.cm; }))))); }
-        else { fr.push(F('{0}: cap estació de més de 2.000 m amb dades.', dataLlarga(E.gd))); }
+          fr.push(F('{0}: per sobre de 2.000\u00a0m, les estacions marquen uns {1}\u00a0cm de mitjana (de {2} a {3}\u00a0cm segons l\'estació).', dataLlarga(E.gd), num(Math.round(mA)), num(Math.min.apply(null, alts.map(function (e) { return e.cm; }))), num(Math.max.apply(null, alts.map(function (e) { return e.cm; }))))); }
+        else { fr.push(F('{0}: cap estació de més de 2.000\u00a0m amb dades.', dataLlarga(E.gd))); }
         if (E.gd2 && r[1][0] && r[1][0].length) {
           var a2 = r[1][0].filter(function (e) { return e.alt >= 2000; });
           if (a2.length && alts.length) { var m2 = a2.reduce(function (s_, e) { return s_ + e.cm; }, 0) / a2.length, dif = Math.round(mA - m2);
-            fr.push(F(dif > 0 ? 'Són {0} cm més que el {1}.' : dif < 0 ? 'Són {0} cm menys que el {1}.' : 'Igual que el {1}.', num(Math.abs(dif)), dataLlarga(E.gd2))); }
+            fr.push(F(dif > 0 ? 'Són {0}\u00a0cm més que el {1}.' : dif < 0 ? 'Són {0}\u00a0cm menys que el {1}.' : 'Igual que el {1}.', num(Math.abs(dif)), dataLlarga(E.gd2))); }
         }
         $('g-veredicte').innerHTML = frases(fr);
       } else { $('g-veredicte').innerHTML = ''; }
@@ -983,9 +984,9 @@
       if (a0 && a0.punts.length) {
         var gA = function (y) { var p = a0.punts.filter(function (q) { return y >= q.y - 100 && y < q.y + 100; })[0]; return p ? num(Math.round(p.x)) : null; };
         var g15 = gA(1500), g20 = gA(2000), g23 = gA(2300);
-        if (g20 != null && g23 != null) { fb = F('Gruix estimat per a tota l\'àrea, setmana del {0}: uns {1} cm a 1.500 m, {2} cm a 2.000 m i {3} cm per sobre de 2.200 m.', dataLlarga(a0.data), g15 == null ? '0' : g15, g20, g23); }
+        if (g20 != null && g23 != null) { fb = F('Gruix estimat per a tota l\'àrea, setmana del {0}: uns {1}\u00a0cm a 1.500\u00a0m, {2}\u00a0cm a 2.000\u00a0m i {3}\u00a0cm per sobre de 2.200\u00a0m.', dataLlarga(a0.data), g15 == null ? '0' : g15, g20, g23); }
       }
-      $('g-nota2').innerHTML = (fb ? '<span>' + esc(fb) + '</span> ' + BETA + ' ' : '') + frases([F('El gruix estimat parteix de les estacions de més de 2.100 m i és orientatiu.')]);
+      $('g-nota2').innerHTML = (fb ? '<span>' + esc(fb) + '</span> ' + BETA + ' ' : '') + frases([F('El gruix estimat parteix de les estacions de més de 2.100\u00a0m i és orientatiu.')]);
       exportG = { titol: F('Gruix de neu per cota · {0}', dd.map(dataLlarga).join(' vs. ')), canvas: $('g-lab-b'), fonts: ['XEMA (Meteocat)', 'Sentinel-2', 'S2 + XEMA (BETA)'],
         cap: ['estacio', 'altitud_m'].concat(dd.map(function (d) { return 'gruix_cm_' + d; })), files: ll.map(function (f) { return [f.nom, f.alt, f.d0 == null ? '' : Math.round(f.d0)].concat(E.gd2 ? [f.d1 == null ? '' : Math.round(f.d1)] : []); }) };
     });
@@ -1024,7 +1025,7 @@
   var gruixCodi = null;
   function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
     if (!gruixCodi) {
-      gruixCodi = ['xema-mapa.js?v=30', 'gruix.js?v=16'].reduce(function (p, src) {
+      gruixCodi = ['xema-mapa.js?v=32', 'gruix.js?v=19'].reduce(function (p, src) {
         return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
       }, Promise.resolve());
       gruixCodi.catch(function () { gruixCodi = null; });
@@ -1032,7 +1033,7 @@
     return gruixCodi;
   }
   function signe(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v)); }
-  function gruixTxt(g) { return g < 5 ? F('quasi gens') : '≈ ' + num(Math.round(g / 5) * 5) + ' cm'; }
+  function gruixTxt(g) { return g < 5 ? F('quasi gens') : '≈\u00a0' + num(Math.round(g / 5) * 5) + '\u00a0cm'; }
   function pintaLlocs() {
     var tornZ = ++torn.z, c = colors(), dU = D.serie.dies[D.serie.dies.length - 1], buit = $('z-buit'), buitT = $('z-buit-t');
     if (!L.llocs[E.la]) { E.la = 'pica-estats'; }
@@ -1047,14 +1048,14 @@
     function fitxa(x, i, r) {
       var g = r && r.grups[0], canvi = function (k) {
         var v = r && r.canvi && r.canvi[k];
-        return !v ? '–' : v.v ? '≈ ' + signe(v.v) + ' cm' : F('sense canvi clar');
+        return !v ? '–' : v.v ? '≈\u00a0' + signe(v.v) + '\u00a0cm' : F('sense canvi clar');
       }, mes = r && r.canvi && r.canvi.mes;
-      var files = [[F('Marge en un punt'), g ? F('de {0} a {1} cm', num(g.p10), num(g.p90)) : '–'], [F('Canvi en 24 h'), canvi('dia')], [F('Canvi en 7 dies'), canvi('set')],
+      var files = [[F('Marge en un punt'), g ? F('de {0} a {1}\u00a0cm', num(g.p10), num(g.p90)) : '–'], [F('Canvi en 24\u00a0h'), canvi('dia')], [F('Canvi en 7 dies'), canvi('set')],
         [F('Cota de neu a la zona'), x.cota != null ? cotaTxt(x.cota) : senseCota(x.q || {})]];
-      if (mes && mes.set != null) { files.push([F('Mesurat a {0}, en 7 dies', mes.nom), (mes.set ? signe(mes.set) : '0') + ' cm']); }
+      if (mes && mes.set != null) { files.push([F('Mesurat a {0}, en 7 dies', mes.nom), (mes.set ? signe(mes.set) : '0') + '\u00a0cm']); }
       return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b translate="no">' + esc(x.nom) + '</b></div>' +
         '<div class="lab-zona-gran' + (g && g.g < 5 ? ' lab-zona-text' : '') + '">' + (g ? esc(gruixTxt(g.g)) : '–') + '</div><div class="lab-zona-sub">' +
-        esc(x.o.tipus === 'cim' ? F('de gruix estimat ara, 500 m al voltant del cim ({0} m)', num(x.o.alt)) : F('de gruix estimat ara a la part alta de les pistes (uns {0} m)', num(Math.round(x.o.alt / 50) * 50))) + '</div>' +
+        esc(x.o.tipus === 'cim' ? F('de gruix estimat ara, 500\u00a0m al voltant del cim ({0}\u00a0m)', num(x.o.alt)) : F('de gruix estimat ara a la part alta de les pistes (uns {0}\u00a0m)', num(Math.round(x.o.alt / 50) * 50))) + '</div>' +
         '<dl>' + files.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl></div>';
     }
     $('z-fitxes').innerHTML = ll.map(function (x, i) { return fitxa(x, i, null); }).join('');
@@ -1087,8 +1088,8 @@
       if (r[0] && r[1]) {
         var g = [r[0].grups[0].g, r[1].grups[0].g].map(function (v) { return v < 5 ? 0 : Math.round(v / 5) * 5; }), dif = Math.abs(g[0] - g[1]), err = Math.round(r[0].error);
         $('z-veredicte').innerHTML = frases([!dif ? F('El càlcul dona el mateix gruix a tots dos llocs.')
-          : dif < err ? F('{0} surt amb uns {1} cm més, però el càlcul falla uns {2} cm de mitjana: no es pot dir quin dels dos en té més.', ll[g[0] > g[1] ? 0 : 1].nom, num(dif), num(err))
-            : F('{0} surt amb uns {1} cm més. Amb una diferència així, el càlcul encerta quin lloc en té més unes 8 de cada 10 vegades.', ll[g[0] > g[1] ? 0 : 1].nom, num(dif))]);
+          : dif < err ? F('{0} surt amb uns {1}\u00a0cm més, però el càlcul falla uns {2}\u00a0cm de mitjana: no es pot dir quin dels dos en té més.', ll[g[0] > g[1] ? 0 : 1].nom, num(dif), num(err))
+            : F('{0} surt amb uns {1}\u00a0cm més. Amb una diferència així, el càlcul encerta quin lloc en té més unes 8 de cada 10 vegades.', ll[g[0] > g[1] ? 0 : 1].nom, num(dif))]);
       } else { $('z-veredicte').innerHTML = frases([F('Ara no es pot calcular el gruix: falten lectures de les estacions.')]); }
       if (!ev) { buitT.textContent = 'No hi ha dades per a aquesta combinació.'; return; }
       var ds = ll.map(function (x, i) {
@@ -1104,7 +1105,7 @@
         cap: ['lloc', 'data', 'gruix_estimat_cm'], files: files };
     }).catch(function () { if (tornZ === torn.z) { buit.hidden = false; buitT.textContent = 'No s\'han pogut carregar les dades. Torna-ho a provar més tard.'; } });
     $('z-nota').innerHTML = frases([F('El gruix és una estimació, no una mesura: el mateix càlcul que el mapa «Gruix de neu» de la portada.'),
-      F('El canvi només porta número quan és prou gran per saber si puja o baixa: 5 cm en 24 h i 10 cm en 7 dies.')]) + ' <a href="com-funciona.html#gruix-canvi">' + esc(F('Com es calcula')) + '</a>';
+      F('El canvi només porta número quan és prou gran per saber si puja o baixa: 5\u00a0cm en 24\u00a0h i 10\u00a0cm en 7 dies.')]) + ' <a href="com-funciona.html#gruix-canvi">' + esc(F('Com es calcula')) + '</a>';
   }
   // % de l'habitual per a l'última data (el mateix càlcul que la portada: km² interpolats vs. mitjana de les altres temporades)
   function pctHabitual(z) {
@@ -1113,14 +1114,14 @@
     return h && h.darrer ? { r: h.r, terc: h.terc || [85, 115], pos: h.posicio, n: h.vals.length } : null;
   }
   function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
-  function cotaTxt(c) { return '≈ ' + num(window.cota50(c)) + ' m'; }
+  function cotaTxt(c) { return '≈\u00a0' + num(window.cota50(c)) + '\u00a0m'; }
   // Sense cota: gairebé sense neu, neu a clapes (ajust bo, però cap altitud no arriba al 50 %) o ajust poc fiable
   function senseCota(q) {
     if (q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA) { return F('gairebé sense neu'); }
     return q.pct_nevat != null && q.cota == null && q.r2 >= MIN_R2_COTA && !/^</.test(q.cota_text || '') ? F('neu a clapes, sense cota clara') : F('no fiable en aquesta imatge');
   }
   // Cota d'una orientació: si la de la zona és fiable però en aquesta orientació no s'arriba al 50 % nevat, es diu així (no es dona cap xifra)
-  function cotaOr(c, cz) { return c != null ? cotaTxt(c) : cz != null ? F('no arriba al 50 % nevat') : '–'; }
+  function cotaOr(c, cz) { return c != null ? cotaTxt(c) : cz != null ? F('no arriba al 50\u00a0% nevat') : '–'; }
   function pintaZones() {
     if (!L) {   // els llocs, el primer cop. Sense el fitxer, les zones es comparen igual
       if (!E.la) { carregaLlocs().then(function () { if (!E.la) { $('z-a').value = E.za; $('z-b').value = E.zb; } }).catch(function () {}); }
@@ -1140,9 +1141,9 @@
     // fitxes
     $('z-fitxes').innerHTML = zz.map(function (x, i) {
       var q = x.q || {}, files = [
-        [F('Superfície nevada'), q.neu_est_ha == null ? '–' : num(q.neu_est_ha / 100) + ' km²'],
+        [F('Superfície nevada'), q.neu_est_ha == null ? '–' : kmNeu(q.neu_est_ha / 100) + '\u00a0km²'],
         [F('Posició entre temporades'), x.hab == null || !x.hab.pos ? '–' : window.posicioText(x.hab.pos).curt],
-        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %' + (x.hab.n < 5 ? ' (' + F('només {0} temporades', x.hab.n) + ')' : '')],
+        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + '\u00a0%' + (x.hab.n < 5 ? ' (' + F('només {0} temporades', x.hab.n) + ')' : '')],
         [F('Cota de neu'), x.cota != null ? cotaTxt(x.cota) : senseCota(q)],
         [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
         [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)]
@@ -1161,12 +1162,12 @@
         tapades.forEach(function (x) { fr.push(F('{0}: en aquesta imatge no es veia més de la meitat de la zona {1}. Per això no comparem les dues xifres.', dataLlarga(dU), x.nom)); });
       } else {
         var pN = function (x) { return window.pctPetit(x.q.pct_nevat, x.q.neu_est_ha, 0.1) || num(x.q.pct_nevat, 1); };
-        fr.push(F('{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.', dataLlarga(dU), A.nom, pN(A), B.nom, pN(B)));
+        fr.push(F('{0}: {1} té un {2}\u00a0% del terreny nevat i {3}, un {4}\u00a0%.', dataLlarga(dU), A.nom, pN(A), B.nom, pN(B)));
         if (A.hab != null && B.hab != null) {
           var pocs = [A, B].filter(function (x) { return window.pctPetit(x.hab.r, x.q.neu_est_ha); }), altra = pocs[0] === A ? B : A;
-          fr.push(pocs.length === 2 ? F('Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1 %.')
-            : pocs.length ? F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2} no arriba a l\'1 %.', altra.nom, num(altra.hab.r), pocs[0].nom)
-            : F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.', A.nom, num(A.hab.r), B.nom, num(B.hab.r)));
+          fr.push(pocs.length === 2 ? F('Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1\u00a0%.')
+            : pocs.length ? F('Respecte al que és habitual per aquesta data, {0} és al {1}\u00a0% i {2} no arriba a l\'1\u00a0%.', altra.nom, num(altra.hab.r), pocs[0].nom)
+            : F('Respecte al que és habitual per aquesta data, {0} és al {1}\u00a0% i {2}, al {3}\u00a0%.', A.nom, num(A.hab.r), B.nom, num(B.hab.r)));
         }
       }
     }
@@ -1193,7 +1194,7 @@
       o.plugins.liniaVertical = { x: xRef(dU), text: F('Última imatge') };
       o.plugins.tooltip = { callbacks: {
         title: function (it) { var r = it.length && it[0].raw; return r && r.d ? dataLlarga(r.d) : it.length ? mesDia(it[0].parsed.x) : ''; },
-        label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y, 1) + ' %'; } } };
+        label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y, 1) + '\u00a0%'; } } };
       dibuixa('g-lab-z', { type: 'line', data: { datasets: ds }, options: o, plugins: [liniaVertical] });
       exportZ = { titol: F('{0} contra {1} · % de la zona nevat (Sentinel-2) · temporada {2}', A.nom, B.nom, nomTemp(tempDe(dU))), canvas: $('g-lab-z'), fonts: ['Sentinel-2'],
         cap: ['zona', 'data', 'pct_nevat'], files: files };
@@ -1205,13 +1206,13 @@
       $('g-lab-zf').parentNode.hidden = !dP; $('z-franges-t').hidden = !dP;
       if (!dP) { return; }
       $('z-franges-t').textContent = F('Terreny nevat per altitud · {0}', dataLlarga(dP));
-      var etS = FR200.slice().reverse().map(function (x) { return num(x) + '–' + num(x + 200) + ' m'; });
+      var etS = FR200.slice().reverse().map(function (x) { return num(x) + '–' + num(x + 200) + '\u00a0m'; });
       var nomC = function (z) { return estret && z.length > 22 ? z.split(' - ')[0] : z; };
       barresH('g-lab-zf', etS, zz.map(function (x) { return { nom: nomC(x.nom), col: x.col, dades: franges200(dP, x.z).slice().reverse().map(function (v) { return v == null ? null : Math.round(v); }) }; }), ' %', 100);
     });
     $('z-nota').innerHTML = frases([F('Xifres de l\'última imatge Sentinel-2, les mateixes de la portada. Es compara el % de cada zona, perquè no fan la mateixa mida.'),
-      F('La cota de neu només es dona quan és fiable (almenys un 2 % de la zona nevat i R² ≥ 0,7) i alguna altitud arriba al 50 % nevat.'),
-      F('Barres: % del terreny de cada franja de 200 m que és nevat; sense barra, la zona no arriba a aquesta altitud.')]);
+      F('La cota de neu només es dona quan és fiable (almenys un 2\u00a0% de la zona nevat i R² ≥\u00a00,7) i alguna altitud arriba al 50\u00a0% nevat.'),
+      F('Barres: % del terreny de cada franja de 200\u00a0m que és nevat; sense barra, la zona no arriba a aquesta altitud.')]);
   }
 
   // ================= exportació: PNG, CSV i enllaç

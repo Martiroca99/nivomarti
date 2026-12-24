@@ -98,7 +98,7 @@
     var m = actual && actual.mapa;
     if (!m || !m.capes) { return Promise.resolve(); }
     N.data = m.data;
-    var v = '?v=' + encodeURIComponent(m.data);
+    var v = '?v=' + encodeURIComponent(m.v || m.data);
     var parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
     N.peces = parts.map(function (p) { return { lim: p.limits, url: p.fitxer + v, px: null }; });
     return Promise.resolve();
@@ -107,11 +107,23 @@
   // només es demanen si la ruta surt de les zones, i només valen si són del mateix dia que el mapa
   var pecesFora = null;
   function carregaNeuFora(punts) {
-    punts = punts.filter(function (p) { return !zonaDe(p.lat, p.lon); });
-    if (!zones || !punts.length || !N.data) { return Promise.resolve(); }
+    if (!zones || !N.data || punts.every(function (p) { return zonaDe(p.lat, p.lon); })) { return Promise.resolve(); }
     return (pecesFora ? Promise.resolve(pecesFora) : json('dades/rutes/neu_fora.json').then(function (d) {
       return (pecesFora = d.data !== N.data ? [] : d.peces.map(function (p) { return { lim: p.limits, url: p.fitxer + '?v=' + encodeURIComponent(d.data), px: null }; }));
     })).then(function (l) { return carregaPecesNeu(punts, l); }).catch(function () { });   // sense aquest fitxer, «sense dades de neu»
+  }
+  // Arran del límit de les zones, part de la finestra de 3 x 3 píxels del mapa ja és buida: hi mana la capa a part, si hi arriba
+  // (com calcula_rutes de scripts/llocs.py)
+  var VORA_M = 30;
+  function tocaLimit(lat, lon) {
+    var dy = VORA_M / 110574, dx = VORA_M / (111320 * Math.cos(lat * Math.PI / 180));
+    return !zonaDe(lat + dy, lon) || !zonaDe(lat - dy, lon) || !zonaDe(lat, lon + dx) || !zonaDe(lat, lon - dx);
+  }
+  function neuDe(p) {
+    var fora = pecesFora || [];
+    if (!p.zona) { return neuA(fora, p.lat, p.lon); }
+    var vora = pecaNeu(fora, p.lat, p.lon) && tocaLimit(p.lat, p.lon);
+    return (vora && neuA(fora, p.lat, p.lon)) || neuA(N.peces, p.lat, p.lon);
   }
   function pecaNeu(peces, lat, lon) {
     for (var i = 0; i < peces.length; i++) {
@@ -232,7 +244,7 @@
         if (buit && !(pmax >= 30)) { pmax = omax = null; }
         p.pmax = pmax; p.omax = omax;
         p.zona = zonaDe(p.lat, p.lon);
-        p.neu = neuA(p.zona ? N.peces : pecesFora || [], p.lat, p.lon) || 'fora';
+        p.neu = neuDe(p) || 'fora';
       });
       if (!mostres.some(function (p) { return p.alt != null; })) { var e = new Error('relleu'); e.relleu = relleuFalla ? 'falla' : 'buit'; throw e; }
       var r = resumeix(mostres);
@@ -582,7 +594,7 @@
       $('ruta-calca-d').textContent = capDada ? SENSE : neuKm > 0 ? (senseNeu >= 10 ? 'Cap tram llarg de neu continuada a la part amb dades' : 'La neu no és continuada en cap tram llarg')
         : senseNeu >= 10 ? 'No s\'hi ha vist neu a la part amb dades' : 'No hi ha neu a la ruta';
     }
-    var dl = r.dret > 0 ? ['per terreny de 30° o més (o a tocar)'] : r.senseRel > 0 ? [] : ['El relleu de 30 m no n\'hi marca cap'];
+    var dl = r.dret > 0 ? ['per terreny de 30° o més (o a tocar)'] : r.senseRel > 0 ? [] : ['El relleu de 30\u00a0m no n\'hi marca cap'];
     if (r.dretNeu > 0) { dl.push(km(r.dretNeu) + '\u00a0km amb neu'); }
     if (r.dretNd > 0) { dl.push(km(r.dretNd) + '\u00a0km sense dades de neu'); }
     if (r.senseRel > 0) { dl.push(km(Math.max(10, r.senseRel)) + '\u00a0km sense dades de pendent'); }
@@ -650,7 +662,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=30', 'gruix.js?v=16'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=19'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -686,11 +698,11 @@
     var amb = x.g.filter(function (v) { return v != null && v >= 1; });
     // A cada punt, on cauen 8 de cada 10 mesures segons el gruix, les estacions del voltant i com s'assemblen avui les lectures
     var L = x.L = x.L || x.s.map(function (v, i) { return v == null ? null : v < 1 ? { p10: 0, p90: 0 } : x.interval(i, v); });
-    if (!amb.length) { lloc.hidden = lloc.nextElementSibling.hidden = true; txt.innerHTML = '<span>' + (x.g.some(function (v) { return v != null; }) ? 'A la ruta no hi ha neu, o quasi gens.' : 'La ruta passa per sota de 1.000 m, on no s\'estima el gruix.') + '</span>'; return; }
+    if (!amb.length) { lloc.hidden = lloc.nextElementSibling.hidden = true; txt.innerHTML = '<span>' + (x.g.some(function (v) { return v != null; }) ? 'A la ruta no hi ha neu, o quasi gens.' : 'La ruta passa per sota de 1.000\u00a0m, on no s\'estima el gruix.') + '</span>'; return; }
     var LA = L.filter(function (q, i) { return q && x.g[i] >= 1; }), m = { p10: 0, p90: 0 };
     LA.forEach(function (q) { m.p10 += q.p10 / LA.length; m.p90 += q.p90 / LA.length; });
     var mitj = amb.reduce(function (a, b) { return a + b; }, 0) / amb.length, n5 = function (v) { return v < 10 ? 'menys de 10' : 'uns ' + Math.round(v / 5) * 5; };
-    txt.innerHTML = '<span>On hi ha neu, ' + n5(mitj) + ' cm de mitjana.</span> <span>En un punt concret, 8 de cada 10 vegades n\'hi ha entre ' + nf(Math.round(m.p10 / 5) * 5) + ' i ' + nf(Math.round(m.p90 / 5) * 5) + ' cm.</span> ' +
+    txt.innerHTML = '<span>On hi ha neu, ' + n5(mitj) + '\u00a0cm de mitjana.</span> <span>En un punt concret, 8 de cada 10 vegades n\'hi ha entre ' + nf(Math.round(m.p10 / 5) * 5) + ' i ' + nf(Math.round(m.p90 / 5) * 5) + '\u00a0cm.</span> ' +
       (x.nova ? '<span>Inclou la neu que ha caigut des de la imatge del ' + dataCurta(N.data) + ', quan una part de la ruta encara no en tenia.</span> ' : '') +
       '<span>Surt de les estacions, no s\'ha mesurat a la ruta, i no diu res del perill d\'allaus.</span>';
     if (typeof Chart === 'undefined') { return; }
@@ -709,7 +721,7 @@
       options: {
         maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: false }, tooltip: { filter: function (it) { return it.datasetIndex === 0; },
-          callbacks: { title: function (it) { return it.length ? 'Km ' + nf(it[0].parsed.x, 2) : ''; }, label: function (it) { return 'Gruix estimat: ' + (it.parsed.y < 1 ? 'sense neu' : n5(it.parsed.y) + ' cm'); } } } },
+          callbacks: { title: function (it) { return it.length ? 'Km ' + nf(it[0].parsed.x, 2) : ''; }, label: function (it) { return 'Gruix estimat: ' + (it.parsed.y < 1 ? 'sense neu' : n5(it.parsed.y) + '\u00a0cm'); } } } },
         scales: {
           x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c, callback: function (v) { return nf(v, v % 1 ? 1 : 0); } }, grid: { color: gr } },
           y: { min: 0, max: Math.max(20, Math.ceil(maxY / pas) * pas), title: { display: true, text: 'cm', color: c }, ticks: { color: c, stepSize: pas }, grid: { color: gr }, afterFit: eixIgual }
@@ -726,8 +738,8 @@
     if (!r.trams.length) {
       el.innerHTML = '<h4>Trams per terreny d\'allaus (30° o més)</h4>' + falta +
         (curts ? '<p>Només s\'hi veuen passos curts de 30° o més (' + km(Math.max(10, r.dret)) + '\u00a0km en total).</p>'
-          : falta ? '' : '<p>El relleu de 30 m no marca cap tram de 30° o més a la ruta ni als 60 m del voltant.</p>') +
-        '<p>Això no vol dir que la ruta sigui segura: una allau pot venir del vessant de sobre, i les canals estretes i les cornises no surten en un relleu de 30 m.</p>' + fonts;
+          : falta ? '' : '<p>El relleu de 30\u00a0m no marca cap tram de 30° o més a la ruta ni als 60\u00a0m del voltant.</p>') +
+        '<p>Això no vol dir que la ruta sigui segura: una allau pot venir del vessant de sobre, i les canals estretes i les cornises no surten en un relleu de 30\u00a0m.</p>' + fonts;
       return;
     }
     el.innerHTML = '<h4>Trams per terreny d\'allaus (30° o més)</h4>' + falta + '<ol>' + r.trams.map(function (t) {
@@ -735,7 +747,7 @@
       return '<li class="' + (t.ambNeu ? 'amb-neu' : '') + '"><b>Km ' + km(t.ini.d) + (t.fi.d - t.ini.d > 50 ? '–' + km(t.fi.d) : '') + '</b> · <span>' + alt +
         '</span> · <span>fins a ' + Math.round(t.pmax) + '°</span> · <span>vessant</span> ' + (t.or.length ? t.or.map(function (o) { return '<span>' + o + '</span>'; }).join(', ') : '–') +
         ' · ' + textNeu(t).map(function (x) { return '<span class="ruta-et">' + x + '</span>'; }).join(' · ') + '</li>';
-    }).join('') + '</ol><p class="peu">Es compta el pendent de la ruta i el dels 60 m del voltant: una allau pot venir del vessant de sobre. El relleu és de 30 m: les canals estretes i les cornises no hi surten.</p>' + fonts;
+    }).join('') + '</ol><p class="peu">Es compta el pendent de la ruta i el dels 60\u00a0m del voltant: una allau pot venir del vessant de sobre. El relleu és de 30\u00a0m: les canals estretes i les cornises no hi surten.</p>' + fonts;
   }
 
   function pintaBpa(r) {

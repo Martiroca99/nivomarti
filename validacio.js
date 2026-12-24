@@ -9,7 +9,7 @@
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   // Un formatador per a cada nombre de decimals (crear-lo a cada xifra costava desenes de ms al mòbil lent; mateix resultat)
   function num(x, d) { if (x == null || isNaN(x)) { return '–'; } d = d || 0; var f = (num.c || (num.c = {}))[d] || (num.c[d] = new Intl.NumberFormat('ca-ES', { maximumFractionDigits: d, minimumFractionDigits: d })); return f.format(Number(x)); }
-  function pct(x, d) { return x == null ? '–' : num(100 * x, d == null ? 1 : d) + ' %'; }
+  function pct(x, d) { return x == null ? '–' : num(100 * x, d == null ? 1 : d) + '\u00a0%'; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function colors() {
     var f = fosc();
@@ -27,7 +27,7 @@
         tooltip: { callbacks: { label: function (it) {
           var v = it.parsed.y; if (v == null) { return it.dataset.label + ': –'; }
           var pc = EIX_PCT[it.chart.canvas.id] && (it.dataset.yAxisID || 'y') === 'y';
-          return it.dataset.label + ': ' + (pc ? num(v, 1) + ' %' : num(v, 2));
+          return it.dataset.label + ': ' + (pc ? num(v, 1) + '\u00a0%' : num(v, 2));
         } } } },
       scales: { x: { ticks: { color: c.suau, maxRotation: 0 }, grid: { color: c.reixa } },
                 y: { ticks: { color: c.suau }, grid: { color: c.reixa } } }
@@ -68,8 +68,8 @@
       ['b', 'Sentinel-2 encerta el ' + pct(g.exactitud, 0) + ' dels dies'],
       ['span', '(' + num(g.n) + ' parelles amb ' + num(d.n_estacions) + ' estacions, temporades ' + d.temporades[0] + ' a ' + d.temporades[d.temporades.length - 1] + ').'],
       ['span', 'Kappa ' + num(g.kappa, 2) + ':'], ['span', qualif], ['span', biaix],
-      ['span', d.comuns && d.comuns.n ? 'Els mateixos dies, MODIS (píxels de 500 m) encerta el ' + pct(d.comuns.modis.exactitud, 0) + ' i Sentinel-2, el ' + pct(d.comuns.s2.exactitud, 0) + '.' :
-        'MODIS, amb píxels de 500 m, encerta el ' + pct(m.exactitud, 0) + ' dels dies (kappa ' + num(m.kappa, 2) + ').'],
+      ['span', d.comuns && d.comuns.n ? 'Els mateixos dies, MODIS (píxels de 500\u00a0m) encerta el ' + pct(d.comuns.modis.exactitud, 0) + ' i Sentinel-2, el ' + pct(d.comuns.s2.exactitud, 0) + '.' :
+        'MODIS, amb píxels de 500\u00a0m, encerta el ' + pct(m.exactitud, 0) + ' dels dies (kappa ' + num(m.kappa, 2) + ').'],
       ['a', 'Per què no diuen el mateix →']
     ];
     var v = $('v-veredicte'); v.textContent = ''; v.classList.remove('espera');
@@ -100,7 +100,7 @@
       filaMetriques('<b>Sentinel-2</b> (algorisme del web)', d.s2.global),
       filaMetriques('Sentinel-2, majoria en 3×3 píxels', d.s2.global_veinat),
       filaMetriques('Sentinel-2, estacions dins l\'àrea del web', d.s2.dins_area),
-      filaMetriques('<b>MODIS Terra</b> (500 m)', d.modis.global),
+      filaMetriques('<b>MODIS Terra</b> (500\u00a0m)', d.modis.global),
       filaMetriques('Sentinel-2, mateixos dies que MODIS', d.comuns.s2),
       filaMetriques('MODIS, mateixos dies que Sentinel-2', d.comuns.modis)
     ];
@@ -132,7 +132,7 @@
       scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = etiqTrad(this.getLabelForValue(v)); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: Object.assign(eixPct(0), { title: { display: true, text: 'Exactitud', color: c.suau } }) } }) });
   }
   function grafLlindar(d) {
-    var c = colors(), s = d.sensibilitat_gruix, l = s.map(function (x) { return num(x.llindar_cm, x.llindar_cm < 1 ? 1 : 0) + ' cm'; });
+    var c = colors(), s = d.sensibilitat_gruix, l = s.map(function (x) { return num(x.llindar_cm, x.llindar_cm < 1 ? 1 : 0) + '\u00a0cm'; });
     var triat = s.map(function (x) { return x.llindar_cm === d.parametres.llindar_cm ? 6 : 2; });
     dibuixa('g-llindar', { type: 'line', data: { labels: l, datasets: [
       { label: 'Sentinel-2', data: s.map(function (x) { return x.s2.kappa; }), borderColor: c.s2, backgroundColor: c.s2, pointRadius: triat },
@@ -191,9 +191,9 @@
     var frases = [
       'Sentinel-2 diu que hi ha neu i l\'estació no ho confirma en ' + num(e.fp) + ' parelles (falses alarmes).',
       'En ' + num(e.fp_veinat_neu) + ' d\'aquestes, els píxels del costat també eren nevats: no és un píxel aïllat. Pot ser que el vent s\'emporti la neu del sensor, o que el satèl·lit s\'equivoqui a tota la clapa.',
-      'En ' + num(e.fp_amb_traces) + ' el sensor marcava algun centímetre, per sota del llindar de 2 cm: sovint és una capa fina de neu nova, que el satèl·lit sí que veu.',
+      'En ' + num(e.fp_amb_traces) + ' el sensor marcava algun centímetre, per sota del llindar de 2\u00a0cm: sovint és una capa fina de neu nova, que el satèl·lit sí que veu.',
       'Al revés, el satèl·lit no veu la neu que mesura l\'estació en ' + num(e.fn) + ' parelles (omissions).',
-      'En ' + num(e.fn_menys_10cm) + ' d\'aquestes el gruix era de menys de 10 cm: neu prima, a clapes o fonent-se, que al píxel de 20 m es barreja amb terra, herba o roca.'
+      'En ' + num(e.fn_menys_10cm) + ' d\'aquestes el gruix era de menys de 10\u00a0cm: neu prima, a clapes o fonent-se, que al píxel de 20\u00a0m es barreja amb terra, herba o roca.'
     ];
     if (e.fn_ombra) {
       frases.push('En ' + num(e.fn_ombra) + ' omissions el píxel tenia un NDSI molt alt però era molt fosc: és neu a l\'ombra, en obagues i a ple hivern, que la regla encara no reconeix (vegeu Millora de l\'algorisme).');
@@ -224,7 +224,7 @@
   function taulaEstacions(d) {
     $('t-estacions').querySelector('tbody').innerHTML = d.estacions.filter(function (e) { return e.s2.n || e.modis.n; }).map(function (e) {
       return '<tr><td><b>' + esc(e.nom) + '</b>' + (e.dins_area ? '' : ' *') + ' <span style="color:var(--suau);font-size:.8rem">' + esc(e.comarca || '') + '</span></td>' +
-        '<td class="n">' + num(e.alt) + ' m</td><td class="n">' + num(e.s2.n) + '</td><td class="n">' + num(e.dies_neu) + '</td>' +
+        '<td class="n">' + num(e.alt) + '\u00a0m</td><td class="n">' + num(e.s2.n) + '</td><td class="n">' + num(e.dies_neu) + '</td>' +
         '<td class="n' + barreta(e.s2.exactitud) + pct(e.s2.exactitud) + '</td><td class="n">' + (e.s2.n >= 30 ? num(e.s2.kappa, 2) : '–') + '</td>' +
         '<td class="n">' + pct(e.s2.pod) + '</td><td class="n">' + pct(e.s2.far) + '</td><td class="n' + barreta(e.modis.exactitud, 'm') + pct(e.modis.exactitud) + '</td></tr>';
     }).join('');
@@ -289,8 +289,8 @@
     var g = x.per_gruix || [], prim = g[0], gros = g[g.length - 1], mc = x.mcnemar, q = (x.nomes_s2 || {}).ndsi_modis_quartils;
     var f = [];
     if (prim && gros) {
-      f.push('Els mateixos dies, amb menys de ' + prim.a_cm + ' cm de neu a l\'estació, Sentinel-2 la veu el ' + pct(prim.deteccio_s2, 0) + ' dels dies i MODIS, el ' + pct(prim.deteccio_modis, 0) +
-        '; amb més de ' + gros.de_cm + ' cm, el ' + pct(gros.deteccio_s2, 0) + ' i el ' + pct(gros.deteccio_modis, 0) + '.');
+      f.push('Els mateixos dies, amb menys de ' + prim.a_cm + '\u00a0cm de neu a l\'estació, Sentinel-2 la veu el ' + pct(prim.deteccio_s2, 0) + ' dels dies i MODIS, el ' + pct(prim.deteccio_modis, 0) +
+        '; amb més de ' + gros.de_cm + '\u00a0cm, el ' + pct(gros.deteccio_s2, 0) + ' i el ' + pct(gros.deteccio_modis, 0) + '.');
     }
     if (mc) {
       f.push('Quan no coincideixen, gairebé sempre és Sentinel-2 qui veu neu (' + num(x.nomes_s2.n) + ' de ' + num(x.nomes_s2.n + x.nomes_modis.n) + ' dies), i l\'estació dona la raó a Sentinel-2 ' +
@@ -301,8 +301,8 @@
     var cl = $('sm-clapes'); cl.textContent = '';
     f.forEach(function (t, i) { if (i) { cl.appendChild(document.createTextNode(' ')); } var e = document.createElement('span'); e.textContent = t; cl.appendChild(e); });
     var r = x.desnivell_pixel_modis;
-    $('sm-relleu').textContent = r ? 'Un píxel de MODIS fa 500 × 500 m (25 ha). A l\'alta muntanya de l\'àrea d\'estudi (per sobre de ' + num(r.alt_min) + ' m), dins d\'un quadrat d\'aquesta mida hi ha ' +
-      num(r.mediana_m) + ' m de desnivell (mediana de ' + num(r.n_cel_les) + ' quadrats), i en el ' + pct(r.mes_de_100m, 0) + ' dels quadrats, més de 100 m. Per això la cota de neu per franges de 100 m i per orientació només es pot calcular amb Sentinel-2 (píxel de 20 m).' : '';
+    $('sm-relleu').textContent = r ? 'Un píxel de MODIS fa 500 × 500\u00a0m (25\u00a0ha). A l\'alta muntanya de l\'àrea d\'estudi (per sobre de ' + num(r.alt_min) + '\u00a0m), dins d\'un quadrat d\'aquesta mida hi ha ' +
+      num(r.mediana_m) + '\u00a0m de desnivell (mediana de ' + num(r.n_cel_les) + ' quadrats), i en el ' + pct(r.mes_de_100m, 0) + ' dels quadrats, més de 100\u00a0m. Per això la cota de neu per franges de 100\u00a0m i per orientació només es pot calcular amb Sentinel-2 (píxel de 20\u00a0m).' : '';
   }
 
   // Els hiverns de MODIS des del 2024-25, a part (qualitat/valida_productes.py, bloc 8)
@@ -344,38 +344,38 @@
       f.push('<tr><td class="ajusta">' + esc(prod) + (beta ? ' ' + BETA : '') + '</td><td><b>' + esc(res) + '</b></td><td class="ajusta">' + esc(prova) + '</td><td class="ajusta">' + esc(conc) + '</td></tr>');
     }
     if (fi) {
-      fila('Cota de neu (50 %)', num(fi.encert) + ' % d\'encert',
-        num(fi.n) + ' parelles estació–dia: l\'estació hauria de tenir neu si és per sobre de la cota de la seva zona i no tenir-ne si és per sota. Quan no passa, l\'estació és a ' + num(fi.mal_classificades_mediana_m) + ' m de la cota (mediana).',
-        'Validada. És una cota regional (on la meitat del terreny és nevat): a les estacions, en llocs plans on la neu s\'acumula, la neu arriba uns ' + num(Math.abs(fi.neu_50pct_m)) + ' m més avall.');
+      fila('Cota de neu (50\u00a0%)', num(fi.encert) + '\u00a0% d\'encert',
+        num(fi.n) + ' parelles estació–dia: l\'estació hauria de tenir neu si és per sobre de la cota de la seva zona i no tenir-ne si és per sota. Quan no passa, l\'estació és a ' + num(fi.mal_classificades_mediana_m) + '\u00a0m de la cota (mediana).',
+        'Validada. És una cota regional (on la meitat del terreny és nevat): a les estacions, en llocs plans on la neu s\'acumula, la neu arriba uns ' + num(Math.abs(fi.neu_50pct_m)) + '\u00a0m més avall.');
     }
     if (rb && fi) {
-      fila('Cota de neu: ajust mínim (R² ≥ 0,7)', num(rb.mal_classificades_mediana_m) + ' m',
-        num(rb.n) + ' parelles amb R² inferior a 0,7: quan l\'estació no coincideix, és a ' + num(rb.mal_classificades_mediana_m) + ' m de la cota, davant de ' + num(fi.mal_classificades_mediana_m) + ' m quan l\'ajust és bo.',
+      fila('Cota de neu: ajust mínim (R² ≥\u00a00,7)', num(rb.mal_classificades_mediana_m) + '\u00a0m',
+        num(rb.n) + ' parelles amb R² inferior a 0,7: quan l\'estació no coincideix, és a ' + num(rb.mal_classificades_mediana_m) + '\u00a0m de la cota, davant de ' + num(fi.mal_classificades_mediana_m) + '\u00a0m quan l\'ajust és bo.',
         'Massa poques parelles per provar el llindar (' + (Math.round(rb.n * (100 - rb.encert) / 100) === 1 ? 'un sol error' : Math.round(rb.n * (100 - rb.encert) / 100) + ' errors') + '): es manté per prudència, perquè una corba mal ajustada no diu bé on és la cota.');
     }
     if (ini) {
-      fila('Cota on comença la neu (20 %)', num(ini.encert) + ' % d\'encert',
-        num(ini.n) + ' parelles dels dies sense cota del 50 % fiable.', 'Serveix com a orientació quan el mantell és discontinu.');
+      fila('Cota on comença la neu (20\u00a0%)', num(ini.encert) + '\u00a0% d\'encert',
+        num(ini.n) + ' parelles dels dies sense cota del 50\u00a0% fiable.', 'Serveix com a orientació quan el mantell és discontinu.');
     }
     if (fm) {
       fila('Quan es fondrà la neu: el mètode', num(Math.abs(fm.mediana)) + ' dies',
-        num(fm.n) + ' casos (estació i temporada): el dia que l\'estació es queda sense neu, comparat amb el dia que la seva franja de 100 m baixa del 50 % nevat.',
+        num(fm.n) + ' casos (estació i temporada): el dia que l\'estació es queda sense neu, comparat amb el dia que la seva franja de 100\u00a0m baixa del 50\u00a0% nevat.',
         'A les estacions la neu dura més que a la franja (de mediana, ' + num(Math.abs(fm.mediana)) + ' dies): la data del web és quan la meitat del terreny ja no té neu.', true);
     }
     if (fc) {
       fila('Quan es fondrà la neu: la data típica', '±' + num(fc.eam) + ' dies',
         'Validació creuada: la data de cada temporada es compara amb la típica de les altres (' + num(fc.n) + ' casos).',
-        'Només el ' + num(fc.dins_p20_p80) + ' % de les dates cau dins la franja que es mostra (hauria de ser el 60 %): és una orientació, no una previsió.', true);
+        'Només el ' + num(fc.dins_p20_p80) + '\u00a0% de les dates cau dins la franja que es mostra (hauria de ser el 60\u00a0%): és una orientació, no una previsió.', true);
     }
     if (er && er.n) {
       fila('Aigua a la neu contra la CHE (ERHIN)', 'r = ' + num(er.r, 2),
-        num(er.n) + ' setmanes des del 2022: el nostre volum a Aran, Ribagorçana, Pallaresa i Perafita (' + num(er.area_nostra_km2) + ' km²) comparat amb la reserva de neu del model ASTER de la CHE a les conques del Garona, la Noguera Ribagorçana, la Noguera Pallaresa i el Segre (' + num(er.area_che_km2) + ' km²).',
-        'Segueix bé com puja i baixa la neu, però les xifres no coincideixen: en total la nostra és el ' + num(100 * er.mediana_ratio) + ' % de la de la CHE i, per km², el ' + num(100 * er.mediana_ratio_per_km2) + ' % (medianes), amb molta diferència d\'una setmana a l\'altra. Per això només en donem l\'ordre de magnitud.', true);
+        num(er.n) + ' setmanes des del 2022: el nostre volum a Aran, Ribagorçana, Pallaresa i Perafita (' + num(er.area_nostra_km2) + '\u00a0km²) comparat amb la reserva de neu del model ASTER de la CHE a les conques del Garona, la Noguera Ribagorçana, la Noguera Pallaresa i el Segre (' + num(er.area_che_km2) + '\u00a0km²).',
+        'Segueix bé com puja i baixa la neu, però les xifres no coincideixen: en total la nostra és el ' + num(100 * er.mediana_ratio) + '\u00a0% de la de la CHE i, per km², el ' + num(100 * er.mediana_ratio_per_km2) + '\u00a0% (medianes), amb molta diferència d\'una setmana a l\'altra. Per això només en donem l\'ordre de magnitud.', true);
     }
     if (hab) {
-      fila('% de l\'habitual: «dins del que és habitual»', num(hab.tercil_baix_pct) + '–' + num(hab.tercil_alt_pct) + ' %',
+      fila('% de l\'habitual: «dins del que és habitual»', num(hab.tercil_baix_pct) + '–' + num(hab.tercil_alt_pct) + '\u00a0%',
         'Tercils de les altres temporades Sentinel-2 a la mateixa data (mediana de la temporada, tota l\'àrea).',
-        'El web fa servir aquests terços a cada data; els llindars fixos 85 % i 115 % només quan hi ha menys de 5 temporades.');
+        'El web fa servir aquests terços a cada data; els llindars fixos 85\u00a0% i 115\u00a0% només quan hi ha menys de 5 temporades.');
     }
     $('t-productes').querySelector('tbody').innerHTML = f.join('') || '<tr><td colspan="4">–</td></tr>';
   }
@@ -398,13 +398,13 @@
       return '<td class="n" data-et="' + et + '"><span>' + km(x[k].km2[i]) + '</span>' + (k === 'web' || v == null ? ' <small>&nbsp;</small>' : ' <small>(' + signe(v) + ')</small>') + '</td>';
     }
     function fila(x, i, nom) { return '<tr><td><b>' + esc(nom) + '</b></td>' + cel(x, 'web', i, 'Web') + cel(x, 'l1c', i, 'Mateixa imatge') + cel(x, 'l2a', i, 'Imatge corregida') + '</tr>'; }
-    $('rc-dia').textContent = 'Imatge del ' + dia(u.data) + ': ' + km(u.web.km2[0]) + ' km² nevats al web, ' + km(u.l1c.km2[0]) + ' km² amb la mateixa imatge i ' + km(u.l2a.km2[0]) + ' km² amb la imatge corregida de l\'atmosfera.';
+    $('rc-dia').textContent = 'Imatge del ' + dia(u.data) + ': ' + km(u.web.km2[0]) + '\u00a0km² nevats al web, ' + km(u.l1c.km2[0]) + '\u00a0km² amb la mateixa imatge i ' + km(u.l2a.km2[0]) + '\u00a0km² amb la imatge corregida de l\'atmosfera.';
     $('rc-mitjana').textContent = dies.length < 3 ? '' : 'En ' + num(dies.length) + ' dies comparats, el percentatge nevat canvia de mitjana ' + num(mitjana('l1c'), 1) + ' punts amb la mateixa imatge i ' + num(mitjana('l2a'), 1) + ' punts amb la corregida.';
     // Quina part de la diferència entre les dues imatges és dins del bosc (sumant els dies)
     var b = [0, 1].map(function (i) { return dies.reduce(function (s, x) { return s + Math.abs(x.l2a.bosc_obert_km2[i] - x.l1c.bosc_obert_km2[i]); }, 0); });
     var part = b[0] / (b[0] + b[1]);
     $('rc-bosc').hidden = !(dies.length >= 3 && part > 0.6); $('rc-mitjana').hidden = dies.length < 3;
-    $('rc-bosc').textContent = dies.length >= 3 && part > 0.6 ? 'El ' + num(100 * part) + ' % de la diferència entre totes dues imatges és dins del bosc, on la neu costa més de veure.' : '';
+    $('rc-bosc').textContent = dies.length >= 3 && part > 0.6 ? 'El ' + num(100 * part) + '\u00a0% de la diferència entre totes dues imatges és dins del bosc, on la neu costa més de veure.' : '';
     $('t-recalcul').querySelector('tbody').innerHTML = d.zones.map(function (z, i) { return u.web.km2[i] == null ? '' : fila(u, i, z); }).join('');
     $('t-recalcul-dies').querySelector('tbody').innerHTML = dies.slice(-10).reverse().map(function (x) { return fila(x, 0, dia(x.data)); }).join('');
     $('recalcul-bloc').hidden = false;

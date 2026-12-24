@@ -23,12 +23,12 @@
     },
     es: {
       fTitol: 'Fondo de pantalla', fNota: 'Guarda la imagen y ponla de fondo desde la galería del móvil.', fPeu: 'Nieve: Sentinel-2 (Copernicus) · relieve: Copernicus DEM · laneuenxifres.cat',
-      boto: '📸 Comparte la imagen', botoC: '📸 Comparte', botoD: 'la nieve de la última imagen clara en una imagen para enviar por WhatsApp o Instagram',
+      boto: '📸 Comparte la imagen', botoC: '📸 Comparte', botoD: 'la nieve de la última imagen despejada en una imagen para enviar por WhatsApp o Instagram',
       titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
       nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
-      raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
+      raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen despejada de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
       gCim: 'con nieve alrededor de la cima', gLloc: 'con nieve alrededor del lugar', gPistes: 'de las pistas con nieve',
       sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve de Sentinel-2', loc: 'es-ES'
     },
@@ -120,7 +120,7 @@
   // Neu: la capa del mapa. 1 neu, 0.5 clapes, 0 sense, -1 núvol (mateixos colors que punt.js)
   function neu(caixa) {
     return fresc('dades/actual.json').then(function (a) {
-      var m = a.mapa, v = '?v=' + encodeURIComponent(m.data);
+      var m = a.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
       var ample = (caixa.est - caixa.oest) * 111.32 * Math.cos(caixa.nord * Math.PI / 180);
       var parts = (ample < 45 && m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
       parts = parts.filter(function (p) {
@@ -909,7 +909,7 @@
       caixa: { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km },
       mig: L.lat, gruix: 1.2 * km, prop: 7 * km
     };
-    d.marca = { lat: L.lat, lon: L.lon, cim: L.tipus === 'cim', text: nom + (L.alt ? ' · ' + Number(L.alt).toLocaleString(lang === 'en' ? 'en-GB' : 'ca-ES') + ' m' : '') };
+    d.marca = { lat: L.lat, lon: L.lon, cim: L.tipus === 'cim', text: nom + (L.alt ? ' · ' + Number(L.alt).toLocaleString(lang === 'en' ? 'en-GB' : 'ca-ES') + '\u00a0m' : '') };
     return d;
   }
   function botoMuntanya() {

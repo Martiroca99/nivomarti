@@ -13,6 +13,8 @@ El web (laneuenxifres.cat) surt de la branca **`publicat`**. Ningú no hi escriu
 4. Si alguna prova falla, `publicat` no es mou: el web continua ensenyant l'última versió bona. S'obre una issue
    «Publicació del web aturada», que es tanca sola quan es torna a publicar.
 
+Abans de proposar un canvi: [què s'ha de mirar](abans-de-publicar.md).
+
 L'edat de les dades no atura la publicació (al web ja s'indica); la vigila la revisió diària.
 
 ## Proves que miren i no aturen

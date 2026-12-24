@@ -105,6 +105,12 @@ class Zones:
         return millor
 
 
+def toca_limit(lat, lon, zones, m):
+    """Cert si a `m` metres del punt (nord, sud, est o oest) ja s'és fora de les zones."""
+    dy, dx = m / 110574, m / (111320 * math.cos(math.radians(lat)))
+    return any(not zones.de(lat + a * dy, lon + b * dx)['dins'] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+
 # =============================== CAPES DE NEU ===============================
 def merc(lat):
     r = math.radians(lat)
@@ -641,6 +647,9 @@ def calcula():
     return res
 
 
+VORA_M = 30          # abast de la finestra de 3 x 3 píxels de 20 m (el mateix valor que a ruta.js)
+
+
 def neu_de_fora(data):
     """{id de ruta: capa} de la neu dels trossos que surten de les zones (scripts/neu_rutes.py). Buit si és d'un altre dia que el mapa."""
     if not os.path.exists(ruta('dades', 'rutes', 'neu_fora.json')):
@@ -676,8 +685,10 @@ def calcula_rutes(neu, zones, gx, data=None):
             # Com el planificador (ruta.js): fora de les zones el mapa de neu és buit, i un píxel buit no vol dir «sense neu».
             # Allà (vessant francès de la Pica d'Estats, últims metres de Molières…) mana la capa de scripts/neu_rutes.py, si n'hi ha
             dins = bool(zona and zones.de(lat, lon)['dins'])
-            capa = neu if dins else capes_fora.get(r['id'])
-            cl.append((capa and capa.estat(lat, lon)) or 'fora')
+            fora = capes_fora.get(r['id'])
+            # Arran del límit, part de la finestra de 3 x 3 píxels del mapa ja és buida: també hi mana la capa a part, si hi arriba
+            vora = dins and fora and fora.pixel(lat, lon) and toca_limit(lat, lon, zones, VORA_M)
+            cl.append((vora and fora.estat(lat, lon)) or (neu.estat(lat, lon) if dins else fora and fora.estat(lat, lon)) or 'fora')
             n_apart += not dins and cl[-1] != 'fora'
         n = len(ms)
         compta = {k: 0 for k in ('neu', 'clapes', 'sense', 'nuvol', 'fora')}

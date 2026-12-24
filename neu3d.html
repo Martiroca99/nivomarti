@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=8adacc8a">
+  <link rel="stylesheet" href="estil.min.css?v=29aa336f">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -83,7 +83,7 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="neu3d.html" hreflang="ca" lang="ca" title="Català" aria-current="true">CA</a><a href="es/neu3d.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/neu3d.html" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>Neu en 3D</h1>
     <p class="subtitol">Vola pel Pirineu i mira on hi ha neu a cada vessant</p>
-    <p class="tecnic">Neu de Sentinel-2 (20 m) sobre el relleu de tot el Pirineu, amb navegació lliure — última imatge clara i setmanes anteriors</p>
+    <p class="tecnic">Neu de Sentinel-2 (20 m) sobre el relleu de tot el Pirineu, amb navegació lliure — última imatge clara i setmanes anteriors</p>
     <nav>
       <div class="pagines" aria-label="Pàgines del web">
         <a class="pag" href="./">La neu en xifres</a>
@@ -652,28 +652,28 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <canvas class="n3-ruta-perfil" id="n3-ruta-perfil" role="img" aria-label="Perfil d'altitud de la ruta, pintat segons la neu"></canvas>
       <p class="n3-ruta-punt" id="n3-ruta-punt" aria-live="polite"></p>
       <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Neu</span><span><i style="background:#93c5fd"></i>Clapes de neu</span><span><i style="background:#b08560"></i>Sense neu</span><span><i style="background:#f4d561"></i>Núvol: no es veu</span><span><i style="background:#8a94a6"></i>Fora de l'àmbit</span><span><i class="fr"></i>Pendent de 30° o més</span></div>
-      <p class="nota-grafic">Al mapa, la ruta és taronja i vermella on passa per terreny de 30° o més (a menys de 60 m), que és on es desencadenen la majoria d'allaus. Per als trams un per un i el perill d'allaus de cada zona, fes servir <a href="muntanya.html#ruta">Planifica la sortida</a>. El color només diu el pendent, no el perill: un tram sense marcar no vol dir que sigui segur. Consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus (BPA)</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus de l'ICGC</a>.</p>
+      <p class="nota-grafic">Al mapa, la ruta és taronja i vermella on passa per terreny de 30° o més (a menys de 60 m), que és on es desencadenen la majoria d'allaus. Per als trams un per un i el perill d'allaus de cada zona, fes servir <a href="muntanya.html#ruta">Planifica la sortida</a>. El color només diu el pendent, no el perill: un tram sense marcar no vol dir que sigui segur. Consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus (BPA)</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus de l'ICGC</a>.</p>
     </div>
   </div>
 
   <div class="n3-dates">
     <div class="n3-dates-cap"><h3>Com ha canviat la neu</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Passa les setmanes</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic">Cada barra és la superfície nevada del Pirineu català entre 1.000 i 3.200 m, sense comptar-hi les altres regions: la mateixa de «La temporada setmana a setmana» de la portada. Toca-la per veure aquell dia en 3D.</p>
+    <p class="nota-grafic">Cada barra és la superfície nevada del Pirineu català entre 1.000 i 3.200 m, sense comptar-hi les altres regions: la mateixa de «La temporada setmana a setmana» de la portada. Toca-la per veure aquell dia en 3D.</p>
   </div>
 
   <details class="parametres">
     <summary>Com funciona la vista 3D</summary>
     <ul>
-      <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. En groc, el que tapaven els núvols.</li>
-      <li><b>Setmanes anteriors:</b> els mapes setmanals de «La temporada setmana a setmana» (portada): per a cada píxel, l'última observació sense núvols dels 14 dies anteriors, amb una resolució d'uns 150 m. Per això són més borrosos que l'última imatge.</li>
+      <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. En groc, el que tapaven els núvols.</li>
+      <li><b>Setmanes anteriors:</b> els mapes setmanals de «La temporada setmana a setmana» (portada): per a cada píxel, l'última observació sense núvols dels 14 dies anteriors, amb una resolució d'uns 150 m. Per això són més borrosos que l'última imatge.</li>
       <li><b>Altres regions:</b> la neu és la mateixa que a les pàgines d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a> i la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
-      <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
+      <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
       <li><b>Ortofoto i topogràfic:</b> els mapes base de l'ICGC. L'ortofoto és una imatge d'arxiu: la neu que val és la capa de Sentinel-2.</li>
       <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL), amb l'altitud que hi consta. El mapa mostra els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més.</li>
       <li><b>Webcams:</b> en blau, les del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), amb la imatge en directe; en gris, càmeres 360° de Roundshot i de 3Cat, que no tenen llicència oberta i s'obren a la seva web. La posició és aproximada.</li>
-      <li><b>La teva ruta:</b> el GPX es llegeix al teu navegador i no s'envia enlloc. Cada 25 m es mira l'altitud i el pendent (GLO-30, ~30 m; pendent màxim en ~60 m al voltant) i si hi ha neu, igual que a «Planifica la sortida». La neu és la del dia que tinguis triat.</li>
-      <li><b>Hores de sol a l'hivern:</b> les hores de sol directe el 21 de desembre en un dia serè, calculades cada 5 minuts amb la posició del sol i les ombres que fan les muntanyes fins a 40 km. Mostra per què la neu aguanta a les obagues. <a href="com-funciona.html#terreny">Com es calcula</a>.</li>
+      <li><b>La teva ruta:</b> el GPX es llegeix al teu navegador i no s'envia enlloc. Cada 25 m es mira l'altitud i el pendent (GLO-30, ~30 m; pendent màxim en ~60 m al voltant) i si hi ha neu, igual que a «Planifica la sortida». La neu és la del dia que tinguis triat.</li>
+      <li><b>Hores de sol a l'hivern:</b> les hores de sol directe el 21 de desembre en un dia serè, calculades cada 5 minuts amb la posició del sol i les ombres que fan les muntanyes fins a 40 km. Mostra per què la neu aguanta a les obagues. <a href="com-funciona.html#terreny">Com es calcula</a>.</li>
       <li>El satèl·lit veu si hi ha neu, no quanta: per al gruix, mira les estacions a <a href="muntanya.html">A la muntanya</a>.</li>
     </ul>
   </details>
@@ -688,8 +688,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=181"></script><i id="comu-llest" hidden></i>
-<script src="terreny.js?v=2" defer></script>
-<script type="module" src="neu3d.js?v=43"></script>
+<script src="comu.js?v=188"></script><i id="comu-llest" hidden></i>
+<script src="terreny.js?v=3" defer></script>
+<script>
+// Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
+function n3SensePrograma() {
+  var c = document.getElementById('n3-carrega'), b = document.createElement('button');
+  c.innerHTML = '<span>No s\'ha pogut carregar la neu.</span>';
+  b.type = 'button'; b.className = 'reintenta'; b.textContent = 'Torna-ho a provar';
+  b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
+}
+</script>
+<script type="module" src="neu3d.js?v=49" onerror="n3SensePrograma()"></script>
 </body>
 </html>

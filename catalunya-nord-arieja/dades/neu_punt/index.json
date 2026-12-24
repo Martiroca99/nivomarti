@@ -1,25 +1,25 @@
 {
  "versio": 1,
- "generat": "2026-12-23T12:55:53Z",
- "signatura": "7af904794c54099f",
+ "generat": "2026-12-23T18:38:04Z",
+ "signatura": "974d4f4c75bf744f",
  "limits": [
   [
-   42.3329,
+   42.33276,
    0.6418
   ],
   [
    42.9909,
-   2.6799
+   2.70606
   ]
  ],
  "projeccio": "EPSG:3857",
  "mida": [
   1000,
-  440
+  434
  ],
  "mida_hd": [
   2000,
-  880
+  868
  ],
  "setmanes": [
   "11-01",
@@ -95,9 +95,9 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 154344,
-  "poques_dades": 2506,
-  "ambit": 167037
+  "amb_mediana": 152473,
+  "poques_dades": 2494,
+  "ambit": 165027
  },
  "anomalia": {
   "data": "2026-12-15",
@@ -117,58 +117,58 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 251.7,
-    "poc_habitual": 5.2,
-    "com_sempre": 568.6,
+    "falta": 259.0,
+    "poc_habitual": 5.1,
+    "com_sempre": 617.6,
     "no_vist": 0.0,
-    "habitual": 769.4,
-    "neu_avui": 610.9,
-    "ambit": 4624.2
+    "habitual": 825.0,
+    "neu_avui": 660.9,
+    "ambit": 4686.6
    },
    "Coserans": {
-    "falta": 27.3,
-    "poc_habitual": 1.3,
-    "com_sempre": 109.2,
+    "falta": 27.4,
+    "poc_habitual": 1.1,
+    "com_sempre": 118.1,
     "no_vist": 0.0,
-    "habitual": 125.8,
-    "neu_avui": 138.6,
-    "ambit": 1454.6
+    "habitual": 134.4,
+    "neu_avui": 147.7,
+    "ambit": 1464.2
    },
    "Alta Arieja": {
-    "falta": 50.9,
-    "poc_habitual": 1.4,
-    "com_sempre": 199.7,
+    "falta": 53.7,
+    "poc_habitual": 1.6,
+    "com_sempre": 234.4,
     "no_vist": 0.0,
-    "habitual": 234.4,
-    "neu_avui": 204.5,
-    "ambit": 600.6
+    "habitual": 271.7,
+    "neu_avui": 240.1,
+    "ambit": 638.7
    },
    "Orlu - Sant Bartomeu": {
-    "falta": 34.8,
+    "falta": 35.4,
     "poc_habitual": 1.2,
-    "com_sempre": 108.7,
+    "com_sempre": 108.9,
     "no_vist": 0.0,
-    "habitual": 129.6,
-    "neu_avui": 113.0,
-    "ambit": 697.0
+    "habitual": 130.1,
+    "neu_avui": 113.4,
+    "ambit": 697.6
    },
    "Capcir - Pimorent": {
-    "falta": 98.0,
-    "poc_habitual": 0.8,
-    "com_sempre": 126.9,
+    "falta": 99.3,
+    "poc_habitual": 0.7,
+    "com_sempre": 129.7,
     "no_vist": 0.0,
-    "habitual": 217.4,
-    "neu_avui": 129.3,
-    "ambit": 918.3
+    "habitual": 221.7,
+    "neu_avui": 132.0,
+    "ambit": 923.1
    },
    "Cerdanya - Canigó": {
-    "falta": 40.7,
-    "poc_habitual": 0.5,
-    "com_sempre": 24.2,
+    "falta": 43.3,
+    "poc_habitual": 0.4,
+    "com_sempre": 26.7,
     "no_vist": 0.0,
-    "habitual": 62.3,
-    "neu_avui": 25.4,
-    "ambit": 953.6
+    "habitual": 67.2,
+    "neu_avui": 27.7,
+    "ambit": 963.0
    }
   }
  },

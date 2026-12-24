@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=664de8d4"></script>
-  <script src="i18n/idioma.js?v=13"></script>
+  <script src="i18n/es.js?v=64649b3a"></script>
+  <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hidrología nival: agua de la nieve por cuencas · La nieve en cifras</title>
   <meta name="description" content="Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a los inviernos desde 2000, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.">
@@ -34,8 +34,8 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=8adacc8a">
-  <link rel="stylesheet" href="dades.css?v=33">
+  <link rel="stylesheet" href="estil.min.css?v=29aa336f">
+  <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/es/hidrologia.html", "name": "Hidrología nival", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/hidrologia.html#molla"}, "description": "Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a los inviernos desde 2000, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Hidrología nival", "item": "https://laneuenxifres.cat/es/hidrologia.html"}]}]}</script>
@@ -594,7 +594,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="com-llegir plec-gran">
     <summary>Cómo leer esta página</summary>
     <ul>
-      <li><b>Agua de la nieve (<abbr title="Snow Water Equivalent">SWE</abbr>).</b> El agua que saldría si se fundiera toda la nieve de golpe. Se da en hm³ (1 hm³ = mil millones de litros) o en mm de lámina de agua (1 mm = 1 litro por m²).</li>
+      <li><b>Agua de la nieve (<abbr title="Snow Water Equivalent">SWE</abbr>).</b> El agua que saldría si se fundiera toda la nieve de golpe. Se da en hm³ (1 hm³ = mil millones de litros) o en mm de lámina de agua (1 mm = 1 litro por m²).</li>
       <li><b>Dos preguntas, dos fuentes.</b> <i>¿Hay mucha o poca nieve?</i> La superficie nevada del satélite Sentinel-2, comparada con la media de las otras temporadas en la misma fecha: es la misma cifra que en la portada y está validada con las estaciones de nieve. <i>¿Cuánta agua guarda?</i> La <span class="t-lila">mejor estimación</span>: dónde hay nieve lo dice Sentinel-2 y qué espesor tiene, las estaciones automáticas de Meteocat. Es semanal y empieza en 2021. El modelo <span class="t-blau">ERA5-Land</span> (desde 2000) está más abajo, solo como contexto.</li>
       <li><b>Qué precisión tiene el agua.</b> Poca: es una estimación BETA. El espesor sale de una docena de estaciones en lugares llanos y se aplica a todo el territorio. Comparado con los partes de nieve de la Confederación Hidrográfica del Ebro (programa ERHIN), sigue bien cómo sube y baja la nieve, pero el volumen no coincide (<a href="es/validacio.html#productes">comparación</a>). Por eso solo damos el orden de magnitud. Sirve para ver cómo evoluciona la temporada, no para hacer un balance hídrico.</li>
     </ul>
@@ -603,7 +603,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-alta">Mejor estimación semanal: esta temporada y las anteriores</span> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div class="ajuda" id="aj-alta" hidden><p><b>Qué muestra.</b> El agua guardada en la nieve cada semana según el satélite y las estaciones, para la temporada actual (lila) y las anteriores desde 2021 (gris).</p><p><b>Cómo leerlo.</b> Fíjate en la forma de la temporada y compara la línea lila con las grises en la misma fecha. La franja lila solo incluye el error de las estaciones y de la densidad: el error real puede ser mayor.</p><p><b>Atención.</b> Solo hay cinco temporadas anteriores, demasiado pocas para decir qué es «normal»: por eso la comparación con lo habitual se hace con el modelo ERA5-Land (gráfico siguiente). Las semanas con demasiadas nubes no salen.</p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=alta_hm3.0.t.a~alta_hm3.0.t.a1" data-zona="h-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc"><canvas id="g-alta"></canvas></div>
       <p class="nota-grafic" id="n-alta"></p>
-      <p class="nota-grafic"><b>Puede quedarse corta en la alta montaña.</b> En cuatro sensores de agua de la nieve de la Confederación Hidrográfica del Ebro (<a href="https://zenodo.org/records/854619" target="_blank" rel="noopener">datos</a>), entre 2.180 y 2.400 m, el mismo cálculo de espesor y densidad da de media un 35 % menos de agua de la medida. Son solo cuatro puntos y dos inviernos (2011-12 y 2012-13): no permite saber si el volumen de toda la zona también se queda corto.</p></div>
+      <p class="nota-grafic"><b>Puede quedarse corta en la alta montaña.</b> En cuatro sensores de agua de la nieve de la Confederación Hidrográfica del Ebro (<a href="https://zenodo.org/records/854619" target="_blank" rel="noopener">datos</a>), entre 2.180 y 2.400 m, el mismo cálculo de espesor y densidad da de media un 35 % menos de agua de la medida. Son solo cuatro puntos y dos inviernos (2011-12 y 2012-13): no permite saber si el volumen de toda la zona también se queda corto.</p></div>
   </div>
 </section>
 
@@ -612,7 +612,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">Cada día de la temporada (en azul) comparado con el mismo día de todos los inviernos completos desde 2000, según el modelo ERA5-Land.</p>
   <details class="plec"><summary>Cómo leerlo</summary><p class="intro-clima">La franja gris oscura es donde quedan 8 de cada 10 años; la clara, del mínimo al máximo. Si la línea azul queda por debajo de la franja oscura, es un año muy pobre en nieve; por encima, muy rico. Los valores absolutos del modelo son bajos: fíjate en la posición, no en la cifra.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Equivalente en agua de la nieve</h3><div class="ajuda" id="aj-corba" hidden><p><b>Qué muestra.</b> El agua acumulada en la nieve esta temporada, sobre la distribución de todas las temporadas acabadas desde 2000, todo según el modelo ERA5-Land.</p><p><b>Cómo leerlo.</b> La franja oscura contiene 8 de cada 10 temporadas (percentiles 10–90) y la clara va del mínimo al máximo. Si la línea sale de la franja oscura, ese día hay más (o menos) agua que en 9 de cada 10 temporadas.</p><p><b>Atención.</b> ERA5-Land se queda corto en valor absoluto (celdas de 9 km): sirve para comparar años, no para saber el volumen. El volumen, en el gráfico lila de arriba.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Equivalente en agua de la nieve</h3><div class="ajuda" id="aj-corba" hidden><p><b>Qué muestra.</b> El agua acumulada en la nieve esta temporada, sobre la distribución de todas las temporadas acabadas desde 2000, todo según el modelo ERA5-Land.</p><p><b>Cómo leerlo.</b> La franja oscura contiene 8 de cada 10 temporadas (percentiles 10–90) y la clara va del mínimo al máximo. Si la línea sale de la franja oscura, ese día hay más (o menos) agua que en 9 de cada 10 temporadas.</p><p><b>Atención.</b> ERA5-Land se queda corto en valor absoluto (celdas de 9 km): sirve para comparar años, no para saber el volumen. El volumen, en el gráfico lila de arriba.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
       <p class="nota-grafic" id="n-corba"></p></div>
   </div>
@@ -638,7 +638,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="conques">
   <h2>Dónde está el agua: por zonas y ríos</h2>
-  <p class="intro-clima">El agua guardada en la nieve de cada zona del Pirineo catalán (por encima de 1.000 m) y el río que recoge su fusión.</p>
+  <p class="intro-clima">El agua guardada en la nieve de cada zona del Pirineo catalán (por encima de 1.000 m) y el río que recoge su fusión.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">La Val d'Aran drena hacia el Garona (vertiente atlántica); las Nogueras y el Segre hacia el Ebro; el Ter y el Llobregat son cuencas internas de Cataluña.</p></details>
   <div class="grafics">
     <div class="grafic"><h3>Cada zona comparada con lo habitual (modelo ERA5-Land)</h3><div class="m-mapa-lloc" id="c-mapa"></div>
@@ -646,7 +646,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Contribución de cada zona al volumen total <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div id="c-barres" class="m-comp"><p class="carregant">Cargando…</p></div></div>
   </div>
   <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
-    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones de Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media del mismo día desde 2000 (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Pico temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
+    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones de Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media del mismo día desde 2000 (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Pico temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
     <tbody></tbody></table></div>
   <div class="grafics" id="c-franges-g" hidden>
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-franges">Dónde está el agua: volumen por franja de altitud</span> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3></div>
@@ -658,17 +658,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="historic" data-xifres>
   <h2>Años de mucha y poca nieve (2000–ahora)</h2>
-  <p class="intro-clima">El máximo de agua que ha llegado a guardar la nieve cada invierno y cuándo se ha fundido, del día del máximo hasta que baja por primera vez del 10 % del máximo. Modelo ERA5-Land: compara los años entre sí.</p>
+  <p class="intro-clima">El máximo de agua que ha llegado a guardar la nieve cada invierno y cuándo se ha fundido, del día del máximo hasta que baja por primera vez del 10 % del máximo. Modelo ERA5-Land: compara los años entre sí.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-pic">Máximo de agua en la nieve de cada invierno</h3><a class="boto-lab" href="es/laboratori.html#m=t&amp;x=neu_caiguda_mm&amp;y=swe_max_hm3&amp;z=0" data-zona="h-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-pic"></canvas></div>
       <p class="nota-grafic" id="n-pic"></p></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3>Cuándo se funde: del máximo hasta que queda menos del 10 %</h3><a class="boto-lab" href="es/laboratori.html#m=t&amp;x=any&amp;y=fi_neu_swe&amp;z=0" data-zona="h-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Cuándo se funde: del máximo hasta que queda menos del 10 %</h3><a class="boto-lab" href="es/laboratori.html#m=t&amp;x=any&amp;y=fi_neu_swe&amp;z=0" data-zona="h-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-fusio"></canvas></div>
-      <p class="nota-grafic">Cada barra va del día en que la nieve guardaba más agua hasta el primer día en que queda menos del 10 % de ese máximo, según el modelo. No significa que ya no haya nieve: después puede volver a nevar. Cuanto más abajo, más tarde se ha fundido.</p></div>
+      <p class="nota-grafic">Cada barra va del día en que la nieve guardaba más agua hasta el primer día en que queda menos del 10 % de ese máximo, según el modelo. No significa que ya no haya nieve: después puede volver a nevar. Cuanto más abajo, más tarde se ha fundido.</p></div>
   </div>
   <div class="records" id="h-records"></div>
-  <p class="peu">Récords según el modelo ERA5-Land. La fecha de fusión es el primer día, después del máximo, en que el agua baja del 10 % del máximo. Algún invierno, como 2024-25, puede salir demasiado bajo: lo explicamos en <a href="es/hidrologia.html#metode">Cómo se calcula</a>.</p>
+  <p class="peu">Récords según el modelo ERA5-Land. La fecha de fusión es el primer día, después del máximo, en que el agua baja del 10 % del máximo. Algún invierno, como 2024-25, puede salir demasiado bajo: lo explicamos en <a href="es/hidrologia.html#metode">Cómo se calcula</a>.</p>
 </section>
 
 <section class="dades revela" id="embassaments">
@@ -691,8 +691,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Fuente</th><th>Para qué sirve aquí</th><th>Detalle</th><th>Desde</th><th>Fiabilidad</th></tr></thead>
     <tbody>
-      <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones de Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021-22</td><td>En las estaciones, el error de la media diaria es ≈ <span id="h-err-md" translate="no">−18 % / +27 %</span> (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 52 % de su volumen total y el 87 % por km² (medianas)</td></tr>
-      <tr><td><span class="t-blau">Modelo ERA5-Land</span><br><small>Copernicus / ECMWF</small></td><td>Si es mucho o poco respecto a otros años; ritmo de nevadas y fusión</td><td>9 km, diario, unos 5 días de retraso</td><td>2000-01</td><td>Se queda corto de volumen; válido como índice relativo</td></tr>
+      <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones de Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021-22</td><td>En las estaciones, el error de la media diaria es ≈ <span id="h-err-md" translate="no">−18 % / +27 %</span> (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 52 % de su volumen total y el 87 % por km² (medianas)</td></tr>
+      <tr><td><span class="t-blau">Modelo ERA5-Land</span><br><small>Copernicus / ECMWF</small></td><td>Si es mucho o poco respecto a otros años; ritmo de nevadas y fusión</td><td>9 km, diario, unos 5 días de retraso</td><td>2000-01</td><td>Se queda corto de volumen; válido como índice relativo</td></tr>
       <tr><td>Embalses<br><small>ACA, datos abiertos</small></td><td>Comparar la nieve con el agua embalsada</td><td>Diario</td><td>–</td><td>Dato oficial</td></tr>
     </tbody></table></div>
   <details class="plec"><summary>Más detalles</summary>
@@ -701,11 +701,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec">
     <summary>Detalles técnicos del cálculo</summary>
   <div class="m-metode">
-    <p><b>Fuente.</b> SWE, nieve caída y fusión diarias del reanálisis <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" target="_blank" rel="noopener">ERA5-Land</a> (Copernicus/ECMWF, ≈ 9 km), agregadas por zona con Google Earth Engine solo en los píxeles por encima de 1.000 m (SRTM). Se recalcula cada semana; ERA5-Land tiene unos 5 días de retraso.</p>
-    <p><b>Volumen.</b> V (hm³) = SWE (mm) × A (km²) / 1.000, donde A es la superficie de la zona por encima de 1.000 m. 1 mm de SWE sobre 1 km² son 1.000 m³.</p>
+    <p><b>Fuente.</b> SWE, nieve caída y fusión diarias del reanálisis <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" target="_blank" rel="noopener">ERA5-Land</a> (Copernicus/ECMWF, ≈ 9 km), agregadas por zona con Google Earth Engine solo en los píxeles por encima de 1.000 m (SRTM). Se recalcula cada semana; ERA5-Land tiene unos 5 días de retraso.</p>
+    <p><b>Volumen.</b> V (hm³) = SWE (mm) × A (km²) / 1.000, donde A es la superficie de la zona por encima de 1.000 m. 1 mm de SWE sobre 1 km² son 1.000 m³.</p>
     <p><b>Climatología.</b> Media, percentiles 10 y 90, mínimo y máximo diarios de las temporadas completas 2000-01 a 2025-26. El % de la media es el volumen actual dividido por la media del mismo día.</p>
-    <p><b>Limitaciones.</b> Con celdas de 9 km el relieve queda muy suavizado: las crestas y las cotas altas, donde hay más nieve, pesan poco, y ERA5-Land tiende a subestimar el SWE absoluto en el Pirineo. Los valores deben leerse sobre todo como un índice relativo (comparación entre años y zonas) más que como un volumen exacto. La fusión no equivale directamente a caudal: una parte se infiltra, se evapora o llega a los ríos semanas después.</p>
-    <p id="m-alta-p" hidden><b>Mejor estimación (alta resolución).</b> Con celdas de 9 km, ERA5-Land da en las estaciones de la XEMA un <span id="m-era5-biaix">65</span> % menos de espesor de nieve del que se mide en ellas. Por eso también se calcula el volumen a 50 m de resolución: la nieve se localiza con la máscara de Sentinel-2 de la web (última observación clara de cada píxel de los 7 días anteriores; los píxeles tapados por nubes toman la fracción nevada de la misma zona, franja de altitud y orientación) y el espesor sale de las estaciones automáticas de la XEMA: la media de las estaciones de más de 2.100 m con nieve, que por debajo de 1.900 m se reduce al factor que se observa en las estaciones bajas (≈ 0,2) y entre 1.900 y 2.200 m varía linealmente. Se descartan las lecturas de más de 4 m, que corresponden a sensores atascados, y los saltos de espesor que no justifica la precipitación (ERA5-Land en el punto de la estación). La densidad sigue el modelo de nieve alpina de Sturm et al. (2010), según el espesor y la fecha. Se calcula una vez por semana desde la temporada 2021-22: de antes solo se pueden rehacer algunas semanas, que están en los datos para descargar. La banda de incertidumbre (80 %) sale de la validación cruzada e incluye un ±15 % por la densidad, que las estaciones no miden. Las estaciones están en lugares llanos entre 1.000 y 2.550 m: las crestas barridas por el viento, las acumulaciones y las cotas más altas no están representadas. También se probó a corregir ERA5-Land con la altitud, pero en la validación no mejoraba la media de las estaciones.</p>
+    <p><b>Limitaciones.</b> Con celdas de 9 km el relieve queda muy suavizado: las crestas y las cotas altas, donde hay más nieve, pesan poco, y ERA5-Land tiende a subestimar el SWE absoluto en el Pirineo. Los valores deben leerse sobre todo como un índice relativo (comparación entre años y zonas) más que como un volumen exacto. La fusión no equivale directamente a caudal: una parte se infiltra, se evapora o llega a los ríos semanas después.</p>
+    <p id="m-alta-p" hidden><b>Mejor estimación (alta resolución).</b> Con celdas de 9 km, ERA5-Land da en las estaciones de la XEMA un <span id="m-era5-biaix">65</span> % menos de espesor de nieve del que se mide en ellas. Por eso también se calcula el volumen a 50 m de resolución: la nieve se localiza con la máscara de Sentinel-2 de la web (última observación despejada de cada píxel de los 7 días anteriores; los píxeles tapados por nubes toman la fracción nevada de la misma zona, franja de altitud y orientación) y el espesor sale de las estaciones automáticas de la XEMA: la media de las estaciones de más de 2.100 m con nieve, que por debajo de 1.900 m se reduce al factor que se observa en las estaciones bajas (≈ 0,2) y entre 1.900 y 2.200 m varía linealmente. Se descartan las lecturas de más de 4 m, que corresponden a sensores atascados, y los saltos de espesor que no justifica la precipitación (ERA5-Land en el punto de la estación). La densidad sigue el modelo de nieve alpina de Sturm et al. (2010), según el espesor y la fecha. Se calcula una vez por semana desde la temporada 2021-22: de antes solo se pueden rehacer algunas semanas, que están en los datos para descargar. La banda de incertidumbre (80 %) sale de la validación cruzada e incluye un ±15 % por la densidad, que las estaciones no miden. Las estaciones están en lugares llanos entre 1.000 y 2.550 m: las crestas barridas por el viento, las acumulaciones y las cotas más altas no están representadas. También se probó a corregir ERA5-Land con la altitud, pero en la validación no mejoraba la media de las estaciones.</p>
     <p id="m-alta-v" hidden></p>
     <p><b>Embalses.</b> Volumen diario de los embalses de las cuencas internas (<a href="https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr" target="_blank" rel="noopener">ACA, datos abiertos</a>). Las capacidades de los de estas cuencas salen de los mismos datos (volumen dividido por el % lleno); las de los de la cuenca del Ebro, de la CHE.</p>
   </div>
@@ -720,13 +720,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=181"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=188"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="hidrologia.js?v=52" defer></script>
+<script src="hidrologia.js?v=54" defer></script>
 </body>
 </html>

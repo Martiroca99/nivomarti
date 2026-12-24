@@ -7,6 +7,7 @@ name: Camins per al planificador de sortides (OpenStreetMap)
 on:
   workflow_dispatch:
   push:
+    branches: [main]     # a una branca, engega'l a mà (Run workflow): si no, també correria en portar-hi main
     paths: ['scripts/camins_ruta.py', 'scripts/sortides_osm.py', '.github/workflows/camins.yml']
 
 permissions:

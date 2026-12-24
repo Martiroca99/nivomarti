@@ -12,6 +12,7 @@ al navegador amb el mateix diccionari.
 import functools, json, os, re, sys, hashlib, html as htmlmod
 
 import xifra_portada   # la xifra del dia, escrita a la portada en cada idioma
+import unitats           # número i unitat, sempre a la mateixa línia
 import cronica_portada # última crònica, escrita a cronica.html en cada idioma
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -323,7 +324,7 @@ def genera(idioma, dic, falten):
             nou = xifra_portada.aplica(nou, idioma, xifra_portada.llegeix_avui())
         if pag == 'cronica.html':
             nou = cronica_portada.aplica(nou, idioma)
-        nou = posa_blocs(nou, pag, idioma)
+        nou = posa_blocs(unitats.html(nou), pag, idioma)
         nou = '<!-- Pàgina generada automàticament per scripts/idiomes.py a partir de ../%s. No l\'editis a mà. -->\n' % pag + nou
         open(os.path.join(ARREL, idioma, pag), 'w', encoding='utf-8').write(nou)
     falten[idioma] = tr.falten
@@ -332,7 +333,7 @@ def genera(idioma, dic, falten):
 _FONTS = None
 
 
-V_IDIOMA = '13'   # versió d'i18n/idioma.js: puja-la quan el canviïs
+V_IDIOMA = '14'   # versió d'i18n/idioma.js: puja-la quan el canviïs
 # Pàgines que porten a la capçalera només els textos que necessiten per arrencar (i18n/<idioma>-<pàgina>.js, ~5 KB comprimit
 # en lloc de ~50): al mòbil lent, el diccionari general endarreria més de mig segon el mapa de la crònica
 DIC_CURT = ('cronica.html',)

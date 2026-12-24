@@ -71,6 +71,50 @@ def comu_tard(br, base):
         ctx.close()
 
 
+def velocitat(br, base):
+    """La portada demana les dades del dia, i Muntanya també la capa de neu, sense esperar els fulls d'estil (si no, el mapa
+    surt mig segon més tard al mòbil)."""
+    mals = []
+    for pagina, calen in (('index.html', {'dades'}), ('muntanya.html', {'dades', 'neu'})):
+        ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block')
+        ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); } catch (e) {}")
+        ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+        p = ctx.new_page()
+        vist, estils = set(), []
+        p.on('request', lambda r, v=vist: v.add('dades' if 'dades/actual.json' in r.url else 'neu' if 'mapa_neu_capa' in r.url else ''))
+        ctx.route('**/estil.min.css*', estils.append)   # el full d'estil no arriba mentre es mira què s'ha demanat
+        p.goto(base + pagina, wait_until='commit', timeout=45000)
+        p.wait_for_timeout(1500)
+        if not estils or not calen <= vist:
+            mals.append(pagina + ': les dades del dia o la capa de neu esperen que arribin els fulls d\'estil')
+        for r in estils:
+            r.abort()
+        ctx.close()
+    return mals
+
+
+def menys_d_un(br, base):
+    """Una zona amb 0,56 km² de neu: totes les pàgines han de dir «< 1», com la portada (el 23-12-2026 el panell deia «1»)."""
+    problemes = []
+    ctx = br.new_context(viewport={'width': 1300, 'height': 900}, service_workers='block')
+    ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+
+    def poca(r):
+        d = r.fetch().json()
+        d['zones']['Ter - Freser'].update({'neu_est_ha': 56, 'neu_obs_ha': 56, 'pct_nevat': 0.1})
+        r.fulfill(json=d)
+    ctx.route('**/dades/actual.json*', poca)
+    p = ctx.new_page()
+    for nom in ('panell.html', 'butlleti.html'):
+        p.goto(base + nom, wait_until='load', timeout=45000)
+        p.wait_for_function("[...document.querySelectorAll('tr')].some(r => /Ter.*Freser/.test(r.innerText))", timeout=20000)
+        diu = p.evaluate("[...document.querySelectorAll('tr')].find(r => /Ter.*Freser/.test(r.innerText)).cells[1].innerText.trim()")
+        if diu.replace('\xa0', ' ') != '< 1':
+            problemes.append(f'{nom}: amb 0,56 km² diu «{diu}» i la portada «< 1»')
+    ctx.close()
+    return problemes
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -119,6 +163,8 @@ def main():
                 problemes.append(f'«Avui al Pirineu» amb {z}: diu {diu} i havia de dir {[t, grau]}')
         ctx.close()
         problemes += comu_tard(br, base)
+        problemes += velocitat(br, base)
+        problemes += menys_d_un(br, base)
         br.close()
     srv.shutdown()
     for x in problemes:

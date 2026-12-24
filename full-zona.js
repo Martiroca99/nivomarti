@@ -16,37 +16,37 @@ window.fullZona = function (P) {
   var X = {
     ca: { titol: 'Com va l\'hivern', noms: { "Tota l'àrea": 'Tot el Pirineu català' }, comp: 'Comparteix la imatge', torna: '← La zona al mapa',
       jud: { molt_menys: 'Molt menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
-      kmDia: '{0} de neu el {1}', cota: 'La cota de neu era cap als {0} m.', inici: 'La neu començava cap als {0} m.',
-      poc: 'En aquesta imatge no es veia el {0} % de la zona: per això no es compara amb altres dies.',
-      kSup: 'Superfície nevada', dSup: '{0} % de la zona', dSupT: '{0} % del terreny per sobre de 1.000 m', kMax: 'El dia amb més neu', dMax: '{0}, fins ara aquest hivern', dHab: '{0} % de l\'habitual', dMitj: 'per aquesta data, de mitjana {0} km²', sense: 'encara sense prou dades', tapada: 'massa tapada per comparar-la', dispersa: 'neu dispersa',
+      kmDia: '{0} de neu el {1}', cota: 'La cota de neu era cap als {0}\u00a0m.', inici: 'La neu començava cap als {0}\u00a0m.',
+      poc: 'En aquesta imatge no es veia el {0}\u00a0% de la zona: per això no es compara amb altres dies.',
+      kSup: 'Superfície nevada', dSup: '{0}\u00a0% de la zona', dSupT: '{0}\u00a0% del terreny per sobre de 1.000\u00a0m', kMax: 'El dia amb més neu', dMax: '{0}, fins ara aquest hivern', dHab: '{0}\u00a0% de l\'habitual', dMitj: 'per aquesta data, de mitjana {0}\u00a0km²', sense: 'encara sense prou dades', tapada: 'massa tapada per comparar-la', dispersa: 'neu dispersa',
       g: 'La temporada, dia a dia', gE: 'km² de neu', enguany: 'Aquest hivern', mitj: 'Mitjana {0}', rang: 'Del mínim al màxim', imatge: 'Imatge clara',
-      m: 'On hi ha neu', mP: 'En blau clar, la neu de la imatge del {0}. La línia blanca és el límit de la zona.', mPT: 'En blau clar, la neu de la imatge del {0}, i els límits de les set zones.',
+      m: 'On hi ha neu', mP: 'En blau clar, la neu de la imatge del {0}. La línia blanca és el límit de la zona.', mPT: 'En blau clar, la neu de la imatge del {0}, i els límits de les set zones.', mO: 'En ocre, núvols o terreny sense dades; en negre, fora de la imatge.',
       a: 'El mateix dia, cada hivern', aP: 'Km² de neu el {0}. Entre dues imatges clares, el valor s\'interpola.', aF: 'Sense imatges prou seguides per aquesta data: {0}.', aNo: 'Encara no hi ha prou imatges clares per comparar aquest hivern amb els altres.',
       mm: 'Mes a mes', mmC: ['Mes', 'Enguany', 'Mitjana', '% de l\'habitual'], mmP: 'Mitjana diària en km², amb els dies que es poden comparar amb 3 temporades o més.', mmNo: 'Encara no hi ha cap mes amb {0} dies per comparar.', fins: 'fins al dia {0}',
-      est: 'Gruix a les estacions (XEMA)', estP: 'Meteocat. Estacions de 1.400 m o més.', rosa: 'Per orientació i altitud', rosaP: '% nevat. De fora a dins: 1.500–1.800, 1.800–2.100, 2.100–2.400, 2.400–2.700 i més de 2.700 m.',
-      n: '<b>D\'on surt.</b> Neu vista pel satèl·lit Sentinel-2 (ESA/Copernicus) per sobre de 1.000 m, comparada amb el mateix dia de les altres temporades des del 2017. És superfície nevada, no gruix. Zones nivoclimàtiques de l\'ICGC. <b>Per sortir a la muntanya</b>, consulta el butlletí de perill d\'allaus de l\'ICGC a bpa.icgc.cat: aquest full no diu si un lloc és segur.', altres: 'Altres zones', tots: 'Totes les zones' },
+      est: 'Gruix a les estacions (XEMA)', estP: 'Meteocat. Estacions de 1.400\u00a0m o més.', rosa: 'Per orientació i altitud', rosaP: '% nevat. De fora a dins: 1.500–1.800, 1.800–2.100, 2.100–2.400, 2.400–2.700 i més de 2.700\u00a0m.',
+      n: '<b>D\'on surt.</b> Neu vista pel satèl·lit Sentinel-2 (ESA/Copernicus) per sobre de 1.000\u00a0m, comparada amb el mateix dia de les altres temporades des del 2017. És superfície nevada, no gruix. Zones nivoclimàtiques de l\'ICGC. <b>Per sortir a la muntanya</b>, consulta el butlletí de perill d\'allaus de l\'ICGC a bpa.icgc.cat: aquest full no diu si un lloc és segur.', altres: 'Altres zones', tots: 'Totes les zones' },
     es: { titol: 'Cómo va el invierno', noms: { "Tota l'àrea": 'Todo el Pirineo catalán', Prepirineu: 'Prepirineo' }, comp: 'Compartir la imagen', torna: '← La zona en el mapa',
       jud: { molt_menys: 'Mucha menos nieve de lo habitual para la época', menys: 'Menos nieve de lo habitual para la época', normal: 'La nieve habitual para la época', mes: 'Más nieve de lo habitual para la época', molt_mes: 'Mucha más nieve de lo habitual para la época' },
-      kmDia: '{0} de nieve el {1}', cota: 'La cota de nieve estaba hacia los {0} m.', inici: 'La nieve empezaba hacia los {0} m.',
-      poc: 'En esta imagen no se veía el {0} % de la zona: por eso no se compara con otros días.',
-      kSup: 'Superficie nevada', dSup: '{0} % de la zona', dSupT: '{0} % del terreno por encima de 1.000 m', kMax: 'El día con más nieve', dMax: '{0}, hasta ahora este invierno', dHab: '{0} % de lo habitual', dMitj: 'para esta fecha, de media {0} km²', sense: 'todavía sin datos suficientes', tapada: 'demasiado cubierta para compararla', dispersa: 'nieve dispersa',
+      kmDia: '{0} de nieve el {1}', cota: 'La cota de nieve estaba hacia los {0}\u00a0m.', inici: 'La nieve empezaba hacia los {0}\u00a0m.',
+      poc: 'En esta imagen no se veía el {0}\u00a0% de la zona: por eso no se compara con otros días.',
+      kSup: 'Superficie nevada', dSup: '{0}\u00a0% de la zona', dSupT: '{0}\u00a0% del terreno por encima de 1.000\u00a0m', kMax: 'El día con más nieve', dMax: '{0}, hasta ahora este invierno', dHab: '{0}\u00a0% de lo habitual', dMitj: 'para esta fecha, de media {0}\u00a0km²', sense: 'todavía sin datos suficientes', tapada: 'demasiado cubierta para compararla', dispersa: 'nieve dispersa',
       g: 'La temporada, día a día', gE: 'km² de nieve', enguany: 'Este invierno', mitj: 'Media {0}', rang: 'Del mínimo al máximo', imatge: 'Imagen despejada',
-      m: 'Dónde hay nieve', mP: 'En azul claro, la nieve de la imagen del {0}. La línea blanca es el límite de la zona.', mPT: 'En azul claro, la nieve de la imagen del {0}, y los límites de las siete zonas.',
+      m: 'Dónde hay nieve', mP: 'En azul claro, la nieve de la imagen del {0}. La línea blanca es el límite de la zona.', mPT: 'En azul claro, la nieve de la imagen del {0}, y los límites de las siete zonas.', mO: 'En ocre, nubes o terreno sin datos; en negro, fuera de la imagen.',
       a: 'El mismo día, cada invierno', aP: 'Km² de nieve el {0}. Entre dos imágenes despejadas, el valor se interpola.', aF: 'Sin imágenes lo bastante seguidas para esta fecha: {0}.', aNo: 'Todavía no hay suficientes imágenes despejadas para comparar este invierno con los demás.',
       mm: 'Mes a mes', mmC: ['Mes', 'Este año', 'Media', '% de lo habitual'], mmP: 'Media diaria en km², con los días que se pueden comparar con 3 temporadas o más.', mmNo: 'Todavía no hay ningún mes con {0} días para comparar.', fins: 'hasta el día {0}',
-      est: 'Espesor en las estaciones (XEMA)', estP: 'Meteocat. Estaciones de 1.400 m o más.', rosa: 'Por orientación y altitud', rosaP: '% nevado. De fuera a dentro: 1.500–1.800, 1.800–2.100, 2.100–2.400, 2.400–2.700 y más de 2.700 m.',
-      n: '<b>De dónde sale.</b> Nieve vista por el satélite Sentinel-2 (ESA/Copernicus) por encima de 1.000 m, comparada con el mismo día de las otras temporadas desde 2017. Es superficie nevada, no espesor. Zonas nivoclimáticas del ICGC. <b>Para salir a la montaña</b>, consulta el boletín de peligro de aludes del ICGC en bpa.icgc.cat: esta hoja no dice si un lugar es seguro.', altres: 'Otras zonas', tots: 'Todas las zonas' },
+      est: 'Espesor en las estaciones (XEMA)', estP: 'Meteocat. Estaciones de 1.400\u00a0m o más.', rosa: 'Por orientación y altitud', rosaP: '% nevado. De fuera a dentro: 1.500–1.800, 1.800–2.100, 2.100–2.400, 2.400–2.700 y más de 2.700\u00a0m.',
+      n: '<b>De dónde sale.</b> Nieve vista por el satélite Sentinel-2 (ESA/Copernicus) por encima de 1.000\u00a0m, comparada con el mismo día de las otras temporadas desde 2017. Es superficie nevada, no espesor. Zonas nivoclimáticas del ICGC. <b>Para salir a la montaña</b>, consulta el boletín de peligro de aludes del ICGC en bpa.icgc.cat: esta hoja no dice si un lugar es seguro.', altres: 'Otras zonas', tots: 'Todas las zonas' },
     en: { titol: 'How winter is going', noms: { "Tota l'àrea": 'Whole Catalan Pyrenees', Prepirineu: 'Pre-Pyrenees' }, comp: 'Share the image', torna: '← The zone on the map',
       jud: { molt_menys: 'Much less snow than normal for the time of year', menys: 'Less snow than normal for the time of year', normal: 'A normal amount of snow for the time of year', mes: 'More snow than normal for the time of year', molt_mes: 'Much more snow than normal for the time of year' },
-      kmDia: '{0} of snow on {1}', cota: 'The snow line was at around {0} m.', inici: 'Snow started at around {0} m.',
-      poc: '{0} % of the zone could not be seen in this image, so it is not compared with other days.',
-      kSup: 'Snow-covered area', dSup: '{0} % of the zone', dSupT: '{0} % of the ground above 1,000 m', kMax: 'Snowiest day', dMax: '{0}, so far this winter', dHab: '{0} % of normal', dMitj: 'for this date, {0} km² on average', sense: 'not enough data yet', tapada: 'too cloudy to compare', dispersa: 'patchy snow',
+      kmDia: '{0} of snow on {1}', cota: 'The snow line was at around {0}\u00a0m.', inici: 'Snow started at around {0}\u00a0m.',
+      poc: '{0}\u00a0% of the zone could not be seen in this image, so it is not compared with other days.',
+      kSup: 'Snow-covered area', dSup: '{0}\u00a0% of the zone', dSupT: '{0}\u00a0% of the ground above 1,000\u00a0m', kMax: 'Snowiest day', dMax: '{0}, so far this winter', dHab: '{0}\u00a0% of normal', dMitj: 'for this date, {0}\u00a0km² on average', sense: 'not enough data yet', tapada: 'too cloudy to compare', dispersa: 'patchy snow',
       g: 'The season, day by day', gE: 'km² of snow', enguany: 'This winter', mitj: '{0} mean', rang: 'Minimum to maximum', imatge: 'Clear image',
-      m: 'Where the snow is', mP: 'In light blue, snow in the image from {0}. The white line is the zone boundary.', mPT: 'In light blue, snow in the image from {0}, with the boundaries of the seven zones.',
+      m: 'Where the snow is', mP: 'In light blue, snow in the image from {0}. The white line is the zone boundary.', mPT: 'In light blue, snow in the image from {0}, with the boundaries of the seven zones.', mO: 'In ochre, cloud or ground with no data; in black, outside the image.',
       a: 'Same day, every winter', aP: 'Km² of snow on {0}. Values between two clear images are interpolated.', aF: 'No images close enough to this date: {0}.', aNo: 'There are not enough clear images yet to compare this winter with the others.',
       mm: 'Month by month', mmC: ['Month', 'This year', 'Mean', '% of normal'], mmP: 'Daily mean in km², using the days that can be compared with 3 or more seasons.', mmNo: 'No month has {0} comparable days yet.', fins: 'to day {0}',
-      est: 'Snow depth at stations (XEMA)', estP: 'Meteocat. Stations at 1,400 m or higher.', rosa: 'By aspect and elevation', rosaP: '% snow cover. Outside to centre: 1,500–1,800, 1,800–2,100, 2,100–2,400, 2,400–2,700 and above 2,700 m.',
-      n: '<b>Where it comes from.</b> Snow seen by the Sentinel-2 satellite (ESA/Copernicus) above 1,000 m, compared with the same day in the other seasons since 2017. It is snow-covered area, not depth. ICGC snow-climate zones. <b>Before heading out</b>, check the ICGC avalanche bulletin at bpa.icgc.cat: this sheet does not say whether a place is safe.', altres: 'Other zones', tots: 'All zones' }
+      est: 'Snow depth at stations (XEMA)', estP: 'Meteocat. Stations at 1,400\u00a0m or higher.', rosa: 'By aspect and elevation', rosaP: '% snow cover. Outside to centre: 1,500–1,800, 1,800–2,100, 2,100–2,400, 2,400–2,700 and above 2,700\u00a0m.',
+      n: '<b>Where it comes from.</b> Snow seen by the Sentinel-2 satellite (ESA/Copernicus) above 1,000\u00a0m, compared with the same day in the other seasons since 2017. It is snow-covered area, not depth. ICGC snow-climate zones. <b>Before heading out</b>, check the ICGC avalanche bulletin at bpa.icgc.cat: this sheet does not say whether a place is safe.', altres: 'Other zones', tots: 'All zones' }
   }[L];
 
   // ---------- Dades ----------
@@ -190,8 +190,8 @@ window.fullZona = function (P) {
     '<div class="cap"><h1 class="marca"><small>' + X.titol + ' · ' + a0 + '-' + String(a0 + 1).slice(-2) + '</small>' + nom + '</h1><div class="dates"><b>' + fw(T.imatge, P.dt(im, true)) + '</b><br><span class="conf ' + cf.nivell + '">' + T.c.conf + ' ' + T.conf[cf.nivell] + '</span></div></div>' + P.edat(im, cf.dies) +
     '<p class="fz-frase">' + (veredicte ? '<b>' + veredicte + '.</b> ' : '') + html(dadaKm) + (fraseCota ? ' ' + html(fraseCota) : '') + '</p>' +
     '<div class="xifres">' + xifres.map(function (q) { return '<div class="xifra"><span class="et">' + q[0] + '</span><b class="' + q[3] + '">' + html(q[1]) + '</b><span class="d">' + html(q[2]) + '</span></div>'; }).join('') + '</div>' +
-    '<div class="fz-graf"><h2>' + X.g + ' <span style="font-weight:400;color:var(--suau)">(' + X.gE + ')</span></h2><div class="fz-llegenda"><span><i class="l1"></i>' + X.enguany + '</span><span><i class="l4"></i>' + X.imatge + '</span><span><i class="l2"></i>' + fw(X.mitj, rang) + '</span><span><i class="l3"></i>' + X.rang + '</span></div><div id="fz-graf">' + grafic(735, 150, 10.6, CLAR, 'a4') + grafic(360, 230, 12, CLAR, 'mobil') + '</div></div>' +
-    '<div class="fz-dues"><div><h2>' + X.m + '</h2>' + (mapa ? '<img class="fz-mapa" src="' + mapa + '?v=' + encodeURIComponent(im) + '" alt="' + (X.m + ': ' + nom).replace(/"/g, '&quot;') + '"><p class="peu">' + fw(esTot ? X.mPT : X.mP, diaMes(im)) + '</p>' : '') + '</div>' +
+    '<div class="fz-graf"><h2>' + X.g + ' <span style="font-weight:400;color:var(--suau)">(' + X.gE + ')</span></h2><div class="fz-llegenda"><span><i class="l1"></i>' + X.enguany + '</span><span><i class="l4"></i>' + X.imatge + '</span><span><i class="l2"></i>' + fw(X.mitj, rang) + '</span><span><i class="l3"></i>' + X.rang + '</span></div><div id="fz-graf">' + grafic(735, 138, 10.6, CLAR, 'a4') + grafic(360, 230, 12, CLAR, 'mobil') + '</div></div>' +
+    '<div class="fz-dues"><div><h2>' + X.m + '</h2>' + (mapa ? '<img class="fz-mapa" src="' + mapa + '?v=' + encodeURIComponent(im) + '" alt="' + (X.m + ': ' + nom).replace(/"/g, '&quot;') + '"><p class="peu">' + fw(esTot ? X.mPT : X.mP, diaMes(im)) + ' ' + X.mO + '</p>' : '') + '</div>' +
       '<div><h2>' + X.a + '</h2>' + barres() + '</div>' +
       '<div><h2>' + X.mm + '</h2>' + taulaMesos() + '<h2 class="fz-seg">' + X.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + X.estP + '</p></div>' +
       '<div><h2>' + X.rosa + '</h2>' + (z.perfil ? P.rosa(z.perfil) : '') + '<p class="peu">' + X.rosaP + '</p></div></div>' +
@@ -205,8 +205,8 @@ window.fullZona = function (P) {
     var dues = document.querySelector('.fz-dues'), g4 = document.querySelector('#fz-graf svg.a4');
     if (!g4.getBoundingClientRect().height) { return; }
     var alt = [0, 1].map(function (f) { return Math.max.apply(null, [0, 1].map(function (c) { var q = dues.children[2 * f + c]; return q.lastElementChild.getBoundingClientRect().bottom - q.getBoundingClientRect().top; })); });
-    var sobra = Math.min(130, Math.floor(dues.getBoundingClientRect().height - alt[0] - alt[1] - 24));
-    if (sobra > 8) { g4.outerHTML = grafic(735, 150 + sobra, 10.6, CLAR, 'a4'); }
+    var sobra = Math.min(142, Math.floor(dues.getBoundingClientRect().height - alt[0] - alt[1] - 24));
+    if (sobra > 8) { g4.outerHTML = grafic(735, 138 + sobra, 10.6, CLAR, 'a4'); }
   }
 
   // ---------- Barra: triar zona i compartir ----------
@@ -270,7 +270,7 @@ window.fullZona = function (P) {
     var d = { fes: imatge, nom: nom, titol: X.comp, text: X.titol + ' · ' + nom, url: 'https://' + url, fitxer: 'hivern-' + P.slug + '-' + im + '.jpg' };
     if (window.TargetaNeu) { window.TargetaNeu.obre(d); return; }
     bC.disabled = true;
-    var sc = document.createElement('script'); sc.src = 'targeta.js?v=20';
+    var sc = document.createElement('script'); sc.src = 'targeta.js?v=23';
     sc.onload = function () { bC.disabled = false; window.TargetaNeu.obre(d); }; sc.onerror = function () { bC.disabled = false; sc.remove(); };
     document.head.appendChild(sc);
   });

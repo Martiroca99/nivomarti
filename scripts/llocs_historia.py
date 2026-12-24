@@ -9,7 +9,8 @@ Fonts (totes ja al repositori):
                                    scripts/llocs.py: alpí si l'estació en té, si no nòrdic)
   dades/rutes/rutes.json           traçat aproximat de cada ruta, amb una mostra cada 25 m i la seva altitud (relleu
                                    Copernicus GLO-30, scripts/rutes_traca.py); les mostres de fora de l'àmbit no compten
-                                   (el tram final d'alguns cims de la ratlla) i la «cota des del cim» comença a l'última de dins
+                                   (el tram final d'alguns cims de la ratlla) i la «cota des del cim» comença a l'última de dins.
+                                   Tampoc no compten les de dins que cauen en un píxel retallat pel límit (mostres_retallades)
   dades/zones.geojson              àmbit (zones nivoclimàtiques de l'ICGC): els punts de fora no compten
 
 Mètode:
@@ -43,12 +44,14 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from llocs import Zones, km, llocs, ruta, llegeix  # noqa: E402
+from llocs import Zones, km, llocs, ruta, llegeix, toca_limit  # noqa: E402
 
 LLINDAR_EST, LLINDAR_RUTA = 50, 90       # % de pistes / % de ruta
 MAX_NO_VIST = 0.5
 TALL_M = 100                             # un tram sense neu de 100 m o més talla la neu contínua des del cim
 SETMANES = 30
+MIN_FOTOGRAMES = 50                      # amb menys, «mai nevada» no demostra que el fotograma s'acabi allà
+VORA_M = 75                              # un píxel del fotograma fa ~72 m: més enllà el límit no el pot retallar
 
 
 def merc(lat):
@@ -109,8 +112,13 @@ def pct_estacio(cl, idx):
     return round(100 * int((v == 1).sum()) / (n - nv))
 
 
-def ruta_setmana(cl, idx, alts):
-    v = cl[idx[1], idx[0]]
+def mostres_retallades(vs, vora):
+    """Mostres que tenen el límit de les zones a tocar i que no surten nevades en cap fotograma: el fotograma hi és buit perquè
+    acaba allà, no perquè no hi hagi neu. Totes dues condicions calen: lluny del límit, un lloc sempre sense neu és una dada."""
+    return np.array(vora, bool) & ~np.any([v == 1 for v in vs], axis=0)
+
+
+def ruta_setmana(v, alts):
     n = len(v)
     nv = int((v == 2).sum())
     if not n or nv > MAX_NO_VIST * n:
@@ -177,16 +185,18 @@ def main():
     for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
         # Només les mostres dins l'àmbit (com scripts/llocs.py): alguns cims de la ratlla queden fora (Finestrelles, Molières)
         ms = [m for m in r['mostres'] if m[6] and (zones.de(m[1], m[2]) or {}).get('dins')]
+        vora = [toca_limit(m[1], m[2], zones, VORA_M) for m in ms]
         geo = {}
         for q, p in projs.items():
-            pp = [(p.px(m[1], m[2]), m[3]) for m in ms]
+            pp = [(p.px(m[1], m[2]), m[3], vora[i]) for i, m in enumerate(ms)]
             pp = [x for x in pp if x[0]]
-            geo[q] = ((np.array([x[0][0] for x in pp]), np.array([x[0][1] for x in pp])), [x[1] for x in pp])
+            geo[q] = ((np.array([x[0][0] for x in pp]), np.array([x[0][1] for x in pp])), [x[1] for x in pp], [x[2] for x in pp])
         rts[r['id']] = {'nom': r['nom'], 'geo': geo, 'cim_alt': r['cim_alt'], 'alt_ini': r['alt_ini']}
     idx_est = {k: {q: (np.array([p[0] for p in s]), np.array([p[1] for p in s])) for q, s in g.items()} for k, g in ests.items()}
 
     out_e = {k: {} for k in ests}
     out_r = {k: {} for k in rts}
+    lect = {k: [] for k in rts}              # (temporada, dia, mida, classe de cada mostra)
     for t in sorted(temps, key=int):
         for fr in temps[t]:
             if fr.get('amaga'):      # posterior a l'última imatge clara: la resta del web tampoc no el mostra (timelapse_ara.py)
@@ -199,9 +209,17 @@ def main():
             for k in ests:
                 out_e[k].setdefault(t, []).append([fr['d'], pct_estacio(cl, idx_est[k][q])])
             for k, r in rts.items():
-                ii, alts = r['geo'][q]
-                p, c = ruta_setmana(cl, ii, alts)
-                out_r[k].setdefault(t, []).append([fr['d'], p, c])
+                ii = r['geo'][q][0]
+                lect[k].append((t, fr['d'], q, cl[ii[1], ii[0]]))
+    for k, r in rts.items():
+        bones = {}
+        for q, (_, alts, vora) in r['geo'].items():
+            vs = [v for _, _, q_, v in lect[k] if q_ == q]
+            bones[q] = ~mostres_retallades(vs, vora) if len(vs) >= MIN_FOTOGRAMES else np.ones(len(alts), bool)
+        r['mostres'] = int(bones['hd'].sum())
+        for t, d, q, v in lect[k]:
+            p, c = ruta_setmana(v[bones[q]], np.array(r['geo'][q][1])[bones[q]])
+            out_r[k].setdefault(t, []).append([d, p, c])
     res = {'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'actual': actual,
            'llindar_estacio': LLINDAR_EST, 'llindar_ruta': LLINDAR_RUTA, 'setmana0': '11-07',
            'font': 'Fotogrames setmanals del timelapse Sentinel-2 (dades/timelapse, última observació clara de 14 dies), scripts/llocs_historia.py',
@@ -215,7 +233,7 @@ def main():
         for t, ll in tt.items():
             cs = [x[2] for x in ll if x[2] is not None]
             r_[t]['cota_mediana'] = int(statistics.median(cs)) if cs else None
-        res['rutes'][k] = {'nom': rts[k]['nom'], 'mostres': len(rts[k]['geo']['hd'][1]), 'alt_ini': rts[k]['alt_ini'], 'cim_alt': rts[k]['cim_alt'],
+        res['rutes'][k] = {'nom': rts[k]['nom'], 'mostres': rts[k]['mostres'], 'alt_ini': rts[k]['alt_ini'], 'cim_alt': rts[k]['cim_alt'],
                            'temporades': tt, 'resum': r_, 'calendari': c_}
     json.dump(res, open(ruta('dades', 'llocs_historia.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for k, v in res['estacions'].items():
