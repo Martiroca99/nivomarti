@@ -94,6 +94,10 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
       const v = { g: 33, vist: 1, nou: false, p10: 10, p90: 75, alt: 2300 };
       assert(/35\u00a0cm/.test(f(v)) && /10 .* 75\u00a0cm/.test(f(v)), LANG + ': el gruix porta sempre el marge');
       assert(!/undefined|\{|\.\./.test(f(v) + f({ ...v, nou: true, data: 'x' }) + f({ ...v, g: 0 }) + f('no') + f('falla') + f('pendent') + peuAllaus(c, '', true)), LANG + ': falta un text');
+      // Per què és menys fiable: els mateixos motius, amb les mateixes paraules, que la fitxa dels mapes 2D (MOTIUS, gruix.js, i les traduccions)
+      const mots = vm.runInNewContext('(' + /var MOTIUS = (\{[\s\S]*?\});/.exec(fs.readFileSync('gruix.js', 'utf8'))[1] + ')'), trad = LANG === 'ca' ? null : JSON.parse(fs.readFileSync('i18n/' + LANG + '.json', 'utf8'));
+      const net = (x) => x.replace(/\u00a0/g, ' '), busca = (o, k) => { for (const q of Object.keys(o)) { if (net(q) === k) { return o[q]; } if (o[q] && typeof o[q] === 'object') { const r = busca(o[q], k); if (r) { return r; } } } return null; };
+      Object.keys(mots).forEach((k) => { const vol = trad ? busca(trad, net(mots[k])) : mots[k]; assert(vol && net(f({ ...v, mot: +k })).includes(net(vol)), LANG + ': motiu ' + k + ' diferent del mapa 2D: ' + vol); });
       assert(/BETA/.test(filaGruix(v, c).nom), LANG + ': el gruix és una estimació i ho ha de dir');
       assert(peuAllaus(c).includes('bpa.icgc.cat') && peuAllaus(c).includes('Geoindex-Allaus'), LANG + ': les allaus remeten a l\'ICGC');
       assert(peuAllaus(c, '<a href="https://www.meteo.ad/estatneu">x</a>').includes('meteo.ad') && !peuAllaus(c, 'x').includes('bpa.icgc.cat'), LANG + ': una altra regió porta la seva font');
@@ -146,6 +150,7 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     { const font = {}; let rang = null; Object.assign(mapa, { getSource: () => font, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); g2.x.ajustaHD();
       const vol = Math.round(g2.x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15); }
     g2.x.aturaDetall(); assert.strictEqual(g2.x.detall.actiu, false);
+    assert(/function demanaDetall\(\) \{[\s\S]{0,300}\|\| comparant \|\|/.test(s) && /const FORA = \{ 'orto-hd': 1/.test(fs.readFileSync('neu3d-compara.js', 'utf8')), 'amb la cortina oberta no hi ha d\'haver detall en repòs');
   }
   console.log('Mapa 3D, relleu, cua de tessel·les, cortina i fluïdesa: correcte');
 })().catch((e) => { console.error(e); process.exit(1); });

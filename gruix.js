@@ -1067,7 +1067,7 @@
       cv.getContext('2d').putImageData(r.img, 0, 0);
       // F.inf i F.im canvien quan es calcula un altre dia: cada imatge en guarda la seva còpia per poder dir el valor d'un punt
       var F = r.F, C = { F: F, l: o.mapa.limits, val: r.val, vella: r.vella, inf: F.inf.slice(), ara: r.aj, nova: r.nova, im: F.im.map(function (I) { return I && { data: I.data, l: I.l, y1: I.y1, y0: I.y0, gran: I.gran }; }) };
-      return { cv: cv, limits: o.mapa.limits, classes: CLASSES, t: r.t, retallat: !r.vella[0], error: F.V.prova.error, punt: function (lat, lon) { return puntDe(C, lat, lon); } };   // una promesa
+      return { cv: cv, limits: o.mapa.limits, classes: CLASSES, t: r.t, retallat: !r.vella[0], error: F.V.prova.error, punt: function (lat, lon) { return puntMotiu(C, lat, lon); } };   // una promesa
     });
   }
   function zona() { if (engegat && res && !error) { pintaLlegenda(); } }   // també quan la zona es tria tocant el mapa
@@ -1224,6 +1224,11 @@
     if (!C.F.sencera) { return Promise.resolve(valorPunt(C, lat, lon)); }
     return new Promise(function (ok, ko) { puntSencer(C, lat, lon).then(ok, ko); setTimeout(ko, 8000); }).catch(function () { return valorPunt(C, lat, lon); });
   }
+  // El valor i per què s'hi pot refiar menys (mot, com a MOTIUS), per a les fitxes que no fa gruix.js (neu3d-punt.js)
+  function ambMascara() { return new Promise(function (ok) { demanaMascara().then(ok, ok); setTimeout(ok, 8000); }); }
+  function puntMotiu(C, lat, lon) {
+    return Promise.all([puntDe(C, lat, lon), ambMascara()]).then(function (r) { if (r[0]) { r[0].mot = motiuPunt(lat, lon, r[0].alt); } return r[0]; });
+  }
   function contextPunt() {
     var F = res.F, d = mode !== 'total' && dia24;
     return { F: F, l: op.mapa.limits, val: res.val, vella: res.vella, inf: F.inf, im: F.im, ara: res.aj, nova: res.nova, val24: d && d.val, aj24: d && d.aj, quin: d && d.quin };
@@ -1258,7 +1263,7 @@
     for (var y = -1; p && y <= 1; y++) { for (var x = -1; x <= 1; x++) { dins = dins || F.inf[(p[1] + y) * F.w + p[0] + x] > 0; } }
     if (!dins) { return ''; }
     var id = ++espera, m = mode, d = passat;
-    Promise.all([puntDe(C, o.lat, o.lon), new Promise(function (ok) { demanaMascara().then(ok, ok); setTimeout(ok, 8000); })]).then(function (r) {
+    Promise.all([puntDe(C, o.lat, o.lon), ambMascara()]).then(function (r) {
       var v = r[0], el = document.querySelector('[data-gx-punt="' + id + '"]'), t = ambBoto(textPunt(v, m, d, o), m, d, o), pare = el && el.parentNode, f = null, cos;
       if (!el) { return; }
       if (op.leaflet) { f = fitxaOberta(); }

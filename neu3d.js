@@ -536,8 +536,8 @@ function detallCompara(si) {
   if (mapa.painter._rttObjectRecyclePool) { buidaGrans(mapa.painter._rttObjectRecyclePool); }
 }
 function acabaCarrega() { clearTimeout(detall.limit); clearInterval(detall.tic); detall.carrega = false; mapa.triggerRepaint(); }
-// Cada cop que el mapa queda quiet i pintat: un tros més a 2.048 px
 const buidaGrans = (cua) => { for (let i = cua.length - 1; i >= 0; i--) { if (cua[i].size > 1024) { cua[i].texture.destroy(); cua.splice(i, 1); } } };   // memòria que ja no cal
+// Cada cop que el mapa queda quiet i pintat: un tros més a 2.048 px
 function pintaDetall() {
   if (!detall.actiu || mapa.isMoving() || !mapa.terrain) { return; }
   if (detall.carrega) { acabaCarrega(); return; }
