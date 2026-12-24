@@ -37,7 +37,7 @@
   if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
-    <link rel="stylesheet" href="estil.min.css?v=89e5f334">
+    <link rel="stylesheet" href="estil.min.css?v=849e649e">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/gruix/sasseuva.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/gruix/sasseuva.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/gruix/sasseuva.html">
@@ -257,7 +257,7 @@ if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
 marques = cimsDelDia(n).map(function (c, i) {
 var hs = hores(n, c);
 if (hs.length < 2) return null;

@@ -4920,7 +4920,7 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
   header .sol-cims:not(:has(.sc-efem)) { grid-area: auto; position: absolute; top: 0; left: calc((1200px - 100vw) / 2 + 16px); width: 132px; margin: 0; flex-direction: column; padding: 6px 8px 5px; }
   header .sol-cims:not(:has(.sc-efem)) .sc-tit { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 0 4px; margin: 0 0 2px;
     font-size: .6rem; letter-spacing: .04em; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
-  :is(:lang(es), :lang(en)) header .sol-cims:not(:has(.sc-efem)) .sc-tit small { display: none; }   /* el títol sol ja omple la línia */
+  :is(:lang(es), :lang(en)) header .sol-cims:not(:has(.sc-efem)) .sc-tit .sc-avui { display: none; }   /* el títol sol ja omple la línia */
   header .sol-cims:not(:has(.sc-efem)) .sc-cim { display: grid; grid-template-columns: 1fr auto; gap: 0 4px; padding: 3px 0; }
   header .sol-cims:not(:has(.sc-efem)) .sc-cim + .sc-cim { box-shadow: none; }
   header .sol-cims:not(:has(.sc-efem)) .sc-txt { display: contents; }
