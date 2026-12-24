@@ -2297,7 +2297,7 @@ details.dia-a-dia > .dd-cos { padding: 0 18px; }
 .dd-lloc span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: 600 11.5px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
 .dd-mapa:not(.mapa-gran) .leaflet-top.leaflet-left { left: auto; right: 0; }
 .dd-mapa:not(.mapa-gran) .leaflet-left .leaflet-control { margin-left: 0; margin-right: 10px; }
-.dd-avis { position: absolute; z-index: 800; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 8px 12px; border-radius: 8px; background: rgba(15, 23, 42, .88); color: #fff; font-size: .86rem; text-align: center; width: max-content; max-width: 84%; }
+.dd-avis { position: absolute; z-index: 800; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 8px 12px; border-radius: 8px; background: rgba(15, 23, 42, .88); color: #fff; font-size: .86rem; text-align: justify; text-align-last: center; width: max-content; max-width: 84%; }
 .dd-avis[hidden] { display: none; }
 .dd-clau { margin: 6px 0 0; font-size: .84rem; }
 .dd-llegenda { display: flex; flex-wrap: wrap; gap: 4px 16px; }
