@@ -67,7 +67,8 @@
       $('cr-pdf').href = 'butlleti.html?dia=' + dia + '&idioma=' + LANG;   // dues pàgines A4 per desar en PDF (butlleti.html)
       $('cr-seg').onclick = function () { obre(index[i - 1].data, true); };
       Array.prototype.forEach.call(document.querySelectorAll('#cr-arxiu a'), function (a) { a.classList.toggle('actiu', a.getAttribute('data-dia') === dia); });
-      if (history.replaceState) { history.replaceState(null, '', dia === index[0].data ? location.pathname : '#' + dia); }
+      // Un enllaç a un altre bloc (#nevada-2024-03-07, #avisos) es queda a l'adreça: fitxa-nevada.js encara l'ha de llegir
+      if (history.replaceState && (desplaca || !location.hash || /^#\d{4}-/.test(location.hash))) { history.replaceState(null, '', dia === index[0].data ? location.pathname : '#' + dia); }
       if (desplaca) { $('cronica').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       if (llest) { llest(c); }
     }).catch(function () { if (meu === torn) { errada(); } });
