@@ -994,6 +994,12 @@ def publicables(arrel, dies):
         for p in pla['peces']:
             ext = p['fitxer'].rsplit('.', 1)[-1].lower()
             text = p.get('text', '').strip()
+            if p['tipus'] == 'story':       # només la imatge: Make la passa a Buffer, que és qui sap publicar stories
+                if any(q is not p and q['hora'][:2] == p['hora'][:2] for q in pla['peces']):
+                    raise ValueError('dues peces a la mateixa hora: %s %s' % (dia, p['hora']))
+                with open(os.path.join(d, '%s_%s.txt' % (dia, p['hora'][:2])), 'w', encoding='utf-8') as fo:
+                    fo.write('story\n%sdies/%s/%s\n0\n' % (BASE, dia, p['fitxer']))
+                continue
             if p['tipus'] not in ('post', 'reel', 'carrusel') or ext != ('mp4' if p['tipus'] == 'reel' else 'jpg') or not text \
                     or len(text) > 2200 or len(re.findall(r'#\w+', text)) > 5:
                 continue
@@ -1065,25 +1071,28 @@ def paquet(dia, out, xema=None):
         f, text, errors = RR.fes(DR, out, quin, arg, 'reel2_%s.mp4' % quin, estil)
         peca('18:00', 'reel', [f], text, errors, estil.PORTADA_MS.get(quin, 3000) if estil else 3000)
     R._REG.clear()   # els textos dels vídeos ja estan revisats: que no es barregin amb els de les stories
-    # Stories
+    # Stories: cadascuna en una hora sense post, reel ni carrusel, perquè Make llegeix un sol fitxer per hora (publicables)
     if estil:
-        story('08:30', estil.story_bon_dia(D, out))
+        story('08:00', estil.story_bon_dia(D, out))
     else:
         import story as ST
         s1 = ST.imatge('ca')
         revisa(ST.pinta.gran, 'story1_bon_dia.jpg', NOMS[0])
         s1.save(os.path.join(out, 'story1_bon_dia.jpg'), quality=91, optimize=True)
-        story('08:30', 'story1_bon_dia.jpg')
+        story('08:00', 'story1_bon_dia.jpg')
     story('10:00', X.story_zona(D, out, t['zona']))
     story('12:00', X.story_estacions(D, out) if D.n % 2 == 0 else X.story_rutes(D, out))
     story('14:00', X.story_ruta(D, out, t['ruta']))
     if t['arxiu']:
-        story('16:00', X.story_arxiu(D, out, t['arxiu']))
-    story('19:00', X.story_gruix(D, out) if amb_xema and D.nova else X.story_cims(D, out))
-    story('20:00', X.story_joc(D, out, t['joc']))
-    story('20:05', X.story_resposta(D, out, t['joc']))
+        story('15:00', X.story_arxiu(D, out, t['arxiu']))
+    story('17:00', X.story_gruix(D, out) if amb_xema and D.nova else X.story_cims(D, out))
+    story('19:00', X.story_joc(D, out, t['joc']))
+    story('20:00', X.story_resposta(D, out, t['joc']))
     # Revisió: les peces amb errors no surten (millor una peça menys que una peça amb faltes)
     pla['descartades'] = []
+    if 'story7_joc.jpg' in ERRORS or 'story8_resposta.jpg' in ERRORS:      # la pregunta i la resposta surten juntes o no surten
+        for f in ('story7_joc.jpg', 'story8_resposta.jpg'):
+            ERRORS.setdefault(f, ['la parella del joc té errors'])
     for p in list(pla['peces']):
         if p['fitxer'] in ERRORS:
             pla['peces'].remove(p)
