@@ -366,5 +366,8 @@
   }
 
   var INIT = { 'p-gruix': initGruix, 'p-xema': initXema, 'p-bpa': initBpa, 'p-cams': initCams };
-  if (botons.length) { activa(botons[0]); }
+  // comu.js (netejaGruix, xemaViu) pot arribar més tard que aquest fitxer: quanScripts l'espera. Sense, sortia «No s'han pogut
+  // obtenir les dades» i la lectura no es tornava a demanar cada 10 minuts
+  var comenca = function () { if (botons.length) { activa(botons[0]); } };
+  if (window.quanScripts) { window.quanScripts(comenca); } else { comenca(); }
 })();

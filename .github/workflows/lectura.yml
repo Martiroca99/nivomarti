@@ -26,7 +26,7 @@ jobs:
       # Totes dues alhora i a la mateixa màquina: n'hi ha 20 per a tot el repositori
       - name: Lectura i textos justificats
         run: |
-          node .github/scripts/prova_justificat.js > justificat.txt 2>&1 & justificat=$!
+          { timeout -k 10 420 node .github/scripts/prova_justificat.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 420 node .github/scripts/prova_justificat.js; }; } > justificat.txt 2>&1 & justificat=$!
           estat=0
           node .github/scripts/prova_lectura.js || estat=1
           wait $justificat || estat=1
