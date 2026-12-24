@@ -765,7 +765,7 @@ function triaData(d) {
 // ---------- L'hivern en moviment i el vol sobre la ruta (neu3d-moviment.js) ----------
 let mou = null, demanantMou = null;
 function moviment() {
-  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=1', import.meta.url).href).then((M) => {
+  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=2', import.meta.url).href).then((M) => {
     mou = M.crea({ E, caixa: document.querySelector('.n3-escena-caixa'), reduit, MOBIL, LANG, ml, nf: nfMou, COL_NEU, mapa: () => mapa, ruta: () => ruta, urlNeu, posaDia, oblida, demanaPerfil, desaURL, barraActiva,
       dataAny, mes: (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(LOCAL, { month: 'short', timeZone: 'UTC' }).replace(/^(de |d['’])/, '').replace(/\.$/, ''),
       pendents: (clau) => { const u = 'neu://' + clau + '/'; return treballadors.some((T) => T.cua.some((q) => q.url.startsWith(u))) || [...pendents.values()].some((q) => q.url && q.url.startsWith(u) && !q.anullada); },
