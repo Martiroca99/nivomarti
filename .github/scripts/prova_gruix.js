@@ -43,6 +43,16 @@ for (const [quin, minim, pas] of [['dia', KC.dia.llindar, 5], ['set', KC.set.lli
     if (!(a <= x && x <= b && b - a >= pas)) { mal++; if (mal < 20) { console.error(`${quin}: ${w} cm s'escriu ${x}, fora de ${a}…${b}`); } }
   } }
 }
+// La xifra de les fitxes i de la crònica (xifraCanvi): ni puja més que el gruix d'ara (g1) ni baixa més que el que hi havia (g0), i la xifra ja limitada
+// queda dins del marge. Si g0 no se sap (null) no es limita res: no és el mateix que 0 cm
+for (const q of ['dia', 'set']) {
+  const c = KC[q];
+  for (const v of [-300, -75, -33.2, -c.llindar, -3, 0, 3, c.llindar, 26, 90, 300]) { for (const g1 of [0, 2.4, 18, 60, 400]) { for (const g0 of [null, 0, 2.9, 11.7, 48, 400]) {
+    const x = G.xifraCanvi(c, v, g1, g0), lim = Math.min(g1, g0 === null ? v : Math.max(-g0, v)), be = Math.abs(lim) < c.llindar ? x.v === null : x.v === G.rodo5(lim) && x.p10 <= x.v && x.v <= x.p90;
+    n++;
+    if (!be || (g0 === null && v < 0 && v <= -c.llindar && x.v !== G.rodo5(v))) { mal++; console.error('xifraCanvi', q, { v, g1, g0 }, x); }
+  } } }
+}
 // Historial per triar un dia passat (dades/gruix/dies/, scripts/gruix_dies.py): tantes dades com dies, i valors possibles
 const fs = require('fs'), dies = path.join(arrel, 'dades/gruix/dies');
 for (const f of fs.readdirSync(dies)) {
@@ -74,6 +84,12 @@ const L = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix/llocs.json'))
 if (llocs.length < 20 || !L.imatges.length) { mal++; console.error('llocs.json incomplet'); }
 for (const [id, l] of llocs) {
   if (!l.p.length || l.v.length !== L.imatges.length || !l.v.every(v => v.length === l.p.length) || !(l.lat > 42 && l.lat < 43 && l.alt > 1000)) { mal++; console.error('llocs.json', id, 'dades impossibles'); }
+}
+// Gruix d'un dia passat a cada lloc (gruixDia): el retall només pot treure neu, i amb poques lectures és null, no zero
+{
+  const H = JSON.parse(fs.readFileSync(path.join(dies, L.temporada + '.json'))), darrer = L.imatges[L.imatges.length - 1], f = G.gruixDia(V, H, L.imatges, darrer);
+  if (f) { for (const [id, l] of llocs) { const a = f(l), b = f({ lat: l.lat, lon: l.lon, p: l.p }); n++; if (!(a >= 0 && a <= b + 1e-9)) { mal++; console.error('gruixDia', id, a, b); } } }
+  if (G.gruixDia(V, { inici: H.inici, est: Object.fromEntries(Object.entries(H.est).slice(0, 5)) }, L.imatges, darrer) !== null) { mal++; console.error('gruixDia: amb 5 estacions ha de ser null'); }
 }
 // Canvi als cims (valida_canvi.js): sota el llindar no es dona cap número, i el llindar és més gran que l'error mitjà
 const K = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix_canvi.json')));
