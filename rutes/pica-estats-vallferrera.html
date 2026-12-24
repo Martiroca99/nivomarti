@@ -30,6 +30,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
+  if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
+    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
+  }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.min.css?v=29aa336f">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/rutes/pica-estats-vallferrera.html">
