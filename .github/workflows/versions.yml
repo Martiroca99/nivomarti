@@ -64,6 +64,9 @@ jobs:
       # L'encert publicat ha de comparar cada estació amb un càlcul que no l'ha fet servir, i «On és més fiable» amb el que s'ha mesurat
       - name: Encert del mapa de gruix
         run: python3 .github/scripts/prova_encert.py
+      # L'evolució d'un punt ha de donar el mateix que el mapa d'aquell dia, i el web, dir les xifres de valida_hiverns.py
+      - name: Gruix per altitud i evolució d'un punt
+        run: node .github/scripts/prova_evolucio.js && python3 .github/scripts/prova_gruix_vist.py
       - name: GeoTIFF del gruix igual que el mapa
         run: node .github/scripts/prova_geotiff.js
       # L'aigua a la neu publicada ha de sortir de la calibració publicada
