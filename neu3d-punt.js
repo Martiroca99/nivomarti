@@ -117,7 +117,10 @@ export function creaPunt(c) {
         if (!pop || meu !== torn || mapa.isMoving()) { return; }
         const f = pop.getElement().getBoundingClientRect(), m = mapa.getContainer().getBoundingClientRect();
         const dy = f.top < m.top + 8 ? f.top - m.top - 8 : f.bottom > m.bottom - 8 ? f.bottom - m.bottom + 8 : 0;
-        if (Math.abs(dy) > 1) { mapa.panBy([0, Math.max(-160, Math.min(160, dy))], { duration: c.reduit ? 0 : 300 }); }
+        // A la dreta hi ha els botons de zoom i de pantalla completa: la fitxa no els ha de tapar
+        const b = mapa.getContainer().querySelector('.maplibregl-ctrl-top-right'), r = b && b.getBoundingClientRect(), topa = r && r.width && f.top < r.bottom && f.right > r.left - 8;
+        const dx = topa ? f.right - r.left + 8 : 0, talla = (v) => Math.max(-160, Math.min(160, v));
+        if (Math.abs(dy) > 1 || dx > 1) { mapa.panBy([talla(dx), talla(dy)], { duration: c.reduit ? 0 : 300 }); }
       });
     }
   }
@@ -133,7 +136,7 @@ export function creaPunt(c) {
       window.fullApp.obre(el, { titol: T.punt, classe: 'fa-full-cim', enTancar: () => { if (meu === torn) { tanca(); } } });
       if (!c.reduit) { mapa.easeTo({ center: ll, offset: [0, -mapa.getContainer().clientHeight * 0.18], duration: 650 }); }
     } else {
-      pop = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop', maxWidth: c.dates().length === 2 ? '340px' : '310px', offset: 14, focusAfterOpen: false }).setLngLat(ll).setDOMContent(el).addTo(mapa);
+      pop = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop n3-punt-pop', maxWidth: c.dates().length === 2 ? '340px' : '310px', offset: 14, focusAfterOpen: false }).setLngLat(ll).setDOMContent(el).addTo(mapa);
       pop.on('close', () => { if (meu === torn) { tanca(); } });
     }
     let o; try { o = await llegeix(lat, lon); } catch (e) { if (meu === torn) { el.innerHTML = '<p class="n3-cim-peu">' + T.ko + '</p>'; } return; }
