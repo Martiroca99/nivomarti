@@ -6,6 +6,7 @@
 //   dades/gruix/patro_*.webp            on s'acumula més o menys neu segons Sentinel-2 i forma del relleu (qualitat/gruix/v6/mapa_web.py)
 //   capes de neu dels mapes             on hi havia neu a l'última imatge Sentinel-2 (Pirineu català i Andorra, cadascuna amb la seva data)
 //   dades/gruix/fiable.webp             on el gruix s'ha pogut comprovar i on no (qualitat/gruix/fiabilitat_mapa.py)
+//   gruix-evolucio.js                   el resum per zona i altitud i, a cada punt, l'evolució del gruix i els altres hiverns
 //   dades/gruix/encert/AAAA.json        cada dia, què es calculava a cada estació sense la seva lectura i què hi ha mesurat (scripts/gruix_encert.py)
 //   estacions XEMA, d'Andorra i Météo-France   les mateixes lectures que els punts del mapa (xema-mapa.js); les franceses, un cop al dia
 // Gruix total: mitjana de dos càlculs amb l'arrel del gruix de les estacions. «Cinc» és un krigatge amb deriva externa (altitud fins a 2.200 m
@@ -627,9 +628,15 @@
     }).join('') + '</tbody></table>';
     return t + '<p><span>En centímetres. En negreta, les que queden fora del marge.</span>' + (x.franca ? ' <span>L\'error també compta ' + x.franca + (x.franca === 1 ? ' estació francesa.' : ' estacions franceses.') + '</span>' : '') + ' <a href="com-funciona.html#gruix-encert">Com es comprova</a></p></details>';
   }
+  var evolucioP = null;
+  function demanaEvolucio() {   // gruix per altitud i evolució d'un punt
+    return evolucioP || (evolucioP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-evolucio.js?v=1'; s.onload = ok; s.onerror = function () { evolucioP = null; ko(new Error('gruix-evolucio.js')); }; document.head.appendChild(s); })
+      .then(function () { return window.GruixEvolucio.llest; }));
+  }
   // Un cop pintat el mapa. Si falla, no passa res: es torna a demanar la propera vegada
   function demanaMes() {
     demanaMascara().catch(function () {});
+    if (!window.GruixEvolucio) { demanaEvolucio().then(function () { if (engegat && res && !error && mode === 'total' && !(film && film.viu)) { pintaLlegenda(); } }).catch(function () {}); }
     demanaEncert().then(function (hiEs) { if (hiEs && engegat && res && !error && mode === 'total' && !(film && film.viu)) { pintaLlegenda(); } }).catch(function () {});
   }
 
@@ -645,6 +652,12 @@
   function hores(t) { return new Date(t).toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
   function signe(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v)); }
   function zonaTriada() { return res.F.noms.indexOf(document.getElementById('sel-zona').value); }
+  function nomZona(F, k) { var o = [].filter.call(document.getElementById('sel-zona').options, function (x) { return x.value === F.noms[k]; })[0]; return o ? o.textContent : F.noms[k]; }
+  // Per a gruix-evolucio.js: el mapa que es veu, i què és cada fila de la taula per zones i altituds
+  function dadesAltituds() {
+    var F = res.F;
+    return { res: res, base: AND ? PAR : 1, zona: zonaTriada(), noms: F.noms.map(function (_, k) { return nomZona(F, k); }), extra: !AND && F.im[1] ? ['Andorra', PAR, PAR + 6] : null };
+  }
   function mitjana24() {
     if (!dia24 || dia24.quin !== mode) { return '<p><span>Calculant…</span></p>'; }
     var nova = mode === 'nova', i = zonaTriada(), base = AND ? PAR : 1, s = 0, p = 0;
@@ -718,6 +731,7 @@
     if (film && film.viu) { return t + '<p data-film-txt>' + textFilm() + '</p>'; }
     t += mitjanaTotal();
     if (!res) { return t; }
+    if (window.GruixEvolucio) { t += window.GruixEvolucio.altituds(dadesAltituds()); }
     t += '<p><span>Error mitjà en un punt: uns ' + nf(res.F.V.prova.error) + '\u00a0cm.</span> ' + lectures(res.n) + (film ? '' : '<br class="gx-salt">') + ' <a href="com-funciona.html#gruix-estimat">Com es calcula</a>' + (film ? '' : ' · <button type="button" class="gx-enllac" data-fiable>On és més fiable</button>') + '</p>';
     if (res.vella[q]) { t += '<p><span>' + (passat ? 'No hi ha cap mapa del satèl·lit d\'aquells dies: el gruix no està retallat.' : 'L\'última imatge té més de 20 dies: el mapa no està retallat amb el satèl·lit.') + '</span></p>'; }
     return t + htmlEncert();
@@ -1021,7 +1035,7 @@
       if (mode === 'total') { return res.mitjana(de, fins); }
       var s = 0, p = 0; for (var z = de; z <= fins; z++) { s += dia24.suma[z]; p += dia24.pes[z]; } return p ? s / p : null;
     }
-    function nom(k) { var o = [].filter.call(document.getElementById('sel-zona').options, function (x) { return x.value === F.noms[k]; })[0]; return o ? o.textContent : F.noms[k]; }
+    function nom(k) { return nomZona(F, k); }
     var c = document.createElement('canvas'), quadre = null; c.width = F.w; c.height = F.h; c.getContext('2d').drawImage(cv, 0, 0);
     if (i >= 0) {
       var x0 = F.w, x1 = 0, y0 = F.h, y1 = 0;
@@ -1060,13 +1074,29 @@
       b.parentNode.insertAdjacentHTML('beforeend', '<span role="status">No s\'ha pogut baixar. Torna-ho a provar.</span>');
     }).then(function () { b.removeAttribute('aria-busy'); });
   }
-  // Línia de la fitxa del punt (punt.js): el mateix valor que pinta el mapa i entre quins gruixos cauen 8 de cada 10 casos
+  function pixel(lat, lon) {
+    var F = res.F, l = op.mapa.limits, x = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * F.w);
+    var y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * F.h);
+    return x < 0 || y < 0 || x >= F.w || y >= F.h ? -1 : y * F.w + x;
+  }
+  // Un punt del mapa, amb tot el que cal per refer-ne el gruix d'un altre dia (gruix-evolucio.js)
+  function punt(lat, lon) {
+    if (!engegat || !res || error) { return null; }
+    var F = res.F, l = op.mapa.limits, i = pixel(lat, lon), inf = i < 0 ? 0 : F.inf[i], pop = null; if (!inf) { return null; }
+    var q = (inf & 15) >= PAR ? 1 : 0, x = i % F.w;
+    op.leaflet.eachLayer(function (c) { if (c.options && c.options.className === 'punt-popup') { pop = c; } });
+    return { V: F.V, lat: F.lat[(i - x) / F.w], lon: l[0][1] + (x + 0.5) / F.w * (l[1][1] - l[0][1]), alt: F.alt[i], nord: F.nord[i] / 100, q: llegeixPatro(F.pat[i * 3], F.pat[i * 3 + 1], F.pat[i * 3 + 2]),
+      and: q === 1, g: res.val[i], d: passat || avuiIso(), passat: !!passat, im: passat || !F.im[q] ? null : { data: F.im[q].data, vist: !!(inf >> 4) }, historia: historia, popup: pop, ample: op.leaflet.getSize().x, alcada: op.leaflet.getSize().y };
+  }
   function htmlPunt(o) {
+    var t = textPunt(o), mes = Number((passat || avuiIso()).slice(5, 7));
+    return t && mode === 'total' && window.GruixEvolucio && (mes < 6 || mes > 10) ? t + '<br>' + window.GruixEvolucio.boto(o.lat, o.lon, o.alt) : t;
+  }
+  // Línia de la fitxa del punt (punt.js): el mateix valor que pinta el mapa i entre quins gruixos cauen 8 de cada 10 casos
+  function textPunt(o) {
     if (!engegat || !res || error) { return ''; }
-    var F = res.F, l = op.mapa.limits, x = Math.floor((o.lon - l[0][1]) / (l[1][1] - l[0][1]) * F.w);
-    var y = Math.floor((mercY(l[1][0]) - mercY(o.lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * F.h);
-    if (x < 0 || y < 0 || x >= F.w || y >= F.h) { return ''; }
-    var i = y * F.w + x, inf = F.inf[i], q = (inf & 15) >= PAR ? 1 : 0, g = res.val[i];
+    var F = res.F, i = pixel(o.lat, o.lon); if (i < 0) { return ''; }
+    var inf = F.inf[i], q = (inf & 15) >= PAR ? 1 : 0, g = res.val[i];
     if (!inf || F.alt[i] < F.M.z_min) { return ''; }
     if (mode !== 'total') { return dia24 && dia24.quin === mode ? punt24(dia24.val[i]) : ''; }
     if (!g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + (inf >> 4 ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
@@ -1076,5 +1106,5 @@
     return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(rodo5(m.p10)) + ' i ' + nf(rodo5(m.p90)) + '\u00a0cm</span>' +
       (MOTIUS[motiu(F, i)] ? ' <span>' + MOTIUS[motiu(F, i)] + '</span>' : '') + '</small>';
   }
-  arrel.Gruix = { nucli: nucli, engega: engega, atura: atura, falla: falla, zona: zona, llocs: llocs, evolucio: evolucio, ruta: ruta, imatge: imatge, htmlPunt: htmlPunt };
+  arrel.Gruix = { nucli: nucli, engega: engega, atura: atura, falla: falla, zona: zona, llocs: llocs, evolucio: evolucio, ruta: ruta, imatge: imatge, htmlPunt: htmlPunt, punt: punt };
 })(typeof window !== 'undefined' ? window : this);
