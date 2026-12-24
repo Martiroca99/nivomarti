@@ -45,6 +45,7 @@ PAGINES = ['', 'clima.html', 'muntanya.html', 'hidrologia.html', 'laboratori.htm
 # A més del mòbil, les pàgines en català també a l'ordinador (menús desplegables, columnes, taules amples)
 ORDINADOR = {'width': 1366, 'height': 860}
 IDIOMES = ['', 'es/', 'en/']
+JPG_MAX = 60000          # px d'alt per fitxer
 BLANC_MIN = 1.5          # franja d'un sol color més alta que 1,5 pantalles = zona en blanc
 AVUI = dt.datetime.now(dt.timezone.utc)
 
@@ -67,6 +68,7 @@ JS_PROBLEMES = r'''() => {
     if (el.closest('svg, canvas, .leaflet-container, .maplibregl-map, script, style, [hidden], [aria-hidden="true"]')) { continue; }
     if (!visible(el)) { continue; }
     const r = el.getBoundingClientRect(), c = getComputedStyle(el);
+    if (r.width <= 1 && r.height <= 1) { continue; }   // text només per a lectors de pantalla (caixa d'1 px)
     if (c.position === 'fixed' && (r.right <= 0 || r.left >= vw)) { continue; }   // menús amagats fora de pantalla
     // On és el text de veritat (una caixa pot cabre i el text sortir-ne, p. ex. amb white-space: nowrap)
     if (ambText(el) && !dinsScroll(el)) {
@@ -107,6 +109,9 @@ JS_REVISA = r'''(idioma) => {
   const FORA = 'svg, canvas, .leaflet-container, .maplibregl-map, script, style, noscript, [hidden], [aria-hidden="true"], #portada, .sr-only';
   // Elements fixos o enganxosos (capçaleres, avisos) tapen contingut a propòsit en fer scroll: fora
   const flotant = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p).position; if (s === 'fixed') return true; } return false; };
+  // Un menú desplegable fet amb <details> (p. ex. «Altres regions») s'obre a propòsit damunt del que hi ha a sota
+  const desplegable = el => { const d = el.closest('details'); if (!d || el.closest('summary')) return false;
+    for (let p = el; p && p !== d; p = p.parentElement) { if (getComputedStyle(p).position === 'absolute') return true; } return false; };
   // Dins d'un <details> tancat (fora del summary) o d'un avantpassat transparent: no es veu
   const amagat = el => { const d = el.closest('details:not([open])'); if (d && !el.closest('summary')) return true;
     for (let p = el; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (Number(c.opacity) < 0.05 || c.visibility === 'hidden') return true; } return false; };
@@ -119,7 +124,7 @@ JS_REVISA = r'''(idioma) => {
   for (let n = tw.nextNode(); n; n = tw.nextNode()) {
     if (n.textContent.trim().length < 2) continue;
     const el = n.parentElement;
-    if (!el || el.closest(FORA) || !visible(el) || flotant(el) || amagat(el)) continue;
+    if (!el || el.closest(FORA) || !visible(el) || flotant(el) || desplegable(el) || amagat(el)) continue;
     const rg = document.createRange(); rg.selectNodeContents(n);
     for (const q of rg.getClientRects()) if (q.width > 2 && q.height > 4) linies.push({ n, el, l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY });
   }
@@ -245,7 +250,7 @@ def main():
                 alt = pg.evaluate('window.innerHeight')
                 total = pg.evaluate('document.documentElement.scrollHeight')
                 y = 0
-                while y < total and y < 60000:
+                while y < total and y < 120000:
                     pg.evaluate(f'window.scrollTo(0, {y})')
                     pg.wait_for_timeout(250)
                     y += int(alt * 0.8)
@@ -281,7 +286,10 @@ def main():
                 for a, b in franges_blanques(im, alt):
                     res['problemes'].append(f'zona en blanc de {b - a} px (de {a} a {b} px des de dalt)')
                 res['alt'] = im.height
-                im.save(SORTIDA / res['fitxer'], quality=72, optimize=True, progressive=True)
+                # Un JPG no pot fer més de 65.500 px d'alt (com-funciona amb tots els plecs oberts hi arriba): la resta va en un altre fitxer
+                for k, dalt in enumerate(range(0, im.height, JPG_MAX)):
+                    tros = im.crop((0, dalt, im.width, min(im.height, dalt + JPG_MAX)))
+                    tros.save(SORTIDA / (res['fitxer'] if k == 0 else f'{nom}_{k + 1}.jpg'), quality=72, optimize=True, progressive=True)
                 sencera.unlink()
             except Exception as e:
                 res['problemes'].append(f'no s\'ha pogut capturar: {str(e)[:200]}')
