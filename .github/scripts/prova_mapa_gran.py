@@ -195,7 +195,7 @@ def un(base, dades, cas):
             p.wait_for_selector('.fa-full.si .gx-full')
             p.wait_for_timeout(450)
         obre()
-        falten = [s for s in ['[data-mode=total]', '[data-mode=nova]', '[data-mode=canvi]', '[data-dia]', '[data-tif]', '[data-envia]', 'a[href*="gruix-estimat"]'] + ([] if 'andorra' in pag else ['[data-film]'])
+        falten = [s for s in ['[data-mode=total]', '[data-mode=nova]', '[data-mode=canvi]', '[data-dia]', '[data-tif]', '[data-envia]', '[data-fiable]', 'a[href*="gruix-estimat"]'] + ([] if 'andorra' in pag else ['[data-film]'])
                   if not p.query_selector('.gx-full ' + s)]
         if falten:
             errors.append('%s: al full hi falten opcions: %s' % (nom, ' '.join(falten)))
@@ -206,6 +206,15 @@ def un(base, dades, cas):
         p.wait_for_selector('.fa-full', state='detached')
         if not p.query_selector('.mapa-gran'):
             errors.append('%s: «enrere» amb el full obert també tanca el mapa' % nom)
+        obre()
+        p.click('.gx-full [data-fiable]')     # «On és més fiable»: tres colors en lloc del gruix, i es torna enrere igual
+        p.wait_for_selector('.fa-full', state='detached')
+        p.wait_for_selector('.gx-tira .gx-fiable-tira')
+        mira(p, 'on és més fiable', MAX_TIRA)
+        obre()
+        p.click('.gx-full [data-fiable]')
+        p.wait_for_selector('.fa-full', state='detached')
+        p.wait_for_selector('.gx-tira .gx-escala')
         for que in ('nova', 'canvi'):
             obre()
             p.click('.gx-full [data-mode=%s]' % que)
