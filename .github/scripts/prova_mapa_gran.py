@@ -136,9 +136,11 @@ def fitxa(base, dades, cas):
         p.evaluate("document.getElementById('boto-gruix').click()")
         p.wait_for_selector('.anom-fora .ga')
         p.evaluate("document.getElementById('mapa-int').scrollIntoView({block: 'center'})")
-        for _ in range(2):     # el primer clic obre la zona i el segon, el punt
+        for _ in range(5):     # el primer clic obre la zona, i el mapa s'hi mou; el següent, el punt
             p.mouse.click(*p.evaluate(PUNT_PINTAT))
-            p.wait_for_timeout(900)
+            p.wait_for_timeout(1500)
+            if p.query_selector('.leaflet-popup [data-ge]'):
+                break
         p.click('.leaflet-popup [data-ge]')
         p.wait_for_selector('.leaflet-popup .ge:not(.ge-espera) .ge-h')
         p.click('.ge [data-any="2021"]')
