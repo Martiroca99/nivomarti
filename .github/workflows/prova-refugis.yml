@@ -1,0 +1,45 @@
+name: Prova refugis (temporal)
+on: { push: { branches: [claude/project-thread-nu2i2u], paths: [.github/workflows/prova-refugis.yml] } }
+permissions: { contents: read }
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          while read -r u; do [ -z "$u" ] && continue; echo "### $u"
+          curl -sSL -m 20 -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36' -o /tmp/p -w '%{http_code} %{url_effective}\n' "$u" 2>&1 | tail -2
+          grep -aoim1 '<title[^>]*>[^<]*' /tmp/p | head -1; rm -f /tmp/p; h=$(echo "$u" | cut -d/ -f3); echo "dns: $(dig +short "$h" | tr '\n' ' ')"
+          done <<'L'
+          http://refugidelfornet.es/
+          https://refugidelfornet.es/
+          http://www.refugicertascan.cat
+          https://refugicertascan.cat/
+          https://www.feec.cat/fem-muntanya/refugis/refugi/refugi-de-certascan/
+          http://www.santjoandelerm.com/basseta.htm
+          http://www.santjoandelerm.com/
+          https://www.montferrercastellbo.cat/el-municipi/turisme/campings-i-refugis/refugi-la-basseta
+          https://www.catalunya.com/la-basseta-17-13006-51?language=ca
+          http://www.talim.cat/organitzacio/refugi-ras-de-conques
+          https://www.catalunya.com/ras-de-conques-17-13006-84?language=ca
+          https://www.catalunya.com/ca/continguts/allotjaments/ras-de-conques-17-13006-84
+          https://www.catalunya.com/bassa-dolles-era-piusa-17-13006-8?language=ca
+          https://www.catalunya.com/ca/continguts/allotjaments/bassa-dolles-era-piusa-17-13006-8
+          http://www.lleidatur.com/Turismo/Visita/Refugi-Bassa-dOles-Era-Piusa/6549.aspx
+          https://www.lacentralderefugis.com/refugios/conangles/
+          https://www.lacentralderefugis.com/refugios/restanca/
+          http://eraportadaran.com/refugi-de-conangles/
+          https://www.visitvaldaran.com/ca/item/refugi-restanca-2/
+          https://www.visitvaldaran.com/en/refuges/refugi-de-conangles/
+          https://www.visitvaldaran.com/ca/refuges/refugi-de-conangles/
+          https://www.visitvaldaran.com/en/item/refugi-conangles-2/
+          https://www.niudelaliga.cat/
+          https://www.cavallsdelvent.com/ca/project/refugio-niu-de-laliga
+          https://www.refugicomesderubio.com/
+          https://turisme.pallarssobira.cat/serveis/refugi-comes-de-rubio/
+          https://turisme.pallarssobira.cat/sector/refugis/
+          http://rasosdepeguerarefugi.blogspot.com.es/
+          https://xaletrefugirasosdepeguera.wordpress.com/
+          https://refugisdecatalunya.com/product/xalet-refugi-rasos-peguera/
+          https://refugisdecatalunya.com/
+          L
