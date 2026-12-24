@@ -14,7 +14,8 @@ Sentinel-2 sempre per davant (com a tot el web):
   - aigua a la neu: estimació experimental (Sentinel-2 + estacions, dades/swe_alta.json), només l'ordre de magnitud
     (fmt_aprox), la mateixa xifra que hidrologia.html; sense % d'ERA5-Land (no validat, mètode en revisió);
   - MODIS (dades/clima/) només com a context històric des del 2000: posició entre els hiverns acabats;
-  - gruix mesurat a les estacions de 2.000 m o més (dades/gruix/dies/, scripts/gruix_estacions.py);
+  - gruix mesurat a les estacions de 2.000 m o més (dades/gruix/dies/) i, a part i com a estimació, el canvi als cims amb fitxa
+    (scripts/gruix_estacions.py i gruix_cims.js);
   - fusió (dades/fusio.json).
 """
 import datetime as dt
@@ -36,6 +37,7 @@ VISIBLE_MIN = 90      # % visible perquè una imatge Sentinel-2 compti (les ennu
 DIES_MIN = 5          # la imatge de comparació ha de ser com a mínim 5 dies més antiga
 CANVI = 100           # km²: per sota, la setmana es considera estable (soroll entre imatges: mediana 68, p80 104 km²; dades/validacio_productes.json)
 PRIMERA_GRUIX = '2026-12-21'      # les cròniques anteriors, sense el paràgraf del gruix de les estacions, es queden com estaven
+PRIMERA_ON = '2026-12-28'         # a partir d'aquesta: on puja i on baixa a les estacions, i el canvi estimat als cims
 MIN_NORMAL = 5        # % nevat habitual mínim per comparar amb l'habitual (a la tardor és massa soroll)
 
 MESOS = {
@@ -165,6 +167,19 @@ def prep(p, nom, l):
 def a_zona(z, l):
     """La zona darrere de «on … és»: en català amb «a» («és a l'Aran»); en castellà i anglès la preposició ja és a la plantilla."""
     return prep('a', zona(z, l), l) if l == 'ca' else zona(z, l)
+
+
+EN = {'ca': 'a', 'es': 'en', 'en': 'in'}
+
+
+def on_zona(z, l):
+    """«a l'Aran», «en Arán», «in Aran»."""
+    return prep(EN[l], zona(z, l), l)
+
+
+def a_cim(k, l):
+    """«al Montardo», «a la Pica d'Estats», «en el Montardo», «at Montardo»."""
+    return prep('at' if l == 'en' else EN[l], CIM_NOM[k][IDI.index(l)], l)
 
 
 def cap(t):
@@ -605,9 +620,14 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         x['swe'] = s
     area = km * 100 / z1['pct_nevat'] if z1.get('pct_nevat') else None
     # Gruix mesurat a les estacions altes: de diumenge a diumenge (dades/gruix/dies/, ja refet pel mateix workflow)
-    g = gruix_estacions.compara(dilluns - dt.timedelta(days=8), dilluns - dt.timedelta(days=1)) if dilluns.isoformat() >= PRIMERA_GRUIX else None
+    diumenge, amb_on = dilluns - dt.timedelta(days=1), dilluns.isoformat() >= PRIMERA_ON
+    g = gruix_estacions.compara(diumenge - dt.timedelta(days=7), diumenge, amb_on) if dilluns.isoformat() >= PRIMERA_GRUIX else None
     if g:
         x['gruix'] = g
+    # L'estimació acompanya les mesures: sense mesures, o si no hi ha neu enlloc, no surt
+    gc = gruix_estacions.compara_cims(diumenge) if g and amb_on and max(g['cm'], g['cm0']) >= 3 else None
+    if gc:
+        x['gruix_cims'] = gc
     ep = episodi_setmana(D.episodis, dilluns) if amb_episodi else None
     if ep:
         x['episodi'] = {k: ep.get(k) for k in ('id', 'tipus', 'inici', 'fi', 'km2', 'classe', 'rang', 'rang_temporada')}
@@ -688,8 +708,11 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             p.append(t2 + L['punt'])
             tipus.append('cota')
         if g:
-            p.append(gruix_estacions.frase(g, l, data_txt))
+            p.append((gruix_estacions.frase_mesurat if amb_on else gruix_estacions.frase)(g, l, data_txt))
             tipus.append('gruix')
+        if gc:
+            p.append(gruix_estacions.frase_cims(gc, l, a_cim, on_zona, list(ZONA_CURT)))
+            tipus.append('gruix_cims')
         # 3. Respecte a l'habitual: Sentinel-2 (la xifra de la portada); MODIS només per situar-ho entre els 25 hiverns
         if h and area and 100 * h['mitjana'] / area >= MIN_NORMAL:
             t3 = f(L['pos1' if h['lloc'] == 1 else 'posn' if h['lloc'] == h['de'] else 'pos'], data_txt(h['dia'], l), rang(h['lloc'], l), h['de']) if h.get('lloc') else ''

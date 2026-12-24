@@ -186,6 +186,8 @@ export function crea(ctx) {
 
     const viu = () => !F.tancat && mapa.getLayer('neu2');
     const opaca = (id, v) => { mapa.setPaintProperty(id, 'raster-opacity-transition', { duration: 0, delay: 0 }); mapa.setPaintProperty(id, 'raster-opacity', v); };
+    // El detall de quan el mapa és quiet (neu3d.js) repinta el terreny molt fi: mentre passen els dies, no; en pausa, sí
+    const detall = (si) => { E.passa = !si; if (si) { ctx.demanaDetall(); } else { ctx.aturaDetall(); } };
     // La neu d'aquest dia, sencera, a la capa que no es veu
     function prepara(k) {
       if (F.prep && F.prep.k === k) { return F.prep.p; }
@@ -225,14 +227,15 @@ export function crea(ctx) {
       F.velles = F.velles.filter((c) => c !== E.clau).concat(E.clau); while (F.velles.length > 3) { const c = F.velles.shift(); if (c !== 'avui') { ctx.oblida(c); } }
     }
     async function ves(k) {
-      const torn = ++F.torn; if (k === F.i) { return true; }
+      const torn = ++F.torn; if (k === F.i) { if (!F.juga) { detall(true); } return true; }
+      detall(false);
       const lent = setTimeout(() => { if (torn === F.torn && viu()) { B.nota.textContent = T.carrega; } }, 900);
-      try { while (!(await prepara(k)) && torn === F.torn && viu()) { /* s'ha de tornar a preparar */ } } catch (e) { if (torn === F.torn && viu()) { para(); F.prep = null; B.nota.textContent = T.ko; } return false; } finally { clearTimeout(lent); }
+      try { while (!(await prepara(k)) && torn === F.torn && viu()) { /* s'ha de tornar a preparar */ } } catch (e) { if (torn === F.torn && viu()) { para(); detall(true); F.prep = null; B.nota.textContent = T.ko; } return false; } finally { clearTimeout(lent); }
       if (torn !== F.torn || !viu()) { return false; }
-      canvia(k); return true;
+      canvia(k); if (!F.juga) { detall(true); } return true;
     }
     async function juga() {
-      F.juga = true; B.icona('pausa');
+      F.juga = true; detall(false); B.icona('pausa');
       if (F.i < 0 || F.i >= llista.length - 1) { if (!(await ves(0))) { return; } }
       while (F.juga && F.i < llista.length - 1) {
         const torn = F.torn, k = F.i + 1;
@@ -242,7 +245,7 @@ export function crea(ctx) {
       }
       if (viu()) { para(true); }
     }
-    function para(fi) { if (F.juga) { F.juga = false; F.torn++; } B.icona(fi === true || F.i === llista.length - 1 ? 'torna' : 'play'); if (!F.tancat && F.i >= 0) { ctx.desaURL(); } }
+    function para(fi) { if (F.juga) { F.juga = false; F.torn++; detall(true); } B.icona(fi === true || F.i === llista.length - 1 ? 'torna' : 'play'); if (!F.tancat && F.i >= 0) { ctx.desaURL(); } }
     function tanca() { return F.tancat ? tancant : (tancant = treu()); }
     async function treu() {
       para(); F.torn++; F.prep = null; F.tancat = true; actiu = null; B.treu(); dada.classList.remove('gran');
@@ -254,7 +257,7 @@ export function crea(ctx) {
         if (dada.innerHTML === vell) { dada.innerHTML = nou; }
       }
       opaca('neu', 1); if (mapa.getLayer('neu2')) { mapa.removeLayer('neu2'); mapa.removeSource('neu2'); }
-      E.film = false;   // ara sí que s'hi pot posar el gra: abans, tornaria a demanar la neu a mig canvi
+      detall(true); E.film = false;   // ara sí que s'hi pot posar el gra: abans, tornaria a demanar la neu a mig canvi
       F.velles.forEach((c) => { if (c !== 'avui' && c !== E.clau) { ctx.oblida(c); } });
     }
     actiu = { tipus: 'hivern', para, tanca, ves: (k) => { para(); ves(k); }, llista, refes: () => { F.prep = null; mapa.getSource(F.davant).setTiles([ctx.urlNeu(E.clau)]); }, estat: () => ({ i: F.i, juga: F.juga, davant: F.davant }) };
