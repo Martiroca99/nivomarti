@@ -3,7 +3,7 @@
 //   dem://z/x/y          relleu Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, codificació
 //                        Terrarium; on no n'hi ha, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, espera} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau} · {tipus:'espera', espera}
+// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, espera} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau} · {tipus:'espera', espera} · {tipus:'oblida', clau}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
@@ -456,6 +456,17 @@ async function perfil(punts, clau) {
   return out;
 }
 
+// Una data que ja no es mira: les seves imatges (uns 9 MB cadascuna) es deixen anar, tret de les que també fa servir una altra data
+function oblida(clau) {
+  const c = capes[clau]; if (!c) { return; }
+  delete capes[clau];
+  c.parts.forEach((p) => {
+    if (Object.values(capes).some((q) => q.parts.some((r) => r.url === p.url))) { return; }
+    const im = imatges[p.url]; delete imatges[p.url]; delete pecesNeu[p.url]; delete pixNeu[p.url];
+    if (im) { im.then((b) => setTimeout(() => b.close(), 10000), () => {}); }   // les tessel·les a mig fer encara la poden necessitar
+  });
+}
+
 self.onmessage = async (e) => {
   const d = e.data;
   if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; ESPERA = d.espera || 0; return; }
@@ -464,6 +475,7 @@ self.onmessage = async (e) => {
     return;
   }
   if (d.tipus === 'espera') { ESPERA = d.espera; return; }
+  if (d.tipus === 'oblida') { oblida(d.clau); return; }
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {

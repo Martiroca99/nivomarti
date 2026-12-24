@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=5717ad6d"></script>
+  <script src="i18n/en.js?v=8badb0f6"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
@@ -65,6 +65,17 @@ a.n3-cim-enl-sec{background:none;color:var(--neu);border:1.5px solid var(--neu)}
 html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 @media (prefers-color-scheme:dark){html:not([data-tema="clar"]) a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}}
 .n3-cim-pop .maplibregl-popup-content{padding:12px 14px}
+.n3-cim-pop{z-index:3}
+.n3-cim-files dt .beta{margin-left:3px}
+.n3-cim-peu{margin:0;font-size:.76rem;line-height:1.45;color:var(--suau);text-align:justify;hyphens:auto}
+.n3-cim-peu a{color:var(--neu);text-decoration:underline;text-underline-offset:2px}
+.n3-punt .n3-punt-alt{font-size:1.5rem;font-weight:700;color:var(--neu);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.n3-punt-cara{font-size:.95rem;font-weight:600}
+.n3-punt-lloc{margin-top:-6px;font-size:.84rem}
+.n3-punt-dia{margin-top:4px;font-size:.9rem}
+.n3-punt-dia span{font-weight:400;color:var(--suau)}
+.n3-punt-marca{width:16px;height:16px;border-radius:50%;background:#ff9f1c;border:3px solid #fff;box-shadow:0 0 0 1px rgba(8,17,32,.45),0 2px 8px rgba(8,17,32,.5);pointer-events:none}
+.fa-full-cim .n3-punt .n3-punt-alt{font-size:1.75rem}
 .fa-full-cim .n3-cim{font-size:.98rem;gap:10px;min-width:0}
 .fa-full-cim .n3-cim-cap{padding-right:44px}
 .fa-full-cim .n3-cim-nom{font-size:1.15rem}
@@ -636,6 +647,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <label><input type="radio" name="n3-capa" value="sol"> <span>Winter sun hours</span></label>
       <label><input type="radio" name="n3-capa" value="gruix"> <span>Estimated snow depth</span></label>
     </div>
+    <label><input type="checkbox" id="n3-cmp"> <span>Compare two dates</span></label>
     <label><input type="checkbox" id="n3-mode"> <span>Snow in map colours</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Peak names</span></label>
     <label><input type="checkbox" id="n3-cams" checked> <span>Webcams</span></label>
@@ -643,6 +655,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
   <p class="nota-grafic n3-capa-nota" id="n3-capa-nota" hidden></p>
+  <p class="nota-grafic n3-capa-nota" id="n3-cmp-nota" aria-live="polite" hidden></p>
 
   <div class="n3-ruta">
     <div class="n3-ruta-cap">
@@ -677,6 +690,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Snow and terrain are lit with the real position of the sun at the time you look at the map. With the “Terrain” background, colours go from meadow (valleys) to rock (peaks).</li>
       <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image: the snow to trust is the Sentinel-2 layer.</li>
       <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
+      <li><b>Tap any point:</b> you get the altitude, which way the slope faces, whether the satellite sees snow and the estimated depth with its margin, with the same values as the maps on the home page and «In the mountains». It says nothing about avalanche danger: for that, see the ICGC <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche bulletin</a> and <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex Allaus</a>.</li>
+      <li><b>Compare two dates:</b> the line separates two dates, and you can drag it while you turn the map. Both are weekly maps, from November to May since 2017, so that like is compared with like: that is why the latest date shows less detail than on the normal map.</li>
       <li><b>Webcams:</b> in blue, those of <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), with the live image; in grey, 360° cameras from Roundshot and 3Cat, which have no open licence and open on their own website. Positions are approximate.</li>
       <li><b>Your route:</b> the GPX is read in your browser and is not sent anywhere. Every 25 m it looks up elevation and slope (GLO-30, ~30 m; steepest slope within ~60 m) and whether there is snow, as in “Plan your outing”. The snow is from the day you have selected.</li>
       <li><b>Winter sun hours:</b> hours of direct sun on 21 December on a clear day, computed every 5 minutes from the sun’s position and the shadows cast by mountains up to 40 km away. It shows why snow lasts on north-facing slopes. <a href="en/com-funciona.html#terreny">How it is computed</a>.</li>
@@ -704,6 +719,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=50" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=51" onerror="n3SensePrograma()"></script>
 </body>
 </html>

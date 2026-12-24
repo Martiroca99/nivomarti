@@ -913,7 +913,9 @@
       return calcula(fix, per);
     }).then(function (r) {
       cv.getContext('2d').putImageData(r.img, 0, 0);
-      return { cv: cv, limits: o.mapa.limits, classes: CLASSES, t: r.t, retallat: !r.vella[0], error: r.F.V.prova.error };
+      // F.inf i F.im canvien quan es calcula un altre dia: cada imatge en guarda la seva còpia per poder dir el valor d'un punt
+      var F = r.F, C = { F: F, l: o.mapa.limits, val: r.val, vella: r.vella, inf: F.inf.slice(), im: F.im.map(function (I) { return I && { data: I.data }; }) };
+      return { cv: cv, limits: o.mapa.limits, classes: CLASSES, t: r.t, retallat: !r.vella[0], error: F.V.prova.error, punt: function (lat, lon) { return valorPunt(C, lat, lon); } };
     });
   }
   function zona() { if (engegat && res && !error) { pintaLlegenda(); } }   // també quan la zona es tria tocant el mapa
@@ -978,21 +980,28 @@
       b.parentNode.insertAdjacentHTML('beforeend', '<span role="status">No s\'ha pogut baixar. Torna-ho a provar.</span>');
     }).then(function () { b.removeAttribute('aria-busy'); });
   }
+  // Valor del gruix total en un punt: el del píxel que es pinta. C: {F, l (límits), val, vella, inf, im}. null si allà no es calcula.
+  // vist: què hi veia la imatge (0 = sense neu); nou: ha nevat després de la imatge; p10 i p90: on cauen 8 de cada 10 casos
+  function valorPunt(C, lat, lon) {
+    var F = C.F, l = C.l, x = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * F.w);
+    var y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * F.h);
+    if (x < 0 || y < 0 || x >= F.w || y >= F.h) { return null; }
+    var i = y * F.w + x, inf = C.inf[i], q = (inf & 15) >= PAR ? 1 : 0;
+    if (!inf || F.alt[i] < F.M.z_min) { return null; }
+    var g = C.val[i], m = interval6(F.V, g), vist = inf >> 4;
+    return { i: i, g: g, vist: vist, nou: g > 0 && !C.vella[q] && !vist, data: C.im[q] && C.im[q].data, p10: rodo5(m.p10), p90: rodo5(m.p90), alt: F.alt[i] };
+  }
   // Línia de la fitxa del punt (punt.js): el mateix valor que pinta el mapa i entre quins gruixos cauen 8 de cada 10 casos
   function htmlPunt(o) {
     if (!engegat || !res || error) { return ''; }
-    var F = res.F, l = op.mapa.limits, x = Math.floor((o.lon - l[0][1]) / (l[1][1] - l[0][1]) * F.w);
-    var y = Math.floor((mercY(l[1][0]) - mercY(o.lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * F.h);
-    if (x < 0 || y < 0 || x >= F.w || y >= F.h) { return ''; }
-    var i = y * F.w + x, inf = F.inf[i], q = (inf & 15) >= PAR ? 1 : 0, g = res.val[i];
-    if (!inf || F.alt[i] < F.M.z_min) { return ''; }
-    if (mode !== 'total') { return dia24 && dia24.quin === mode ? punt24(dia24.val[i]) : ''; }
-    if (!g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + (inf >> 4 ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
-    var m = interval6(F.V, g);
-    var cap = '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + rodo(g) + '</span></b> ' + BETA + '<br><small>';
-    if (!res.vella[q] && !(inf >> 4)) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge del ' + dia(F.im[q].data)) + '</span></small>'; }
-    return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(rodo5(m.p10)) + ' i ' + nf(rodo5(m.p90)) + '\u00a0cm</span>' +
-      (F.alt[i] > 2700 ? ' <span>Per sobre de 2.700\u00a0m no hi ha cap estació per comprovar-ho.</span>' : '') + '</small>';
+    var F = res.F, v = valorPunt({ F: F, l: op.mapa.limits, val: res.val, vella: res.vella, inf: F.inf, im: F.im }, o.lat, o.lon);
+    if (!v) { return ''; }
+    if (mode !== 'total') { return dia24 && dia24.quin === mode ? punt24(dia24.val[v.i]) : ''; }
+    if (!v.g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + (v.vist ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
+    var cap = '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + rodo(v.g) + '</span></b> ' + BETA + '<br><small>';
+    if (v.nou) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge del ' + dia(v.data)) + '</span></small>'; }
+    return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(v.p10) + ' i ' + nf(v.p90) + '\u00a0cm</span>' +
+      (v.alt > 2700 ? ' <span>Per sobre de 2.700\u00a0m no hi ha cap estació per comprovar-ho.</span>' : '') + '</small>';
   }
   arrel.Gruix = { nucli: nucli, engega: engega, atura: atura, falla: falla, zona: zona, llocs: llocs, evolucio: evolucio, ruta: ruta, imatge: imatge, htmlPunt: htmlPunt };
 })(typeof window !== 'undefined' ? window : this);
