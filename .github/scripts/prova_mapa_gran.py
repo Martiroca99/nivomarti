@@ -30,6 +30,7 @@ MAX_TIRA = 0.22         # alçada de la tira, dret (amb la temporada en marxa, q
 MAX_ZONES = 0.03        # part de la superfície de les zones que poden tapar els controls
 CASOS = [('index.html', 320, 640), ('index.html', 390, 844), ('index.html', 430, 932), ('index.html', 844, 390),
          ('es/index.html', 320, 640), ('en/index.html', 360, 740), ('andorra/index.html', 375, 667)]
+FITXA = [('index.html', 1280, 720), ('en/index.html', 1440, 900)]
 
 MESURA = """() => {
   const m = document.querySelector('.mapa-gran'); if (!m) { return null; }
@@ -74,6 +75,19 @@ class Silenci(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# Un píxel amb gruix pintat, com més al mig millor, dins d'una zona i sense cap botó a sobre (el contorn d'Andorra porta a la seva pàgina): [x, y] de la pantalla
+PUNT_PINTAT = """() => {
+  const cv = document.querySelector('.leaflet-gruix-pane canvas'), r = cv.getBoundingClientRect(), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, l = [];
+  for (let y = 60; y < innerHeight - 60; y += 6) for (let x = 20; x < innerWidth - 20; x += 6) {
+    const a = Math.floor((x - r.left) / r.width * cv.width), b = Math.floor((y - r.top) / r.height * cv.height);
+    if (a > 0 && b > 0 && a < cv.width && b < cv.height && d[(b * cv.width + a) * 4 + 3]) l.push([Math.hypot(x - innerWidth / 2, y - innerHeight / 2), x, y]);
+  }
+  l.sort((p, q) => p[0] - q[0]);
+  const bo = l.find(([, x, y]) => { const e = document.elementFromPoint(x, y); return e && e.closest('path.zona-contorn'); });
+  return [bo[1], bo[2]];
+}"""
+
+
 def estacions():
     """Lectures cada tres hores dels últims vuit dies: més gruix com més amunt, i uns quants centímetres de neu nova."""
     est = {c: e for c, e in json.load(open(os.path.join(ARREL, 'dades', 'gruix_v6.json'), encoding='utf-8'))['est'].items() if len(c) == 2 and not e['vent']}
@@ -86,7 +100,7 @@ def estacions():
 TESELA = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')     # un píxel
 
 
-def pagina(pw, base, dades, w, h, errors, nom):
+def pagina(pw, base, dades, w, h, errors, nom, mobil=True):
     lect, est = dades
 
     def fora(r):
@@ -100,13 +114,53 @@ def pagina(pw, base, dades, w, h, errors, nom):
             r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(cos))
     exe = os.environ.get('CHROMIUM')
     br = pw.chromium.launch(**({'executable_path': exe} if exe else {}))
-    ctx = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, service_workers='block')
+    ctx = br.new_context(viewport={'width': w, 'height': h}, has_touch=mobil, is_mobile=mobil, service_workers='block')
     ctx.set_default_timeout(20000)
     ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
     ctx.route(lambda u: not u.startswith(base), fora)
     p = ctx.new_page()
     p.on('pageerror', lambda e: errors.append('%s: error de JavaScript: %s' % (nom, e)))
     return br, p
+
+
+def fitxa(base, dades, cas):
+    """A l'ordinador la fitxa del punt va dins del mapa: triar un hivern o tornar enrere no la pot tancar (24-12-2026), i hi ha de cabre."""
+    pag, w, h = cas
+    nom, errors = '%s %dx%d, fitxa' % cas, []
+    with sync_playwright() as pw:
+        br, p = pagina(pw, base, dades, w, h, errors, nom, mobil=False)
+        p.goto(base + pag, wait_until='load')
+        p.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
+        p.wait_for_selector('path.zona-contorn', state='attached')
+        p.wait_for_timeout(1200)
+        p.evaluate("document.getElementById('boto-gruix').click()")
+        p.wait_for_selector('.anom-fora .ga')
+        p.evaluate("document.getElementById('mapa-int').scrollIntoView({block: 'center'})")
+        for _ in range(5):     # el primer clic obre la zona, i el mapa s'hi mou; el següent, el punt
+            p.mouse.click(*p.evaluate(PUNT_PINTAT))
+            p.wait_for_timeout(1500)
+            if p.query_selector('.leaflet-popup [data-ge]'):
+                break
+        p.click('.leaflet-popup [data-ge]')
+        p.wait_for_selector('.leaflet-popup .ge:not(.ge-espera) .ge-h')
+        p.click('.ge [data-any="2021"]')
+        p.wait_for_timeout(600)
+        if not p.query_selector('.leaflet-popup .ge .ge-l.ge-res'):
+            errors.append('%s: triar un hivern tanca la fitxa o no el ressalta' % nom)
+        else:
+            fora = p.evaluate("document.getElementById('mapa-int').getBoundingClientRect().top - document.querySelector('.leaflet-popup').getBoundingClientRect().top")
+            tapat = p.evaluate("""() => { const z = document.getElementById('fitxa-zona').getBoundingClientRect(), f = document.querySelector('.leaflet-popup').getBoundingClientRect();
+              return z.width ? Math.min(z.right, f.right) - Math.max(z.left, f.left) : 0; }""")
+            if tapat > 1 and w >= 1200:
+                errors.append('%s: la fitxa de la zona tapa %d px de l\'evolució' % (nom, tapat))
+            if fora > 1:
+                errors.append('%s: la fitxa surt %d px per dalt del mapa' % (nom, fora))
+            p.click('.ge-torna')
+            p.wait_for_timeout(600)
+            if not p.query_selector('.leaflet-popup [data-ge]'):
+                errors.append('%s: «Torna al punt» tanca la fitxa' % nom)
+        br.close()
+    return errors
 
 
 def capes(base, dades, cas):
@@ -195,10 +249,12 @@ def un(base, dades, cas):
             p.wait_for_selector('.fa-full.si .gx-full')
             p.wait_for_timeout(450)
         obre()
-        falten = [s for s in ['[data-mode=total]', '[data-mode=nova]', '[data-mode=canvi]', '[data-dia]', '[data-tif]', '[data-envia]', '[data-fiable]', 'a[href*="gruix-estimat"]'] + ([] if 'andorra' in pag else ['[data-film]'])
+        falten = [s for s in ['[data-mode=total]', '[data-mode=nova]', '[data-mode=canvi]', '[data-dia]', '[data-tif]', '[data-envia]', '[data-fiable]', 'a[href*="gruix-estimat"]', '.ga-tres', '.ga-zones'] + ([] if 'andorra' in pag else ['[data-film]'])
                   if not p.query_selector('.gx-full ' + s)]
         if falten:
             errors.append('%s: al full hi falten opcions: %s' % (nom, ' '.join(falten)))
+        if p.query_selector('.gx-tira .ga'):
+            errors.append('%s: el resum per altitud és a sobre del mapa' % nom)
         text = p.inner_text('.gx-full')
         if not pag.startswith(('index', 'andorra')) and ('Gruix' in text or 'Opcions' in p.inner_text('.gx-tira')):
             errors.append('%s: textos sense traduir' % nom)
@@ -206,6 +262,25 @@ def un(base, dades, cas):
         p.wait_for_selector('.fa-full', state='detached')
         if not p.query_selector('.mapa-gran'):
             errors.append('%s: «enrere» amb el full obert també tanca el mapa' % nom)
+        obre()
+        p.click('.gx-full .ga-zones summary')
+        p.wait_for_selector('.gx-full .ga-zones td b')
+        p.go_back()
+        p.wait_for_selector('.fa-full', state='detached')
+        # Un punt amb neu: la seva evolució, i tornar a la fitxa (a partir de 700 px el toc també mou el mapa: ho mira fitxa())
+        if w <= 700:
+            p.mouse.click(*p.evaluate(PUNT_PINTAT))
+            p.wait_for_selector('.fa-full.si [data-ge]')
+            p.wait_for_timeout(450)
+            p.click('.fa-full [data-ge]')
+            p.wait_for_selector('.fa-full .ge:not(.ge-espera) .ge-h b')
+            e = p.evaluate("(() => { const g = document.querySelector('.ge'), f = document.querySelector('.fa-full'); return {n: g.querySelectorAll('.ge-h').length, buits: [...g.querySelectorAll('.ge-h b')].filter(b => !/\\d/.test(b.textContent)).length, linies: g.querySelectorAll('path.ge-l').length, ample: f.scrollWidth - f.clientWidth}; })()")
+            if e['n'] < 6 or e['buits'] or e['linies'] != e['n'] or e['ample'] > 1:
+                errors.append('%s: l\'evolució del punt no surt bé: %s' % (nom, e))
+            p.click('.fa-full .ge-torna')
+            p.wait_for_selector('.fa-full [data-ge]')
+            p.go_back()
+            p.wait_for_selector('.fa-full', state='detached')
         obre()
         p.click('.gx-full [data-fiable]')     # «On és més fiable»: tres colors en lloc del gruix, i es torna enrere igual
         p.wait_for_selector('.fa-full', state='detached')
@@ -353,7 +428,7 @@ def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base, dades = 'http://127.0.0.1:%d/' % srv.server_port, estacions()
-    casos = [(f, c) for f, l in ((un, CASOS), (capes, ALTRES), (mou, MOU), (tard, TARD)) for c in l if len(sys.argv) < 2 or sys.argv[1] in '%s %s %dx%d' % ((f.__name__,) + c)]
+    casos = [(f, c) for f, l in ((un, CASOS), (fitxa, FITXA), (capes, ALTRES), (mou, MOU), (tard, TARD)) for c in l if len(sys.argv) < 2 or sys.argv[1] in '%s %s %dx%d' % ((f.__name__,) + c)]
 
     def prova(fc):
         try:

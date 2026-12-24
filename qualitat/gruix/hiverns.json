@@ -1,0 +1,156 @@
+{
+ "que": "Comprovació de gruix-evolucio.js (valida_hiverns.py)",
+ "dades": "2021-11-15 a 2026-12-23, desembre a abril",
+ "hiverns": {
+  "llindar": 10,
+  "estacions_comunes": 22,
+  "biaix_per_hivern": {
+   "2021": -0.1,
+   "2022": -2.2,
+   "2023": -4.1,
+   "2024": -1.4,
+   "2025": 2.7,
+   "2026": -1.6
+  },
+  "parelles": 37319,
+  "error_diferencia": 22.5,
+  "diferencia_mesurada": 39.5,
+  "tot": {
+   "casos": 28476,
+   "be": 0.875,
+   "contrari": 0.1
+  },
+  "fins_2300": {
+   "casos": 16575,
+   "be": 0.897,
+   "contrari": 0.079
+  },
+  "des_de_2300": {
+   "casos": 11901,
+   "be": 0.844,
+   "contrari": 0.13
+  },
+  "hivern_2026_27": {
+   "casos": 1716,
+   "be": 0.911,
+   "contrari": 0.06
+  }
+ },
+ "xarxa": {
+  "estacions_ara": 39,
+  "punts": 630,
+  "hiverns": {
+   "2021": {
+    "canvi": 1.5,
+    "biaix": 0.4,
+    "p90": 3.9
+   },
+   "2022": {
+    "canvi": 0.8,
+    "biaix": 0.2,
+    "p90": 2
+   },
+   "2023": {
+    "canvi": 0.2,
+    "biaix": 0,
+    "p90": 0.7
+   },
+   "2024": {
+    "canvi": 0.5,
+    "biaix": 0.1,
+    "p90": 1.4
+   },
+   "2025": {
+    "canvi": 1.2,
+    "biaix": -0.4,
+    "p90": 3.5
+   }
+  }
+ },
+ "altituds": {
+  "zona": {
+   "tot": {
+    "casos": 5570,
+    "estacions": 27,
+    "dins": 0.814,
+    "dins_mitjana_estacions": 0.816,
+    "error": 24.7,
+    "mesura": 50.4
+   },
+   "1650-1980": {
+    "casos": 582,
+    "estacions": 4,
+    "dins": 0.832,
+    "dins_mitjana_estacions": 0.8,
+    "error": 18.2,
+    "mesura": 38.9
+   },
+   "1900-2300": {
+    "casos": 3042,
+    "estacions": 14,
+    "dins": 0.798,
+    "dins_mitjana_estacions": 0.803,
+    "error": 25.7,
+    "mesura": 57.2
+   },
+   "2300-2550": {
+    "casos": 2131,
+    "estacions": 10,
+    "dins": 0.83,
+    "dins_mitjana_estacions": 0.842,
+    "error": 24.2,
+    "mesura": 41.8
+   },
+   "per_hivern": {
+    "2021": 0.661,
+    "2022": 0.901,
+    "2023": 0.867,
+    "2024": 0.807,
+    "2025": 0.838,
+    "2026": 0.98
+   }
+  },
+  "tot": {
+   "tot": {
+    "casos": 3049,
+    "estacions": 14,
+    "dins": 0.704,
+    "dins_mitjana_estacions": 0.675,
+    "error": 32.7,
+    "mesura": 50.4
+   },
+   "1650-1980": {
+    "casos": 278,
+    "estacions": 2,
+    "dins": 0.626,
+    "dins_mitjana_estacions": 0.515,
+    "error": 28.5,
+    "mesura": 26.3
+   },
+   "1900-2300": {
+    "casos": 1659,
+    "estacions": 7,
+    "dins": 0.786,
+    "dins_mitjana_estacions": 0.785,
+    "error": 27.8,
+    "mesura": 58.6
+   },
+   "2300-2550": {
+    "casos": 1348,
+    "estacions": 6,
+    "dins": 0.614,
+    "dins_mitjana_estacions": 0.6,
+    "error": 38.3,
+    "mesura": 39.6
+   },
+   "per_hivern": {
+    "2021": 0.388,
+    "2022": 0.857,
+    "2023": 0.763,
+    "2024": 0.731,
+    "2025": 0.761,
+    "2026": 0.974
+   }
+  }
+ }
+}

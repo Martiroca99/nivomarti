@@ -69,6 +69,9 @@ jobs:
       # L'encert publicat ha de comparar cada estació amb un càlcul que no l'ha fet servir, i «On és més fiable» amb el que s'ha mesurat
       - name: Encert del mapa de gruix
         run: python3 .github/scripts/prova_encert.py
+      # L'evolució d'un punt ha de donar el mateix que el mapa d'aquell dia, i el web, dir les xifres de valida_hiverns.py
+      - name: Gruix per altitud i evolució d'un punt
+        run: node .github/scripts/prova_evolucio.js && python3 .github/scripts/prova_gruix_vist.py
       # La xifra d'un punt surt de les peces del relleu i el patró: han de dir el mateix que els fitxers sencers
       - name: Peces del mapa de gruix al dia
         run: python3 scripts/gruix_peces.py --comprova
