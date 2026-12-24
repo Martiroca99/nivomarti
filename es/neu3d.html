@@ -681,7 +681,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. En amarillo, lo que tapaban las nubes.</li>
       <li><b>Semanas anteriores:</b> los mapas semanales de «La temporada semana a semana» (portada): para cada píxel, la última observación sin nubes de los 14 días anteriores, con una resolución de unos 150 m. Por eso son más borrosos que la última imagen.</li>
       <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
-      <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
+      <li><b>Relleu:</b> de prop, dins de Catalunya, el model de 5 m de l'<a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a> (CC BY 4.0), que a la frontera passa de mica en mica al de fora. De lluny i fora de Catalunya, el model Copernicus GLO-30 (~30 m) a l'alta muntanya i les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus) a la resta. El de 5 m només serveix per dibuixar: les altituds i els pendents de la teva ruta surten del GLO-30, com al simulador de cota i a la planificació de rutes. Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo: la nieve que vale es la capa de Sentinel-2.</li>
       <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse, primero los más altos; si te acercas, aparecen más.</li>
       <li><b>Webcams:</b> en azul, las del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), con la imagen en directo; en gris, cámaras 360° de Roundshot y de 3Cat, que no tienen licencia abierta y se abren en su web. La posición es aproximada.</li>
@@ -711,6 +711,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=53" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=54" onerror="n3SensePrograma()"></script>
 </body>
 </html>
