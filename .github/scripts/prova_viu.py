@@ -100,23 +100,36 @@ def obre(ctx, cami, qui, retard=0, sha=None):
             time.sleep(retard)
             r.continue_()
         p.route(re.compile(r'/comu\.js'), tard)
-    try:
-        p.goto(WEB + cami[0], wait_until='load', timeout=60000)
+
+    def mira():
+        trobats = []
         p.wait_for_timeout(4000)
         p.evaluate(BAIXA)
         p.wait_for_timeout(5000)
         if not p.query_selector(cami[1]):
-            errors.append('no hi ha ' + cami[1])
+            trobats.append('no hi ha ' + cami[1])
         for f in p.evaluate(FRASES):
             if fora and DE_FORA.search(f):
                 print(f'::notice::{qui}, /{cami[0]}: «{f}», però fallava {", ".join(sorted(fora))}')
             else:
-                errors.append(f'diu «{f}»')
+                trobats.append(f'diu «{f}»')
         if sha:
             for u, h in p.evaluate(EMPREMTES).items():
                 fitxer = urllib.parse.unquote(urllib.parse.urlsplit(u).path).lstrip('/')
                 if h != empremta(sha, fitxer):
-                    errors.append(f'té una versió vella de {fitxer}')
+                    trobats.append(f'té una versió vella de {fitxer}')
+        return trobats
+    try:
+        p.goto(WEB + cami[0], wait_until='load', timeout=60000)
+        for volta in range(3):
+            try:
+                errors += mira()
+                break
+            except Exception as e:
+                # Si arriben dades noves de seguida, la pàgina es recarrega sola un cop (comu.js, «dades-noves»): es torna a mirar
+                if 'context was destroyed' not in str(e) or volta == 2:
+                    raise
+                p.wait_for_load_state('load', timeout=60000)
     except Exception as e:   # una pàgina que no s'obre és un problema més, no el final de la prova
         errors.append('no s\'ha pogut mirar: ' + str(e).split('\n')[0][:160])
     p.close()

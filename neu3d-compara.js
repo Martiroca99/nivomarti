@@ -87,7 +87,7 @@ export function posaRetall(mapa, retall) {
 }
 
 // ---------- La comparació ----------
-// c: el que cal de neu3d.js (mapa, caixa, E, capes, enviaCapa, oblida, urlNeu, resolucio, posaResolucio, canviant, LANG, MOBIL, reduit, dataL, nfL, nota, canvia)
+// c: el que cal de neu3d.js (mapa, caixa, E, capes, enviaCapa, oblida, urlNeu, lleuger, canviant, LANG, MOBIL, reduit, dataL, nfL, nota, canvia)
 export function creaCompara(c, inici) {
   const { mapa, caixa, E, capes, LANG } = c, T = TXT[LANG] || TXT.ca, idx = capes._tl;
   if (!idx || !idx.temporades) { return null; }
@@ -208,10 +208,10 @@ export function creaCompara(c, inici) {
   pom.addEventListener('pointerdown', (e) => {
     const r = cv.getBoundingClientRect(); atura();
     arrossega = { dx: e.clientX - r.left - retall.p * r.width }; pom.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); pom.focus({ preventScroll: true, focusVisible: false });
-    c.posaResolucio(Math.min(c.resolucio.mou, 2));   // mentre s'arrossega, la mateixa resolució que quan gires el mapa
+    c.lleuger(true);   // mentre s'arrossega, tan lleuger com quan gires el mapa
   });
   pom.addEventListener('pointermove', (e) => { if (arrossega) { const r = cv.getBoundingClientRect(); mou(limita(e.clientX - r.left - arrossega.dx, r.width)); } });
-  const deixa = () => { if (arrossega) { arrossega = null; c.posaResolucio(c.resolucio.quiet); c.canvia(); } };
+  const deixa = () => { if (arrossega) { arrossega = null; c.lleuger(false); c.canvia(); } };
   pom.addEventListener('pointerup', deixa); pom.addEventListener('pointercancel', deixa); pom.addEventListener('lostpointercapture', deixa);
   pom.addEventListener('keydown', (e) => {
     const q = { ArrowLeft: -0.03, ArrowDown: -0.03, ArrowRight: 0.03, ArrowUp: 0.03, PageDown: -0.15, PageUp: 0.15 }[e.key], w = cv.clientWidth;

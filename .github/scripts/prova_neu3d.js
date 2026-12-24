@@ -1,4 +1,4 @@
-// Mapa 3D: el relleu a la vora de les peces i el de 5 m de prop (neu3d-tesseles.js), i la cua de tessel·les (neu3d.js).
+// Mapa 3D: el relleu a la vora de les peces (neu3d-tesseles.js) i la cua de tessel·les (neu3d.js).
 //   node .github/scripts/prova_neu3d.js
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const llegeix = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
@@ -23,41 +23,6 @@ async function altitud(lat, lon) {
   return im.data[q] * 256 + im.data[q + 1] + im.data[q + 2] / 256 - 32768;
 }
 
-// ---------- Relleu fi (model de 5 m de l'ICGC) ----------
-// Superfície de mentida: puja 10 m per píxel cap a l'est, i les tessel·les de l'ICGC la donen 6 m (0,85 píxels) desplaçada
-const X13 = 4118, Y13 = 3022, D = 6 / (40075016.686 * Math.cos(42.6 * Math.PI / 180) / 2 ** 14 / 256);
-async function relleuFi() {
-  Object.assign(cx, { D, X13 });
-  vm.runInContext(`icgcReal = altitudsICGC; pesReal = pesFi; ICGC5 = 'x';
-    altitudsICGC = async (x) => { const A = new Float32Array(512 * 512); for (let q = 0; q < A.length; q++) { A[q] = 1000 + 10 * ((x - X13) * 512 + (q % 512) - D); } return A; };
-    pesFi = async () => pes;`, cx);
-  const fila = async (x, y) => { const d = (await vm.runInContext(`pixelsRelleuFi(${x}, ${y})`, cx)).data, j = 100 * 256; return Array.from({ length: 256 }, (_, i) => d[(j + i) * 4] * 256 + d[(j + i) * 4 + 1] + d[(j + i) * 4 + 2] / 256 - 32768); };
-  cx.pes = { P: new Float32Array(65536).fill(1), ple: true };
-  const f = [].concat(await fila(2 * X13, 2 * Y13), await fila(2 * X13 + 1, 2 * Y13), await fila(2 * X13 + 2, 2 * Y13));
-  [100, 255, 256, 400, 600].forEach((i) => assert(Math.abs(f[i] - (1000 + 10 * i)) < 0.1, 'el relleu de 5 m ha de quedar al seu lloc (columna ' + i + ')'));
-  for (let i = 1; i < f.length; i++) { assert(Math.abs(f[i] - f[i - 1] - 10) < 1, 'graó entre peces a la columna ' + i); }
-  // A la frontera, barreja segons el pes; amb pes 0, el relleu de fora tal com és
-  cx.pes = { P: Float32Array.from({ length: 65536 }, (_, q) => (q % 256) / 255), ple: false };
-  const v = await fila(2 * X13, 2 * Y13), g = await (async () => { const d = (await vm.runInContext(`pixelsRelleu(14, ${2 * X13}, ${2 * Y13})`, cx)).data, j = 100 * 256; return [0, 128, 255].map((i) => d[(j + i) * 4] * 256 + d[(j + i) * 4 + 1] + d[(j + i) * 4 + 2] / 256 - 32768); })();
-  assert(Math.abs(v[0] - g[0]) < 0.02 && Math.abs(v[255] - 3550) < 0.1);
-  assert(Math.abs(v[128] - (2280 * 128 / 255 + g[1] * 127 / 255)) < 0.1, 'a mitja frontera, la barreja dels dos');
-  // Si l'ICGC no respon: el de 30 m, i no es desa, perquè es pugui tornar a provar. Al cap de tres errors, ja no s'hi insisteix
-  cx.fetch = async () => { cx.crides = (cx.crides || 0) + 1; throw new Error('cau'); }; Object.assign(cx, { AbortController, setTimeout, clearTimeout });
-  vm.runInContext('altitudsICGC = icgcReal;', cx);
-  for (let k = 0; k < 5; k++) {
-    const im = await vm.runInContext(`demImatge(14, ${2 * X13}, ${2 * Y13})`, cx); await new Promise((ok) => setImmediate(ok));
-    assert(im.data[0] * 256 + im.data[1] - 32768 >= 1000); assert.strictEqual(vm.runInContext(`cauDem.has('14/${2 * X13}/${2 * Y13}')`, cx), k >= 3);
-  }
-  assert.strictEqual(cx.crides, 3);
-  // On arriba: el fitxer hi és i lliga amb l'índex. Sense l'ICGC engegat (vídeo, estalvi de dades) res no canvia
-  const idx = JSON.parse(llegeix('dades/relleu/index.json')).icgc; assert(idx && idx.z === 14 && fs.existsSync(path.join(__dirname, '../../dades/relleu/icgc.webp')));
-  // Els càlculs no el fan servir mai: perfil() llegeix les peces del GLO-30
-  const w = llegeix('neu3d-tesseles.js'), perf = w.slice(w.indexOf('async function perfil('), w.indexOf('self.onmessage'));
-  assert(perf.length > 200 && /pecaRel/.test(perf + w.slice(w.indexOf("// ---------- Perfil d'una ruta"))) && !/demImatge|pixelsRelleu|relleuFi|altitudsICGC/.test(perf), 'el perfil de les rutes ha de sortir del GLO-30');
-  // neu3d.js canvia deltaZoom, un camp intern de MapLibre: si una versió nova el treu, s'ha de veure aquí
-  assert(/_getSourceZoom\(\w+,\w+\)\{let \w+=Math\.min\(\w+\.overscaledZ-this\.deltaZoom,\w+\.maxzoom\)/.test(llegeix('vendor/maplibre/maplibre-gl.mjs')), 'MapLibre ja no llegeix deltaZoom: repassa mallaFina() a neu3d.js');
-}
-
 // ---------- Cua ----------
 const s = llegeix('neu3d.js'), ini = s.indexOf('const NUCLIS = '), fi = s.indexOf('const demanaPerfil = ');
 assert(ini > 0 && fi > ini, 'no trobo la cua de tessel·les a neu3d.js');
@@ -70,8 +35,6 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   assert(Math.abs(await altitud(42.519, 2.4564) - FORA) < 1, 'el Canigó (fora de les peces) ha de sortir de les Terrain Tiles');
   const dins = await altitud(42.4262, 2.2329), col = (2.2329 - 0.63) * 3600;
   assert(Math.abs(dins - (1000 + (col % 512))) < 2, 'dins de les peces, l\'altitud ha de ser la de la peça');
-
-  await relleuFi();
 
   assert.strictEqual(obrers.length, 3);
   const res = [], demana = (u) => { const a = new AbortController(); q3.demana({ url: u }, a).then((r) => res.push([u, r.data]), (e) => res.push([u, e.name])); return a; };
@@ -138,5 +101,29 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     const v = /punt\.js\?v=\d+/.exec(llegeix('neu3d-punt.js'))[0];
     assert(llegeix('index.html').includes("'" + v + "'"), 'neu3d-punt.js ha de baixar el mateix ' + v + ' que la portada');
   }
-  console.log('Mapa 3D, relleu i cua de tessel·les: correcte');
+  // Fluïdesa: mentre et mous, malla de 64 i repintats espaiats; en parar, tot sencer i res pendent
+  {
+    const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
+    ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`'].forEach((x) => {
+      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla i aprimaTerreny a neu3d.js'); });
+    const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
+    let mou = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
+    for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k) }; }
+    const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
+    const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, setPixelRatio() {} };
+    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set });
+    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU };', f);
+    const id = { isChildOf: () => false };
+    assert.strictEqual(f.x.NIVELLS_MOU.at(-1).pr, 0.75);
+    f.x.posaNivell(1); assert.strictEqual(T.meshSize, 64); assert(!T._meshCache.m);
+    assert.strictEqual(rt._stackDifference(), 'sourceTiles'); f.x.buidaRepinta(); assert.strictEqual(rt._stackDifference(), 'none');   // un, i pausa
+    dif = 'visibleLayers'; assert.strictEqual(rt._stackDifference(), 'visibleLayers'); dif = 'sourceTiles';                           // canviar de capa no espera mai
+    tm.releaseRTT(id); f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []);
+    ara += 1000; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['p']);
+    tm.releaseRTT(id); mou = false; f.x.posaNivell(0); f.x.buidaRepinta();
+    assert.deepStrictEqual(soltes, ['p', 'p']); assert.strictEqual(f.x.repinta.cua.size, 0);
+    assert.strictEqual(T.meshSize, 128); assert.strictEqual(T._meshCache.m, 1); assert.strictEqual(rt._stackDifference(), 'sourceTiles');
+    tm.releaseRTT(id); assert.strictEqual(soltes.at(-1), 'totes');
+  }
+  console.log('Mapa 3D, relleu, cua de tessel·les, cortina i fluïdesa: correcte');
 })().catch((e) => { console.error(e); process.exit(1); });
