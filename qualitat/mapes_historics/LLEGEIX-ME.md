@@ -41,3 +41,5 @@ El paquet és a `mapes/paquet/`. Tot es puja a Zenodo menys `fitxa-zenodo.md`, q
 - **Altitud**: no s'hi inclou el model del terreny, només quins píxels compten (de 1.000 a 3.200 m), per no redistribuir dades d'altri.
 - **Límits de les zones**: `static_layers.tif` els porta en ràster. El web els cita com a dades de l'ICGC amb llicència CC BY 4.0; cal confirmar-ho
   amb l'ICGC abans de dipositar-ho.
+- **Lliurament**: el paquet s'ha de passar sempre dins d'un zip. La carpeta de fitxers del projecte afegeix uns 6 kB als GeoTIFF solts: els
+  píxels i les etiquetes no canvien, però la suma de control deixa de quadrar. Abans de pujar-lo, `sha256sum -c SHA256SUMS.txt`.
