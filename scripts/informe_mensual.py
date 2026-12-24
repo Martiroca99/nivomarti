@@ -72,7 +72,7 @@ T = {
         'z_hab': ' Respecte a l\'habitual de cada zona, els valors van {0} % {1} {2} % {3}.',
         'pos': 'El {0}, era la {1} temporada amb més neu de les {2} que es poden comparar per a aquesta data.', 'pos1': 'El {0}, era la temporada amb més neu de les {2} que es poden comparar per a aquesta data.',
         'posn': 'El {0}, era la temporada amb menys neu de les {2} que es poden comparar per a aquesta data.',
-        'fa_any': ' Un any abans, el {0}, n\'hi havia uns {1} km².', 'modis': ' Amb el satèl·lit MODIS, de menys detall però amb dades des del 2000, és la {0} amb més neu de {1}.',
+        'fa_any': ' Un any abans, el {0}, n\'hi havia uns {1} km².', 'modis': ' Amb els satèl·lits MODIS i VIIRS, de menys detall però amb dades des del 2000, és la {0} amb més neu de {1}.',
         'mapa': 'Mapa de neu del {0}. En blau, la neu detectada. Fons: Sentinel-2.', 'mapa_no': 'No hi ha cap mapa desat d\'aquest mes.',
         'l_ara': 'temporada {0}', 'l_mitj': 'mitjana de les anteriors', 'l_rang': 'entre la que menys i la que més', 'eix': 'Superfície nevada (km²), Sentinel-2. Els punts són les imatges clares; ombrejat, el mes de l\'informe.',
         'c': ['Zona', 'km²', '% nevat', 'Màxim del mes', '% de l\'habitual', 'Cota 50 %', 'Obaga (N)', 'Solana (S)'], 'tot': 'Tot el Pirineu de Catalunya',
@@ -104,7 +104,7 @@ T = {
         'z_hab': ' Respecto a lo habitual en cada zona, los valores van del {0} % {1} al {2} % {3}.',
         'pos': 'El {0}, era la {1} temporada con más nieve de las {2} que se pueden comparar para esta fecha.', 'pos1': 'El {0}, era la temporada con más nieve de las {2} que se pueden comparar para esta fecha.',
         'posn': 'El {0}, era la temporada con menos nieve de las {2} que se pueden comparar para esta fecha.',
-        'fa_any': ' Un año antes, el {0}, había unos {1} km².', 'modis': ' Con el satélite MODIS, de menos detalle pero con datos desde 2000, es la {0} con más nieve de {1}.',
+        'fa_any': ' Un año antes, el {0}, había unos {1} km².', 'modis': ' Con los satélites MODIS y VIIRS, de menos detalle pero con datos desde 2000, es la {0} con más nieve de {1}.',
         'mapa': 'Mapa de nieve del {0}. En azul, la nieve detectada. Fondo: Sentinel-2.', 'mapa_no': 'No hay ningún mapa guardado de este mes.',
         'l_ara': 'temporada {0}', 'l_mitj': 'media de las anteriores', 'l_rang': 'entre la que menos y la que más', 'eix': 'Superficie nevada (km²), Sentinel-2. Los puntos son las imágenes despejadas; sombreado, el mes del informe.',
         'c': ['Zona', 'km²', '% nevado', 'Máximo del mes', '% de lo habitual', 'Cota 50 %', 'Umbría (N)', 'Solana (S)'], 'tot': 'Todo el Pirineo de Cataluña',
@@ -136,7 +136,7 @@ T = {
         'z_hab': ' Compared with what is normal in each zone, values range from {0} % {1} to {2} % {3}.',
         'pos': 'On {0} it was the {1} snowiest of the {2} seasons that can be compared for this date.', 'pos1': 'On {0} it was the snowiest of the {2} seasons that can be compared for this date.',
         'posn': 'On {0} it was the least snowy of the {2} seasons that can be compared for this date.',
-        'fa_any': ' A year earlier, on {0}, there were about {1} km².', 'modis': ' With the MODIS satellite, less detailed but with data since 2000, it is the {0} snowiest of {1}.',
+        'fa_any': ' A year earlier, on {0}, there were about {1} km².', 'modis': ' With the MODIS and VIIRS satellites, less detailed but with data since 2000, it is the {0} snowiest of {1}.',
         'mapa': 'Snow map, {0}. Detected snow in blue. Background: Sentinel-2.', 'mapa_no': 'No map was stored for this month.',
         'l_ara': '{0} season', 'l_mitj': 'mean of earlier seasons', 'l_rang': 'from least to most snowy', 'eix': 'Snow-covered area (km²), Sentinel-2. Dots are clear images; the report month is shaded.',
         'c': ['Zone', 'km²', '% snow', 'Month high', '% of normal', '50 % line', 'North-facing', 'South-facing'], 'tot': 'All Catalan Pyrenees',
@@ -666,7 +666,8 @@ def main():
             continue
         vell = None if prova else desat(mes)
         x['publicat'] = vell['publicat'] if vell else avui.isoformat()
-        if vell and clau_s2(vell) != clau_s2(json.loads(json.dumps(x))):
+        rang = lambda y: (y.get('modis') or {}).get('rang')
+        if vell and (clau_s2(vell) != clau_s2(json.loads(json.dumps(x))) or rang(vell) != rang(x)):
             x['revisat'] = avui.isoformat()
         elif vell and vell.get('revisat'):
             x['revisat'] = vell['revisat']

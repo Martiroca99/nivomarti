@@ -3067,7 +3067,7 @@ document.addEventListener('click', function (e) {
   var mapes = [];
   function cal(m) {
     var c = m.getContainer();
-    return mq.matches && m.options.dosDits !== false && document.body.contains(c) && !c.closest('.fa-full') && !m._mgObert &&
+    return mq.matches && document.body.contains(c) && !c.closest('.fa-full') && !m._mgObert &&
       c.offsetHeight < window.innerHeight * 0.85;
   }
   function aplica(m) {
@@ -3079,7 +3079,7 @@ document.addEventListener('click', function (e) {
   }
   function totes() { mapes.forEach(aplica); }
   function prepara(m) {
-    if (m._qaSenseDrag !== undefined || !m.dragging || !m.options.dragging) { return; }
+    if (m._qaSenseDrag !== undefined || !m.dragging || !m.options.dragging || m.options.dosDits === false) { return; }
     m._qaSenseDrag = false; mapes.push(m);
     var c = m.getContainer(), avis = null, temps = null, y0 = null;
     c.addEventListener('touchstart', function (e) { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; if (e.touches.length > 1) { amaga(); } }, { passive: true });
@@ -3265,7 +3265,7 @@ document.addEventListener('click', function (e) {
       if (si) { controls(m); }
       if (m._mgCtrl) { m.getContainer().classList.toggle('mg-pot', !!si); }
     },
-    // Mapes que no passen per «dos dits» (el de la portada es mou amb un dit i es crea abans que arribi comu.js)
+    // Mapes que no passen per «dos dits» (el de la portada es mou amb un dit: hi va amb dosDits: false)
     afegeix: function (m) { controls(m); m.getContainer().classList.add('mg-pot'); },
     obre: obre,
     marges: marges,
