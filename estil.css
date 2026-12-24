@@ -4802,14 +4802,14 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
 /* Capçalera de la portada al mòbil: el títol, la zona i, a sota, els dos botons iguals de costat. La barra de la
    temporada (.accions) no hi entra: els seus desplegables quedaven a mitja amplada, «202» i «c» */
 @media (max-width: 600px) {
-  #estat .barra:not(:has(.accions)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  #estat .barra:not(:has(.accions)) > h2, #estat .barra:not(:has(.accions)) > label, #estat .barra:not(:has(.accions)) > .boto-gruix[hidden] ~ .regions { grid-column: 1 / -1; }
-  #estat .barra:not(:has(.accions)) > h2, #estat .barra:not(:has(.accions)) > label { margin: 0; }
-  #estat .barra:not(:has(.accions)) > .boto-gruix, #estat .barra:not(:has(.accions)) > .regions { order: 1; margin: 0; }
-  #estat .barra:not(:has(.accions)) > .boto-gruix:not([hidden]), #estat .regions summary { display: flex; justify-content: center; width: 100%; min-height: 44px; padding-inline: 8px; font-size: .92rem; white-space: nowrap; }
+  #estat .barra.barra-mapa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #estat .barra.barra-mapa > h2, #estat .barra.barra-mapa > label, #estat .barra.barra-mapa > .boto-gruix[hidden] ~ .regions { grid-column: 1 / -1; }
+  #estat .barra.barra-mapa > h2, #estat .barra.barra-mapa > label { margin: 0; }
+  #estat .barra.barra-mapa > .boto-gruix, #estat .barra.barra-mapa > .regions { order: 1; margin: 0; }
+  #estat .barra.barra-mapa > .boto-gruix:not([hidden]), #estat .regions summary { display: flex; justify-content: center; width: 100%; min-height: 44px; padding-inline: 8px; font-size: .92rem; white-space: nowrap; }
   #estat .regions-menu { left: auto; right: 0; }
 }
-@media (max-width: 350px) { #estat .barra:not(:has(.accions)) > .boto-gruix:not([hidden]), #estat .regions summary { gap: 5px; padding-inline: 4px; font-size: .8rem; } }
+@media (max-width: 350px) { #estat .barra.barra-mapa > .boto-gruix:not([hidden]), #estat .regions summary { gap: 5px; padding-inline: 4px; font-size: .8rem; } }
 /* La llegenda va sempre sota el mapa, perquè no tapi cap zona ni la fitxa d'un punt; a pantalla completa, a dins */
 .gx-caixa { max-width: min(330px, calc(100vw - 40px)); }
 .leaflet-container:not(.mapa-gran) .gx-caixa { display: none; }
@@ -4838,8 +4838,8 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
   .gx-tira .gx-escala { flex-grow: 1.4; min-width: 290px; }
   .gx-tira .gx-obre { order: 1; }
 }
-@media (max-width: 345px) { .gx-tira .gx-obre { padding: 4px; } .gx-tira .gx-obre span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* només la icona */
-@media (max-width: 480px) { .gx-tira:has([data-film-i]) .gx-obre { padding: 4px; } .gx-tira:has([data-film-i]) .gx-obre span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 345px) { .gx-tira .gx-obre { padding: 4px; } .gx-tira .gx-obre-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* només la icona */
+@media (max-width: 480px) { .gx-tira:has([data-film-i]) .gx-obre { padding: 4px; } .gx-tira:has([data-film-i]) .gx-obre-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .gx-full.gx-caixa { max-width: none; padding: 4px 0 0; font-size: .9rem; line-height: 1.4; }
 .gx-full .gx-modes { margin: 0 44px 14px 0; }
 .gx-full .gx-dia { margin-bottom: 16px; }
@@ -4945,7 +4945,7 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
   header .sol-cims:not(:has(.sc-efem)) { grid-area: auto; position: absolute; top: 0; left: calc((1200px - 100vw) / 2 + 16px); width: 132px; margin: 0; flex-direction: column; padding: 6px 8px 5px; }
   header .sol-cims:not(:has(.sc-efem)) .sc-tit { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 0 4px; margin: 0 0 2px;
     font-size: .6rem; letter-spacing: .04em; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
-  :is(:lang(es), :lang(en)) header .sol-cims:not(:has(.sc-efem)) .sc-tit small { display: none; }   /* el títol sol ja omple la línia */
+  :is(:lang(es), :lang(en)) header .sol-cims:not(:has(.sc-efem)) .sc-tit .sc-avui { display: none; }   /* el títol sol ja omple la línia */
   header .sol-cims:not(:has(.sc-efem)) .sc-cim { display: grid; grid-template-columns: 1fr auto; gap: 0 4px; padding: 3px 0; }
   header .sol-cims:not(:has(.sc-efem)) .sc-cim + .sc-cim { box-shadow: none; }
   header .sol-cims:not(:has(.sc-efem)) .sc-txt { display: contents; }

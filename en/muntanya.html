@@ -39,7 +39,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=486be8e0">
+  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/muntanya.html#pagina", "url": "https://laneuenxifres.cat/en/muntanya.html", "name": "In the mountains", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/muntanya.html#molla"}, "description": "Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "In the mountains", "item": "https://laneuenxifres.cat/en/muntanya.html"}]}]}</script>
@@ -270,7 +270,7 @@ if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
 marques = cimsDelDia(n).map(function (c, i) {
 var hs = hores(n, c);
 if (hs.length < 2) return null;
@@ -875,7 +875,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="ruta-traca.js?v=7" defer></script>
 <script src="ruta-desti.js?v=10" defer></script>
 <script src="ruta-capes.js?v=4" defer></script>
-<script src="ruta.js?v=53" defer></script>
+<script src="ruta.js?v=54" defer></script>
 <script src="fusio.js?v=12" defer></script>
 <script src="parcs.js?v=2" defer></script>
 <script src="sortida.js?v=22" defer></script>
