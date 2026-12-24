@@ -1,9 +1,9 @@
 // Treballador de la pàgina «Neu en 3D» (neu3d.js): fa les tessel·les de relleu i de neu fora del fil principal,
 // perquè el mapa no s'encalli mentre gires o t'apropes.
 //   dem://z/x/y          relleu Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, codificació
-//                        Terrarium; on no n'hi ha, les Terrain Tiles d'AWS
+//                        Terrarium; on no n'hi ha, les Terrain Tiles d'AWS. De prop (z14), el de 5 m de l'ICGC on arriba
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, espera} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau} · {tipus:'espera', espera}
+// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, espera} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau} · {tipus:'espera', espera} · {tipus:'fi', icgc}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
@@ -48,13 +48,20 @@ function llumHora(az, h) {
 }
 // Llum sobre la neu (0 = ombra, 1 = sol de cara) a la resolució del relleu, per a la tessel·la z/x/y
 async function llumNeu(z, x, y, SOL) {
-  const zd = Math.min(z, 13); if (zd < 9) { return null; }
+  let zd = Math.min(z, ICGC5 ? Z_FI : 13), im, falta = false; if (zd < 9) { return null; }
+  if (zd === Z_FI) {   // el relleu fi tampoc no s'espera: mentre no arriba, la llum surt del de 30 m
+    im = await ambLimit(demImatge(zd, x >> (z - zd), y >> (z - zd)).catch(() => null));
+    if (!im) { falta = im === undefined; zd = 13; }
+  }
   const k = z - zd, s = T_DEM >> k, ox = (x - ((x >> k) << k)) * s, oy = (y - ((y >> k) << k)) * s;
-  let im; try { im = await demImatge(zd, x >> k, y >> k); } catch (e) { return null; }
+  if (!im) { try { im = await demImatge(zd, x >> k, y >> k); } catch (e) { return null; } }
   const d = im.data, W = T_DEM, n = Math.pow(2, zd);
   const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / Math.pow(2, z)))) ;
   const res = 40075016.686 * Math.cos(lat) / n / W;
-  const e = (i, j) => { i = i < 0 ? 0 : i > W - 1 ? W - 1 : i; j = j < 0 ? 0 : j > W - 1 ? W - 1 : j; const q = (j * W + i) * 4; return d[q] * 256 + d[q + 1] + d[q + 2] / 256; };
+  const alt = (i, j) => { const q = (j * W + i) * 4; return d[q] * 256 + d[q + 1] + d[q + 2] / 256; };
+  const dins = (i) => (i < 0 ? 0 : i > W - 1 ? W - 1 : i);
+  // Un píxel més enllà de la tessel·la: el relleu fi hi continua amb el mateix pendent (repetir-hi l'últim píxel hi marcava una ratlla)
+  const e = (i, j) => { const a = dins(i), b = dins(j), v = alt(a, b); return zd < Z_FI || (a === i && b === j) ? v : 2 * v - alt(dins(2 * a - i), dins(2 * b - j)); };
   const S = s + 2, L = new Float32Array(S * S);
   for (let j = -1; j <= s; j++) {
     for (let i = -1; i <= s; i++) {
@@ -66,7 +73,7 @@ async function llumNeu(z, x, y, SOL) {
       L[(j + 1) * S + (i + 1)] = (-gx * SOL[0] - gn * SOL[1] + SOL[2]) / nn;
     }
   }
-  return { L, s, S };
+  return { L, s, S, falta };
 }
 // Classe de cada píxel de les peces (mateixos colors que tots els mapes del web): 0 res · 1 clapes · 2 neu · 3 núvol
 function classe(r, g, b, a) {
@@ -250,7 +257,7 @@ async function tesselaNeu(url) {
     if (res) {
       const llum = mode === 'real' ? await llumNeu(z, x, y, LL.v) : null;
       const tex = mode === 'real' && hd && hd.cob.some((v) => v > 0.4) ? await texturaOrto(z, x, y, T) : null, FT = forcaTextura(z);
-      faltaGra = tex === undefined;
+      faltaGra = tex === undefined || !!(llum && llum.falta);
       const d = hd ? new ImageData(T, T) : cx.getImageData(0, 0, T, T), px = d.data;
       for (let j = 0, k = 0; j < T; j++) {
         // fila del relleu (bilineal) per a aquesta fila de la tessel·la
@@ -282,7 +289,7 @@ async function tesselaNeu(url) {
             const O = LL.ombra, C = LL.clar;   // el color de la neu (o de les clapes) tenyit per la llum
             R = O[0] + (C[0] * R / 255 - O[0]) * t; G = O[1] + (C[1] * G / 255 - O[1]) * t; B = O[2] + (C[2] * B / 255 - O[2]) * t;
           }
-          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; } else if (neu && faltaGra) { R *= BASE_TEXTURA; G *= BASE_TEXTURA; B *= BASE_TEXTURA; }
+          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; } else if (neu && tex === undefined) { R *= BASE_TEXTURA; G *= BASE_TEXTURA; B *= BASE_TEXTURA; }
           px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = c3 * cob;
         }
       }
@@ -314,12 +321,116 @@ function pecaRel(k, f = 1) {
     return { w: c.width, h: c.height, alt };
   }, () => null));
 }
+// Catmull-Rom entre els 4 x 4 veïns: passa per les mateixes altituds que la bilineal, però sense les facetes de 30 m que de
+// prop es veuen a l'ombrejat. NaN si falta cap veí (llavors, bilineal)
+const pesosCub = (t) => [((2 - t) * t - 1) * t / 2, ((3 * t - 5) * t * t + 2) / 2, ((4 - 3 * t) * t + 1) * t / 2, (t - 1) * t * t / 2];
+function cubica(A, o, w, fx, fy) {
+  const a = pesosCub(fx), b = pesosCub(fy); let s = 0;
+  for (let j = 0; j < 4; j++) { const q = o + (j - 1) * w - 1; s += b[j] * (a[0] * A[q] + a[1] * A[q + 1] + a[2] * A[q + 2] + a[3] * A[q + 3]); }
+  return s;
+}
 async function awsPixels(z, x, y) {
   const r = await fetch(DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y));
   if (!r.ok) { throw new Error('dem ' + r.status); }
   const bm = await createImageBitmap(await r.blob()), c = new OffscreenCanvas(T_DEM, T_DEM), cx = c.getContext('2d', { willReadFrequently: true });
   cx.drawImage(bm, 0, 0, T_DEM, T_DEM);
   return cx.getImageData(0, 0, T_DEM, T_DEM).data;
+}
+// Relleu fi: el model de 5 m de l'ICGC (CC BY 4.0), que el navegador demana al seu servidor en tessel·les Terrain-RGB de
+// 512 px. Una de zoom 13 (7 m per píxel) són quatre de les nostres de zoom 14; més zoom pesa quatre cops més i no hi afegeix
+// res (contra l'ombrejat oficial de 2 m, la mateixa correlació: 0,93; el GLO-30, 0,81). dades/relleu/icgc.webp diu on
+// arriba i amb quin pes, perquè a la frontera passi de mica en mica al GLO-30 (scripts/relleu_icgc.py).
+// Només per dibuixar: el perfil de les rutes, els pendents i les altituds surten sempre del GLO-30.
+const Z_FI = 14, T_ICGC = 512, MAX_ICGC = 6, ESPERA_ICGC = 8000;
+// Aquestes tessel·les tenen el relleu 6 m massa a l'est: mesurat contra l'ombrejat oficial de 2 m de l'ICGC en 10 llocs
+// del Pirineu (de 5,5 a 6,7 m; de nord a sud, 0 m)
+const EST_ICGC = 6;
+let ICGC5 = '', errorsICGC = 0, pesICGC = null;
+const cauICGC = new Map();   // descodificades: 1 MB cadascuna
+function altitudsICGC(x, y) {
+  const k = x + '/' + y; let p = cauICGC.get(k);
+  if (p) { return p; }
+  const talla = new AbortController(), t = setTimeout(() => talla.abort(), ESPERA_ICGC);
+  p = fetch(ICGC5.replace('{z}', Z_FI - 1).replace('{x}', x).replace('{y}', y), { signal: talla.signal }).then((r) => { if (!r.ok) { throw new Error('icgc ' + r.status); } return r.blob(); })
+    .then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => {
+      const T = T_ICGC, c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(im, 0, 0); im.close();
+      const d = cx.getImageData(0, 0, T, T).data, A = new Float32Array(T * T);
+      for (let q = 0, o = 0; q < A.length; q++, o += 4) { const v = (d[o] * 65536 + d[o + 1] * 256 + d[o + 2]) * 0.1 - 10000; A[q] = v > -100 ? v : NaN; }
+      errorsICGC = 0; return A;
+    }).finally(() => clearTimeout(t));
+  p.catch(() => { cauICGC.delete(k); errorsICGC++; });
+  cauICGC.set(k, p);
+  if (cauICGC.size > MAX_ICGC) { cauICGC.delete(cauICGC.keys().next().value); }
+  return p;
+}
+// Pes del relleu de l'ICGC (0-1) a cada píxel de la tessel·la z14, o null si no hi arriba
+async function pesFi(x, y) {
+  const C = idxRel && idxRel.icgc; if (!C) { return null; }
+  const n = C.n, m = await (pesICGC = pesICGC || bitmap('dades/relleu/icgc.webp').catch((e) => { pesICGC = null; throw e; }));
+  const X = (x - C.x) * n, Y = (y - C.y) * n;
+  if (X < 1 || Y < 1 || X + n + 1 > m.width || Y + n + 1 > m.height) { return null; }
+  const w = n + 2, c = new OffscreenCanvas(w, w), cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(m, X - 1, Y - 1, w, w, 0, 0, w, w);
+  const d = cx.getImageData(0, 0, w, w).data, T = T_DEM, P = new Float32Array(T * T);
+  let algun = false, ple = true;
+  for (let q = 0; q < d.length; q += 4) { if (d[q]) { algun = true; } if (d[q] < 255) { ple = false; } }
+  if (!algun) { return null; }
+  if (ple) { return { P: P.fill(1), ple }; }
+  for (let j = 0, k = 0; j < T; j++) {
+    const v = (j + 0.5) / T * n + 0.5, v0 = Math.floor(v), fy = v - v0;
+    for (let i = 0; i < T; i++, k++) {
+      const u = (i + 0.5) / T * n + 0.5, u0 = Math.floor(u), fx = u - u0, o = (v0 * w + u0) * 4;
+      P[k] = ((d[o] * (1 - fx) + d[o + 4] * fx) * (1 - fy) + (d[o + w * 4] * (1 - fx) + d[o + w * 4 + 4] * fx) * fy) / 255;
+    }
+  }
+  return { P, ple };
+}
+// El servidor pren de cada punt el píxel de 5 m més proper i això deixa una trama de ratlles a l'ombrejat: un filtre petit
+// ([0,21 0,58 0,21], menys d'un píxel) la treu. A la vora de la tessel·la, on falta el veí, continua amb el mateix pendent.
+// La correcció de 6 m també necessitaria la peça veïna (250 kB més): als últims VORA_ICGC píxels (220 m) es va reduint fins
+// a 0 a la vora mateixa, i així les peces lliguen sense cap graó
+const FILTRE = [0.21, 0.58, 0.21], VORA_ICGC = 32;
+async function relleuFi(x, y) {
+  const A = await altitudsICGC(x >> 1, y >> 1), W = T_ICGC, T = T_DEM, ox = (x & 1) * T, oy = (y & 1) * T;
+  const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / Math.pow(2, Z_FI))));
+  const f = EST_ICGC / (40075016.686 * Math.cos(lat) / Math.pow(2, Z_FI) / T);   // en píxels (0,85)
+  // Pesos de cada columna: el filtre i la correcció cap a l'est, junts
+  const PX = new Float32Array(T * 4);
+  for (let i = 0; i < T; i++) {
+    const t = Math.min(1, Math.min(ox + i + 0.5, W - 0.5 - ox - i) / VORA_ICGC), g = f * t * t * (3 - 2 * t);
+    for (let k = 0; k < 4; k++) { PX[i * 4 + k] = (1 - g) * (FILTRE[k] || 0) + g * (k ? FILTRE[k - 1] : 0); }
+  }
+  const H = new Float32Array(T * (T + 2)), out = new Float32Array(T * T);
+  // Valor de la fila que comença a o; un o dos píxels més enllà de la vora, amb el pendent dels tres últims
+  const fila = (o, i) => (i < 0 ? A[o] + i * (A[o + 3] - A[o]) / 3 : i < W ? A[o + i] : A[o + W - 1] + (i - W + 1) * (A[o + W - 1] - A[o + W - 4]) / 3);
+  const horitzontal = (J, q) => { const o = J * W; for (let i = 0; i < T; i++) { const a = ox + i - 1, k = i * 4; H[q + i] = PX[k] * fila(o, a) + PX[k + 1] * fila(o, a + 1) + PX[k + 2] * fila(o, a + 2) + PX[k + 3] * fila(o, a + 3); } };
+  for (let j = -1; j <= T; j++) { const J = oy + j; if (J >= 0 && J < W) { horitzontal(J, (j + 1) * T); } }
+  for (let i = 0; i < T; i++) {
+    if (oy === 0) { H[i] = H[T + i] - (H[4 * T + i] - H[T + i]) / 3; }
+    if (oy + T >= W) { H[(T + 1) * T + i] = H[T * T + i] + (H[T * T + i] - H[(T - 3) * T + i]) / 3; }
+  }
+  for (let j = 0, k = 0; j < T; j++) { for (let i = 0; i < T; i++, k++) { out[k] = FILTRE[0] * H[k] + FILTRE[1] * H[k + T] + FILTRE[2] * H[k + 2 * T]; } }
+  return out;
+}
+// Tessel·la z14: l'ICGC on arriba, el GLO-30 (o les Terrain Tiles) a fora i una barreja a la franja de la frontera
+async function pixelsRelleuFi(x, y) {
+  let w = null, fi = null;
+  if (ICGC5 && errorsICGC < 3) {
+    try { w = await pesFi(x, y); if (w) { fi = await relleuFi(x, y); } } catch (e) { fi = null; }   // sense l'ICGC, el de 30 m
+  }
+  if (w && !fi) { const im = await pixelsRelleu(Z_FI, x, y); im.provisional = true; return im; }
+  if (!w) { return pixelsRelleu(Z_FI, x, y); }
+  const base = w.ple && !fi.some(isNaN) ? null : (await pixelsRelleu(Z_FI, x, y)).data;
+  const im = new ImageData(T_DEM, T_DEM), d = im.data;
+  for (let k = 0, o = 0; k < fi.length; k++, o += 4) {
+    const p = isNaN(fi[k]) ? 0 : w.P[k];
+    let v = p ? fi[k] : 0;
+    if (p < 1) { v = v * p + (base[o] * 256 + base[o + 1] + base[o + 2] / 256 - 32768) * (1 - p); }
+    const e = v + 32768;
+    d[o] = Math.floor(e / 256); d[o + 1] = Math.floor(e) % 256; d[o + 2] = Math.floor((e % 1) * 256); d[o + 3] = 255;
+  }
+  return im;
 }
 async function pixelsRelleu(z, x, y) {
   const T = T_DEM, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN);
@@ -328,7 +439,8 @@ async function pixelsRelleu(z, x, y) {
     const P = idxRel.peca, F = factorRel(z), lon = (i) => (x + i / T) / n * 360 - 180;
     const lat = (j) => { const my = Math.PI * (1 - 2 * (y + j / T) / n); return (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI; };
     const gx = (lo) => (lo - idxRel.oest) / idxRel.pas_lon / F, gy = (la) => (idxRel.nord - la) / idxRel.pas_lat / F;
-    const x0 = Math.floor(gx(lon(0)) / P), x1 = Math.floor(gx(lon(T)) / P), y0 = Math.floor(gy(lat(0)) / P), y1 = Math.floor(gy(lat(T)) / P);
+    const m = z >= Z_FI ? 1 : 0;   // de prop, un píxel més a cada costat per a la interpolació cúbica
+    const x0 = Math.floor((gx(lon(0)) - 2 * m) / P), x1 = Math.floor((gx(lon(T)) + 2 * m) / P), y0 = Math.floor((gy(lat(0)) - 2 * m) / P), y1 = Math.floor((gy(lat(T)) + 2 * m) / P);
     const ks = [];
     for (let b = y0; b <= y1; b++) { for (let a = x0; a <= x1; a++) { if (a >= 0 && b >= 0) { ks.push(b + '_' + a); } } }
     const ps = await Promise.all(ks.map((k) => pecaRel(k, F)));
@@ -338,7 +450,7 @@ async function pixelsRelleu(z, x, y) {
       for (let i = 0; i < T; i++) { GX[i] = gx(lon(i + 0.5)) - 0.5; GY[i] = gy(lat(i + 0.5)) - 0.5; }
       // Les altituds que toquen, copiades de les peces a una finestra contigua (NaN on no n'hi ha): buscar la peça a cada
       // un dels quatre veïns de cada píxel era la meitat de tota la feina del treballador
-      const X0 = Math.floor(GX[0]), Y0 = Math.floor(GY[0]), w = Math.floor(GX[T - 1]) + 2 - X0, h = Math.floor(GY[T - 1]) + 2 - Y0;
+      const X0 = Math.floor(GX[0]) - m, Y0 = Math.floor(GY[0]) - m, w = Math.floor(GX[T - 1]) + 2 + m - X0, h = Math.floor(GY[T - 1]) + 2 + m - Y0;
       const A = new Float32Array(w * h).fill(NaN);
       ks.forEach((k, q) => {
         const p = ps[q]; if (!p) { return; }
@@ -354,7 +466,8 @@ async function pixelsRelleu(z, x, y) {
         for (let i = 0; i < T; i++) {
           const X = GX[i], Xb = Math.floor(X), fx = X - Xb, o = fila + Xb - X0;
           const a = A[o], b = A[o + 1], c = A[o + w], d = A[o + w + 1];
-          const v = (isNaN(b) || isNaN(c) || isNaN(d)) ? a : a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
+          let v = (isNaN(b) || isNaN(c) || isNaN(d)) ? a : a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
+          if (m) { const cu = cubica(A, o, w, fx, fy); if (!isNaN(cu)) { v = cu; } }
           out[j * T + i] = v; if (isNaN(v)) { falten++; }
         }
       }
@@ -376,8 +489,9 @@ function demImatge(z, x, y) {
   const k = z + '/' + x + '/' + y;
   let p = cauDem.get(k);
   if (!p) {
-    p = pixelsRelleu(z, x, y);
-    cauDem.set(k, p); p.catch(() => cauDem.delete(k));
+    p = z === Z_FI ? pixelsRelleuFi(x, y) : pixelsRelleu(z, x, y);
+    // Si l'ICGC ha fallat, la del GLO-30 no es desa: la pròxima vegada es torna a provar
+    cauDem.set(k, p); p.then((im) => { if (im.provisional) { cauDem.delete(k); } }, () => cauDem.delete(k));
     if (cauDem.size > MAX_CAU) { cauDem.delete(cauDem.keys().next().value); }
   }
   return p;
@@ -464,6 +578,7 @@ self.onmessage = async (e) => {
     return;
   }
   if (d.tipus === 'espera') { ESPERA = d.espera; return; }
+  if (d.tipus === 'fi') { ICGC5 = d.icgc; return; }
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {
