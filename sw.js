@@ -115,7 +115,7 @@ var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', '
 var PASSAT = /^dades\/web\/([a-z]+_passat)\.[0-9a-f]+\.json$/;   // temporades anteriors: nom amb l'empremta del contingut
 function esEstat(url) {
   var cami = new URL(url).pathname.slice(ARREL.length);
-  if (PASSAT.test(cami) || /^dades\/(mapa_neu_capa(_blanc)?\.png|neu\/)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
+  if (PASSAT.test(cami) || /^dades\/(mapa_neu_capa(\.png|_blanc\.(png|webp))|neu\/)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
   var cr = /^dades\/croniques\/(\d{4}-\d\d-\d\d)\.json$/.exec(cami);   // les cròniques de les últimes setmanes; les velles es retallen
   if (cr && Date.now() - Date.parse(cr[1]) < 21 * 864e5) { return true; }
   var pag = cami.replace(/^(es|en)\//, '').replace(/index\.html$/, '');

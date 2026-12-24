@@ -72,25 +72,24 @@ def comu_tard(br, base):
 
 
 def velocitat(br, base):
-    """La portada demana les dades del dia sense esperar els fulls d'estil (si no, el mapa surt mig segon més tard al
-    mòbil)."""
+    """La portada demana les dades del dia, i Muntanya també la capa de neu, sense esperar els fulls d'estil (si no, el mapa
+    surt mig segon més tard al mòbil)."""
     mals = []
-    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block')
-    ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); } catch (e) {}")
-    ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
-    p = ctx.new_page()
-    ordre = []
-    p.on('request', lambda r: ordre.append('dades') if 'dades/actual.json' in r.url else None)
-    p.on('requestfinished', lambda r: ordre.append('estils') if 'estil.min.css' in r.url else None)
-
-    def estils_tard(r):
-        time.sleep(1)
-        r.continue_()
-    ctx.route('**/estil.min.css*', estils_tard)
-    p.goto(base + 'index.html', wait_until='load', timeout=45000)
-    if ordre[:1] != ['dades']:
-        mals.append('portada: les dades del dia esperen que arribin els fulls d\'estil')
-    ctx.close()
+    for pagina, calen in (('index.html', {'dades'}), ('muntanya.html', {'dades', 'neu'})):
+        ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block')
+        ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); } catch (e) {}")
+        ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+        p = ctx.new_page()
+        vist, estils = set(), []
+        p.on('request', lambda r, v=vist: v.add('dades' if 'dades/actual.json' in r.url else 'neu' if 'mapa_neu_capa' in r.url else ''))
+        ctx.route('**/estil.min.css*', estils.append)   # el full d'estil no arriba mentre es mira què s'ha demanat
+        p.goto(base + pagina, wait_until='commit', timeout=45000)
+        p.wait_for_timeout(1500)
+        if not estils or not calen <= vist:
+            mals.append(pagina + ': les dades del dia o la capa de neu esperen que arribin els fulls d\'estil')
+        for r in estils:
+            r.abort()
+        ctx.close()
     return mals
 
 

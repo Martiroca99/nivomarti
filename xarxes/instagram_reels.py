@@ -330,7 +330,7 @@ def reel_hivern(D, cami, a):
 # ---------------------------------------------------------------- 2. La neu, zona a zona
 def reel_zones(D, cami):
     A, B = 3000, 1719
-    fons = D.mapa_neu('dades/mapa_neu_capa_blanc.png')
+    fons = D.mapa_neu('dades/mapa_neu_capa_blanc.webp')
     gran = fons.resize((A, B), Image.LANCZOS) if fons.size != (A, B) else fons
     zones = sorted([z for z in I.CURT if z in D.z and D.z[z].get('km2') is not None], key=lambda z: -D.z[z]['km2'])
     cw, ch = MW, 640                                     # finestra del mapa
@@ -436,7 +436,7 @@ def reel_mateix_dia(D, cami):
         w = D.setmana_passada(a) if a != ara_a else None
         if w and w.get('neu_ha') is not None:
             P.append((I.temporada(w['d']), w['neu_ha'] / 100, mapa(D, w['hd'])))
-    P.append(('Aquest hivern', D.z[T]['km2'], mapa(D, 'dades/mapa_neu_capa_blanc.png')))
+    P.append(('Aquest hivern', D.z[T]['km2'], mapa(D, 'dades/mapa_neu_capa_blanc.webp')))
     ep = I.epoca(D.img)
     ep = ep[0].lower() + ep[1:]
     base = fons_fosc()
