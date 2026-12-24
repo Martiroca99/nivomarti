@@ -2855,15 +2855,15 @@ window.avisError = function (cont, text) {
   // plegada (o lluny de la secció). Quan el desplaçament s'atura, es recol·loca a lloc. Si l'usuari toca la pantalla, res.
   var ajust = null;
   function recolloca(id) {
-    if (!mq.matches || !id) { return; }
+    if (!id) { return; }
     var el = null; try { el = document.getElementById(decodeURIComponent(id)); } catch (e) {}
     if (!el) { return; }
     if (ajust) { ajust.para(); }
     var t0 = Date.now(), yAbans = -1, quiet = 0, fets = 0, temps = null;
-    var para = function () { clearInterval(temps); ['touchstart', 'wheel', 'keydown'].forEach(function (n) { window.removeEventListener(n, para, true); }); ajust = null; };
-    ['touchstart', 'wheel', 'keydown'].forEach(function (n) { window.addEventListener(n, para, { capture: true, passive: true }); });
+    var para = function () { clearInterval(temps); ['touchstart', 'mousedown', 'wheel', 'keydown'].forEach(function (n) { window.removeEventListener(n, para, true); }); ajust = null; };
+    ['touchstart', 'mousedown', 'wheel', 'keydown'].forEach(function (n) { window.addEventListener(n, para, { capture: true, passive: true }); });
     temps = setInterval(function () {
-      if (Date.now() - t0 > 6000 || !mq.matches) { para(); return; }
+      if (Date.now() - t0 > 6000) { para(); return; }
       var y = window.scrollY; quiet = Math.abs(y - yAbans) < 1 ? quiet + 1 : 0; yAbans = y;
       if (quiet < 2 || !el.getClientRects().length) { return; }
       var html = document.documentElement;
