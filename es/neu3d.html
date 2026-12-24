@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=448753bd"></script>
+  <script src="i18n/es.js?v=48a2d72c"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -71,7 +71,11 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .fa-full-cim .n3-cim-xifra strong{font-size:2.3rem}
 .fa-full-cim a.n3-cim-enl{min-height:46px;font-size:.98rem}
 /* Alt contrast de Windows: l'opció triada i els colors de la llegenda es continuen distingint */
-@media (forced-colors:active){.n3-opcions input:checked+span,.n3-escena-caixa [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}.n3-llegenda i{forced-color-adjust:none}}</style>
+@media (forced-colors:active){.n3-opcions input:checked+span,.n3-escena-caixa [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}.n3-llegenda i{forced-color-adjust:none}}
+  /* Tria d'hivern, al costat del botó que el posa en moviment */
+  .n3-tria-hivern { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; font-size: .9rem; }
+  @media (max-width: 600px) { .n3-tria-hivern { margin-left: 0; } }
+  </style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/neu3d.html#pagina", "url": "https://laneuenxifres.cat/es/neu3d.html", "name": "Nieve en 3D", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/neu3d.html#molla"}, "description": "Gira los valles del Pirineo catalán en 3D y mira dónde hay nieve en cada vertiente, con la última imagen despejada de Sentinel-2 sobre el relieve. Compáralo con las semanas anteriores.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/neu3d_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/neu3d.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Nieve en 3D", "item": "https://laneuenxifres.cat/es/neu3d.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/neu3d.html">
@@ -600,7 +604,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela visible" id="neu3d">
   <div class="avis" data-avis-dada hidden></div>
   <p class="intro-clima">La nieve que ha visto el satélite Sentinel-2, puesta sobre el relieve de todo el Pirineo.</p>
-  <details class="plec"><summary>Cómo leerlo</summary><p class="intro-clima">Muévete donde quieras: arrastra para desplazarte, gira e inclina con dos dedos (o con el botón derecho del ratón) y acércate hasta ver cada vertiente. Abajo puedes pasar las semanas anteriores.</p></details>
+  <details class="plec"><summary>Cómo leerlo</summary><p class="intro-clima">Muévete donde quieras: arrastra para desplazarte, gira e inclina con dos dedos (o con el botón derecho del ratón) y acércate hasta ver cada vertiente. Abajo puedes ver cómo ha cambiado la nieve durante el invierno.</p></details>
 
   <div class="n3-barra">
     <label class="n3-tria"><span class="v3d-amaga">Lugar</span><select id="n3-lloc"></select></label>
@@ -649,6 +653,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <h3 role="heading" aria-level="2">Tu ruta en 3D</h3>
       <label class="m-comparteix n3-ruta-puja"><input type="file" id="n3-ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"> 📂 Sube un GPX</label>
       <button type="button" class="m-comparteix" id="n3-ruta-exemple">Prueba con un ejemplo (Núria – Puigmal)</button>
+      <button type="button" class="boto-play" id="n3-vola" hidden>▶ Vuela por encima</button>
       <button type="button" class="m-comparteix" id="n3-ruta-treu" hidden>✕ Quita la ruta</button>
     </div>
     <p class="nota-grafic" id="n3-ruta-estat" hidden></p>
@@ -663,22 +668,22 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <div class="n3-dates">
-    <div class="n3-dates-cap"><h3>Cómo ha cambiado la nieve</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Pasa las semanas</button></div>
+    <div class="n3-dates-cap"><h3>Cómo ha cambiado la nieve</h3><label class="n3-tria n3-tria-hivern"><span>Invierno</span> <select id="n3-hivern" translate="no"></select></label><button type="button" class="boto-play" id="n3-play">▶ Míralo en movimiento</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Fechas"></div>
-    <p class="nota-grafic">Cada barra es la superficie nevada del Pirineo catalán entre 1.000 y 3.200 m, sin contar las otras regiones: la misma de «La temporada semana a semana» de la portada. Tócala para ver ese día en 3D.</p>
+    <p class="nota-grafic">Cada barra es un día con una imagen clara de Sentinel-2. La altura es la superficie nevada del Pirineo catalán entre 1.000 y 3.200 m, sin contar las otras regiones, la misma cifra que en la portada. Tócala para ver ese día en 3D.</p>
   </div>
 
   <details class="parametres">
     <summary>Cómo funciona la vista 3D</summary>
     <ul>
       <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. En amarillo, lo que tapaban las nubes.</li>
-      <li><b>Semanas anteriores:</b> los mapas semanales de «La temporada semana a semana» (portada): para cada píxel, la última observación sin nubes de los 14 días anteriores, con una resolución de unos 150 m. Por eso son más borrosos que la última imagen.</li>
+      <li><b>El invierno en movimiento:</b> solo salen los días con una imagen clara de Sentinel-2 (90 % del terreno visible o más), con una resolución de unos 70 m. Entre dos imágenes no se calcula nada: la fecha da el salto que hubo de verdad. Si quedaba alguna nube, debajo está la última observación clara de ese lugar, de 14 días antes como mucho.</li>
       <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo: la nieve que vale es la capa de Sentinel-2.</li>
       <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse, primero los más altos; si te acercas, aparecen más.</li>
       <li><b>Webcams:</b> en azul, las del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), con la imagen en directo; en gris, cámaras 360° de Roundshot y de 3Cat, que no tienen licencia abierta y se abren en su web. La posición es aproximada.</li>
-      <li><b>Tu ruta:</b> el GPX se lee en tu navegador y no se envía a ningún sitio. Cada 25 m se mira la altitud y la pendiente (GLO-30, ~30 m; pendiente máxima en ~60 m alrededor) y si hay nieve, igual que en «Planifica la salida». La nieve es la del día que tengas elegido.</li>
+      <li><b>Tu ruta:</b> el GPX se lee en tu navegador y no se envía a ningún sitio. Cada 25 m se mira la altitud y la pendiente (GLO-30, ~30 m; pendiente máxima en ~60 m alrededor) y si hay nieve, igual que en «Planifica la salida». La nieve es la del día que tengas elegido. El vuelo sigue la ruta con la nieve de la última imagen. El espesor que aparece es el del mapa «Espesor de nieve» de la portada: una estimación en pruebas, en medias de 250 m, con el margen en el que cae 8 de cada 10 veces. No dice si la ruta es segura.</li>
       <li><b>Horas de sol en invierno:</b> las horas de sol directo el 21 de diciembre en un día despejado, calculadas cada 5 minutos con la posición del sol y las sombras que hacen las montañas hasta 40 km. Muestra por qué la nieve aguanta en las umbrías. <a href="es/com-funciona.html#terreny">Cómo se calcula</a>.</li>
       <li>El satélite ve si hay nieve, no cuánta: para el espesor, mira las estaciones en <a href="es/muntanya.html">En la montaña</a>.</li>
     </ul>
@@ -704,6 +709,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=50" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=51" onerror="n3SensePrograma()"></script>
 </body>
 </html>
