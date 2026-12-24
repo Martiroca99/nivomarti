@@ -61,6 +61,9 @@ jobs:
       # El mapa del gruix estimat es calcula al navegador: ha de donar el mateix que la calibració validada
       - name: Gruix estimat igual que la calibració
         run: node .github/scripts/prova_gruix.js
+      # L'encert publicat ha de comparar cada estació amb un càlcul que no l'ha fet servir, i «On és més fiable» amb el que s'ha mesurat
+      - name: Encert del mapa de gruix
+        run: python3 .github/scripts/prova_encert.py
       - name: GeoTIFF del gruix igual que el mapa
         run: node .github/scripts/prova_geotiff.js
       # L'aigua a la neu publicada ha de sortir de la calibració publicada

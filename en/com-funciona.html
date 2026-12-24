@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=2b712e39"></script>
+  <script src="i18n/en.js?v=6d9f5b19"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=29aa336f">
+  <link rel="stylesheet" href="estil.min.css?v=b97209f3">
   <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -829,6 +829,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validation:</b> we calculated six winters that had not been used to fit it (2011–13 and 2017–21, the latter only from December to February), hiding each station, with the method locked before looking at them. At 36 Catalan and French stations, the average error is 26&nbsp;cm; with the calculation previously on this site, 31. The gain is demonstrated overall, but much of it comes from adding the French stations. At the 13 Catalan ones alone it falls from 32 to 27&nbsp;cm, which could be chance. On the site there are three changes, and we have checked that they do not worsen the result: it only looks at the latest image, the French readings can be from the day before, and the pattern counts more on slopes.</li>
     <li><b>What fails:</b> above 2,300&nbsp;m it does no better than the previous calculation. At Espot, Salòria, Tossa Espiolets and Ulldeter it gives between 16 and 38&nbsp;cm too much (2021–2026), mainly because the wind removes the snow, and at Puigmal about 33 too little; without the stations on windy ridges, it is about 2&nbsp;cm short on average. Below 2,000&nbsp;m, at the two Catalan stations there are, it gets worse (error from 8 to 11&nbsp;cm). When 30&nbsp;cm or more falls in three days, it gives between half and three quarters. When snow melts fast, it lags a little. Wind slabs and wind-scoured areas do not appear, nor does the fact that very steep slopes hold less snow. A given point can have much more snow or much less.</li>
     <li><b>Margin at each point:</b> tapping the map shows the depths between which 8 out of 10 measurements fall when the map gives that value. It is wider the more snow there is. In the test winters, between 76 and 80&nbsp;% fell inside. Above 2,700&nbsp;m there is no station to check it.</li>
+    <li id="gruix-fiable"><b>Where it is more reliable:</b> the link below the map paints the depth in three colours. Between 1,400 and 2,300&nbsp;m, the average error is a third of the snow there is (35&nbsp;%, at 24 stations). From 2,300 to 2,700&nbsp;m it is half (50&nbsp;%, at 14 stations), above all on ridges, where the wind strips the snow. We measured this by hiding each station, from December to April, 2021 to 2026. With so few stations the difference is not entirely certain: the 95&nbsp;% intervals run from 30 to 40&nbsp;% and from 35 to 73&nbsp;%. The rest is shown as “not checked”: slopes steeper than 26°, because no station stands on ground that steep; dense forest; above 2,700&nbsp;m; and below 1,400&nbsp;m, which is outside the validation. It does not mean the depth is wrong there, only that we do not know. We have no dense-forest map for Andorra, so it is not marked there. Calculation: <code>qualitat/gruix/fiabilitat_mapa.py</code>.</li>
+    <li id="gruix-encert"><b>Daily accuracy:</b> below the map you can see what it calculated at each station at 1,400&nbsp;m or higher and what was measured there at midday. Each station is calculated without its own reading or that of any other within 300&nbsp;m, as if it were not there, and ours are clipped with the weekly satellite map. It starts on 24 December 2026, so none of these days was used to tune the calculation, and it runs from December to April. The error for a day is the average of all stations, including those on windy ridges and the French ones that have already arrived. When there is little snow the error is small too: that is why it always appears next to the average depth. The last six days are redone, because Meteocat may still correct readings; earlier ones are never touched again. All the figures are in <a href="dades/gruix/encert/2026.json"><code>gruix/encert/2026.json</code></a>.</li>
     <li><b>On the peak, resort and route pages:</b> it is the same calculation, done at several points of the place. On peaks, the average within 500&nbsp;m. On pistes and routes, the lowest and the highest quarter. On pistes, artificial and groomed snow are not included.</li>
     <li><b>On the 3D map:</b> the same image as on the home page, draped over the terrain, now or for one of the weeks you can choose.</li>
     <li><b>In the route planner:</b> the same calculation every 25&nbsp;m along the route. The line is the 250&nbsp;m mean and the band is where 8 out of 10 measurements fall.</li>

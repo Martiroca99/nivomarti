@@ -4798,6 +4798,7 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
   .gx-tira .gx-escala, .gx-tira input[type="range"] { flex: 1 1 0; }
   .gx-tira .gx-escala { flex-grow: 1.4; min-width: 290px; }
   .gx-tira .gx-obre { order: 1; }
+  .gx-tira .gx-fiable-tira { flex: 0 1 auto; margin: 0; }
 }
 @media (max-width: 345px) { .gx-tira .gx-obre { padding: 4px; } .gx-tira .gx-obre span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* només la icona */
 @media (max-width: 480px) { .gx-tira:has([data-film-i]) .gx-obre { padding: 4px; } .gx-tira:has([data-film-i]) .gx-obre span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
@@ -4835,6 +4836,26 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
 .gx-film b { min-width: 8.5em; font-variant-numeric: tabular-nums; }
 .gx-film input[type="range"] { flex: 1 1 100%; min-width: 0; padding: 0; border: 0; background: transparent; accent-color: #1f5fd1; touch-action: pan-y; }
 @media (max-width: 800px) { .gx-dia input { min-height: 44px; font-size: 16px; } .gx-dia button { min-height: 44px; } }   /* 16 px: l'iPhone no amplia la pàgina en tocar-lo */
+/* «On és més fiable» i l'encert de cada dia: dins del mateix quadre del gruix */
+.gx-enllac { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--neu-text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+@media (max-width: 800px) { .gx-enllac { position: relative; white-space: nowrap; } .gx-enllac::after { content: ""; position: absolute; inset: -13px -6px; } }   /* 44 px per al dit */
+.gx-fiable { list-style: none; margin: 8px 0 6px; padding: 0; }
+.gx-fiable li { display: flex; gap: 8px; margin: 0 0 4px; }
+.gx-fiable i, .gx-fiable-tira i { flex: none; width: 14px; height: 14px; border-radius: 3px; }
+.gx-fiable i { margin-top: .18em; }
+.gx-fiable-tira { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 2px 12px; margin: 2px 0 1px; }
+.gx-fiable-tira > span { display: inline-flex; align-items: center; gap: 5px; }
+.gx-encert { margin: 6px 0 4px; }
+details.plec.gx-encert[open] > :not(summary) { border-left: 0; padding-left: 0; margin-left: 0; }
+@media (min-width: 801px) { .gx-salt { display: none; } }   /* al mòbil els dos enllaços van junts en una línia */
+.gx-encert summary { cursor: pointer; padding: 4px 0; }
+@media (max-width: 800px) { .gx-encert summary { padding: 12px 0; } }
+.gx-encert table { width: 100%; max-width: 560px; margin: 6px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gx-encert th, .gx-encert td { padding: 4px 6px; border-bottom: 1px solid var(--targeta-vora); text-align: right; font-weight: 400; }
+.gx-encert th:first-child { padding-left: 0; text-align: left; }
+.gx-encert thead th { color: var(--suau); font-size: .92em; }
+.gx-encert th small { color: var(--suau); white-space: nowrap; }
+.gx-encert .gx-fora :is(th, td) { font-weight: 700; }
 .gx-escala i { display: block; height: 11px; margin-bottom: 2px; }
 .gx-escala .gx-u { flex: none; align-self: flex-end; padding-left: 6px; }
 :root .anom-caixa.gx-caixa p b, :root[data-tema] .anom-caixa.gx-caixa p b, :root:not([data-tema="clar"]) .anom-caixa.gx-caixa p b { color: inherit; }
