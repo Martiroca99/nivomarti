@@ -33,6 +33,11 @@ jobs:
       - name: Números i unitats a la mateixa línia (s'arregla amb «python3 scripts/unitats.py»)
         if: github.event_name == 'pull_request'
         run: python3 scripts/unitats.py --comprova
+      # «Molta menys neu»: el quantificador concorda amb el nom que ve després
+      - name: Concordança de «molta més» i «molta menys»
+        if: github.event_name == 'pull_request'
+        run: |
+          if git grep -nE "\b[Mm]olt (més|menys) (neu|aigua|pluja|superfície|nevades|hores|setmanes|temporades|estacions|zones)\b"; then echo "::error::Ha de ser «molta» o «moltes»"; exit 1; fi
       # Les pàgines llegeixen les sèries partides (dades/web/): tornades a ajuntar han de ser idèntiques als fitxers públics
       - name: Sèries partides iguals que les públiques
         run: |
@@ -115,6 +120,12 @@ jobs:
       # Un gruix que balla mitja nit no pot sortir en un post, i la pista d'un cim no pot contradir la solució
       - name: Dades del paquet d'Instagram
         run: python3 .github/scripts/prova_instagram_dades.py
+      # Els cinc tuits de cada dia: 60 dies seguits sense faltes ni repeticions, horaris i un Buffer de mentida
+      - name: Tuits del dia
+        run: |
+          python3 -c "import PIL, numpy, requests" 2>/dev/null || pip install -q -c requirements.txt pillow numpy requests
+          command -v hunspell > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-ca fonts-inter > /dev/null; }
+          python3 .github/scripts/prova_x.py
       # Les xifres: fitxers sencers, dins de rang i iguals a tot arreu. Aquí per a les propostes de canvi;
       # publica.yml ho torna a mirar abans de cada publicació, amb les dades del moment
       - name: Prova de les dades
