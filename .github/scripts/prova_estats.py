@@ -5,12 +5,13 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - una dada de més de 10 dies (o de fora de temporada) ho diu a la portada, les fitxes, Clima, Hidrologia, el giny i el panell,
     i una de recent no;
   - Clima i el giny diuen clarament que no han pogut carregar les dades (i el giny ensenya l'última desada, amb la data);
-  - una zona amb més de la meitat tapada no es compara amb altres dies ni surt com la més nevada;
+  - una zona amb més de la meitat tapada no es compara amb altres dies, i llavors no es diu quina zona és la més nevada;
   - no surt mai «0 %» on hi ha neu, ni codis d'error, ni «la més seca»;
   - si els núvols tapaven tot l'entorn d'un lloc, la fitxa i la finestreta del mapa diuen que no se sap, i no «0 % de neu»;
   - una passada d'avui ja descartada per núvols no s'anuncia com a «propera imatge possible»;
   - amb entre el 50 i el 70 % visible, la confiança no és alta (portada, giny i panell);
   - el rècord de la pàgina de la crònica només hi surt si és de la mateixa imatge que la crònica;
+  - sense la foto de fons de l'ICGC, el mapa ho diu i el que no és neu no es veu blanc;
   - la pantalla d'entrada surt a la primera visita del dia i no a la segona.
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
@@ -63,6 +64,9 @@ DATA_CA = '%d d%s%s' % (IMATGE.day, "'" if MESOS[IMATGE.month - 1][0] in 'ao' el
 def te(zona_tapada=None, ter_petit=False):
     """actual.json i la sèrie amb canvis a propòsit: una zona molt tapada o el Ter-Freser gairebé sense neu."""
     a = json.loads(json.dumps(ACTUAL))
+    # Les altres zones, destapades: la prova no pot dependre dels núvols de la imatge del dia
+    for z in a['zones'].values():
+        z['pct_sense_dades'] = min(z.get('pct_sense_dades') or 0, 10)
     if zona_tapada:
         a['zones'][zona_tapada].update(pct_sense_dades=80, pct_nevat=99)
     if ter_petit:
@@ -132,7 +136,7 @@ def edat(br, B, ok):
 
 
 def portada(br, B, ok):
-    pg = Pagina(br, B, 'index.html', FA30)
+    pg = Pagina(br, B, 'index.html', FA30, dades={'dades/actual.json': te()})
     t = pg.text('#ra-quan', conte='fa %d dies' % N)
     ok(t.startswith(DATA_CA), 'resum de la portada: comença per la data', t)
     t = pg.text('#ra-frase', conte='era la zona')
@@ -140,10 +144,12 @@ def portada(br, B, ok):
     t = pg.cru('#rank-nota', 'nevada')
     ok('La menys nevada: ' in t and 'seca' not in t, 'rànquing: «la menys nevada»', t)
     pg.ctx.close()
-    # Una zona mig tapada: ni comparació amb altres dies ni «la més nevada»
+    # Una zona mig tapada: ni comparació amb altres dies ni cap «zona més nevada» (podria ser la que no es veu)
     pg = Pagina(br, B, 'index.html', FA3, dades={'dades/actual.json': te(zona_tapada=TER)})
-    t = pg.text('#ra-frase', conte='zona més nevada')
-    ok('Ter' not in t and 'més nevada' in t, 'zona tapada: no surt com la més nevada', t)
+    pinta = pg.text('#ra-pct', conte='%')     # el resum es pinta de cop: quan hi ha el percentatge, la frase ja hi és (o no)
+    pg.p.wait_for_timeout(600)
+    t = pg.text('#ra-frase', espera=False)
+    ok('%' in pinta and 'més nevada' not in t, 'zona tapada: no es diu quina és la més nevada', t)
     pg.p.select_option('#sel-zona', TER)
     pg.p.wait_for_timeout(600)
     d = pg.p.evaluate("document.getElementById('ra-detall').textContent")
@@ -194,6 +200,15 @@ def errors(br, B, ok):
     pg = Pagina(br, B, 'muntanya.html', FA3, falla=r'dades/actual\.json')
     t = pg.text('#m-mapa .carregant.error', conte='No s\'han pogut')
     ok('No s\'han pogut' in t and '500' not in t and 'dades/' not in t, 'A la muntanya: error sense codis', t)
+    pg.ctx.close()
+    # Sense la foto de l'ICGC, la neu blanca no es pot veure sobre un fons clar (tot Catalunya semblava nevat) i s'ha de dir que hi falta.
+    # La foto pròpia de les altres regions sí que arriba, i no ha de comptar com si hi hagués fons
+    pg = Pagina(br, B, 'index.html', FA3)
+    pg.p.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
+    pg.p.wait_for_selector('.neu-blanca img.leaflet-tile-loaded[src*="fons-regions"]', state='attached', timeout=15000)
+    t = pg.text('.fons-ko', conte='mapa de fons')
+    clar = pg.p.evaluate("Math.max(...getComputedStyle(document.querySelector('.leaflet-container.neu-blanca')).backgroundColor.match(/\\d+/g).slice(0, 3).map(Number))")
+    ok('mapa de fons' in t and clar < 128, 'portada sense la foto de l\'ICGC: ho diu, i el fons no sembla neu', '%s · %s' % (t, clar))
     pg.ctx.close()
 
 

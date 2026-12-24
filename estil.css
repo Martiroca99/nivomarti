@@ -1163,6 +1163,8 @@ html:not(.app-mobil):has(.salt-fix) { scroll-padding-top: 56px; }   /* la barra 
 
 /* Mapes: fons del color del web mentre carreguen i controls Leaflet integrats */
 .leaflet-container { background: var(--terra); font-family: inherit; }
+/* Neu blanca sobre la foto: mentre la foto no arriba (o si no arriba), el fons no pot ser clar, perquè tot semblaria nevat */
+.leaflet-container.neu-blanca { background: #46513f; }
 .leaflet-bar { border: 1px solid var(--targeta-vora) !important; border-radius: 10px !important; box-shadow: var(--ombra-targeta) !important; overflow: hidden; }
 .leaflet-bar a { background: var(--targeta-b); color: var(--text); border-bottom-color: var(--targeta-vora); transition: background .15s; }
 .leaflet-bar a:hover { background: var(--targeta-a); color: var(--neu); }
@@ -2897,6 +2899,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .m-cap-botons .sortida-desa.a-fila { display: contents; }
 .m-cap-botons .sortida-desa.a-fila .sortida-llista { align-self: center; padding: 0 4px; }
 #fitxa .m-cap-botons { flex-basis: 100%; justify-content: flex-start; align-items: center; }
+#fitxa .m-cap-botons .sortida-avis { flex-basis: 100%; grid-column: 1 / -1; order: 8; margin: 0; }   /* «Desada…»: tota l'amplada, sota els botons */
 #fitxa .m-cap + .camp-fitxa { margin-top: .6rem; }
 .ruta-bpa .peu { margin: 0; }
 /* Mòbil: mentre la fitxa d'un punt és oberta, els botons del mapa i l'etiqueta de la zona s'amaguen (tapaven l'altitud i el text) */
@@ -4161,8 +4164,8 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 .grafic .lloc:has(> .carregant.error) { height: auto; }
 /* Mapa de fons que no arriba: píndola a baix del mapa, per sobre del mapa (Leaflet fa servir z-index fins a 1000) */
 .fons-ko { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-  max-width: calc(100% - 24px); width: max-content; padding: 8px 10px 8px 14px; border-radius: 14px; background: rgba(13, 30, 52, .88); color: #e8f0fb; font-size: .84rem; line-height: 1.35; box-shadow: 0 4px 16px rgba(0,0,0,.25); cursor: default; }
-.fons-ko .reintenta { margin: 0; border-color: #8cc0ff; color: #cfe4ff; }
+  max-width: calc(100% - 24px); width: max-content; padding: 8px 10px 8px 14px; border-radius: 14px; background: rgba(13, 30, 52, .88); color: #e8f0fb; font-size: .84rem; line-height: 1.35; box-shadow: 0 4px 16px rgba(0,0,0,.25); pointer-events: none; }   /* el mapa també s'ha de poder arrossegar des d'aquí */
+.fons-ko .reintenta { pointer-events: auto; margin: 0; border-color: #8cc0ff; color: #cfe4ff; }
 .fons-ko .reintenta:hover, .fons-ko .reintenta:focus-visible { background: #8cc0ff; color: #0d1e34; }
 @media (max-width: 480px) { .fons-ko { font-size: .78rem; bottom: 22px; padding: 7px 8px 7px 12px; gap: 6px; } }
 /* Webcam: esquelet que brilla fins que arriba la imatge */
@@ -4398,6 +4401,8 @@ header .cims-sk span.tapat-sol ~ .estel-nadal { visibility: hidden; }
 /* Planifica la sortida al mòbil: les dues maneres d'entrar una ruta, del mateix alt i una al costat de l'altra; l'exemple, com a enllaç a sota */
 html.app-mobil .ruta-entrada { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
 html.app-mobil .ruta-entrada > #ruta-dibuixa, html.app-mobil .ruta-entrada > .ruta-deixa { min-height: 48px; margin: 0; padding: 8px 10px; justify-content: center; text-align: center; font-size: .9rem; line-height: 1.2; }
+html.app-mobil .ruta-entrada > #ruta-dibuixa { display: inline-flex; align-items: center; gap: 6px; }
+html.app-mobil .ruta-entrada > #ruta-dibuixa > svg { flex: none; }
 html.app-mobil .ruta-deixa { border-width: 1.5px; gap: 6px; }
 html.app-mobil .ruta-entrada > #ruta-dibuixa, html.app-mobil .ruta-entrada > .ruta-deixa { border-radius: 14px; }
 html.app-mobil .ruta-deixa > b { font-weight: inherit; }
@@ -4895,3 +4900,12 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
   header .sc-efem .sc-txt { flex-direction: column; align-items: flex-start; gap: 1px; }
   header .sc-efem .sc-hores { white-space: normal; }
 }
+/* Fitxa de lloc al mòbil: les dues columnes no s'eixamplen mai per una paraula llarga («Considerable», en anglès, treia les targetes de la pantalla) */
+@media (max-width: 700px) {
+  #f-xifres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #f-xifres .valor { font-size: min(1.5rem, 5.6vw); }   /* amb marge: la lletra de cada mòbil no fa la mateixa amplada */
+  :lang(en) #k-bpa { font-size: min(1.5rem, 4.6vw); }
+}
+/* Filtres de la llista de llocs: en pantalles estretes, sense icona, perquè hi càpiguen tots quatre sense lliscar */
+@media (max-width: 400px) { .m-filtre .ico { display: none; } }
+@media (max-width: 345px) { .m-filtre { padding-inline: 3px; font-size: .78rem; } .m-filtres { gap: 1px; } }

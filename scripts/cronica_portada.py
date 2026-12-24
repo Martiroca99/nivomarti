@@ -21,6 +21,8 @@ import os
 import re
 import sys
 
+import unitats           # número i unitat, sempre a la mateixa línia
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGINES = {'ca': 'cronica.html', 'es': 'es/cronica.html', 'en': 'en/cronica.html'}
 DIR_FONS = os.path.join(ARREL, 'dades', 'timelapse')
@@ -137,7 +139,7 @@ def aplica(html, l):
                 '<span class="cr-film-dia%s">%s</span><span class="cr-film-font">%s</span><span class="cr-film-ll"><i></i>%s</span>'
                 '</div><div class="cr-film-reserva"></div></figure>') % (
             fons(), H.escape(m['f']), '' if m['d'] == c['data'] else ' vell', dia, t['img'].format(curta(m['d'], l)), t['neu'])
-    return posa(html, cap, film)
+    return posa(html, unitats.html(cap), film)
 
 
 def posa(html, cap, film):

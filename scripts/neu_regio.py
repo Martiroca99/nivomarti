@@ -17,6 +17,7 @@ scripts que a la portada, executats des d'una carpeta on «dades» és la de la 
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -276,7 +277,18 @@ def timelapse(anys, avui, serie):
     w, s, e, n = limits()
     lim = [[s, w], [n, e]]
     idx = web.llegeix(F_TL, {'temporades': {}})
-    idx.update({'v': 1, 'm': web.VERSIO_MASCARA, 'finestra': FINESTRA, 'mida': [ample // 2, alt // 2], 'mida_hd': [ample, alt], 'limits': lim,
+    if idx['temporades'] and idx.get('limits') != lim:      # límits nous: cap fotograma dels d'abans no val, ni els de setmanes sense imatges
+        falten = [d for d in serie if not os.path.exists(os.path.join(D_DIES, d + '.png'))]
+        if falten:
+            raise SystemExit('Els límits han canviat: per refer els fotogrames calen les classes de tots els dies (en falten %d)' % len(falten))
+        idx['temporades'] = {}
+        for carpeta, _, fitxers in os.walk(D_TL):
+            for f in fitxers:
+                if carpeta != D_DIES and f.endswith('.png'):
+                    os.remove(os.path.join(carpeta, f))
+        if os.path.exists(os.path.join(D_TL, 'imatges.json')):
+            os.remove(os.path.join(D_TL, 'imatges.json'))
+    idx.update({'v': empremta(json.dumps([lim, web.VERSIO_MASCARA]).encode()), 'm': web.VERSIO_MASCARA, 'finestra': FINESTRA, 'mida': [ample // 2, alt // 2], 'mida_hd': [ample, alt], 'limits': lim,
                 'fons': 'dades/timelapse/fons.jpg', 'fons_hd': 'dades/timelapse/fons_hd.jpg'})
     zona, _ = neu_punt.rasteritza_zones(web.llegeix(F_ZONES, None), lim, (ample, alt))
     area = neu_punt.area_fila_km2(lim, (ample, alt))[:, None]
@@ -330,6 +342,20 @@ def amb_perfil(dia, perfils, fi, vell):
     return dict(dia, zones={n: dict(z, perfil=fi[n]) for n, z in dia['zones'].items()})
 
 
+def empremta(*trossos):
+    return hashlib.md5(b''.join(trossos)).hexdigest()[:10]
+
+
+def posa_versio(mapa):
+    """«v» de cada mapa: empremta del contingut de les seves imatges. Va a l'adreça (?v=): si es refà una imatge del mateix dia, el
+    mòbil que ja la tenia desada la torna a baixar. Amb la data sola, es quedava la vella (23-12-2026, límits nous amb la neu d'abans)."""
+    for m in [mapa] + [mapa[k] for k in ('clara', 'anterior') if mapa.get(k)]:
+        capes = m.get('capes') or {}
+        fs = [m['fitxer']] + sorted(m['zones'].values()) + [x for x in capes.values() if isinstance(x, str)]
+        fs += [p[k] for p in capes.get('neu_parts', []) for k in ('fitxer', 'blanc') if p.get(k)]
+        m['v'] = empremta(json.dumps(m.get('limits')).encode(), *[open(os.path.join(REGIO, f), 'rb').read() for f in fs])
+
+
 def acaba(fets, perfils, fins, c, avui, anys, refes_mapes):
     data = max(fets)
     visibles = {d: r['visible'] for d, r in fets.items()}
@@ -341,6 +367,9 @@ def acaba(fets, perfils, fins, c, avui, anys, refes_mapes):
     web.desa(F_ACTUAL, dict(actual, mapa=mapa))
     timelapse(anys, dt.date.fromisoformat(avui), sorted(fets))
     scripts_del_web('neu_blanca.py', 'timelapse_ara.py', 'neu_punt.py', 'vist.py', 'dades_web.py')
+    a = web.llegeix(F_ACTUAL, {})
+    posa_versio(a['mapa'])
+    web.desa(F_ACTUAL, a)
     desa_avui(actual, [fets[d] for d in sorted(fets)])
     limit = (dt.date.fromisoformat(avui) - dt.timedelta(DIES_CLASSES)).isoformat()
     for f in os.listdir(D_DIES):

@@ -231,7 +231,7 @@ const RET_DPR = 3, RET_ESCALA = MOBIL ? 0.8 : 0.95;
 function retol(nom, ele) {
   const dpr = RET_DPR, fN = 12 * dpr, fA = 10.5 * dpr, pad = 5.5 * dpr, punta = 4 * dpr;
   const cv = document.createElement('canvas'), cx = cv.getContext('2d');
-  const tA = ele != null ? nf(ele) + ' m' : '';
+  const tA = ele != null ? nf(ele) + '\u00a0m' : '';
   cx.font = '600 ' + fN + 'px system-ui, sans-serif'; const wN = cx.measureText(nom).width;
   cx.font = '500 ' + fA + 'px system-ui, sans-serif'; const wA = tA ? cx.measureText(tA).width : 0;
   const gap = tA ? 4.5 * dpr : 0, w = Math.ceil(wN + gap + wA + pad * 2), hc = Math.round(fN * 1.55), h = hc + punta;
@@ -471,7 +471,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=31', 'gruix.js?v=16'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=19'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 const codiGruix = () => gx.codi || (gx.codi = GX_JS.reduce((p, u) => p.then(() => new Promise((ok, ko) => {
   const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.append(sc);
@@ -507,7 +507,7 @@ function llegendaGruix(nota) {
   const beta = ' <a class="beta" href="com-funciona.html#gruix-estimat" title="Estimació amb un error gran, no una mesura. Mira com es calcula.">BETA</a> ';
   nota.innerHTML = '<b>Gruix de neu estimat</b>' + beta + (gx.falla ? '<span>Ara no es pot calcular: falten lectures de les estacions.</span>' : !bo ? '<span>S\'està calculant…</span>'
     : (E.clau === 'avui' ? '<span>Amb les lectures d\'ara de les estacions.</span>' : '<span>Gruix del migdia del ' + dataCat(E.clau) + ' ' + E.clau.slice(0, 4) + '.</span>') +
-      ' <span>En un punt, l\'error mitjà és d\'uns ' + nf(r.error) + ' cm.</span> <span>No diu res del perill d\'allaus.</span>');
+      ' <span>En un punt, l\'error mitjà és d\'uns ' + nf(r.error) + '\u00a0cm.</span> <span>No diu res del perill d\'allaus.</span>');
 }
 function refesNeu() { versioNeu++; if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(E.clau)]); } }
 function llegenda() {
@@ -585,7 +585,7 @@ function carregaDates() {
 function carregaRegio(R) {
   const A = R.carpeta + '/';
   return Promise.all([json(A + 'dades/actual.json'), json(A + 'dades/timelapse/index.json').catch(() => null)]).then(([act, idx]) => {
-    const m = act.mapa, v = '?v=' + encodeURIComponent(m.data), setmanes = {};
+    const m = act.mapa, v = '?v=' + encodeURIComponent(m.v || m.data), setmanes = {};
     Object.values((idx && idx.temporades) || {}).forEach((l) => l.forEach((f) => {
       if (f.f && !f.ara && !f.amaga) { setmanes[f.d] = [{ url: A + f.f + '?v=' + (idx.v || 1), limits: idx.limits }]; }
     }));
@@ -616,7 +616,7 @@ function pintaBarres() {
     const alt = d.km2 == null ? 0 : Math.max(3, d.km2 / max * 100);
     const act = (d.ara && E.clau === 'avui') || E.clau === d.d;
     return '<button type="button" class="n3-barra-d' + (act ? ' activa' : '') + '" data-i="' + i + '" aria-pressed="' + act + '">' +
-      '<span class="n3-valor">' + (d.km2 == null ? '–' : nf(d.km2) + ' km²') + '</span>' +
+      '<span class="n3-valor">' + (d.km2 == null ? '–' : nf(d.km2) + '\u00a0km²') + '</span>' +
       '<span class="n3-col"><i style="height:' + alt + '%"></i></span>' +
       '<span class="n3-dia">' + (d.ara ? (E.avuiData ? dataCat(E.avuiData) : 'Avui') : dataCat(d.d)) + '</span></button>';
   }).join('');
@@ -635,8 +635,8 @@ function triaData(d) {
   E.clau = clau;
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
-    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + E.regions.filter((g) => g.data !== E.avuiData).map((g) => ' (' + tx(g.R.nom) + ': ' + dataCat(g.data) + ')').join('') + ' · 20 m'
-    : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150 m)</span>';
+    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + E.regions.filter((g) => g.data !== E.avuiData).map((g) => ' (' + tx(g.R.nom) + ': ' + dataCat(g.data) + ')').join('') + ' · 20\u00a0m'
+    : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150\u00a0m)</span>';
   $('n3-data').classList.toggle('passat', !d.ara);
   if (E.capa === 'gruix') { demanaGruix(); }
   pintaBarres(); desaURL();
@@ -697,13 +697,13 @@ const COL_NEU = { neu: '#1d4ed8', clapes: '#93c5fd', sense: '#b08560', nuvol: '#
 let ruta = null;
 const TR_RUTA = {
   es: { 'El fitxer no és un GPX vàlid.': 'El archivo no es un GPX válido.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No he encontrado ningún track (hacen falta al menos dos puntos).',
-    'Analitzant la ruta…': 'Analizando la ruta…', 'La ruta és massa llarga (més de 100 km).': 'La ruta es demasiado larga (más de 100 km).', 'No s\'ha pogut analitzar la ruta.': 'No se ha podido analizar la ruta.',
+    'Analitzant la ruta…': 'Analizando la ruta…', 'La ruta és massa llarga (més de 100\u00a0km).': 'La ruta es demasiado larga (más de 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'No se ha podido analizar la ruta.',
     'La teva ruta': 'Tu ruta', 'Distància': 'Distancia', 'Desnivell positiu': 'Desnivel positivo', 'Altitud màxima': 'Altitud máxima', 'Per neu': 'Por nieve',
     'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del',
     'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'El mapa 3D tarda más de lo normal: el servidor del relieve o del mapa de fondo va lento.', 'Mostra\'l igualment': 'Muéstralo igualmente', 'Torna-ho a provar': 'Vuelve a probar' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
-    'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100 km).': 'The route is too long (over 100 km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
+    'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100\u00a0km).': 'The route is too long (over 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
     'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of',
     'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area',
@@ -739,12 +739,12 @@ function remostreja(l) {
 function demanaPerfil(punts) {
   return new Promise((ok, ko) => { const id = ++idTessela; pendents.set(id, { ok, ko }); treballador.postMessage({ tipus: 'perfil', id, punts: punts.map((p) => ({ lat: p.lat, lon: p.lon })), clau: E.clau }); });
 }
-const kmTxt = (m) => (m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2)) + ' km';
+const kmTxt = (m) => (m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2)) + '\u00a0km';
 async function carregaRuta(text, quiet) {
   const est = $('n3-ruta-estat'); if (!quiet) { est.hidden = false; est.textContent = t('Analitzant la ruta…'); }
   let g; try { g = llegeixGpx(text); } catch (e) { est.textContent = e.message; return; }
   const m = remostreja(g.punts);
-  if (m.length > 4000) { est.textContent = t('La ruta és massa llarga (més de 100 km).'); return; }
+  if (m.length > 4000) { est.textContent = t('La ruta és massa llarga (més de 100\u00a0km).'); return; }
   let pf; try { pf = await demanaPerfil(m); } catch (e) { est.textContent = t('No s\'ha pogut analitzar la ruta.'); return; }
   m.forEach((p, i) => { Object.assign(p, pf[i]); if (p.alt == null && mapa) { const a = mapa.queryTerrainElevation([p.lon, p.lat]); p.alt = a != null ? a : null; } p.neu = p.neu || 'fora'; });
   ruta = { nom: g.nom, m, clau: E.clau, text };
@@ -787,8 +787,8 @@ function resumRuta() {
   const tot = m[m.length - 1].d;
   $('n3-ruta-nom').textContent = ruta.nom || t('La teva ruta');
   $('n3-ruta-xifres').innerHTML = [
-    [t('Distància'), kmTxt(tot)], [t('Desnivell positiu'), nf(puja) + ' m'], [t('Altitud màxima'), max > 0 ? nf(max) + ' m' : '–'],
-    [t('Per neu'), nf(neu / tot * 100) + ' %'], [t('Terreny de 30° o més'), dret ? kmTxt(dret) + (dretNeu ? ' <small>' + kmTxt(dretNeu) + ' ' + t('amb neu') + '</small>' : '') : t('cap tram')]
+    [t('Distància'), kmTxt(tot)], [t('Desnivell positiu'), nf(puja) + '\u00a0m'], [t('Altitud màxima'), max > 0 ? nf(max) + '\u00a0m' : '–'],
+    [t('Per neu'), nf(neu / tot * 100) + '\u00a0%'], [t('Terreny de 30° o més'), dret ? kmTxt(dret) + (dretNeu ? ' <small>' + kmTxt(dretNeu) + ' ' + t('amb neu') + '</small>' : '') : t('cap tram')]
   ].map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('');
   $('n3-ruta-data').textContent = ruta.clau === 'avui' ? t('Neu de l\'última imatge clara') + ' (Sentinel-2, ' + dataCat(E.avuiData) + ')' : t('Neu del mapa setmanal del') + ' ' + dataCat(ruta.clau);
   $('n3-ruta-res').hidden = false; $('n3-ruta-treu').hidden = false;
@@ -835,7 +835,7 @@ function cursorPerfil(ev) {
   const d = Math.max(0, Math.min(tot, (ev.clientX - r.left - L) / (r.width - L - R) * tot)), p = m[Math.min(m.length - 1, Math.round(d / PAS_RUTA))];
   dibuixaPerfil(p); posaPunts(p);
   const NEU_TXT = { neu: 'neu', clapes: 'clapes', sense: 'sense neu', nuvol: 'núvol', fora: 'fora de l\'àrea' };
-  $('n3-ruta-punt').textContent = kmTxt(p.d) + ' · ' + (p.alt != null ? nf(p.alt) + ' m' : '–') + (p.pmax != null ? ' · ' + t('fins a') + ' ' + nf(p.pmax) + '°' : '') + ' · ' + t(NEU_TXT[p.neu]);
+  $('n3-ruta-punt').textContent = kmTxt(p.d) + ' · ' + (p.alt != null ? nf(p.alt) + '\u00a0m' : '–') + (p.pmax != null ? ' · ' + t('fins a') + ' ' + nf(p.pmax) + '°' : '') + ' · ' + t(NEU_TXT[p.neu]);
 }
 function treuRuta() {
   ruta = null; $('n3-ruta-res').hidden = true; $('n3-ruta-treu').hidden = true; $('n3-ruta-estat').hidden = true; $('n3-ruta-fitxer').value = '';
@@ -872,7 +872,7 @@ const WEBCAMS = [
   ['porte-mine-haut', 'Portè Pimorent', 42.5300, 1.8300, 2479], ['pas-casa', 'Pas de la Casa', 42.5420, 1.7330, 2503]
 ];
 const CAMS_ENLLAC = [
-  { nom: 'Baqueira Beret', lat: 42.700, lon: 0.935, e: [['360°', 'Baqueira (Roundshot)', 'https://baqueira.roundshot.com/'], ['TV3', 'Baqueira 2.500 m (3Cat)', 'https://www.3cat.cat/el-temps/vaqueira/camera/18/']] },
+  { nom: 'Baqueira Beret', lat: 42.700, lon: 0.935, e: [['360°', 'Baqueira (Roundshot)', 'https://baqueira.roundshot.com/'], ['TV3', 'Baqueira 2.500\u00a0m (3Cat)', 'https://www.3cat.cat/el-temps/vaqueira/camera/18/']] },
   { nom: 'La Molina', lat: 42.330, lon: 1.915, e: [['360°', "Niu de l'Àliga (Roundshot)", 'https://fgc.roundshot.com/niu-d-aliga/'], ['360°', 'Cap de Comella (Roundshot)', 'https://fgc.roundshot.com/cap-de-comella-superior/']] },
   { nom: 'Vallter', lat: 42.426, lon: 2.265, e: [['360°', 'Pla de Morens (Roundshot)', 'https://fgc.roundshot.com/pla-de-morens/']] },
   { nom: 'Vall de Núria', lat: 42.397, lon: 2.153, e: [['TV3', 'Vall de Núria (3Cat)', 'https://www.3cat.cat/3catinfo/el-temps/camera/vall-de-nuria-2-000/12/'], ['360°', 'Núria i altres de FGC (Roundshot)', 'https://fgc.roundshot.com/']] },
@@ -907,7 +907,7 @@ function obreCam(f) {
   if (pr.tipus === '4e') {
     const c = WEBCAMS[Number(pr.k.slice(1))], r = Math.floor(Date.now() / 600000);
     h += '<a class="n3-cam-img" href="' + CAMS_4E + c[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener"><img alt="' + escH(c[1]) + '" src="' + CAMS_4E + c[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.outerHTML=\'<p class=n3-cam-ko>' + escH(t('La webcam no respon ara mateix.')) + '</p>\'"></a>' +
-      '<b>' + escH(c[1]) + '</b><span class="n3-cam-peu">' + nf(c[4]) + ' m · <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a></span>';
+      '<b>' + escH(c[1]) + '</b><span class="n3-cam-peu">' + nf(c[4]) + '\u00a0m · <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a></span>';
   } else { h += '<b>' + escH(enl[0].nom) + '</b>'; }
   enl.forEach((l) => l.e.forEach((x) => { h += '<a class="n3-cam-enl" href="' + x[2] + '" target="_blank" rel="noopener"><span class="cam-tipus ' + (x[0] === 'TV3' ? 'tv3' : 'rs') + '">' + x[0] + '</span>' + escH(x[1]) + ' ↗</a>'; }));
   if (popCam) { popCam.remove(); popCam = null; }
@@ -1056,7 +1056,7 @@ if (!suportaWebGL()) {
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
     treballador.postMessage({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir });
     E.actual = actual; E.regions = regions.filter(Boolean);
-    const m = actual.mapa, v = '?v=' + encodeURIComponent(m.data);
+    const m = actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
     E.avuiData = m.data;
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
     capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })).concat(...E.regions.map((g) => g.parts)), suau: false }; enviaCapa('avui');

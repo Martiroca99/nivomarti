@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b318a336"></script>
-  <script src="i18n/idioma.js?v=13"></script>
+  <script src="i18n/en.js?v=d10c825c"></script>
+  <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About the project and the author · Snow in Numbers</title>
   <meta name="description" content="Who makes Snow in Numbers: Martí Roca Camps, geographer. Why the project exists, how it is calculated, where the data come from and how to cite it.">
@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=29aa336f">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -624,7 +624,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="en/clima.html">
         <strong>Climate and trends</strong>
-        <span>Over 25 years of snow from space: trend, record seasons, water in the snow, 0 °C isotherm, melt and ranking.</span>
+        <span>Over 25 years of snow from space: trend, record seasons, water in the snow, 0 °C isotherm, melt and ranking.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -637,20 +637,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">The method in brief</h2>
   <p>Whenever new images arrive, an automatic program takes the Sentinel-2 images, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared.</p>
-  <details class="plec"><summary>More details</summary><p>It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS. The water stored in the snow is estimated with Sentinel-2 and the Meteocat stations (BETA); the ERA5-Land reanalysis provides the historical context.</p></details>
+  <details class="plec"><summary>More details</summary><p>It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS. The water stored in the snow is estimated with Sentinel-2 and the Meteocat stations (BETA); the ERA5-Land reanalysis provides the historical context.</p></details>
   <p>All the details, formulas and limitations are in <a href="en/com-funciona.html">How it works</a>.</p>
 
   <h2 id="fonts">Data sources</h2>
   <details class="plec"><summary>Sources and details</summary>
   <ul>
-    <li><strong>Sentinel-2</strong> (Copernicus, ESA): 10–20 m images every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap), processed with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Clouds with Cloud Score+ (Google).</li>
-    <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): daily snow cover at 500 m since 2000.</li>
+    <li><strong>Sentinel-2</strong> (Copernicus, ESA): 10–20 m images every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap), processed with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Clouds with Cloud Score+ (Google).</li>
+    <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): daily snow cover at 500 m since 2000.</li>
     <li><strong>Landsat</strong> (USGS / NASA): average snow of each winter from 1984 to 2021 and old images.</li>
-    <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): snow water, snowfall, melt and temperature, at about 9 km.</li>
+    <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): snow water, snowfall, melt and temperature, at about 9 km.</li>
     <li><strong>XEMA</strong> (Catalan Meteorological Service, open data): snow depth, temperature and wind at automatic weather stations.</li>
     <li><strong>BPA</strong> (Avalanche Danger Bulletin, ICGC): avalanche danger by zone.</li>
     <li><strong>ACA</strong> (Catalan Water Agency, open data): reservoir storage.</li>
-    <li>5 m elevation model, study area and snow-climate zones: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
+    <li>5 m elevation model, study area and snow-climate zones: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
   </ul>
   </details>
   <p>The full list of credits and licences is in <a href="en/com-funciona.html#dades">Data and credits</a>.</p>
@@ -661,7 +661,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Please also cite the original data sources (Copernicus, NASA, ECMWF, Meteocat, ICGC, ACA) according to their licences.</p>
   <p>The data can be downloaded as CSV or read as JSON from <a href="en/com-funciona.html#descarrega">Download and reuse the data</a>, which also explains what each field means.</p>
   <details class="plec"><summary>More details</summary>
-  <p><strong>Method version.</strong> v2.0 (December 2026): snow from NDSI with Sentinel-2 and Cloud Score+, separate thresholds for forest and open terrain, a rule for snow in deep shadow, snow line by 100 m elevation bands and MODIS historical series since 2000. The details are in the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan).</p>
+  <p><strong>Method version.</strong> v2.0 (December 2026): snow from NDSI with Sentinel-2 and Cloud Score+, separate thresholds for forest and open terrain, a rule for snow in deep shadow, snow line by 100 m elevation bands and MODIS historical series since 2000. The details are in the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan).</p>
   <p>The published Sentinel-2 series still uses the general NDSI threshold of 0.5: in the data files it is identified as <code>2.0-ndsi0.5</code>. When it is recomputed with 0.4, it will be v2.1. The repository also has a <a href="https://github.com/martiroca99/nivomarti/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> file with the citation.</p>
   </details>
 
@@ -693,7 +693,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=19" defer></script>
-<script src="comu.js?v=184"></script><i id="comu-llest" hidden></i>
+<script src="premsa.js?v=20" defer></script>
+<script src="comu.js?v=188"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

@@ -53,7 +53,8 @@ OBAGA, SOLANA = 0.10, 0.20
 LAT_0 = 42.5
 S0 = 5          # variància que se suma a la del dia (cm): amb 0, el marge és massa estret els dies que les estacions s'assemblen molt
 Z_VENT = 2000   # les carenes escombrades pel vent són altes: una estació de vall amb poca neu no ho és
-LIMITS_AND = ((42.42882, 1.4078), (42.6559, 1.78665))   # els del mapa d'Andorra (andorra/dades/actual.json)
+with open(os.path.join(ARREL, 'andorra/dades/actual.json'), encoding='utf-8') as _f:
+    LIMITS_AND = json.load(_f)['mapa']['limits']     # els del mapa d'Andorra: gruix.js hi estira relleu_andorra.webp i patro_andorra.webp
 MESOS = (12, 1, 2, 3, 4)
 CLASSES = [0, 3, 10, 25, 50, 75, 100, 150, 400]
 

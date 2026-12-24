@@ -519,8 +519,8 @@
     fila1.appendChild(g1); fila1.appendChild(g2);
     var xif = el('div', 'rt-xifres');
     xif.setAttribute('aria-label', 'Distància i desnivell de la ruta');
-    xif.innerHTML = '<span class="rt-x" title="Distància"><span class="rt-x-et">Distància</span><b class="rt-dist">0 km</b></span>' +
-      '<span class="rt-x rt-x-d" title="Desnivell aproximat amb el relleu de 30 m (Copernicus GLO-30)"><span class="rt-x-et">Desnivell</span>' +
+    xif.innerHTML = '<span class="rt-x" title="Distància"><span class="rt-x-et">Distància</span><b class="rt-dist">0\u00a0km</b></span>' +
+      '<span class="rt-x rt-x-d" title="Desnivell aproximat amb el relleu de 30\u00a0m (Copernicus GLO-30)"><span class="rt-x-et">Desnivell</span>' +
       '<span class="rt-puja">' + ic('M6 17 17 6M9 6h8v8') + '<b>–</b></span><span class="rt-baixa">' + ic('M6 7l11 11M17 10v8H9') + '<b>–</b></span></span>';
     var ajuda = el('p', 'rt-ajuda'); ajuda.setAttribute('aria-live', 'polite');
     var fila2 = el('div', 'rt-fila rt-accions');

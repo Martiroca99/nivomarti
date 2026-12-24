@@ -10,7 +10,7 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
     ca: { desa: '☆ El meu racó', esMeu: '★ El meu racó', desaT: 'Desa aquest lloc com el teu racó: la portada te\'l mostrarà primer', esT: 'És el teu racó. Toca per treure\'l',
-      nevat: 'nevat', pistes: 'a les pistes', cota: 'cota {0} m',
+      nevat: 'nevat', pistes: 'a les pistes', cota: 'cota {0}\u00a0m',
       nova: 'imatge nova del {0}', obre: 'obre la fitxa', tota: 'Tot el Pirineu català', loc: 'ca-ES',
       gL: 'Aquesta temporada (línia) i el més habitual a la mateixa data, temporades {0} (franja)',
       gZ: 'Superfície nevada d\'aquesta temporada (línia) vs. temporades {0}: mitjana (discontínua) i mínim–màxim (franja)',
@@ -22,7 +22,7 @@
       st: 'Fes una story del teu racó per a Instagram', stEt: 'Cota de neu', stZ: 'Zona {0}', stZona: 'Zona nivoclimàtica', stSup: 'Superfície nevada',
       stBL: 'el més habitual, {0}', stBZ: 'mínim–màxim, {0}', stZn: 'nevat a la zona' },
     es: { desa: '☆ Mi rincón', esMeu: '★ Mi rincón', desaT: 'Guarda este lugar como tu rincón: la portada te lo mostrará primero', esT: 'Es tu rincón. Toca para quitarlo',
-      nevat: 'nevado', pistes: 'en las pistas', cota: 'cota {0} m',
+      nevat: 'nevado', pistes: 'en las pistas', cota: 'cota {0}\u00a0m',
       nova: 'imagen nueva del {0}', obre: 'abre la ficha', tota: 'Todo el Pirineo catalán', loc: 'es-ES',
       gL: 'Esta temporada (línea) y lo más habitual en la misma fecha, temporadas {0} (franja)',
       gZ: 'Superficie nevada de esta temporada (línea) frente a las temporadas {0}: media (discontinua) y mínimo–máximo (franja)',
@@ -34,7 +34,7 @@
       st: 'Haz una story de tu rincón para Instagram', stEt: 'Cota de nieve', stZ: 'Zona {0}', stZona: 'Zona nivoclimática', stSup: 'Superficie nevada',
       stBL: 'lo más habitual, {0}', stBZ: 'mínimo–máximo, {0}', stZn: 'nevado en la zona' },
     en: { desa: '☆ My spot', esMeu: '★ My spot', desaT: 'Save this place as your spot: the home page will show it first', esT: 'This is your spot. Tap to remove it',
-      nevat: 'snow-covered', pistes: 'on the slopes', cota: 'snow line {0} m',
+      nevat: 'snow-covered', pistes: 'on the slopes', cota: 'snow line {0}\u00a0m',
       nova: 'new image of {0}', obre: 'open the card', tota: 'Whole Catalan Pyrenees', loc: 'en-GB',
       gL: 'This season (line) and the most usual range for the same date, seasons {0} (band)',
       gZ: 'Snow-covered area this season (line) vs. seasons {0}: mean (dashed) and min–max (band)',
@@ -50,6 +50,7 @@
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nf(x) { var k = T.loc, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat(T.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
+  function kmNeu(x) { return x > 0 && x < 1 ? '<\u00a01' : nf(x); }   // com a la portada: mai «1» ni «0» si n'hi ha menys d'1 km²
   function dataC(iso) {
     var p = iso.slice(0, 10).split('-');
     return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(T.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -115,10 +116,10 @@
       if (r.t === 'zona') {
         var z = (act.zones || {})[r.id];
         if (!z || z.pct_nevat == null) { v.textContent = '–'; s.textContent = ''; return; }
-        v.textContent = pctZona(z) + ' %';     // el mateix format que la fitxa de zona
+        v.textContent = pctZona(z) + '\u00a0%';     // el mateix format que la fitxa de zona
         // Cota: la mateixa regla que la fitxa de zona (prou neu i ajust fiable)
         var ok = z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) && z.cota != null;
-        s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, '≈ ' + nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
+        s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, '≈\u00a0' + nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
         return;
       }
       var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
@@ -126,7 +127,7 @@
         return carregaLlocs().then(function (ll) {
           var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')];
           if (!c || c.pct == null) { throw new Error(); }
-          v.textContent = nf(c.pct) + ' %';
+          v.textContent = nf(c.pct) + '\u00a0%';
           s.textContent = k === 'estacions' ? T.pistes : T.nevat;
         });
       }
@@ -134,7 +135,7 @@
     }).catch(function () {
       // Punts (o sense llocs.json): la xifra calculada a A la muntanya, si és de la imatge d'avui
       actualP().then(function (act) {
-        if (r.pct != null && r.data === act.data) { v.textContent = nf(r.pct) + ' %'; s.textContent = T.nevat; }
+        if (r.pct != null && r.data === act.data) { v.textContent = nf(r.pct) + '\u00a0%'; s.textContent = T.nevat; }
         else { v.textContent = ''; s.textContent = fw(T.nova, dataC(act.data)) + ' · ' + T.obre; }
       }).catch(function () { v.textContent = ''; s.textContent = T.obre; });
     });
@@ -235,13 +236,13 @@
       function ambZona(zn, propi) {
         var z = zs[zn];
         if (!propi) {
-          d.gran = z && z.pct_nevat != null ? pctZona(z) + ' %' : '–';
+          d.gran = z && z.pct_nevat != null ? pctZona(z) + '\u00a0%' : '–';
           d.pct = z ? z.pct_nevat : null;
           d.granD = r.t === 'zona' ? T.nevat : T.stZn;
         }
         var ct = cotaZona(z);
         if (ct) { d.xifres.push([T.stEt, ct, r.t === 'zona' ? '' : fw(T.stZ, nomZona(zn))]); }
-        if (r.t === 'zona' && z && z.neu_est_ha != null) { d.xifres.push([T.stSup, nf(z.neu_est_ha / 100) + '\u00a0km²', '']); }
+        if (r.t === 'zona' && z && z.neu_est_ha != null) { d.xifres.push([T.stSup, kmNeu(z.neu_est_ha / 100) + '\u00a0km²', '']); }
         // Un lloc amb xifra pròpia: també el % nevat de la seva zona, amb el mateix format que la fitxa de zona
         if (r.t !== 'zona' && propi && z && z.pct_nevat != null) { d.xifres.push([T.stZn, pctZona(z) + '\u00a0%', ct ? '' : nomZona(zn)]); }
       }
@@ -256,7 +257,7 @@
         // Punts: la xifra d'A la muntanya si és de la mateixa imatge; si no, la de la seva zona
         var m = /^#punt=(-?[\d.]+),(-?[\d.]+)/.exec(r.hash || ''), lat = r.lat != null ? r.lat : m ? +m[1] : null, lon = r.lon != null ? r.lon : m ? +m[2] : null;
         var bo = r.pct != null && r.data === act.data;
-        if (bo) { d.gran = nf(r.pct) + ' %'; d.pct = r.pct; d.granD = T.nevat; }
+        if (bo) { d.gran = nf(r.pct) + '\u00a0%'; d.pct = r.pct; d.granD = T.nevat; }
         if (r.alt) { d.sub = nf(r.alt) + '\u00a0m'; }
         if (r.zona) { ambZona(r.zona, bo); } else if (!bo) { d.gran = '–'; d.granD = ''; }
         if (lat != null) { d.lloc = { lat: lat, lon: lon, marca: { lat: lat, lon: lon, text: nomRaco(r) } }; }
@@ -267,13 +268,13 @@
       return fresca('dades/llocs.json', carregaLlocs).then(function (ll) {
         var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')];
         if (!c || c.pct == null) { return propi(); }
-        d.gran = nf(c.pct) + ' %'; d.pct = c.pct; d.granD = k === 'estacions' ? T.pistes : T.nevat;
+        d.gran = nf(c.pct) + '\u00a0%'; d.pct = c.pct; d.granD = k === 'estacions' ? T.pistes : T.nevat;
         d.dataImg = ll.data || act.data;
         var alt = k !== 'estacions' ? nf(c.alt) + '\u00a0m' : (c.alt_min && c.alt_max ? nf(c.alt_min) + '–' + nf(c.alt_max) + '\u00a0m' : '');
         d.sub = [alt, c.zona ? nomZona(c.zona) : ''].filter(Boolean).join(' · ');
         if (c.zona) { ambZona(c.zona, true); }
         d.lloc = { lat: c.lat, lon: c.lon, caixa: k === 'estacions' ? c.contorn : null,
-          marca: k !== 'estacions' ? { lat: c.lat, lon: c.lon, cim: k === 'cims', text: c.nom + ' · ' + nf(c.alt) + ' m' } : null };
+          marca: k !== 'estacions' ? { lat: c.lat, lon: c.lon, cim: k === 'cims', text: c.nom + ' · ' + nf(c.alt) + '\u00a0m' } : null };
         var g = grafLloc(c, d.dataImg);
         if (g) { var hb = c.habitual; g.llegenda = fw(T.stBL, hb && hb.des_de ? hb.des_de + '–' + (hb.fins + 1) : ''); d.graf = g; }
         return d;

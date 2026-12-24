@@ -141,8 +141,8 @@ if (!window.requestIdleCallback) {
       s2.className = 'curt'; s2.textContent = '❄ ' + curt;
       av.appendChild(s1); av.appendChild(s2);
       cap.classList.add('nevant');   // cel tapat: el sol o la lluna gairebé no es veuen
-      av.title = idi === 'en' ? 'Open-Meteo weather model, current conditions at 2,000 m' :
-        idi === 'es' ? 'Modelo meteorológico Open-Meteo, condiciones actuales a 2.000 m' : 'Model meteorològic Open-Meteo, condicions actuals a 2.000 m';
+      av.title = idi === 'en' ? 'Open-Meteo weather model, current conditions at 2,000\u00a0m' :
+        idi === 'es' ? 'Modelo meteorológico Open-Meteo, condiciones actuales a 2.000\u00a0m' : 'Model meteorològic Open-Meteo, condicions actuals a 2.000\u00a0m';
       cap.appendChild(av);
     };
     var desat = null;
@@ -451,9 +451,9 @@ window.posicioText = function (p) {
     frase: function (km, dataISO) {
       var primera = n === 1, darrera = n === p.de, q = dataISO && window.diesDes(dataISO) > 0 ? String(dataISO).split('-') : null, dia = q && Number(q[2]);
       var mes = q && AVIS_DADA[en ? 'en' : es ? 'es' : 'ca'].mesos[Number(q[1]) - 1];
-      if (en) { return km + ' km² of snow' + (q ? ' on ' + dia + ' ' + mes : '') + ': the ' + (darrera ? 'least snowy' : primera ? 'snowiest' : ord + ' snowiest') + ' of ' + p.de + ' seasons for the date'; }
-      if (es) { return km + ' km² de nieve' + (q ? ' el ' + dia + ' de ' + mes : '') + ': la ' + (darrera ? 'menos nevada' : primera ? 'más nevada' : ord + ' más nevada') + ' de ' + p.de + ' temporadas' + (q ? ' para aquella fecha' : ' para esta fecha'); }
-      return km + ' km² de neu' + (q ? (dia === 1 || dia === 11 ? ' l\'' : ' el ') + dia + ' ' + mes : '') + ': la ' + (darrera ? 'menys nevada' : primera ? 'més nevada' : ord + ' més nevada') + ' de ' + p.de + ' temporades' + (q ? ' per aquella data' : ' per aquesta data');
+      if (en) { return km + '\u00a0km² of snow' + (q ? ' on ' + dia + ' ' + mes : '') + ': the ' + (darrera ? 'least snowy' : primera ? 'snowiest' : ord + ' snowiest') + ' of ' + p.de + ' seasons for the date'; }
+      if (es) { return km + '\u00a0km² de nieve' + (q ? ' el ' + dia + ' de ' + mes : '') + ': la ' + (darrera ? 'menos nevada' : primera ? 'más nevada' : ord + ' más nevada') + ' de ' + p.de + ' temporadas' + (q ? ' para aquella fecha' : ' para esta fecha'); }
+      return km + '\u00a0km² de neu' + (q ? (dia === 1 || dia === 11 ? ' l\'' : ' el ') + dia + ' ' + mes : '') + ': la ' + (darrera ? 'menys nevada' : primera ? 'més nevada' : ord + ' més nevada') + ' de ' + p.de + ' temporades' + (q ? ' per aquella data' : ' per aquesta data');
     } };
 };
 // Elements estàtics que diuen «avui» d'una xifra del satèl·lit: <h2 data-img="pastilla" data-img-sense="On hi ha neu">On hi ha neu avui</h2>
@@ -504,9 +504,9 @@ window.confianca = function (dataISO, visible, totaArea) {
   var C = window.CONFIANCA, dies = window.diesDes(dataISO), vis = visible == null ? null : Math.round(visible);
   var nivell = (vis != null && vis < C.minVisible) || dies > C.diesMitjana ? 'baixa' : (vis != null && vis < C.minAlta) || dies > C.diesAlta ? 'mitjana' : 'alta';
   var quan = dies === 0 ? 'Imatge d\'avui' : dies === 1 ? 'Imatge d\'ahir' : 'Imatge de fa ' + dies + ' dies';
-  var motiu = nivell === 'alta' ? 'Confiança alta: imatge de 5 dies o menys i almenys el 70 % de la zona visible.' :
+  var motiu = nivell === 'alta' ? 'Confiança alta: imatge de 5 dies o menys i almenys el 70\u00a0% de la zona visible.' :
     nivell === 'mitjana' ? (dies > C.diesAlta ? 'Confiança mitjana: la imatge té de 6 a 10 dies i la neu pot haver canviat.' :
-      'Confiança mitjana: els núvols tapaven més del 30 % de la zona; la part tapada s\'estima.') :
+      'Confiança mitjana: els núvols tapaven més del 30\u00a0% de la zona; la part tapada s\'estima.') :
     (vis != null && vis < C.minVisible ? 'Confiança baixa: es veia menys de la meitat de la zona; la resta s\'estima.' :
       'Confiança baixa: la imatge té més de 10 dies i la neu pot haver canviat molt.');
   var el = document.createElement('a');
@@ -689,7 +689,7 @@ window.planolNeu = function (mapa) {
 // op.segueix: capa secundària, que va lligada a una altra amb afegeix() (la neu de les altres regions, neuRegions)
 window.capaNeu = function (m, op) {
   if (op && op.noms) { op = L.extend({}, op, { pane: 'neu-noms' }); }
-  var v = '?v=' + encodeURIComponent(m.data);
+  var v = '?v=' + encodeURIComponent(m.v || m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
   var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau', segueix = !!(op && op.segueix), lligades = [], opacitat = null;
   var peces = (m.capes.neu_parts || []).map(function (p, i) {
@@ -3149,8 +3149,9 @@ document.addEventListener('click', function (e) {
   // Part del mapa que els controls deixen lliure: [esquerra, dalt, dreta, baix], en píxels des de cada vora.
   // Dret, els botons de baix treuen alçada; girat, són dues columnes i treuen amplada. A dalt hi pot haver la tira del gruix (.gx-tira)
   function marges(m) {
-    var c = m.getContainer(), q = c.getBoundingClientRect(), M = [10, 10, 10, 10];
-    if (!c.classList.contains('mapa-gran')) { return [0, 0, 0, 0]; }
+    var c = m.getContainer(), M = [10, 10, 10, 10];
+    if (!c.classList.contains('mapa-gran')) { return [0, 0, 0, 0]; }   // abans de mesurar res: es crida a cada moviment del mapa
+    var q = c.getBoundingClientRect();
     [].forEach.call(c.querySelectorAll('.gx-tira, .mg-tanca, .leaflet-top .leaflet-control'), function (e) {
       var r = e.getBoundingClientRect(); if (!r.width || !r.height || e.classList.contains('leaflet-control-layers-expanded')) { return; }
       if (e.classList.contains('gx-tira')) { M[1] = Math.max(M[1], r.bottom - q.top + 10); }
@@ -3956,7 +3957,9 @@ document.addEventListener('click', function (e) {
     else if (n.firstElementChild) { [].forEach.call(n.querySelectorAll('.carregant.error'), ambBoto); }
   }
 
-  // 3) Mapa de fons de Leaflet que no arriba
+  // 3) Mapa de fons de Leaflet que no arriba. La foto pròpia de les altres regions (fonsRegions) surt del mateix web i no compta:
+  // amb l'ortofoto de l'ICGC caiguda, sí que arribava, i ningú no avisava que Catalunya era sense fons
+  var PROPIA = /\/fons-regions\//, TESEL = 'img.leaflet-tile:not([src*="/fons-regions/"])';
   var errs = new WeakMap();
   function pindola(cont, text) {
     var p = cont.querySelector(':scope > .fons-ko');
@@ -3972,21 +3975,23 @@ document.addEventListener('click', function (e) {
   function reprova(cont) {
     errs.set(cont, 0);
     var p = cont.querySelector(':scope > .fons-ko'); if (p) { p.remove(); }
-    [].forEach.call(cont.querySelectorAll('img.leaflet-tile:not(.leaflet-tile-loaded)'), function (im) { var s = im.src; im.removeAttribute('src'); im.src = s; });
+    [].forEach.call(cont.querySelectorAll(TESEL + ':not(.leaflet-tile-loaded)'), function (im) { var s = im.src; im.removeAttribute('src'); im.src = s; });
   }
   document.addEventListener('error', function (e) {
     var im = e.target;
     if (!im || im.tagName !== 'IMG') { return; }
     if (im.classList.contains('leaflet-tile')) {
+      if (PROPIA.test(im.src)) { return; }
       var cont = im.closest('.leaflet-container'); if (!cont) { return; }
       var n = (errs.get(cont) || 0) + 1; errs.set(cont, n);
-      if (n >= 4 && !cont.querySelector('img.leaflet-tile-loaded')) { pindola(cont, TX.fonsKo); }
+      if (n >= 4 && !cont.querySelector(TESEL + '.leaflet-tile-loaded')) { pindola(cont, TX.fonsKo); }
     }
   }, true);
   document.addEventListener('load', function (e) {
     var im = e.target;
     if (!im || im.tagName !== 'IMG') { return; }
     if (im.classList.contains('leaflet-tile')) {
+      if (PROPIA.test(im.src)) { return; }
       var cont = im.closest('.leaflet-container'), p = cont && cont.querySelector(':scope > .fons-ko');
       if (p) { p.remove(); errs.set(cont, 0); }
     } else if (im.parentNode && im.parentNode.classList && (im.parentNode.classList.contains('webcam') || im.parentNode.classList.contains('n3-cam-img'))) {
@@ -3999,7 +4004,7 @@ document.addEventListener('click', function (e) {
     if (document.hidden) { return; }
     if (++voltes > 45) { clearInterval(rellotge); return; }   // 3 minuts: prou
     [].forEach.call(document.querySelectorAll('.leaflet-container'), function (cont) {
-      var pend = cont.querySelector('img.leaflet-tile:not(.leaflet-tile-loaded)'), fet = cont.querySelector('img.leaflet-tile-loaded');
+      var pend = cont.querySelector(TESEL + ':not(.leaflet-tile-loaded)'), fet = cont.querySelector(TESEL + '.leaflet-tile-loaded');
       if (fet || !pend) { lents.set(cont, 0); return; }
       var n = (lents.get(cont) || 0) + 1; lents.set(cont, n);
       if (n >= 4 && !cont.querySelector(':scope > .fons-ko')) { pindola(cont, TX.fonsLent); }

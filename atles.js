@@ -197,7 +197,7 @@
     var avui = new Date(), o1 = new Date(avui.getMonth() >= 9 ? avui.getFullYear() : avui.getFullYear() - 1, 9, 1), kAvui = Math.floor((avui - o1) / (7 * 864e5));
     $('a-setmanes').innerHTML = setm.map(function (s, k) {
       var p = s.p == null ? 0 : s.p;
-      return '<div class="m-setm' + (k === kAvui ? ' avui' : '') + '" title="Setmana del ' + s.d.getDate() + ' ' + MESOS[s.d.getMonth()] + ': ' + (s.p == null ? 'sense dades' : s.p + ' % de les temporades') + '" role="img">' +
+      return '<div class="m-setm' + (k === kAvui ? ' avui' : '') + '" title="Setmana del ' + s.d.getDate() + ' ' + MESOS[s.d.getMonth()] + ': ' + (s.p == null ? 'sense dades' : s.p + '\u00a0% de les temporades') + '" role="img">' +
         '<i style="height:' + Math.max(2, p) + '%;background:' + colorNeu(Math.max(6, p) * 0.55, f) + '"></i>' +
         etiquetaMes(s.d) + '</div>';
     }).join('');
@@ -232,7 +232,7 @@
     atles.hov = { i: i, d: d }; dibuixaAtles();
     var c = colorNeu(v);
     tip.innerHTML = '<b>' + Number(md[1]) + ' ' + MESOS[Number(md[0]) - 1] + ' ' + any + '</b><br>' +
-      (v == null ? 'sense dades' : '<i style="background:' + c + '"></i>' + nf(v, 1) + ' % de superfície nevada');
+      (v == null ? 'sense dades' : '<i style="background:' + c + '"></i>' + nf(v, 1) + '\u00a0% de superfície nevada');
     tip.hidden = false;
     var tw = tip.offsetWidth, th = tip.offsetHeight, px = x + 14, py = y - th - 10;
     if (px + tw > g.w) { px = x - tw - 14; }

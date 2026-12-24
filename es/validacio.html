@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=835ed325"></script>
-  <script src="i18n/idioma.js?v=13"></script>
+  <script src="i18n/es.js?v=64649b3a"></script>
+  <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
   <meta name="description" content="Validación de la nieve detectada por satélite (Sentinel-2 y MODIS) con el espesor de nieve medido en las estaciones de la XEMA: exactitud, kappa, F1, errores y limitaciones.">
@@ -33,11 +33,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=29aa336f">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
-  <link rel="stylesheet" href="dades.css?v=33">
+  <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/validacio.html#pagina", "url": "https://laneuenxifres.cat/es/validacio.html", "name": "Validación", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/validacio.html#molla"}, "description": "Validación de la nieve detectada por satélite (Sentinel-2 y MODIS) con el espesor de nieve medido en las estaciones de la XEMA: exactitud, kappa, F1, errores y limitaciones.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/validacio_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Validación", "item": "https://laneuenxifres.cat/es/validacio.html"}]}]}</script>
@@ -589,29 +589,29 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <h2 id="metode">Cómo se ha hecho</h2>
-  <p>Cada día sin nubes, el píxel Sentinel-2 de 20 m donde está la estación (con la misma regla de nieve que la web) se compara con el espesor que mide la estación: hay nieve si el espesor es de 2 cm o más.</p>
-  <p class="nota-grafic"><b>Corrección del 22 de diciembre de 2026.</b> Hasta el 14 de noviembre de 2021 la fuente da el espesor en milímetros, y nosotros lo leíamos en centímetros. Las cifras de esta página ya están rehechas, pero de las temporadas 2016-17 a 2020-21 todavía faltan 4.772 días de estación con nieve (un 32 %), casi todos con más de 60 cm: el filtro los había descartado como imposibles y habrá que volver a mirar las imágenes.</p>
+  <p>Cada día sin nubes, el píxel Sentinel-2 de 20 m donde está la estación (con la misma regla de nieve que la web) se compara con el espesor que mide la estación: hay nieve si el espesor es de 2 cm o más.</p>
+  <p class="nota-grafic"><b>Corrección del 22 de diciembre de 2026.</b> Hasta el 14 de noviembre de 2021 la fuente da el espesor en milímetros, y nosotros lo leíamos en centímetros. Las cifras de esta página ya están rehechas, pero de las temporadas 2016-17 a 2020-21 todavía faltan 4.772 días de estación con nieve (un 32 %), casi todos con más de 60 cm: el filtro los había descartado como imposibles y habrá que volver a mirar las imágenes.</p>
   <details class="plec"><summary>La referencia, el satélite y las métricas</summary>
   <div class="targetes targetes-v revela">
     <div class="targeta">
       <h3>1 · La referencia: el espesor de nieve</h3>
-      <p>Estaciones de la XEMA del Pirineo y el Prepirineo, a partir de 1.000 m, con sensor de ultrasonidos de espesor de nieve (datos abiertos de la Generalitat). Para cada día se promedian las lecturas entre las 9 y las 13 h UTC, la hora en que pasan los satélites. Se considera que <b>hay nieve en el suelo si el espesor es de 2 cm o más</b>, por encima del ruido del sensor.</p>
+      <p>Estaciones de la XEMA del Pirineo y el Prepirineo, a partir de 1.000 m, con sensor de ultrasonidos de espesor de nieve (datos abiertos de la Generalitat). Para cada día se promedian las lecturas entre las 9 y las 13 h UTC, la hora en que pasan los satélites. Se considera que <b>hay nieve en el suelo si el espesor es de 2 cm o más</b>, por encima del ruido del sensor.</p>
     </div>
     <div class="targeta">
       <h3>2 · El satélite: el mismo cálculo de la web</h3>
-      <p><b>Sentinel-2</b>: se mira el píxel de 20 m donde está la estación, con exactamente la misma máscara de nubes (Cloud Score+) y la misma regla de nieve que usan las cifras de la web. Solo cuentan los días en que el satélite ve despejado.</p>
-      <p><b>MODIS Terra</b> (500 m): nieve si el NDSI es 0,4 o más. La página Clima y tendencias combina Terra y Aqua; aquí solo se valida Terra (<a href="es/clima.html#metode">por qué puede importar</a>). En la web solo sirve de contexto climático (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
+      <p><b>Sentinel-2</b>: se mira el píxel de 20 m donde está la estación, con exactamente la misma máscara de nubes (Cloud Score+) y la misma regla de nieve que usan las cifras de la web. Solo cuentan los días en que el satélite ve despejado.</p>
+      <p><b>MODIS Terra</b> (500 m): nieve si el NDSI es 0,4 o más. La página Clima y tendencias combina Terra y Aqua; aquí solo se valida Terra (<a href="es/clima.html#metode">por qué puede importar</a>). En la web solo sirve de contexto climático (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
     </div>
     <div class="targeta">
       <h3>3 · Las métricas</h3>
-      <p>Cada pareja es un acierto o un error. Con la matriz de confusión se calculan la <b>exactitud global</b> (% de aciertos, con intervalo de confianza del 95 %), el <b>kappa</b> (aciertos por encima de los que se darían por azar: más de 0,8 es un acuerdo muy bueno), el <b>F1</b>, la <b>probabilidad de detección</b> (de cada 100 días con nieve, en cuántos la ve el satélite) y la <b>falsa alarma</b> (de cada 100 días en que el satélite dice que hay nieve, en cuántos no la hay).</p>
+      <p>Cada pareja es un acierto o un error. Con la matriz de confusión se calculan la <b>exactitud global</b> (% de aciertos, con intervalo de confianza del 95 %), el <b>kappa</b> (aciertos por encima de los que se darían por azar: más de 0,8 es un acuerdo muy bueno), el <b>F1</b>, la <b>probabilidad de detección</b> (de cada 100 días con nieve, en cuántos la ve el satélite) y la <b>falsa alarma</b> (de cada 100 días en que el satélite dice que hay nieve, en cuántos no la hay).</p>
     </div>
   </div>
 
   </details>
   <h2 id="resultats">Resultados</h2>
 
-  <h3>Matriz de confusión</h3><div class="ajuda" id="aj-matriu" hidden><p><b>Qué muestra.</b> Cuántas veces el satélite y la estación han coincidido (nieve–nieve, sin nieve–sin nieve) y cuántas se han equivocado, y en qué sentido.</p><p><b>Cómo leerlo.</b> En la diagonal están los aciertos. En la tabla de abajo, la kappa mide el acuerdo descontando lo que se acertaría por azar: por encima de 0,6 es bueno, y por encima de 0,8, muy bueno.</p><p><b>Atención.</b> La estación mide un punto y el satélite un píxel de 20 m (Sentinel-2) o de 500 m (MODIS): parte de los «errores» son diferencias reales entre el punto y su entorno.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-kappa">Más en el glosario →</a></p></div>
+  <h3>Matriz de confusión</h3><div class="ajuda" id="aj-matriu" hidden><p><b>Qué muestra.</b> Cuántas veces el satélite y la estación han coincidido (nieve–nieve, sin nieve–sin nieve) y cuántas se han equivocado, y en qué sentido.</p><p><b>Cómo leerlo.</b> En la diagonal están los aciertos. En la tabla de abajo, la kappa mide el acuerdo descontando lo que se acertaría por azar: por encima de 0,6 es bueno, y por encima de 0,8, muy bueno.</p><p><b>Atención.</b> La estación mide un punto y el satélite un píxel de 20 m (Sentinel-2) o de 500 m (MODIS): parte de los «errores» son diferencias reales entre el punto y su entorno.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-kappa">Más en el glosario →</a></p></div>
   <p>Todas las parejas sin nubes de todas las temporadas. En la diagonal, los aciertos.</p>
   <div class="v-matrius">
     <div class="v-matriu" id="m-s2"></div>
@@ -619,15 +619,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <div class="taula-wrap"><table class="taula v-taula" id="t-metriques">
-    <thead><tr><th>Producto</th><th class="n">Parejas</th><th class="n">Exactitud</th><th class="n">Intervalo 95 %</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detección</th><th class="n">Falsa alarma</th><th class="n">Sesgo</th></tr></thead>
+    <thead><tr><th>Producto</th><th class="n">Parejas</th><th class="n">Exactitud</th><th class="n">Intervalo 95 %</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detección</th><th class="n">Falsa alarma</th><th class="n">Sesgo</th></tr></thead>
     <tbody></tbody>
   </table></div>
   <details class="plec"><summary>Más detalles</summary>
-  <p class="nota-grafic"><b>Sesgo</b>: días en que el satélite dice que hay nieve divididos por los días en que la hay. Más de 1 significa que la sobreestima; menos de 1, que la subestima. Las filas «mismos días» comparan Sentinel-2 y MODIS solo en los días y estaciones que ambos ven despejados, para que la comparación sea justa. El intervalo del 95 % de la tabla supone que todos los días son independientes; como los de una misma estación no lo son, el realista es más ancho (está debajo del gráfico por altitud).</p>
+  <p class="nota-grafic"><b>Sesgo</b>: días en que el satélite dice que hay nieve divididos por los días en que la hay. Más de 1 significa que la sobreestima; menos de 1, que la subestima. Las filas «mismos días» comparan Sentinel-2 y MODIS solo en los días y estaciones que ambos ven despejados, para que la comparación sea justa. El intervalo del 95 % de la tabla supone que todos los días son independientes; como los de una misma estación no lo son, el realista es más ancho (está debajo del gráfico por altitud).</p>
   </details>
 
   <h3 id="s2-modis">Por qué Sentinel-2 y MODIS no dicen lo mismo</h3>
-  <p class="nota-grafic"><b>En resumen:</b> para la nieve de hoy, la cota y las orientaciones, Sentinel-2 acierta más y es la única fuente con suficiente detalle. MODIS sirve para saber si una temporada es rara comparada con los últimos 25 años. Cálculo: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (apartado 6), con las parejas de <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> y el relieve de 30 m de la web.</p>
+  <p class="nota-grafic"><b>En resumen:</b> para la nieve de hoy, la cota y las orientaciones, Sentinel-2 acierta más y es la única fuente con suficiente detalle. MODIS sirve para saber si una temporada es rara comparada con los últimos 25 años. Cálculo: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (apartado 6), con las parejas de <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> y el relieve de 30 m de la web.</p>
   <p>Todas las cifras de hoy de la web salen de Sentinel-2. MODIS aparece solo como contexto climático, porque tiene una imagen cada día desde 2000 (la serie de <a href="es/clima.html">Clima y tendencias</a>). Con las estaciones, los dos aciertan un porcentaje de días parecido, pero no se pueden leer igual:</p>
   <details class="plec"><summary>Más detalles</summary>
   <ul class="v-limits" id="s2-modis-llista">
@@ -680,10 +680,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h3 id="millora">Mejora del algoritmo (diciembre de 2026)</h3>
   <p>Esta validación mostró un error claro del algoritmo: la nieve en sombra profunda (umbrías y bosque, de noviembre a enero) quedaba descartada.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Con el sol tan bajo solo llega luz difusa del cielo, y el píxel es tan oscuro que la regla de sombra no lo aceptaba. Se han añadido dos reglas: <b>nieve en sombra profunda</b> (NDSI de 0,88 o más e infrarrojo de onda corta casi nulo, B11 ≤ 0,006, porque la nieve lo absorbe y el terreno sin nieve no) y un <b>umbral de NDSI de 0,4 dentro del bosque</b>, donde las copas ocultan parte de la nieve.</p>
+  <details class="plec"><summary>Más detalles</summary><p>Con el sol tan bajo solo llega luz difusa del cielo, y el píxel es tan oscuro que la regla de sombra no lo aceptaba. Se han añadido dos reglas: <b>nieve en sombra profunda</b> (NDSI de 0,88 o más e infrarrojo de onda corta casi nulo, B11 ≤ 0,006, porque la nieve lo absorbe y el terreno sin nieve no) y un <b>umbral de NDSI de 0,4 dentro del bosque</b>, donde las copas ocultan parte de la nieve.</p>
   <p>Para no hacer trampa, los umbrales nuevos se eligieron solo con las temporadas 2016-17 a 2020-21 y se comprueban con las temporadas siguientes, que no se han usado para ajustar nada:</p>
   <div class="taula-wrap"><table class="taula v-taula" id="t-millora">
-    <thead><tr><th>Temporadas</th><th class="n">Parejas</th><th class="n">Exactitud</th><th class="n">IC 95 %</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detección</th><th class="n">Falsa alarma</th><th class="n">Sesgo</th></tr></thead>
+    <thead><tr><th>Temporadas</th><th class="n">Parejas</th><th class="n">Exactitud</th><th class="n">IC 95 %</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detección</th><th class="n">Falsa alarma</th><th class="n">Sesgo</th></tr></thead>
     <tbody></tbody>
   </table></div>
   <p class="nota-grafic" id="n-millora"></p>
@@ -703,10 +703,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Más detalles</summary>
   <p>Las diferencias entre estaciones son grandes, y mirando las parejas una a una se entiende por qué:</p>
   <ul>
-    <li><b>Ulldeter, Núria y Salòria</b> acumulan falsas alarmas (en Ulldeter y Núria, sobre todo en pleno invierno; en Salòria, más en primavera): el sensor marca 0 cm mientras el satélite ve nieve brillante en el píxel y en los de al lado. Puede ser que el viento se lleve la nieve del sensor, o que el sensor falle. En Ulldeter es probable que el error sea de la referencia, porque MODIS también suele ver nieve; en Núria y Salòria no lo podemos asegurar.</li>
+    <li><b>Ulldeter, Núria y Salòria</b> acumulan falsas alarmas (en Ulldeter y Núria, sobre todo en pleno invierno; en Salòria, más en primavera): el sensor marca 0 cm mientras el satélite ve nieve brillante en el píxel y en los de al lado. Puede ser que el viento se lleve la nieve del sensor, o que el sensor falle. En Ulldeter es probable que el error sea de la referencia, porque MODIS también suele ver nieve; en Núria y Salòria no lo podemos asegurar.</li>
     <li><b>Cadí Nord</b> concentraba las omisiones por sombra: está dentro del bosque y en umbría, y de diciembre a enero la nieve queda tan a la sombra que el píxel es muy oscuro. El NDSI es muy alto (cerca de 0,9), pero la regla anterior lo descartaba. Era el error del algoritmo más claro que salió, y desde diciembre de 2026 está corregido (ver <a href="es/validacio.html#millora">Mejora del algoritmo</a>).</li>
     <li><b>Malniu</b> es ahora la estación con más omisiones: mide nieve mientras el satélite ve vegetación: el píxel incluye árboles o la estación está en un claro, y las copas ocultan la nieve de debajo.</li>
-    <li>Las estaciones de <b>fondo de valle</b> (Das, Molló, Vielha) tienen poca nieve y a menudo de pocos centímetros; algunas omisiones son lecturas del sensor de 3-6 cm fuera del invierno (hierba o desajuste del cero), no nieve.</li>
+    <li>Las estaciones de <b>fondo de valle</b> (Das, Molló, Vielha) tienen poca nieve y a menudo de pocos centímetros; algunas omisiones son lecturas del sensor de 3-6 cm fuera del invierno (hierba o desajuste del cero), no nieve.</li>
     <li>Las estaciones con sensor y entorno representativos (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) tienen kappas entre 0,78 y 0,90.</li>
   </ul>
   </details>
@@ -747,11 +747,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Siete cosas a tener en cuenta: la estación mide un punto y el satélite un píxel, las estaciones están en lugares llanos y abiertos, se valida sobre todo si hay nieve o no, solo cuentan los días despejados, el sensor también se equivoca, hay pocas estaciones y los umbrales se eligieron antes de esta validación.</p>
   <details class="plec"><summary>Más detalles</summary>
   <ul class="v-limits">
-    <li><b>Un punto contra un píxel.</b> El sensor mide la nieve en unos pocos metros cuadrados; Sentinel-2 ve 400 m² y MODIS, 25 hectáreas. Alrededor de una estación la nieve puede ser muy diferente por el viento, el relieve o el sol. Parte de los «errores» son diferencias reales entre el punto y el píxel.</li>
-    <li><b>Las estaciones no están en cualquier sitio.</b> Están en lugares llanos y abiertos, la mayoría entre 2.100 y 2.550 m. Casi no hay dentro del bosque, en laderas empinadas ni por encima de los 2.600 m, terrenos donde la detección es más difícil (bosque) o donde hay más nieve (cumbres). Los resultados no se pueden extrapolar directamente a estos terrenos.</li>
+    <li><b>Un punto contra un píxel.</b> El sensor mide la nieve en unos pocos metros cuadrados; Sentinel-2 ve 400 m² y MODIS, 25 hectáreas. Alrededor de una estación la nieve puede ser muy diferente por el viento, el relieve o el sol. Parte de los «errores» son diferencias reales entre el punto y el píxel.</li>
+    <li><b>Las estaciones no están en cualquier sitio.</b> Están en lugares llanos y abiertos, la mayoría entre 2.100 y 2.550 m. Casi no hay dentro del bosque, en laderas empinadas ni por encima de los 2.600 m, terrenos donde la detección es más difícil (bosque) o donde hay más nieve (cumbres). Los resultados no se pueden extrapolar directamente a estos terrenos.</li>
     <li><b>Se valida sobre todo la presencia de nieve.</b> La superficie nevada y la cota de nieve de la web se obtienen sumando millones de píxeles; aquí se comprueba la pieza básica, si cada píxel está bien clasificado (la cota y las fechas de fusión se comprueban aparte, en <a href="es/validacio.html#productes">Las otras cifras de la web</a>). Los errores de píxeles aislados tienden a compensarse en las sumas, pero un sesgo sistemático no.</li>
     <li><b>Solo los días despejados.</b> Cuando el satélite ve nubes no hay comparación posible. Si la máscara de nubes deja pasar alguna nube como si fuera nieve, u oculta nieve como si fuera nube, esto solo se ve parcialmente (véase el apartado de nubes).</li>
-    <li><b>El sensor también se equivoca.</b> El espesor por ultrasonidos tiene un ruido de 1-2 cm y a veces da lecturas erróneas (hierba alta, nieve que cae, escarcha). Se descartan valores imposibles y ventanas con saltos de más de 40 cm, pero los datos de la XEMA que se usan son los publicados en abierto, no todos revisados.</li>
+    <li><b>El sensor también se equivoca.</b> El espesor por ultrasonidos tiene un ruido de 1-2 cm y a veces da lecturas erróneas (hierba alta, nieve que cae, escarcha). Se descartan valores imposibles y ventanas con saltos de más de 40 cm, pero los datos de la XEMA que se usan son los publicados en abierto, no todos revisados.</li>
     <li><b>Pocas estaciones.</b> Con menos de 20 estaciones, una sola con problemas puede mover los resultados. Por eso se muestran también estación a estación.</li>
     <li><b>Un solo ajuste, comprobado con datos aparte.</b> Los umbrales generales del algoritmo se eligieron antes de esta validación. Las dos reglas nuevas de diciembre de 2026 (sombra profunda y bosque) se ajustaron con las temporadas 2016-17 a 2020-21 y se comprueban con las posteriores. La mejora viene casi toda de una sola estación (Cadí Nord), porque es la única en sombra y dentro del bosque: es un resultado sólido para este tipo de lugar, pero no prueba nada sobre otros bosques.</li>
   </ul>
@@ -763,7 +763,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a href="dades/validacio_parelles.csv" download>Todas las parejas satélite-estación (CSV)</a> y <a href="dades/validacio.json">métricas (JSON)</a>. Se recalculan automáticamente el día 4 de cada mes.</li>
     <li>Código: <a href="https://github.com/Martiroca99/nivomarti/blob/main/validacio/valida_neu.py" target="_blank" rel="noopener">validacio/valida_neu.py</a> (todo el proceso es reproducible).</li>
     <li>Espesor de nieve: <a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">XEMA, Servei Meteorològic de Catalunya</a> (datos abiertos, variable 38).</li>
-    <li>Gascoin, S. et al. (2019). Theia Snow collection: high-resolution operational snow cover maps from Sentinel-2 and Landsat-8 data. <i>Earth System Science Data</i>, 11, 493–514. <a href="https://doi.org/10.5194/essd-11-493-2019" target="_blank" rel="noopener">doi:10.5194/essd-11-493-2019</a>. Método de validación similar en el Pirineo y los Alpes: exactitud del 94 % y kappa de 0,83.</li>
+    <li>Gascoin, S. et al. (2019). Theia Snow collection: high-resolution operational snow cover maps from Sentinel-2 and Landsat-8 data. <i>Earth System Science Data</i>, 11, 493–514. <a href="https://doi.org/10.5194/essd-11-493-2019" target="_blank" rel="noopener">doi:10.5194/essd-11-493-2019</a>. Método de validación similar en el Pirineo y los Alpes: exactitud del 94 % y kappa de 0,83.</li>
     <li>Salomonson, V. V. y Appel, I. (2004). Estimating fractional snow cover from MODIS using the normalized difference snow index. <i>Remote Sensing of Environment</i>, 89, 351–360. <a href="https://doi.org/10.1016/j.rse.2003.10.016" target="_blank" rel="noopener">doi:10.1016/j.rse.2003.10.016</a>. Relación entre el NDSI de MODIS y la fracción del píxel cubierta de nieve.</li>
     <li>Hall, D. K. y Riggs, G. A. (2007). Accuracy assessment of the MODIS snow products. <i>Hydrological Processes</i>, 21, 1534–1547. <a href="https://doi.org/10.1002/hyp.6715" target="_blank" rel="noopener">doi:10.1002/hyp.6715</a>. Errores de MODIS concentrados en la nieve fina o en manchas y en el bosque.</li>
     <li>Gascoin, S. et al. (2015). A snow cover climatology for the Pyrenees from MODIS snow products. <i>Hydrology and Earth System Sciences</i>, 19, 2337–2351. <a href="https://doi.org/10.5194/hess-19-2337-2015" target="_blank" rel="noopener">doi:10.5194/hess-19-2337-2015</a>. Validación de MODIS con estaciones del Pirineo (kappa entre 0,74 y 0,92).</li>
@@ -780,9 +780,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=184"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=188"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=34" defer></script>
+<script src="validacio.js?v=35" defer></script>
 </body>
 </html>

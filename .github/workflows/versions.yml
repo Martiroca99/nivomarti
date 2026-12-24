@@ -29,6 +29,10 @@ jobs:
       # Un error de sintaxi trenca tot el fitxer (p. ex. un comentari // que s'empassa el final d'una línia)
       - name: Sintaxi del JavaScript (.js i <script> de les pàgines)
         run: python3 .github/scripts/comprova_sintaxi.py
+      # «12 cm» o «50 %» partits en dues línies. Només a les propostes de canvi: no ha d'aturar mai la neu del dia
+      - name: Números i unitats a la mateixa línia (s'arregla amb «python3 scripts/unitats.py»)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/unitats.py --comprova
       # Les pàgines llegeixen les sèries partides (dades/web/): tornades a ajuntar han de ser idèntiques als fitxers públics
       - name: Sèries partides iguals que les públiques
         run: |
@@ -45,6 +49,9 @@ jobs:
         run: |
           pip install -q -c requirements.txt pillow numpy     # els necessiten scripts/llocs.py i llocs_historia.py
           python3 .github/scripts/prova_vessants.py
+      # On s'acaba el mapa de neu no hi ha «sense neu»: ni porteig de més ni històries massa curtes a la ratlla de França
+      - name: Rutes a la ratlla de França
+        run: python3 .github/scripts/prova_ratlla.py
       # El gruix de la XEMA canvia de mm a cm el 15-11-2021: el navegador i Python l'han de convertir igual
       - name: Unitats del gruix de neu de la XEMA
         run: python3 .github/scripts/prova_gruix_xema.py
@@ -68,6 +75,8 @@ jobs:
           pip install -q 'shapely==2.2.0'
           python3 .github/scripts/prova_limits.py --prova
           python3 .github/scripts/prova_limits.py
+          pip install -q numpy Pillow
+          python3 .github/scripts/prova_capes_regions.py
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js

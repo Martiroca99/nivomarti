@@ -75,7 +75,7 @@
       var s = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true' });
       for (var c = 0; c <= dalt; c += p) {
         el('line', { x1: ml, x2: W - mr, y1: Y(c), y2: Y(c), 'class': 'll-reixa' }, s);
-        el('text', { x: ml - 6, y: Y(c) + 4, 'class': 'll-eix', 'text-anchor': 'end' }, s).textContent = c === dalt ? c + ' cm' : c;
+        el('text', { x: ml - 6, y: Y(c) + 4, 'class': 'll-eix', 'text-anchor': 'end' }, s).textContent = c === dalt ? c + '\u00a0cm' : c;
       }
       mesos(s, X, H - 8, W);
       function banda(a, b, cls) {
@@ -143,7 +143,7 @@
     function classe(v) { var k = -1; F.classes.forEach(function (c, j) { if (v >= c) { k = j; } }); return k; }
     function dibuixa() {
       W = Math.round(cont.clientWidth); if (!W) { return; }
-      var ml = 52, h = 18, dalt = 18, H = dalt + h * FILES.length + 2, X = function (k) { return ml + (W - ml) * k / N; };
+      var ml = 60, h = 18, dalt = 18, H = dalt + h * FILES.length + 2, X = function (k) { return ml + (W - ml) * k / N; };
       var s = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true' });
       var pat = el('pattern', { id: 'fg-pat', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, el('defs', {}, s));
       el('line', { x1: 0, x2: 0, y1: 0, y2: 4, 'class': 'fg-ratlla' }, pat);
