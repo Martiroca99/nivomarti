@@ -1,0 +1,158 @@
+"""El gruix d'un punt, i el d'una ruta, ha de ser el mateix al mòbil que a l'ordinador.
+
+El mòbil pinta el mapa del gruix amb la meitat de detall. Fins al 24-12-2026 la xifra de la fitxa es llegia d'aquell dibuix, i al
+mateix punt i el mateix dia el mòbil en podia dir 140 cm i l'ordinador, 170. Ara surt sempre de la graella sencera (puntSencer, a
+gruix.js). Es comprova amb els mapes d'aquí i lectures inventades (les de prova_mapa_gran.py):
+  - Gruix.imatge().punt (el mapa sol, sense la pàgina): el mateix a uns quants milers de punts, a Catalunya i a Andorra, i també a la seva pàgina;
+  - Gruix.htmlPunt (la fitxa del mapa): el mateix text avui i en dies passats, en gruix total, canvi i neu nova;
+  - Gruix.ruta (el gràfic del planificador): el mateix a cada punt de les rutes publicades, que hi podien diferir fins a 42 cm;
+  - que sense xarxa el mòbil diu el valor del píxel pintat i no es queda «Calculant…».
+
+python3 .github/scripts/prova_gruix_punt.py   (cal: pip install playwright && playwright install chromium)
+"""
+import functools
+import glob
+import http.server
+import os
+import re
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+from prova_mapa_gran import Silenci, estacions, pagina
+
+ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DIES = ('2026-04-05', '2025-01-20')     # molta neu, amb moltes clapes; i un gener normal
+PUNTS = 3000                            # sorteig fix, repartit per tot el rectangle del mapa
+MODES = ((None, 'total'), ('2026-04-05', 'total'), ('2026-03-16', 'canvi'), ('2026-03-06', 'nova'))
+
+IMATGE = """async ([dia, n, regio, petit]) => {
+  const m = (await (await fetch((regio ? regio + '/' : '') + 'dades/actual.json')).json()).mapa, l = m.limits, v = [];
+  const im = await Gruix.imatge({ mapa: m, petit, dia }); let s = 7;
+  const sort = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { v.push(await im.punt(l[0][0] + sort() * (l[1][0] - l[0][0]), l[0][1] + sort() * (l[1][1] - l[0][1]))); }
+  return v;
+}"""
+
+FITXA = """async () => {
+  const surt = [], c = document.createElement('div'); document.body.append(c);
+  for (let i = 0; i < 40; i++) {
+    c.innerHTML = '<div>' + Gruix.htmlPunt({ lat: 42.3 + (i * 7 % 40) * 0.0125, lon: 0.7 + i * 0.04 }) + '</div>';
+    for (let t = 0; t < 400 && /Calculant/.test(c.textContent); t++) { await new Promise((ok) => setTimeout(ok, 25)); }
+    surt.push(c.textContent);
+  }
+  c.remove(); return surt;
+}"""
+
+
+RUTES = """async (rutes) => {
+  const d = (await (await fetch('dades/actual.json')).json()).mapa.data, surt = {};
+  for (const k in rutes) { surt[k] = (await Gruix.ruta(d, rutes[k])).g; }
+  return { surt, ample: matchMedia('(max-width: 800px)').matches };
+}"""
+
+
+def rutes():
+    """Un de cada tres punts de les rutes publicades, com els dona ruta.js. La neu és inventada: n'hi ha a partir de 2.000 m."""
+    surt = {}
+    for f in sorted(glob.glob(os.path.join(ARREL, 'dades', 'rutes', 'gpx', '*.gpx'))):
+        with open(f, encoding='utf-8') as g:
+            p = re.findall(r'<trkpt lat="([\d.]+)" lon="([\d.]+)">\s*<ele>([\d.]+)', g.read())
+        surt[os.path.basename(f)] = [{'lat': float(a), 'lon': float(b), 'alt': float(z), 'neu': int(float(z) >= 2000)} for a, b, z in p[::3]]
+    return surt
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base, mal, dades = 'http://127.0.0.1:%d/' % srv.server_port, [], estacions()
+
+    with sync_playwright() as p:
+        for regio in ('', 'andorra'):
+            surt = []
+            for petit in (False, True):     # cada mida en una pàgina: la graella es prepara un sol cop
+                br, pg = pagina(p, base, dades, 1200, 844, mal, 'imatge')
+                pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<body></body>'))
+                pg.goto(base + 'buida.html')
+                pg.evaluate("(r) => { if (r) { window.regio = r; } }", regio)
+                pg.add_script_tag(url=base + 'gruix.js')
+                surt.append([pg.evaluate(IMATGE, [dia, PUNTS, regio, petit]) for dia in DIES])
+                br.close()
+            for dia, gran, petita in zip(DIES, *surt):
+                neu, dif = sum(1 for v in gran if v and v['g']), [(a, b) for a, b in zip(gran, petita) if a != b]
+                print('%s, %s: %d punts amb neu, %d de diferents' % (regio or 'portada', dia, neu, len(dif)))
+                if neu < 200:
+                    mal.append('%s, %s: només %d punts amb neu, la prova no serveix' % (regio or 'portada', dia, neu))
+                if dif:
+                    mal.append('%s, %s: el mòbil diu un altre gruix a %d punts: %s' % (regio or 'portada', dia, len(dif), dif[:2]))
+
+        surt, traces = [], rutes()
+        for amplada in (1366, 390):
+            br, pg = pagina(p, base, dades, amplada, 844, mal, 'rutes a %d px' % amplada)
+            pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<meta name="viewport" content="width=device-width"><body></body>'))
+            pg.goto(base + 'buida.html')
+            for js in ('xema-mapa.js', 'gruix.js'):
+                pg.add_script_tag(url=base + js)
+            surt.append(pg.evaluate(RUTES, traces))
+            br.close()
+        (gran, petita), n = [x['surt'] for x in surt], sum(1 for x in surt[0]['surt'].values() for g in x if g)
+        dif = [k for k in gran if gran[k] != petita[k]]
+        print('rutes: %d, amb %d punts amb neu; %d rutes de diferents' % (len(gran), n, len(dif)))
+        if n < 200 or surt[0]['ample'] or not surt[1]['ample']:
+            mal.append('rutes: %d punts amb neu i pantalles %s: la prova no serveix' % (n, [x['ample'] for x in surt]))
+        if dif:
+            mal.append('rutes: el mòbil diu un altre gruix a %d rutes: %s' % (len(dif), dif[:3]))
+
+        def engega(amplada):
+            br, pg = pagina(p, base, dades, amplada, 844, mal, 'fitxa a %d px' % amplada)
+            pg.goto(base + 'index.html', wait_until='domcontentloaded')
+            pg.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
+            pg.wait_for_selector('#boto-gruix', state='attached', timeout=30000)
+            pg.wait_for_function("document.querySelector('path.zona-contorn')", timeout=30000)
+            pg.evaluate("document.getElementById('boto-gruix').click()")
+            pg.wait_for_selector('.amb-gruix', state='attached')
+            return br, pg
+
+        def tria(pg, dia, mode):
+            if dia:
+                pg.wait_for_function("[...document.querySelectorAll('[data-dia]')].some((e) => e.type === 'date')")
+                pg.evaluate("""(d) => { const i = [...document.querySelectorAll('[data-dia]')].find((e) => e.type === 'date');
+                  i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); }""", dia)
+            pg.wait_for_timeout(2500)
+            pg.evaluate("(m) => { const b = document.querySelector('[data-mode=' + m + ']'); if (b) { b.click(); } }", mode)
+            pg.wait_for_timeout(2500)
+
+        (br1, mobil), (br2, ordinador) = engega(390), engega(1366)
+        for dia, mode in MODES:
+            textos = []
+            for pg in (ordinador, mobil):
+                tria(pg, dia, mode)
+                textos.append(pg.evaluate(FITXA))
+            plens = [t for t in textos[0] if t]
+            dif = [(a, b) for a, b in zip(*textos) if a != b]
+            print('fitxa, %s, %s: %d punts amb text, %d de diferents' % (dia or 'avui', mode, len(plens), len(dif)))
+            if len(set(plens)) < 5:
+                mal.append('fitxa, %s, %s: gairebé no hi ha res per comparar (%s)' % (dia or 'avui', mode, plens[:2]))
+            if dif:
+                mal.append('fitxa, %s, %s: %d textos diferents: %s' % (dia or 'avui', mode, len(dif), dif[:2]))
+        br1.close()
+        br2.close()
+
+        br, mobil = engega(390)
+        mobil.route('**/gruix/peces/**', lambda r: r.abort())
+        tria(mobil, *MODES[1])
+        t = mobil.evaluate(FITXA)
+        if any('Calculant' in x for x in t) or not any('Gruix estimat' in x for x in t):
+            mal.append('sense xarxa, la fitxa del mòbil es queda sense gruix: %s' % [x for x in t if x][:2])
+        br.close()
+
+    for m in mal:
+        print('::error::' + m)
+    if not mal:
+        print('El gruix d\'un punt és el mateix al mòbil i a l\'ordinador.')
+    sys.exit(1 if mal else 0)
+
+
+if __name__ == '__main__':
+    main()
