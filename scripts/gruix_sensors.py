@@ -10,8 +10,10 @@ NO_ES_NEU = (
     ('99130025', '2025-04-16', '2025-04-27'),      # Coll Pa: zero fix entre 57 i 53 cm
     ('99130025', '2025-11-01', '2025-12-17'),      # Coll Pa: zero fix fins que passa a 46 cm de cop
     ('CG', '2024-11-01', '2025-05-31'),            # Molló - Fabert: de 5 a 15 cm fixos tot l'hivern, amb la terra nua
+    ('DP', '2025-04-19', '2025-04-30'),            # Das: l'herba, de 3 a 6 cm, amb màximes de 12 a 24 °C i zero a Aixàs (1.538 m)
 )
-HERBA = {'CG': (5,)}      # Molló - Fabert (1.405 m): al maig el sensor mesura l'herba que creix (30 cm el 15-5-2020, 27 el 20-5-2025)
+# Molló - Fabert (1.405 m): al maig el sensor mesura l'herba que creix (30 cm el 15-5-2020, 27 el 20-5-2025). Das (1.096 m, l'aeròdrom): fins a 17 cm el maig del 2024
+HERBA = {'CG': (5,), 'DP': (5,)}
 
 
 def treu_no_neu(d):
