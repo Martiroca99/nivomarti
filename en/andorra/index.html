@@ -70,7 +70,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=29aa336f">
+  <link rel="stylesheet" href="estil.min.css?v=b7191806">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -133,7 +133,7 @@
     }
     @media (max-width: 480px) {
       /* Comparador d'una zona allargada (Cadí, Prepirineu): prou alt perquè el botó no tapi la data */
-      #comparador-neu { min-height: 112px; background: #0b1424; }
+      #comparador-neu { width: 100%; min-height: 112px; background: #0b1424; }   /* sense l'amplada, l'alçada mínima l'eixampla i surt de la pantalla */
       #comparador-neu img { object-fit: contain; }
     }
     @media (max-width: 360px) { .comp-tria-camp { grid-template-columns: 1fr; } }
@@ -802,7 +802,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela visible" id="estat">
   <div class="barra">
     <h2>Is there snow in Andorra?</h2>
-    <button type="button" class="boto-gruix" id="boto-gruix" aria-pressed="false" title="Shows on the map how many centimetres of snow there are, from the stations, altitude, aspect and satellite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M7 5h4M7 9h3M7 13h4M7 17h3"/><path d="M13 21h8M13 17.5c1.4-2 2.7-2 4 0s2.6 1.5 4 0"/></svg><span>Snow depth</span></button>
+    <button type="button" class="boto-gruix" id="boto-gruix" aria-pressed="false" title="Shows on the map how many centimetres of snow there are, from the stations, altitude, aspect and satellite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M7 5h4M7 9h3M7 13h4M7 17h3"/><path d="M13 21h8M13 17.5c1.4-2 2.7-2 4 0s2.6 1.5 4 0"/></svg><span>Snow depth</span><span class="boto-nou" hidden>New</span></button>
     <label>Parish: <select id="sel-zona"></select></label>
     <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
     <details class="regions" id="regions"><summary>Other regions</summary><div class="regions-menu"><a href="en/">Catalan Pyrenees</a><a href="en/andorra/" aria-current="true">Andorra</a><a href="en/arago/">Aragon</a><a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a></div></details>
@@ -983,7 +983,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=189" defer></script>
+<script src="comu.js?v=191" defer></script>
 <script src="origen.js?v=9" defer></script>
 
 <script>
@@ -2819,6 +2819,8 @@ quanScripts(function () {
     // Botó «Gruix de neu» (gruix.js, es baixa en tocar-lo): estimació del gruix a tot el mapa. Mentre es veu, la neu del satèl·lit,
     // «On falta la neu» i les hores de sol s'amaguen; si es tornen a marcar al menú de capes, el gruix s'apaga.
     var botoGruix = document.getElementById('boto-gruix');
+    // L'etiqueta «Nou» del botó es treu sola: es veu fins al 31 de gener de 2027
+    if (botoGruix) { botoGruix.querySelector('.boto-nou').hidden = new Date() >= new Date(2027, 1, 1); }
     if (botoGruix && window.XemaMapa) {
       var gruixJs = null, gruixOn = false, neuDespres = false;
       var gruixBoto = function (on) { gruixOn = on; botoGruix.setAttribute('aria-pressed', String(on)); document.getElementById('mapa-neu').classList.toggle('mapa-gruix', on); };

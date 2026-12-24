@@ -4,7 +4,7 @@ name: Prova de fum (errors JS i 404)
 # del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', 'scripts/avisos.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', 'scripts/avisos.py', '.github/workflows/fum.yml']
   workflow_call:          # publica.yml la passa abans de cada publicació, sobre el commit que es publicarà
     inputs:
       ref:
@@ -66,6 +66,8 @@ jobs:
         run: python3 .github/scripts/prova_mapa_gran.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_mapa_gran.py; }
       - name: Talls al mòbil (textos fora de la targeta, botons partits)
         run: python3 .github/scripts/prova_talls_mobil.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_talls_mobil.py; }
+      - name: iPhone de costat (illa i osca) i textos retallats de Safari
+        run: python3 .github/scripts/prova_iphone.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_iphone.py; }
       - name: Enllaços tallats i fitxers GPX a mitges
         run: python3 .github/scripts/prova_enllacos_tallats.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_enllacos_tallats.py; }
       - name: App sense cobertura i planificador de nit
