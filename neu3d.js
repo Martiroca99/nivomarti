@@ -287,6 +287,17 @@ function retol(nom, ele) {
 const caixa = $('n3-escena');
 function suportaWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
 
+// Sota l'ortofoto fina, sempre una altra foto: en moure't, la fina triga a arribar i sense res a sota s'hi veia el relleu pelat.
+//   orto-lluny  tot el Pirineu en un sol fitxer de 315 kB (scripts/foto_pirineu.py): un cop baixat, hi és sempre
+//   orto-prop   la mateixa ortofoto fins al zoom 12: poques peces, de 7 km, que gairebé sempre ja hi són
+const FOTO_PIRINEU = [-1.0546875, 42.03297433244139, 3.515625, 43.06888777416962];   // oest, sud, est, nord
+const IDS_ORTO = ['orto-lluny', 'orto-prop', 'orto'];   // de sota a dalt
+function posaFotoPirineu() {
+  if (mapa.getSource('orto-lluny')) { return; }
+  const [o, s, e, n] = FOTO_PIRINEU;
+  mapa.addSource('orto-lluny', { type: 'image', url: new URL('img/fons-regions/pirineu.webp', document.baseURI).href, coordinates: [[o, n], [e, n], [e, s], [o, s]] });
+  mapa.addLayer({ id: 'orto-lluny', type: 'raster', source: 'orto-lluny', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } }, 'orto-prop');
+}
 let mapa = null;
 const BUIT = { type: 'FeatureCollection', features: [] };
 function estil(limits) {
@@ -298,6 +309,7 @@ function estil(limits) {
     sources: {
       dem: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13, attribution: ATR_DEM },
       demo: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
+      'orto-prop': { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, minzoom: 7, maxzoom: 12, attribution: ATR_ICGC },   // abans que la fina: es demana primer
       // Ortofoto i topogràfic: cada peça de 256 px de l'ICGC es dibuixa a 128 px (un zoom més de detall). El relleu 3D
       // pinta el mapa a 2 píxels per píxel de pantalla; amb peces de 256 la foto quedava a la meitat i es veia tova
       orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 19, attribution: ATR_ICGC },
@@ -318,7 +330,7 @@ function estil(limits) {
       // Colors segons l'altitud: prat a les valls, roca als cims (sense pretendre ser una ortofoto)
       { id: 'altitud', type: 'color-relief', source: 'demo', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
         0, '#86965f', 900, '#8e9b63', 1600, '#99a06f', 2100, '#a39d84', 2600, '#a8a195', 3200, '#b0aca6'] } },
-      { id: 'orto', type: 'raster', source: 'orto', layout: { visibility: 'none' } },
+      ...['orto-prop', 'orto'].map((id) => ({ id, type: 'raster', source: id, layout: { visibility: 'none' } })),
       ...IDS_FOTO.map((id) => ({ id, type: 'raster', source: id, maxzoom: 13.8, layout: { visibility: 'none' }, paint: { 'raster-opacity': FOTO_OPACITAT } })),
       { id: 'topo', type: 'raster', source: 'topo', layout: { visibility: 'none' }, paint: { 'raster-saturation': -1 } },
       { id: 'neu', type: 'raster', source: 'neu', paint: { 'raster-fade-duration': 0 } },
@@ -395,7 +407,7 @@ function creaMapa(inici) {
   mapa.on('sourcedata', mira); mapa.on('render', prou);
   mapa.once('load', obre);
   // Els colors d'altitud ja no calen quan el fons és sencer
-  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); demanaDetall(); });
+  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; posaFotoPirineu(); aplicaFons(); demanaDetall(); });
   mapa.on('moveend', desaURL);
   mapa.on('idle', posaGra); mapa.on('idle', pintaDetall);
   vigilaFluidesa();
@@ -441,6 +453,8 @@ function posaNivell(n) { aprimaTerreny(); fluid.lleuger = n > 0; posaMalla(NIVEL
 // En mode lleuger, com a molt un tros cada PAUSA_REPINTA ms: mentrestant es veu la textura que ja hi havia. En parar, es pinta tot.
 const PAUSA_REPINTA = 150, repinta = { cua: new Set(), seguent: 0, fet: false };
 const alleujat = () => detall.carrega || (fluid.lleuger && mapa.isMoving());
+// Un tros pintat abans que arribés cap foto no espera el seu torn: es repinta tan bon punt n'hi ha una, encara que sigui la borrosa
+const senseFoto = (pintats) => E.fons === 'orto' && fonsSencer && pintats.some((o) => o && o.fingerprint && !/(^|;)orto-(lluny|prop):/.test(o.fingerprint._tileKeys));
 function aprimaTerreny() {
   const T = mapa.terrain, rt = mapa.painter && mapa.painter.renderToTexture, tm = T && T.tileManager;
   if (!tm || !rt || tm.n3Aprimat || !tm.releaseRTT || !rt._stackDifference) { return; }
@@ -448,11 +462,11 @@ function aprimaTerreny() {
   const solta = tm.releaseRTT, diferencia = rt._stackDifference;
   tm.releaseRTT = function (id) {
     if (!alleujat()) { return solta.call(this, id); }
-    for (const k in this._tiles) { const q = this._tiles[k].tileID; if (q.equals(id) || q.isChildOf(id) || id.isChildOf(q)) { repinta.cua.add(k); } }
+    for (const k in this._tiles) { const q = this._tiles[k].tileID; if (q.equals(id) || q.isChildOf(id) || id.isChildOf(q)) { if (senseFoto(this._tiles[k].rttObjects)) { this._tiles[k].releaseRTT(mapa.painter); } else { repinta.cua.add(k); } } }
   };
   rt._stackDifference = function (...a) {
     const d = diferencia.apply(this, a);
-    if (d !== 'sourceTiles' || !alleujat()) { return d; }
+    if (d !== 'sourceTiles' || !alleujat() || senseFoto([a[1]])) { return d; }
     if (performance.now() < repinta.seguent) { return 'none'; }
     repinta.fet = true; return d;
   };
@@ -580,7 +594,7 @@ let fonsSencer = false;
 function aplicaFons() {
   if (!mapa || !mapa.getLayer('orto')) { return; }
   const f = E.fons;
-  ['orto', ...IDS_FOTO].forEach((id) => mapa.setLayoutProperty(id, 'visibility', f === 'orto' ? 'visible' : 'none'));
+  [...IDS_ORTO, ...IDS_FOTO].filter((id) => mapa.getLayer(id)).forEach((id) => mapa.setLayoutProperty(id, 'visibility', f === 'orto' ? 'visible' : 'none'));
   if (mapa.getLayer('orto-hd')) { mapa.setLayoutProperty('orto-hd', 'visibility', f === 'orto' ? 'visible' : 'none'); }
   mapa.setLayoutProperty('topo', 'visibility', f === 'topo' ? 'visible' : 'none');
   mapa.setLayoutProperty('altitud', 'visibility', f === 'relleu' || !fonsSencer ? 'visible' : 'none');
@@ -595,7 +609,7 @@ function aplicaLlum() {
   const dades = E.mode === 'mapa' || E.capa !== 'cap';
   mapa.setPaintProperty('llum', 'fill-color', LLUM.vel);
   mapa.setPaintProperty('llum', 'fill-opacity', dades ? 0 : LLUM.op);
-  ['orto', 'topo', ...IDS_FOTO, ...(mapa.getLayer('orto-hd') ? ['orto-hd'] : [])].forEach((id) => {
+  [...IDS_ORTO, 'orto-hd', 'topo', ...IDS_FOTO].filter((id) => mapa.getLayer(id)).forEach((id) => {
     mapa.setPaintProperty(id, 'raster-brightness-max', dades ? 1 : LLUM.brill);
     if (id !== 'topo') { mapa.setPaintProperty(id, 'raster-saturation', dades ? 0 : LLUM.satur); }
   });
