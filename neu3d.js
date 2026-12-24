@@ -89,9 +89,7 @@ const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E
 const ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
 const ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
 const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const ATR_DEM = 'Relleu: 5\u00a0m © ICGC (CC BY 4.0); Copernicus GLO-30 © DLR, Airbus; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (EU-DEM © Copernicus)';
-// Relleu de prop: tessel·les del model de 5 m de l'ICGC (les llegeix neu3d-tesseles.js, relleu fi)
-const ICGC5 = 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/{z}/{x}/{y}.png';
+const ATR_DEM = 'Relleu: Copernicus GLO-30 © DLR, Airbus; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (EU-DEM © Copernicus)';
 const ATR_NEU = 'Neu: Sentinel-2 © Copernicus';
 
 // =================== LLUM DE L'HORA ===================
@@ -164,7 +162,7 @@ let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
 const ESPERA_GRA = 150, gra = { falta: false, posant: false };
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=12', import.meta.url)), cua: [], marxa: 0 };
+  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=13', import.meta.url)), cua: [], marxa: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
   T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
   return T;
@@ -397,20 +395,28 @@ function creaMapa(inici) {
   mapa.on('sourcedata', mira); mapa.on('render', prou);
   mapa.once('load', obre);
   // Els colors d'altitud ja no calen quan el fons és sencer
-  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); afinaRelleu(); });
+  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); });
   mapa.on('moveend', desaURL);
   mapa.on('idle', posaGra);
   vigilaFluidesa();
   ['dragstart', 'wheel', 'touchstart', 'mousedown'].forEach((ev) => mapa.on(ev, (e) => { if (e.originalEvent) { aturaGir(); } }));
   mapa.on('error', (e) => { if (e && e.error && /terrarium|elevation/.test(String(e.error.url || e.error.message || ''))) { avisRelleu(); } });
 }
-// ---------- Fluïdesa: resolució adaptativa ----------
-// Quiet, el mapa es dibuixa a la resolució real de la pantalla (fins a 3 píxels per punt): nítid del tot, i com que
-// quiet no es redibuixa, no costa res. Mentre et mous es mesura el temps entre fotogrames: si la mitjana passa de
-// 22 ms (menys de ~45 imatges per segon), es baixa la resolució un graó (un 28 % menys de píxels) només mentre et mous,
-// fins a 0,75 a l'ordinador i 1,2 al mòbil. En parar, torna a HD. Si un gest va sobrat (a ~60 imatges per segon), el següent comença un graó amunt.
+// ---------- Fluïdesa: el mapa s'alleugereix mentre es mou ----------
+// Quiet, es dibuixa sencer i a la resolució real de la pantalla (fins a 3 píxels per punt); com que quiet no es redibuixa,
+// no costa res. Mentre et mous hi ha nivells, i es passa d'un a l'altre segons el temps entre fotogrames:
+//   0  quiet: sencer (mentre et mous no es fa servir mai);
+//   1  malla del terreny de 64 en lloc de 128 (4 cops menys triangles) i repintats del terreny espaiats (vegeu aprimaTerreny);
+//   2… a més, un graó menys de resolució cada cop (un 28 % menys de píxels), fins a 0,75 a l'ordinador i 1,2 al mòbil.
+// Es comença a l'1, el que es veu igual que quiet, o al nivell de l'última visita. Si la mitjana passa de 22 ms (menys de ~45 imatges per segon) es baixa; si
+// diversos gestos seguits van a ~60 imatges per segon, se'n puja un. En parar, torna a sencer.
 const DPR = Math.max(1, window.devicePixelRatio || 1);
-const resolucio = { quiet: Math.min(DPR, 3), mou: Math.min(DPR, 3), min: MOBIL ? Math.min(DPR, 1.2) : 0.75, actual: 0 };
+const resolucio = { quiet: Math.min(DPR, 3), min: MOBIL ? Math.min(DPR, 1.2) : 0.75, actual: 0 };
+const NIVELLS_MOU = [{ malla: 128, pr: resolucio.quiet }, { malla: 64, pr: resolucio.quiet }];
+for (let pr = resolucio.quiet; pr > resolucio.min;) { pr = Math.max(resolucio.min, Math.round(pr * 0.85 * 100) / 100); NIVELLS_MOU.push({ malla: 64, pr }); }
+const CLAU_NIVELL = 'n3-nivell';
+const fluid = { nivell: 1, lleuger: false };
+try { const v = parseInt(localStorage.getItem(CLAU_NIVELL), 10); if (v >= 1) { fluid.nivell = Math.min(v, NIVELLS_MOU.length - 1); } } catch (e) { /* sense emmagatzematge */ }
 // El canvi es fa en un fotograma propi (mai dins del dibuix de MapLibre) i es redibuixa al moment: si no, el llenç
 // redimensionat sortiria un instant en blanc
 let resPendent = 0, canviant = false;
@@ -422,54 +428,78 @@ function posaResolucio(pr) {
     resolucio.actual = v; canviant = true; mapa.setPixelRatio(v); canviant = false; mapa.redraw();
   });
 }
+// La malla de MapLibre és fixa (meshSize) i la desa a _meshCache: en guardem una per mida i només es canvia de l'una a l'altra
+function posaMalla(n) {
+  const T = mapa.terrain; if (!T || !T._meshCache || T.meshSize === n) { return; }
+  const M = T.n3Malles || (T.n3Malles = { [T.meshSize]: T._meshCache });
+  T._meshCache = M[n] || (M[n] = {}); T.meshSize = n; mapa.triggerRepaint();
+}
+// El que cal retocar de MapLibre és intern: prova_neu3d.js avisa si una versió nova ho canvia
+function posaNivell(n) { aprimaTerreny(); fluid.lleuger = n > 0; posaMalla(NIVELLS_MOU[n].malla); posaResolucio(NIVELLS_MOU[n].pr); }
+// MapLibre pinta cada tros de terreny en una textura de 1.024 píxels, i la torna a pintar sencera cada vegada que hi arriba una
+// rajola o que el conjunt de rajoles visibles canvia: girant, gairebé un cop per fotograma. En una gràfica integrada és el més car.
+// En mode lleuger, com a molt un tros cada PAUSA_REPINTA ms: mentrestant es veu la textura que ja hi havia. En parar, es pinta tot.
+const PAUSA_REPINTA = 150, repinta = { cua: new Set(), seguent: 0, fet: false };
+const alleujat = () => fluid.lleuger && (mapa.isMoving() || E.vola);
+function aprimaTerreny() {
+  const T = mapa.terrain, rt = mapa.painter && mapa.painter.renderToTexture, tm = T && T.tileManager;
+  if (!tm || !rt || tm.n3Aprimat || !tm.releaseRTT || !rt._stackDifference) { return; }
+  tm.n3Aprimat = true;
+  const solta = tm.releaseRTT, diferencia = rt._stackDifference;
+  tm.releaseRTT = function (id) {
+    if (!alleujat()) { return solta.call(this, id); }
+    for (const k in this._tiles) { const q = this._tiles[k].tileID; if (q.equals(id) || q.isChildOf(id) || id.isChildOf(q)) { repinta.cua.add(k); } }
+  };
+  rt._stackDifference = function (...a) {
+    const d = diferencia.apply(this, a);
+    if (d !== 'sourceTiles' || !alleujat()) { return d; }
+    if (performance.now() < repinta.seguent) { return 'none'; }
+    repinta.fet = true; return d;
+  };
+}
+// Després de cada fotograma: solta els trossos que esperaven per repintar-se
+function buidaRepinta() {
+  const ara = performance.now(), tm = mapa.terrain && mapa.terrain.tileManager, mou = alleujat();
+  if (repinta.fet) { repinta.fet = false; repinta.seguent = ara + PAUSA_REPINTA; }
+  if (!repinta.cua.size || !tm || (mou && ara < repinta.seguent)) { return; }
+  let n = mou ? 1 : 4;
+  for (const k of repinta.cua) { repinta.cua.delete(k); if (tm._tiles[k]) { tm._tiles[k].releaseRTT(mapa.painter); if (!--n) { break; } } }
+  if (mou) { repinta.seguent = ara + PAUSA_REPINTA; }
+  mapa.triggerRepaint();
+}
 const mediana = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
 function vigilaFluidesa() {
   resolucio.actual = resolucio.quiet;
-  let ant = 0, mostres = [], suma = 0, sobrat = false, torna = 0, anim = false;
+  let ant = 0, mostres = [], suma = 0, sobrats = 0, calen = 1, sobrat = false, torna = 0, anim = false;
+  const canvia = (n) => { fluid.nivell = n; posaNivell(n); try { localStorage.setItem(CLAU_NIVELL, String(n)); } catch (e) { /* sense emmagatzematge */ } };
+  aprimaTerreny(); mapa.on('terrain', aprimaTerreny);
   mapa.on('movestart', (e) => {
     if (canviant || (E.vola && ant)) { return; }   // el vol mou la càmera a cada fotograma: és un sol moviment
     anim = !e.originalEvent;   // vol o gir automàtic (no el dit): es dibuixa sense parar
     clearTimeout(torna); ant = 0; mostres = []; suma = 0;
-    if (sobrat && resolucio.mou < resolucio.quiet) { resolucio.mou = Math.min(resolucio.quiet, Math.round(resolucio.mou / 0.85 * 100) / 100); }
+    // Cada cop que un nivell més alt no aguanta, calen el doble de gestos bons abans de tornar-lo a provar
+    if (sobrat && ++sobrats >= calen && fluid.nivell > 1) { sobrats = 0; canvia(fluid.nivell - 1); } else { posaNivell(fluid.nivell); }
     sobrat = false;
-    posaResolucio(resolucio.mou);
   });
-  // Un moment després de parar (no entre dos gestos seguits): resolució plena
-  mapa.on('moveend', () => { if (canviant) { return; } clearTimeout(torna); torna = setTimeout(() => { if (!mapa.isMoving() && !E.vola) { posaResolucio(resolucio.quiet); } }, 300); });
+  // Un moment després de parar (no entre dos gestos seguits): tot sencer
+  mapa.on('moveend', () => {
+    if (canviant) { return; }
+    clearTimeout(torna); torna = setTimeout(() => { if (!mapa.isMoving() && !E.vola) { posaNivell(0); mapa.triggerRepaint(); } }, 300);
+  });
   mapa.on('render', () => {
+    buidaRepinta();
     if (!mapa.isMoving() && !E.vola) { ant = 0; return; }
     const ara = performance.now(), dt = ara - ant; ant = ara;
     if (dt > (anim ? 1000 : 250)) { return; }   // una pausa del dit o del ratolí no és un fotograma lent
     mostres.push(dt); suma += dt;
-    if (mostres.length < 10 && !(suma > 1000 && mostres.length >= 3)) { return; }   // 10 fotogrames o 1 s
+    if (mostres.length < 10 && !(suma > 500 && mostres.length >= 3)) { return; }   // 10 fotogrames o mig segon
     suma = 0;
     const m = mediana(mostres); mostres = [];
-    if (m > 22 && resolucio.mou > resolucio.min) {
-      resolucio.mou = Math.max(resolucio.min, Math.round(resolucio.mou * 0.85 * 100) / 100); sobrat = false;
-      posaResolucio(resolucio.mou);
+    if (m > 22 && fluid.nivell < NIVELLS_MOU.length - 1) {
+      sobrat = false; sobrats = 0; calen = Math.min(32, calen * 2);
+      canvia(Math.min(NIVELLS_MOU.length - 1, fluid.nivell + (m > 33 ? 2 : 1)));
     } else if (m < 18) { sobrat = true; }
   });
-}
-// ---------- Relleu fi de prop (model de 5 m de l'ICGC) ----------
-// El mapa s'obre amb el relleu de 30 m, que ja és al web. Quan tot el que es veu ja és a lloc, les fonts de relleu passen a tenir
-// un nivell més (z14) i el que hi ha a prop es va afinant sense que hi falti mai el d'abans. Amb estalvi de dades o una
-// connexió lenta, es queda com estava.
-let relleuFi = false;
-function afinaRelleu() {
-  const c = navigator.connection || {};
-  if (relleuFi || c.saveData || /2g|3g/.test(c.effectiveType || '')) { return; }
-  relleuFi = true;
-  avisaTots({ tipus: 'fi', icgc: ICGC5 });
-  ['dem', 'demo'].forEach((id) => { mapa.getSource(id).maxzoom = 14; });
-  mallaFina();
-  gra.falta = true; mapa.triggerRepaint();   // la llum de la neu també: posaGra la torna a demanar quan el mapa és quiet
-}
-// MapLibre dona a cada tros de terreny les altituds del nivell anterior (deltaZoom = 1), encara que ja té baixades les del seu:
-// amb 0, els cims de prop es dibuixen amb tot el detall i sense ni un triangle més
-function mallaFina() {
-  const tm = relleuFi && mapa.terrain && mapa.terrain.tileManager;
-  if (!tm || tm.deltaZoom === 0) { return; }
-  tm.deltaZoom = 0; mapa.terrain.resetElevationCache(); tm.releaseAllRTT(); mapa.triggerRepaint();
 }
 let avisat = false;
 function avisRelleu() { if (avisat) { return; } avisat = true; $('n3-avis').hidden = false; }
@@ -521,7 +551,7 @@ document.addEventListener('visibilitychange', () => {
   refesNeu(); aplicaLlum();
 });
 document.querySelectorAll('input[name="n3-fons"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { E.fons = r.value; aplicaFons(); desaURL(); } }));
-$('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); mallaFina(); if (mou && mou.actiu() && mou.actiu().relleu) { mou.actiu().relleu(); } } });
+$('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); if (mou && mou.actiu() && mou.actiu().relleu) { mou.actiu().relleu(); } } });
 $('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); aplicaLlum(); });
 function aplicaCims() { if (mapa && mapa.getLayer('cims0')) { NIVELLS.forEach((n, k) => mapa.setLayoutProperty('cims' + k, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); } }
 $('n3-cims').addEventListener('change', aplicaCims);
