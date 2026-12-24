@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -288,7 +289,7 @@ class Dades:
         cr = J('dades/croniques/index.json')
         self.cronica = J('dades/croniques/%s.json' % cr[0]['data'])['xifres'] if cr else {}
         self.xema = json.load(open(xema, encoding='utf-8')) if xema and os.path.exists(xema) else None
-        self._rgb = self._fons = None
+        self._rgb = self._fons = self._buit = None
         self.nova = (dt.date.fromisoformat(dia) - dt.date.fromisoformat(self.img)).days <= 1
 
     def etiqueta(self):
@@ -310,6 +311,7 @@ class Dades:
         x, y = self.xy(lat, lon, *m.size)
         x0 = int(min(max(0, x - w * on[0]), m.width - w))
         y0 = int(min(max(0, y - h * on[1]), m.height - h))
+        x0, y0 = self.dins_imatge(x0, y0, w, h, x, y)
         c = m.crop((x0, y0, x0 + w, y0 + h))
         if contorn:
             d = ImageDraw.Draw(c)
@@ -317,6 +319,24 @@ class Dades:
                 pts = [(self.xy(la, lo, *m.size)[0] - x0, self.xy(la, lo, *m.size)[1] - y0) for lo, la in an]
                 d.line(pts + [pts[0]], fill=(255, 255, 255), width=3)
         return c, (x - x0, y - y0)
+
+    def dins_imatge(self, x0, y0, w, h, x, y, marge=60):
+        """El mateix requadre, desplaçat el mínim perquè no hi entri cap tros sense imatge (on s'acaba la passada del satèl·lit surt negre).
+        El punt (x, y) hi ha de quedar a dins. Si no hi ha cap lloc que ho compleixi, el requadre no es mou."""
+        P = 20
+        if self._buit is None:      # blocs de 20 px amb més de la meitat dels píxels a zero: sense imatge, no pas ombra
+            buit = self.rgb().convert('L').point(lambda v: 255 if v < 2 else 0).reduce(P).point(lambda v: 1 if v > 127 else 0)
+            self._buit = np.pad(np.asarray(buit, dtype=np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+        S, (W, H) = self._buit, self.rgb().size
+
+        def net(a, b):
+            i, j, k, l = a // P, b // P, min(-(-(a + w) // P), S.shape[1] - 1), min(-(-(b + h) // P), S.shape[0] - 1)
+            return S[l, k] - S[j, k] - S[l, i] + S[j, i] == 0
+        if net(x0, y0):
+            return x0, y0
+        llocs = [(abs(a - x0) + abs(b - y0), a, b) for a in range(x0 % P, W - w + 1, P) for b in range(y0 % P, H - h + 1, P)
+                 if a + marge <= x <= a + w - marge and b + marge <= y <= b + h - marge and net(a, b)]
+        return min(llocs)[1:] if llocs else (x0, y0)
 
     def anells(self, zona):
         for f in J('dades/zones.geojson')['features']:

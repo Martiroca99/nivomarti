@@ -182,7 +182,7 @@ def main():
             problemes = prova(pw, perfil, sha)
     shutil.rmtree(copia, ignore_errors=True)
     if problemes and publicat() != sha:
-        print('Mentrestant s\'ha publicat una altra versió: la mirarà la prova següent.')
+        print('\n'.join(problemes), '\nMentrestant s\'ha publicat una altra versió: la mirarà la prova següent.')
         return
     with open(marca, 'w') as f:
         f.write(sha)

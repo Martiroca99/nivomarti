@@ -157,7 +157,7 @@ header .boira i { width: 900px; height: 34px;
   background: radial-gradient(closest-side, var(--nc), transparent) center / 100% 100% no-repeat; }
 header .boira i:nth-child(1) { top: 20%; --t: 340s; --d: -60s; }
 header .boira i:nth-child(2) { top: 55%; width: 700px; height: 26px; --t: 420s; --d: -290s; }
-/* Sol als cims (scripts/cel.js): sortida i posta d'avui a Montardo, Pica d'Estats i Puigmal, amb l'arc del sol */
+/* Sol als cims (scripts/cel.js): sortida i posta d'avui a tres cims, que canvien cada dia, amb l'arc del sol */
 /* Dins del contingut, sota els enllaços; a pantalles amples, en columna al marge de dalt a l'esquerra */
 header .sol-cims { position: relative; z-index: 2; display: inline-flex; align-items: stretch; margin-top: 14px; max-width: 100%;
   padding: 6px 6px 6px 12px; border-radius: 14px; color: #fff; line-height: 1.2; font-variant-numeric: tabular-nums;
@@ -4914,6 +4914,19 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
   header .sc-efem .sc-txt { flex-direction: column; align-items: flex-start; gap: 1px; }
   header .sc-efem .sc-hores { white-space: normal; }
 }
+/* Entremig, com ara un portàtil de 1920 px amb la pantalla al 125 % (1.536 px), també va al lateral: una columna estreta
+   al marge, amb el nom i l'arc a dalt i les hores a sota. Els dies amb efemèride no hi cap i es queda a la dreta */
+@media screen and (min-width: 1510px) and (max-width: 1759px) {
+  header .sol-cims:not(:has(.sc-efem)) { grid-area: auto; position: absolute; top: 0; left: calc((1200px - 100vw) / 2 + 16px); width: 132px; margin: 0; flex-direction: column; padding: 6px 8px 5px; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-tit { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 0 4px; margin: 0 0 2px;
+    font-size: .6rem; letter-spacing: .04em; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+  :is(:lang(es), :lang(en)) header .sol-cims:not(:has(.sc-efem)) .sc-tit small { display: none; }   /* el títol sol ja omple la línia */
+  header .sol-cims:not(:has(.sc-efem)) .sc-cim { display: grid; grid-template-columns: 1fr auto; gap: 0 4px; padding: 3px 0; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-cim + .sc-cim { box-shadow: none; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-txt { display: contents; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-arc { grid-area: 1 / 2; width: 24px; height: 12px; }
+  header .sol-cims:not(:has(.sc-efem)) .sc-hores { grid-column: 1 / -1; }
+}
 /* Fitxa de lloc al mòbil: les dues columnes no s'eixamplen mai per una paraula llarga («Considerable», en anglès, treia les targetes de la pantalla) */
 @media (max-width: 700px) {
   #f-xifres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -4975,6 +4988,11 @@ main .m-h3, main .resposta-dia h3, main .ll-vista h3, main .ll-pag > h3 { font-s
 
 /* «Avui al Pirineu» i «Comparat amb l'habitual»: un panell cadascun, i a dins només ratlles */
 .resposta-dia { border: 0; border-radius: var(--radi); background: var(--panell); box-shadow: none; padding: var(--esp-4); }
+/* «Des d'ahir…»: la frase que obre el panell. Mentre arriben les dades reserva el seu espai (una línia a l'ordinador, tres al mòbil) */
+.rd-ahir { margin: 0 0 var(--esp-3); }
+.rd-ahir .rd-t { flex: 1; min-width: 0; }
+.rd-ahir.esq-l { min-height: 1.45em; }
+@media (max-width: 700px) { .rd-ahir.esq-l { min-height: 4.35em; } }
 .rd-graella { gap: var(--esp-3) var(--esp-5); }
 .rd-k { border: 0; border-left: 3px solid color-mix(in srgb, var(--neu) 35%, transparent); border-radius: 0; background: none; box-shadow: none; padding: 2px 18px 2px var(--esp-3); }
 .rd-v > * { flex: none; }
