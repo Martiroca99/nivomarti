@@ -386,9 +386,7 @@ def curiositats(D):
             if not r or r['max'][0] >= 2024:
                 continue
             an = sorted((int(a), v[zona]) for a, v in N['anys'].items() if zona in v)
-            on = 'al Pirineu' if zona == TOT else 'a ' + ("l'" if CURT[zona][0] in 'AEIOU' else '') + CURT[zona] \
-                if CURT[zona] not in ('Pallaresa', 'Ribagorçana') else 'a la ' + CURT[zona]
-            on = on.replace("a l'Aran", "a l'Aran").replace('a Prepirineu', 'al Prepirineu')
+            on = 'al Pirineu' if zona == TOT else de_zona(zona)
             segon = sorted(an, key=lambda x: -x[1])[1]
             out.append({
                 'id': 'nadal-' + (CURT.get(zona, 'tot')), 'eyebrow': 'NADAL %s' % on.upper(),
@@ -505,12 +503,12 @@ def coma(x, dec=1):
 
 
 def de_zona(z):
-    """«a l'Aran», «a la Pallaresa», «al Prepirineu», «a Ter-Freser»."""
+    """«a l'Aran», «a la Pallaresa», «al Prepirineu», «a Perafita-Puigpedrós»."""
     c = CURT.get(z, z)
     if c in ('Pallaresa', 'Ribagorçana'):
         return 'a la ' + c
-    if c == 'Prepirineu':
-        return 'al Prepirineu'
+    if c in ('Prepirineu', 'Cadí-Moixeró', 'Ter-Freser'):
+        return 'al ' + c
     return "a l'" + c if c[0] in 'AEIOU' else 'a ' + c
 
 
@@ -996,12 +994,26 @@ def publicables(arrel, dies):
         for p in pla['peces']:
             ext = p['fitxer'].rsplit('.', 1)[-1].lower()
             text = p.get('text', '').strip()
+            if p['tipus'] == 'story':       # només la imatge: Make la passa a Buffer, que és qui sap publicar stories
+                if any(q is not p and q['hora'][:2] == p['hora'][:2] for q in pla['peces']):
+                    raise ValueError('dues peces a la mateixa hora: %s %s' % (dia, p['hora']))
+                with open(os.path.join(d, '%s_%s.txt' % (dia, p['hora'][:2])), 'w', encoding='utf-8') as fo:
+                    fo.write('story\n%sdies/%s/%s\n0\n' % (BASE, dia, p['fitxer']))
+                continue
             if p['tipus'] not in ('post', 'reel', 'carrusel') or ext != ('mp4' if p['tipus'] == 'reel' else 'jpg') or not text \
                     or len(text) > 2200 or len(re.findall(r'#\w+', text)) > 5:
                 continue
             with open(os.path.join(d, '%s_%s.txt' % (dia, p['hora'][:2])), 'w', encoding='utf-8') as fo:
                 adreces = '|'.join('%sdies/%s/%s' % (BASE, dia, f) for f in p.get('fitxers') or [p['fitxer']])     # un carrusel en té sis
                 fo.write('%s\n%s\n%d\n%s\n' % (p['tipus'], adreces, p.get('portada_ms', 3000), text))
+
+
+# Primer dia amb l'estil «Carena» (instagram_carena*.py), «AAAA-MM-DD»; None = l'estil de sempre. La variable IG_CARENA=1 el força, per provar.
+CARENA_DES_DE = '2026-12-27'
+
+
+def carena(dia):
+    return bool(os.environ.get('IG_CARENA')) or bool(CARENA_DES_DE and dia >= CARENA_DES_DE)
 
 
 def paquet(dia, out, xema=None):
@@ -1023,51 +1035,64 @@ def paquet(dia, out, xema=None):
     def story(hora, f):
         pla['peces'].append({'hora': hora, 'tipus': 'story', 'fitxer': f})
 
-    amb_xema = bool(estacions_xema(D, 3))
-    # Post: la neu d'avui només el dia que arriba una imatge nova; la resta de dies, per torn, el gruix de les estacions (dada
-    # del dia) i una curiositat
-    post('09:00', post_neu(D, out) if D.nova else post_gruix(D, out) if amb_xema and D.n % 2 else post_sabies(D, out, t['curiositat']))
-    # Reels i carrusel a pantalla completa (xarxes/instagram_foto.py): cim al migdia, carrusel a la tarda i Landsat al vespre.
-    # A les 18 h, el vídeo ja fet que toqui (xarxes/reels-marti) o el reel de l'estat actual (xarxes/instagram_reels.py).
     import instagram_foto as FF
     import instagram_reels as RR
     M = RR.I        # el mòdul «instagram» que importen els altres: té el seu propi estat quan aquest fitxer és el principal
     M.AVUI_IMG[0], M.NOMS[0] = AVUI_IMG[0], NOMS[0]
     DR = M.Dades(dia, xema)
+    estil = None
+    if carena(dia):
+        import instagram_carena_dades as G
+        estil = G.Estil(DR, ERRORS)
+    X = estil or sys.modules[__name__]      # qui dibuixa les peces; la tria del dia i els textos dels peus són els mateixos
+    portades = estil.PORTADA_MS if estil else FF.PORTADA_MS
+
+    amb_xema = bool(estacions_xema(D, 3))
+    # Post: la neu d'avui només el dia que arriba una imatge nova; la resta de dies, per torn, el gruix de les estacions (dada
+    # del dia) i una curiositat
+    post('09:00', X.post_neu(D, out) if D.nova else X.post_gruix(D, out) if amb_xema and D.n % 2 else X.post_sabies(D, out, t['curiositat']))
 
     def peca(hora, tipus, fitxers, text, errors, portada_ms=3000):
         if errors:
             ERRORS.setdefault(fitxers[0], []).extend(errors)
         pla['peces'].append({'hora': hora, 'tipus': tipus, 'fitxer': fitxers[0], 'fitxers': fitxers, 'text': text, 'portada_ms': portada_ms})
 
+    # Reels i carrusel a pantalla completa (xarxes/instagram_foto.py): cim al migdia, carrusel a la tarda i Landsat al vespre.
+    # A les 18 h, el vídeo ja fet que toqui (xarxes/reels-marti) o el reel de l'estat actual (xarxes/instagram_reels.py).
     for hora, (clau, arg) in zip(('13:00', '16:00', '21:00'), FF.peces_del_dia(DR)):
-        f, text, errors = FF.fes(DR, out, clau, arg, 'reel%d_%s.mp4' % (1 if hora == '13:00' else 3, clau))
-        peca(hora, 'carrusel' if clau.startswith('carrusel') else 'reel', f, text, errors, FF.PORTADA_MS.get(clau, 0))
+        f, text, errors = FF.fes(DR, out, clau, arg, 'reel%d_%s.mp4' % (1 if hora == '13:00' else 3, clau), estil)
+        peca(hora, 'carrusel' if clau.startswith('carrusel') else 'reel', f, text, errors, portades.get(clau, 0))
         R._REG.clear()
     propi = video_propi(dia, out)
     if propi:
         pla['peces'].append(propi)
     else:
         quin, arg = RR.reels_del_dia(DR)[1]
-        f, text, errors = RR.fes(DR, out, quin, arg, 'reel2_%s.mp4' % quin)
-        peca('18:00', 'reel', [f], text, errors)
+        f, text, errors = RR.fes(DR, out, quin, arg, 'reel2_%s.mp4' % quin, estil)
+        peca('18:00', 'reel', [f], text, errors, estil.PORTADA_MS.get(quin, 3000) if estil else 3000)
     R._REG.clear()   # els textos dels vídeos ja estan revisats: que no es barregin amb els de les stories
-    # Stories
-    import story as ST
-    s1 = ST.imatge('ca')
-    revisa(ST.pinta.gran, 'story1_bon_dia.jpg', NOMS[0])
-    s1.save(os.path.join(out, 'story1_bon_dia.jpg'), quality=91, optimize=True)
-    story('08:30', 'story1_bon_dia.jpg')
-    story('10:00', story_zona(D, out, t['zona']))
-    story('12:00', story_estacions(D, out) if D.n % 2 == 0 else story_rutes(D, out))
-    story('14:00', story_ruta(D, out, t['ruta']))
+    # Stories: cadascuna en una hora sense post, reel ni carrusel, perquè Make llegeix un sol fitxer per hora (publicables)
+    if estil:
+        story('08:00', estil.story_bon_dia(D, out))
+    else:
+        import story as ST
+        s1 = ST.imatge('ca')
+        revisa(ST.pinta.gran, 'story1_bon_dia.jpg', NOMS[0])
+        s1.save(os.path.join(out, 'story1_bon_dia.jpg'), quality=91, optimize=True)
+        story('08:00', 'story1_bon_dia.jpg')
+    story('10:00', X.story_zona(D, out, t['zona']))
+    story('12:00', X.story_estacions(D, out) if D.n % 2 == 0 else X.story_rutes(D, out))
+    story('14:00', X.story_ruta(D, out, t['ruta']))
     if t['arxiu']:
-        story('16:00', story_arxiu(D, out, t['arxiu']))
-    story('19:00', story_gruix(D, out) if amb_xema and D.nova else story_cims(D, out))
-    story('20:00', story_joc(D, out, t['joc']))
-    story('20:05', story_resposta(D, out, t['joc']))
+        story('15:00', X.story_arxiu(D, out, t['arxiu']))
+    story('17:00', X.story_gruix(D, out) if amb_xema and D.nova else X.story_cims(D, out))
+    story('19:00', X.story_joc(D, out, t['joc']))
+    story('20:00', X.story_resposta(D, out, t['joc']))
     # Revisió: les peces amb errors no surten (millor una peça menys que una peça amb faltes)
     pla['descartades'] = []
+    if 'story7_joc.jpg' in ERRORS or 'story8_resposta.jpg' in ERRORS:      # la pregunta i la resposta surten juntes o no surten
+        for f in ('story7_joc.jpg', 'story8_resposta.jpg'):
+            ERRORS.setdefault(f, ['la parella del joc té errors'])
     for p in list(pla['peces']):
         if p['fitxer'] in ERRORS:
             pla['peces'].remove(p)

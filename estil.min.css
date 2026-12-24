@@ -1333,6 +1333,7 @@ html.v3d-obert,html.v3d-obert body{overflow: hidden}
 .mapa-neu .llegenda-mapa{text-align: left;-webkit-hyphens: manual;hyphens: manual}
 .mapa-neu .llegenda-mapa > span{white-space: nowrap}
 @media (max-width: 700px){.mapa-int .leaflet-control-scale{display: none}}
+@media (orientation: landscape) and (max-height: 500px){.mapa-int:not(.mapa-gran) .leaflet-control-scale{display: none}}
 .ll-molla{font-size: .82rem;color: var(--suau);margin: 0 0 4px}
 .ll-molla a{color: var(--neu-text);text-decoration: underline;text-underline-offset: 2px;text-decoration-thickness: 1px}
 .ll-molla a:hover{text-decoration: underline}
@@ -2268,7 +2269,7 @@ html.app-mobil header nav .seccions .et-seccions{display: none}
 .cap-mini{align-items: center}
 .cap-mini .cm-titol{align-self: center;padding-top: 0}
 .cap-mini .cm-astre{align-self: center;margin-top: 0}
-@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px){header .contingut{padding-left: env(safe-area-inset-left);padding-right: env(safe-area-inset-right)}:is(main:where(:not(.cos-pagina)),section:where(.bloc-main)),body > section,body > .dades,.cos-pagina > section,.cos-pagina > .dades{margin-left: env(safe-area-inset-left);margin-right: env(safe-area-inset-right)}footer{padding-left: max(24px,env(safe-area-inset-left));padding-right: max(24px,env(safe-area-inset-right))}.tria-clima,.pest-barra,.cap-mini,.salt-fix{padding-left: max(14px,env(safe-area-inset-left));padding-right: max(14px,env(safe-area-inset-right))}.novetat,.avis-app{left: max(16px,env(safe-area-inset-left))}}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px){header .contingut{padding-left: env(safe-area-inset-left);padding-right: env(safe-area-inset-right)}:is(main:where(:not(.cos-pagina)),section:where(.bloc-main)),body > section,body > .dades,.cos-pagina > section,.cos-pagina > .dades{margin-left: env(safe-area-inset-left);margin-right: env(safe-area-inset-right)}footer{padding-left: max(24px,env(safe-area-inset-left));padding-right: max(24px,env(safe-area-inset-right))}.tria-clima,.pest-barra,.cap-mini,.salt-fix{padding-left: max(14px,env(safe-area-inset-left));padding-right: max(14px,env(safe-area-inset-right))}.novetat,.avis-app{left: max(16px,env(safe-area-inset-left))}.cos-pagina > .visor{width: auto;margin-left: max(12px,env(safe-area-inset-left));margin-right: max(12px,env(safe-area-inset-right))}}
 html.app-mobil .pl-tallat{display: -webkit-box;-webkit-box-orient: vertical;-webkit-line-clamp: 2;line-clamp: 2;overflow: hidden}
 html.app-mobil details.pl-mes{margin: -2px 0 8px}
 html:not(.app-mobil) details.pl-mes{display: none}
@@ -2303,7 +2304,8 @@ html.gpu-justa .salt-fix{background: #08162e}
 html.app-mobil .pest-barra,html.app-mobil .tria-clima{-webkit-backdrop-filter: none;backdrop-filter: none}
 @media (prefers-reduced-transparency: reduce){.barra-app,.tria-clima,.salt-fix,.pest-barra{-webkit-backdrop-filter: none;backdrop-filter: none}.barra-app{background: rgba(255,255,255,.97)}[data-tema="fosc"] .barra-app{background: rgba(13,26,46,.97)}.salt-fix{background: #08162e}}
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .barra-app{background: rgba(13,26,46,.97)}}
-html.app-mobil .leaflet-control-attribution{max-width: calc(100vw - 72px);white-space: nowrap;overflow: hidden;text-overflow: ellipsis;cursor: pointer}
+html.app-mobil .leaflet-bottom.leaflet-right{max-width: 100%}
+html.app-mobil .leaflet-control-attribution{box-sizing: border-box;max-width: min(100%,calc(100vw - 72px - env(safe-area-inset-left) - env(safe-area-inset-right)));white-space: nowrap;overflow: hidden;text-overflow: ellipsis;cursor: pointer}
 html.app-mobil .leaflet-control-attribution.attr-oberta{white-space: normal}
 html.app-mobil .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded) .eina-mapa{visibility: hidden}
 header .idiomes{right: min(0px,calc((1200px - 100vw) / 2 + 24px))}
@@ -2326,7 +2328,7 @@ header .idiomes{right: min(0px,calc((1200px - 100vw) / 2 + 24px))}
 :root[data-tema="fosc"] .fora-linia{background: #3a2f12;color: #f3dc9b;border-color: #6b5520}
 @media print{.fora-linia{display: none !important}}
 @supports (-webkit-touch-callout: none){.rr-nom{text-align: start}.comparador,.comparador img,.leaflet-container img,.maplibregl-canvas{-webkit-touch-callout: none}}
-@supports (-webkit-touch-callout: none) and (height: 1lh){html.app-mobil .pl-tallat{display: block;max-height: 2lh}html.app-mobil .plega-p:not(.plega-obert),html.app-mobil #avanc-s{display: block;max-height: 3lh}}
+@supports (-webkit-touch-callout: none) and (height: 1lh){html.app-mobil .pl-tallat{display: block;max-height: 2lh}html.app-mobil .plega-p:not(.plega-obert),html.app-mobil #avanc-s{display: block;max-height: 3lh}html.app-mobil .cr-records.plega-p:not(.plega-obert){max-height: calc(3lh + 1.1rem);padding-bottom: 0;border-bottom: .55rem solid transparent}}
 @supports (-webkit-touch-callout: none) and (not (height: 1lh)){html.app-mobil .pl-tallat,html.app-mobil .plega-p:not(.plega-obert),html.app-mobil #avanc-s{text-align: start}}
 html.app-mobil .premsa-text .plega-boto{margin-right: 14px}
 .mg-ctrl,.mg-tanca{display: none}
@@ -2349,6 +2351,8 @@ html.mapa-gran-obert .barra-app{visibility: hidden}
 .mapa-gran .leaflet-top{top: env(safe-area-inset-top)}
 .mapa-gran .leaflet-top.leaflet-right{top: calc(58px + env(safe-area-inset-top))}
 .mapa-gran .leaflet-bottom{bottom: env(safe-area-inset-bottom)}
+.mapa-gran .leaflet-left{left: env(safe-area-inset-left)}
+.mapa-gran .leaflet-right{right: env(safe-area-inset-right)}
 .mapa-gran .qa-dos-dits{display: none}
 .mg-avis{position: absolute;z-index: 1001;left: 50%;top: calc(16px + env(safe-area-inset-top));transform: translate(-50%,-8px);max-width: calc(100% - 140px);padding: 8px 14px;border-radius: 999px;background: rgba(5,14,30,.82);color: #fff;font-size: .9rem;font-weight: 600;text-align: center;opacity: 0;pointer-events: none;transition: opacity .2s,transform .2s}
 .mg-avis.si{opacity: 1;transform: translate(-50%,0)}
@@ -2875,7 +2879,7 @@ html.app-mobil .mapa-gran .leaflet-top{top: auto;bottom: calc(26px + env(safe-ar
 html.app-mobil .mapa-gran .leaflet-top.leaflet-right{top: auto;bottom: calc(26px + 56px + env(safe-area-inset-bottom))}
 html.app-mobil .mapa-gran .leaflet-top .leaflet-control{margin-top: 0;margin-bottom: 10px}
 html.app-mobil .mapa-gran > .mg-tanca{top: auto;bottom: calc(36px + env(safe-area-inset-bottom));right: calc(10px + env(safe-area-inset-right));width: 48px;height: 48px}
-html.app-mobil .mapa-gran .leaflet-bottom.leaflet-left{bottom: calc(26px + env(safe-area-inset-bottom));left: 64px}
+html.app-mobil .mapa-gran .leaflet-bottom.leaflet-left{bottom: calc(26px + env(safe-area-inset-bottom));left: calc(64px + env(safe-area-inset-left))}
 @media (prefers-reduced-motion: reduce){html.app-mobil .pest-barra.pb-baix{animation: none}}
 @media print{.pb-buit,.pb-fi{display: none}}
 html.app-mobil .cg-tanca{top: auto;bottom: calc(12px + env(safe-area-inset-bottom,0px));right: calc(10px + env(safe-area-inset-right,0px));width: 48px;height: 48px}
@@ -2980,6 +2984,9 @@ header .estel-fugac.passa{animation: estel-fugac .85s cubic-bezier(.3,.6,.4,1) b
 @keyframes gx-espera{to{opacity: .35}}
 @media (prefers-reduced-motion: reduce){.boto-gruix[aria-busy="true"] svg{animation: none}}
 @media (max-width: 700px){.boto-gruix{min-height: 44px}}
+.boto-gruix{position: relative}
+.boto-nou{position: absolute;top: -10px;right: 10px;padding: 2px 8px;border: 1.5px solid var(--targeta-b);border-radius: var(--radi-pill);background: var(--ple);color: var(--ple-text);font-size: .72rem;font-weight: 700;line-height: 1.2;pointer-events: none}
+.boto-nou[hidden]{display: none}
 @media (max-width: 600px){#estat .barra.barra-mapa{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 10px}#estat .barra.barra-mapa > h2,#estat .barra.barra-mapa > label,#estat .barra.barra-mapa > .boto-gruix[hidden] ~ .regions{grid-column: 1 / -1}#estat .barra.barra-mapa > h2,#estat .barra.barra-mapa > label{margin: 0}#estat .barra.barra-mapa > .boto-gruix,#estat .barra.barra-mapa > .regions{order: 1;margin: 0}#estat .barra.barra-mapa > .boto-gruix:not([hidden]),#estat .regions summary{display: flex;justify-content: center;width: 100%;min-height: 44px;padding-inline: 8px;font-size: .92rem;white-space: nowrap}#estat .regions-menu{left: auto;right: 0}}
 @media (max-width: 350px){#estat .barra.barra-mapa > .boto-gruix:not([hidden]),#estat .regions summary{gap: 5px;padding-inline: 4px;font-size: .8rem}}
 .gx-caixa{max-width: min(330px,calc(100vw - 40px))}
@@ -2989,6 +2996,7 @@ html.app-mobil .mapa-gran .gx-caixa{top: calc(10px + env(safe-area-inset-top));b
 .mapa-gran .gx-tira.gx-caixa{right: calc(10px + env(safe-area-inset-right));max-width: none;display: flex;flex-wrap: wrap;align-items: center;gap: 4px 10px;padding: 7px 8px 5px 11px;font-size: .78rem}
 html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa,.terreny-caixa,.fons-ko):not(.gx-caixa){visibility: hidden}
 html.app-mobil .mapa-gran .leaflet-control-layers-expanded{max-width: calc(100vw - 80px - env(safe-area-inset-left) - env(safe-area-inset-right));box-sizing: border-box}
+html.app-mobil .mapa-gran .leaflet-control-layers-expanded .leaflet-control-layers-list{max-height: calc(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y: auto}
 html.app-mobil .mapa-gran > .fons-ko{top: calc(10px + env(safe-area-inset-top));bottom: auto}
 html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko{top: calc(165px + env(safe-area-inset-top))}
 @media (orientation: landscape) and (max-height: 500px){html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko{top: calc(92px + env(safe-area-inset-top))}}
@@ -3054,3 +3062,47 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko{top: calc(165
 @media (max-width: 700px){#f-xifres{grid-template-columns: repeat(2,minmax(0,1fr))}#f-xifres .valor{font-size: min(1.5rem,5.6vw)}:lang(en) #k-bpa{font-size: min(1.5rem,4.6vw)}}
 @media (max-width: 400px){.m-filtre .ico{display: none}}
 @media (max-width: 345px){.m-filtre{padding-inline: 3px;font-size: .78rem}.m-filtres{gap: 1px}}
+@font-face{font-family: "Neu Xifres";src: url("vendor/lletra/sofia-sans-sc.woff2") format("woff2");font-weight: 500 800;font-style: normal;font-display: swap}
+@font-face{font-family: "Neu Xifres prov";src: local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust: 88%;ascent-override: 102%;descent-override: 34%;line-gap-override: 0%}
+:root{--lletra-t: "Neu Xifres","Neu Xifres prov",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--sep: color-mix(in srgb,var(--text) 13%,transparent);--panell: color-mix(in srgb,var(--targeta-a) 55%,var(--fons-base));--neu-panell: color-mix(in srgb,var(--text) 12%,var(--neu-text));--t-seccio: clamp(1.65rem,1.4rem + .8vw,2rem);--t-xifra: clamp(1.85rem,1.6rem + .8vw,2.3rem);--t-resposta: clamp(2rem,1.2rem + 3.4vw,3.6rem)}
+main :is(h2,h3),section.bloc-main h2,.xifra .valor,.record b,.rd-v,.ra-x b,.orients b,.rc-v,.resposta-text,.m-frase,.cr-film-xifres b,#fz-nom,.fz-xifres b,.lh-pct,.m-pct,.enllac-pagina strong{font-family: var(--lletra-t);font-feature-settings: "tnum"}
+main h2{font-size: var(--t-seccio);line-height: 1.12;letter-spacing: -.008em;border-bottom: 0;padding-bottom: 0}
+main h2::after{content: none}
+main h3{font-size: 1.3rem;line-height: 1.2;letter-spacing: 0}
+main :is(h2,h3) :is(.quan-img,.beta,.boto-ajuda){font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main .cr-titol{font-size: clamp(1.8rem,1.4rem + 1.8vw,2.6rem);line-height: 1.08}
+main .grafic h3{font-size: 1.2rem;line-height: 1.2;font-weight: 700}
+main .m-h3,main .resposta-dia h3,main .ll-vista h3,main .ll-pag > h3{font-size: 1.4rem;line-height: 1.15}
+#estat > .barra:first-child > h2{font-size: 1.3rem;font-weight: 600;color: var(--suau)}
+#estat .resposta-curta{margin: var(--esp-2) 0 var(--esp-4);font-size: 1.12rem}
+#estat .resposta-curta .rc-v{margin-bottom: var(--esp-2);font-size: var(--t-resposta);line-height: 1.02;font-weight: 750;letter-spacing: -.015em}
+.ra-x b{font-size: var(--t-xifra);line-height: 1.05}
+@media (max-width: 600px){#estat .resposta-curta{font-size: 1.02rem}#estat .resposta-curta .rc-v{font-size: clamp(1.5rem,calc((100vw - 42px) / 11.8),2.6rem);line-height: 1.08}.ra-x b{font-size: 1.45rem}}
+:is(.estat,.xifres,.dd-xifres,.gruix-cap) > .xifra,.records > .record{border: 0;border-radius: var(--radi);background: var(--panell);box-shadow: none;padding: var(--esp-3) var(--esp-4)}
+.xifres > .xifra{text-align: left}
+.estat,.xifres,.records{gap: var(--esp-3)}
+.xifra .valor,.record b,.rd-v{font-size: var(--t-xifra);line-height: 1.1;letter-spacing: -.005em;font-weight: 750}
+.record b,.rd-v{font-size: 1.7rem}
+@media (max-width: 700px){.ll-pag .estat .xifra.ll-ample .valor{font-size: var(--t-xifra)}}
+.resposta-dia{border: 0;border-radius: var(--radi);background: var(--panell);box-shadow: none;padding: var(--esp-4)}
+.rd-graella{gap: var(--esp-3) var(--esp-5)}
+.rd-k{border: 0;border-left: 3px solid color-mix(in srgb,var(--neu) 35%,transparent);border-radius: 0;background: none;box-shadow: none;padding: 2px 18px 2px var(--esp-3)}
+.rd-v > *{flex: none}
+@media (max-width: 600px){.rd-k{padding-right: 0}.rd-v{font-size: 1.28rem}.rd-graella{gap: var(--esp-3) var(--esp-4)}}
+a.rd-k:hover,a.rd-k:focus-visible{transform: none;border-left-color: var(--neu)}
+.avanc-emb .avanc-clima{border: 0;border-radius: var(--radi);background: var(--panell);box-shadow: none;padding: var(--esp-4)}
+.avanc-clima b.avanc-n{font-family: var(--lletra-t);font-size: 1.4rem;line-height: 1.15}
+.grafics{gap: var(--esp-4)}
+.grafics > .grafic:not(.grafic-gran){border: 0;border-radius: var(--radi);background: var(--panell);box-shadow: none;padding: var(--esp-3) var(--esp-3) var(--esp-2)}
+.ll-altres{gap: var(--esp-2) var(--esp-5);padding: var(--esp-2) var(--esp-4) var(--esp-4);border-radius: var(--radi);background: var(--panell)}
+.ll-altres a,.ll-altres a:hover{border: 0;border-radius: 0;box-shadow: none;transform: none}
+.ll-altres a{padding: 8px 0 9px;background-color: transparent;background-image: linear-gradient(var(--c,var(--neu)),var(--c,var(--neu))),linear-gradient(var(--sep),var(--sep));background-position: left bottom,left bottom;background-size: var(--pv) 3px,100% 1px}
+.ll-altres a:hover span:first-child{color: var(--neu-text);text-decoration: underline;text-underline-offset: 3px}
+@media (max-width: 600px){.ll-altres{padding: var(--esp-1) var(--esp-3) var(--esp-3)}.ll-altres:not(.ll-rutes){gap: 6px var(--esp-4)}.ll-altres:not(.ll-rutes) a,.ll-altres.ll-rutes a{padding-left: 0;padding-right: 0}}
+.ll-altres b{font-family: var(--lletra-t);font-size: 1.12rem}
+:is(.estat,.xifres,.dd-xifres,.gruix-cap) > .xifra,.records > .record,.resposta-dia,.avanc-emb .avanc-clima,.grafics > .grafic:not(.grafic-gran),.ll-altres{--neu: var(--neu-panell);--neu-text: var(--neu-panell)}
+.grafics > .grafic:not(.grafic-gran) .nota-grafic{opacity: 1}
+@media (max-width: 600px){.grafics > .grafic:not(.grafic-gran){padding-left: 8px;padding-right: 8px}}
+.amb-icones .enllac-pagina strong{font-size: 1.35rem;line-height: 1.15}
+.cr-film-xifres > div{border: 0;border-top: 1px solid var(--sep);border-radius: 0;background: none;padding: var(--esp-2) 0 0}
+.cr-article > .cr-grafic{border: 0;border-top: 1px solid var(--sep);border-radius: 0;background: none;box-shadow: none;padding: var(--esp-3) 0 0}
