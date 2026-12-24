@@ -1,8 +1,9 @@
-"""«La neu dia a dia» de la portada (diari.js): el mapa ha de dir el mateix que les xifres i els dos mapes han d'anar junts.
+"""«La neu dia a dia» de la portada (diari.js): la imatge original de VIIRS del dia triat, sola i sense xifres.
 
-1. Dades: cada dia té el seu dades/viirs/AAAA-MM-DD.png i, a les zones, el mapa té la mateixa part tapada que el JSON.
-2. Navegador (mòbil i ordinador; NASA i ICGC simulats): canviar de dia de pressa deixa l'últim, un toc marca el punt als
-   dos mapes, moure'n un mou l'altre, i si la NASA no serveix la foto es diu i el mapa de neu continua sortint.
+1. Dades: cada dia té el seu dades/viirs/AAAA-MM-DD.png i, a les zones, la mateixa part tapada que el JSON (el càlcul es
+   continua desant, encara que la portada no l'ensenyi).
+2. Navegador (mòbil i ordinador; NASA simulada): s'obre l'últim dia, canviar de dia de pressa deixa la foto de l'últim
+   triat, al mòbil la pantalla completa l'omple i torna, i si la NASA no serveix la foto es diu.
 
 python3 .github/scripts/prova_viirs.py   (cal: pip install playwright pillow numpy && playwright install chromium)
 """
@@ -78,40 +79,27 @@ def navegador(D):
             p.goto(base + 'index.html', wait_until='load', timeout=45000)
             p.evaluate("() => { for (let e = document.getElementById('dia-a-dia'); e; e = e.parentElement) { if (e.tagName === 'DETAILS') { e.open = true; } } }")
             p.wait_for_selector('#dd-dies button[aria-pressed=true]', timeout=20000)
-            # Canvis de dia de pressa: ha de quedar l'últim triat
-            ultim = p.evaluate("() => { const b = document.querySelectorAll('#dd-dies button'); b.forEach(x => x.click()); b[0].click(); return b[0].innerText.trim(); }")
+            obert = p.inner_text('#dd-dies button[aria-pressed=true]').strip()
+            if obert != p.evaluate("() => [...document.querySelectorAll('#dd-dies button')].pop().innerText.trim()"):
+                mals.append('%s: no s\'obre l\'últim dia (%s)' % (nom, obert))
+            # Canvis de dia de pressa: ha de quedar la foto de l'últim triat, i cap altra
+            p.evaluate("() => { const b = document.querySelectorAll('#dd-dies button'); b.forEach(x => x.click()); b[0].click(); }")
             p.wait_for_timeout(1500)
-            if ultim not in p.inner_text('#dd-dia-t'):
-                mals.append('%s: la xifra no és del dia triat' % nom)
-            pintat = p.evaluate("() => { const c = document.querySelector('canvas.dd-capa'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) { n += d[i] > 0; } return 100 * n / (d.length / 4); }")
-            im = np.asarray(Image.open(os.path.join(ARREL, 'dades', 'viirs', D['dies'][0]['data'] + '.png')))
-            esperat = 100 * float((im >= 40).mean())
-            if abs(pintat - esperat) > 1:
-                mals.append('%s: pintat %.1f %% i s\'esperava %.1f %%: el mapa no és del dia triat' % (nom, pintat, esperat))
-            # Un toc marca el punt als dos mapes i en diu l'NDSI
-            p.evaluate("() => document.getElementById('dd-mapa').scrollIntoView({ block: 'center' })")
-            p.wait_for_timeout(300)
-            m = p.locator('#dd-mapa')
-            c = m.bounding_box()
-            (m.tap if ample < 700 else m.click)(position={'x': c['width'] * .4, 'y': c['height'] * .5})
-            p.wait_for_timeout(300)
-            marques = p.evaluate("() => ['dd-foto', 'dd-mapa'].map(i => document.querySelectorAll('#' + i + ' path[stroke=\"#0f172a\"]').length)")
-            if marques != [1, 1] or not p.inner_text('#dd-punt').startswith('En aquest punt:'):
-                mals.append('%s: el toc no marca el punt als dos mapes (%s, «%s»)' % (nom, marques, p.inner_text('#dd-punt')))
-            if ample > 700:
-                p.click('#dd-mapa .leaflet-control-zoom-in')
-                p.wait_for_timeout(700)
-                e = p.evaluate("() => ['dd-foto', 'dd-mapa'].map(i => Math.round(document.querySelector('#' + i + ' .leaflet-overlay-pane svg path:not(.dd-fora)').getBBox().width))")
-                if abs(e[0] - e[1]) > 3:
-                    mals.append('%s: els dos mapes no tenen el mateix zoom (%s)' % (nom, e))
-            else:
+            dies = p.evaluate("() => [...new Set([...document.querySelectorAll('#dd-foto img.leaflet-tile')].map(i => (i.src.match(/default\\/([0-9-]+)\\//) || [])[1]))]")
+            if dies != [D['dies'][0]['data']] and nasa:
+                mals.append('%s: el mapa ensenya la foto de %s i s\'esperava %s' % (nom, dies, D['dies'][0]['data']))
+            if p.locator('#dd-mapa, #dd-cota, #dd-pct, .dd-ic').count():
+                mals.append('%s: hi torna a haver neu detectada, xifres o icones de núvol' % nom)
+            if ample < 700:
                 # Pantalla completa: el mapa ha d'omplir tota la pantalla i, en tancar-lo, tornar al seu lloc
-                p.click('#dd-mapa .mg-obre')
+                m = p.locator('#dd-foto')
+                p.evaluate("() => document.getElementById('dd-foto').scrollIntoView({ block: 'center' })")
+                p.click('#dd-foto .mg-obre')
                 p.wait_for_timeout(500)
                 b = m.bounding_box()
                 if b['height'] < 840 or b['width'] < ample:
                     mals.append('%s: a pantalla completa el mapa fa %d × %d' % (nom, b['width'], b['height']))
-                p.click('#dd-mapa .mg-tanca')
+                p.click('#dd-foto .mg-tanca')
                 p.wait_for_timeout(500)
                 if m.bounding_box()['height'] > 400:
                     mals.append('%s: en tancar la pantalla completa el mapa no torna al seu lloc' % nom)
