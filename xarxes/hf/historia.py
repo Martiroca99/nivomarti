@@ -652,7 +652,8 @@ def projecte(X, h, desti):
     textos = [text] + [l['t'] for e in escenes for l in e['text'] if 't' in l] + [' '.join(l['t'] for l in e['text'] if 't' in l) for e in escenes]
     errors = list(dict.fromkeys(x for q in textos for x in R.revisa_text(q, False, noms) if not x.startswith('minúscula')))
     os.makedirs(desti, exist_ok=True)
-    shutil.copy(os.path.join(mon.ARREL, 'xarxes', 'hf', 'escenes.html'), os.path.join(desti, 'index.html'))
+    pagina = open(os.path.join(mon.ARREL, 'xarxes', 'hf', 'escenes.html'), encoding='utf-8').read()
+    open(os.path.join(desti, 'index.html'), 'w', encoding='utf-8').write(pagina.replace('<!-- DADES: les posa xarxes/hf/historia.py -->', '<script src="dades.js"></script>'))
     open(os.path.join(desti, 'dades.js'), 'w', encoding='utf-8').write('window.DADES=' + json.dumps(dades, ensure_ascii=False))
     r = dict(nom=clau, clau=clau, imatge=X.D.img, portada_ms=round(min(1.95, escenes[0]['final'] * P - .5) * 1000) if escenes[0]['tipus'] != 'pelicula' else 400, durada=durada, musica=10 + X.D.n % 97, fotos=dfotos, text=text,
              codis=[e['codis'][0] for e in escenes if e['tipus'] == 'estacions'],
