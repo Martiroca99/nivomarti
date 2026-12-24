@@ -311,7 +311,12 @@
     if (!ab || !ab.sentinel2.area || !ab.sentinel2.cadi || !ab.estacions || !de || !de.length || !$('modis-hiverns')) { return; }
     function punts(v) { var t = num(Math.abs(v), 1); return (/[1-9]/.test(t) ? (v < 0 ? '−' : '+') : '') + t; }
     function cel(et, a, b) { return '<td class="n" data-et="' + et + '"><span>' + a + '</span>' + (b ? ' <small>' + b + '</small>' : '') + '</td>'; }
-    function dif(et, g) { return g ? cel(et, punts(g.dif_punts) + ' punts', '(' + num(g.n) + ' dies)') : cel(et, '–'); }
+    // Amb la correcció de VIIRS (scripts/clima_viirs.py), les dues diferències: la de MODIS i la de la sèrie corregida
+    function dif(et, g) {
+      if (!g) { return cel(et, '–'); }
+      var c = g.dif_corregida == null ? '' : ' <small class="corr">corregida: ' + punts(g.dif_corregida) + '</small>';
+      return '<td class="n" data-et="' + et + '"><span>' + punts(g.dif_punts) + ' punts</span> <small>(' + num(g.n) + ' dies)</small>' + c + '</td>';
+    }
     function fila(x, nom) {
       var e = x.estacions;
       return '<tr><td><b>' + esc(nom) + '</b></td>' + dif('Tota l\'àrea', x.sentinel2.area) + dif('Vessant nord del Cadí', x.sentinel2.cadi) +
@@ -323,9 +328,14 @@
     // La frase parla de l'última temporada amb 10 dies comparats o més: amb menys, la xifra encara pot canviar molt
     var u = de.filter(function (x) { return x.sentinel2.cadi && x.sentinel2.area && x.sentinel2.cadi.n >= 10; }).pop(), c = ab.sentinel2.cadi;
     var alt = u && u.sentinel2.cadi.dif_punts > c.max_temporada && u.sentinel2.area.dif_punts > ab.sentinel2.area.max_temporada;
-    $('mh-resum').textContent = !u ? '' : 'De novembre a febrer del ' + u.temporades[0] + ', MODIS dona ' + num(u.sentinel2.area.dif_punts, 1) + ' punts més de superfície nevada que Sentinel-2, i ' +
+    $('mh-resum').textContent = !u ? '' : 'De novembre a febrer del ' + u.temporades[0] + ', MODIS sense corregir dona ' + num(u.sentinel2.area.dif_punts, 1) + ' punts més de superfície nevada que Sentinel-2, i ' +
       num(u.sentinel2.cadi.dif_punts, 1) + ' al vessant nord del Cadí. Fins al 2023-24 eren ' + num(ab.sentinel2.area.dif_punts, 1) + ' i ' + num(c.dif_punts, 1) + '.';
     $('mh-causa').hidden = !alt;
+    var k = h.correccio || {}, nd = k.nov_des, gf = k.gen_feb;
+    var millora = nd && gf && nd.error_corregida < nd.error_modis;
+    $('mh-correccio').hidden = !millora;
+    $('mh-error').textContent = millora ? 'L\'error mitjà a les set zones baixa de ' + num(nd.error_modis, 1) + ' a ' + num(nd.error_corregida, 1) + ' punts al novembre i al desembre; al gener i al febrer ' +
+      (Math.abs(gf.error_modis - gf.error_corregida) < 1 ? 'gairebé no canvia' : 'canvia més') + ' (de ' + num(gf.error_modis, 1) + ' a ' + num(gf.error_corregida, 1) + ').' : '';
     // Les estacions no ho veuen: l'encert de MODIS d'aquella temporada és com el d'abans
     var eu = u && u.estacions, igual = alt && eu && eu.exactitud_modis >= ab.estacions.exactitud_modis - 0.03;
     $('mh-estacions').textContent = igual ? 'Les estacions no detecten aquest excés: el ' + u.temporades[0] + ', MODIS hi encerta el ' + pct(eu.exactitud_modis, 0) + ' dels dies, com abans. Una estació és un sol punt: per això cal mirar també Sentinel-2, que compara tot el terreny.' : '';

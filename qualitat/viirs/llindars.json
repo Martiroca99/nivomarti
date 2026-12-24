@@ -1,0 +1,86 @@
+{
+ "temporades": [
+  "2017-18",
+  "2021-22"
+ ],
+ "unitats": "NDSI Snow Cover (0-100) a partir del qual una cel·la de VIIRS és neu; es fa servir arrodonit cap amunt",
+ "claus": "satèl·lits VIIRS del dia (1 = NOAA-20; 2 = NOAA-20 i Suomi NPP) > mes > zona",
+ "llindars": {
+  "1": {
+   "11": {
+    "Aran - Franja Nord de la Pallaresa": 19.0,
+    "Ribagorçana - Vall Fosca": 28.0,
+    "Pallaresa": 23.5,
+    "Perafita - Puigpedrós": 29.6,
+    "Vessant Nord del Cadí - Moixeró": 19.7,
+    "Ter - Freser": 28.2,
+    "Prepirineu": 19.5
+   },
+   "12": {
+    "Aran - Franja Nord de la Pallaresa": 12.0,
+    "Ribagorçana - Vall Fosca": 20.0,
+    "Pallaresa": 22.9,
+    "Perafita - Puigpedrós": 31.0,
+    "Vessant Nord del Cadí - Moixeró": 17.6,
+    "Ter - Freser": 27.1,
+    "Prepirineu": 21.3
+   },
+   "1": {
+    "Aran - Franja Nord de la Pallaresa": 12.0,
+    "Ribagorçana - Vall Fosca": 22.3,
+    "Pallaresa": 22.8,
+    "Perafita - Puigpedrós": 32.9,
+    "Vessant Nord del Cadí - Moixeró": 18.1,
+    "Ter - Freser": 31.1,
+    "Prepirineu": 23.5
+   },
+   "2": {
+    "Aran - Franja Nord de la Pallaresa": 20.3,
+    "Ribagorçana - Vall Fosca": 24.7,
+    "Pallaresa": 29.3,
+    "Perafita - Puigpedrós": 32.8,
+    "Vessant Nord del Cadí - Moixeró": 25.0,
+    "Ter - Freser": 34.2,
+    "Prepirineu": 29.4
+   }
+  },
+  "2": {
+   "11": {
+    "Aran - Franja Nord de la Pallaresa": 24.1,
+    "Ribagorçana - Vall Fosca": 33.5,
+    "Pallaresa": 29.8,
+    "Perafita - Puigpedrós": 35.7,
+    "Vessant Nord del Cadí - Moixeró": 26.9,
+    "Ter - Freser": 33.6,
+    "Prepirineu": 24.5
+   },
+   "12": {
+    "Aran - Franja Nord de la Pallaresa": 17.8,
+    "Ribagorçana - Vall Fosca": 29.3,
+    "Pallaresa": 30.2,
+    "Perafita - Puigpedrós": 37.3,
+    "Vessant Nord del Cadí - Moixeró": 26.0,
+    "Ter - Freser": 32.9,
+    "Prepirineu": 26.1
+   },
+   "1": {
+    "Aran - Franja Nord de la Pallaresa": 20.2,
+    "Ribagorçana - Vall Fosca": 32.6,
+    "Pallaresa": 31.3,
+    "Perafita - Puigpedrós": 38.7,
+    "Vessant Nord del Cadí - Moixeró": 28.6,
+    "Ter - Freser": 36.7,
+    "Prepirineu": 30.4
+   },
+   "2": {
+    "Aran - Franja Nord de la Pallaresa": 31.3,
+    "Ribagorçana - Vall Fosca": 33.4,
+    "Pallaresa": 36.4,
+    "Perafita - Puigpedrós": 39.2,
+    "Vessant Nord del Cadí - Moixeró": 33.9,
+    "Ter - Freser": 39.2,
+    "Prepirineu": 35.3
+   }
+  }
+ }
+}

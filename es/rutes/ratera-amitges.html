@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=9e52b472"></script>
+  <script src="i18n/es.js?v=1a245258"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>Nieve en la ruta Tuc de Ratera por Amitges · La nieve en cifras</title>
   <meta name="description" content="¿Hay nieve en la ruta Tuc de Ratera por Amitges? Espesor de nieve estimado: de 30 a 40 cm de abajo arriba (23 de diciembre). 60 % del recorrido nevado según el Sentinel-2 el 15 de diciembre de 2026, y dónde se calzan los esquís.">
@@ -32,6 +32,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
+  if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
+    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
+  }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.min.css?v=29aa336f">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/rutes/ratera-amitges.html">
