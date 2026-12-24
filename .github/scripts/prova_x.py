@@ -113,6 +113,10 @@ def buffer():
             P.programa(t, ara)
             ok(len(posts) == 5, 'mig fet: acaba els que falten', len(posts))
 
+            posts.append({'id': 'e', 'text': 'tuit d\'ahir', 'status': 'error', 'dueAt': '2027-01-06T19:30:00.000Z'})
+            ok(P.programa(t, ara) == 1 and len(posts) == 6, "avisa del tuit d'ahir que Buffer no va publicar, sense repetir els d'avui")
+            posts.pop()
+
             def cau(*a):
                 raise SystemExit('Buffer ha respost 500')
             P.buffer_gql = cau

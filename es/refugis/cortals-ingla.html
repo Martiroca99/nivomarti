@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=448753bd"></script>
+  <script src="i18n/es.js?v=2d962e58"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>¿Hay nieve en el refugio de Cortals de l&#x27;Ingla? Espesor y mapa de nieve</title>
   <meta name="description" content="¿Hay nieve en el refugio de Cortals de l&#x27;Ingla (1.601 m)? Espesor de nieve estimado alrededor del refugio: casi nada (23 de diciembre). 0 % de terreno nevado a la altitud del refugio según el Sentinel-2 el 15 de diciembre de 2026.">
@@ -38,7 +38,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=0d17c9df">
+  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/refugis/cortals-ingla.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/refugis/cortals-ingla.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/refugis/cortals-ingla.html">
@@ -258,7 +258,7 @@ if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
 marques = cimsDelDia(n).map(function (c, i) {
 var hs = hores(n, c);
 if (hs.length < 2) return null;
@@ -603,7 +603,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=30" defer></script>
-<script>window.LLOC = {"tipus": "refugi", "id": "ref-cortals-ingla", "nom": "Refugi de Cortals de l'Ingla", "pct": 0, "data": "2026-12-15", "lat": 42.3096, "lon": 1.7905, "alt": 1601, "gx": {"alt": 1601, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[1540, -30, 0, 0, 6, 71], [1630, -40, 0, 0, 7, 85], [1530, -10, 0, 0, 5, 71], [1610, -30, 0, 0, 6, 84], [1490, 20, 0, 0, 5, 57], [1540, 0, 0, 0, 4, 71], [1620, 20, 0, 0, 3, 72], [1510, 30, 0, 0, 5, 57], [1550, 20, 0, 0, 4, 71], [1640, 50, 0, 0, 3, 72], [1490, 20, 0, 0, 6, 57], [1550, 40, 0, 0, 5, 71], [1660, 50, 0, 0, 6, 85], [1470, 10, 0, 0, 5, 57], [1580, 20, 0, 0, 8, 71], [1640, 20, 0, 0, 7, 84], [1420, 20, 0, 0, 3, 44], [1550, -10, 0, 0, 9, 71], [1620, 10, 0, 0, 7, 71], [1740, 20, 0, 0, 9, 98], [1530, -30, 0, 0, 8, 58], [1600, -10, 0, 0, 8, 71], [1720, 0, 0, 0, 8, 85], [1480, -10, 0, 0, 5, 57], [1560, -30, 0, 0, 6, 71], [1690, -10, 0, 0, 7, 85], [1460, 40, 0, 0, 3, 44], [1520, -20, 0, 0, 4, 58], [1640, -10, 0, 0, 6, 72], [1500, 70, 0, 0, 4, 57], [1530, 20, 0, 0, 2, 58], [1640, -20, 0, 0, 7, 71], [1530, 70, 0, 0, 4, 57], [1600, -10, 0, 0, 6, 71], [1580, 80, 0, 0, 6, 58], [1580, 0, 0, 0, 5, 58]]], "js": ["xema-mapa.js?v=32", "gruix.js?v=21"], "t": {"que": "de media alrededor del refugio (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "nova": "Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve. "}}};</script>
+<script>window.LLOC = {"tipus": "refugi", "id": "ref-cortals-ingla", "nom": "Refugi de Cortals de l'Ingla", "pct": 0, "data": "2026-12-15", "lat": 42.3096, "lon": 1.7905, "alt": 1601, "gx": {"alt": 1601, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[1540, -30, 0, 0, 6, 71], [1630, -40, 0, 0, 7, 85], [1530, -10, 0, 0, 5, 71], [1610, -30, 0, 0, 6, 84], [1490, 20, 0, 0, 5, 57], [1540, 0, 0, 0, 4, 71], [1620, 20, 0, 0, 3, 72], [1510, 30, 0, 0, 5, 57], [1550, 20, 0, 0, 4, 71], [1640, 50, 0, 0, 3, 72], [1490, 20, 0, 0, 6, 57], [1550, 40, 0, 0, 5, 71], [1660, 50, 0, 0, 6, 85], [1470, 10, 0, 0, 5, 57], [1580, 20, 0, 0, 8, 71], [1640, 20, 0, 0, 7, 84], [1420, 20, 0, 0, 3, 44], [1550, -10, 0, 0, 9, 71], [1620, 10, 0, 0, 7, 71], [1740, 20, 0, 0, 9, 98], [1530, -30, 0, 0, 8, 58], [1600, -10, 0, 0, 8, 71], [1720, 0, 0, 0, 8, 85], [1480, -10, 0, 0, 5, 57], [1560, -30, 0, 0, 6, 71], [1690, -10, 0, 0, 7, 85], [1460, 40, 0, 0, 3, 44], [1520, -20, 0, 0, 4, 58], [1640, -10, 0, 0, 6, 72], [1500, 70, 0, 0, 4, 57], [1530, 20, 0, 0, 2, 58], [1640, -20, 0, 0, 7, 71], [1530, 70, 0, 0, 4, 57], [1600, -10, 0, 0, 6, 71], [1580, 80, 0, 0, 6, 58], [1580, 0, 0, 0, 5, 58]]], "js": ["xema-mapa.js?v=32", "gruix.js?v=26"], "t": {"que": "de media alrededor del refugio (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "nova": "Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve. "}}};</script>
 <script src="raco.js?v=19" defer></script>
 <script src="llocs.js?v=38" defer></script>
 <script src="targeta.js?v=23" defer></script>

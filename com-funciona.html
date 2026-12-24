@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=0d17c9df">
+  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
   <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -263,7 +263,7 @@ if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
 marques = cimsDelDia(n).map(function (c, i) {
 var hs = hores(n, c);
 if (hs.length < 2) return null;
@@ -767,7 +767,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Avís d'allaus</td><td class="ajusta">Perill ≥ 3 (marcat)</td><td class="ajusta">Escala europea de perill d'allaus (EAWS), butlletí de l'ICGC</td><td>Font oficial</td></tr>
       <tr class="grup"><th colspan="4">A la muntanya</th></tr>
       <tr><td class="ajusta">Terreny d'allaus (només al planificador de rutes)</td><td class="ajusta">Pendent ≥ 30° amb relleu de 30 m</td><td class="ajusta">Cal un pendent d'uns 30° perquè surti una allau de placa (Schweizer et al. 2021). Un relleu de 30 m suavitza els pendents. No és una valoració del perill: mana el BPA i el Geoíndex d'allaus de l'ICGC</td><td>Publicat</td></tr>
-      <tr><td class="ajusta">Neu habitual a cada punt i «On falta la neu» (calendari per píxel)</td><td class="ajusta">Fotogrames setmanals del timelapse (Sentinel-2, mateixa regla de neu que el mapa), 9 temporades completes des del 2017; forats de núvol ≤ 2 setmanes omplerts; mediana si hi ha ≥ 5 temporades vistes</td><td class="ajusta">Setmanes amb neu al píxel vs setmanes amb ≥ 5 cm de gruix a 16 estacions XEMA (86 temporades-estació): el satèl·lit en compta 2,6 setmanes més de mitjana, error absolut mitjà de 5,1 setmanes, r = 0,62. Molt bé a Boí, Bonaigua, Certascan o Lac Redon (±2 setmanes); molt més neu al satèl·lit que a l'estació a Ulldeter i Núria (+11 setmanes), segurament perquè l'estació no representa el píxel (vent, terreny del voltant)</td><td><a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></td></tr>
+      <tr><td class="ajusta">Neu habitual a cada punt i «On falta la neu» (calendari per píxel)</td><td class="ajusta">Fotogrames setmanals del timelapse (Sentinel-2, mateixa regla de neu que el mapa), 9 temporades completes des del 2017; forats de núvol ≤ 2 setmanes omplerts; mediana si hi ha ≥ 5 temporades vistes</td><td class="ajusta">Setmanes amb neu al píxel vs setmanes amb ≥ 5 cm de gruix a 16 estacions XEMA (86 temporades-estació): el satèl·lit en compta 2,6 setmanes més de mitjana, error absolut mitjà de 5,1 setmanes, r = 0,62. Molt bé a Boí, Bonaigua, Certascan o Lac Redon (±2 setmanes); molta més neu al satèl·lit que a l'estació a Ulldeter i Núria (+11 setmanes), segurament perquè l'estació no representa el píxel (vent, terreny del voltant)</td><td><a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></td></tr>
       <tr><td class="ajusta">Dies seguits amb neu</td><td class="ajusta">Tirada més llarga de setmanes amb neu; no la talla una sola setmana sense neu ni un forat de núvol de 2 setmanes o menys. Franges de 200 m, sense bosc dens</td><td class="ajusta">A les estacions XEMA, quan el satèl·lit veu una sola setmana sense neu entre dues amb neu, el 52 % de les vegades n'hi havia (29 de 56 casos). Contra 86 hiverns-estació: biaix de 6,9 dies, error mitjà de 44 dies i r = 0,48</td><td><a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></td></tr>
       <tr><td class="ajusta">Parcs naturals: temporada «semblant»</td><td class="ajusta">Diferència ≤ 10 % de la mitjana del parc o ≤ 2 km²</td><td class="ajusta">Valor triat, més gran que l'error de la graella de ~72 m dels mapes setmanals (un 3 % en 20 mapes de prova)</td><td>Valor triat, sense prova pròpia</td></tr>
       <tr class="grup"><th colspan="4">Aigua a la neu (hidrologia)</th></tr>

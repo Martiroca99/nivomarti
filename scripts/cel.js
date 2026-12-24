@@ -182,7 +182,7 @@
       diaHores = dia;
       var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
       solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-      html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
+      html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
       marques = cimsDelDia(n).map(function (c, i) {
         var hs = hores(n, c);
         if (hs.length < 2) return null;

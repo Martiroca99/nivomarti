@@ -33,6 +33,11 @@ jobs:
       - name: Números i unitats a la mateixa línia (s'arregla amb «python3 scripts/unitats.py»)
         if: github.event_name == 'pull_request'
         run: python3 scripts/unitats.py --comprova
+      # «Molta menys neu»: el quantificador concorda amb el nom que ve després
+      - name: Concordança de «molta més» i «molta menys»
+        if: github.event_name == 'pull_request'
+        run: |
+          if git grep -nE "\b[Mm]olt (més|menys) (neu|aigua|pluja|superfície|nevades|hores|setmanes|temporades|estacions|zones)\b"; then echo "::error::Ha de ser «molta» o «moltes»"; exit 1; fi
       # Les pàgines llegeixen les sèries partides (dades/web/): tornades a ajuntar han de ser idèntiques als fitxers públics
       - name: Sèries partides iguals que les públiques
         run: |
@@ -61,6 +66,9 @@ jobs:
       # El mapa del gruix estimat es calcula al navegador: ha de donar el mateix que la calibració validada
       - name: Gruix estimat igual que la calibració
         run: node .github/scripts/prova_gruix.js
+      # La xifra d'un punt surt de les peces del relleu i el patró: han de dir el mateix que els fitxers sencers
+      - name: Peces del mapa de gruix al dia
+        run: python3 scripts/gruix_peces.py --comprova
       - name: GeoTIFF del gruix igual que el mapa
         run: node .github/scripts/prova_geotiff.js
       # L'aigua a la neu publicada ha de sortir de la calibració publicada
@@ -77,6 +85,11 @@ jobs:
           python3 .github/scripts/prova_limits.py
           pip install -q numpy Pillow
           python3 .github/scripts/prova_capes_regions.py
+      # Una regla amb :has() acabada en «span» fa recalcular tots els textos de la pàgina a cada moviment d'un mapa
+      - name: Regles d'estil que alenteixen els mapes
+        run: |
+          python3 .github/scripts/prova_css_has.py --prova
+          python3 .github/scripts/prova_css_has.py
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js
