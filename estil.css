@@ -4961,6 +4961,11 @@ main .m-h3, main .resposta-dia h3, main .ll-vista h3, main .ll-pag > h3 { font-s
 
 /* «Avui al Pirineu» i «Comparat amb l'habitual»: un panell cadascun, i a dins només ratlles */
 .resposta-dia { border: 0; border-radius: var(--radi); background: var(--panell); box-shadow: none; padding: var(--esp-4); }
+/* «Des d'ahir…»: la frase que obre el panell. Mentre arriben les dades reserva el seu espai (una línia a l'ordinador, tres al mòbil) */
+.rd-ahir { margin: 0 0 var(--esp-3); }
+.rd-ahir .rd-t { flex: 1; min-width: 0; }
+.rd-ahir.esq-l { min-height: 1.45em; }
+@media (max-width: 700px) { .rd-ahir.esq-l { min-height: 4.35em; } }
 .rd-graella { gap: var(--esp-3) var(--esp-5); }
 .rd-k { border: 0; border-left: 3px solid color-mix(in srgb, var(--neu) 35%, transparent); border-radius: 0; background: none; box-shadow: none; padding: 2px 18px 2px var(--esp-3); }
 .rd-v > * { flex: none; }

@@ -54,7 +54,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=2d450f3b">
+  <link rel="stylesheet" href="estil.min.css?v=8d084c75">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -1015,6 +1015,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="rd-raco-fila"><a class="rd-raco" id="rd-raco" href="muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">El meu racó</span><b class="rr-nom" translate="no"></b></span><span class="rr-graf" hidden></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a><button type="button" class="rr-avis rr-story" id="rr-story" hidden></button><button type="button" class="rr-avis" id="rr-avis" aria-pressed="false" hidden></button></div>
     <p class="rr-avis-t" id="rr-avis-t" aria-live="polite" hidden></p>
     <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;document.getElementById('rr-avis').hidden=false;document.getElementById('rr-story').hidden=false;}}catch(e){}</script>
+    <p class="rd-l rd-ahir esq-l" id="rd-ahir" translate="no"><span class="rd-t"></span></p>
     <div class="rd-graella">
       <a class="rd-k" id="rd-cota" href="#e-orient-et" hidden><span class="rd-et" data-ic="🏔">Cota de neu</span><span class="rd-v"></span><span class="rd-s"></span></a>
       <a class="rd-k" id="rd-desde" href="#observacio" hidden><span class="rd-et" data-ic="📏">Canvi de gruix</span><span class="rd-v"></span><span class="rd-s"></span></a>
@@ -1043,7 +1044,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=40" async></script>
+  <script src="resposta.js?v=41" async></script>
   <script src="raco.js?v=19" async></script>
   <div class="estat" data-xifres>
     <div class="xifra" data-origen="data"><span class="etiqueta">Última imatge clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
@@ -3564,6 +3565,8 @@ quanScripts(function () {
     // Temporades que no entren a la comparació (cap parella d'imatges clares a 15 dies o menys al voltant d'aquesta data): es diu quantes, perquè altres
     // gràfics en mostren més
     if (h.r != null && !h.poca && h.fora && h.fora.length) { det.push(L.fora(h.fora)); }
+    // La mateixa comparació amb la imatge d'abans, per a la frase «Des d'ahir» (resposta.js)
+    window.canviImatge = { zona: zona, tapada: !araVista, km: canvis.length ? canvis[0].v : 0, data: canvis.length ? dies[dies.length - 1].data : null };
     var pD = document.getElementById('ra-detall');
     pD.textContent = det.join(' ');
   }
