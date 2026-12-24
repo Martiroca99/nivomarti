@@ -555,7 +555,7 @@
           var clau = cb.v + cb.z + cb.o;
           if (!ds.some(function (d) { return d.clauHab === clau; })) {
             var g = c.gris;
-            ds.push({ label: hab.nom + (v.tota || !corbes.some(function (x) { return x.z !== cb.z; }) ? '' : ' · ' + lloc(cb)), clauHab: clau, data: hab.mitjana, borderColor: g, backgroundColor: g, borderDash: [6, 4], borderWidth: 1.4,
+            ds.push({ label: tt(hab.nom) + (v.tota || !corbes.some(function (x) { return x.z !== cb.z; }) ? '' : ' · ' + lloc(cb)), clauHab: clau, data: hab.mitjana, borderColor: g, backgroundColor: g, borderDash: [6, 4], borderWidth: 1.4,
               yAxisID: eix ? 'y1' : 'y', spanGaps: true, unitat: v.u, dec: v.dec, order: 2, pointRadius: 0 });
             if (hab.p10 && hab.p90) {
               ds.push({ label: 'p90', data: hab.p90, borderWidth: 0, pointRadius: 0, backgroundColor: col + '22', fill: '+1', yAxisID: eix ? 'y1' : 'y', amagaLlegenda: true, amagaTooltip: true, order: 3 });
@@ -1025,7 +1025,7 @@
   var gruixCodi = null;
   function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
     if (!gruixCodi) {
-      gruixCodi = ['xema-mapa.js?v=32', 'gruix.js?v=28'].reduce(function (p, src) {
+      gruixCodi = ['xema-mapa.js?v=32', 'gruix.js?v=29'].reduce(function (p, src) {
         return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
       }, Promise.resolve());
       gruixCodi.catch(function () { gruixCodi = null; });

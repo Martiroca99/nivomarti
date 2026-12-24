@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e5da0a59"></script>
+  <script src="i18n/en.js?v=85f64bc3"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow climate and trends since 2000 · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=0ec7785f">
+  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
@@ -647,7 +647,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">Above, the figures for the selected season; in the chart, the MODIS and VIIRS satellites compare it with every season since 2000.</p>
   <details class="plec"><summary>Sources and details</summary>
-  <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow-covered area, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) misses the detail of small patches and in winter tends to give more snow-covered area than Sentinel-2 on the same days (this season, considerably more: we are looking into it), but has every season since 2000 as a reference: here it only places the season among the others, it does not give today's figures. That is why the Sentinel-2 “% of normal” and where MODIS places the season may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
+  <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow-covered area, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) misses the detail of small patches and in winter tends to give more snow-covered area than Sentinel-2 on the same days (since 2024-25, from November to February, the series uses VIIRS, because MODIS saw false snow on shaded slopes), but has every season since 2000 as a reference: here it only places the season among the others, it does not give today's figures. That is why the Sentinel-2 “% of normal” and where MODIS places the season may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Snow-covered area</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -802,13 +802,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=192"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=66" defer></script>
+<script src="clima.js?v=67" defer></script>
 <script src="landsat-fotos.js?v=8" defer></script>
 <script src="atles.js?v=13" defer></script>
 <script src="grans-nevades.js?v=6" defer></script>

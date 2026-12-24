@@ -23,15 +23,15 @@ T = {
     'ca': {'passa': 'A les {0} estacions de neu de 2.000 m o més, el gruix mesurat ha passat de {1} cm de mitjana ({2}) a {3} cm ({4}).',
            'igual': 'A les {0} estacions de neu de 2.000 m o més, el gruix mesurat continua a {3} cm de mitjana ({4}).',
            'cap': 'A les {0} estacions de neu de 2.000 m o més, gairebé no hi ha neu: {3} cm de mitjana ({4}).',
-           'max': ' La que més en té és la {0}, amb {1} cm', 'puja': ', i la que més n\'ha guanyat, la {0} (+{1} cm).', 'puja_ella': ', i també és la que més n\'ha guanyat (+{1} cm).', 'baixa': ', i cap no n\'ha guanyat.', 'punt': '.'},
+           'max': ' La que més en té és la {0}, amb {1} cm', 'maxs': ' Les que més en tenen són les {0}, amb {1} cm', 'puja': ', i la que més n\'ha guanyat, la {0} (+{1} cm).', 'puja_ella': ', i també és la que més n\'ha guanyat (+{1} cm).', 'baixa': ', i cap no n\'ha guanyat.', 'punt': '.'},
     'es': {'passa': 'En las {0} estaciones de nieve de 2.000 m o más, el espesor medido ha pasado de {1} cm de media ({2}) a {3} cm ({4}).',
            'igual': 'En las {0} estaciones de nieve de 2.000 m o más, el espesor medido sigue en {3} cm de media ({4}).',
            'cap': 'En las {0} estaciones de nieve de 2.000 m o más casi no hay nieve: {3} cm de media ({4}).',
-           'max': ' La que más tiene es la {0}, con {1} cm', 'puja': ', y la que más ha ganado, la {0} (+{1} cm).', 'puja_ella': ', y también es la que más ha ganado (+{1} cm).', 'baixa': ', y ninguna ha ganado.', 'punt': '.'},
+           'max': ' La que más tiene es la {0}, con {1} cm', 'maxs': ' Las que más tienen son las {0}, con {1} cm', 'puja': ', y la que más ha ganado, la {0} (+{1} cm).', 'puja_ella': ', y también es la que más ha ganado (+{1} cm).', 'baixa': ', y ninguna ha ganado.', 'punt': '.'},
     'en': {'passa': 'At the {0} snow stations at 2,000 m or higher, the measured depth went from {1} cm on average ({2}) to {3} cm ({4}).',
            'igual': 'At the {0} snow stations at 2,000 m or higher, the measured depth is still {3} cm on average ({4}).',
            'cap': 'There is hardly any snow at the {0} snow stations at 2,000 m or higher: {3} cm on average ({4}).',
-           'max': ' {0} has the most, with {1} cm', 'puja': ', and {0} gained the most (+{1} cm).', 'puja_ella': ', and it also gained the most (+{1} cm).', 'baixa': ', and none gained any.', 'punt': '.'},
+           'max': ' {0} has the most, with {1} cm', 'maxs': ' {0} have the most, with {1} cm', 'puja': ', and {0} gained the most (+{1} cm).', 'puja_ella': ', and it also gained the most (+{1} cm).', 'baixa': ', and none gained any.', 'punt': '.'},
 }
 
 
@@ -59,10 +59,11 @@ def compara(inici, fi, amb_est=False):
     if len(est) < MIN_ESTACIONS:
         return None
     mes = max(est, key=lambda n: est[n][1])
+    empat = sorted(n for n in est if est[n][1] == est[mes][1])      # si n'hi ha més d'una amb el màxim, es diuen totes
     puja = max(est, key=lambda n: est[n][1] - est[n][0])
     return {**({'est': sorted(([codis[n], n, v[0], v[1]] for n, v in est.items()), key=lambda e: (e[2] - e[3], -e[3], e[1]))} if amb_est else {}),
             'dia0': inici.isoformat(), 'dia': fi.isoformat(), 'n': len(est), 'cm0': round(sum(v[0] for v in est.values()) / len(est)),
-            'cm': round(sum(v[1] for v in est.values()) / len(est)), 'mes': [mes, est[mes][1]], 'puja': [puja, est[puja][1] - est[puja][0]]}
+            'cm': round(sum(v[1] for v in est.values()) / len(est)), 'mes': [mes, est[mes][1]], **({'mes_n': empat} if len(empat) > 1 else {}), 'puja': [puja, est[puja][1] - est[puja][0]]}
 
 
 def f(t, *v):
@@ -85,9 +86,10 @@ def frase(g, l, data):
         return n if l == 'en' else ("d'" if l == 'ca' and n[0].upper() in 'AEIOUÀÈÉÍÒÓÚH' else 'de ') + n
     t = f(L['cap' if max(g['cm'], g['cm0']) < 3 else 'igual' if g['cm'] == g['cm0'] else 'passa'], g['n'], g['cm0'], data(g['dia0'], l), g['cm'], data(g['dia'], l))
     if g['mes'][1] >= 3:
-        t += f(L['max'], nom(g['mes'][0]), g['mes'][1])
+        unes = g.get('mes_n') if len(g.get('mes_n') or []) <= 3 else None
+        t += f(L['maxs'], enumera([nom(n) for n in unes], l), g['mes'][1]) if unes else f(L['max'], nom(g['mes'][0]), g['mes'][1])
         if g['puja'][1] >= 3:
-            t += f(L['puja_ella' if g['puja'][0] == g['mes'][0] else 'puja'], nom(g['puja'][0]), g['puja'][1])
+            t += f(L['puja_ella' if not unes and g['puja'][0] == g['mes'][0] else 'puja'], nom(g['puja'][0]), g['puja'][1])
         else:
             t += L['baixa'] if g['puja'][1] <= 0 else L['punt']
     return net(t)

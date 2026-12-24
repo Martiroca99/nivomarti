@@ -259,7 +259,7 @@ header .primer-pla{fill: var(--terra)}
 .llegenda-mapa i{display: inline-block;width: 12px;height: 12px;border-radius: 3px;vertical-align: -1px;margin: 0 4px 0 6px}
 .llegenda-mapa .m-neu{background: #22d3ee}
 .llegenda-mapa .m-fora{background: #33405a}
-.neu-grup{position: absolute;left: 0;top: 0;z-index: 1;pointer-events: none}
+.neu-grup{position: absolute;left: 0;top: 0;z-index: 50;pointer-events: none}
 .leaflet-image-layer.capa-neu{image-rendering: pixelated;image-rendering: crisp-edges}
 .llegenda-mapa .m-clapes{background: #93c5fd}
 .llegenda-mapa .m-dubte{background: rgba(250,204,21,.6)}
@@ -1451,6 +1451,7 @@ details.mes-context > .grafics,details.mes-context > .grafic{margin-left: 12px;m
 .pest-barra.dins{position: static;margin: 18px 0 10px;padding: 0;background: none;border: 0;border-radius: 0;-webkit-backdrop-filter: none;backdrop-filter: none}
 .grup-pest > .comp-bloc > h3,.grup-pest > .tl-bloc > .barra > h3{display: none}
 .grup-pest > .tl-bloc > .barra{justify-content: flex-end}
+#tl-play span{min-width: 5.6em;text-align: left}
 .grup-pest > .comp-bloc,.grup-pest > .tl-bloc{margin-top: 0}
 .grup-pest > section{scroll-margin-top: 64px}
 details.plec{margin: 8px 0 4px}
@@ -2986,7 +2987,7 @@ header .estel-fugac.passa{animation: estel-fugac .85s cubic-bezier(.3,.6,.4,1) b
 .mapa-gran .gx-caixa{position: absolute;z-index: 1000;left: calc(10px + env(safe-area-inset-left));bottom: calc(30px + env(safe-area-inset-bottom))}
 html.app-mobil .mapa-gran .gx-caixa{top: calc(10px + env(safe-area-inset-top));bottom: auto}
 .mapa-gran .gx-tira.gx-caixa{right: calc(10px + env(safe-area-inset-right));max-width: none;display: flex;flex-wrap: wrap;align-items: center;gap: 4px 10px;padding: 7px 8px 5px 11px;font-size: .78rem}
-html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa,.terreny-caixa,.fons-ko):not(.gx-caixa){visibility: hidden}
+html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa,.terreny-caixa,.fons-ko,.gx-caixa){visibility: hidden}
 html.app-mobil .mapa-gran .leaflet-control-layers-expanded{max-width: calc(100vw - 80px - env(safe-area-inset-left) - env(safe-area-inset-right));box-sizing: border-box}
 html.app-mobil .mapa-gran .leaflet-control-layers-expanded .leaflet-control-layers-list{max-height: calc(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y: auto}
 html.app-mobil .mapa-gran > .fons-ko{top: calc(10px + env(safe-area-inset-top));bottom: auto}
@@ -3025,7 +3026,10 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko{top: calc(165
 .gx-modes button[aria-pressed="true"]{color: #fff;background: #1f5fd1;border-color: #1f5fd1}
 @media (max-width: 800px){.gx-modes button{flex: 1 1 auto;min-height: 44px;padding: 5px 8px}}
 .gx-dia{position: relative;z-index: 2;display: flex;flex-wrap: wrap;align-items: center;gap: 6px 10px;margin: 0 0 10px}
-.gruix-passat figcaption > b:first-child{display: none}
+.gruix-es-veu figcaption > b:first-child,.gruix-es-veu #mapa-llegenda,.gruix-passat #mapa-regions{display: none}
+#mapa-cercles .gx-canvi-peu,.gruix-canvi #mapa-cercles > span:not(.gx-canvi-peu){display: none}
+.gruix-canvi #mapa-cercles .gx-canvi-peu{display: inline}
+.mapa-falla{position: absolute;z-index: 500;left: 12px;right: 12px;top: 50%;transform: translateY(-50%);margin: 0 auto;max-width: 340px;padding: 12px 16px;color: var(--text);background: var(--targeta-b);border: 1px solid var(--vora);border-radius: 10px}
 .gx-dia label{display: inline-flex;align-items: center;gap: 6px;font-weight: 600}
 .gx-dia input{min-height: 36px;padding: 4px 8px;font: inherit;color: var(--text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px}
 .gx-dia button{min-height: 36px;padding: 5px 12px;font: inherit;font-weight: 600;color: var(--neu-text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px;cursor: pointer}

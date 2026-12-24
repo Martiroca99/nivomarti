@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/en.js?v=e5da0a59"></script>
+  <script src="i18n/en.js?v=85f64bc3"></script>
   <script src="i18n/idioma.js?v=14"></script>
 <script>/* Regió: les peticions de «dades/…» van a arago/dades/ (el relleu és el mateix per a tot el Pirineu aragonès) */
   (function () {
@@ -31,7 +31,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Is there snow in the Aragonese Pyrenees? Snow cover, snow line and map · Snow in Numbers</title>
-  <meta name="description" content="Snow conditions in the Aragonese Pyrenees, image from 15 December 2026: 602 km² of snow (22.8 % of the terrain above 1,000 m), 7th of 7 seasons from most to least snow and 40 % of normal. Snow map, snow line and estimated snow depth.">
+  <meta name="description" content="Snow conditions in the Aragonese Pyrenees, image from 15 December 2026: 602 km² of snow (22.8 % of the terrain above 1,000 m), 7th of 7 seasons from most to least snow and 40 % of normal. Snow map and snow line.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/arago/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -70,7 +70,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=0ec7785f">
+  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu aragonès» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -268,7 +268,7 @@
   })();
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/arago/#pagina", "url": "https://laneuenxifres.cat/en/arago/", "name": "Snow in the Aragonese Pyrenees in numbers", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/arago/#molla"}, "description": "Snow conditions in the Aragonese Pyrenees, image from 15 December 2026: 602 km² of snow (22.8 % of the terrain above 1,000 m), 7th of 7 seasons from most to least snow and 40 % of normal. Snow map, snow line and estimated snow depth.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/arago_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/arago/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow in the Aragonese Pyrenees in numbers", "item": "https://laneuenxifres.cat/en/arago/"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/arago/#pagina", "url": "https://laneuenxifres.cat/en/arago/", "name": "Snow in the Aragonese Pyrenees in numbers", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/arago/#molla"}, "description": "Snow conditions in the Aragonese Pyrenees, image from 15 December 2026: 602 km² of snow (22.8 % of the terrain above 1,000 m), 7th of 7 seasons from most to least snow and 40 % of normal. Snow map and snow line.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/arago_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/arago/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow in the Aragonese Pyrenees in numbers", "item": "https://laneuenxifres.cat/en/arago/"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/arago/">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/arago/">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/arago/">
@@ -851,7 +851,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
       <span class="peu-mapa" id="mapa-regions" hidden></span>
-      <span class="peu-mapa" id="mapa-cercles" hidden>The numbers are centimetres of snow. <span>Circles: the depth measured at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
+      <span class="peu-mapa" id="mapa-cercles" hidden><span>The numbers are centimetres of snow.</span> <span class="gx-canvi-peu">The numbers are centimetres: how much each station has changed in 24 h.</span> <span id="mapa-rodones">Circles: the depth measured at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span id="ll-dubte"><i class="m-dubte"></i> Cloud: not visible</span> <span class="ll-int"><i class="m-zona"></i> Zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Station (XEMA or Andorra): depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Site with one reading a day (cm)</span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and, to zoom, pinch with two fingers or use + / − (on a phone they appear with the map in full screen). Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
@@ -989,13 +989,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=191" defer></script>
-<script src="origen.js?v=9" defer></script>
+<script src="comu.js?v=192" defer></script>
+<script src="origen.js?v=10" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=31', 'terreny.js?v=3', 'xema-mapa.js?v=32',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=32', 'terreny.js?v=4', 'xema-mapa.js?v=32',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -1041,18 +1041,21 @@ quanScripts(function () {
 
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   // Rètol de la imatge de la dreta d'«Abans i ara»: «Ara» només si és d'avui; si no, «Última imatge clara» (comu.js quanImatge)
+  // Si la darrera té massa núvols per comparar, a la dreta n'hi ha una d'anterior: no se'n diu «última»
   function etAra(d, opcio) {
     var q = d && window.quanImatge ? window.quanImatge(d) : null;
+    if (d && actual && actual.data && d < actual.data) { return 'Imatge més neta' + (opcio && q ? ' · ' + q.curta : ''); }
     if (q && q.avui) { return opcio ? 'Ara · última imatge' : 'Ara'; }
     return opcio ? 'Última imatge clara' + (q ? ' · ' + q.curta : '') : 'Última imatge clara';
   }
   function dataComp(d) { var p = String(d).split('-'); return Number(p[0]) === new Date().getFullYear() ? Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] : dataLlarga(d); }
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   function dataLlarga(d) { if (typeof d === 'number') { d = isoLocal(d); } var p = String(d).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function isoLocal(ms) { var d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function num(x) { return x == null ? '–' : Math.round(x).toLocaleString('ca-ES'); }
-  // Quant fa de la imatge (dia local): «avui», «ahir», «fa 7 dies»
+  // Quant fa de la imatge (en hora de Catalunya, comu.js diesDes; el dia de l'aparell només si encara no ha arribat): «avui», «ahir», «fa 7 dies»
   function faDies(iso) {
-    var t = new Date(), p = String(iso).split('-'), n = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5);
+    var t = new Date(), p = String(iso).split('-'), n = window.diesDes ? window.diesDes(iso) : Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5);
     return n <= 0 ? 'avui' : n === 1 ? 'ahir' : 'fa ' + n + ' dies';
   }
   // Peu del mapa: data · quant fa · zona. «Quant fa» va en un element a part perquè el traductor no barregi
@@ -1840,9 +1843,9 @@ quanScripts(function () {
         // Franja normal d'aquesta data: terciles de les altres temporades (com els butlletins climàtics), en % de la mitjana
         terciles = tercilsPct(altres.map(function (o) { return o.s[k]; }), mitjana[k].y);
         var jud = judiciHabitual(r, terciles);
-        txt = 'El ' + dataLlarga(isoLocal(dataDe(k))) + ' hi havia ' + num(Math.round(meva[k])) +
+        txt = dEl('El', dataLlarga(isoLocal(dataDe(k)))) + ' hi havia ' + kmFrase(meva[k]) +
               ' km² de neu, ' + (window.pctPetit(r, meva[k]) ? 'menys de l\'1' : 'un ' + r) + '\u00a0% de la mitjana d\'aquella data (' + nComp + ' de les ' + anys.length + ' temporades ' + rang + ')' +
-              (jud === 'molt_mes' ? ': molt per sobre del que és habitual.' : jud === 'mes' ? ': per sobre del que és habitual.' : jud === 'molt_menys' ? ': molt per sota del que és habitual.' : jud === 'menys' ? ': per sota del que és habitual.' : ': dins del que és habitual.');
+              (nComp < 5 ? '.' : jud === 'molt_mes' ? ': molt per sobre del que és habitual.' : jud === 'mes' ? ': per sobre del que és habitual.' : jud === 'molt_menys' ? ': molt per sota del que és habitual.' : jud === 'menys' ? ': per sota del que és habitual.' : ': dins del que és habitual.');
         break;
       }
     }
@@ -1853,7 +1856,7 @@ quanScripts(function () {
       if (kTxt < 0) { return ''; }
       if (!sB || sB[kTxt] == null) { return 'La temporada ' + tB + ' no té cap imatge clara prou propera a aquesta data.'; }
       var vA = meva[kTxt], vB = sB[kTxt];
-      return 'El mateix dia de la temporada ' + tB + ' n\'hi havia ' + num(Math.round(vB)) + '\u00a0km²' +
+      return 'El mateix dia de la temporada ' + tB + ' n\'hi havia ' + kmFrase(vB) + '\u00a0km²' +
         (vA > 0 ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + '\u00a0% ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.');
     };
     if (tempB && mateixDia(tempB, sevaB)) {
@@ -2197,11 +2200,11 @@ quanScripts(function () {
       eps.filter(function (x) { return x.principal; }).forEach(function (ep) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'ep ep-' + ep.tipus; b.dataset.d = ep.b;
-        b.title = 'Mostra el perfil del ' + dataLlarga(ep.b);
+        b.title = 'Mostra el perfil ' + dEl('del', dataLlarga(ep.b));
         b.innerHTML = '<b style="background:' + c[ep.tipus] + '">' + ep.num + '</b><span class="ep-dates">' +
           (ep.a.slice(0, 7) === ep.b.slice(0, 7) ? Number(ep.a.slice(8, 10)) : dataCurtaEp(ep.a)) + '–' + dataCurtaEp(ep.b) + '</span>' +
           '<span class="ep-km">' + (ep.dv > 0 ? '+' : '−') + num(Math.abs(ep.dv)) + '\u00a0km²</span>' +
-          (ep.tipus === 'neu' && ep.diaNeu ? '<span class="ep-era5" title="Dia amb més neu caiguda segons ERA5-Land">' + 'sobretot el ' + dataCurtaEp(ep.diaNeu) + '</span>' : '') +
+          (ep.tipus === 'neu' && ep.diaNeu ? '<span class="ep-era5" title="Dia amb més neu caiguda segons ERA5-Land">' + 'sobretot ' + dEl('el', dataCurtaEp(ep.diaNeu)) + '</span>' : '') +
           '<span class="ep-xema" hidden></span>';
         b.addEventListener('click', function () { triaDia(aMs(ep.b)); var gp = document.getElementById('g-perfil'); if (gp) { gp.closest('.grafic').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
         cont.appendChild(b);
@@ -2225,6 +2228,7 @@ quanScripts(function () {
   var REDUIT = window.matchMedia('(prefers-reduced-motion: reduce)').matches, comptats = {};
   // km² nevats a partir de les hectàrees: per sota d'1 km² no s'arrodoneix a zero, perquè sí que hi ha neu
   function kmNeu(ha) { return ha > 0 && ha < 100 ? '< 1' : num(ha / 100); }
+  function kmFrase(km) { return km > 0 && km < 1 ? 'menys d\'1' : num(km); }   // el mateix, dins d'una frase
   function compta(el, valor, sufix) {
     // Si es tria una altra zona mentre la xifra encara puja, l'animació vella s'ha d'aturar: si no, en acabar hi tornava
     // a escriure els km² de la zona d'abans, i s'hi quedaven
@@ -2486,10 +2490,10 @@ quanScripts(function () {
                            Date.UTC.apply(null, ant.data.split('-').map(function (x, i) { return i === 1 ? x - 1 : +x; }))) / 86400000);
     var despres = dies > 0 ? ' (' + dies + (dies === 1 ? ' dia després' : ' dies després') + ')' : '';
     document.getElementById('comp-explica').textContent = ara === m
-      ? 'Esquerra: imatge del ' + dataLlarga(ant.data) + '. Dreta: última imatge, del ' + dataLlarga(ara.data) + despres +
+      ? 'Esquerra: imatge ' + dEl('del', dataLlarga(ant.data)) + '. Dreta: última imatge, ' + dEl('del', dataLlarga(ara.data)) + despres +
         '. Només es comparen dies amb el cel clar. Arrossega la línia per comparar-les.'
-      : 'Esquerra: imatge del ' + dataLlarga(ant.data) + '. Dreta: última imatge amb el cel clar, del ' + dataLlarga(ara.data) + despres +
-        '; la del ' + dataLlarga(m.data) + (foraImatge(ZONA_TOTA) ? ' no cobreix prou terreny per comparar.' : ' té massa núvols per comparar.') + ' Arrossega la línia per comparar-les.';
+      : 'Esquerra: imatge ' + dEl('del', dataLlarga(ant.data)) + '. Dreta: última imatge amb el cel clar, ' + dEl('del', dataLlarga(ara.data)) + despres +
+        '; la ' + dEl('del', dataLlarga(m.data)) + (foraImatge(ZONA_TOTA) ? ' no cobreix prou terreny per comparar.' : ' té massa núvols per comparar.') + ' Arrossega la línia per comparar-les.';
     document.getElementById('comp-explica').appendChild(document.createTextNode(' En ocre, núvols o terreny sense dades.'));
     bloc.hidden = false;
   }
@@ -2682,7 +2686,8 @@ quanScripts(function () {
   function creaMapa(m) {
     var v = '?v=' + encodeURIComponent(m.v || m.data);
     // dosDits: false = al mòbil es mou amb un dit, arribi quan arribi comu.js (si arribava abans que el mapa, li posava els dos dits)
-    mapaL = L.map('mapa-int', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15, attributionControl: true, dosDits: false });
+    mapaL = L.map('mapa-int', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15, attributionControl: true, dosDits: false,
+      renderer: L.svg({ padding: 1 }) });   // els contorns, dibuixats una pantalla més enllà: en arrossegar el mapa no desapareixen
     if (window.mapaGran) { window.mapaGran.afegeix(mapaL); } else { window.mapaPortada = mapaL; }   // ⤢ pantalla completa al mòbil (comu.js)
     // Mapes base de l'ICGC (cobertura mundial; a Catalunya, dades pròpies de l'ICGC)
     var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
@@ -2730,10 +2735,20 @@ quanScripts(function () {
     var LlegAnom = L.Control.extend({ options: { position: 'bottomleft' }, onAdd: function () {
       var d = L.DomUtil.create('div', 'anom-caixa'); L.DomEvent.disableClickPropagation(d); return d;
     } });
+    var diuAnom = function (html) {
+      if (!anomLleg) { anomLleg = new LlegAnom(); }
+      anomLleg.addTo(mapaL);
+      // Al mòbil, la llegenda va sota el mapa perquè no el tapi; a pantalla completa, a dins (estil.css .anom-fora)
+      if (!anomFora) { var mi = document.getElementById('mapa-int'); anomFora = document.createElement('div'); anomFora.className = 'anom-caixa anom-fora'; mi.parentNode.insertBefore(anomFora, mi.nextSibling); }
+      anomFora.hidden = false;
+      anomFora.innerHTML = anomLleg.getContainer().innerHTML = html;
+    };
     gAnom.on('add', function () {
       fetch('dades/neu_punt/index.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (ix) {
         var an = ix && ix.anomalia;
         if (!an || !mapaL.hasLayer(gAnom)) { return; }
+        // Feta amb una imatge que ja no és la del mapa: val més no ensenyar-la que comparar dos dies diferents
+        if (an.data !== m.data) { diuAnom('<p><span>Aquesta capa encara no està feta amb la imatge del mapa. Torna-ho a provar d\'aquí a una estona.</span></p>'); return; }
         var petit = window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil');
         if (!anomImg) {
           anomImg = L.imageOverlay('dades/neu_punt/' + (petit ? 'anomalia.png' : 'anomalia_hd.png') + '?v=' + encodeURIComponent(ix.signatura), ix.limits,
@@ -2743,16 +2758,11 @@ quanScripts(function () {
         var k = (an.km2 || {})["Tota l'àrea"] || {}, nf0 = function (x) { return Math.round(x).toLocaleString('ca-ES'); };
         var dia = new Date(an.data + 'T12:00:00').toLocaleDateString('ca-ES', { day: 'numeric', month: 'long' });
         var t0 = ix.temporades || [], nT = an.n_temporades || t0.length;
-        if (!anomLleg) { anomLleg = new LlegAnom(); }
-        anomLleg.addTo(mapaL);
-        // Al mòbil, la llegenda va sota el mapa perquè no el tapi; a pantalla completa, a dins (estil.css .anom-fora)
-        if (!anomFora) { var mi = document.getElementById('mapa-int'); anomFora = document.createElement('div'); anomFora.className = 'anom-caixa anom-fora'; mi.parentNode.insertBefore(anomFora, mi.nextSibling); }
-        anomFora.hidden = false;
-        anomFora.innerHTML = anomLleg.getContainer().innerHTML = '<div class="anom-lleg"><span><i class="a-falta"></i>Falta neu</span><span><i class="a-poc"></i>Neu poc habitual</span><span><i class="a-sempre"></i>Neu com sempre</span>' +
+        diuAnom('<div class="anom-lleg"><span><i class="a-falta"></i>Falta neu</span><span><i class="a-poc"></i>Neu poc habitual</span><span><i class="a-sempre"></i>Neu com sempre</span>' +
           (k.no_vist >= 1 ? '<span><i class="a-nv"></i>Núvol: no es veu</span>' : '') + '</div>' +
           '<p><span>Imatge del mapa,</span> <span translate="no">' + dia + '</span> <span>comparada amb la mateixa setmana de les ' + nT + ' temporades des del ' + t0[0] + '.</span> ' +
           '<a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a></p>' +
-          (k.habitual ? '<p><b>Falta neu a ' + nf0(k.falta) + '\u00a0km²</b> <span>dels ' + nf0(k.habitual) + '\u00a0km² on gairebé sempre n\'hi ha</span></p>' : '');
+          (k.habitual ? '<p><b>Falta neu a ' + nf0(k.falta) + '\u00a0km²</b> <span>dels ' + nf0(k.habitual) + '\u00a0km² on gairebé sempre n\'hi ha</span></p>' : ''));
       }).catch(function () { /* encara no hi ha dades: la capa queda buida */ });
     });
     gAnom.on('remove', function () { if (anomLleg) { anomLleg.remove(); } if (anomFora) { anomFora.hidden = true; } });
@@ -2762,7 +2772,7 @@ quanScripts(function () {
       // La nota de sota el mapa només parla de les marques que es veuen
       var pintaNota = function () {
         var c = document.getElementById('mapa-cercles'), q = !!gVeines && mapaL.hasLayer(gVeines);
-        c.hidden = llXema.hidden && !q; c.querySelector('span').hidden = llXema.hidden; document.getElementById('mapa-quadrats').hidden = !q;
+        c.hidden = llXema.hidden && !q; document.getElementById('mapa-rodones').hidden = llXema.hidden; document.getElementById('mapa-quadrats').hidden = !q;
       };
       var pintaLlXema = function () { llXema.hidden = true; pintaNota(); };
       var gVeines = window.XemaMapa.capaVeines(mapaL, ctrlCapes, { data: m.data });
@@ -2772,7 +2782,7 @@ quanScripts(function () {
     }
     // Capa de relleu (terreny.js): hores de sol al solstici d'hivern. El terreny d'allaus no és una capa del mapa:
     // només surt al planificador de rutes, amb l'avís que no és una valoració del perill (Geoíndex Allaus i BPA de l'ICGC).
-    if (window.Terreny) {
+    if (window.Terreny && false) {
       mapaL.createPane('terreny').style.zIndex = 450;   // per sobre de la neu, per sota de les zones i els punts
       var tSol = Terreny.capaLeaflet('sol', null, { pane: 'terreny', opacity: 0.8, attribution: '<span>Sol: càlcul propi amb Copernicus GLO-30</span>' });
       ctrlCapes.addOverlay(tSol, 'Hores de sol a l\'hivern');
@@ -2846,12 +2856,12 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=28'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=29'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
             amaga: function () { neuAbansSol = false; [tSol, gAnom, neu].forEach(function (c) { if (c && mapaL.hasLayer(c)) { mapaL.removeLayer(c); } }); } });
-        }).then(function () { botoGruix.removeAttribute('aria-busy'); }, function () { gruixFora(true); if (window.Gruix) { window.Gruix.falla(); } });
+        }).then(function () { botoGruix.removeAttribute('aria-busy'); }, function (e) { gruixFora(true); if (window.Gruix) { window.Gruix.falla(e); } });
       });
       if (/^#gruix/.test(location.hash)) { setTimeout(function () { if (!gruixOn) { botoGruix.click(); } }, 0); }   // quan el mapa ja té totes les capes
       mapaL.on('overlayadd', function (e) { if (gruixOn && [tSol, gAnom, neu].indexOf(e.layer) >= 0) {
@@ -2941,6 +2951,9 @@ quanScripts(function () {
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
       limRegions.extend(L.geoJSON(gj).getBounds()); limitaMobil();   // de seguida, sense esperar la seva neu
+      // La foto Sentinel-2 del dia també arriba a les altres regions, i allà la neu pot ser d'un altre dia: es diu de quin dia és la foto
+      var diaFoto = function () { var e = document.getElementById('mapa-foto-dia'); if (e) { e.hidden = !mapaL.hasLayer(rgb); } };
+      mapaL.on('overlayadd overlayremove', diaFoto);
       // La neu de les altres regions, quan el mapa ja té la del Pirineu aragonès. Si la seva imatge és d'un altre dia, es diu al peu
       var posaNeu = function () {
         window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
@@ -2949,7 +2962,9 @@ quanScripts(function () {
           if (rs.some(function (r) { return r.actual.visible < 100; })) { document.getElementById('ll-dubte').hidden = false; }
           var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data; }), peu = document.getElementById('mapa-regions');
           peu.hidden = !altres.length;
-          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>'; }).join(' · ');
+          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>'; }).join(' · ') +
+            '<span id="mapa-foto-dia" hidden> · <span>Foto del satèl·lit, tota del mateix dia:</span> <span>' + dataLlarga(m.data) + '</span></span>';
+          diaFoto();
         });
       };
       if (window.neuRegions && gj.features.some(function (f) { return f.properties.neu; })) { if (window.requestIdleCallback) { requestIdleCallback(posaNeu, { timeout: 2500 }); } else { setTimeout(posaNeu, 800); } }
@@ -3273,7 +3288,7 @@ quanScripts(function () {
         data: dte(['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost", 'de setembre', "d'octubre", 'de novembre', 'de desembre'], function (d, m) { return d + ' ' + m; }),
         menysQueCap: function (n, r, q) { return (q ? El(q) + ' hi havia' : 'Per aquesta data, hi ha') + ' menys neu que en cap de les ' + n + ' temporades anteriors que es poden comparar' + (r ? ' (' + r + ')' : '') + '.'; },
         mesQueCap: function (n, r, q) { return (q ? El(q) + ' hi havia' : 'Per aquesta data, hi ha') + ' més neu que en cap de les ' + n + ' temporades anteriors que es poden comparar' + (r ? ' (' + r + ')' : '') + '.'; },
-        entre: function (k, n, r, q) { return (q ? El(q) : 'Per aquesta data') + ', ' + k + ' de les ' + n + ' temporades anteriors que es poden comparar' + (r ? ' (' + r + ')' : '') + ' tenien menys neu que ' + (q ? 'la d\'enguany' : 'ara') + '.'; },
+        entre: function (k, n, r, q) { return (q ? El(q) : 'Per aquesta data') + ', ' + k + ' de les ' + n + ' temporades anteriors que es poden comparar' + (r ? ' (' + r + ')' : '') + (k === 1 ? ' tenia' : ' tenien') + ' menys neu que ' + (q ? 'la d\'enguany' : 'ara') + '.'; },
         mesNevada: function (z, p, q) { return z + (q ? ' era' : ' és') + ' la zona més nevada, amb el ' + p + ' del terreny cobert.'; },
         poques: function (p, n) { return (/^1(1|\D)/.test(p) ? 'L\'' : 'El ') + p + ' de l\'habitual surt de comparar només ' + n + ' temporades anteriors; en calen 5 per donar la posició.'; },
         quan: function (d, n) { return d + ', fa ' + n + ' dies'; },
@@ -3296,7 +3311,7 @@ quanScripts(function () {
         data: dte(['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], function (d, m) { return d + ' de ' + m; }),
         menysQueCap: function (n, r, q) { return (q ? 'El ' + q + ' había' : 'Para esta fecha, hay') + ' menos nieve que en ninguna de las ' + n + ' temporadas anteriores comparables' + (r ? ' (' + r + ')' : '') + '.'; },
         mesQueCap: function (n, r, q) { return (q ? 'El ' + q + ' había' : 'Para esta fecha, hay') + ' más nieve que en ninguna de las ' + n + ' temporadas anteriores comparables' + (r ? ' (' + r + ')' : '') + '.'; },
-        entre: function (k, n, r, q) { return (q ? 'Para el ' + q : 'Para esta fecha') + ', ' + k + ' de las ' + n + ' temporadas anteriores comparables' + (r ? ' (' + r + ')' : '') + ' tenían menos nieve que ' + (q ? 'la actual' : 'ahora') + '.'; },
+        entre: function (k, n, r, q) { return (q ? 'Para el ' + q : 'Para esta fecha') + ', ' + k + ' de las ' + n + ' temporadas anteriores comparables' + (r ? ' (' + r + ')' : '') + (k === 1 ? ' tenía' : ' tenían') + ' menos nieve que ' + (q ? 'la actual' : 'ahora') + '.'; },
         mesNevada: function (z, p, q) { return z + (q ? ' era' : ' es') + ' la zona más nevada, con el ' + p + ' del terreno cubierto.'; },
         poques: function (p, n) { return 'El ' + p + ' de lo habitual sale de comparar solo ' + n + ' temporadas anteriores; hacen falta 5 para dar la posición.'; },
         quan: function (d, n) { return d + ', hace ' + n + ' días'; },
@@ -3406,7 +3421,7 @@ quanScripts(function () {
     if (fz.hidden) { fitxaFocus = document.activeElement; }   // per tornar-hi en tancar-la
     fitxaOberta = zona;
     document.getElementById('fz-nom').textContent = netejaNom(zona);
-    document.getElementById('fz-data').textContent = 'Imatge del ' + dataLlarga(actual.data) + ' · Sentinel-2';
+    document.getElementById('fz-data').textContent = 'Imatge ' + dEl('del', dataLlarga(actual.data)) + ' · Sentinel-2';
     if (window.confianca) {
       var fzc = window.confianca(actual.data, z.pct_sense_dades == null ? null : 100 - z.pct_sense_dades);
       document.getElementById('fz-data').appendChild(document.createTextNode(' '));
@@ -3711,7 +3726,7 @@ quanScripts(function () {
   } else { resumAra(); }
 });
 </script>
-<script src="timelapse.js?v=10" defer></script>
-<script src="targeta.js?v=23" defer></script>
+<script src="timelapse.js?v=11" defer></script>
+<script src="targeta.js?v=24" defer></script>
 </body>
 </html>

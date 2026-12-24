@@ -376,6 +376,11 @@ if (!window.requestIdleCallback) {
 //    canvia una mediana de 5 punts en 5 dies i de 9 punts en 6-10 dies; amb menys de la meitat visible, l'error
 //    de l'estimació sota núvols es triplica; amb un 50-70 % visible, la diferència amb MODIS ja és la meitat més gran). Explicat a com-funciona.html#confianca.
 window.CONFIANCA = { diesAlta: 5, diesMitjana: 10, minVisible: 50, minAlta: 70 };
+// «l'11 de gener» i «l'1 de febrer»: davant de l'1 i de l'11, l'article s'apostrofa. Només en català: es/ i en/ tradueixen el text amb «el»
+window.elDia = function (article, data) {
+  var ap = { el: 'l\'', del: 'de l\'', al: 'a l\'', El: 'L\'' }[article];
+  return ap && document.documentElement.lang === 'ca' && /^11?(?!\d)/.test(data) ? ap + data : article + ' ' + data;
+};
 window.diesDes = function (dataISO) {
   var avui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   return Math.max(0, Math.round((Date.parse(avui + 'T00:00:00Z') - Date.parse(dataISO + 'T00:00:00Z')) / 86400000));
@@ -514,7 +519,7 @@ window.confianca = function (dataISO, visible, totaArea) {
   el.href = 'com-funciona.html#confianca';
   el.title = motiu + ' Toca per veure com es decideix.';
   el.textContent = nivell === 'alta' ? 'Confiança alta' : nivell === 'mitjana' ? 'Confiança mitjana' : 'Confiança baixa';
-  var visText = vis == null ? '' : vis + (totaArea ? ' % de l\'àrea visible' : ' % de la zona visible');
+  var visText = vis == null ? '' : vis + (totaArea ? ' % de l\'àrea visible' : window.regio === 'andorra' ? ' % de la parròquia visible' : ' % de la zona visible');
   return { nivell: nivell, dies: dies, visible: vis, quan: quan, visText: visText, element: el,
     // Omple un element amb «Imatge de fa N dies · N % visible» i l'etiqueta (trossos separats perquè es tradueixin sols)
     pinta: function (dest) {
@@ -1088,7 +1093,11 @@ window.gruixAra = function (s) {
     if (!ch || !ch.data || !ch.data.datasets) { return null; }
     var labels = ch.data.labels || [], xs = [], files = {}, series = [];
     var temps = ch.scales && ch.scales.x && /time/.test(ch.scales.x.type || '');
-    function clau(x) { return temps && typeof x === 'number' ? new Date(x).toISOString().slice(0, 10) : String(x); }
+    // El dia, en hora local: els gràfics posen cada punt a la mitjanit d'aquí, i en UTC encara és el dia d'abans
+    function clau(x) {
+      if (!temps || typeof x !== 'number') { return String(x); }
+      var d = new Date(x); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
     ch.data.datasets.forEach(function (ds, i) {
       if (!ds || !ch.isDatasetVisible(i) || !Array.isArray(ds.data) || !ds.data.length) { return; }
       var nom = String(ds.label || ('sèrie ' + (i + 1))), col = series.length;
@@ -2967,8 +2976,13 @@ window.avisError = function (cont, text) {
   function pega() {
     var L = window.L;
     if (!L || !L.Popup || L.Popup.prototype._faPegat) { return; }
-    var P = L.Popup.prototype, onAdd0 = P.onAdd, onRemove0 = P.onRemove;
+    var P = L.Popup.prototype, onAdd0 = P.onAdd, onRemove0 = P.onRemove, inici0 = P._initLayout;
     P._faPegat = true;
+    // La creu dels globus, en l'idioma de la pàgina per als lectors de pantalla (Leaflet hi posa «Close popup»)
+    P._initLayout = function () {
+      inici0.apply(this, arguments);
+      if (this._closeButton) { this._closeButton.setAttribute('aria-label', { es: 'Cerrar', en: 'Close' }[(document.documentElement.lang || 'ca').slice(0, 2)] || 'Tanca'); }
+    };
     P.onAdd = function (map) {
       var fa = window.fullApp;
       if (!fa || !fa.actiu() || this.options.fullApp === false) { return onAdd0.call(this, map); }
@@ -3796,6 +3810,7 @@ document.addEventListener('click', function (e) {
             if (raw && typeof raw.d === 'string' && /^\d{4}-\d\d-\d\d/.test(raw.d)) { return dataFmt(false).format(new Date(raw.d + 'T12:00:00')); }
             try { t = iS.getLabelForValue(x); } catch (e) { t = null; }
             if ((t == null || t === '' || /^\d{11,}$/.test(String(t))) && x > 1e11) { t = dataFmt(true).format(new Date(x)); }
+            if (Math.round(x) === x && x >= 1900 && x <= 2100 && /^\d[.,]\d{3}$/.test(String(t))) { t = String(x); }   // un any no és «2.025»
             return net(Array.isArray(t) ? t.join(' ') : t);
           };
           if (mx && mn && mx[vS.axis] === mn[vS.axis]) { parts.push(nom + unitat + ': ' + num(mx[vS.axis])); return; }   // una línia de referència fixa

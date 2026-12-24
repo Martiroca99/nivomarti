@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=0ec7785f">
+  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
@@ -641,7 +641,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">A dalt, les xifres de la temporada triada; al gràfic, els satèl·lits MODIS i VIIRS la comparen amb totes les temporades des del 2000.</p>
   <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="nota-grafic"><b>Dues fonts, dos papers.</b> Les xifres d'ara (superfície nevada, % de l'habitual i aigua a la neu) són de Sentinel-2, les mateixes que a la <a href="./">portada</a> i a <a href="hidrologia.html">Hidrologia</a>: píxels de 20 m, el detall més gran. MODIS (píxels de 500 m, cada dia des del 2000) no veu el detall de les clapes petites i a l'hivern sol donar més superfície nevada que Sentinel-2 als mateixos dies (aquesta temporada, força més: ho estem revisant), però té totes les temporades des del 2000 com a referència: aquí només serveix per situar la temporada entre les altres, no per donar xifres d'avui. Per això el «% de l'habitual» de Sentinel-2 i la posició de la temporada segons MODIS poden no coincidir: comparen amb períodes diferents (temporades des del 2017 i des del 2000) i MODIS veu menys la neu a clapes (<a href="validacio.html#s2-modis">per què</a>).</p>
+  <p class="nota-grafic"><b>Dues fonts, dos papers.</b> Les xifres d'ara (superfície nevada, % de l'habitual i aigua a la neu) són de Sentinel-2, les mateixes que a la <a href="./">portada</a> i a <a href="hidrologia.html">Hidrologia</a>: píxels de 20 m, el detall més gran. MODIS (píxels de 500 m, cada dia des del 2000) no veu el detall de les clapes petites i a l'hivern sol donar més superfície nevada que Sentinel-2 als mateixos dies (des del 2024-25, de novembre a febrer, la sèrie fa servir VIIRS, perquè MODIS hi veia neu falsa als vessants ombrívols), però té totes les temporades des del 2000 com a referència: aquí només serveix per situar la temporada entre les altres, no per donar xifres d'avui. Per això el «% de l'habitual» de Sentinel-2 i la posició de la temporada segons MODIS poden no coincidir: comparen amb períodes diferents (temporades des del 2017 i des del 2000) i MODIS veu menys la neu a clapes (<a href="validacio.html#s2-modis">per què</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Superfície nevada</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -797,13 +797,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=192"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=66" defer></script>
+<script src="clima.js?v=67" defer></script>
 <script src="landsat-fotos.js?v=8" defer></script>
 <script src="atles.js?v=13" defer></script>
 <script src="grans-nevades.js?v=6" defer></script>

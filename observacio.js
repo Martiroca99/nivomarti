@@ -2,6 +2,7 @@
 // Totes les fonts són públiques, sense clau i permeten la consulta des del navegador (CORS), així que no cal
 // cap pas al workflow: les dades es demanen cada cop que algú obre la pestanya.
 (function () {
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var XEMA_DADES = 'nzvn-apee', XEMA_ESTACIONS = 'yqwd-vj5e';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
@@ -284,7 +285,7 @@
     json(BPA_API + Bpa.avui() + ';1').then(function (zones) {
       zones = Bpa.vigents(zones);
       var z0 = zones[0];
-      $('b-dates').textContent = 'Butlletí emès el ' + dataCat(z0.databutlleti) + (z0.datavalidesabutlleti ? ' · vàlid fins al ' + dataCat(z0.datavalidesabutlleti) : '') + '.';
+      $('b-dates').textContent = 'Butlletí emès ' + dEl('el', dataCat(z0.databutlleti)) + (z0.datavalidesabutlleti ? ' · vàlid fins ' + dEl('al', dataCat(z0.datavalidesabutlleti)) : '') + '.';
       cont.innerHTML = zones.map(function (z) {
         var g = Bpa.grau(z), info = GRAUS[g];
         var caixa = g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + info[1] : '') + '">' + g + '</div>'

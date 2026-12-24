@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=67ea98a6"></script>
+  <script src="i18n/es.js?v=261ff307"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=0ec7785f">
+  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
@@ -647,7 +647,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">Arriba, las cifras de la temporada elegida; en el gráfico, los satélites MODIS y VIIRS la comparan con todas las temporadas desde 2000.</p>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="nota-grafic"><b>Dos fuentes, dos papeles.</b> Las cifras de ahora (superficie nevada, % de lo habitual y agua en la nieve) son de Sentinel-2, las mismas que en la <a href="es/">portada</a> y en <a href="es/hidrologia.html">Hidrología</a>: píxeles de 20 m, el mayor detalle. MODIS (píxeles de 500 m, cada día desde 2000) no ve el detalle de las manchas pequeñas y en invierno suele dar más superficie nevada que Sentinel-2 en los mismos días (esta temporada, bastante más: lo estamos revisando), pero tiene como referencia todas las temporadas desde 2000: aquí solo sirve para situar la temporada entre las demás, no para dar cifras de hoy. Por eso el «% de lo habitual» de Sentinel-2 y la posición de la temporada según MODIS pueden no coincidir: comparan con periodos distintos (temporadas desde 2017 y desde 2000) y MODIS ve peor la nieve en manchas (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
+  <p class="nota-grafic"><b>Dos fuentes, dos papeles.</b> Las cifras de ahora (superficie nevada, % de lo habitual y agua en la nieve) son de Sentinel-2, las mismas que en la <a href="es/">portada</a> y en <a href="es/hidrologia.html">Hidrología</a>: píxeles de 20 m, el mayor detalle. MODIS (píxeles de 500 m, cada día desde 2000) no ve el detalle de las manchas pequeñas y en invierno suele dar más superficie nevada que Sentinel-2 en los mismos días (desde 2024-25, de noviembre a febrero, la serie usa VIIRS, porque MODIS veía nieve falsa en las umbrías), pero tiene como referencia todas las temporadas desde 2000: aquí solo sirve para situar la temporada entre las demás, no para dar cifras de hoy. Por eso el «% de lo habitual» de Sentinel-2 y la posición de la temporada según MODIS pueden no coincidir: comparan con periodos distintos (temporadas desde 2017 y desde 2000) y MODIS ve peor la nieve en manchas (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Superficie nevada</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -802,13 +802,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=192"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=66" defer></script>
+<script src="clima.js?v=67" defer></script>
 <script src="landsat-fotos.js?v=8" defer></script>
 <script src="atles.js?v=13" defer></script>
 <script src="grans-nevades.js?v=6" defer></script>

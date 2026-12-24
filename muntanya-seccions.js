@@ -2,6 +2,7 @@
 // Cada secció es carrega només quan s'hi arriba fent scroll.
 (function () {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
@@ -46,7 +47,7 @@
     Promise.all([json('dades/zones.geojson'), json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); }).catch(function (e) { falla = Bpa.motiu(e); return []; })]).then(function (r) {
       var bpa = r[1] || [], perClau = {};
       bpa.forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
-      if (bpa.length) { $('al-dates').textContent = ('Butlletí emès el ' + dataCat(bpa[0].databutlleti) + (bpa[0].datavalidesabutlleti ? ' · vàlid fins al ' + dataCat(bpa[0].datavalidesabutlleti) : '') + '.').replace(/ (el|al) (?=(1|11) )/g, function (m, a) { return RN_LANG !== 'ca' ? m : a === 'el' ? ' l\'' : ' a l\''; }); }
+      if (bpa.length) { $('al-dates').textContent = ('Butlletí emès ' + dEl('el', dataCat(bpa[0].databutlleti)) + (bpa[0].datavalidesabutlleti ? ' · vàlid fins ' + dEl('al', dataCat(bpa[0].datavalidesabutlleti)) : '') + '.').replace(/ (el|al) (?=(1|11) )/g, function (m, a) { return RN_LANG !== 'ca' ? m : a === 'el' ? ' l\'' : ' a l\''; }); }
       var capa = L.geoJSON(r[0], {
         style: function (f) {
           var z = perClau[norm(f.properties.nom).slice(0, 8)], g = Bpa.grau(z);

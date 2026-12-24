@@ -508,7 +508,7 @@
   fetch('dades/postals.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (j) {
     llista = (j.postals || []).filter(function (p) { return p && p.d && p.f; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
     pinta();
-    var h = decodeURIComponent(location.hash.slice(1)), k = -1;
+    var h = location.hash.slice(1), k = -1;   // una data (2026-12-24): no hi ha res per descodificar, i un enllaç tallat no ha de deixar la galeria buida
     llista.forEach(function (p, i) { if (p.d === h) { k = i; } });
     if (k >= 0) { obre(k); }
     window.addEventListener('hashchange', function () {

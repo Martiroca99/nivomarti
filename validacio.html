@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=0ec7785f">
+  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
@@ -671,7 +671,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="nota-grafic">% d'encerts de Sentinel-2 segons el gruix mesurat a l'estació. Els errors es concentren en la neu de pocs centímetres.</p></div>
     <div class="grafic"><h3>Sensibilitat al llindar de gruix</h3>
       <div class="lloc"><canvas id="g-llindar"></canvas></div>
-      <p class="nota-grafic">Kappa segons quants centímetres calen per dir que hi ha neu a terra. Si el resultat no depèn gaire del llindar triat, la validació és robusta.</p></div>
+      <p class="nota-grafic">Kappa segons quants centímetres calen per dir que hi ha neu a terra. Entre 1 i 5 cm gairebé no canvia; a partir de 10 cm baixa, perquè el satèl·lit també veu la neu més prima.</p></div>
     <div class="grafic"><h3>Sensibilitat al llindar d'NDSI</h3><div class="ajuda" id="aj-ndsi" hidden><p><b>Què mostra.</b> Com canviaria l'acord amb les estacions (kappa, detecció i falsa alarma) si la regla de neu fes servir un altre llindar d'NDSI.</p><p><b>Com llegir-lo.</b> Si la kappa és alta i plana a prop de 0,5 (el valor del web), el llindar és ben triat i el resultat no hi depèn gaire. Abaixar-lo detecta més neu però dona més falses alarmes.</p><p><b>Compte.</b> Només varia la regla general; les regles d'ombra i de neu barrejada amb roca queden igual.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-ndsi">Més al glossari →</a></p></div>
       <div class="lloc"><canvas id="g-ndsi"></canvas></div>
       <p class="nota-grafic">Com canviaria l'acord amb les estacions si la regla de neu fes servir un altre llindar d'NDSI (només la regla general, NDSI i infraroig proper). El web fa servir 0,5.</p>
@@ -786,9 +786,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=192"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=36" defer></script>
+<script src="validacio.js?v=37" defer></script>
 </body>
 </html>

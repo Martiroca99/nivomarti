@@ -1,5 +1,6 @@
 /* Validació: satèl·lit (Sentinel-2 i MODIS) contra el gruix de neu de les estacions XEMA. Dades a dades/validacio.json. */
 (function () {
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var MESOS = { '11': 'nov.', '12': 'des.', '01': 'gen.', '02': 'febr.', '03': 'març', '04': 'abr.', '05': 'maig', '06': 'juny' };
   var ORDRE_MESOS = ['11', '12', '01', '02', '03', '04', '05', '06'];
   var CLASSES = ['sense neu', '2-10 cm', '10-30 cm', '30-100 cm', '>= 100 cm'];
@@ -408,7 +409,7 @@
       return '<td class="n" data-et="' + et + '"><span>' + km(x[k].km2[i]) + '</span>' + (k === 'web' || v == null ? ' <small>&nbsp;</small>' : ' <small>(' + signe(v) + ')</small>') + '</td>';
     }
     function fila(x, i, nom) { return '<tr><td><b>' + esc(nom) + '</b></td>' + cel(x, 'web', i, 'Web') + cel(x, 'l1c', i, 'Mateixa imatge') + cel(x, 'l2a', i, 'Imatge corregida') + '</tr>'; }
-    $('rc-dia').textContent = 'Imatge del ' + dia(u.data) + ': ' + km(u.web.km2[0]) + '\u00a0km² nevats al web, ' + km(u.l1c.km2[0]) + '\u00a0km² amb la mateixa imatge i ' + km(u.l2a.km2[0]) + '\u00a0km² amb la imatge corregida de l\'atmosfera.';
+    $('rc-dia').textContent = 'Imatge ' + dEl('del', dia(u.data)) + ': ' + km(u.web.km2[0]) + '\u00a0km² nevats al web, ' + km(u.l1c.km2[0]) + '\u00a0km² amb la mateixa imatge i ' + km(u.l2a.km2[0]) + '\u00a0km² amb la imatge corregida de l\'atmosfera.';
     $('rc-mitjana').textContent = dies.length < 3 ? '' : 'En ' + num(dies.length) + ' dies comparats, el percentatge nevat canvia de mitjana ' + num(mitjana('l1c'), 1) + ' punts amb la mateixa imatge i ' + num(mitjana('l2a'), 1) + ' punts amb la corregida.';
     // Quina part de la diferència entre les dues imatges és dins del bosc (sumant els dies)
     var b = [0, 1].map(function (i) { return dies.reduce(function (s, x) { return s + Math.abs(x.l2a.bosc_obert_km2[i] - x.l1c.bosc_obert_km2[i]); }, 0); });
