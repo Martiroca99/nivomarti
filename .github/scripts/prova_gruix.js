@@ -33,10 +33,14 @@ for (const c of require(path.join(arrel, 'qualitat/gruix/proves_24h.json'))) {
     if (!(d <= 0.05)) { mal++; console.error(`${c.dia} ${c.mode} ${e.codi}: gruix.js ${g.toFixed(2)} cm, calibració ${c.esperat[e.codi]} cm`); }
   }
 }
-// El canvi que s'escriu («≈ −10 cm») no pot quedar mai fora del marge que porta al costat («entre −9 i 0»)
-for (const [quin, c] of Object.entries(require(path.join(arrel, 'dades/gruix_canvi.json')))) {
-  for (const m of c.marges || []) { for (let v = m.p10; v <= m.p90; v += 0.5) {
-    if (G.fora5(m.p10, 'floor') > G.rodo5(v) || G.fora5(m.p90, 'ceil') < G.rodo5(v)) { mal++; console.error(`canvi ${quin}: ${v} cm s'escriu ${G.rodo5(v)}, fora de ${m.p10}…${m.p90}`); }
+// El canvi que s'escriu («≈ −10 cm») no pot quedar mai fora del marge que porta al costat («entre −9 i 0»), tampoc quan baixa o puja moltíssim:
+// fins al 24-12-2026, a un cim amb −75 cm en 7 dies hi deia «entre −45 i 0»
+const KC = require(path.join(arrel, 'dades/gruix_canvi.json'));
+for (const [quin, minim, pas] of [['dia', KC.dia.llindar, 5], ['set', KC.set.llindar, 5], ['dia', M.dia.llindar, 1], ['nova', M.dia.llindar, 1]]) {   // els cims, de 5 en 5; el mapa, d'1 en 1
+  for (let v = minim; v <= 400; v += 0.5) { for (const w of quin === 'nova' ? [v] : [v, -v]) {
+    const m = G.margeCanvi(KC[quin].marge, w), a = pas === 5 ? G.fora5(m.p10, 'floor') : Math.floor(m.p10), b = pas === 5 ? G.fora5(m.p90, 'ceil') : Math.ceil(m.p90), x = pas === 5 ? G.rodo5(w) : Math.round(w);
+    n++;
+    if (!(a <= x && x <= b && b - a >= pas)) { mal++; if (mal < 20) { console.error(`${quin}: ${w} cm s'escriu ${x}, fora de ${a}…${b}`); } }
   } }
 }
 // Historial per triar un dia passat (dades/gruix/dies/, scripts/gruix_dies.py): tantes dades com dies, i valors possibles
