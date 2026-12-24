@@ -48,9 +48,6 @@ def blanca(rel):
     im.info['transparency'] = bytes(alfa)
     desti = rel[:-4] + '_blanc.webp'
     im.convert('RGBA').save(os.path.join(ARREL, desti), lossless=True, method=6)
-    vell = os.path.join(ARREL, rel[:-4] + '_blanc.png')   # el format d'abans del 23-XII-2026
-    if os.path.exists(vell):
-        os.remove(vell)
     return desti
 
 
