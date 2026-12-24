@@ -591,8 +591,7 @@ function vigilaFluidesa() {
     if (mostres.length < 10 && !(suma > 500 && mostres.length >= 3)) { return; }   // 10 fotogrames o mig segon
     suma = 0;
     const m = mediana(mostres); mostres = [];
-    // Amb la cortina oberta hi ha dos relleus: si un graó no ha bastat, mentre et mous només es dibuixa la data de la dreta
-    if (m > 22 && compara && fluid.nivell > 1 && compara.lent()) { sobrat = false; } else if (m > 22 && fluid.nivell < NIVELLS_MOU.length - 1) {
+    if (m > 22 && fluid.nivell < NIVELLS_MOU.length - 1) {
       sobrat = false; sobrats = 0; calen = Math.min(32, calen * 2);
       canvia(Math.min(NIVELLS_MOU.length - 1, fluid.nivell + (m > 33 ? 2 : 1)));
     } else if (m < 18) { sobrat = true; }

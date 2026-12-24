@@ -10,7 +10,8 @@
 //  · moure la línia no recalcula cap peça: només torna a dibuixar el relleu;
 //  · el que costa és tornar a passar la malla del relleu i una textura més per peça.
 // Dos mapes de costat (el que fan altres visors) duplicarien les peces, la memòria i les descàrregues.
-// Si el mapa va just (lent()), mentre et mous es dibuixa només la data de la dreta, i la cortina torna quan pares.
+// Per això, mentre el mapa es mou es dibuixa només la data de la dreta, que costa el mateix que sense cortina, i la cortina torna quan pares.
+// Arrossegar la línia no mou el mapa: s'hi veuen sempre les dues dates.
 const PRE = 'cmp-', TALL = 'cmp-tall', DAVANT = 'ruta-punts';
 const PLANES = { background: 1, fill: 1, line: 1, raster: 1, hillshade: 1, 'color-relief': 1 };
 const FORA = { 'orto-hd': 1, neu: 1, neu2: 1, terreny: 1, gruix: 1 };   // la neu va a part; les capes de dades tanquen la comparació
@@ -19,15 +20,15 @@ const TXT = {
   ca: { a: 'Data de l\'esquerra', b: 'Data de la dreta', linia: 'Línia que separa les dues dates', valor: '{x}\u00a0% del mapa amb la data de l\'esquerra',
     temp: 'Temporada', aquesta: 'Aquesta temporada', altres: 'Els mateixos dies, altres anys', ultima: 'última',
     nota: '<b>Esquerra, {A}:</b> {x} de neu al Pirineu català. <b>Dreta, {B}:</b> {y}.', notaSense: '<b>Esquerra:</b> {A}. <b>Dreta:</b> {B}.',
-    setm: 'Són mapes setmanals de Sentinel-2: a cada punt hi ha l\'última observació sense núvols dels 14 dies anteriors, amb menys detall que la imatge de l\'última passada. Diuen on hi havia neu, no quanta ni com estava.' },
+    setm: 'Són mapes setmanals de Sentinel-2: a cada punt hi ha l\'última observació sense núvols dels 14 dies anteriors, amb menys detall que la imatge de l\'última passada. Diuen on hi havia neu, no quanta ni com estava. Mentre mous el mapa només es veu la data de la dreta.' },
   es: { a: 'Fecha de la izquierda', b: 'Fecha de la derecha', linia: 'Línea que separa las dos fechas', valor: '{x}\u00a0% del mapa con la fecha de la izquierda',
     temp: 'Temporada', aquesta: 'Esta temporada', altres: 'Los mismos días, otros años', ultima: 'última',
     nota: '<b>Izquierda, {A}:</b> {x} de nieve en el Pirineo catalán. <b>Derecha, {B}:</b> {y}.', notaSense: '<b>Izquierda:</b> {A}. <b>Derecha:</b> {B}.',
-    setm: 'Son mapas semanales de Sentinel-2: en cada punto está la última observación sin nubes de los 14 días anteriores, con menos detalle que la imagen de la última pasada. Dicen dónde había nieve, no cuánta ni cómo estaba.' },
+    setm: 'Son mapas semanales de Sentinel-2: en cada punto está la última observación sin nubes de los 14 días anteriores, con menos detalle que la imagen de la última pasada. Dicen dónde había nieve, no cuánta ni cómo estaba. Mientras mueves el mapa solo se ve la fecha de la derecha.' },
   en: { a: 'Date on the left', b: 'Date on the right', linia: 'Line between the two dates', valor: '{x}% of the map shows the date on the left',
     temp: 'Season', aquesta: 'This season', altres: 'Same days, other years', ultima: 'latest',
     nota: '<b>Left, {A}:</b> {x} of snow in the Catalan Pyrenees. <b>Right, {B}:</b> {y}.', notaSense: '<b>Left:</b> {A}. <b>Right:</b> {B}.',
-    setm: 'These are weekly Sentinel-2 maps: each point shows the last cloud-free observation of the previous 14 days, in less detail than the image of the latest pass. They show where there was snow, not how much or what it was like.' }
+    setm: 'These are weekly Sentinel-2 maps: each point shows the last cloud-free observation of the previous 14 days, in less detail than the image of the latest pass. They show where there was snow, not how much or what it was like. While you move the map, only the date on the right is shown.' }
 };
 const ESTIL = '.n3-cmp-linia{position:absolute;top:0;bottom:0;left:50%;width:0;pointer-events:none}' +
   '.n3-cmp-linia::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(8,17,32,.35),0 0 10px rgba(8,17,32,.45)}' +
@@ -39,7 +40,7 @@ const ESTIL = '.n3-cmp-linia{position:absolute;top:0;bottom:0;left:50%;width:0;p
   '.n3-cmp-dates select{pointer-events:auto;appearance:none;-webkit-appearance:none;max-width:48%;min-height:38px;padding:0 32px 0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.34);color:#fff;font:600 .92rem/1.2 inherit;font-family:inherit;cursor:pointer;text-overflow:ellipsis;' +
   'background:rgba(8,17,32,.78) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 12 12\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'1.8\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M2.5 4.5 6 8l3.5-3.5\'/%3E%3C/svg%3E") no-repeat right 12px center/12px}' +
   '.n3-cmp-dates select:focus-visible{outline:3px solid #ffd43b;outline-offset:1px}.n3-cmp-dates option,.n3-cmp-dates optgroup{color:#0a1628;background:#fff}' +
-  '.n3-cmp-on .n3-data,.n3-cmp-on .n3-llum{display:none}.n3-cmp-nomes .n3-cmp-linia{opacity:.35}.n3-cmp-nomes .n3-cmp-dates select:first-child{opacity:.45}' +
+  '.n3-cmp-on .n3-data,.n3-cmp-on .n3-llum{display:none}.n3-cmp-linia,.n3-cmp-dates select{transition:opacity .15s}.n3-cmp-nomes .n3-cmp-linia{opacity:0}.n3-cmp-nomes .n3-cmp-dates select:first-child{opacity:.35}' +
   '@media (max-width:700px){.n3-cmp-dates{padding-right:0}.n3-cmp-dates{gap:8px}.n3-cmp-dates select{flex:1 1 0;min-width:0;max-width:170px;min-height:44px;font-size:16px}.n3-cmp-on.n3-escena-caixa .maplibregl-ctrl-top-right{top:6rem}}' +
   // A les pantalles estretes l'any s'ha de llegir sencer
   '@media (max-width:385px){.n3-cmp-dates select{padding:0 22px 0 9px;background-position:right 8px center;background-size:10px}}@media (max-width:345px){.n3-cmp-dates select{padding:0 5px;background-image:none;text-align:center;text-align-last:center}}';
@@ -222,11 +223,13 @@ export function creaCompara(c, inici) {
     mou(limita((e.key === 'Home' ? 0 : e.key === 'End' ? 1 : retall.p + q) * w, w)); c.canvia();
   });
 
-  // ----- Si el mapa va just -----
+  // ----- Mentre el mapa es mou, una sola data -----
+  // La cortina torna un moment després de parar, perquè no faci pampallugues entre dos gestos seguits
   // (canviar la resolució també dispara movestart i moveend: aquests no compten, canviant)
-  let lleuger = false;
-  const comenca = () => { if (lleuger && !c.canviant()) { retall.nomes = true; escena.classList.add('n3-cmp-nomes'); } };
-  const para = () => { if (retall.nomes && !c.canviant()) { retall.nomes = false; escena.classList.remove('n3-cmp-nomes'); mapa.triggerRepaint(); } };
+  let espera = 0;
+  const comenca = () => { if (c.canviant()) { return; } clearTimeout(espera); retall.nomes = true; escena.classList.add('n3-cmp-nomes'); };
+  const torna = () => { if (viva && !mapa.isMoving()) { retall.nomes = false; escena.classList.remove('n3-cmp-nomes'); mapa.triggerRepaint(); } };
+  const para = () => { if (retall.nomes && !c.canviant()) { clearTimeout(espera); espera = setTimeout(torna, 300); } };
   mapa.on('movestart', comenca); mapa.on('moveend', para);
 
   // ----- Un moviment curt, el primer cop, perquè es vegi que la línia es mou -----
@@ -239,15 +242,15 @@ export function creaCompara(c, inici) {
     anim = requestAnimationFrame(pas);
   }
   omple(); escriu(); mou(retall.p);
+  if (mapa.isMoving()) { comenca(); }
   mapa.once('idle', ensenya);
 
   return {
     get estat() { return { a: tria.a, b: tria.b, p: Math.round(retall.p * 100) }; },
     posaData,
     refes: pintaNeu,             // ha canviat la llum de l'hora o els colors de la neu
-    lent() { if (lleuger) { return false; } lleuger = true; if (mapa.isMoving()) { comenca(); } return true; },
     tanca() {
-      viva = false; atura(); cancelAnimationFrame(penja);
+      viva = false; atura(); clearTimeout(espera); cancelAnimationFrame(penja);
       mapa.off('styledata', segueix); mapa.off('movestart', comenca); mapa.off('moveend', para); mapa.off('render', refeta); mapa.off('idle', ensenya);
       treuRetall();
       mapa.getStyle().layers.filter((l) => l.id.startsWith(PRE)).forEach((l) => mapa.removeLayer(l.id));
