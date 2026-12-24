@@ -318,6 +318,7 @@ html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
   .lab-pro { display: block; margin: 0; text-align: right; font-size: var(--t-s); }
   .lab-pro a { display: inline-flex; align-items: center; gap: 5px; padding: 6px 2px; color: var(--suau); text-decoration: none; }
   .lab-pro a:hover, .lab-pro a:focus-visible { color: var(--neu-text, var(--neu)); text-decoration: underline; }
+  .lab-pro span { display: block; color: var(--suau); }
   .lab-pro svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }
 @media (min-width: 1180px) { .lab-pro { float: right; margin-top: -36px; } }

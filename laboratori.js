@@ -1290,6 +1290,29 @@
     if (location.hash.replace('#', '') !== adreca() && llegeixAdreca()) { posaMode(E.m); }
   });
 
+  // Zona Pro: no sempre és oberta. Es mira si respon abans d'anar-hi, perquè ningú acabi en una pàgina d'error del navegador
+  var pro = document.querySelector('.lab-pro a'), avisPro = $('pro-avis');
+  if (pro && avisPro) {
+    var mirant = false;
+    pro.addEventListener('click', function (e) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
+      e.preventDefault();
+      if (mirant) { return; }
+      mirant = true; avisPro.textContent = '';
+      var senyal = new Image(), espera = setTimeout(function () { fet(false); }, 8000);
+      var lent = setTimeout(function () { avisPro.textContent = tt('Connectant…'); }, 600);
+      function fet(respon) {
+        if (!mirant) { return; }
+        mirant = false; clearTimeout(espera); clearTimeout(lent); senyal.onload = senyal.onerror = null;
+        avisPro.textContent = respon ? '' : tt('Ara mateix no està disponible. Torna-ho a provar més tard.');
+        if (respon) { location.href = pro.href; }
+      }
+      senyal.onload = function () { fet(true); }; senyal.onerror = function () { fet(false); };
+      senyal.referrerPolicy = 'no-referrer';
+      senyal.src = new URL('/pro/peces/carena.svg', pro.href).href + '?t=' + Date.now();
+    });
+  }
+
   Promise.all([dadesNeu.resum(), dadesNeu.serie(),
     carrega('dades/swe_alta.json').catch(function () { return null; }), carrega('dades/validacio.json').catch(function () { return null; })]).then(function (r) {
     D.resum = r[0]; D.serie = r[1]; D.alta = r[2] && r[2].temporades && Object.keys(r[2].temporades).length ? r[2] : null; D.valid = r[3];
