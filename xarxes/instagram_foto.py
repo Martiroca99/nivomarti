@@ -116,10 +116,19 @@ def lletra(pes, mida):
 
 
 # ---------------------------------------------------------------- reel: 28 hiverns en deu segons
+def hiverns_nets():
+    """({dia: % nevat} de les fotos netes, els dies que guanyen: a un punt o menys del màxim, que és massa poc per triar)."""
+    p = {d: v for d, v in landsat().items() if d not in NO_NETES}
+    return p, sorted(d for d in p if p[d] >= max(p.values()) - 1)
+
+
+def text_guanya(dies):
+    return ('Empat: %s i %s' % (', '.join(d[:4] for d in dies[:-1]), dies[-1][:4])) if len(dies) > 1 else 'Guanya el %s' % dies[0][:4]
+
+
 def reel_hiverns(D, cami):
-    pcts = landsat()
-    dies = sorted(pcts)
-    millors = sorted(sorted(dies, key=lambda d: -pcts[d])[:3])
+    pcts, millors = hiverns_nets()
+    dies, N = sorted(pcts), len(millors)
     msk = degradat(W, H, 620, 1040)
     fotos = [fosc(foto_landsat(d), msk) for d in dies]
     base = Image.new('RGB', (W, H))
@@ -136,31 +145,30 @@ def reel_hiverns(D, cami):
         n = round((i + 1) * pas * FPS) - fi
         fi += n
         v.fotograma(im, n)
-    # resposta: les tres fotos amb més neu, de costat
-    marge = max(pcts.values()) - min(pcts[d] for d in millors)
-    assert marge <= 1, "ja no hi ha empat: cal refer el text de la resposta"
+    # resposta: les fotos amb més neu, de costat
     tires = []
     for d in millors:
-        x0 = (CAIXA[0] + CAIXA[2]) // 2 - 215
-        tires.append(foto_landsat(d, W // 3, H, (x0, CAIXA[1], x0 + 216, CAIXA[3])))
-    for k in range(4):
+        w = 647 // N
+        x0 = (CAIXA[0] + CAIXA[2] - w) // 2
+        tires.append(foto_landsat(d, W // N, H, (x0, CAIXA[1], x0 + w, CAIXA[3])))
+    for k in range(N + 1):
         im = Image.new('RGB', (W, H), (5, 12, 26))
         for j, t in enumerate(tires[:k]):
-            im.paste(t, (j * W // 3, 0))
+            im.paste(t, (j * W // N, 0))
         im = fosc(im, msk)
         dr = ImageDraw.Draw(im)
-        for j in range(1, 3):
-            dr.line((j * W // 3, 0, j * W // 3, H), fill=(5, 12, 26), width=6)
+        for j in range(1, N):
+            dr.line((j * W // N, 0, j * W // N, H), fill=(5, 12, 26), width=6)
         I.signatura(dr, y=190)
-        titular(dr, 236, ['Triple empat!' if k == 3 else 'Doncs…'], 128, colors=(GROC,))
+        titular(dr, 236, [text_guanya(millors) if k == N else 'Doncs…'], 128, colors=(GROC,))
         for j, d in enumerate(millors[:k]):
-            cx = j * W // 3 + W // 6
+            cx = j * W // N + W // N // 2
             dr.text((cx, 1180), d[:4], font=lletra('InterDisplay-ExtraBold', 124), fill=BLANC, anchor='ma')
             dr.text((cx, 1312), '%d %%' % pcts[d], font=lletra('InterDisplay-Bold', 84), fill=GROC, anchor='ma')
             dr.text((cx, 1420), '%d %s' % (int(d[8:]), I.MES[int(d[5:7]) - 1]), font=lletra('InterDisplay-SemiBold', 42), fill=SUAU, anchor='ma')
-        if k == 3:
+        if k == N:
             dr.text((76, 392), 'Terreny amb neu a cada foto', font=lletra('InterDisplay-SemiBold', 50), fill=BLANC)
-        v.fotograma(im, round(.375 * FPS) if k < 3 else round(3.4 * FPS))
+        v.fotograma(im, round(.375 * FPS) if k < N else round(3.4 * FPS))
     return v.tanca()
 
 
@@ -246,10 +254,10 @@ def aclareix(im):
 class Zoom:
     """Enquadra el Pirineu sencer (mapa_rgb, uns 48 m/px) i, a sobre, la foto del cim a 10 m amb la vora difuminada."""
 
-    def __init__(self, D, cid):
+    def __init__(self, D, cid, foto=None, marge=90):
         c = D.llocs['cims'][cid]
         self.mapa = Image.open(os.path.join(I.ARREL, 'dades/mapa_rgb.jpg')).convert('RGB')
-        self.foto = aclareix(Image.open(os.path.join(I.ARREL, 'dades/cims_foto/%s.webp' % cid)).convert('RGB'))
+        self.foto = foto or aclareix(Image.open(os.path.join(I.ARREL, 'dades/cims_foto/%s.webp' % cid)).convert('RGB'))
         self.px, self.py = D.xy(c['lat'], c['lon'], *self.mapa.size)
         (_, oest), (_, est) = D.lim
         self.m_mapa = math.radians(est - oest) * R_TERRA * math.cos(math.radians(c['lat'])) / self.mapa.width
@@ -262,8 +270,8 @@ class Zoom:
         caixa = (max(0, caixa[0]), max(0, caixa[1]), min(self.mapa.width, caixa[2]), min(self.mapa.height, caixa[3]))     # sense la part que surt del mapa
         self.mapa = self.mapa.point(lut_igualada(self.mapa.crop([round(k) for k in caixa]), self.foto))
         m = Image.new('L', self.foto.size, 0)
-        ImageDraw.Draw(m).rectangle((90, 90, m.width - 90, m.height - 90), fill=255)
-        self.vora = m.filter(ImageFilter.GaussianBlur(40))
+        ImageDraw.Draw(m).rectangle((marge, marge, m.width - marge, m.height - marge), fill=255)
+        self.vora = m.filter(ImageFilter.GaussianBlur(marge * 4 // 9))
         self.inici = min(self.mapa.height / H, self.mapa.width / W) * self.m_mapa
 
     def fotograma(self, escala, cy=.46):
@@ -542,16 +550,16 @@ def dia_(d):
 
 
 def text_hiverns():
-    p = landsat()
-    dies = sorted(p, key=lambda d: (-p[d], d))[:3]
+    p, dies = hiverns_nets()
     menys = min(p, key=p.get)
     return ("Quina foto té més neu? Para el vídeo quan creguis que l'has trobada. 👇\n\n"
             'Són %d fotos de satèl·lit del mateix tros de Pirineu, del 1985 al 2021. Una per hivern, menys els hiverns en què no hi ha cap foto prou '
-            'neta.\n\nI la resposta és un triple empat:\n%s\n\n'
-            "Un punt de diferència és massa poc per triar un guanyador. A l'altre extrem hi ha el %s, amb un %d %%.\n\n"
+            'neta.\n\nI la resposta: %s.\n%s\n\n'
+            "%sA l'altre extrem hi ha el %s, amb un %d %%.\n\n"
             'Compte: cada foto és un sol dia, no tot l\'hivern, i per això no serveix per dir si ara neva més o menys que abans. El percentatge és '
             "de les set zones que seguim, i el vídeo n'ensenya un tros.\n\nQuin d'aquests hiverns recordes tu?\n\n📷 Landsat (USGS/NASA)"
-            % (len(p), '\n'.join('· %s: %d %%' % (dia_(d), p[d]) for d in sorted(dies)), dia_(menys), p[menys]))
+            % (len(p), text_guanya(dies)[0].lower() + text_guanya(dies)[1:], '\n'.join('· %s: %d %%' % (dia_(d), p[d]) for d in dies),
+               'Un punt de diferència és massa poc per triar un guanyador. ' if len(dies) > 1 else '', dia_(menys), p[menys]))
 
 
 def text_cortina(k, regio, a, b):
@@ -627,23 +635,25 @@ def peces_del_dia(D):
 PORTADA_MS = {'cim': 6500, 'hiverns': 3200, 'cortina': 1800}
 
 
-def fes(D, out, clau, arg, nom=None):
-    """Fa una peça. Retorna (fitxers, text del peu amb etiquetes, errors de la revisió)."""
+def fes(D, out, clau, arg, nom=None, dibuix=None):
+    """Fa una peça. Retorna (fitxers, text del peu amb etiquetes, errors de la revisió).
+    dibuix: un altre estil amb les mateixes funcions (instagram_carena_dades.Estil)."""
+    X = dibuix or sys.modules[__name__]
     k = (dt.date.fromisoformat(D.dia) - INICI).days
     cami = os.path.join(out, nom or 'reel_%s.mp4' % clau)
     V.LLAVOR[0] = 1 if clau == 'hiverns' else abs(k) * 2 + (clau == 'cortina')      # la 1 va a 80 ppm, com els canvis de foto
     if clau == 'hiverns':
-        errors, text = reel_hiverns(D, cami), text_hiverns()
+        errors, text = X.reel_hiverns(D, cami), text_hiverns()
     elif clau == 'cortina':
-        errors, text = reel_cortina(D, cami, *arg), text_cortina(k, *arg)
+        errors, text = X.reel_cortina(D, cami, *arg), text_cortina(k, *arg)
     elif clau == 'cim':
-        errors, text = reel_cim(D, cami, arg), text_cim(D, k, arg)
+        errors, text = X.reel_cim(D, cami, arg), text_cim(D, k, arg)
     elif clau == 'carrusel_cims':
-        errors, text = carrusel_cims(D, out, arg), text_carrusel_cims(D, arg)
+        errors, text = X.carrusel_cims(D, out, arg), text_carrusel_cims(D, arg)
     elif clau == 'carrusel_hiverns':
-        errors, text = carrusel_hiverns(D, out, arg), text_carrusel_hiverns(arg)
+        errors, text = X.carrusel_hiverns(D, out, arg), text_carrusel_hiverns(arg)
     else:
-        errors, text = carrusel_zones(D, out), text_carrusel_zones(D)
+        errors, text = X.carrusel_zones(D, out), text_carrusel_zones(D)
     errors = errors + ['peu: ' + x for x in R.revisa_text(text, I.AVUI_IMG[0], I.NOMS[0])]
     text += '\n\n#LaNeuEnXifres #Pirineu #Muntanya ' + ('#Cims #Endevina' if 'cim' in clau else '#Neu #Sentinel2' if clau == 'carrusel_zones' else '#Neu #Landsat')
     fitxers = ['carrusel_%d.jpg' % (i + 1) for i in range(MIDA_CARRUSEL)] if clau.startswith('carrusel') else [os.path.basename(cami)]

@@ -1635,16 +1635,16 @@ document.addEventListener('click', function (e) {
   a.setAttribute('href', h.replace(/([=~])([a-z0-9_]+)\.\d+\./g, '$1$2.' + i + '.').replace(/([#&])z=\d+/, '$1z=' + i));
 });
 
-// Novetat: avís flotant del Laboratori de dades (es pot tancar i no torna a sortir; caduca sol)
+// Novetat: avís flotant del mapa de gruix de neu (es pot tancar i no torna a sortir; caduca sol)
 (function () {
-  var CLAU = 'novetat-lab', FI = new Date(2027, 1, 1);
+  var CLAU = 'novetat-gruix', FI = new Date(2027, 1, 1);
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { nou: 'Novetat', t: 'Laboratori de dades', d: 'Compara zones, temporades i fonts, i fes el teu gràfic', vull: 'Prova-ho', tanca: 'Tanca l\'avís' },
-    es: { nou: 'Novedad', t: 'Laboratorio de datos', d: 'Compara zonas, temporadas y fuentes, y haz tu gráfico', vull: 'Pruébalo', tanca: 'Cierra el aviso' },
-    en: { nou: 'New', t: 'Data lab', d: 'Compare zones, seasons and sources, and make your own chart', vull: 'Try it', tanca: 'Close notice' }
+    ca: { nou: 'Novetat', t: 'Gruix de neu, estimat', d: 'Quants centímetres hi ha a cada lloc. Entre estacions és una estimació', vull: 'Mira-ho', tanca: 'Tanca l\'avís' },
+    es: { nou: 'Novedad', t: 'Espesor de nieve, estimado', d: 'Cuántos centímetros hay en cada lugar. Entre estaciones es una estimación', vull: 'Míralo', tanca: 'Cierra el aviso' },
+    en: { nou: 'New', t: 'Snow depth, estimated', d: 'How many centimetres there are at each place. Between stations it is an estimate', vull: 'See it', tanca: 'Close notice' }
   }[lang];
-  if (!T || new Date() > FI || /laboratori\.html$/.test(location.pathname) || document.body.classList.contains('sense-novetat')) { return; }
+  if (!T || new Date() > FI || document.getElementById('boto-gruix') || document.body.classList.contains('sense-novetat')) { return; }   // on hi ha el botó «Gruix de neu» (portada, Andorra) ja es veu
   try { if (localStorage.getItem(CLAU) === 'vist') { return; } } catch (e) { return; }
   if (window.matchMedia('(display-mode: standalone)').matches && !document.querySelector('footer')) { return; }
   // Qui arriba de fora (Instagram, Google, un enllaç) primer ha de veure les xifres: l'avís només surt navegant dins el web
@@ -1653,7 +1653,7 @@ document.addEventListener('click', function (e) {
     if (document.querySelector('.avis-app, .guia-app')) { return; }   // no se superposa a l'avís d'instal·lar l'app
     var a = document.createElement('a');
     a.className = 'novetat';
-    a.href = (lang === 'ca' ? '' : lang + '/') + 'laboratori.html';
+    a.href = (lang === 'ca' ? './' : lang + '/') + '#gruix';
     a.innerHTML = '<span class="novetat-xip">' + T.nou + '</span><span class="novetat-text"><b>' + T.t + '</b><span>' + T.d + '</span></span>' +
       '<span class="novetat-vull">' + T.vull + ' →</span><button type="button" class="novetat-tanca" aria-label="' + T.tanca + '" title="' + T.tanca + '">×</button>';
     var marca = function () { try { localStorage.setItem(CLAU, 'vist'); } catch (e) {} };
