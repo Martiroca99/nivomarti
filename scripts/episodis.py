@@ -67,6 +67,8 @@ import glob
 import json
 import os
 
+from modis_original import original
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOT = "Tota l'àrea"
 OEST = ['Aran - Franja Nord de la Pallaresa', 'Ribagorçana - Vall Fosca']
@@ -380,7 +382,7 @@ def main():
             t = json.load(fh)
         if t.get('exemple') or not t.get('modis'):
             continue
-        temps.append(Temporada(t, resum['arees_km2'], zones))
+        temps.append(Temporada(original(t), resum['arees_km2'], zones))
     per_l, per_z = soroll(temps)
     llindar_neu = pctl(per_l[L_REF], P_NEU)
     llindar_fusio = {L: pctl(v, P_FUSIO) for L, v in per_l.items()}

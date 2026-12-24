@@ -364,8 +364,8 @@ def desembre(temps, zones, completes):
             mana = True
         else:
             nb_b, nb_a = len(baixos['baix']), len(baixos['alt'])
-            frase = ('El desembre no mana: de %d desembres amb poca neu, %s%d van acabar amb un abril pobre i %d '
-                     'amb un abril dels més nevats.' % (nb, 'només ' if nb_b <= nb / 3 else '', nb_b, nb_a))
+            frase = ('El desembre no mana: de %d desembres amb poca neu, %s%d %s amb un abril pobre i %d '
+                     'amb un abril dels més nevats.' % (nb, 'només ' if nb_b <= nb / 3 else '', nb_b, 'va acabar' if nb_b == 1 else 'van acabar', nb_a))
             mana = False
         # Mes (novembre-març) que més s'assembla a l'abril, si la correlació és positiva i significativa
         cand = [(mat_r[i][ai], mat_p[i][ai], NOM_MES[i]) for i in range(ai)
