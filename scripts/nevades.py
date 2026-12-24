@@ -2,6 +2,7 @@
 """Una fitxa per a cada nevada de l'hivern (cronica.html, «Les nevades d'aquest hivern»; fitxa-nevada.js). No fa servir Earth Engine.
 
   python scripts/nevades.py            la temporada en curs (actualitza.yml, cada matí, després de gruix_dies.py)
+  python scripts/nevades.py --tot      totes les temporades des del 2021 (les passades no canvien: només cal si canvia el càlcul)
   python scripts/nevades.py --prova    torna a mesurar l'error del mapa i el desa a qualitat/gruix/prova_nevades.json
 
 Llegeix dades/gruix/dies/AAAA.json (gruix del migdia de cada estació). Escriu
@@ -214,7 +215,7 @@ def fitxa(ini, n, G, noms, Q, a, b):
     X = np.array([G[e['codi']][a:b + 1] for e in altes])
     X = X[np.isfinite(X).all(1)] if len(X) else X
     puja = np.diff(X, axis=1).mean(0) if len(X) >= 5 else None
-    r = {'id': dia(a), 'inici': dia(a), 'fi': dia(b), 'dies': b - a, 'en_curs': b >= n - 1 - PAUSA, 'est': files}
+    r = {'id': dia(a), 'inici': dia(a), 'fi': dia(b), 'dies': b - a, 'en_curs': b >= n - 1 - PAUSA and dt.date.today() <= ini + dt.timedelta(days=n + 7), 'est': files}
     if len(altes) >= 5:
         r['altes'] = {'n': len(altes), 'cm': round(float(np.mean([e['cm'] for e in altes]))), 'abans': round(float(np.mean([e['abans'] for e in altes])))}
     if puja is not None and b - a > 1:
@@ -229,10 +230,15 @@ def fitxa(ini, n, G, noms, Q, a, b):
 
 
 def main():
-    any_ = max(int(f[:4]) for f in os.listdir(DIES))
+    anys = sorted(int(f[:4]) for f in os.listdir(DIES))
     os.makedirs(SORTIDA, exist_ok=True)
-    ini, n, G, noms = temporada(any_)
     Q = Graella()
+    for any_ in anys if '--tot' in sys.argv else anys[-1:]:
+        fes(any_, Q)
+
+
+def fes(any_, Q):
+    ini, n, G, noms = temporada(any_)
     f = os.path.join(SORTIDA, 'relleu.webp')
     if not os.path.exists(f):
         desa('relleu.webp', relleu(Q))
