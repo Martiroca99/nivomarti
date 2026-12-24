@@ -29,9 +29,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=29aa336f">
+  <link rel="stylesheet" href="estil.min.css?v=b7191806">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
+  @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=34">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -637,12 +638,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p><b>Els hiverns de MODIS des del 2024-25, a part</b></p>
   <p id="mh-resum"></p>
   <p id="mh-causa">La causa més probable és que els satèl·lits de MODIS han canviat d'hora: a l'hivern passen amb el sol més baix i a l'ombra veuen neu on no n'hi ha.</p>
+  <p id="mh-correccio">Per això, des del 2024-25, Clima i tendències fa servir VIIRS de novembre a febrer.</p>
+  <p id="mh-error"></p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-hiverns">
     <thead><tr><th>De novembre a febrer</th><th class="n">Tota l'àrea</th><th class="n">Vessant nord del Cadí</th><th class="n">Encert de MODIS</th><th class="n">Encert de Sentinel-2</th></tr></thead>
     <tbody></tbody>
   </table></div>
   <details class="plec"><summary>Com llegir la taula</summary>
-  <p class="nota-grafic"><b>Tota l'àrea i vessant nord del Cadí:</b> punts de superfície nevada que MODIS (Terra i Aqua, la sèrie de Clima i tendències) dona de més que Sentinel-2. Només hi compten els dies que tots dos veuen almenys la meitat del terreny.</p>
+  <p class="nota-grafic"><b>Tota l'àrea i vessant nord del Cadí:</b> punts de superfície nevada que MODIS (Terra i Aqua, sense corregir) dona de més que Sentinel-2. «Corregida» és la sèrie de Clima i tendències, amb VIIRS. Només hi compten els dies que tots dos veuen almenys la meitat del terreny.</p>
   <p class="nota-grafic"><b>Encert:</b> % de dies que cada satèl·lit coincideix amb les estacions, els mateixos dies i als mateixos llocs. Aquí MODIS és només Terra.</p>
   <p class="nota-grafic"><span id="mh-estacions"></span> <span id="mh-2024"></span></p>
   </details>
@@ -776,9 +779,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=188"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=35" defer></script>
+<script src="validacio.js?v=36" defer></script>
 </body>
 </html>

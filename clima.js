@@ -374,10 +374,10 @@
     } else if (enCurs && iu >= 0) {
       var d = dataIdx(t, iu), v = mz.total[iu];
       document.getElementById('k-sup').innerHTML = num(v * area / 100) + '<span class="unitat">km²</span>';
-      document.getElementById('k-sup-d').textContent = num(v) + '\u00a0% de la zona el ' + dataCurta(d) + ' (MODIS)';
+      document.getElementById('k-sup-d').textContent = num(v) + '\u00a0% de la zona el ' + dataCurta(d) + ' (' + fontNeu(t, d) + ')';
     } else {
       document.getElementById('k-sup').innerHTML = num(ind.sup_max_km2) + '<span class="unitat">km²</span>';
-      document.getElementById('k-sup-d').textContent = ind.data_max ? 'màxim de la temporada, el ' + dataLlarga(ind.data_max) + ' (MODIS)' : '';
+      document.getElementById('k-sup-d').textContent = ind.data_max ? 'màxim de la temporada, el ' + dataLlarga(ind.data_max) + ' (' + fontNeu(t, ind.data_max) + ')' : '';
     }
     // Xifra: aigua
     var ez = (t.era5 || {})[zona] || {}, clS = (resum.clima[zona] || {}).swe, iw = ultimIdx(ez.swe), aa = enCurs ? araAigua(zona, t.temporada) : null;
@@ -409,7 +409,7 @@
       var dif = Math.round(acum - acumM);
       // MODIS (context de llarg termini): sempre amb la font i el període, perquè no es confongui amb el «% de l'habitual» de Sentinel-2
       document.getElementById('k-dies-d').textContent = (!ok ? 'des de l\'1 d\'octubre' :
-        (dif === 0 ? 'com la mitjana ' + periode() : (Math.abs(dif) + (Math.abs(dif) === 1 ? ' dia' : ' dies') + (dif > 0 ? ' més' : ' menys') + ' que la mitjana ' + periode())) + (enCurs ? ' a aquesta data' : '')) + ' (MODIS)';
+        (dif === 0 ? 'com la mitjana ' + periode() : (Math.abs(dif) + (Math.abs(dif) === 1 ? ' dia' : ' dies') + (dif > 0 ? ' més' : ' menys') + ' que la mitjana ' + periode())) + (enCurs ? ' a aquesta data' : '')) + (t.modis.correccio ? ' (MODIS i VIIRS)' : ' (MODIS)');
     }
     // Xifra: isoterma
     var xs = t.xema && t.xema.isoterma, ii = ultimIdx(xs);
@@ -438,7 +438,7 @@
       var mm2 = climaDia(cl.mitjana, dd), p10 = climaDia(cl.p10, dd), p90 = climaDia(cl.p90, dd);
       if (mm2) {
         // Sense xifres pròpies d'avui (les d'avui són les de Sentinel-2, a dalt): MODIS només situa la temporada entre les del 2000 ençà
-        txt = 'Segons MODIS, el ' + dataLlarga(dd) + ' la temporada ' + (vv > p90 ? 'era de les més nevades des del 2000 en aquesta data.' :
+        txt = 'Segons ' + fontNeu(t, dd) + ', el ' + dataLlarga(dd) + ' la temporada ' + (vv > p90 ? 'era de les més nevades des del 2000 en aquesta data.' :
               vv < p10 ? 'era de les que tenien menys neu des del 2000 en aquesta data.' : vv >= mm2 ? 'estava dins del que passa 8 anys de cada 10, per sobre de la mitjana.' :
               'estava dins del que passa 8 anys de cada 10, per sota de la mitjana.');
       }
@@ -450,13 +450,19 @@
     if (cl && txt) {
       var nota = function (t) { var s = document.createElement('span'); s.textContent = ' ' + t; tSca.appendChild(s); };
       if (t.modis.clar && ig != null && t.modis.clar[ig] != null && t.modis.clar[ig] < 50) { nota(textNuvols(t, ig)); }
-      if (contradiu(t, zona)) { nota('En aquesta zona MODIS i Sentinel-2 diuen coses contràries: val la xifra de Sentinel-2.'); }
+      if (contradiu(t, zona)) { nota('En aquesta zona ' + fontNeu(t) + ' i Sentinel-2 diuen coses contràries: val la xifra de Sentinel-2.'); }
     }
+  }
+  // Satèl·lit d'un dia (sense data, de l'últim amb dada): als hiverns des del 2024-25 és VIIRS (modis.correccio, scripts/clima_viirs.py)
+  function fontNeu(t, data) {
+    var k = t.modis.correccio; data = data || dataIdx(t, ultimIdx(t.modis.zones[ZONA_TOTA].total));
+    return k && data >= k.des_de && data <= k.fins ? 'VIIRS' : 'MODIS';
   }
   // Dia amb núvols: entre dos dies clars el valor s'interpola; si encara no n'hi ha cap de posterior, es repeteix l'últim
   function textNuvols(t, i) {
-    return t.modis.clar.slice(i).some(function (v) { return v >= 50; }) ? 'Aquell dia hi havia núvols i el valor de MODIS és interpolat.' :
-      'Els últims dies hi havia núvols: MODIS hi repeteix el valor de l\'últim dia clar.';
+    var f = fontNeu(t, dataIdx(t, i));
+    return t.modis.clar.slice(i).some(function (v) { return v >= 50; }) ? 'Aquell dia hi havia núvols i el valor de ' + f + ' és interpolat.' :
+      'Els últims dies hi havia núvols: ' + f + ' hi repeteix el valor de l\'últim dia clar.';
   }
   // MODIS per sobre de la seva mitjana mentre Sentinel-2 no arriba a la meitat de l'habitual (només per avisar: no canvia cap xifra)
   function contradiu(t, zona) {
@@ -519,7 +525,7 @@
     // veu una mica més o menys de neu, i la unió faria un salt fals)
     { k: 'landsat', nom: 'Neu des del 1984', unitat: '%', unitatPendent: 'punts', beta: true, etiqueta: 'Neu mitjana', titol: 'Neu mitjana de l\'hivern amb Landsat', desc: 'Part del terreny per sobre dels 1.000\u00a0m que està nevada, de mitjana, de l\'1 de novembre al 31 de maig.',
       context: 'La sèrie acaba l\'hivern 2020-21, i només es pot comparar amb ella mateixa: cada satèl·lit veu una mica més o menys de neu.' },
-    { k: 'sup_max_km2', nom: 'Superfície màxima', unitat: 'km²', titol: 'Superfície nevada màxima', desc: 'La superfície nevada més gran de la temporada (MODIS).' },
+    { k: 'sup_max_km2', nom: 'Superfície màxima', unitat: 'km²', titol: 'Superfície nevada màxima', desc: 'La superfície nevada més gran de la temporada (MODIS i VIIRS).' },
     { k: 'swe_max_hm3', nom: 'Aigua màxima', unitat: 'hm³', titol: 'Màxim d\'aigua a la neu', desc: 'El màxim d\'aigua emmagatzemada a la neu de la temporada (ERA5-Land).' },
     { k: 'neu_caiguda_mm', nom: 'Neu caiguda', unitat: 'mm', titol: 'Neu caiguda (mm d\'aigua)', desc: 'Total de neu caiguda a la temporada, en mm d\'aigua (ERA5-Land).' },
     { k: 'fusio', nom: 'Data de fusió', unitat: '', data: true, titol: 'Data en què es fon la meitat de la neu', desc: 'Primer dia en què la superfície nevada baixa definitivament per sota de la meitat del màxim. Com més amunt, més tard es fon.' },
@@ -1015,10 +1021,15 @@
       // Els avisos surten de la temporada en curs, que pot no ser la triada a dalt
       temporada(actual).then(function (tA) {
         if (selZ.value !== zona || !tit.lastChild || tit.lastChild.className !== 'sem-font') { return; }
+        if (fontNeu(tA, ez.data) === 'VIIRS') { tit.lastChild.textContent = 'Dada del ' + dataCurta(ez.data) + ' (VIIRS).'; }
         var cl = tA.modis.clar, i = cl ? Math.round((parseData(ez.data) - parseData(tA.inici)) / 86400000) : -1;
         if (i >= 0 && cl[i] != null && cl[i] < 50) { span(tit, ' '); span(tit, textNuvols(tA, i), 'sem-font sem-avis'); }
-        if (contradiu(tA, zona)) { span(tit, ' '); span(tit, 'En aquesta zona MODIS i Sentinel-2 diuen coses contràries: val la xifra de Sentinel-2.', 'sem-font sem-avis'); }
-        else if (ind.zones.some(function (z) { return contradiu(tA, z); })) { span(tit, ' '); span(tit, 'Aquesta temporada MODIS dona força més neu que Sentinel-2 en algunes zones: ho estem revisant.', 'sem-font sem-avis'); }
+        if (contradiu(tA, zona)) { span(tit, ' '); span(tit, 'En aquesta zona ' + fontNeu(tA) + ' i Sentinel-2 diuen coses contràries: val la xifra de Sentinel-2.', 'sem-font sem-avis'); }
+        else if (ind.zones.some(function (z) { return contradiu(tA, z); })) { span(tit, ' '); span(tit, 'Aquesta temporada ' + fontNeu(tA) + ' dona força més neu que Sentinel-2 en algunes zones: hi val la xifra de Sentinel-2.', 'sem-font sem-avis'); }
+        // Amb VIIRS contra una referència de MODIS, un rècord just no és segur: indicadors_neu.py el deixa en «extrema»
+        if (tA.modis.correccio && ind.zones.some(function (z) { return av[z] && av[z].classe === '3' && av[z].percentil === 0; })) {
+          span(tit, ' '); span(tit, 'De novembre a febrer les dades són de VIIRS i no de MODIS: per això no es donen rècords de poca neu.', 'sem-font sem-avis');
+        }
       }, function () {});
     }
     // Franja: una fila per zona (la de dalt, tot el Pirineu), un color per dia
@@ -1058,7 +1069,7 @@
       nota.push((seqTemp === actual ? 'Aquesta temporada, fins ara: ' : 'Temporada ' + nomTemp(seqTemp) + ': ') + dd(ez2.dies_s1 || 0) + ' en sequera moderada o pitjor.');
       if (ez2.tirada_max > 1) { nota.push('La tirada més llarga, ' + num(ez2.tirada_max) + ' dies seguits (del ' + dataCurta(ez2.tirada_max_dates[0]) + ' al ' + dataCurta(ez2.tirada_max_dates[1]) + ').'); }
     }
-    nota.push('Comparat amb ' + (seqTemp === actual ? S.n_referencia.actual : S.n_referencia.passades) + ' temporades completes des del 2000 (MODIS, context).');
+    nota.push('Comparat amb ' + (seqTemp === actual ? S.n_referencia.actual : S.n_referencia.passades) + ' temporades completes des del 2000 (MODIS i VIIRS, context).');
     frases(document.getElementById('t-seq'), nota);
   }
   document.addEventListener('click', function (e) {
@@ -1104,7 +1115,7 @@
         title: function (it) { return it.length ? 'Temporada ' + nomTemp(it[0].raw.a) : ''; },
         label: function (it) { return 'Hivern: ' + num(it.raw.x, 1) + '\u00a0°C · ' + num(it.raw.y) + ' dies de neu'; } } } },
       scales: { x: { type: 'linear', title: { display: true, text: 'Temperatura mitjana de l\'hivern, des.–febr. (°C, ERA5-Land)' }, ticks: { callback: function (q) { return num(q, 1); } } },
-                y: { title: { display: true, text: 'Dies de neu (MODIS)' } } } }) });
+                y: { title: { display: true, text: 'Dies de neu (MODIS i VIIRS)' } } } }) });
     var nota = ['Cada punt és una temporada completa (' + r.n + ').'];
     if (r.mostra) { nota.push('És el que ha passat des del 2000, no una projecció: els hiverns càlids solen ser també més secs, i la recta barreja totes dues coses.'); }
     if (ac && ac.t_hivern_fins_ara != null) { nota.push(ac.dies_t < 62 ? 'La línia discontínua és l\'hivern en curs: amb ' + ac.dies_t + ' dies, encara no es pot comparar.' : 'La línia discontínua és la temperatura de l\'hivern en curs fins ara (provisional).'); }
@@ -1113,7 +1124,7 @@
     if (r.mostra) { mes.push('Correlació r = ' + num(r.r, 2) + ', p ' + pv(r.p) + '.'); mes.push('Interval de confiança del 95\u00a0% del pendent per bootstrap (' + num(r.bootstrap.repliques) + ' rèpliques): entre ' + signe(r.ic95[0], 1) + ' i ' + signe(r.ic95[1], 1) + ' dies per grau.'); }
     if (sm) { mes.push(sm.mostra ? 'Superfície màxima: ' + signe(sm.pendent, 0) + '\u00a0km² per grau (p ' + pv(sm.p) + ').' : 'Superfície màxima: sense relació clara amb la temperatura (p ' + pv(sm.p) + ').'); }
     if (fu) { mes.push(fu.mostra ? 'Data de fusió: ' + signe(fu.pendent, 0) + ' dies per grau (p ' + pv(fu.p) + ').' : 'Data de fusió: sense relació clara amb la temperatura (p ' + pv(fu.p) + ').'); }
-    mes.push('Temperatura: mitjana de desembre a febrer d\'ERA5-Land a la zona. Dies de neu: dies que, de mitjana, un punt de la zona ha estat nevat (MODIS).');
+    mes.push('Temperatura: mitjana de desembre a febrer d\'ERA5-Land a la zona. Dies de neu: dies que, de mitjana, un punt de la zona ha estat nevat (MODIS i VIIRS).');
     frases(document.getElementById('grau-mes'), mes);
   }
 
@@ -1121,12 +1132,12 @@
   function pintaDesembre(zona) {
     var D = (ind.desembre || {})[zona]; if (!D) { return; }
     var c = colors(), n = D.mesos.length, di = 1, ai = 5, da = D.desembre_abril;
-    document.getElementById('des-titol').textContent = (da.prediu ? 'Aquí el desembre sí que mana' : 'El desembre no mana') + ' (MODIS, context)';
+    document.getElementById('des-titol').textContent = (da.prediu ? 'Aquí el desembre sí que mana' : 'El desembre no mana') + ' (MODIS i VIIRS, context)';
     var b = D.tercils.baix, nb = b.baix + b.mig + b.alt, fr = document.getElementById('des-frase');
     if (da.prediu) {
       frases(fr, [netejaNom(zona) + ':', 'els desembres amb poca neu solen anar seguits d\'abrils amb poca neu (correlació ' + r2d(da.r) + ', p ' + pv(da.p) + ').']);
     } else {
-      frases(fr, [netejaNom(zona) + ':', 'de ' + nb + ' desembres amb poca neu, ' + (b.baix < nb / 3 ? 'només ' : '') + b.baix + ' van acabar amb un abril pobre i ' + b.alt + ' amb un abril dels més nevats.']);
+      frases(fr, [netejaNom(zona) + ':', 'de ' + nb + ' desembres amb poca neu, ' + (b.baix < nb / 3 ? 'només ' : '') + b.baix + (b.baix === 1 ? ' va' : ' van') + ' acabar amb un abril pobre i ' + b.alt + ' amb un abril dels més nevats.']);
     }
     // Mapa de calor: una barra apilada per casella (u = 1); y guarda la correlació per al CSV
     var sets = [];

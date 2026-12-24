@@ -152,7 +152,7 @@ def peca(durada, llavor=0):
     mix = mix[:, :int(durada * SR)]
     mix = np.stack([passa_alt(mix[0], 38), passa_alt(mix[1], 38)])
     t = np.arange(mix.shape[1]) / SR
-    mix *= np.minimum(1, t / .5) * np.minimum(1, (durada - t) / 2.6) ** 1.5
+    mix *= np.minimum(1, t / .05) * np.minimum(1, (durada - t) / 2.6) ** 1.5
     mix /= np.abs(mix).max() + 1e-9
     return np.tanh(mix * 1.6) / np.tanh(1.6) * .6           # una mica de compressió; queda cap a -14 LUFS, com demanen les xarxes
 
