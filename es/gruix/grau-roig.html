@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=e992ad04"></script>
+  <script src="i18n/es.js?v=e6662fe4"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>Espesor de nieve en Grau Roig (2.090 m): ahora e historial</title>
   <meta name="description" content="Espesor de nieve en Grau Roig (2.090 m): 39 cm (23 de diciembre de 2026). Máximo desde 2021: 136 cm (11 de diciembre de 2021). Comparación con otros inviernos, días con nieve en el suelo y fiabilidad.">
@@ -37,7 +37,7 @@
   if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
-    <link rel="stylesheet" href="estil.min.css?v=b2a106bd">
+    <link rel="stylesheet" href="estil.min.css?v=a12bff2c">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/gruix/grau-roig.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/gruix/grau-roig.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/gruix/grau-roig.html">
@@ -162,9 +162,12 @@ function altSol(t, c) {
 var d = (t - 946728000000) / 864e5, s = eq(solLon(d), 0, 23.439 - 3.6e-7 * d);
 return altaz(s[0], s[1], d, c.lat, c.lon)[0];
 }
-function hores(ara, c) {
+function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
+function fus(ms) { var y = new Date(ms).getUTCFullYear(); return (ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1) * 36e5; }
+function diaPirineu(ara) { var t = ara.getTime(); return Math.floor((t + fus(t)) / 864e5); }
+function hores(n, c) {
 var h0 = -0.833 - 2.076 * Math.sqrt(c.alt) / 60;
-var t0 = new Date(ara.getFullYear(), ara.getMonth(), ara.getDate()).getTime(), pas = 12e4, r = [], a0 = altSol(t0, c);
+var t0 = n * 864e5 - fus(n * 864e5), pas = 12e4, r = [], a0 = altSol(t0, c);
 for (var t = t0 + pas; t <= t0 + 864e5 && r.length < 2; t += pas) {
 var a1 = altSol(t, c);
 if ((a0 - h0) * (a1 - h0) <= 0 && (r.length || a1 > a0)) r.push(t - pas + pas * (h0 - a0) / (a1 - a0));
@@ -173,10 +176,14 @@ a0 = a1;
 return r;
 }
 var CIMS = [
-{ nom: 'Montardo', llarg: "Montardo d'Aran", alt: 2833, lat: 42.6333, lon: 0.8753 },
-{ nom: "Pica d'Estats", llarg: "Pica d'Estats", alt: 3143, lat: 42.667, lon: 1.3979 },
-{ nom: 'Puigmal', llarg: 'Puigmal', alt: 2910, lat: 42.3833, lon: 2.1168 }
-];
+[['Molières', 3010, 42.6295, 0.6986, 'Tuc de Molières'], ['Besiberri', 3009, 42.6053, 0.8263, 'Besiberri Nord'], ['Comaloforno', 3029, 42.5914, 0.8278],
+['Montardo', 2833, 42.6333, 0.8753, "Montardo d'Aran"], ['Maubèrme', 2880, 42.7938, 0.9171, 'Tuc de Maubèrme'], ['Bassiero', 2903, 42.6067, 0.9954], ['Peguera', 2982, 42.5405, 1.012]],
+[['Mont-roig', 2864, 42.7107, 1.1768], ['Certascan', 2853, 42.712, 1.2777, 'Pic de Certascan'], ['Monteixo', 2905, 42.6017, 1.3616],
+['Salòria', 2789, 42.5145, 1.3851], ["Pica d'Estats", 3143, 42.667, 1.3979], ['Vulturó', 2648, 42.2858, 1.6364, 'Vulturó (Cadí)'], ['Pedraforca', 2506, 42.2399, 1.7029]],
+[['Puigpedrós', 2914, 42.4876, 1.7619], ["Tosa d'Alp", 2536, 42.3206, 1.8927], ['Puigmal', 2910, 42.3833, 2.1168], ['Taga', 2040, 42.2808, 2.2099],
+['Balandrau', 2585, 42.3701, 2.2196], ['Bastiments', 2881, 42.4262, 2.2329], ['Gra de Fajol', 2714, 42.4155, 2.2478]]
+].map(function (g) { return g.map(function (c) { return { nom: c[0], alt: c[1], lat: c[2], lon: c[3], llarg: c[4] || c[0] }; }); });
+function cimsDelDia(n) { var s = Math.floor(n / 7); return [CIMS[0][n % 7], CIMS[1][(2 * n + s) % 7], CIMS[2][(3 * n + 2 * s) % 7]]; }
 var TXT = {
 ca: { tit: 'Sol als cims', avui: 'avui', surt: 'surt el sol a les', pon: 'es pon a les', mil: '.' },
 es: { tit: 'Sol en las cimas', avui: 'hoy', surt: 'sale el sol a las', pon: 'se pone a las', mil: '.' },
@@ -198,14 +205,15 @@ pluja: 'Meteor shower', max: 'peak tonight', flama: 'Canigó Flame', flamaT: "St
 ecl: 'Solar eclipse', eclT: 'partial in the Pyrenees', a: ['Quadrantids', 'Lyrids', 'Perseids', 'Orionids', 'Geminids'] }
 };
 var PLUGES = [[0, 3], [3, 22], [7, 12], [9, 21], [11, 14]];
-function efemeride(ara, hsEstats) {
+function efemeride(ara, ambDurada) {
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = EF[l] || EF.ca, m = ara.getMonth(), dd = ara.getDate(), y = ara.getFullYear();
 var t0 = new Date(y, m, dd).getTime(), d0 = (t0 - 946728000000) / 864e5, a0 = solLon(d0), a1 = solLon(d0 + 1);
 for (var k = 0; k < 4; k++) {
 var q = 90 * k, u0 = ((a0 - q) % 360 + 540) % 360 - 180, u1 = ((a1 - q) % 360 + 540) % 360 - 180;
 if (u0 < 0 && u1 >= 0) {
 var durada = '';
-if (hsEstats && hsEstats.length === 2) { var mn = Math.round((hsEstats[1] - hsEstats[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
+var hs = ambDurada ? hores(diaPirineu(ara), CIMS[1][4]) : [];
+if (hs.length === 2) { var mn = Math.round((hs[1] - hs[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
 return { tit: x['eq' + q], txt: x['d' + q] + durada, ico: 'sol' };
 }
 }
@@ -222,11 +230,10 @@ var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
 (h.querySelector('.contingut') || h).appendChild(solCims);
-function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
 function hm(t) {
-var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+var ms = new Date(t).getTime();
 if (isNaN(ms)) return '';
-var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+var l = new Date(ms + fus(ms));
 return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
 }
 var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
@@ -245,14 +252,14 @@ setInterval(function () {
 if (estret && estret.matches && !(quiet && quiet.matches) && !document.hidden && !h.classList.contains('cel-fora')) mostra(idxCim + 1);
 }, 5000);
 function pintaHores(ara) {
-var dia = ara.toDateString();
+var n = diaPirineu(ara), dia = n + ara.toDateString();
 if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
-marques = CIMS.map(function (c, i) {
-var hs = hores(ara, c);
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
+marques = cimsDelDia(n).map(function (c, i) {
+var hs = hores(n, c);
 if (hs.length < 2) return null;
 var a = hm(hs[0]), b = hm(hs[1]), alt = String(c.alt).replace(/(\d)(\d{3})$/, '$1' + x.mil + '$2') + ' m';
 var tit = c.llarg + ' (' + alt + '): ' + x.surt + ' ' + a + ', ' + x.pon + ' ' + b;
@@ -264,7 +271,7 @@ html += '<div class="sc-cim" role="img" aria-label="' + tit.replace(/"/g, '&quot
 '<span class="sc-txt"><b>' + c.nom + '</b><span class="sc-hores"><i class="sc-amunt"></i>' + a + '<i class="sc-avall"></i>' + b + '</span></span></div>';
 return hs;
 });
-efAvui = efemeride(ara, marques[1]);
+efAvui = efemeride(ara, true);
 var punts = '<i></i><i></i><i></i>';
 if (efAvui) {
 html += '<div class="sc-cim sc-efem" role="note" aria-label="' + (efAvui.tit + ': ' + efAvui.txt).replace(/"/g, '&quot;') + '">' +
@@ -588,7 +595,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=190"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
 <script>window.FITXA = {"codi":"99130020","andorra":true,"any":2026,"ara":true,"franja":false,"H":{"2021":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,10,5,3,3,3,3,3,3,2,20,20,21,19,28,44,36,31,32,46,39,47,82,67,65,85,111,136,119,111,106,102,99,96,94,92,90,88,86,84,84,82,81,80,79,76,73,72,71,70,69,69,69,68,68,72,81,96,96,95,94,94,93,93,93,93,92,93,93,93,92,92,92,92,92,91,91,91,91,90,88,86,85,85,85,85,84,84,83,83,83,83,85,92,90,85,82,80,83,81,79,79,78,77,76,75,75,74,72,72,69,71,75,73,70,71,69,70,78,76,76,69,62,61,64,61,60,58,59,57,55,53,50,46,43,39,43,40,40,61,54,49,45,43,40,37,30,27,21,13,7,3,2,2,3,3,2,3,2,2,2,3,3,2,2,2,3,3,2,2,3,2,2,2,2,2,2,2,3,3,3,2,3,2,3,2,3,2,3,2,3,3,3,3,3,3,3,3,3],"2022":[2,3,3,3,7,5,2,3,2,2,2,3,2,2,2,3,3,2,2,2,8,24,15,11,10,10,9,15,21,22,21,20,19,29,25,23,19,18,17,16,16,16,25,22,21,24,21,21,21,20,19,18,17,16,15,15,15,15,15,12,11,7,6,5,4,4,4,3,3,3,4,3,3,3,3,3,5,15,17,22,37,34,39,30,29,31,29,29,31,32,30,30,29,28,28,28,27,30,31,31,32,32,31,31,30,30,30,30,29,27,25,24,22,22,31,44,41,42,46,52,44,43,43,41,40,40,39,37,32,28,23,19,15,9,9,4,3,3,3,3,2,2,3,3,3,3,3,3,2,3,3,3,3,3,2,3,2,3,2,3,3,3,3,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,3,3,3,3,3,3,3,3,2,2,2,2,2,3,2,2,2,2,2,2,2,2,3,3,2,3,2,2],"2023":[5,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,20,18,17,14,14,14,13,13,8,2,3,3,3,3,3,4,4,4,4,4,3,2,22,18,15,14,13,13,13,13,null,12,12,12,12,11,11,12,11,11,11,11,10,10,14,18,34,33,28,26,30,28,28,27,26,24,21,18,19,20,20,19,18,17,16,14,14,13,13,13,12,12,12,11,10,9,8,6,5,3,6,8,7,4,4,3,3,3,3,4,4,3,3,4,3,4,4,13,28,27,24,25,44,42,36,33,31,35,46,49,43,44,40,35,32,26,22,17,12,8,3,3,3,3,3,3,4,11,3,4,6,15,8,3,3,3,3,3,3,4,4,3,3,3,3,3,3,3,4,4,4,4,4,4,3,3,3,3,3,3,3,3,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,3,3,3,3,3,3,3,3,3,3,3],"2024":[2,2,3,3,2,3,2,2,3,2,3,2,2,3,3,2,2,3,2,2,2,2,2,3,2,3,3,3,3,3,3,3,3,3,3,3,3,48,51,48,45,40,38,34,35,32,30,28,22,29,27,26,48,32,28,26,26,26,26,26,26,26,26,26,25,24,24,26,26,26,26,27,29,28,28,28,28,28,28,28,28,27,28,25,24,23,23,21,24,26,26,38,36,34,34,34,33,32,32,42,39,34,32,31,37,34,31,31,30,29,28,26,26,24,28,27,27,27,27,27,28,29,28,27,26,25,24,23,40,40,40,39,41,46,49,44,47,44,43,40,33,45,45,46,58,56,52,49,53,48,45,40,37,36,30,23,18,12,5,3,3,4,3,3,3,3,12,4,3,3,7,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2],"2025":[3,3,2,2,2,5,6,6,5,4,2,3,3,2,2,2,2,3,3,3,24,32,22,15,14,31,25,23,21,20,19,20,19,20,28,25,23,20,20,20,18,17,17,17,18,26,23,23,23,22,22,42,43,41,43,45,42,41,41,39,39,38,39,37,34,34,34,34,37,34,85,74,68,61,59,57,56,54,63,63,81,82,83,80,85,93,114,105,106,102,99,102,114,105,105,101,99,103,100,98,100,110,102,99,97,107,104,102,98,97,100,99,98,95,94,91,89,86,84,82,80,78,78,74,73,75,75,74,76,74,73,72,72,76,83,80,75,71,69,67,64,60,63,59,56,54,54,52,68,65,58,63,97,92,80,70,65,60,56,51,42,36,32,34,32,29,20,14,7,2,2,2,2,2,2,2,2,2,3,3,3,2,2,2,3,2,2,3,3,2,2,2,2,3,3,3,3,3,2,3,3,2,2,2,2,3,3,3,3,2,3,2],"2026":[2,2,2,2,2,2,2,2,1,2,2,1,2,1,2,1,2,2,2,1,2,2,2,3,1,2,4,3,3,2,2,2,0,0,2,2,2,3,2,2,2,2,2,3,2,2,2,4,4,8,20,32,39]},"classes":[5,10,20,30,40,50,75,100,150,200],"colors":["#bfe5fd","#8fcdf8","#5aaef0","#2f86e3","#2560cc","#3f3fb8","#6a2fae","#94229f","#bf2888","#e0507a"],"mesos":["nov.","dic.","ene.","feb.","mar.","abr.","may."],"t":{"sense":"sin nieve","lect":"lectura de las {0}","fa":"hace más de 3 h","igual":"igual","glacat":"sin dato","glacat_d":"anemómetro posiblemente helado","ratxa":"racha {0} km/h","val":"validada","sv":"sin validar","res":"Ahora no hay ninguna lectura reciente.","forat":"sin datos","altres":"otros inviernos","med":"mediana","dirs":["N","NE","E","SE","S","SO","O","NO"],"g":"Gráfico del espesor de nieve. Usa las flechas para ir día a día.","c":"Calendario del espesor de nieve. Usa las flechas para ir día a día."},"l":"es"};</script>
 <script src="xema-mapa.js?v=32" defer></script>
 <script src="fitxa-gruix.js?v=3" defer></script>
