@@ -312,3 +312,12 @@ html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
 .mf-llista > details.mf[open] > :last-child { margin-bottom: 16px; }
 /* Pantalles de 320-345 px: «29 km²/dia» es partia en «29 km²/di» i «a» */
 @media (max-width: 345px) { #f-taula.taula-targetes td[data-et] { font-size: .78rem; } #f-taula.taula-targetes tr { column-gap: 6px; } }
+/* Accés a la zona Pro: petit, a la dreta de la fila de modes, i només a l'ordinador */
+.lab-pro { display: none; }
+@media (min-width: 961px) {
+  .lab-pro { display: block; margin: 0; text-align: right; font-size: var(--t-s); }
+  .lab-pro a { display: inline-flex; align-items: center; gap: 5px; padding: 6px 2px; color: var(--suau); text-decoration: none; }
+  .lab-pro a:hover, .lab-pro a:focus-visible { color: var(--neu-text, var(--neu)); text-decoration: underline; }
+  .lab-pro svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}
+@media (min-width: 1180px) { .lab-pro { float: right; margin-top: -36px; } }
