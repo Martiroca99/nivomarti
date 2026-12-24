@@ -18,9 +18,11 @@ sense canviar-ne l'adreça, amb la cau HTTP de 10 minuts de GitHub Pages, i es t
 
 python3 .github/scripts/prova_cau_ahir.py   (cal: pip install playwright && playwright install chromium)
 """
+import datetime as dt
 import functools
 import glob
 import http.server
+import json
 import os
 import re
 import sys
@@ -159,6 +161,10 @@ def comu_tard(br, base):
     problemes = []
     ESTAT.update(cos=None, pub=None)   # les dades de debò
     ctx = br.new_context(service_workers='block', viewport={'width': 390, 'height': 800})
+    # Una lectura de fa una hora a cada estació: el gruix d'«Observació en directe» no pot dependre de la xarxa de la prova
+    fa1h = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:00:00.000')
+    ctx.route('**/resource/nzvn-apee.json*', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'},
+                                                                 body=json.dumps([{'data_lectura': fa1h, 'valor_lectura': '50', 'codi_estat': 'V'}])))
     for pag in ['index.html'] + [os.path.dirname(d) + '/index.html' for d in CARPETES if '/' in d]:
         p, errors = ctx.new_page(), []
         p.on('pageerror', lambda e: errors.append(str(e)))
@@ -177,6 +183,8 @@ def comu_tard(br, base):
         except Exception:
             errors.append('no surt el mapa')
         p.wait_for_timeout(500)
+        if p.query_selector('#g-ara') and '50' not in p.text_content('#g-ara'):
+            errors.append('el gruix d\'«Observació en directe» no surt: «%s»' % p.text_content('#g-ara-d'))
         if errors or p.query_selector('.estat-error'):
             problemes.append('%s amb comu.js arribant l\'últim: %s' % (pag, '; '.join(errors) or 'avís d\'error a la portada'))
         p.close()
