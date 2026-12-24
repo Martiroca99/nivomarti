@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/en.js?v=2b712e39"></script>
+  <script src="i18n/en.js?v=5717ad6d"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>Is there snow on Comaloforno (3,029 m)? Snow depth and map</title>
   <meta name="description" content="Is there snow on Comaloforno (3,029 m)? Estimated snow depth around the summit: about 40 cm (23 December). 72 % of the ground snow-covered at summit altitude on Sentinel-2 on 15 December 2026.">
@@ -37,7 +37,7 @@
   if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
-    <link rel="stylesheet" href="estil.min.css?v=2d450f3b">
+    <link rel="stylesheet" href="estil.min.css?v=03b6d83a">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/cims/comaloforno.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/cims/comaloforno.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/cims/comaloforno.html">
@@ -596,7 +596,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=189"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=190"></script><i id="comu-llest" hidden></i>
 <script>window.LLOC = {"tipus": "cim", "id": "comaloforno", "nom": "Comaloforno", "pct": 72, "data": "2026-12-15", "lat": 42.5914, "lon": 0.8278, "gx": {"alt": 3029, "canvi": {"dia": "Change in 24 h", "set": "Change in 7 days", "clar": "no clear change", "poc": "less than {0} cm: too small to tell up from down", "marge": "8 times out of 10, between {0} and {1} cm", "falta": "readings missing", "mes": "Measured at {0} ({1} m, {2} km away): {3} in 24 h", "mes7": " and {0} in 7 days", "zero": "no change", "compara": "Compare it with another place"}, "p": [[[2900, 10, 1, 34, 41, 140], [2790, -10, 1, 30, 117, 113], [2920, 20, 1, 37, 56, 140], [2770, 20, 1, 44, 116, 113], [2980, 10, 1, 10, 44, 141], [2860, 20, 1, 39, 117, 127], [2720, 50, 1, 42, 114, 100], [2980, -20, 1, 9, 28, 154], [2860, 40, 1, 38, 117, 127], [2740, 50, 1, 44, 115, 100], [2860, -60, 1, 13, 119, 127], [2910, 40, 1, 39, 87, 140], [2810, 50, 1, 39, 118, 113], [2800, -80, 1, 39, 116, 114], [2960, 10, 1, 24, 10, 154], [2870, 30, 1, 36, 121, 127], [2770, -80, 1, 25, 117, 114], [2920, -30, 1, 15, 106, 141], [2940, -20, 1, 15, 108, 140], [2780, 20, 1, 42, 56, 126], [2850, -40, 0, 7, 119, 127], [2910, -70, 1, 9, 124, 154], [2800, -70, 0, 23, 89, 126], [2760, -50, 0, 7, 116, 114], [2930, -50, 0, 21, 108, 154], [2760, -100, 1, 20, 118, 126], [2680, -50, 1, 33, 115, 100], [2950, -20, 1, 6, 12, 154], [2720, -70, 1, 35, 112, 113], [2680, -30, 1, 36, 115, 100], [2950, -10, 1, 2, 12, 154], [2700, -30, 1, 31, 112, 113], [2800, -10, 0, 10, 119, 127], [2830, 30, 1, 26, 117, 140], [2810, 0, 0, 11, 120, 127], [2880, 20, 1, 19, 121, 153]]], "js": ["xema-mapa.js?v=32", "gruix.js?v=19"], "t": {"que": "on average around the summit (500 m)", "marge": ". At any one point, 8 times out of 10 it is between {0} and {1} cm", "gens": "Hardly any", "com": "an estimate, not a measurement", "falla": "cannot be computed right now: station readings are missing"}}, "js": {"mapa": ["vendor/leaflet/leaflet.js", "punt.js?v=30"], "targeta": ["targeta.js?v=23"]}};</script>
 <script src="raco.js?v=19" defer></script>
 <script src="llocs.js?v=38" defer></script>

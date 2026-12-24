@@ -1775,7 +1775,7 @@ details.parametres[open] > summary { margin-bottom: 6px; }
   .lab-modes .xip { padding: 6px 10px; font-size: .84rem; }
 }
 .lab-mida { display: block; font-size: .84rem; color: var(--suau); margin-top: 2px; }
-/* Novetat flotant (comu.js): Laboratori de dades */
+/* Novetat flotant (comu.js): mapa de gruix de neu */
 .novetat { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1900; display: flex; align-items: center; gap: 10px; max-width: min(440px, calc(100vw - 32px));
   padding: 10px 8px 10px 12px; border: 1px solid var(--targeta-vora); border-radius: 16px; text-decoration: none; color: var(--text); font-size: .86rem; line-height: 1.3;
   background: var(--fons, #fff); box-shadow: 0 8px 24px rgba(15, 23, 42, .18); animation: novetat-entra .3s ease-out both; }
@@ -4761,6 +4761,10 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
 @keyframes gx-espera { to { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .boto-gruix[aria-busy="true"] svg { animation: none; } }
 @media (max-width: 700px) { .boto-gruix { min-height: 44px; } }
+/* Etiqueta «Nou» a la cantonada del botó: no ocupa lloc a la fila, i la data de caducitat és a index.html */
+.boto-gruix { position: relative; }
+.boto-nou { position: absolute; top: -10px; right: 10px; padding: 2px 8px; border: 1.5px solid var(--targeta-b); border-radius: var(--radi-pill); background: var(--ple); color: var(--ple-text); font-size: .72rem; font-weight: 700; line-height: 1.2; pointer-events: none; }
+.boto-nou[hidden] { display: none; }
 /* On no cap al costat del títol, comparteix fila amb «Altres regions» en lloc d'ocupar-ne una de sola */
 /* Capçalera de la portada al mòbil: el títol, la zona i, a sota, els dos botons iguals de costat. La barra de la
    temporada (.accions) no hi entra: els seus desplegables quedaven a mitja amplada, «202» i «c» */
