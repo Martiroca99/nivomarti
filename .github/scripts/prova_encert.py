@@ -4,7 +4,7 @@
   - cap estació no pot fer servir la seva lectura ni la d'una bessona: si es canvien, el seu càlcul ha de quedar igual;
   - els dies de fa més de sis dies no es tornen a escriure mai, encara que canviïn les lectures;
   - el fitxer publicat quadra: els resums surten de les seves xifres i no hi ha cap dia d'abans del 24-12-2026;
-  - les fraccions que diu el web (una tercera part, la meitat) són les que s'han mesurat.
+  - les fraccions que diu el web (la meitat, una quarta part) i les xifres de com-funciona.html són les que s'han mesurat.
 """
 import copy
 import datetime as dt
@@ -98,8 +98,14 @@ for nom in sorted(os.listdir(os.path.join(ARREL, 'dades', 'gruix', 'encert'))):
 # 4. «On és més fiable»
 F = ge.llegeix('dades', 'gruix', 'fiable.json')
 e = F['error_2021_2026']
-ok(0.29 <= e['1']['part'] <= 0.38, f"«una tercera part»: {e['1']['part']}")
-ok(0.45 <= e['2']['part'] <= 0.55, f"«la meitat»: {e['2']['part']}")
+m = e['segons_mapa']
+ok(0.44 <= m['30'] <= 0.56, f"on el mapa ensenya de 30 a 60 cm, «la meitat»: {m['30']}")
+ok(0.21 <= m['100'] <= 0.29, f"on en passa de 100, «una quarta part»: {m['100']}")
+ok(e['2_vent']['part'] > 1 and e['2_sense_vent']['part'] < 0.42, f"a dalt, el vent: {e['2_vent']['part']} a les carenes ventoses i {e['2_sense_vent']['part']} a les altres")
+text = open(os.path.join(ARREL, 'com-funciona.html'), encoding='utf-8').read()
+text = text[text.index('id="gruix-fiable"'):text.index('id="gruix-encert"')]
+falten = [x for x in [e[k]['part'] for k in ('1', '2', '2_sense_vent')] + list(m.values()) if f'{100 * x:.0f}&nbsp;%' not in text]
+ok(not falten, f'com-funciona.html diu les mateixes xifres que fiable.json {falten or ""}')
 ok(max(x['pend'] for x in V.values() if x['z'] >= F['altituds'][0]) < F['pendent'], 'cap estació no és en un pendent com els que surten sense comprovar')
 K = np.asarray(Image.open(os.path.join(ARREL, 'dades/gruix/fiable.webp')).convert('RGB'))[..., 0]
 R = np.asarray(Image.open(os.path.join(ARREL, 'dades/gruix/relleu_2000.webp')).convert('RGB')).astype(int)

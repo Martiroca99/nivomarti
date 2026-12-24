@@ -110,8 +110,13 @@ def mes_any(d):
     return ("d'" if m[0] in 'aeiou' else 'de ') + m + ' del ' + d[:4]
 
 
+def compta(w):
+    """Setmana amb una imatge prou clara. Les marcades «amaga» no surten al web i aquí tampoc."""
+    return w.get('vist', 0) >= .9 and w.get('neu_ha') is not None and not w.get('amaga')
+
+
 def clares(D, a):
-    return [w for w in D.tl['temporades'][a] if w.get('hd') and w.get('vist', 0) >= .9 and w.get('neu_ha') is not None]
+    return [w for w in D.tl['temporades'][a] if w.get('hd') and compta(w)]
 
 
 def mapa(D, capa):
@@ -480,7 +485,7 @@ def reel_corba(D, cami):
     S = {}
     for a in TL:
         o = dt.date(int(a), 11, 1)
-        S[a] = [((dt.date.fromisoformat(w['d']) - o).days, w['neu_ha'] / 100) for w in TL[a] if w.get('vist', 0) >= .9 and w.get('neu_ha') is not None]
+        S[a] = [((dt.date.fromisoformat(w['d']) - o).days, w['neu_ha'] / 100) for w in TL[a] if compta(w)]
     anys = [a for a in sorted(TL) if a != ara and len(S[a]) > 1]
     vmax = max(1000, -(-max(v for a in S for _, v in S[a]) // 500) * 500)
     x0, x1, y0, y1 = 200, 1010, 620, 1300
@@ -544,13 +549,14 @@ def reels_del_dia(D):
     return [('hivern', anys[D.n % len(anys)]), segon]
 
 
-def fes(D, out, quin, arg=None, nom=None):
-    """Fa un reel. Retorna (fitxer, text del peu, errors de la revisió)."""
+def fes(D, out, quin, arg=None, nom=None, dibuix=None):
+    """Fa un reel. Retorna (fitxer, text del peu, errors de la revisió). dibuix: vegeu instagram_foto.fes."""
+    X = dibuix or sys.modules[__name__]
     nom = nom or 'reel_%s%s.mp4' % (quin, '_' + I.temporada('%s-11-01' % arg) if arg else '')
     cami = os.path.join(out, nom)
     LLAVOR[0] = D.n * 2 + ['hivern', 'zones', 'mateix_dia', 'corba'].index(quin) % 2
-    r = {'hivern': lambda: reel_hivern(D, cami, arg), 'zones': lambda: reel_zones(D, cami),
-         'mateix_dia': lambda: reel_mateix_dia(D, cami), 'corba': lambda: reel_corba(D, cami)}[quin]()
+    r = {'hivern': lambda: X.reel_hivern(D, cami, arg), 'zones': lambda: X.reel_zones(D, cami),
+         'mateix_dia': lambda: X.reel_mateix_dia(D, cami), 'corba': lambda: X.reel_corba(D, cami)}[quin]()
     errors, text, etq = r
     errors = errors + ['peu del reel: ' + x for x in R.revisa_text(text, I.AVUI_IMG[0], I.NOMS[0])]
     return nom, text.strip() + '\n.\n' + I.etiquetes(D.n + len(quin), *etq), errors

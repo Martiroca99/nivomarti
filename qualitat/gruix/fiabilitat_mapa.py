@@ -9,7 +9,8 @@ GRUIXOS      gruix diari de cada estació (cm): dia i una columna per codi. Nom�
 
 No canvia cap gruix: només diu quant s'assembla cada punt als llocs on hi ha una estació per comprovar-lo.
   1 més comprovat     de 1.400 a 2.300 m
-  2 menys fiable      de 2.300 a 2.700 m: hi ha estacions, però l'error és més gran en relació amb la neu que hi ha (el vent)
+  2 menys fiable      de 2.300 a 2.700 m: hi ha estacions, però a les carenes ventoses (tres de catorze) l'error passa de la neu que hi
+                      ha. A les altres és com més avall; el mapa no sap quines carenes són ventoses i per això es marca tota la franja
   3 pendent           més dret que el de qualsevol estació (PEND graus, el pendent suavitzat uns 90 m, igual que el de les estacions)
   4 bosc dens         dades/bosc/ (només Catalunya): cap estació no és dins del bosc i el satèl·lit no hi veu la neu
   5 més de 2.700 m    cap estació tan amunt        6 menys de 1.400 m    fora de la validació
@@ -81,6 +82,7 @@ def errors(estimacions, gruixos):
     G.index.names = ['dia', 'codi']
     P = P[P.dia.dt.month.isin([12, 1, 2, 3, 4])].join(G, on=['dia', 'codi']).dropna(subset=['gruix_cm', 'mesura'])
     P['error'] = (P.gruix_cm.where(P.gruix_cm >= 5, 0) - P.mesura).abs()
+    TOT = P
     S = P.groupby('codi').agg(error=('error', 'mean'), mesura=('mesura', 'mean'), n=('mesura', 'size'))
     E = json.load(open(os.path.join(ARREL, 'dades/gruix_v6.json'), encoding='utf-8'))['est']
     C = pd.read_csv(os.path.join(ARREL, 'qualitat/gruix/v6/estacions.csv'), dtype={'codi': str}).set_index('codi')
@@ -91,6 +93,17 @@ def errors(estimacions, gruixos):
         r = [(lambda x: x.error.sum() / x.mesura.sum())(q.iloc[atzar.integers(0, len(q), len(q))]) for _ in range(5000)]
         o[nom] = {'estacions': len(q), 'error': round(q.error.mean(), 1), 'gruix': round(q.mesura.mean(), 1),
                   'part': round(q.error.sum() / q.mesura.sum(), 2), 'interval95': [round(float(np.percentile(r, x)), 2) for x in (2.5, 97.5)]}
+    # De 2.300 a 2.700 m, les carenes ventoses a part (les que ja surten del càlcul: «vent» a gruix_v6.json)
+    q = S[(S.z >= MIG) & (S.z < ALT)]
+    vent = np.array([E.get(c, {}).get('vent') == 1 for c in q.index])
+    for nom, x in (('2_vent', q[vent]), ('2_sense_vent', q[~vent])):
+        o[nom] = {'estacions': len(x), 'part': round(x.error.sum() / x.mesura.sum(), 2)}
+    # Segons el gruix que ensenya el mapa, de 1.400 a 2.700 m: error / gruix calculat
+    TOT = TOT[TOT.codi.isin(S.index[(S.z >= BAIX) & (S.z < ALT)])].assign(mapa=lambda x: x.gruix_cm)
+    o['segons_mapa'] = {}
+    for a, b in ((5, 30), (30, 60), (60, 100), (100, 9999)):
+        x = TOT[(TOT.mapa >= a) & (TOT.mapa < b)].groupby('codi')[['error', 'mapa']].mean()
+        o['segons_mapa'][str(a)] = round(x.error.sum() / x.mapa.sum(), 2)
     return o
 
 
