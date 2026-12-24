@@ -243,7 +243,7 @@ export function creaCompara(c, inici) {
     get estat() { return { a: tria.a, b: tria.b, p: Math.round(retall.p * 100) }; },
     posaData,
     refes: pintaNeu,             // ha canviat la llum de l'hora o els colors de la neu
-    lent() { if (!lleuger) { lleuger = true; if (mapa.isMoving()) { comenca(); } } },
+    lent() { if (lleuger) { return false; } lleuger = true; if (mapa.isMoving()) { comenca(); } return true; },
     tanca() {
       viva = false; atura(); cancelAnimationFrame(penja);
       mapa.off('styledata', segueix); mapa.off('movestart', comenca); mapa.off('moveend', para); mapa.off('render', refeta); mapa.off('idle', ensenya);
