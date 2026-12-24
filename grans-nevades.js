@@ -30,7 +30,7 @@
       de: 'de {0}', temp: '{0} de la temporada {1}', temp1: 'la més extensa de la temporada {0}', entrada: 'On ha quedat la neu: {0}.', zones: 'Zones on ha canviat més que el soroll: {0}.',
       zb: '% de cada zona que ha quedat blanc, d\'oest a est', zbf: '% de cada zona que s\'ha quedat sense neu, d\'oest a est',
       era: 'Neu caiguda segons ERA5-Land: {0}\u00a0mm d\'aigua de mitjana a tota l\'àrea', fusmm: 'Fusió segons ERA5-Land: {0}\u00a0mm d\'aigua', iso: 'isoterma de 0\u00a0°C (XEMA) cap als {0}\u00a0m', isomax: 'isoterma de 0\u00a0°C (XEMA) fins als {0}\u00a0m',
-      obs: 'MODIS: dia clar del {0} comparat amb el del {1}.', s2si: 'Confirmada per Sentinel-2 a 20\u00a0m: {0}\u00a0km² entre el {1} i el {2}.', s2no: 'Sentinel-2 no ho confirma ({0}\u00a0km² entre el {1} i el {2}): pot ser soroll de MODIS o neu que s\'ha fos de seguida.',
+      dos: 'MODIS i VIIRS', obs: 'MODIS: dia clar del {0} comparat amb el del {1}.', s2si: 'Confirmada per Sentinel-2 a 20\u00a0m: {0}\u00a0km² entre el {1} i el {2}.', s2no: 'Sentinel-2 no ho confirma ({0}\u00a0km² entre el {1} i el {2}): pot ser soroll de MODIS o neu que s\'ha fos de seguida.',
       s2na: 'Sense imatges Sentinel-2 clares prou a prop per comprovar-ho.', s2pre: 'Abans del 2017 no hi ha Sentinel-2: només MODIS.', tanca: 'Tanca la fitxa',
       tit: 'Des del 2000, MODIS ha vist {0} grans nevades i {1} fusions ràpides al Pirineu català. La més gran: {2}, +{3}\u00a0km². {4}', ultima: 'L\'última: {0} ({1}).',
       error: 'No s\'ha pogut carregar el catàleg de nevades.', tots: 'Tot el Pirineu català', tipus: 'Tipus d\'episodi', curs: '{0} (en curs)',
@@ -45,7 +45,7 @@
       de: 'de {0}', temp: '{0} de la temporada {1}', temp1: 'la más extensa de la temporada {0}', entrada: 'Dónde ha quedado la nieve: {0}.', zones: 'Zonas donde ha cambiado más que el ruido: {0}.',
       zb: '% de cada zona que ha quedado blanco, de oeste a este', zbf: '% de cada zona que se ha quedado sin nieve, de oeste a este',
       era: 'Nieve caída según ERA5-Land: {0}\u00a0mm de agua de media en toda el área', fusmm: 'Fusión según ERA5-Land: {0}\u00a0mm de agua', iso: 'isoterma de 0\u00a0°C (XEMA) hacia los {0}\u00a0m', isomax: 'isoterma de 0\u00a0°C (XEMA) hasta los {0}\u00a0m',
-      obs: 'MODIS: día despejado del {0} comparado con el del {1}.', s2si: 'Confirmada por Sentinel-2 a 20\u00a0m: {0}\u00a0km² entre el {1} y el {2}.', s2no: 'Sentinel-2 no lo confirma ({0}\u00a0km² entre el {1} y el {2}): puede ser ruido de MODIS o nieve que se ha fundido enseguida.',
+      dos: 'MODIS y VIIRS', obs: 'MODIS: día despejado del {0} comparado con el del {1}.', s2si: 'Confirmada por Sentinel-2 a 20\u00a0m: {0}\u00a0km² entre el {1} y el {2}.', s2no: 'Sentinel-2 no lo confirma ({0}\u00a0km² entre el {1} y el {2}): puede ser ruido de MODIS o nieve que se ha fundido enseguida.',
       s2na: 'Sin imágenes Sentinel-2 despejadas lo bastante cerca para comprobarlo.', s2pre: 'Antes de 2017 no hay Sentinel-2: solo MODIS.', tanca: 'Cierra la ficha',
       tit: 'Desde 2000, MODIS ha visto {0} grandes nevadas y {1} fusiones rápidas en el Pirineo catalán. La mayor: {2}, +{3}\u00a0km². {4}', ultima: 'La última: {0} ({1}).',
       error: 'No se ha podido cargar el catálogo de nevadas.', tots: 'Todo el Pirineo catalán', tipus: 'Tipo de episodio', curs: '{0} (en curso)',
@@ -60,7 +60,7 @@
       de: 'of {0}', temp: '{0} of the {1} season', temp1: 'the most extensive of the {0} season', entrada: 'Where the snow lay: {0}.', zones: 'Zones that changed more than the noise: {0}.',
       zb: '% of each zone that turned white, west to east', zbf: '% of each zone that lost its snow, west to east',
       era: 'Snowfall according to ERA5-Land: {0}\u00a0mm of water on average over the whole area', fusmm: 'Melt according to ERA5-Land: {0}\u00a0mm of water', iso: '0\u00a0°C isotherm (XEMA) around {0}\u00a0m', isomax: '0\u00a0°C isotherm (XEMA) up to {0}\u00a0m',
-      obs: 'MODIS: clear day of {0} compared with {1}.', s2si: 'Confirmed by Sentinel-2 at 20\u00a0m: {0}\u00a0km² between {1} and {2}.', s2no: 'Sentinel-2 does not confirm it ({0}\u00a0km² between {1} and {2}): it may be MODIS noise or snow that melted straight away.',
+      dos: 'MODIS and VIIRS', obs: 'MODIS: clear day of {0} compared with {1}.', s2si: 'Confirmed by Sentinel-2 at 20\u00a0m: {0}\u00a0km² between {1} and {2}.', s2no: 'Sentinel-2 does not confirm it ({0}\u00a0km² between {1} and {2}): it may be MODIS noise or snow that melted straight away.',
       s2na: 'No clear Sentinel-2 images close enough to check it.', s2pre: 'Before 2017 there is no Sentinel-2: MODIS only.', tanca: 'Close the card',
       tit: 'Since 2000, MODIS has seen {0} major snowfalls and {1} rapid melts in the Catalan Pyrenees. The largest: {2}, +{3}\u00a0km². {4}', ultima: 'The latest: {0} ({1}).',
       error: 'The snowfall catalogue could not be loaded.', tots: 'All the Catalan Pyrenees', tipus: 'Type of episode', curs: '{0} (in progress)',
@@ -252,7 +252,8 @@
       }).join('') + '</div>' +
       (afect.length ? '<p class="gn-s2">' + esc(f(L.zones, afect.join(', '))) + '</p>' : '') +
       (meteo.length ? '<p class="gn-s2">' + esc(meteo.join(' · ')) + '.</p>' : '') +
-      '<p class="gn-s2">' + esc((f(L.obs, dia(e.abans), dia(e.despres)) + ' ' + s2).replace(/\.\./g, '.')) + '</p>';
+      // Des del 2026-27 la sèrie és la corregida amb VIIRS (scripts/episodis.py, CORREGIDA_DES)
+      '<p class="gn-s2">' + esc((f(L.obs, dia(e.abans), dia(e.despres)) + ' ' + s2).replace(/\.\./g, '.').replace(/MODIS/g, e.temporada >= 2026 ? L.dos : 'MODIS')) + '</p>';
     el.setAttribute('translate', 'no');
     el.hidden = false;
     el.querySelector('.gn-x').addEventListener('click', function () { el.hidden = true; triat = null; pinta(); });

@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=261ff307"></script>
+  <script src="i18n/es.js?v=c3fb8451"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>¿Hay nieve en Masia Bordes de Graus? Espesor y mapa de nieve</title>
   <meta name="description" content="¿Hay nieve en Masia Bordes de Graus (1.335 m)? Espesor de nieve estimado alrededor del refugio: unos 15 cm (23 de diciembre). 0 % de terreno nevado a la altitud del refugio según el Sentinel-2 el 15 de diciembre de 2026.">
@@ -510,20 +510,23 @@ var REAL = {
 ca: { b: 'Què és real en aquest paisatge?', t: 'Què és real en aquest paisatge',
 c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta, la claror de la lluna sobre la neu i, a la pantalla d\'entrada, els estels del cel del nord.',
 d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
+s: '<b>Dades</b>: sense cota de neu a la imatge Sentinel-2 {img}, perquè la neu no cobreix la meitat del terreny a cap altitud de manera seguida. La del dibuix només es posa als cims més alts. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
 i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, els estels de la capçalera i els estels fugaços de les nits de pluja d\'estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
-del: 'del {d} ({c}\u00a0m)', ult: 'més recent', tanca: 'Tanca',
+del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', ult: 'més recent', tanca: 'Tanca',
 mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'] },
 es: { b: '¿Qué es real en este paisaje?', t: 'Qué es real en este paisaje',
 c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer, la claridad de la luna sobre la nieve y, en la pantalla de entrada, las estrellas del cielo del norte.',
 d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
+s: '<b>Datos</b>: sin cota de nieve en la imagen Sentinel-2 {img}, porque la nieve no cubre la mitad del terreno a ninguna altitud de manera seguida. La del dibujo solo se pone en las cimas más altas. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
 i: '<b>Ilustración</b>: los colores, la forma de las nubes y de la niebla, las estrellas de la cabecera y las fugaces de las noches de lluvia de estrellas. La silueta es el relieve real visto desde el sur, con la altura exagerada unas 6-8 veces; el sol y la luna van en su dirección real, pero más cerca de las crestas.',
-del: 'del {d} ({c}\u00a0m)', ult: 'más reciente', tanca: 'Cerrar',
+del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', ult: 'más reciente', tanca: 'Cerrar',
 mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'] },
 en: { b: 'What is real in this landscape?', t: 'What is real in this landscape',
 c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset, the moonlight on the snow and, on the entry screen, the stars of the northern sky.',
 d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
+s: '<b>Data</b>: no snow line in the Sentinel-2 image {img}, because the snow does not steadily cover half of the terrain at any altitude. The snow drawn here is only on the highest peaks. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
 i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, the stars in the header and the shooting stars on meteor-shower nights. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
-del: 'of {d} ({c}\u00a0m)', ult: 'most recent', tanca: 'Close',
+del: 'of {d} ({c}\u00a0m)', dels: 'of {d}', ult: 'most recent', tanca: 'Close',
 mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
 };
 (function () {
@@ -535,17 +538,19 @@ bt.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="
 pn.className = 'cel-real'; pn.id = 'cel-real'; pn.hidden = true; pn.setAttribute('role', 'region'); pn.setAttribute('aria-label', x.t);
 h.appendChild(bt); h.appendChild(pn);
 function omple() {
-var img = x.ult, dc = null;
+var img = x.ult, dc = null, sense = false;
 try { dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); } catch (err) { dc = null; }
 var q = /[?&]cota=(\d{3,4})/.exec(location.search);
 if (q) dc = { cota: +q[1] };
 if (dc && dc.cota) {
 var m = dc.data ? /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dc.data) : null, c = Math.round(dc.cota / 10) * 10;
+sense = dc.sense === true || (dc.sense == null && !q && (dc.cota === 3100 || dc.cota === 3300));
 var dt = m ? +m[3] + ' ' + x.mes[+m[2] - 1] : '';
 var cs = String(c).replace(/(\d)(\d{3})$/, '$1' + (l === 'en' ? ',' : '.') + '$2');
-img = dt ? x.del.replace('{d}', dt).replace('{c}', cs) : '(' + cs + '\u00a0m)';
+if (sense) { img = dt ? x.dels.replace('{d}', dt) : x.ult; }
+else img = dt ? x.del.replace('{d}', dt).replace('{c}', cs) : '(' + cs + '\u00a0m)';
 }
-pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + x.d.replace('{img}', img) + '</p><p>' + x.i + '</p>' +
+pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + (sense ? x.s : x.d).replace('{img}', img) + '</p><p>' + x.i + '</p>' +
 '<button type="button" class="cr-tanca" aria-label="' + x.tanca + '">×</button>';
 pn.querySelector('.cr-tanca').addEventListener('click', function () { obre(false); bt.focus(); });
 }
@@ -600,7 +605,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=192"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=32" defer></script>
 <script>window.LLOC = {"tipus": "refugi", "id": "ref-bordes-de-graus", "nom": "Masia Bordes de Graus", "pct": 0, "data": "2026-12-15", "lat": 42.6706, "lon": 1.2351, "alt": 1335, "gx": {"alt": 1335, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[1360, 10, 0, 0, 2, 14], [1530, -20, 0, 0, 7, 54], [1370, 0, 0, 0, 3, 14], [1530, -30, 0, 0, 7, 54], [1420, 0, 0, 0, 5, 28], [1370, -30, 0, 0, 1, 14], [1630, -50, 0, 0, 9, 81], [1400, 0, 0, 0, 3, 27], [1360, -30, 0, 0, 1, 14], [1610, -60, 0, 0, 9, 68], [1480, 30, 0, 0, 4, 41], [1330, -10, 0, 0, 1, 14], [1540, -60, 0, 0, 8, 54], [1560, 40, 0, 0, 5, 55], [1350, 10, 0, 0, 1, 14], [1430, -60, 0, 0, 4, 28], [1640, 50, 0, 0, 6, 68], [1390, 30, 0, 0, 2, 27], [1360, -40, 0, 0, 2, 14], [1570, -60, 0, 0, 7, 68], [1470, 40, 0, 0, 4, 41], [1320, -10, 0, 0, 1, 14], [1480, -50, 0, 0, 5, 41], [1560, 40, 0, 0, 6, 55], [1340, 30, 0, 0, 1, 14], [1400, -50, 0, 0, 3, 28], [1650, 20, 0, 0, 8, 68], [1380, 30, 0, 0, 2, 14], [1340, -30, 0, 0, 1, 14], [1660, -10, 0, 0, 8, 68], [1400, 40, 0, 0, 3, 15], [1320, -20, 0, 0, 1, 1], [1530, 10, 0, 0, 6, 42], [1370, 40, 0, 0, 4, 14], [1520, 20, 0, 0, 4, 42], [1380, 40, 0, 0, 4, 14]]], "js": ["xema-mapa.js?v=32", "gruix.js?v=29"], "t": {"que": "de media alrededor del refugio (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "quan": ". Lecturas de las estaciones: {0}", "nova": "Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve. "}}};</script>

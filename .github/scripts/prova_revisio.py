@@ -9,7 +9,9 @@
   - el planificador no diu «continuada» si més amunt torna a faltar neu;
   - «D'on surt aquesta xifra» diu el model del terreny de cada pàgina;
   - «Estat actual», a les pàgines d'altres regions, es queda a la regió;
-  - Hidrologia avisa si no arriben les zones del mapa.
+  - Hidrologia avisa si no arriben les zones del mapa;
+  - sense cota de neu, els 3.100 m del sostre del gràfic no es diuen enlloc (ⓘ de la capçalera, globus, text del gràfic i CSV);
+  - els km² de «Les grans nevades» d'aquesta temporada són els de la sèrie que dibuixa Clima.
 Les fonts externes es tallen.
 
 python3 .github/scripts/prova_revisio.py   (cal: pip install playwright && playwright install chromium)
@@ -114,6 +116,56 @@ def csv(br, base):
     p.close()
 
 
+def cota(br, base):
+    """3.100 m (i 3.300) és on es dibuixa «sense cota»: no és cap altitud i no s'ha de dir."""
+    ctx = br.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block', timezone_id='Europe/Madrid')
+    ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+    ctx.route('**/dades/actual.json*', lambda r: r.abort())   # que no torni a desar la cota d'avui
+    p = ctx.new_page()
+    for idi, diu in (('', 'sense cota'), ('es/', 'sin cota'), ('en/', 'no snow line')):
+        for desat, sense in (({'cota': 3100, 'data': '2026-11-20', 'sense': True}, True), ({'cota': 3100, 'data': '2026-11-20'}, True), ({'cota': 3300, 'data': '2026-11-20'}, True),
+                             ({'cota': 1700, 'data': '2026-12-15', 'sense': False}, False), ({'cota': 1700, 'data': '2026-12-15'}, False)):
+            p.goto(base + idi + 'sobre.html', wait_until='domcontentloaded')
+            p.evaluate("d => localStorage.setItem('cap-cota-v1', JSON.stringify(d))", desat)
+            p.reload(wait_until='domcontentloaded')
+            p.wait_for_selector('.cel-info', state='attached', timeout=15000)
+            p.evaluate("document.querySelector('.cel-info').click()")
+            t = p.evaluate("document.getElementById('cel-real').textContent").replace('\xa0', ' ')
+            ok((diu in t) == sense and not re.search(r'3[.,\s]?[13]00 m', t) and (sense or re.search(r'1[.,]?700 m', t)), 'ⓘ de la capçalera (%s, %s): %s' % (idi or 'ca', desat, t[:260]))
+    ctx.close()
+    # El gràfic: temporada amb dies sense cota
+    p = pagina(br, base, 'index.html')
+    p.evaluate("document.getElementById('g-cota').scrollIntoView()")
+    p.wait_for_function("window.Chart && Object.values(Chart.instances || {}).some(c => c.canvas.id === 'g-cota' && c.data.datasets.some(d => d.data.length > 3))", timeout=40000)
+    p.wait_for_timeout(1500)
+    r = p.evaluate("""async () => {
+      const c = Object.values(Chart.instances).find(c => c.canvas.id === 'g-cota');
+      const pts = []; c.data.datasets.forEach((d, i) => c.isDatasetVisible(i) && d.data.forEach((v, j) => { if (v && v.y != null) { pts.push([i, j, v]); } }));
+      const diu = ([i, j]) => { c.tooltip.setActiveElements([{ datasetIndex: i, index: j }], { x: 50, y: 50 }); c.update('none'); return c.tooltip.body.map(b => b.lines.concat(b.after).join(' ')).concat(c.tooltip.afterBody).join(' '); };
+      let blob = null; const u = URL.createObjectURL; URL.createObjectURL = b => { if (/csv/.test(b.type)) { blob = b; } return u.call(URL, b); };
+      [...c.canvas.closest('.grafic').querySelectorAll('button')].find(b => /Comparteix aquest gr/.test(b.getAttribute('aria-label') || b.title || b.textContent)).click();
+      await new Promise(r => setTimeout(r, 300)); const m = document.querySelector('[data-acc="csv"]'); if (m) { m.click(); }
+      await new Promise(r => setTimeout(r, 500));
+      return { sostre: pts.filter(x => x[2].y === 3100 && x[2].nota).map(diu), alt: c.canvas.getAttribute('aria-label') || '', csv: blob ? await blob.text() : '' };
+    }""")
+    ok(r['sostre'] and all('sense cota' in t for t in r['sostre']), 'gràfic de cota: el globus no diu «sense cota»: %s' % r['sostre'][:3])
+    ok(not any(re.search(r'3\.?100', t) for t in r['sostre'] + [r['alt'], r['csv'].replace(';', ',')]), 'gràfic de cota: encara diu 3.100: %s · %s' % (r['alt'][:300], r['csv'][:600]))
+    ok(r['alt'] and 'Cel·la buida' in r['csv'], 'gràfic de cota: falta el text alternatiu o la nota del CSV: %s · %s' % (r['alt'][:200], r['csv'][:300]))
+    p.close()
+
+
+def nevades(br, base):
+    """Cada episodi de la temporada en curs, amb la mateixa superfície que la sèrie que dibuixa la pàgina."""
+    import datetime as dt
+    eps = [e for e in json.loads(llegeix('dades', 'episodis.json'))['episodis'] if e['temporada'] >= 2026]
+    for e in eps:
+        t = json.loads(llegeix('dades', 'clima', 'temporada_%d.json' % e['temporada']))
+        area = json.loads(llegeix('dades', 'clima', 'resum.json'))['arees_km2']["Tota l'àrea"]['total']
+        for dia, km2 in ((e['abans'], e['km2_abans']), (e['despres'], e['km2_despres'])):
+            v = t['modis']['zones']["Tota l'àrea"]['total'][(dt.date.fromisoformat(dia) - dt.date.fromisoformat(t['inici'])).days] / 100 * area
+            ok(abs(v - km2) <= 0.51, 'Les grans nevades, %s: %s km², i la sèrie de Clima diu %.1f' % (dia, km2, v))
+
+
 def regions(br, base):
     for r in ('arago', 'catalunya-nord-arieja', 'andorra'):
         for idi in ('', 'es/', 'en/'):
@@ -174,7 +226,7 @@ def main():
     base = 'http://127.0.0.1:%d/' % srv.server_port
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-        proves = (planificador, regions, hidrologia, portada, csv, tapats)
+        proves = (planificador, regions, hidrologia, portada, csv, cota, nevades, tapats)
         for prova in [f for f in proves if not sys.argv[1:] or f.__name__ in sys.argv[1:]]:
             try:
                 prova(br, base)

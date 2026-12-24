@@ -214,9 +214,9 @@ if (!window.requestIdleCallback) {
       fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (a) {
         var z = a && a.zones && a.zones["Tota l'àrea"]; if (!z) { return; }
         var c = z.cota != null && z.pct_nevat != null && z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) ? z.cota
-          : z.pct_nevat != null && z.pct_nevat < 2 ? 3300 : z.cota == null ? 3100 : null;
+          : z.pct_nevat != null && z.pct_nevat < 2 ? 3300 : z.cota == null ? 3100 : null, sense = c !== z.cota;   // 3300 i 3100 només són per dibuixar
         if (c == null) { return; }
-        try { localStorage.setItem('cap-cota-v1', JSON.stringify({ cota: c, data: a.data })); } catch (e) { /* res */ }
+        try { localStorage.setItem('cap-cota-v1', JSON.stringify({ cota: c, data: a.data, sense: sense })); } catch (e) { /* res */ }
         window.neuCapcalera(c);
       }).catch(function () { /* sense xarxa: la neu que ja hi havia */ });
     };
@@ -1048,9 +1048,9 @@ window.gruixAra = function (s) {
 (function () {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { comp: 'Comparteix', pag: 'Comparteix aquesta pàgina', graf: 'Comparteix aquest gràfic', copia: "Copia l'enllaç", copiat: 'Enllaç copiat', baixa: 'Baixa la imatge (PNG)', web: 'La neu en xifres', csv: 'Baixa les dades (CSV)', gran: 'Pantalla completa', sistema: 'Comparteix…', tancaGran: 'Tanca la pantalla completa', font: 'Font: La neu en xifres (laneuenxifres.cat), CC BY 4.0' },
-    es: { comp: 'Comparte', pag: 'Comparte esta página', graf: 'Comparte este gráfico', copia: 'Copia el enlace', copiat: 'Enlace copiado', baixa: 'Descarga la imagen (PNG)', web: 'La nieve en cifras', csv: 'Descarga los datos (CSV)', gran: 'Pantalla completa', sistema: 'Compartir…', tancaGran: 'Cierra la pantalla completa', font: 'Fuente: La nieve en cifras (laneuenxifres.cat), CC BY 4.0' },
-    en: { comp: 'Share', pag: 'Share this page', graf: 'Share this chart', copia: 'Copy link', copiat: 'Link copied', baixa: 'Download image (PNG)', web: 'Snow in Numbers', csv: 'Download data (CSV)', gran: 'Full screen', sistema: 'Share…', tancaGran: 'Close full screen', font: 'Source: Snow in Numbers (laneuenxifres.cat), CC BY 4.0' }
+    ca: { comp: 'Comparteix', pag: 'Comparteix aquesta pàgina', graf: 'Comparteix aquest gràfic', copia: "Copia l'enllaç", copiat: 'Enllaç copiat', baixa: 'Baixa la imatge (PNG)', web: 'La neu en xifres', csv: 'Baixa les dades (CSV)', buida: 'Cel·la buida: aquell dia, sense cota', gran: 'Pantalla completa', sistema: 'Comparteix…', tancaGran: 'Tanca la pantalla completa', font: 'Font: La neu en xifres (laneuenxifres.cat), CC BY 4.0' },
+    es: { comp: 'Comparte', pag: 'Comparte esta página', graf: 'Comparte este gráfico', copia: 'Copia el enlace', copiat: 'Enlace copiado', baixa: 'Descarga la imagen (PNG)', web: 'La nieve en cifras', csv: 'Descarga los datos (CSV)', buida: 'Celda vacía: ese día, sin cota', gran: 'Pantalla completa', sistema: 'Compartir…', tancaGran: 'Cierra la pantalla completa', font: 'Fuente: La nieve en cifras (laneuenxifres.cat), CC BY 4.0' },
+    en: { comp: 'Share', pag: 'Share this page', graf: 'Share this chart', copia: 'Copy link', copiat: 'Link copied', baixa: 'Download image (PNG)', web: 'Snow in Numbers', csv: 'Download data (CSV)', buida: 'Empty cell: no snow line that day', gran: 'Full screen', sistema: 'Share…', tancaGran: 'Close full screen', font: 'Source: Snow in Numbers (laneuenxifres.cat), CC BY 4.0' }
   }[lang] || null;
   if (!T) { return; }
   var ICONA = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
@@ -1091,7 +1091,7 @@ window.gruixAra = function (s) {
   function dadesCsv(canvas) {
     var ch = window.Chart && Chart.getChart && Chart.getChart(canvas);
     if (!ch || !ch.data || !ch.data.datasets) { return null; }
-    var labels = ch.data.labels || [], xs = [], files = {}, series = [];
+    var labels = ch.data.labels || [], xs = [], files = {}, series = [], buides = false;
     var temps = ch.scales && ch.scales.x && /time/.test(ch.scales.x.type || '');
     // El dia, en hora local: els gràfics posen cada punt a la mitjanit d'aquí, i en UTC encara és el dia d'abans
     function clau(x) {
@@ -1108,6 +1108,12 @@ window.gruixAra = function (s) {
         var x, y;
         if (v && typeof v === 'object' && !Array.isArray(v)) { x = v.x != null ? v.x : labels[j]; y = v.y; }
         else { x = labels[j]; y = v; }
+        if (v && v.sense) {   // sense cota: cel·la buida, no el sostre del gràfic (el punt d'inici afegit no és cap imatge)
+          if (v.nota === 'Inici de temporada') { return; }
+          buides = true;
+          var kb = clau(x); if (!files[kb]) { files[kb] = {}; xs.push(kb); }
+          return;
+        }
         if (x == null || y == null || typeof y !== 'number' || !isFinite(y)) { return; }
         var k = clau(x);
         if (!files[k]) { files[k] = {}; xs.push(k); }
@@ -1118,7 +1124,7 @@ window.gruixAra = function (s) {
     var tx = ch.options && ch.options.scales && ch.options.scales.x && ch.options.scales.x.title, nomX = tx && tx.display && tx.text ? String(tx.text) : (temps ? 'data' : 'x');
     if (typeof window.tradueix === 'function') { nomX = window.tradueix(nomX); }
     if (temps || xs.every(function (k) { return !isNaN(Number(k)); })) { xs.sort(function (a, b) { return isNaN(Number(a)) ? (a < b ? -1 : a > b ? 1 : 0) : Number(a) - Number(b); }); }
-    var l = ['# ' + T.font, '# ' + location.href.split('#')[0], '"' + nomX.replace(/"/g, "'") + '",' + series.map(function (n) { return '"' + n + '"'; }).join(',')];
+    var l = ['# ' + T.font, '# ' + location.href.split('#')[0]].concat(buides ? ['# ' + T.buida] : [], '"' + nomX.replace(/"/g, "'") + '",' + series.map(function (n) { return '"' + n + '"'; }).join(','));
     xs.forEach(function (k) { l.push('"' + k.replace(/"/g, "'") + '",' + series.map(function (n, c) { var v = files[k][c]; return v == null ? '' : String(Math.round(v * 1000) / 1000); }).join(',')); });
     return new Blob(['\ufeff' + l.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
   }
@@ -3729,11 +3735,11 @@ document.addEventListener('click', function (e) {
   var FD = {};
   function dataFmt(llarg) { var k = llarg ? 1 : 0; return FD[k] || (FD[k] = new Intl.DateTimeFormat(loc, llarg ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })); }
   var T = {
-    ca: { graf: 'Gràfic', ult: 'últim valor', max: 'màxim', min: 'mínim', mes: 'i {0} sèries més', sense: 'sense dades', serie: 'Sèrie',
+    ca: { graf: 'Gràfic', ult: 'últim valor', max: 'màxim', min: 'mínim', mes: 'i {0} sèries més', sense: 'sense dades', senseCota: 'sense cota', serie: 'Sèrie',
       mapa: 'Mapa', tecles: 'Amb el teclat: fletxes per moure’l, + i − per apropar-lo o allunyar-lo.' },
-    es: { graf: 'Gráfico', ult: 'último valor', max: 'máximo', min: 'mínimo', mes: 'y {0} series más', sense: 'sin datos', serie: 'Serie',
+    es: { graf: 'Gráfico', ult: 'último valor', max: 'máximo', min: 'mínimo', mes: 'y {0} series más', sense: 'sin datos', senseCota: 'sin cota', serie: 'Serie',
       mapa: 'Mapa', tecles: 'Con el teclado: flechas para moverlo, + y − para acercarlo o alejarlo.' },
-    en: { graf: 'Chart', ult: 'latest value', max: 'highest', min: 'lowest', mes: 'and {0} more series', sense: 'no data', serie: 'Series',
+    en: { graf: 'Chart', ult: 'latest value', max: 'highest', min: 'lowest', mes: 'and {0} more series', sense: 'no data', senseCota: 'no snow line', serie: 'Series',
       mapa: 'Map', tecles: 'With the keyboard: arrow keys to pan, + and − to zoom.' }
   }[lang] || null;
   if (!T) { return; }
@@ -3788,11 +3794,13 @@ document.addEventListener('click', function (e) {
           if (!nom) { if (ch.data.datasets.length > 1 && (ds.borderWidth === 0 || ds.pointRadius === 0 && ds.fill)) { return; } nom = T.serie + (ch.data.datasets.length > 1 ? ' ' + (i + 1) : ''); }
           var meta = ch.getDatasetMeta(i), iS = meta.iScale, vS = meta.vScale, pp = meta._parsed || [];
           if (!iS || !vS) { return; }
-          var ult = null, mx = null, mn = null;
+          var ult = null, mx = null, mn = null, ultSense = false;
           for (var k = 0; k < pp.length; k++) {
             var p = pp[k], v = p && p[vS.axis];
             if (typeof v !== 'number' || !isFinite(v)) { continue; }
-            if (!ult || p[iS.axis] >= ult[iS.axis]) { ult = p; }
+            var cru = ds.data[k];
+            if (!ult || p[iS.axis] >= ult[iS.axis]) { ult = p; ultSense = !!(cru && cru.sense); }
+            if (cru && cru.sense) { continue; }   // posat al sostre del gràfic: no és cap valor
             if (!mx || v > mx[vS.axis]) { mx = p; }
             if (!mn || v < mn[vS.axis]) { mn = p; }
           }
@@ -3814,8 +3822,8 @@ document.addEventListener('click', function (e) {
             return net(Array.isArray(t) ? t.join(' ') : t);
           };
           if (mx && mn && mx[vS.axis] === mn[vS.axis]) { parts.push(nom + unitat + ': ' + num(mx[vS.axis])); return; }   // una línia de referència fixa
-          var txt = nom + unitat + ': ' + T.ult + ' ' + num(ult[vS.axis]) + ' (' + on(ult) + ')';
-          if (pp.length > 2 && mx !== mn) { txt += ', ' + T.max + ' ' + num(mx[vS.axis]) + ' (' + on(mx) + '), ' + T.min + ' ' + num(mn[vS.axis]) + ' (' + on(mn) + ')'; }
+          var txt = nom + unitat + ': ' + T.ult + ' ' + (ultSense ? T.senseCota : num(ult[vS.axis])) + ' (' + on(ult) + ')';
+          if (pp.length > 2 && mx && mx !== mn) { txt += ', ' + T.max + ' ' + num(mx[vS.axis]) + ' (' + on(mx) + '), ' + T.min + ' ' + num(mn[vS.axis]) + ' (' + on(mn) + ')'; }
           parts.push(txt);
         });
         if (resta) { parts.push(T.mes.replace('{0}', resta)); }
