@@ -2980,8 +2980,8 @@ header .estel-fugac.passa{animation: estel-fugac .85s cubic-bezier(.3,.6,.4,1) b
 @keyframes gx-espera{to{opacity: .35}}
 @media (prefers-reduced-motion: reduce){.boto-gruix[aria-busy="true"] svg{animation: none}}
 @media (max-width: 700px){.boto-gruix{min-height: 44px}}
-@media (max-width: 600px){#estat .barra:not(:has(.accions)){display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 10px}#estat .barra:not(:has(.accions)) > h2,#estat .barra:not(:has(.accions)) > label,#estat .barra:not(:has(.accions)) > .boto-gruix[hidden] ~ .regions{grid-column: 1 / -1}#estat .barra:not(:has(.accions)) > h2,#estat .barra:not(:has(.accions)) > label{margin: 0}#estat .barra:not(:has(.accions)) > .boto-gruix,#estat .barra:not(:has(.accions)) > .regions{order: 1;margin: 0}#estat .barra:not(:has(.accions)) > .boto-gruix:not([hidden]),#estat .regions summary{display: flex;justify-content: center;width: 100%;min-height: 44px;padding-inline: 8px;font-size: .92rem;white-space: nowrap}#estat .regions-menu{left: auto;right: 0}}
-@media (max-width: 350px){#estat .barra:not(:has(.accions)) > .boto-gruix:not([hidden]),#estat .regions summary{gap: 5px;padding-inline: 4px;font-size: .8rem}}
+@media (max-width: 600px){#estat .barra.barra-mapa{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 10px}#estat .barra.barra-mapa > h2,#estat .barra.barra-mapa > label,#estat .barra.barra-mapa > .boto-gruix[hidden] ~ .regions{grid-column: 1 / -1}#estat .barra.barra-mapa > h2,#estat .barra.barra-mapa > label{margin: 0}#estat .barra.barra-mapa > .boto-gruix,#estat .barra.barra-mapa > .regions{order: 1;margin: 0}#estat .barra.barra-mapa > .boto-gruix:not([hidden]),#estat .regions summary{display: flex;justify-content: center;width: 100%;min-height: 44px;padding-inline: 8px;font-size: .92rem;white-space: nowrap}#estat .regions-menu{left: auto;right: 0}}
+@media (max-width: 350px){#estat .barra.barra-mapa > .boto-gruix:not([hidden]),#estat .regions summary{gap: 5px;padding-inline: 4px;font-size: .8rem}}
 .gx-caixa{max-width: min(330px,calc(100vw - 40px))}
 .leaflet-container:not(.mapa-gran) .gx-caixa{display: none}
 .mapa-gran .gx-caixa{position: absolute;z-index: 1000;left: calc(10px + env(safe-area-inset-left));bottom: calc(30px + env(safe-area-inset-bottom))}
@@ -2999,8 +2999,8 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko{top: calc(165
 .gx-tira button svg{width: 19px;height: 19px;flex: none;fill: none;stroke: currentColor;stroke-width: 2;stroke-linejoin: round;stroke-linecap: round}
 .gx-tira input[type="range"]{flex: 1 1 100%;min-width: 0;height: 26px;margin: 0;accent-color: #1f5fd1}
 @media (orientation: landscape) and (max-height: 500px){.gx-tira .gx-escala,.gx-tira input[type="range"]{flex: 1 1 0}.gx-tira .gx-escala{flex-grow: 1.4;min-width: 290px}.gx-tira .gx-obre{order: 1}}
-@media (max-width: 345px){.gx-tira .gx-obre{padding: 4px}.gx-tira .gx-obre span{position: absolute;width: 1px;height: 1px;overflow: hidden;clip-path: inset(50%)}}
-@media (max-width: 480px){.gx-tira:has([data-film-i]) .gx-obre{padding: 4px}.gx-tira:has([data-film-i]) .gx-obre span{position: absolute;width: 1px;height: 1px;overflow: hidden;clip-path: inset(50%)}}
+@media (max-width: 345px){.gx-tira .gx-obre{padding: 4px}.gx-tira .gx-obre-t{position: absolute;width: 1px;height: 1px;overflow: hidden;clip-path: inset(50%)}}
+@media (max-width: 480px){.gx-tira:has([data-film-i]) .gx-obre{padding: 4px}.gx-tira:has([data-film-i]) .gx-obre-t{position: absolute;width: 1px;height: 1px;overflow: hidden;clip-path: inset(50%)}}
 .gx-full.gx-caixa{max-width: none;padding: 4px 0 0;font-size: .9rem;line-height: 1.4}
 .gx-full .gx-modes{margin: 0 44px 14px 0}
 .gx-full .gx-dia{margin-bottom: 16px}
