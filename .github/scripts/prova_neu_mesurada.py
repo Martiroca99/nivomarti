@@ -44,7 +44,7 @@ def avisa(sensors, estat=None, ara=ARA, altres=quieta):
     """Zones avisades, {zona: avís}, amb els sensors donats i la resta d'estacions en calma."""
     S = {c: sensors[c] if c in sensors else estacio(altres, ara=ara) for c in N.ESTACIONS}
     N.baixa = lambda _: S
-    return {a['zona']: a for a in A.ha_nevat({} if estat is None else estat, ara)}
+    return {a['zona']: a for a in A.ha_nevat({'neu_mesurada': {}} if estat is None else estat, ara)}
 
 
 VEINA = estacio(puja(6))            # la veïna també ho nota, però no prou per fer saltar un avís ella sola
@@ -83,8 +83,18 @@ for nom, s in RES:
 r = avisa({c: estacio(lambda h: None) for c in N.ESTACIONS})
 mira('cap avís: cap estació no té lectures', r == {}, sorted(r))
 
-# --- Un avís per nevada
+# --- En estrenar-se no avisa de la neu que ja hi havia, però sí de la que caigui després
 e = {}
+mira('la primera execució només desa', avisa({'DG': estacio(puja(20)), 'ZC': VEINA}, e) == {} and e['neu_mesurada']['Ter - Freser']['callat'], e)
+d = ARA + 5 * 3600
+mira('i la següent no treu la mateixa neu', avisa({'DG': estacio(puja(20, hores=17), ara=d), 'ZC': estacio(puja(6, hores=17), ara=d)}, e, d) == {})
+e = {}
+mira('primera execució en calma: cap avís', avisa({}, e) == {} and e == {'neu_mesurada': {}}, e)
+d = ARA + 24 * 3600
+mira('i la primera nevada de després sí que avisa', 6 in avisa({'DG': estacio(puja(20), ara=d), 'ZC': estacio(puja(6), ara=d)}, e, d))
+
+# --- Un avís per nevada
+e = {'neu_mesurada': {}}
 avisa({'DG': estacio(puja(20)), 'ZC': VEINA}, e)
 mira('el que s\'ha avisat es pot desar', json.loads(json.dumps(e))['neu_mesurada']['Ter - Freser']['gruix']['DG'] == 60, e)
 d = ARA + 5 * 3600
@@ -123,7 +133,7 @@ def cau(_):
 
 N.baixa = cau
 e = {}
-mira('sense XEMA, cap avís i cap error', A.ha_nevat(e, ARA) == [])
+mira('sense XEMA, cap avís i cap error, i la primera execució bona continua pendent', A.ha_nevat(e, ARA) == [] and e == {}, e)
 
 # --- El satèl·lit no repeteix una nevada que les estacions ja han avisat
 A.ha_nevat = lambda estat: []
@@ -131,17 +141,18 @@ A.llegeix_json = lambda *cami: {'soroll_superficie': {'zones': {N.TER: {'p90_km2
 model = [{'zona': A.ZONES[5], 'dies': {A.dt.date.today().isoformat(): 9}}]
 
 
-def satellit(quan):
+def satellit(quan, **mes):
     avui = A.dt.date.today()
     A.imatges_s2 = lambda serie, zona, _: (((avui - A.dt.timedelta(5)).isoformat(), {'neu_est_ha': 10000}), (avui.isoformat(), {'neu_est_ha': 90000, 'pct_nevat': 80.0})) if zona == N.TER else None
     e = {'enviats': {}, 'raco_s2': {N.TER: '2020-01-01'}}
     if quan is not None:
-        e['neu_mesurada'] = {N.TER: {'quan': N.segons(avui.isoformat() + 'T06:00:00') - quan * 86400, 'gruix': {}}}
+        e['neu_mesurada'] = {N.TER: {'quan': N.segons(avui.isoformat() + 'T06:00:00') - quan * 86400, 'gruix': {}, **mes}}
     return [a['zona'] for a in A.racons(e, model)]
 
 
 mira('Sentinel-2 avisa si les estacions no ho han fet', satellit(None) == [6], satellit(None))
 mira('Sentinel-2 avisa si l\'avís de les estacions era d\'una nevada anterior', satellit(9) == [6], satellit(9))
+mira('Sentinel-2 avisa si les estacions ho van desar sense dir-ho', satellit(2, callat=True) == [6])
 mira('Sentinel-2 calla si les estacions ja ho han dit', satellit(2) == [], satellit(2))
 
 

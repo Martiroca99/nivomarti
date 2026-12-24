@@ -385,9 +385,9 @@ def llista_estacions(est, l):
 
 
 def ha_nevat(estat, ara=None):
-    """4. Avisos de neu nova mesurada a les estacions, un per zona. Desa a estat['neu_mesurada'] {zona: {quan, gruix}}."""
+    """4. Avisos de neu nova mesurada a les estacions, un per zona. Desa a estat['neu_mesurada'] {zona: {quan, gruix}}.
+    La primera execució només desa (amb 'callat'): en estrenar-se, ningú no rep un avís de la neu que ja hi havia."""
     ara = int(ara or time.time())
-    vist = estat.setdefault('neu_mesurada', {})
     try:
         lectures = neu_mesurada.baixa(ara)
     except (OSError, ValueError, KeyError, http.client.HTTPException) as e:
@@ -395,12 +395,17 @@ def ha_nevat(estat, ara=None):
         return []
     G = {c: neu_mesurada.guany(s, ara) for c, s in lectures.items() if c in neu_mesurada.ESTACIONS}
     neva = neu_mesurada.nevant(G)
+    primera = 'neu_mesurada' not in estat
+    vist = estat.setdefault('neu_mesurada', {})
     nous = []
     for k, z in enumerate(ZONES_RACO):
         a = neu_mesurada.zona_nova(z[0], G, neva, vist.get(z[0]), ara)
         if not a:
             continue
         vist[z[0]] = {'quan': ara, 'gruix': a['gruix']}
+        if primera:
+            vist[z[0]]['callat'] = True
+            continue
         cm = round(a['est'][0][0])
         h = dt.datetime.fromtimestamp(max(G[c]['t'] for _, c in a['est']), ZoneInfo('Europe/Madrid'))
         hora = '%d:%02d' % (h.hour, h.minute)
@@ -437,7 +442,8 @@ def racons(estat, n):
         if primera or (avui - dt.date.fromisoformat(db)).days > S2_DIES:   # la primera vegada només es desa
             continue
         # Si les estacions ja han avisat d'aquesta nevada (després de la primera imatge), el satèl·lit no hi torna
-        if estat.get('neu_mesurada', {}).get(z[0], {}).get('quan', 0) > neu_mesurada.segons(da + 'T12:00:00'):
+        dit = estat.get('neu_mesurada', {}).get(z[0], {})
+        if not dit.get('callat') and dit.get('quan', 0) > neu_mesurada.segons(da + 'T12:00:00'):
             continue
         dv = (b['neu_est_ha'] - a['neu_est_ha']) / 100.0
         p90 = (soroll.get(z[0]) or {}).get('p90_km2')
