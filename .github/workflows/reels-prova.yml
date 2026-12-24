@@ -1,0 +1,35 @@
+name: Prova dels reels fixats
+
+# Munta els reels de xarxes/reels-dia tal com ho farà instagram.yml, abans de fusionar-los. No publica res: el vídeo queda com a artefacte.
+on:
+  pull_request:
+    paths: ['xarxes/reels-dia/**', 'xarxes/hf/**', '.github/workflows/reels-prova.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reels-prova-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  munta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Instal·la Pillow i ffmpeg
+        run: |
+          pip install -q -c requirements.txt pillow numpy rasterio
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Munta els reels d'avui i dels dos dies següents
+        run: bash xarxes/hf/munta.sh "$(TZ=Europe/Madrid date +%Y-%m-%d)" /tmp/reels-dia
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reels
+          path: /tmp/reels-dia
+          retention-days: 7
+          if-no-files-found: ignore
