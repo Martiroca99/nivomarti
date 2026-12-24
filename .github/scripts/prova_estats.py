@@ -12,7 +12,9 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - amb entre el 50 i el 70 % visible, la confiança no és alta (portada, giny i panell);
   - el rècord de la pàgina de la crònica només hi surt si és de la mateixa imatge que la crònica;
   - sense la foto de fons de l'ICGC, el mapa ho diu i el que no és neu no es veu blanc;
-  - la pantalla d'entrada surt a la primera visita del dia i no a la segona.
+  - la pantalla d'entrada surt a la primera visita del dia i no a la segona;
+  - un enllaç a una nevada d'un altre hivern l'obre encara que les seves dades arribin després de la crònica (24-12-2026: la crònica
+    esborrava l'enllaç de l'adreça i no s'obria).
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
 Ús:  python .github/scripts/prova_estats.py      (cal: pip install playwright pillow && playwright install chromium)
@@ -359,6 +361,28 @@ def entrada(br, B, ok):
     pg.ctx.close()
 
 
+def enllac_nevada(br, B, ok):
+    nevada = llegeix('dades/nevades/2023.json')['nevades'][-1]['id']
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    p = ctx.new_page()
+    p.clock.set_fixed_time(FA3)
+    p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+    retinguda = []
+    p.route(re.compile(r'/dades/nevades/\d{4}\.json'), lambda r: retinguda.append(r))
+    p.goto(B + 'cronica.html#nevada-' + nevada)
+    p.wait_for_function("() => document.getElementById('cr-cos').children.length > 0")      # la crònica ja és oberta
+    p.unroute(re.compile(r'/dades/nevades/\d{4}\.json'))
+    for r in retinguda:
+        r.continue_()
+    try:
+        p.wait_for_selector('.nv-hivern [data-nv="%s"][aria-pressed="true"]' % nevada, timeout=8000)
+        be = True
+    except Exception:
+        be = False
+    ok(be, 'enllaç a una nevada d\'un altre hivern: s\'obre encara que arribi després de la crònica', p.url)
+    ctx.close()
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -378,7 +402,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 
