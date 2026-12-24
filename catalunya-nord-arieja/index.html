@@ -980,7 +980,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=188" defer></script>
+<script src="comu.js?v=189" defer></script>
 <script src="origen.js?v=9" defer></script>
 
 <script>
@@ -2664,7 +2664,8 @@ quanScripts(function () {
   }
   function creaMapa(m) {
     var v = '?v=' + encodeURIComponent(m.v || m.data);
-    mapaL = L.map('mapa-int', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15, attributionControl: true });
+    // dosDits: false = al mòbil es mou amb un dit, arribi quan arribi comu.js (si arribava abans que el mapa, li posava els dos dits)
+    mapaL = L.map('mapa-int', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15, attributionControl: true, dosDits: false });
     if (window.mapaGran) { window.mapaGran.afegeix(mapaL); } else { window.mapaPortada = mapaL; }   // ⤢ pantalla completa al mòbil (comu.js)
     // Mapes base de l'ICGC (cobertura mundial; a Catalunya, dades pròpies de l'ICGC)
     var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
