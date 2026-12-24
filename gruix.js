@@ -659,7 +659,7 @@
   // La resta (què pinta, dia, comparteix, baixa, temporada, error) s'obre en un full des de baix (obreFull)
   var IC_OPCIONS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
   function htmlTira() {
-    var obre = '<button type="button" class="gx-obre" data-obre aria-haspopup="dialog">' + IC_OPCIONS + '<span>Opcions</span></button>', avis = error && '<p role="status"><span>' + error + '</span></p>';
+    var obre = '<button type="button" class="gx-obre" data-obre aria-haspopup="dialog">' + IC_OPCIONS + '<span class="gx-obre-t">Opcions</span></button>', avis = error && '<p role="status"><span>' + error + '</span></p>';
     if (film) {
       return '<button type="button" class="gx-va" data-film aria-label="' + (film.viu ? 'Atura' : film.i >= film.dies.length - 1 ? 'Torna-hi' : 'Continua') + '">' + (film.viu ? ICONA.pausa : ICONA.play) + '</button>' +
         '<div class="gx-text"><b data-film-dia>' + diaAny(film.dies[film.i]) + '</b> ' + BETA + (avis || (film.viu ? '<p data-film-txt>' + textFilm(true) + '</p>' : mitjanaTotal(true))) + '</div>' + obre + liniaFilm() + escalaMode();

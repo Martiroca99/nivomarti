@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=486be8e0">
+  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -312,7 +312,7 @@ if (dia !== diaHores) {
 diaHores = dia;
 var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
 solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
-html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small class="sc-avui">' + x.avui + '</small></span>';
 marques = cimsDelDia(n).map(function (c, i) {
 var hs = hores(n, c);
 if (hs.length < 2) return null;
@@ -703,7 +703,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Latest clear image:</b> the same Sentinel-2 snow layer (20 m) as all the other maps, with the same date. Snow edges are rounded at half a pixel so they don't look stepped, without adding detail. In yellow, what clouds were hiding.</li>
       <li><b>Previous weeks:</b> the weekly maps from “The season week by week” (home page): for each pixel, the latest cloud-free observation in the previous 14 days, at about 150 m resolution. That's why they look blurrier than the latest image.</li>
       <li><b>Other regions:</b> the snow is the same as on the pages for <a href="en/andorra/">Andorra</a>, <a href="en/arago/">Aragon</a> and <a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a>, with the same method and a different cloud mask. If their latest clear image is from another day, it says so above the map.</li>
-      <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Snow and terrain are lit with the real position of the sun at the time you look at the map. With the “Terrain” background, colours go from meadow (valleys) to rock (peaks).</li>
+      <li><b>Relleu:</b> de prop, dins de Catalunya, el model de 5 m de l'<a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a> (CC BY 4.0), que a la frontera passa de mica en mica al de fora. De lluny i fora de Catalunya, el model Copernicus GLO-30 (~30 m) a l'alta muntanya i les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus) a la resta. El de 5 m només serveix per dibuixar: les altituds i els pendents de la teva ruta surten del GLO-30, com al simulador de cota i a la planificació de rutes. Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
       <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image: the snow to trust is the Sentinel-2 layer.</li>
       <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
       <li><b>Tap any point:</b> you get the altitude, which way the slope faces, whether the satellite sees snow and the estimated depth with its margin, with the same values as the maps on the home page and «In the mountains». It says nothing about avalanche danger: for that, see the ICGC <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche bulletin</a> and <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex Allaus</a>.</li>
@@ -735,6 +735,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=53" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=55" onerror="n3SensePrograma()"></script>
 </body>
 </html>
