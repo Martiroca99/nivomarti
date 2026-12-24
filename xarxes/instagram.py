@@ -11,6 +11,7 @@ Escriu les imatges i pla.json (hora, tipus, fitxer i text de cada peça) a la ca
 """
 import argparse
 import datetime as dt
+import glob
 import json
 import math
 import os
@@ -1006,6 +1007,30 @@ def video_propi(dia, out):
     return {'hora': cua['hora'], 'tipus': 'reel', 'fitxer': f, 'text': v['text'], 'portada_ms': v.get('portada_ms', 0)}
 
 
+FIXATS = os.path.join(ARREL, 'xarxes', 'reels-dia')
+
+
+def posa_fixats(dia, out, pla):
+    """Reels aprovats per a un dia i una hora concrets (xarxes/reels-dia/<dia>_<HH>/): prenen el lloc de la peça d'aquella hora.
+
+    El vídeo el munta abans xarxes/hf/renderitza.py a la carpeta REELS_DIA. Si no hi és, es queda la peça de sempre."""
+    for f in sorted(glob.glob(os.path.join(FIXATS, dia + '_[0-2][0-9]', 'reel.json'))):
+        clau = os.path.basename(os.path.dirname(f))
+        mp4 = os.path.join(os.environ.get('REELS_DIA', ''), clau + '.mp4')
+        if not os.path.exists(mp4):
+            print('::warning::Falta el vídeo del reel %s: surt la peça de sempre' % clau)
+            continue
+        v, hora = json.load(open(f, encoding='utf-8')), clau[-2:]
+        nom = 'reel_%s_%s.mp4' % (hora, v['nom'])
+        shutil.copyfile(mp4, os.path.join(out, nom))
+        for p in [p for p in pla['peces'] if p['hora'][:2] == hora]:
+            pla['peces'].remove(p)
+            for g in p.get('fitxers') or [p['fitxer']]:
+                ERRORS.pop(g, None)
+                os.remove(os.path.join(out, g))
+        pla['peces'].append({'hora': hora + ':00', 'tipus': 'reel', 'fitxer': nom, 'text': v['text'], 'portada_ms': v['portada_ms']})
+
+
 def publicables(arrel, dies):
     """Un fitxer per peça a ara/<dia>_<hora>.txt: és el que llegeix Make cada hora (tipus, adreça, mil·lisegon de la portada i text)."""
     d = os.path.join(arrel, 'ara')
@@ -1108,6 +1133,7 @@ def paquet(dia, out, xema=None):
     story('17:00', X.story_gruix(D, out) if amb_xema and D.nova else X.story_cims(D, out))
     story('19:00', X.story_joc(D, out, t['joc']))
     story('20:00', X.story_resposta(D, out, t['joc']))
+    posa_fixats(dia, out, pla)
     # Revisió: les peces amb errors no surten (millor una peça menys que una peça amb faltes)
     pla['descartades'] = []
     if 'story7_joc.jpg' in ERRORS or 'story8_resposta.jpg' in ERRORS:      # la pregunta i la resposta surten juntes o no surten
