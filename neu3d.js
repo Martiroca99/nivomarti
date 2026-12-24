@@ -288,7 +288,7 @@ const caixa = $('n3-escena');
 function suportaWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
 
 // Sota l'ortofoto fina, sempre una altra foto: en moure't, la fina triga a arribar i sense res a sota s'hi veia el relleu pelat.
-//   orto-lluny  tot el Pirineu en un sol fitxer de 315 kB (scripts/foto_pirineu.py): un cop baixat, hi és sempre
+//   orto-lluny  tot el Pirineu en un sol fitxer de menys de 100 kB (scripts/foto_pirineu.py): un cop baixat, hi és sempre
 //   orto-prop   la mateixa ortofoto fins al zoom 12: poques peces, de 7 km, que gairebé sempre ja hi són
 const FOTO_PIRINEU = [-1.0546875, 42.03297433244139, 3.515625, 43.06888777416962];   // oest, sud, est, nord
 const IDS_ORTO = ['orto-lluny', 'orto-prop', 'orto'];   // de sota a dalt
@@ -393,8 +393,8 @@ function creaMapa(inici) {
   }, 20000);
   // El mapa s'ensenya quan ja hi ha el relleu i la neu del que es veu; la foto de fons es demana llavors i va
   // caient a sobre dels colors d'altitud. Demanar-la alhora que el relleu era pitjor: cada rajola fa repintar el terreny, i
-  // l'obertura trigava gairebé el doble. La de tot el Pirineu també es demana llavors (abans, l'obertura trigava de 0,15 a 0,6 s més),
-  // sense esperar el primer repòs: si et mous de seguida i no pares, el repòs no arriba i s'hi veia el relleu pelat
+  // l'obertura trigava gairebé el doble. La de tot el Pirineu, que és lleugera i no l'alenteix, es demana des del
+  // principi: si et mous de seguida i no pares, el primer repòs no arriba i s'hi veia el relleu pelat
   let obert = false; const vistes = {};
   const obre = () => {
     if (obert) { return; }
@@ -403,11 +403,12 @@ function creaMapa(inici) {
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     json('dades/cims.json').then((d) => { cimsLlista = d.cims || []; mapa.getSource('cims').setData(cimsGeo(cimsLlista)); }).catch(() => {});
-    posaFotoPirineu(); aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); aplicaCapa();
+    aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); aplicaCapa();
   };
   const mira = (e) => { if (e.tile) { vistes[e.sourceId] = true; } };
   const prou = () => { if (['dem', 'demo', 'neu'].every((x) => vistes[x] && mapa.isSourceLoaded(x))) { obre(); } };
   mapa.on('sourcedata', mira); mapa.on('render', prou);
+  mapa.once('style.load', posaFotoPirineu);
   mapa.once('load', obre);
   // Els colors d'altitud ja no calen quan el fons és sencer
   mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); demanaDetall(); });
