@@ -246,10 +246,10 @@ def aclareix(im):
 class Zoom:
     """Enquadra el Pirineu sencer (mapa_rgb, uns 48 m/px) i, a sobre, la foto del cim a 10 m amb la vora difuminada."""
 
-    def __init__(self, D, cid):
+    def __init__(self, D, cid, foto=None):
         c = D.llocs['cims'][cid]
         self.mapa = Image.open(os.path.join(I.ARREL, 'dades/mapa_rgb.jpg')).convert('RGB')
-        self.foto = aclareix(Image.open(os.path.join(I.ARREL, 'dades/cims_foto/%s.webp' % cid)).convert('RGB'))
+        self.foto = foto or aclareix(Image.open(os.path.join(I.ARREL, 'dades/cims_foto/%s.webp' % cid)).convert('RGB'))
         self.px, self.py = D.xy(c['lat'], c['lon'], *self.mapa.size)
         (_, oest), (_, est) = D.lim
         self.m_mapa = math.radians(est - oest) * R_TERRA * math.cos(math.radians(c['lat'])) / self.mapa.width
