@@ -284,6 +284,9 @@
           o.pct = pctFranja(actual, o.zona, o.alt, o.or4, o.neu === 'nuvol');
           o.pctTapat = o.pct == null && o.neu === 'nuvol';
         }
+        // Una regió pot quedar a mitges fora de la passada: llavors el que no es veu no és per força un núvol
+        var fora = actual && actual.fora || {};
+        o.potserFora = o.zona ? fora[o.zona] >= 1 : Object.keys(fora).length > 0;
         if (o.zona && o.neu === 'nuvol') {
           return vist(lat, lon).catch(function () { return null; }).then(function (v) { if (v && v.data < o.data) { o.vist = v; } return o; });
         }
@@ -315,7 +318,7 @@
     if (o.zona || o.regio) { t += '<div class="punt-zona">' + esc(o.zona || o.regio.nom) + '</div>'; }
     if (o.neu) {
       var e = EST[o.neu];
-      t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + e[1] + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small> <small class="punt-edat">' + faDies(o.data) + '</small></div>';
+      t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + (o.neu === 'nuvol' && o.potserFora ? 'No es veia: núvol o fora de la imatge' : e[1]) + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small> <small class="punt-edat">' + faDies(o.data) + '</small></div>';
       // L'edat de l'observació: sota un núvol, l'última vegada que el satèl·lit va veure aquest punt
       if (o.vist) { t += '<div class="punt-vist"><span>Vist per última vegada el ' + dataCat(o.vist.data) + '</span> (<span>' + faDies(o.vist.data) + '</span>), <span>' + VIST_TXT[o.vist.neu] + '</span></div>'; }
       if (o.bosc) { t += '<div class="punt-bosc"><span>Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.</span></div>'; }
@@ -327,7 +330,7 @@
       t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', hi ha neu al ' + nf(o.pct) + '\u00a0% del terreny</span></div>';
     }
     if (o.pctTapat) {
-      t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', no se sap quanta neu hi ha: ho tapaven els núvols</span></div>';
+      t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', no se sap quanta neu hi ha: ' + (o.potserFora ? 'no es veia a la imatge' : 'ho tapaven els núvols') + '</span></div>';
     }
     var ex = op.extraFn ? op.extraFn(o) : op.extra;
     if (ex) { t += '<div class="punt-extra">' + ex + '</div>'; }
