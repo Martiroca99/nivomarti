@@ -688,8 +688,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="parametres">
     <summary>How the 3D view works</summary>
     <ul>
-      <li><b>Latest clear image:</b> the same Sentinel-2 snow layer (20 m) as all the other maps, with the same date. Snow edges are rounded at half a pixel so they don't look stepped, without adding detail. In yellow, what clouds were hiding.</li>
-      <li><b>The winter in motion:</b> it only shows days with a clear Sentinel-2 image (90 % of the terrain visible or more), at about 70 m resolution. Nothing is calculated between two images: the date jumps by the real gap. Where some cloud remained, the map shows the last clear observation of that spot, at most 14 days older.</li>
+      <li><b>Latest clear image:</b> the same Sentinel-2 snow layer (20 m) as all the other maps, with the same date. Snow edges are rounded at half a pixel so they don't look stepped, without adding detail. Where there were clouds or the image doesn't reach, you see the aerial photo as it is, and a note under the date says so: there we can't tell whether there is snow.</li>
+      <li><b>The winter in motion:</b> it only shows days with a clear Sentinel-2 image (90 % of the terrain visible or more), at about 70 m resolution. Nothing is calculated between two images: the date jumps by the real gap. In past winters, where some cloud remained, the map shows the last clear observation of that spot, at most 14 days older. If part of it is not visible, that is also stated below the date.</li>
       <li><b>Other regions:</b> the snow is the same as on the pages for <a href="en/andorra/">Andorra</a>, <a href="en/arago/">Aragon</a> and <a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a>, with the same method and a different cloud mask. If their latest clear image is from another day, it says so above the map.</li>
       <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Snow and terrain are lit with the real position of the sun at the time you look at the map. With the “Terrain” background, colours go from meadow (valleys) to rock (peaks).</li>
       <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image: the snow to trust is the Sentinel-2 layer.</li>
@@ -721,6 +721,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=68" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=72" onerror="n3SensePrograma()"></script>
 </body>
 </html>

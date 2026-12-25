@@ -198,6 +198,7 @@ export function crea(ctx) {
         const meva = () => viu() && F.prep === jo;
         if (!meva()) { return false; }
         ctx.posaDia(x);
+        ctx.incompletes.delete(c);
         const id = F.davant === 'neu' ? 'neu2' : 'neu'; let t0 = performance.now();
         mapa.getSource(id).setTiles([ctx.urlNeu(c)]);
         // Mai a mitges: un tros que no ha arribat semblaria terra sense neu, i amb la data d'una imatge de veritat
@@ -206,7 +207,7 @@ export function crea(ctx) {
         try {
           for (let be = 0; be < 2 && meva();) {
             await espera(50); if (mapa.isMoving()) { t0 = Math.max(t0, performance.now() - 1000); }   // amb el mapa en moviment, cada cop calen trossos nous: no és que fallin
-            if (trencada || performance.now() - t0 > LIMIT) { throw new Error('incompleta'); }
+            if (trencada || ctx.incompletes.has(c) || performance.now() - t0 > LIMIT) { throw new Error('incompleta'); }
             be = performance.now() - t0 > 100 && !ctx.pendents(c) && mapa.isSourceLoaded(id) ? be + 1 : 0;
           }
         } finally { mapa.off('error', falla); }
@@ -218,8 +219,8 @@ export function crea(ctx) {
     function canvia(k) {
       const nou = F.davant === 'neu' ? 'neu2' : 'neu', x = llista[k];
       opaca(nou, 1); opaca(F.davant, 0);
-      F.davant = nou; F.prep = null; F.i = k; E.clau = clau(k);
-      dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-font"> · </span>' : '') + '<span class="n3-font">Sentinel-2</span></span>';
+      F.davant = nou; F.prep = null; F.i = k; E.clau = clau(k); ctx.oblidaNeu();
+      dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-font"> · </span>' : '') + '<span class="n3-font">Sentinel-2</span></span>' + ctx.noVist(x);
       B.rang.value = pos[k]; B.rang.setAttribute('aria-valuetext', ctx.dataAny(x.d) + (x.km2 != null ? ', ' + nf(x.km2) + '\u00a0km²' : ''));
       B.graf.querySelectorAll('i').forEach((q, i) => q.classList.toggle('ara', i === k)); B.nota.textContent = '';
       ctx.barraActiva(); if (!F.juga) { ctx.desaURL(); }
