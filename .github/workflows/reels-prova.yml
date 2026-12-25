@@ -1,6 +1,7 @@
-name: Prova dels reels fixats
+name: Prova dels reels
 
-# Munta els reels de xarxes/reels-dia tal com ho farà instagram.yml, abans de fusionar-los. No publica res: el vídeo queda com a artefacte.
+# Munta els reels de xarxes/reels-dia i un d'automàtic tal com ho farà instagram.yml, i prova les històries amb els dies de l'hivern passat.
+# No publica res: els vídeos queden com a artefacte.
 on:
   pull_request:
     paths: ['xarxes/reels-dia/**', 'xarxes/hf/**', '.github/workflows/reels-prova.yml']
@@ -24,9 +25,13 @@ jobs:
       - name: Instal·la Pillow i ffmpeg
         run: |
           pip install -q -c requirements.txt pillow numpy rasterio
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg hunspell hunspell-ca > /dev/null
       - name: Munta els reels d'avui i dels dos dies següents
         run: bash xarxes/hf/munta.sh "$(TZ=Europe/Madrid date +%Y-%m-%d)" /tmp/reels-dia
+      - name: Les històries automàtiques, amb cent dies de l'hivern passat
+        run: python xarxes/hf/prova_historia.py
+      - name: Munta el reel automàtic d'avui
+        run: bash xarxes/hf/automatic.sh "$(TZ=Europe/Madrid date +%Y-%m-%d)" /tmp/reels-dia --prova
       - uses: actions/upload-artifact@v4
         with:
           name: reels
