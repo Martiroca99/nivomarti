@@ -757,9 +757,10 @@
     tria += '<div class="gx-dia"><label><span>Dia:</span> <input type="date" data-dia min="' + PRIMER + '" max="' + ahir + '" value="' + (passat || '') + '"></label>' +
       (passat ? '<button type="button" data-ara>Torna a avui</button>' : '<span>o tria un dia passat</span>') + (res && !error && !fiable && window.TargetaNeu ? '<button type="button" data-envia>Comparteix</button>' : '') +
       (res && !error && !fiable && mode === 'total' ? '<button type="button" data-tif>Baixa\'l (GeoTIFF)</button>' : '') +
+      (res && !error && !fiable && mode === 'total' ? '<button type="button" data-linies>' + (ambLinies ? 'Amaga les línies' : 'Mostra les línies') + '</button>' : '') +
       (AND || mode !== 'total' || !res ? '' : '<button type="button" data-film>' + ICONA.play + '<span>Reprodueix la temporada</span></button>') + '</div>';
     if (error) { return tria + '<p role="status"><span>' + error + '</span></p>'; }
-    return tria + (mode === 'total' ? llegendaTotal() : llegenda24());
+    return tria + (mode === 'total' ? llegendaTotal() + notaLinies() : llegenda24());
   }
   // Mapa a pantalla completa al mòbil: a sobre del mapa només hi ha una tira amb el que es pinta, la mitjana i els colors.
   // La resta (què pinta, dia, comparteix, baixa, temporada, error) s'obre en un full des de baix (obreFull)
@@ -795,9 +796,9 @@
   }
   function pintaLlegenda() { 
     caixes.forEach(function (c) {
-      var b = document.activeElement, dins = b && c.contains(b) && (b.hasAttribute('data-fiable') ? 'fiable' : b.closest('.gx-encert') ? 'encert' : b.getAttribute('data-mode') || (b.closest('.gx-dia') && b.closest('.gx-dia').querySelector('[data-film]') === b ? 'film' : 'dia'));   // qui va amb teclat no perd el lloc
+      var b = document.activeElement, dins = b && c.contains(b) && (b.hasAttribute('data-fiable') ? 'fiable' : b.hasAttribute('data-linies') ? 'linies' : b.closest('.gx-encert') ? 'encert' : b.getAttribute('data-mode') || (b.closest('.gx-dia') && b.closest('.gx-dia').querySelector('[data-film]') === b ? 'film' : 'dia'));   // qui va amb teclat no perd el lloc
       c.innerHTML = c === caixaTira ? htmlTira() : htmlLlegenda(); c.hidden = !engegat;
-      var on = dins && (c.querySelector(dins === 'fiable' ? '[data-fiable]' : dins === 'encert' ? '.gx-encert summary' : dins === 'film' ? '[data-film]' : dins === 'dia' ? '[data-dia]' : '[data-mode="' + dins + '"]') || c.querySelector('[data-film], [data-dia]'));
+      var on = dins && (c.querySelector(dins === 'fiable' ? '[data-fiable]' : dins === 'linies' ? '[data-linies]' : dins === 'encert' ? '.gx-encert summary' : dins === 'film' ? '[data-film]' : dins === 'dia' ? '[data-dia]' : '[data-mode="' + dins + '"]') || c.querySelector('[data-film], [data-dia]'));
       if (on) { on.focus({ preventScroll: true }); }
     });
   }
@@ -831,7 +832,7 @@
     f.classList.toggle('gruix-es-veu', engegat); f.classList.toggle('gruix-passat', engegat && !!passat);
     f.classList.toggle('gruix-canvi', engegat && mode !== 'total');
   }
-  function buida() { peu(); if (cv) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); } if (window.XemaMapa.passat) { window.XemaMapa.passat(passat ? [] : null); } }
+  function buida() { peu(); treuLinies(); if (cv) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); } if (window.XemaMapa.passat) { window.XemaMapa.passat(passat ? [] : null); } }
   function canviaDia(ev) {   // el selector natiu avisa a cada xifra que s'escriu: s'espera que la data sigui sencera
     var i = ev.target; if (!i.hasAttribute || !i.hasAttribute('data-dia')) { return; }
     clearTimeout(espera); var v = i.value; if (v && v < '2000') { return; }
@@ -843,6 +844,7 @@
       if (ev.target.closest('[data-envia]')) { ev.stopPropagation(); tancaFull(function () { envia(caixaTira.querySelector('[data-obre]')); }); return; }
       if (ev.target.closest('[data-mode], [data-ara], [data-film], [data-fiable]')) { tancaFull(); }
     }
+    if (ev.target.closest('[data-linies]')) { ev.stopPropagation(); canviaLinies(); return; }
     if (ev.target.closest('[data-envia]')) { envia(ev.target.closest('[data-envia]')); return; }
     if (ev.target.closest('[data-fiable]')) { ev.stopPropagation(); canviaFiable(); return; }
     if (ev.target.closest('[data-tif]')) { baixaTif(ev.target.closest('[data-tif]')); return; }
@@ -963,7 +965,7 @@
     }).catch(function (e) { if (window.console) { console.warn('gruix', e); } });
   }
   function vaFilm() {
-    var meu = ++torn, f = film; f.viu = true; mode = 'total'; dia24 = null; res = null; tancaPunt();
+    var meu = ++torn, f = film; f.viu = true; mode = 'total'; dia24 = null; res = null; tancaPunt(); treuLinies();
     if (window.XemaMapa.mostra) { window.XemaMapa.mostra('total'); }
     pintaLlegenda();
     var mostra = document.createElement('canvas');
@@ -1037,6 +1039,28 @@
     if (window.XemaMapa.passat) { window.XemaMapa.passat(passat ? lect[Object.keys(lect)[0]] : null); }
     op.amaga();
     pintaLlegenda();
+    dibuixaLinies();
+  }
+  // Línies de gruix (gruix-linies.js, es baixa el primer cop que calen). Només amb el gruix total: en 24 h el mapa ja va a graons petits, i a «On és més fiable» els colors no són centímetres
+  var liniesJs = null, ambLinies = true;
+  try { ambLinies = localStorage.getItem('gruix-linies') !== 'no'; } catch (e) { /* sense magatzem, les de sempre */ }
+  function dibuixaLinies() {
+    if (!ambLinies || mode !== 'total' || fiable || !res) { treuLinies(); return; }
+    var de = res;
+    liniesJs = liniesJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-linies.js?v=1'; s.onload = ok; s.onerror = function () { liniesJs = null; ko(new Error('gruix-linies.js')); }; document.head.appendChild(s); });
+    liniesJs.then(respira).then(function () {   // el mapa ja es veu; mentrestant es pot haver triat una altra cosa
+      if (!engegat || !ambLinies || mode !== 'total' || fiable || res !== de) { return; }
+      window.GruixLinies.mostra({ leaflet: op.leaflet, limits: op.mapa.limits, val: de.val, inf: de.F.inf, w: de.F.w, h: de.F.h });
+    }).catch(function (e) { if (window.console) { console.warn('gruix', e); } });
+  }
+  function notaLinies() {
+    return res && ambLinies && !fiable ? '<p><span>Les línies separen les zones amb més i menys de 25, 50, 100 i 200\u00a0cm de mitjana. Surten en apropar el mapa.</span></p>' : '';
+  }
+  function treuLinies() { if (window.GruixLinies) { window.GruixLinies.amaga(); } }
+  function canviaLinies() {
+    ambLinies = !ambLinies;
+    try { localStorage.setItem('gruix-linies', ambLinies ? 'si' : 'no'); } catch (e) { /* no es recorda */ }
+    pintaLlegenda(); dibuixaLinies();
   }
   // mateixes: només ha canviat el que es pinta, les lectures ja hi són. Si l'usuari ha tocat una altra cosa mentrestant, es descarta
   function refa(mateixes) {
@@ -1080,7 +1104,7 @@
   }
   function zona() { if (engegat && res && !error) { pintaLlegenda(); } }   // també quan la zona es tria tocant el mapa
   function atura() {
-    engegat = false; torn++; film = null; fiable = false; tancaFull();
+    engegat = false; torn++; film = null; fiable = false; tancaFull(); treuLinies();
     if (capa && op.leaflet.hasLayer(capa)) { op.leaflet.removeLayer(capa); }
     if (op) { tancaPunt(); op.leaflet.getContainer().classList.remove('amb-gruix'); }
     if (window.XemaMapa && window.XemaMapa.mostra) { window.XemaMapa.mostra('total'); }
@@ -1093,6 +1117,10 @@
     var cap = '<b><span>' + (nova ? 'Neu nova estimada en 24\u00a0h' : 'Canvi estimat en 24\u00a0h') + (passat ? ' ' + dEl('el', diaAny(passat)) : '') + ':</span> ';
     if (Math.abs(v) < D.llindar) { return cap + '<span>' + (nova ? 'gens o quasi gens' : 'igual o quasi') + '</span></b>'; }
     return cap + '<span>uns ' + (nova ? nf(v) : signe(v)) + '\u00a0cm</span></b> ' + BETA + '<br><small><span>En llocs així, 8 de cada 10 vegades són entre ' + (nova ? nf(Math.max(0, Math.floor(m.p10))) : signe(Math.floor(m.p10))) + ' i ' + (nova ? nf(Math.ceil(m.p90)) : signe(Math.ceil(m.p90))) + '\u00a0cm</span></small>';
+  }
+  function zonaDe(F, lat, lon) {
+    var l = op.mapa.limits, x = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * F.w), y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * F.h);
+    return x < 0 || y < 0 || x >= F.w || y >= F.h ? 0 : F.inf[y * F.w + x] & 15;
   }
   // Imatge per compartir (gruix-imatge.js, es baixa en tocar el botó): el que es veu ara al mapa, tal com és
   function estat() {
@@ -1111,15 +1139,15 @@
     var zones = F.noms.map(function (n, k) { return { nom: nom(k), v: mitj(base + k, base + k) }; });
     if (!AND && F.im[1]) { zones.push({ andorra: true, v: mitj(PAR, PAR + 6) }); }
     var est = lect[Object.keys(lect)[0]].filter(function (e) { return e.alt >= 1400 && (mode === 'total' || (e.d24 != null && e.nova24 != null && !e.salt)) && (!AND || e.andorra); });
-    return { mode: mode, passat: passat, andorra: AND, cv: c, limits: op.mapa.limits, quadre: quadre, nom: i >= 0 ? nom(i) : '', t: res.t, retallat: !res.vella[q],
+    return { mode: mode, passat: passat, andorra: AND, cv: c, w: F.w, h: F.h, inf: F.inf.slice(), zona: i >= 0 ? base + i : 0, limits: op.mapa.limits, quadre: quadre, nom: i >= 0 ? nom(i) : '', t: res.t, retallat: !res.vella[q],
       mitjana: i >= 0 ? mitj(base + i, base + i) : mitj(base, base + 6), zones: zones, classes: mode === 'total' ? CLASSES : mode === 'nova' ? NOVA : BAIXA.slice().reverse().map(function (k) { return ['−' + k[0], k[1]]; }).concat(PUJA),
-      est: est.map(function (e) { return { lat: e.lat, lon: e.lon, v: mode === 'total' ? e.gruix : mode === 'nova' ? e.nova24 : e.d24 }; }), error: nf(mode === 'total' ? F.V.prova.error : D[mode].mae_5) };
+      est: est.map(function (e) { return { lat: e.lat, lon: e.lon, dins: i < 0 || zonaDe(F, e.lat, e.lon) === base + i, v: mode === 'total' ? e.gruix : mode === 'nova' ? e.nova24 : e.d24 }; }), error: nf(mode === 'total' ? F.V.prova.error : D[mode].mae_5) };
   }
   var imatgeJs = null;
   function envia(b) {
     if (!res || error || (mode !== 'total' && !(dia24 && dia24.quin === mode))) { return; }
     var e = estat(); b.setAttribute('aria-busy', 'true');
-    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=5'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
+    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=6'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
     imatgeJs.then(function () { b.removeAttribute('aria-busy'); window.GruixImatge.obre(e, false); }, function () { b.removeAttribute('aria-busy'); });
   }
   // El mapa que es veu, en GeoTIFF (gruix-geotiff.js, es baixa en tocar el botó)
