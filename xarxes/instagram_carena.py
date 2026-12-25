@@ -390,6 +390,20 @@ def reel_cortina(D, cami, regio, a, b):
     return v.tanca()
 
 
+def obertura(D, z, inici, minim=13):
+    """Escala del primer fotograma: tan oberta com es pugui sense que la carena tapi el cim ni es vegi la part del mapa on
+    s'acaba la passada del satèl·lit, que surt negra (es mira en blocs de 20 px, perquè una ombra solta no compti)."""
+    sense = copy.copy(z)
+    sense.mapa = D.rgb().convert('L').point(lambda v: 255 if v < 2 else 0)
+
+    def be(esc):
+        im, (_, sy) = sense.fotograma(esc, .58)
+        return sy - 80 >= Y0 + ALT and im.crop((0, Y0, W, H)).reduce(20).getextrema()[1] <= 40
+    while inici > minim and not be(inici):
+        inici *= .94
+    return inici
+
+
 def reel_cim(D, cami, cid):
     ganxo = F.GANXO.get(cid) or ['Quin cim és?']
     c, data = D.llocs['cims'][cid], I.J('dades/cims_foto.json')[cid]['data']
@@ -418,8 +432,7 @@ def reel_cim(D, cami, cid):
         return f
     fin = 8.6                                       # m per píxel al final: la foto de 10 m gairebé no s'amplia
     inici = z.inici * (fin / z.inici) ** .21        # prou a prop perquè el cim i l'anella es vegin sencers des del primer fotograma
-    while z.fotograma(inici, .58)[1][1] - 80 < Y0 + ALT and inici > 20:
-        inici *= .94
+    inici = obertura(D, z, inici)
     for n in range(round(fi * FPS)):
         t = n / FPS
         e = V.ease(t / fin_zoom) * .97 + .03 * t / fi
