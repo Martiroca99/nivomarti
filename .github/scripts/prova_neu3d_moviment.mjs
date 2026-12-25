@@ -70,4 +70,7 @@ for (const [nom, xy] of Object.entries(rutes)) {
 // El canvi de dia, de cop: MapLibre no repinta el terreny durant una transició d'opacitat, i el dia vell hi quedaria amb la data nova
 const transicions = [...fs.readFileSync(new URL('../../neu3d-moviment.js', import.meta.url), 'utf8').matchAll(/'raster-opacity-transition'(?:,|:) \{ duration: ([^,} ]+)/g)].map((x) => x[1]);
 assert(transicions.length >= 2 && transicions.every((x) => x === '0'), "la neu en moviment no pot tenir transició d'opacitat: " + transicions);
+// On la imatge no hi arriba no se sap si hi ha neu: al gruix del vol no pot comptar ni com a neu ni com a terra pelat
+const pagina = fs.readFileSync(new URL('../../neu3d.js', import.meta.url), 'utf8');
+assert(/gruixRuta:[^\n]*p\.neu === 'nuvol' \|\| p\.neu === 'passada' \? null/.test(pagina), 'el gruix del vol ha de tractar «passada» com un núvol');
 console.log('Mapa 3D en moviment, ' + quants + ' dies i càmera del vol: correcte');
