@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-25T09:13:48Z",
- "signatura": "9ed717d9b95a9f70",
+ "generat": "2026-12-25T10:46:42Z",
+ "signatura": "fde6ce9c47ca1399",
  "limits": [
   [
    42.41987,
@@ -120,36 +120,36 @@
   "n_temporades": 10,
   "km2": {
    "Tota l'àrea": {
-    "falta": 2.0,
-    "poc_habitual": 30.7,
-    "com_sempre": 280.4,
+    "falta": 1.9,
+    "poc_habitual": 29.1,
+    "com_sempre": 280.8,
     "no_vist": 0.0,
     "habitual": 229.4,
-    "neu_avui": 351.4,
+    "neu_avui": 350.2,
     "ambit": 469.0
    },
    "Canillo": {
-    "falta": 0.6,
-    "poc_habitual": 3.0,
-    "com_sempre": 91.2,
+    "falta": 0.5,
+    "poc_habitual": 2.9,
+    "com_sempre": 91.4,
     "no_vist": 0.0,
     "habitual": 72.7,
-    "neu_avui": 105.0,
+    "neu_avui": 105.1,
     "ambit": 108.8
    },
    "Encamp": {
     "falta": 0.5,
-    "poc_habitual": 3.3,
+    "poc_habitual": 3.2,
     "com_sempre": 62.3,
     "no_vist": 0.0,
     "habitual": 57.2,
-    "neu_avui": 69.4,
+    "neu_avui": 69.2,
     "ambit": 81.6
    },
    "Ordino": {
-    "falta": 0.2,
-    "poc_habitual": 4.7,
-    "com_sempre": 58.4,
+    "falta": 0.1,
+    "poc_habitual": 4.6,
+    "com_sempre": 58.5,
     "no_vist": 0.0,
     "habitual": 47.2,
     "neu_avui": 72.2,
@@ -157,11 +157,11 @@
    },
    "La Massana": {
     "falta": 0.1,
-    "poc_habitual": 8.2,
-    "com_sempre": 30.3,
+    "poc_habitual": 7.8,
+    "com_sempre": 30.4,
     "no_vist": 0.0,
     "habitual": 20.8,
-    "neu_avui": 47.2,
+    "neu_avui": 46.9,
     "ambit": 65.0
    },
    "Andorra la Vella": {
@@ -175,20 +175,20 @@
    },
    "Sant Julià de Lòria": {
     "falta": 0.1,
-    "poc_habitual": 6.5,
+    "poc_habitual": 5.8,
     "com_sempre": 7.1,
     "no_vist": 0.0,
     "habitual": 3.9,
-    "neu_avui": 16.4,
+    "neu_avui": 15.6,
     "ambit": 55.9
    },
    "Escaldes-Engordany": {
     "falta": 0.3,
-    "poc_habitual": 2.3,
+    "poc_habitual": 2.2,
     "com_sempre": 29.3,
     "no_vist": 0.0,
     "habitual": 26.5,
-    "neu_avui": 35.1,
+    "neu_avui": 35.0,
     "ambit": 48.2
    }
   }
