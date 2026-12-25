@@ -306,6 +306,8 @@ def plantilla(l):
     s = open(p, encoding='utf-8').read()
     tema = re.search(r'<script>document\.documentElement\.classList.*?</script>', s).group(0)
     cap = s[s.index('<meta name="theme-color"'):s.index('<link rel="stylesheet" href="vendor/leaflet')]
+    # Sense la petició avançada de la capa de neu: aquí el mapa es fa quan t'hi acostes (llocs.js) i a l'arrencada no cal
+    cap = re.sub(r'<script>\s*// La capa de neu del mapa es demana.*?</script>\s*', '', cap, count=1, flags=re.S)
     estil = re.search(r'<link rel="stylesheet" href="estil\.min\.css\?v=\w+">', s).group(0)
     i18n = ''.join(re.findall(r'<script src="i18n/[^"]+"></script>\s*', s))
     bloc_idi = re.search(r'<style>\.idiomes.*?</style>', s).group(0)

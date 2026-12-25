@@ -11,19 +11,19 @@
       ara: '{0}, {1}\u00a0h.', passat: '{0}, al migdia.',
       gTotal: ['de gruix de neu', 'estimat'], gNova: ['de neu nova en 24\u00a0h', 'estimada'], gCanvi: ['de canvi en 24\u00a0h', 'estimat'],
       mTotal: 'Mitjana on el satèl·lit veu neu.', mTotalP: 'Mitjana on el satèl·lit veia neu.', mAlt: 'Mitjana per sobre de 2.000\u00a0m.', mTot: 'Mitjana per sobre de 1.000\u00a0m.', menys: 'menys de {0}\u00a0cm', and: 'Andorra', tot: 'Pirineu català', totA: 'Andorra',
-      cm: 'cm', perxes: 'Perxes: mesures de les estacions.', punts: 'Punts: mesures de les estacions.', nota: 'Estimació amb les estacions, no una mesura: l\'error mitjà en un punt és d\'uns {0}\u00a0cm.', nota24: 'Estimació amb les estacions, no una mesura: on canvia 5\u00a0cm o més, l\'error mitjà és d\'uns {0}\u00a0cm.',
+      cm: 'cm', perxes: 'Perxes: mesures de les estacions.', punts: 'Punts: mesures de les estacions.', nota: 'Estimació amb les estacions, no una mesura: l\'error mitjà en un punt és d\'uns {0}\u00a0cm.', nota24: 'Estimació amb les estacions, no una mesura: on canvia 5\u00a0cm o més, l\'error mitjà és d\'uns {0}\u00a0cm.', notaNova: 'Estimació amb les estacions, no una mesura: on neva 5\u00a0cm o més, l\'error mitjà és d\'uns {0}\u00a0cm.',
       fonts: 'Relleu vist des del sud, alçades exagerades.', titol: 'Mapa per compartir', story: 'Format story', img: 'Format imatge', loc: 'ca-ES' },
     es: { web: 'La nieve en cifras', total: 'Espesor de nieve estimado', nova: 'Nieve nueva en 24\u00a0h, estimada', canvi: 'Cambio de espesor en 24\u00a0h, estimado',
       ara: '{0}, {1}\u00a0h.', passat: '{0}, al mediodía.',
       gTotal: ['de espesor de nieve', 'estimado'], gNova: ['de nieve nueva en 24\u00a0h', 'estimada'], gCanvi: ['de cambio en 24\u00a0h', 'estimado'],
       mTotal: 'Media donde el satélite ve nieve.', mTotalP: 'Media donde el satélite veía nieve.', mAlt: 'Media por encima de 2.000\u00a0m.', mTot: 'Media por encima de 1.000\u00a0m.', menys: 'menos de {0}\u00a0cm', and: 'Andorra', tot: 'Pirineo catalán', totA: 'Andorra',
-      cm: 'cm', perxes: 'Pértigas: medidas de las estaciones.', punts: 'Puntos: medidas de las estaciones.', nota: 'Estimación con las estaciones, no una medida: el error medio en un punto es de unos {0}\u00a0cm.', nota24: 'Estimación con las estaciones, no una medida: donde cambia 5\u00a0cm o más, el error medio es de unos {0}\u00a0cm.',
+      cm: 'cm', perxes: 'Pértigas: medidas de las estaciones.', punts: 'Puntos: medidas de las estaciones.', nota: 'Estimación con las estaciones, no una medida: el error medio en un punto es de unos {0}\u00a0cm.', nota24: 'Estimación con las estaciones, no una medida: donde cambia 5\u00a0cm o más, el error medio es de unos {0}\u00a0cm.', notaNova: 'Estimación con las estaciones, no una medida: donde nieva 5\u00a0cm o más, el error medio es de unos {0}\u00a0cm.',
       fonts: 'Relieve desde el sur, alturas exageradas.', titol: 'Mapa para compartir', story: 'Formato story', img: 'Formato imagen', loc: 'es-ES' },
     en: { web: 'Snow in Numbers', total: 'Estimated snow depth', nova: 'Estimated new snow in 24\u00a0h', canvi: 'Estimated depth change in 24\u00a0h',
       ara: '{0}, {1}.', passat: '{0}, midday.',
       gTotal: ['estimated', 'snow depth'], gNova: ['estimated new snow', 'in 24\u00a0h'], gCanvi: ['estimated change', 'in 24\u00a0h'],
       mTotal: 'Average where the satellite sees snow.', mTotalP: 'Average where the satellite saw snow.', mAlt: 'Average above 2,000\u00a0m.', mTot: 'Average above 1,000\u00a0m.', menys: 'less than {0}\u00a0cm', and: 'Andorra', tot: 'Catalan Pyrenees', totA: 'Andorra',
-      cm: 'cm', perxes: 'Stakes: station readings.', punts: 'Dots: station readings.', nota: 'Estimate from the stations, not a measurement: the average error at one point is about {0}\u00a0cm.', nota24: 'Estimate from the stations, not a measurement: where it changes by 5\u00a0cm or more, the average error is about {0}\u00a0cm.',
+      cm: 'cm', perxes: 'Stakes: station readings.', punts: 'Dots: station readings.', nota: 'Estimate from the stations, not a measurement: the average error at one point is about {0}\u00a0cm.', nota24: 'Estimate from the stations, not a measurement: where it changes by 5\u00a0cm or more, the average error is about {0}\u00a0cm.', notaNova: 'Estimate from the stations, not a measurement: where 5\u00a0cm or more falls, the average error is about {0}\u00a0cm.',
       fonts: 'Relief seen from the south, heights exaggerated.', titol: 'Map to share', story: 'Story format', img: 'Image format', loc: 'en-GB' }
   }[lang];
   var W = 1080, M = 70, SS = 2;   // SS: el relleu es dibuixa al doble i es redueix, perquè les carenes surtin netes
@@ -174,7 +174,7 @@
 
     // Base: escala, zones i nota, de baix a dalt
     var peu = H - (story ? 250 : 48), i;
-    x.font = tc(23); var nota = linies(x, T[e.mode === 'total' ? 'nota' : 'nota24'].replace('{0}', e.error) + ' ' + T[e.mode === 'canvi' ? 'punts' : 'perxes'] + ' ' + T.fonts, W - 2 * M);
+    x.font = tc(23); var nota = linies(x, T[e.mode === 'total' ? 'nota' : e.mode === 'nova' ? 'notaNova' : 'nota24'].replace('{0}', e.error) + ' ' + T[e.mode === 'canvi' ? 'punts' : 'perxes'] + ' ' + T.fonts, W - 2 * M);
     x.font = tc(18); var fonts = linies(x, window.credit.text('xema smn mf s2 dem'), W - 2 * M), yFonts = peu - 52 - (fonts.length - 1) * 24;
     var yNota = yFonts - 34 - (nota.length - 1) * 31, files = Math.ceil(e.zones.length / 2), yZones = yNota - 52 - files * 54, yEscala = yZones - 74;
     return relleu(e, yEscala - 26 - (y + 30)).then(function (R) {

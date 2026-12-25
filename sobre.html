@@ -595,7 +595,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="projecte">El projecte</h2>
   <p>La neu en xifres és un projecte personal i sense ànim de lucre que vol posar a l'abast de tothom, amb xifres senzilles, quanta neu hi ha al Pirineu de Catalunya, a quina cota arriba i com canvia d'un any a l'altre.</p>
-  <details class="plec"><summary>Més detalls</summary><p>Les dades s'actualitzen soles a partir d'imatges de satèl·lit i dades obertes: el mapa de neu, cada dia que hi ha imatge nova, i la resta, cada setmana.</p></details>
+  <details class="plec"><summary>Més detalls</summary><p>Les dades s'actualitzen soles a partir d'imatges de satèl·lit i dades obertes: el mapa de neu, cada dia que hi ha imatge nova, i la resta, cada dia o cada setmana.</p></details>
   <div class="xifres premsa-xifres sobre-xifres">
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de neu a l'última imatge Sentinel-2 (<span id="px-data">–</span>)</span></div>
     <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">dels dies, Sentinel-2 encerta si hi ha neu al punt d'una estació XEMA (validació amb <span id="px-est">–</span> estacions)</span></div>
@@ -623,7 +623,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="cronica.html">
         <strong>Crònica setmanal</strong>
-        <span>Com ha anat la setmana per a la neu, explicat en quatre frases cada dilluns. També per RSS.</span>
+        <span>Com ha anat la setmana per a la neu, explicat cada dilluns. També per RSS.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -657,11 +657,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Sentinel-2</strong> (Copernicus, ESA): imatges de 10–20 m cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), processades amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Núvols amb Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): superfície nevada diària a 500 m des del 2000.</li>
     <li><strong>VIIRS</strong> (NASA): superfície nevada dels últims hiverns i cota de neu dia a dia, entre imatges Sentinel-2.</li>
-    <li><strong>VIIRS</strong> (NASA): superfície nevada dels últims hiverns i cota de neu dia a dia, entre imatges Sentinel-2.</li>
     <li><strong>Landsat</strong> (USGS / NASA): neu mitjana de cada hivern del 1984 al 2021 i fotos antigues.</li>
     <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): aigua a la neu, neu caiguda, fusió i temperatura, a uns 9 km.</li>
     <li><strong>XEMA</strong> (Servei Meteorològic de Catalunya, dades obertes): gruix de neu, temperatura i vent a les estacions automàtiques.</li>
-    <li><strong>Estacions dels voltants</strong>: Servei Meteorològic Nacional d'Andorra, Météo-France, AEMET i Confederació Hidrogràfica de l'Ebre.</li>
     <li><strong>Estacions dels voltants</strong>: Servei Meteorològic Nacional d'Andorra, Météo-France, AEMET i Confederació Hidrogràfica de l'Ebre.</li>
     <li><strong>BPA</strong> (Butlletí de Perill d'Allaus, ICGC): perill d'allaus per zones.</li>
     <li><strong>ACA</strong> (Agència Catalana de l'Aigua, dades obertes): volum dels embassaments.</li>

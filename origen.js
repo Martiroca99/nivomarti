@@ -37,7 +37,7 @@
       antiga: 'La cifra es de la imagen del {a}; el mapa, de la del {b}.',
       l: { glossari: 'Más en el glosario', valida: 'Cómo se ha validado', params: 'Todos los parámetros', estat: 'Estado de validación' },
       k: {
-        data: ['Última imagen despejada', 'Cada 2-3 días pasa un Sentinel-2. Se usa la última imagen en la que la zona se veía lo bastante sin nubes; la fiabilidad depende de cuántos días hace y de qué parte de la zona se veía.'],
+        data: ['Última imagen despejada', 'Sentinel-2 pasa cada 5 días (más a menudo en la mitad este, donde se solapan dos órbitas). Se usa la última imagen en la que la zona se veía lo bastante sin nubes; la fiabilidad depende de cuántos días hace y de qué parte de la zona se veía.'],
         sup: ['Superficie nevada estimada', 'Se cuentan los píxeles de la zona que el satélite clasifica como nieve (índice de nieve NDSI). La parte tapada por nubes se estima franja a franja de altitud: se le supone el mismo % de nieve que a la parte vista de la franja.'],
         cota: ['Cota de nieve (50\u00a0%)', 'Con el modelo del terreno {mdt} se calcula el % de terreno nevado en cada franja de 100\u00a0m de altitud y se ajusta una curva. La cota es la altitud donde la curva pasa del 50\u00a0% (Krajčí et al., 2014). Solo sale si la curva se ajusta bien (R² ≥\u00a00,7). Si no se ajusta bien, porque la nieve está a manchas o no pasa del 50\u00a0% de manera seguida, se da dónde empieza la nieve: la primera franja con un 20\u00a0% de terreno nevado (≈).'],
         orient: ['Cota de nieve por orientación', 'El mismo cálculo que la cota de nieve, pero separando el terreno que mira al norte, al este, al sur y al oeste (orientación del modelo del terreno {mdt}). Cuando no se puede dar una cota de nieve fiable, se da dónde empieza la nieve (primera franja con un 20\u00a0% de terreno nevado).'],
@@ -57,7 +57,7 @@
       antiga: 'The figure is from the image of {a}; the map, from the image of {b}.',
       l: { glossari: 'More in the glossary', valida: 'How it was validated', params: 'All parameters', estat: 'Validation status' },
       k: {
-        data: ['Latest clear image', 'A Sentinel-2 satellite passes every 2-3 days. The latest image in which the zone was clear enough of clouds is used; reliability depends on how many days ago it was and how much of the zone could be seen.'],
+        data: ['Latest clear image', 'Sentinel-2 passes every 5 days (more often over the eastern half, where two orbits overlap). The latest image in which the zone was clear enough of clouds is used; reliability depends on how many days ago it was and how much of the zone could be seen.'],
         sup: ['Estimated snow-covered area', 'The pixels of the zone that the satellite classifies as snow (NDSI snow index) are counted. The part hidden by clouds is estimated band by band of elevation: it is assumed to have the same % of snow as the visible part of the band.'],
         cota: ['Snow line (50\u00a0%)', 'Using the {mdt} terrain model, the % of snow-covered ground is calculated in each 100\u00a0m elevation band and a curve is fitted. The snow line is the elevation where the curve crosses 50\u00a0% (Krajčí et al., 2014). It is shown only if the curve fits well (R² ≥\u00a00.7). If it does not fit well, because the snow is patchy or does not stay above 50\u00a0%, the figure is where the snow starts: the first band with 20\u00a0% snow-covered ground (≈).'],
         orient: ['Snow line by aspect', 'The same calculation as the snow line, but separating ground facing north, east, south and west (aspect from the {mdt} terrain model). When no reliable snow line can be given, the figure is where the snow starts (first band with 20\u00a0% snow-covered ground).'],
@@ -93,8 +93,8 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
   function txt(id) { var e = document.getElementById(id); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
   // Text d'un element amb els fills separats per « · » (p. ex. «Imatge de fa 6 dies · Confiança mitjana»)
-  function parts(id) {
-    var e = document.getElementById(id); if (!e) { return ''; }
+  function parts(id) { var e = document.getElementById(id); return e ? trossos(e) : ''; }
+  function trossos(e) {
     var t = [];
     Array.prototype.forEach.call(e.childNodes, function (n) { var x = n.textContent.replace(/\s+/g, ' ').replace(/^[\s·]+|[\s·]+$/g, ''); if (x) { t.push(x); } });
     return t.join(' · ');
@@ -113,7 +113,7 @@
     }
     if (clau === 'habitual') { return txt('avanc-t'); }
     var v = cont.querySelector('.valor'), d = cont.querySelector('.detall');
-    return [v ? v.textContent.trim() : '', d ? d.textContent.replace(/\s+/g, ' ').trim() : ''].filter(Boolean).join(' · ');
+    return [v ? v.textContent.trim() : '', d ? trossos(d) : ''].filter(Boolean).join(' · ');
   }
 
   function imatge(a, clau) {

@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v22';
+var VERSIO = 'v23';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -346,7 +346,10 @@ function estatic(req, e) {
       }
       return xarxa.catch(function (err) {
         // Sense xarxa: qualsevol còpia desada (p. ex. la icona de offline.html és a neu-pagines) o la d'una sortida
-        return caches.match(req.url).then(function (r) { return r || deSortides(req.url); }).then(function (r) { if (r) { return r; } throw err; });
+        return caches.match(req.url).then(function (r) { return r || deSortides(req.url); })
+          // En pujar VERSIO només passa l'última ?v= de cada fitxer: una pàgina desada abans en demana una que ja no hi és
+          .then(function (r) { return r || caches.match(req.url, { ignoreSearch: true }); })
+          .then(function (r) { if (r) { return r; } throw err; });
       });
     });
   });

@@ -127,8 +127,8 @@
   function formataHores(h) {
     if (h == null || !isFinite(h)) { return '–'; }
     var pas = h >= 3 ? 15 : 5, min = Math.round(h * 60 / pas) * pas, hh = Math.floor(min / 60), mm = min % 60;
-    if (!hh) { return Math.max(pas, mm) + ' min'; }
-    return hh + '\u00a0h' + (mm ? ' ' + (mm < 10 ? '0' : '') + mm + ' min' : '');
+    if (!hh) { return Math.max(pas, mm) + '\u00a0min'; }
+    return hh + '\u00a0h' + (mm ? '\u00a0' + (mm < 10 ? '0' : '') + mm + '\u00a0min' : '');
   }
 
   // ======================= ORIENTACIONS =======================

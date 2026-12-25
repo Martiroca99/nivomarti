@@ -47,6 +47,8 @@
   };
   var L = T[LANG] || T.ca, cos = document.getElementById('nv-cos'), PRIMER = 2021, ARA = 0, H = {};      // H: les temporades baixades
   function f(t) { for (var i = 1; i < arguments.length; i++) { t = t.split('{' + (i - 1) + '}').join(arguments[i]); } return t; }
+  // En català, «de l'1», «a l'11», «l'11 d'abril» (mai «del 1»), com al butlletí
+  function f1(t) { t = f.apply(null, arguments); return LANG === 'ca' ? t.replace(/\b(d?e|a)l (11?)(?=[ –])/g, function (m, p, n) { return (p === 'e' ? '' : p + ' ') + 'l\'' + n; }) : t; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function nf(x, d) { return Number(x).toLocaleString(LOC, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0, useGrouping: 'always' }); }
   function cm(t) { return t.replace(/(\d) (cm|m)\b/g, '$1\u00a0$2'); }
@@ -65,7 +67,7 @@
       '<div class="nv-punts" aria-hidden="true">' + punts.map(function (s) { return '<span style="left:' + s.x + '%;top:' + s.y + '%"' + ' class="' + (s.cm ? s.vent ? 'nv-vent' : '' : 'nv-zero') + '" title="' + esc(nom(s)) + '">' + (s.cm ? nf(s.cm) : '') + '</span>'; }).join('') + '</div></div>' +
       '<div class="nv-escala" role="img" aria-label="' + esc(L.escala) + '"><i style="background:linear-gradient(90deg,' + grad + ')"></i><div>' + CLASSES.map(function (c) { return '<span>' + c[0] + '</span>'; }).join('') + '</div><b>cm</b></div>' +
       '<p class="peu">' + esc(L.cercles) + (e.est[0].cm >= 30 ? ' ' + esc(cm(f(L.curt, D.prova.mesura_30, D.prova.mapa_30))) : '') + '</p>' +
-      '<p class="peu"><a href="./#gruix=' + e.fi + '">' + esc(f(L.gruix, data(e.fi))) + '</a></p></figure>';
+      '<p class="peu"><a href="./#gruix=' + e.fi + '">' + esc(f1(L.gruix, data(e.fi))) + '</a></p></figure>';
   }
   function llista(e) {
     var max = Math.max(1, e.est[0].cm), zero = e.est.filter(function (s) { return !s.cm; });
@@ -80,10 +82,10 @@
     h += '<div class="cr-film-xifres nv-xifres">' +
       (e.altes ? '<div class="etiqueta"><b>' + mes(e.altes.cm) + '\u00a0cm</b><span class="etiqueta">' + esc(cm(f(L.mitjana, e.altes.n))) + '</span></div>' : '') +
       '<div class="etiqueta"><b>' + mes(top.cm) + '\u00a0cm</b><span class="etiqueta">' + esc(cm(f(L.mes, a(top), nf(top.z)))) + '</span></div>' +
-      '<div class="etiqueta"><b>' + e.dies + ' ' + (e.dies === 1 ? L.dia : L.dies) + '</b><span class="etiqueta">' + esc(f(L.durada, data(e.inici, e.inici.slice(0, 7) === e.fi.slice(0, 7) && LANG !== 'en' ? {} : null), data(e.fi))) + '</span></div></div>';
+      '<div class="etiqueta"><b>' + e.dies + ' ' + (e.dies === 1 ? L.dia : L.dies) + '</b><span class="etiqueta">' + esc(f1(L.durada, data(e.inici, e.inici.slice(0, 7) === e.fi.slice(0, 7) && LANG !== 'en' ? {} : null), data(e.fi))) + '</span></div></div>';
     var t = [];
-    if (e.mes && e.mes.cm > 0) { t.push(f(L.fort, data(e.mes.dia0, e.mes.dia0.slice(0, 7) === e.mes.dia.slice(0, 7) ? {} : null), data(e.mes.dia), nf(e.mes.cm))); }
-    if (e.en_curs) { t.push(f(L.curs, data(D.fins))); }
+    if (e.mes && e.mes.cm > 0) { t.push(f1(L.fort, data(e.mes.dia0, e.mes.dia0.slice(0, 7) === e.mes.dia.slice(0, 7) ? {} : null), data(e.mes.dia), nf(e.mes.cm))); }
+    if (e.en_curs) { t.push(f1(L.curs, data(D.fins))); }
     if (t.length) { h += '<p>' + esc(cm(t.join(' '))) + '</p>'; }
     h += '<div class="nv-graella">' + (e.mapa ? mapa(e, D) : '') + llista(e) + '</div>';
     lloc.querySelector('.nv-fitxa').innerHTML = h;
@@ -134,7 +136,7 @@
     return baixa(any).then(function (D) {
       if (torn !== demanat) { return; }      // mentrestant se n'ha triat un altre
       var g = D.nevades.reduce(function (a, b) { return mitjana(b) > mitjana(a) ? b : a; });
-      lloc.innerHTML = '<p>' + esc(cm(f(L.hivern, nomHivern(any), D.nevades.length, tram(g.inici, g.fi, { month: 'long' }), nf(mitjana(g))))) + '</p><div></div>';
+      lloc.innerHTML = '<p>' + esc(cm(f1(L.hivern, nomHivern(any), D.nevades.length, tram(g.inici, g.fi, { month: 'long' }), nf(mitjana(g))))) + '</p><div></div>';
       tria(lloc.lastChild, D, id && hi(D, id) ? id : g.id);
     }).catch(function () { if (torn === demanat) { falla(lloc); } }).then(function () { if (torn === demanat) { lloc.removeAttribute('aria-busy'); } });
   }

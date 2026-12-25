@@ -521,7 +521,7 @@
     modeDibuix(false);
     if (punts.length > 20000) { var kd = Math.ceil(punts.length / 20000), nd = punts.length; punts = punts.filter(function (p, i) { return i % kd === 0 || i === nd - 1; }); }
     var fora = punts.filter(function (p) { var x = ix(p.lon), y = iy(p.lat); return x < 0 || y < 0 || x >= R.idx.ample || y >= R.idx.alt; }).length;
-    if (fora === punts.length) { buida(); estat('Aquesta ruta queda fora del Pirineu català que cobreix el web.'); return; }
+    if (fora === punts.length) { buida(); estat('Aquesta ruta queda fora de la zona que cobreix el planificador.'); return; }
     var meu = ++torn;
     analitza(punts).then(function (r) {
       if (meu !== torn) { return; }
@@ -595,7 +595,7 @@
     var capDada = mesurat < 1, SENSE = 'Sense dades de neu per a aquesta ruta';
     $('ruta-neu').textContent = capDada ? NOSAP : km(neuKm) + NBKM;
     $('ruta-neu-d').innerHTML = capDada ? sp(SENSE) : trossos([Math.round(100 * neuKm / mesurat) + '\u00a0% del recorregut amb dades']
-      .concat(r.nuvol > 0 ? [km(r.nuvol) + '\u00a0km sota núvols'] : [], r.fora >= 10 ? [km(r.fora) + '\u00a0km sense dades de neu'] : []));
+      .concat(r.nuvol > 0 ? [km(r.nuvol) + '\u00a0km sota núvols'] : [], r.fora >= 10 ? [km(r.fora) + '\u00a0km sense dades de neu'] : [], N.data ? ['neu de la imatge Sentinel-2 ' + dEl('del', dataCurta(N.data))] : []));
     $('ruta-calca-et').textContent = r.calca && r.talls ? 'Primer tram llarg de neu des de' : 'Neu continuada des de';
     if (r.calca) {
       $('ruta-calca').textContent = nf(Math.round(r.calca.alt / 10) * 10) + '\u00a0m';

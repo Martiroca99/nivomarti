@@ -1827,7 +1827,7 @@ dl.camps-json dd { margin: 2px 0 0 0; color: var(--suau); }
 .confianca:hover { text-decoration: underline; }
 @media (prefers-color-scheme: dark) {
 }
-.confianca { margin-left: 6px; }
+.confianca { margin-left: 0; }
 .detall .confianca, .confianca.bloc { display: flex; width: max-content; margin-left: 0; }
 /* On trobar neu aquest cap de setmana (muntanya.html #finde) */
 .fd-bpa { flex: none; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #1d2330; border: 1px solid rgba(0,0,0,.12); white-space: nowrap; }
@@ -2109,6 +2109,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .terreny-caixa .terreny-mes { color: var(--neu); font-size: .72rem; }
 .terreny-caixa b + .beta, .terreny-caixa b + a.beta { margin-left: 2px; }
 .terreny-caixa > b:not(:first-child) { display: inline-block; margin-top: 6px; }
+.mapa-gran .terreny-dins { max-width: min(250px, calc(100vw - 148px)); }   /* al mòbil, entre els botons de les dues bandes: no els tapa */
 .terreny-lleg { display: flex; flex-wrap: wrap; gap: 2px 9px; margin-top: 4px; }
 .terreny-lleg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
 .terreny-rampa { display: block; width: 100%; height: 10px; border-radius: 5px; border: 1px solid rgba(0,0,0,.12); }
@@ -2188,7 +2189,8 @@ details.mes-context > .grafics, details.mes-context > .grafic { margin-left: 12p
 .pest-barra.dins { position: static; margin: 18px 0 10px; padding: 0; background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .grup-pest > .comp-bloc > h3, .grup-pest > .tl-bloc > .barra > h3 { display: none; }
 .grup-pest > .tl-bloc > .barra { justify-content: flex-end; }
-#tl-play span { min-width: 5.6em; text-align: left; }    /* «Reprodueix» i «Atura» ocupen el mateix: els controls no es mouen en tocar-lo */
+#tl-play { min-width: 8.6em; }    /* «Reprodueix» i «Atura» ocupen el mateix: els controls no es mouen en tocar-lo */
+@media (max-width: 600px) { .grup-pest > .tl-bloc > .barra { justify-content: flex-start; } }   /* al mòbil, arran de l'esquerra com la resta */
 .grup-pest > .comp-bloc, .grup-pest > .tl-bloc { margin-top: 0; }
 .grup-pest > section { scroll-margin-top: 64px; }
 
@@ -3965,9 +3967,11 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
   header h1 { color: #12345f !important; font-size: 20pt !important; margin: 0 0 2pt !important; text-shadow: none !important; }
   header :is(.subtitol, .tecnic) { color: #4b5563 !important; text-shadow: none !important; margin: 0 !important; }
   /* Coses que no serveixen en paper */
-  button, input[type="range"], .portada, .ll-sortir, .rd-accions, .barra-app, .salta, .salta-toc, .salta-contingut, .pest-barra, .comp-tria, .comp-anys,
+  button:not(.postal-t), input[type="range"], .portada, .ll-sortir, .rd-accions, .barra-app, .salta, .salta-toc, .salta-contingut, .pest-barra, .comp-tria, .comp-anys,
   .leaflet-control-container, .ll-botons, .v3d-obre, .m-comparteix, .novetat, .visor, .visor-titol, .peu-visor, .visor-mobil,
   .ruta-full, .ruta-deixa, .ruta-dibuix-barra, .ll-tip, .tooltip, .eina-mapa, footer :is(button, .instal, .comparteix-pagina) { display: none !important; }
+  .postal-t { break-inside: avoid; }
+  .postal-text, .postal-text * { color: #111827 !important; text-shadow: none !important; }
   /* Targetes i gràfics: vora fina, sense ombres ni fons de color, sense trencar-se entre pàgines */
   section, .dades { box-shadow: none !important; background: #fff !important; }
   .grafic, .targeta, .xifra, .m-veredicte, .ll-temp-caixa, figure, table, .comparador, .ruta-mapa, .m-mapa-lloc { break-inside: avoid; box-shadow: none !important; }
@@ -4202,7 +4206,7 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 
 /* «Última imatge clara · 7 des.»: quan la imatge de Sentinel-2 no és d'avui, al costat dels títols que abans deien «avui»
    (comu.js, window.marcaImatge i window.quanImatge; resposta.js a «Avui al Pirineu») */
-.quan-img { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px; font-size: .74rem; font-weight: 600; line-height: 1.55; letter-spacing: 0; vertical-align: .18em; white-space: nowrap; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; text-transform: none; }
+.quan-img { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: .74rem; font-weight: 600; line-height: 1.55; letter-spacing: 0; vertical-align: .18em; white-space: nowrap; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; text-transform: none; }
 .quan-img-d { margin-left: 0; padding: 0; border: 0; background: none; color: inherit; font-weight: inherit; font-size: inherit; vertical-align: baseline; }
 
 /* ===== Planifica la sortida: traçat automàtic (ruta-traca.js) ===== */
@@ -4534,7 +4538,7 @@ html.cg-obert, html.cg-obert body { overflow: hidden; }
   background: linear-gradient(#6a97cf, #7ea4d4 calc(var(--lv-banda) + 2px)); scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; cursor: grab; outline-offset: 3px; }
 .lv-marc::-webkit-scrollbar { display: none; }
 .lv-marc.arrossega { cursor: grabbing; }
-.lv-tira { position: relative; height: var(--lv-h); margin-top: var(--lv-banda); }
+.lv-tira { position: relative; height: var(--lv-h); margin-top: var(--lv-banda); overflow-x: clip; }
 .lv-tira > img, .lv-nuvol { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; -webkit-user-drag: none; user-select: none; }
 .lv-tira > img { opacity: 0; transition: opacity .5s ease; }
 .lv-tira > img.carregada { opacity: 1; }

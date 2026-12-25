@@ -173,7 +173,7 @@ window.fullZona = function (P) {
     '.fz-mapa{display:block;max-width:100%;max-height:48mm;border-radius:1.5mm}.fz .a4{display:table}.fz svg.a4{display:block}.fz .mobil{display:none}.fz-mesos th{color:var(--suau);font-weight:400}.fz-mesos .ara td{font-weight:800;color:var(--fosc)}' +
     '.fz-barres{display:grid;gap:1mm}.fz-barres div{display:grid;white-space:nowrap;grid-template-columns:14mm 1fr 12mm;align-items:center;gap:1.5mm;font-size:8.4pt;font-variant-numeric:tabular-nums}.fz-barres i{height:3.4mm;background:#f1f5fa;border-radius:0 1mm 1mm 0}.fz-barres u{display:block;height:100%;min-width:.4mm;background:#a9bdd6;border-radius:0 1mm 1mm 0}.fz-barres b{font-weight:500;text-align:right}.fz-barres .ara{font-weight:800;color:var(--fosc)}.fz-barres .ara b{font-weight:800}.fz-barres .ara u{background:#1d4ed8}' +
     '.fz .peu{font-size:7.4pt;margin-top:1mm}.fz table{font-size:8.6pt}.fz .estacions td,.fz .estacions th{font-size:8pt}.fz-seg{margin-top:3mm!important}' +
-    '.fz .rosa{display:block;width:42mm;height:42mm}.fz .notes{font-size:7.6pt}.fz .peu-full{font-size:7.6pt}' +
+    '.fz .rosa{display:block;width:42mm;height:42mm}.fz .notes{font-size:7.6pt}.fz .peu-full{font-size:7.6pt}.fz .peu-full span+span{white-space:nowrap;margin-left:6mm}' +
     '.eines select{font:inherit;max-width:100%;padding:5px 8px;border-radius:8px;border:0;background:#fff;color:#0d3b7a}.eines .sec{background:#1d4ed8;color:#fff}' +
     '@media print{.full.fz{width:auto;height:280mm;padding:0}}' +
     '@media screen and (max-width:900px){.full.fz{width:auto;height:auto;padding:14px 14px 24px;gap:18px;font-size:15px}.fz .cap .marca{font-size:25px}.fz .cap .marca small{font-size:15px}.fz h2{font-size:17px;margin-bottom:8px}.fz-frase{font-size:19px}' +
@@ -196,7 +196,7 @@ window.fullZona = function (P) {
       '<div><h2>' + X.mm + '</h2>' + taulaMesos() + '<h2 class="fz-seg">' + X.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + X.estP + '</p></div>' +
       '<div><h2>' + X.rosa + '</h2>' + (z.perfil ? P.rosa(z.perfil) : '') + '<p class="peu">' + X.rosaP + '</p></div></div>' +
     '<div class="notes"><p>' + X.n + '</p></div>' +
-    '<div class="peu-full"><span>' + T.cita + '</span><span>' + url + '</span></div></section>';
+    '<div class="peu-full"><span>' + T.cita + ' ' + T.fonts.replace(/(2017–)\d{4}/, '$1' + new Date().getFullYear()) + '</span><span>' + url + '</span></div></section>';
   document.title = X.titol + ' · ' + nom + ' · ' + P.dt(im, true);
 
   // A l'A4, el lloc que sobra se l'endú el gràfic de la temporada (735 unitats = 194 mm, gairebé 1 píxel per unitat). Es fa

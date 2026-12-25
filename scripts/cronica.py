@@ -114,6 +114,22 @@ def dates_ep(i0, i1, l):
 RANG_MAX_EP = 30      # fins a aquest lloc es diu el rànquing des del 2000; més avall, el de la temporada
 
 
+def frase_cims(L, l, ck, nc, cims):
+    """Els cims més blancs i els que menys. Amb 3 o més empatats al 100 % (o al 0 %) se'n diu el nombre: triar-ne dos no voldria dir res."""
+    pct = lambda k: cims[k]['pct']
+    tots, cap = sum(pct(k) >= 100 for k in ck), sum(pct(k) <= 0 for k in ck)
+    base = L['cims']
+    inici, resta = base[:base.index(',') + 1], base[base.index('): ') + 1:]
+    dalt, baix = base[len(inici):-len(resta)].split('), ')
+    y, baix = baix.split(' ', 1)
+    if tots >= 3:
+        dalt, baix = ' ' + f(L['cims_dalt'], tots) + ' (', L['cims_baix'] + baix[baix.index(','):][1:]
+    if cap >= 3:
+        baix = f(L['cims_zero'], cap)
+    t = inici + (dalt[:-2] if tots >= 3 else dalt + ')') + (', ' + y + ' ' + baix if tots < len(ck) and cap < len(ck) else '') + resta
+    return f(t, len(ck), nc(ck[0]), pct(ck[0]), nc(ck[1]), pct(ck[1]), nc(ck[-1]), pct(ck[-1]), nc(ck[-2]), pct(ck[-2]))
+
+
 def episodi_setmana(eps, dilluns):
     """L'episode (dades/episodis.json, scripts/episodis.py) de la setmana de la crònica (els 7 dies fins al dilluns):
     si n'hi ha més d'un, el millor classificat (les nevades primer si empaten). Si Sentinel-2 no el confirma
@@ -153,6 +169,13 @@ CIM_NOM = {
     'taga': ('el Taga', 'el Taga', 'Taga'),
 }
 JUDICI_3 = {'molt_menys': 'menys', 'menys': 'menys', 'normal': 'normal', 'mes': 'mes', 'molt_mes': 'mes'}
+
+
+def apostrofa(t):
+    """En català, «l'1 de gener», «de l'11 de gener» i «l'11a», no «el 1», «del 11» ni «la 11a». Els percentatges ja ho fan a el_pc()."""
+    t = re.sub(r"\b([Ee])l (11?) (?=de |d['’])", lambda m: ("L'" if m[1] == 'E' else "l'") + m[2] + ' ', t)
+    t = re.sub(r"\b(de|a)l (11?) (?=de |d['’]|al )", r"\1 l'\2 ", t)
+    return re.sub(r'\bla 11a\b', "l'11a", t)
 
 
 def prep(p, nom, l):
@@ -391,10 +414,11 @@ T = {
         'zones_hab_tot': ' Respecte a l\'habitual per aquestes dates, totes les zones estan per sota: {0} % {1} {2} % {3}.',
         'zones_poques': ' La xifra {0} surt de comparar només {1} temporades anteriors.',
         'zones_hab_sobre': ' Respecte a l\'habitual per aquestes dates, totes les zones estan per sobre: {0} % {1} {2} % {3}.',
-        'hab_set': ' La setmana passada era {0} %.',
+        'hab_set': ' El {1} era {0} %.',
         'fa_any': ' Fa un any, la temporada {0}, per aquestes dates n\'hi havia uns {1} km².', 'extrems': ' De les temporades anteriors que es poden comparar en aquesta data, la que tenia més neu era la {0} (uns {1} km²) i la que menys, la {2} (uns {3} km²).',
         'cims': 'Dels {0} cims amb fitxa al web, els més blancs són {1} ({2} %) i {3} ({4} %), i els que tenen menys neu, {5} ({6} %) i {7} ({8} %): és la part del terreny nevat a l\'altitud de cada cim i al seu voltant.',
-        'cims_hab': ' Comparats amb l\'habitual per aquestes dates (estimació BETA), {0}.', 'cims_n': {'menys': '{0} en tenen menys que de costum', 'normal': '{0} una quantitat normal', 'mes': '{0} més que de costum'},
+        'cims_dalt': '{0} surten del tot nevats (100 %)', 'cims_baix': 'els que tenen menys neu són', 'cims_zero': 'a {0} no s\'hi veu neu (0 %)',
+        'cims_hab': ' Comparats amb l\'habitual per aquestes dates (estimació BETA), {0}.', 'cims_n': {'menys': '{0} en {1} menys que de costum', 'normal': '{0} en {1} una quantitat normal', 'mes': '{0} en {1} més que de costum'}, 'cims_v': ('té', 'tenen', 'tots'),
         'a': 'a',
         'pic': ' Entremig, el {0}, havia arribat a {1} km².',
         'cota': 'La cota de neu (on més de la meitat del terreny és nevat) és cap als {0} m a les obagues', 'cota_s': ' i cap als {0} m a les solanes', 'cota_s_no': ', i a les solanes la neu encara no cobreix la meitat del terreny', 'cota_s_nf': '; a les solanes no se\'n pot donar cap de fiable',
@@ -428,10 +452,11 @@ T = {
         'zones_hab_tot': ' Respecto a lo habitual en estas fechas, todas las zonas están por debajo: del {0} % {1} al {2} % {3}.',
         'zones_poques': ' La cifra {0} sale de comparar solo {1} temporadas anteriores.',
         'zones_hab_sobre': ' Respecto a lo habitual en estas fechas, todas las zonas están por encima: del {0} % {1} al {2} % {3}.',
-        'hab_set': ' La semana pasada era el {0} %.',
+        'hab_set': ' El {1} era el {0} %.',
         'fa_any': ' Hace un año, en la temporada {0}, por estas fechas había unos {1} km².', 'extrems': ' De las temporadas anteriores que se pueden comparar en esta fecha, la que tenía más nieve era la {0} (unos {1} km²) y la que menos, la {2} (unos {3} km²).',
         'cims': 'De las {0} cimas con ficha en la web, las más blancas son {1} ({2} %) y {3} ({4} %), y las que tienen menos nieve, {5} ({6} %) y {7} ({8} %): es la parte del terreno nevado a la altitud de cada cima y a su alrededor.',
-        'cims_hab': ' Comparadas con lo habitual en estas fechas (estimación BETA), {0}.', 'cims_n': {'menys': '{0} tienen menos nieve de lo habitual', 'normal': '{0} una cantidad normal', 'mes': '{0} más de lo habitual'},
+        'cims_dalt': '{0} salen del todo nevadas (100 %)', 'cims_baix': 'las que tienen menos nieve son', 'cims_zero': 'en {0} no se ve nieve (0 %)',
+        'cims_hab': ' Comparadas con lo habitual en estas fechas (estimación BETA), {0}.', 'cims_n': {'menys': '{0} {1} menos nieve de lo habitual', 'normal': '{0} {1} una cantidad normal', 'mes': '{0} {1} más nieve de lo habitual'}, 'cims_v': ('tiene', 'tienen', 'todas'),
         'a': 'en',
         'pic': ' Entre medias, el {0}, había llegado a {1} km².',
         'cota': 'La cota de nieve (donde más de la mitad del terreno está nevado) está hacia los {0} m en las umbrías', 'cota_s': ' y hacia los {0} m en las solanas', 'cota_s_no': ', y en las solanas la nieve aún no cubre la mitad del terreno', 'cota_s_nf': '; en las solanas no se puede dar ninguna fiable',
@@ -465,10 +490,11 @@ T = {
         'zones_hab_tot': ' Compared with what is normal for the date, every zone is below: from {0} % {1} to {2} % {3}.',
         'zones_poques': ' The figure {0} is based on only {1} previous seasons.',
         'zones_hab_sobre': ' Compared with what is normal for the date, every zone is above: from {0} % {1} to {2} % {3}.',
-        'hab_set': ' Last week it was {0} %.',
+        'hab_set': ' On {1} it was {0} %.',
         'fa_any': ' A year ago, in the {0} season, there were about {1} km² at this time of year.', 'extrems': ' Of the earlier seasons that can be compared on this date, the snowiest was {0} (about {1} km²) and the least snowy, {2} (about {3} km²).',
         'cims': 'Of the {0} peaks with their own page on the site, the whitest are {1} ({2} %) and {3} ({4} %), and those with the least snow, {5} ({6} %) and {7} ({8} %): this is the share of snow-covered ground at each peak\'s altitude and around it.',
-        'cims_hab': ' Compared with what is normal for the date (BETA estimate), {0}.', 'cims_n': {'menys': '{0} have less snow than usual', 'normal': '{0} about the usual amount', 'mes': '{0} more than usual'},
+        'cims_dalt': '{0} are fully snow-covered (100 %)', 'cims_baix': 'those with the least snow are', 'cims_zero': '{0} show no snow (0 %)',
+        'cims_hab': ' Compared with what is normal for the date (BETA estimate), {0}.', 'cims_n': {'menys': '{0} {1} less snow than usual', 'normal': '{0} {1} about the usual amount', 'mes': '{0} {1} more than usual'}, 'cims_v': ('has', 'have', 'all'),
         'a': 'in',
         'pic': ' In between, on {0}, it had reached {1} km².',
         'cota': 'The snow line (where more than half the ground is snow-covered) is at around {0} m on north-facing slopes', 'cota_s': ' and around {0} m on south-facing slopes', 'cota_s_no': ', while on south-facing slopes snow still covers less than half the ground', 'cota_s_nf': '; no reliable snow line can be given for south-facing slopes',
@@ -718,7 +744,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             t3 = f(L['pos1' if h['lloc'] == 1 else 'posn' if h['lloc'] == h['de'] else 'pos'], data_txt(h['dia'], l), rang(h['lloc'], l), h['de']) if h.get('lloc') else ''
             t3 += f(L['hab'], len(h['altres']), data_txt(h['dia'], l), el_pc(str(h['pct']), l), L[judici(h['pct'], h.get('terc'))])
             if x.get('habitual_ant'):
-                t3 += f(L['hab_set'], el_pc(str(x['habitual_ant']['pct']), l) if l == 'ca' else x['habitual_ant']['pct'])
+                t3 += f(L['hab_set'], el_pc(str(x['habitual_ant']['pct']), l) if l == 'ca' else x['habitual_ant']['pct'], data_txt(x['habitual_ant']['dia'], l))
             al = altres_km2
             extrem = False
             a_prev = temporada_s2(h['dia']) - 1
@@ -742,15 +768,14 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         if x.get('cims') and len(x['cims']) >= 6 and km >= 100:
             ck = sorted(x['cims'], key=lambda k: (-x['cims'][k]['pct'], -x['cims'][k]['alt']))
             nc = lambda k: CIM_NOM[k][IDI.index(l)]
-            tc = f(L['cims'], len(ck), nc(ck[0]), x['cims'][ck[0]]['pct'], nc(ck[1]), x['cims'][ck[1]]['pct'],
-                   nc(ck[-1]), x['cims'][ck[-1]]['pct'], nc(ck[-2]), x['cims'][ck[-2]]['pct'])
+            tc = frase_cims(L, l, ck, nc, x['cims'])
             if h and area and 100 * h['mitjana'] / area >= MIN_NORMAL:
                 n3 = {'menys': 0, 'normal': 0, 'mes': 0}
                 for k in ck:
                     j = x['cims'][k].get('judici')
                     if j in JUDICI_3:
                         n3[JUDICI_3[j]] += 1
-                parts = [f(L['cims_n'][k], v) for k, v in n3.items() if v]
+                parts = [f(L['cims_n'][k], L['cims_v'][2] if v == len(ck) else v, L['cims_v'][v > 1]) for k, v in n3.items() if v]
                 if parts:
                     tc += f(L['cims_hab'], enumera(parts, l))
             p.append(tc)
@@ -775,7 +800,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         out['titol'][l] = tit
         out['tipus'] = tipus
         nbsp = lambda q: re.sub(r'(\d) m\b', '\\1\u00a0m', q.replace(' %', '\u00a0%').replace(' km²', '\u00a0km²').replace(' hm³', '\u00a0hm³').replace(' mm', '\u00a0mm'))
-        out['paragrafs'][l] = [nbsp(q) for q in p]
+        out['paragrafs'][l] = [apostrofa(nbsp(q)) if l == 'ca' else nbsp(q) for q in p]
         if out['data'] in CORRECCIONS:
             out.setdefault('correccio', {})[l] = nbsp(CORRECCIONS[out['data']][l])
     return out

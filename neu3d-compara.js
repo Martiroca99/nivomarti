@@ -115,11 +115,13 @@ export async function creaCompara(c, inici) {
   tria.a = (inici.a && propera(inici.a, 10)) || propera(anysEnrere(tria.b, 1), 10) || setmanes[0].d;
   if (tria.a === tria.b) { tria.a = propera(anysEnrere(tria.b, 1), 10) || setmanes[0].d; }
 
-  const llarga = (d) => (LANG === 'en' ? c.dataL(d) + ', ' : c.dataL(d) + ' ') + d.slice(0, 4);
+  const llarga = (d) => c.dataL(d) + ' ' + d.slice(0, 4);
   const km2 = (f) => (f.neu_ha == null ? null : c.nfL(Math.round(f.neu_ha / 100)) + '\u00a0km²');
 
   // ----- La neu de cada banda -----
   const clauDe = (d) => PRE + d, vives = new Set();
+  // De cada altra regió, el mapa més proper a la data, una setmana com a molt (com posaDia, neu3d.js): la seva última imatge pot ser d'un altre dia
+  const mapaRegio = (R, d) => (R.idx ? Object.values(R.idx.temporades || {}).flat() : []).filter((x) => x.f && !x.amaga && dies(x.d, d) <= 7).sort((x, y) => dies(x.d, d) - dies(y.d, d))[0];
   function capaDe(d) {
     const k = clauDe(d);
     if (!capes[k]) {
@@ -128,7 +130,7 @@ export async function creaCompara(c, inici) {
       const fitxer = (g, hd) => (hd && g.hd ? g.hd : g.f);
       const parts = [{ url: fitxer(f, true) + v, limits: idx.limits }];
       E.regions.forEach((R) => {
-        const g = R.idx && Object.values(R.idx.temporades || {}).flat().find((x) => x.f && !x.amaga && (x.d === d || (f.ara && x.ara)));
+        const g = mapaRegio(R, d);
         if (g) { parts.push({ url: R.R.carpeta + '/' + fitxer(g, !c.MOBIL) + '?v=' + (R.idx.v || 1), limits: R.idx.limits }); }
       });
       capes[k] = { parts, suau: true }; c.enviaCapa(k);
@@ -253,7 +255,7 @@ export async function creaCompara(c, inici) {
     selA.innerHTML = h; selB.innerHTML = h;
   }
   // El que no es veia no es pinta: es diu aquí i en tocar el punt. El mateix llindar que sota la data (MIN_TAPAT, neu3d.js)
-  const tapat = (d) => [perDia[d], ...E.regions.map((R) => R.idx && Object.values(R.idx.temporades || {}).flat().find((x) => x.d === d && x.f && !x.amaga))].some((f) => f && f.vist != null && (1 - f.vist) * 100 >= 5);
+  const tapat = (d) => [perDia[d], ...E.regions.map((R) => mapaRegio(R, d))].some((f) => f && f.vist != null && (1 - f.vist) * 100 >= 5);
   function escriu() {
     selA.value = tria.a; selB.value = tria.b;
     const fa = perDia[tria.a], fb = perDia[tria.b], o = { A: llarga(tria.a), B: llarga(tria.b), x: km2(fa), y: km2(fb) };

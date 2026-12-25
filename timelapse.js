@@ -64,9 +64,14 @@
     carrega(fitxer(f)).then(function (u) {
       if (torn !== demanat) { return; }
       capa.src = u;
-    }, function () {}).then(function () {
+      return true;
+    }, function () { return false; }).then(function (ok) {
       clearTimeout(lent);
-      if (torn === demanat) { el('tl-carrega').hidden = true; }
+      if (torn !== demanat) { return; }
+      // Si no ha arribat, el mapa de la setmana d'abans no es pot quedar sota la data nova
+      if (ok === false) { capa.removeAttribute('src'); }
+      var c = el('tl-carrega'); c.textContent = ok === false ? 'No s\'ha pogut carregar el mapa.' : 'Carregant…'; c.hidden = ok !== false;
+      c.style.top = ok === false ? 'auto' : ''; c.style.bottom = ok === false ? '10px' : '';   // a baix: a dalt hi ha el rètol amb la data
     });
     for (var k = 1; k <= 2; k++) { if (fotos[i + k]) { carrega(fitxer(fotos[i + k])).catch(function () {}); } }
   }
@@ -124,6 +129,8 @@
     barres();
     el('tl-ini').textContent = fotos.length ? dataText(fotos[0].d) : '';
     el('tl-fi').textContent = fotos.length > 1 ? dataText(fotos[fotos.length - 1].d) : '';
+    var nota = el('tl-nota-ara');   // d'una temporada passada, l'últim fotograma no és la imatge d'ara
+    if (nota) { nota.hidden = !(fotos.length && fotos[fotos.length - 1].ara); }
     mostra(fotos.length - 1);
   }
 

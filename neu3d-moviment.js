@@ -65,7 +65,7 @@ const ESTIL = `
 .n3-vol-punt{width:18px;height:18px;border-radius:50%;background:#ffd43b;border:3px solid #0d1e34;box-shadow:0 0 0 2px #fff;pointer-events:none}
 @media(max-width:600px){.n3-data.gran b{font-size:min(1.5rem,5.3vw)}.n3-data.gran span{font-size:.76rem}.n3-data.gran .n3-font{display:none}.n3-vol b{font-size:1.25rem}.n3-mou-nota{font-size:.76rem}}
 @media(max-width:350px){.n3-data.gran .n3-on{display:none}.amb-mou .n3-sobre{padding-right:3.3rem}.n3-vol{column-gap:.6rem}.n3-vol b{font-size:1.1rem}.n3-vol span,.n3-vol small{font-size:.7rem}.n3-vol em{font-size:.55rem;padding:1px 4px}}
-@media(max-height:500px){.n3-mou-nota{margin-top:.1rem}}
+@media(max-height:500px){.n3-mou-nota{margin-top:.1rem}.amb-mou .n3-sobre{padding-right:3.6rem}.n3-vol{float:left;margin-right:1.4rem}}
 `;
 
 const DIA = 864e5, dies = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DIA);
@@ -220,7 +220,7 @@ export function crea(ctx) {
       const nou = F.davant === 'neu' ? 'neu2' : 'neu', x = llista[k];
       opaca(nou, 1); opaca(F.davant, 0);
       F.davant = nou; F.prep = null; F.i = k; E.clau = clau(k); ctx.oblidaNeu();
-      dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-font"> · </span>' : '') + '<span class="n3-font">Sentinel-2</span></span>' + ctx.noVist(x);
+      dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-font"> · </span>' : '') + '<span class="n3-font">Sentinel-2</span></span>' + (x.ara && ctx.datesRegions() ? '<span class="n3-novist">' + ctx.datesRegions() + '</span>' : '') + ctx.noVist(x);
       B.rang.value = pos[k]; B.rang.setAttribute('aria-valuetext', ctx.dataAny(x.d) + (x.km2 != null ? ', ' + nf(x.km2) + '\u00a0km²' : ''));
       B.graf.querySelectorAll('i').forEach((q, i) => q.classList.toggle('ara', i === k)); B.nota.textContent = '';
       ctx.barraActiva(); if (!F.juga) { ctx.desaURL(); }

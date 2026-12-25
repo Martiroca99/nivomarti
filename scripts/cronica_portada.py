@@ -129,7 +129,7 @@ def aplica(html, l):
     c, t = llegeix('dades', 'croniques', index[0]['data'] + '.json'), T[l]
     cap = ('<p class="cr-data" id="cr-data" data-dia="%s"><span translate="no">%s</span></p>\n    <h2 class="cr-titol" id="cr-titol" translate="no">%s</h2>\n    '
            '<button type="button" id="cr-st-obre" class="m-comparteix cr-st-obre" translate="no">%s<span>%s</span></button>\n    ') % (
-        c['data'], H.escape(t['setmana'].format(llarga(c['data'], l))), H.escape(c['titol'].get(l) or c['titol']['ca']), PLAY, t['stories'])
+        c['data'], H.escape(re.sub(r'\bdel (11?) (?=d)', r"de l'\1 ", t['setmana'].format(llarga(c['data'], l)))), H.escape(c['titol'].get(l) or c['titol']['ca']), PLAY, t['stories'])
     m = mapa(c)
     film = FILM_BUIT
     if m:

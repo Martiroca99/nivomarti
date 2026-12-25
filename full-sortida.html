@@ -362,7 +362,7 @@
   }
 
   function capDia() {
-    $('cap-dia').textContent = T.dia + ': ' + majus(dLlarg(DIES[DIA]));
+    $('cap-dia').textContent = T.dia + ': ' + dLlarg(DIES[DIA]);
     document.title = (R.nom || T.ruta) + ' · ' + dLlarg(DIES[DIA]) + ' · ' + T.marca;
   }
   pintaDies(); capDia();
@@ -424,6 +424,7 @@
   }
 
   // ---------- Perfil ----------
+  var GRAF = null;
   function perfil() {
     var maxY = Math.ceil((R.max + 100) / 100) * 100, minY = Math.max(0, Math.floor((R.min - 100) / 100) * 100);
     var c = '#5b6475', gr = 'rgba(91,100,117,.14)';
@@ -448,7 +449,7 @@
         cx.restore();
       }
     };
-    new Chart($('perfil'), {
+    GRAF = new Chart($('perfil'), {
       type: 'line',
       data: { datasets: [
         { data: M.map(function (p) { return { x: p.d / 1000, y: p.alt == null ? null : Math.round(p.alt) }; }), borderWidth: 2.6, pointRadius: 0, tension: 0.2, fill: { target: 'origin' },
@@ -502,6 +503,9 @@
   $('desa').onclick = function () { window.print(); };
   encaixaTaula(); mapa(); perfil(); allaus();
   encaixaPantalla(); window.addEventListener('resize', encaixaPantalla);
+  // Des del mòbil el full es veu reduït: abans d'imprimir es torna a la mida real i s'hi refan el mapa i el perfil
+  window.addEventListener('beforeprint', function () { $('fulls').style.zoom = ''; encaixaTaula(); ajustaMapa(); if (GRAF) { GRAF.resize(); } });
+  window.addEventListener('afterprint', function () { encaixaPantalla(); if (GRAF) { GRAF.resize(); } });
 })();
 </script>
 </body>

@@ -13,7 +13,7 @@ import os
 import sys
 import tempfile
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import targeta as T
 from targeta import ALT, AMPLE, E, MARGE, e, font
@@ -81,8 +81,12 @@ def fons(mapa):
     on = (x0 + (x1 - x0 - mida[0]) // 2, y0 + (y1 - y0 - mida[1]) // 2)
     vora = Image.new('L', im.size, 0)
     vora.paste(masc, on)
+    fosc = im.copy()
     im.paste((255, 255, 255), (0, 0), vora.filter(ImageFilter.MaxFilter(7)))
-    im.paste(foto, on, masc)
+    im.paste(fosc, (0, 0), vora)          # on la passada no arriba, el fons de la targeta en lloc d'un tros negre: no s'ha vist
+    r, g, b = foto.split()
+    vist = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > 0 else 0)
+    im.paste(foto, on, ImageChops.multiply(masc, vist.filter(ImageFilter.MinFilter(3))))
     return im
 
 
@@ -95,7 +99,7 @@ def pinta(ll, avui, base):
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
     T.escriu(dr, reg, (x + e(2), e(50)), T.TITOL[ll].upper(), font('b', e(22)), neu)
     T.escriu(dr, reg, (x - e(2), e(84)), titol, T.encongeix(dr, titol, 'b', 62, ample), blanc)
-    sub = t['img'].format(d=T.data_llarga(avui['data'], ll))
+    sub = T.del_dia(t['img'], avui['data'], ll)
     T.escriu(dr, reg, (x + e(2), e(166)), sub, T.encongeix(dr, sub, 'm', 25, ample), suau)
     pct = str(z['pct_nevat']) if ll == 'en' else str(z['pct_nevat']).replace('.', ',')
     files = [(T.num(z['km2'], ll) + ' km²', neu_txt.format(p=pct))]

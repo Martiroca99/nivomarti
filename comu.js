@@ -471,7 +471,7 @@ window.marcaImatge = function (dataISO, arrel) {
   [].forEach.call((arrel || document).querySelectorAll('[data-img]'), function (el) {
     if (el.getAttribute('data-img-fet') === dataISO) { return; }
     el.setAttribute('data-img-fet', dataISO);
-    var vell = el.querySelector('.quan-img'); if (vell) { vell.remove(); }
+    var vell = el.querySelector('.quan-img'); if (vell) { var abans = vell.previousSibling; if (abans && abans.nodeType === 3 && abans.nodeValue === ' ') { abans.remove(); } vell.remove(); }
     if (q.avui) { if (el.hasAttribute('data-img-avui')) { el.firstChild.nodeValue = el.getAttribute('data-img-avui'); } return; }
     var t = el.firstChild, sense = el.getAttribute('data-img-sense');
     if (sense != null && t && t.nodeType === 3) {
@@ -484,7 +484,9 @@ window.marcaImatge = function (dataISO, arrel) {
     else { s.className = 'quan-img'; s.textContent = q.etiqueta; s.title = q.fa; }
     s.setAttribute('data-dies', q.dies);
     // la pastilla va just després del text (abans d'enllaços o etiquetes BETA que hi pugui haver)
+    // L'espai separa la pastilla del títol, i si salta de línia no la deixa entrada (com passava amb un marge)
     if (t && t.nodeType === 3) { el.insertBefore(s, t.nextSibling); } else { el.appendChild(s); }
+    if (s.className === 'quan-img' && s.previousSibling) { el.insertBefore(document.createTextNode(' '), s); }
   });
 };
 (function () {
@@ -526,6 +528,7 @@ window.confianca = function (dataISO, visible, totaArea) {
       dest.textContent = '';
       dest.appendChild(document.createTextNode(quan));
       if (visText) { dest.appendChild(document.createTextNode(' · ')); dest.appendChild(document.createTextNode(visText)); }
+      dest.appendChild(document.createTextNode(' '));
       dest.appendChild(el);
     } };
 };
@@ -639,6 +642,8 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
   // credits:fi
   var L = Math.max(0, ['ca', 'es', 'en'].indexOf((document.documentElement.lang || 'ca').slice(0, 2)));
   // L'any de les últimes dades: els primers dies de gener encara és l'anterior
+  // La sèrie d'Andorra comença un any abans que les altres
+  if (window.regio === 'andorra') { for (var q = 2; q < 5; q++) { FONTS.s2[q] = FONTS.s2[q].replace('2017–', '2016–'); } }
   var ANY = String(new Date(Date.now() - 12 * 864e5).getFullYear());
   function claus(ks) {
     return [].concat.apply([], ks.join(' ').split(' ').map(function (k) { return GRUPS[k] || [k]; })).filter(function (k, i, t) { return FONTS[k] && t.indexOf(k) === i; });
@@ -1147,7 +1152,8 @@ window.gruixAra = function (s) {
 
   // Imatge del gràfic: fons del tema, títol a dalt i adreça del web a baix
   function imatge(canvas, titol, cb, extra) {
-    var esc = Math.max(1, canvas.width / (canvas.clientWidth || canvas.width)), w = canvas.width, h = canvas.height, m = 18 * esc, cap = 44 * esc;
+    var ctxt = contextDe(canvas);
+    var esc = Math.max(1, canvas.width / (canvas.clientWidth || canvas.width)), w = canvas.width, h = canvas.height, m = 18 * esc, cap = (ctxt ? 64 : 44) * esc;
     var c = document.createElement('canvas'), x = c.getContext('2d'), st = getComputedStyle(document.body), lletra = '500 ' + (12 * esc) + 'px Inter, system-ui, sans-serif';
     // Fonts del gràfic, en les línies que calguin
     x.font = lletra;
@@ -1165,9 +1171,18 @@ window.gruixAra = function (s) {
     x.drawImage(canvas, m, cap);
     x.font = lletra;
     x.globalAlpha = 0.7;
+    if (ctxt) { x.fillText(ctxt, m, 50 * esc); }
     x.fillText(T.web + ' · laneuenxifres.cat', m, c.height - 11 * esc);
     peu.forEach(function (t, n) { x.fillText(t, m, c.height - (11 + 18 * (peu.length - n)) * esc); });
     c.toBlob(cb, 'image/png');
+  }
+  // De quina zona i temporada (o dia) és el gràfic de la portada, tal com es llegeix als seus desplegables: fora del web el títol sol no ho diu
+  function contextDe(canvas) {
+    if (!canvas || !/^g-(sup|cota|comp|perfil)$/.test(canvas.id)) { return ''; }
+    return ['sel-zona', canvas.id === 'g-perfil' ? 'sel-dia' : 'sel-temporada'].map(function (id) {
+      var s = document.getElementById(id), o = s && s.options[s.selectedIndex];
+      return o ? o.text.trim() : '';
+    }).filter(Boolean).join(' · ');
   }
   // «Fonts: …», tal com surt a sota del gràfic
   function fontsDe(canvas) {
@@ -1200,8 +1215,8 @@ window.gruixAra = function (s) {
         var x, y;
         if (v && typeof v === 'object' && !Array.isArray(v)) { x = v.x != null ? v.x : labels[j]; y = v.y; }
         else { x = labels[j]; y = v; }
-        if (v && v.sense) {   // sense cota: cel·la buida, no el sostre del gràfic (el punt d'inici afegit no és cap imatge)
-          if (v.nota === 'Inici de temporada') { return; }
+        if (v && v.nota === 'Inici de temporada') { return; }   // el punt d'inici afegit al gràfic no és cap imatge
+        if (v && v.sense) {   // sense cota: cel·la buida, no el sostre del gràfic
           buides = true;
           var kb = clau(x); if (!files[kb]) { files[kb] = {}; xs.push(kb); }
           return;
@@ -1216,7 +1231,8 @@ window.gruixAra = function (s) {
     var tx = ch.options && ch.options.scales && ch.options.scales.x && ch.options.scales.x.title, nomX = tx && tx.display && tx.text ? String(tx.text) : (temps ? 'data' : 'x');
     if (typeof window.tradueix === 'function') { nomX = window.tradueix(nomX); }
     if (temps || xs.every(function (k) { return !isNaN(Number(k)); })) { xs.sort(function (a, b) { return isNaN(Number(a)) ? (a < b ? -1 : a > b ? 1 : 0) : Number(a) - Number(b); }); }
-    var l = ['# ' + T.font, '# ' + fontsDe(canvas), '# ' + location.href.split('#')[0]].concat(buides ? ['# ' + T.buida] : [], '"' + nomX.replace(/"/g, "'") + '",' + series.map(function (n) { return '"' + n + '"'; }).join(','));
+    var ctxt = contextDe(canvas);
+    var l = (ctxt ? ['# ' + ctxt] : []).concat('# ' + T.font, '# ' + fontsDe(canvas), '# ' + location.href.split('#')[0], buides ? ['# ' + T.buida] : [], '"' + nomX.replace(/"/g, "'") + '",' + series.map(function (n) { return '"' + n + '"'; }).join(','));
     xs.forEach(function (k) { l.push('"' + k.replace(/"/g, "'") + '",' + series.map(function (n, c) { var v = files[k][c]; return v == null ? '' : String(Math.round(v * 1000) / 1000); }).join(',')); });
     return new Blob(['\ufeff' + l.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
   }
@@ -2285,13 +2301,23 @@ window.graficProper = (function () {
 // Impressió: els gràfics encara no vistos es dibuixen sencers i els plecs («Fonts i detalls»…) s'obren;
 // en acabar, els plecs que s'han obert per imprimir es tornen a tancar.
 (function () {
-  var oberts = [];
+  var oberts = [], arrel = document.documentElement, tema = null;
+  // El paper és blanc: amb el tema fosc, els títols clars i les caixes fosques no es llegien. «true»: abans de crear els gràfics
+  window.addEventListener('beforeprint', function () { tema = arrel.getAttribute('data-tema') || ''; arrel.setAttribute('data-tema', 'clar'); }, true);
+  window.addEventListener('afterprint', function () {
+    if (tema === null) { return; }
+    if (tema) { arrel.setAttribute('data-tema', tema); } else { arrel.removeAttribute('data-tema'); }
+    tema = null;
+  });
   window.addEventListener('beforeprint', function () {
     [].forEach.call(document.querySelectorAll('.revela'), function (e) { e.classList.add('visible'); });
     [].forEach.call(document.querySelectorAll('.creix'), function (e) { e.classList.remove('creix'); });
     [].forEach.call(document.querySelectorAll('.omple'), function (e) { e.classList.add('vista'); });
     if (window.Chart && Chart.instances) {
-      Object.keys(Chart.instances).forEach(function (k) { var ch = Chart.instances[k]; if (ch && ch.$vista) { ch.$vista = null; ch.draw(); } });
+      Object.keys(Chart.instances).forEach(function (k) {
+        var ch = Chart.instances[k]; if (!ch) { return; }
+        ch.$vista = null; ch.stop(); ch.update('none');   // acabat de crear, el primer fotograma de l'animació és buit
+      });
     }
     oberts = [].filter.call(document.querySelectorAll('details.plec:not([open])'), function (d) { d.open = true; return true; });
   });
@@ -4039,8 +4065,9 @@ document.addEventListener('click', function (e) {
       try {
         if (typeof input === 'string' || input instanceof URL) {
           var u = new URL(String(input), location.href), m = String((init && init.method) || 'GET').toUpperCase();
-          if (u.origin !== location.origin && /^https?:$/.test(u.protocol) && m === 'GET' && !(init && init.signal)) {
-            var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 20000);
+          var propia = u.origin === location.origin;   // de les nostres, només les dades: sense resposta, la portada es quedava en gris sense dir res
+          if ((!propia || /\.json$/.test(u.pathname)) && /^https?:$/.test(u.protocol) && m === 'GET' && !(init && init.signal)) {
+            var c = new AbortController(), t = setTimeout(function () { c.abort(); }, propia ? 30000 : 20000);
             var i2 = {}; if (init) { for (var k in init) { i2[k] = init[k]; } }
             i2.signal = c.signal;
             return orig.call(window, input, i2).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
