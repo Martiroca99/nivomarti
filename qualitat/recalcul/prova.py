@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prova del recàlcul sense Earth Engine amb imatges inventades (no baixa res)."""
+import json
 import os
 import sys
 import tempfile
@@ -54,6 +55,18 @@ nuvol = {k: np.full_like(a, {'SCL': 9, 'B11': 4500}.get(k, 6000)) for k, a in im
 _, vist2, neu2 = motor.calcula({'A': im, 'B': nuvol}, c)
 prova('una segona passada ennuvolada no tapa la primera', (neu2 == neu).all() and (vist2 == vist).all())
 
+# ---- el vel prim (cirrus, classe 10): el terreny s'hi veu, i no pot tapar només les valls (Andorra, 24-XII-2026)
+scl = np.full((500, 500), 11, 'uint8')
+scl[:, 200:300] = 10                                            # una vall marcada com a cirrus, amb la neu dels costats a la vista
+prova('un vel prim sense núvols a prop no tapa el terreny', not motor.es_nuvol(scl).any())
+scl[:, 200:203] = 9
+prova('els núvols de debò es continuen comptant', (motor.es_nuvol(scl) == (scl == 9)).all())
+scl[:200, :200] = 8; scl[:200, 300:] = 9                        # al nord, la vall queda enmig de núvols: allà el vel ja no és prim
+m = motor.es_nuvol(scl)
+prova('un vel envoltat de núvols sí que tapa', m[:80, 200:300].all() and not m[420:, 203:300].any())
+prova('una imatge tota de cirrus es dona per vista, i sense imatge no hi ha núvol',
+      not motor.es_nuvol(np.full((60, 70), 10, 'uint8')).any() and not motor.es_nuvol(np.zeros((60, 70), 'uint8')).any())
+
 # ---- el llindar es llegeix del càlcul del web: si baixa a 0,4, la reserva el segueix sense tocar res aquí
 vell = motor.web.PAR
 motor.web.PAR = dict(vell, ndsi=0.4)
@@ -86,6 +99,24 @@ for merc in (False, True):
     m = mapes.Marc(1.46, 42.47, 1.54, 42.53, 800, mercator=merc)
     f, k = np.nonzero(m.mostra(quadrat, g, mapes.Resampling.nearest))
     prova('mapa: posició %s' % m.crs, abs(f.mean() - m.forma[0] / 2) < 2 and abs(k.mean() - 400) < 2)
+
+# ---- la capa d'una altra regió: on la passada no arriba s'ha de pintar com a no vist, no deixar-ho com si no hi hagués neu
+with tempfile.TemporaryDirectory() as d:
+    buit = {k: np.full((500, 500), v, 'uint16') for k, v in
+            {'B02': 1000, 'B03': 1000, 'B04': 1000, 'B08': 2000, 'B11': 2500, 'SCL': 4}.items()}
+    for v in buit.values():
+        v[:, :250] = 0                      # la meitat oest queda fora de la imatge
+    v5, n5 = np.zeros((500, 500), bool), np.zeros((500, 500), bool)
+    v5[:, 250:] = True
+    lat, lon = [42.47, 42.53], [1.46, 1.54]
+    marc = [[lon[0], lat[0]], [lon[1], lat[0]], [lon[1], lat[1]], [lon[0], lat[1]], [lon[0], lat[0]]]
+    f = os.path.join(d, 'zones.geojson')
+    with open(f, 'w', encoding='utf-8') as s:
+        json.dump({'features': [{'geometry': {'type': 'Polygon', 'coordinates': [marc]}}]}, s)
+    g5 = dict(g, zona=np.ones((500, 500), 'uint8'), noms=['Prova'], bosc=np.zeros((500, 500), 'uint8'), aigua=np.zeros((500, 500), bool))
+    mapes.fes_mapes('2026-12-24', {'A': buit}, v5, n5, g5, d, f_zones=f)
+    k = np.array(mapes.Image.open(os.path.join(d, 'dades', 'mapa_neu_capa.png')))
+    prova('mapa d\'una regió: fora de la imatge és «no vist»', k[:, :1300].min() == mapes.DUBTE and k[:, 1700:].max() == 0)
 
 # ---- retall i reducció de 10 m a 20 m
 with tempfile.TemporaryDirectory() as d:

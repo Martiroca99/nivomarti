@@ -109,7 +109,9 @@
         var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), dalt = r.grups[r.grups.length - 1];
         var tot = v[v.length - 1] === 0 && v[0] === 0;
         val.textContent = tot ? t.gens : '≈\u00a0' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + '\u00a0cm';
-        det.textContent = t.que + t.marge.replace('{0}', dalt.p10).replace('{1}', dalt.p90) + ' ';
+        // De quan són les lectures: la pàgina ja escrita en diu el dia, i la xifra d'ara també l'ha de dir
+        var quan = new Date(r.t).toLocaleString({ ca: 'ca', es: 'es', en: 'en-GB' }[document.documentElement.lang] || 'ca', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+        det.textContent = t.que + t.marge.replace('{0}', dalt.p10).replace('{1}', dalt.p90) + (t.quan && isFinite(r.t) ? t.quan.replace('{0}', quan) : '') + ' ';
         var a = document.createElement('a');
         a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
         det.appendChild(a);
@@ -174,7 +176,7 @@
       if (L0.calca) { punts.forEach(function (p) { if (!calca && p.d >= L0.calca.d) { calca = { lat: p.lat, lon: p.lon, alt: L0.calca.alt }; } }); }
       var fes = function () { window.GpxNeu.desa({ nom: L0.nom, data: L0.data, punts: punts, calca: calca, fitxer: bg.getAttribute('data-gpx-neu') }); };
       if (window.GpxNeu) { fes(); return; }
-      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=4'; sc.onload = fes;
+      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=5'; sc.onload = fes;
       sc.onerror = function () { location.href = bg.getAttribute('href'); };
       document.head.appendChild(sc);
     });

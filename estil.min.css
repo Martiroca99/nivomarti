@@ -259,7 +259,7 @@ header .primer-pla{fill: var(--terra)}
 .llegenda-mapa i{display: inline-block;width: 12px;height: 12px;border-radius: 3px;vertical-align: -1px;margin: 0 4px 0 6px}
 .llegenda-mapa .m-neu{background: #22d3ee}
 .llegenda-mapa .m-fora{background: #33405a}
-.neu-grup{position: absolute;left: 0;top: 0;z-index: 1;pointer-events: none}
+.neu-grup{position: absolute;left: 0;top: 0;z-index: 50;pointer-events: none}
 .leaflet-image-layer.capa-neu{image-rendering: pixelated;image-rendering: crisp-edges}
 .llegenda-mapa .m-clapes{background: #93c5fd}
 .llegenda-mapa .m-dubte{background: rgba(250,204,21,.6)}
@@ -1451,6 +1451,7 @@ details.mes-context > .grafics,details.mes-context > .grafic{margin-left: 12px;m
 .pest-barra.dins{position: static;margin: 18px 0 10px;padding: 0;background: none;border: 0;border-radius: 0;-webkit-backdrop-filter: none;backdrop-filter: none}
 .grup-pest > .comp-bloc > h3,.grup-pest > .tl-bloc > .barra > h3{display: none}
 .grup-pest > .tl-bloc > .barra{justify-content: flex-end}
+#tl-play span{min-width: 5.6em;text-align: left}
 .grup-pest > .comp-bloc,.grup-pest > .tl-bloc{margin-top: 0}
 .grup-pest > section{scroll-margin-top: 64px}
 details.plec{margin: 8px 0 4px}
@@ -1518,45 +1519,17 @@ details.dia-a-dia > .dd-cos{padding: 0 18px}
 .dd-intro{margin: 0 0 10px;font-size: .92rem}
 .dd-dies{display: flex;flex-wrap: wrap;gap: 6px;margin: 4px 0 10px}
 .dd-dia{--c: var(--neu)}
-.dd-dia.dd-nuvol{opacity: .72}
-.dd-dia .dd-ic{margin-left: 4px}
-.dd-xifres{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 12px;margin: 0 0 10px}
-.dd-xifres .xifra .valor{font-size: 1.6rem}
-.dd-xifres .xifra .etiqueta{padding: 0 16px}
-.dd-parell{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 14px;margin: 0 0 6px}
-.dd-fig{margin: 0;min-width: 0}
-.dd-fig figcaption{margin: 0 0 6px;font-size: .92rem}
-.dd-fig figcaption b{font-size: 1.02rem}
-.dd-fig figcaption span{opacity: .78;margin-left: 4px}
-.dd-mapa:not(.mapa-gran){aspect-ratio: 16 / 10}
-.dd-mapa{border-radius: 12px;border: 1px solid var(--targeta-vora);overflow: hidden;background: #eef2f7}
-.dd-mapa-foto{background: #10151d}
-.dd-mapa .carregant{padding: 1em}
-.dd-mapa-foto .carregant{color: #e2e8f0}
-.leaflet-container canvas.dd-capa{max-width: none !important;max-height: none !important;image-rendering: pixelated}
-.dd-mapa .dd-fons{opacity: .5}
-.dd-mapa .dd-fora{fill: #e9eef5}
-[data-tema="fosc"] .dd-mapa .dd-fora{fill: #10151d}
-@media (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .dd-mapa .dd-fora{fill: #10151d}}
+.dd-fig{margin: 0 0 10px;min-width: 0}
+.dd-mapa:not(.mapa-gran){aspect-ratio: 2 / 1}
+.dd-mapa{border-radius: 12px;border: 1px solid var(--targeta-vora);overflow: hidden;background: #10151d}
+.dd-mapa .carregant{padding: 1em;color: #e2e8f0}
 .dd-lloc span{position: absolute;transform: translate(-50%,-50%);white-space: nowrap;font: 600 11.5px/1 system-ui,sans-serif;color: #fff;text-shadow: 0 0 3px #000,0 0 3px #000,0 1px 2px #000}
 .dd-mapa:not(.mapa-gran) .leaflet-top.leaflet-left{left: auto;right: 0}
 .dd-mapa:not(.mapa-gran) .leaflet-left .leaflet-control{margin-left: 0;margin-right: 10px}
 .dd-avis{position: absolute;z-index: 800;left: 50%;top: 50%;transform: translate(-50%,-50%);margin: 0;padding: 8px 12px;border-radius: 8px;background: rgba(15,23,42,.88);color: #fff;font-size: .86rem;text-align: justify;text-align-last: center;width: max-content;max-width: 84%}
 .dd-avis[hidden]{display: none}
 .dd-clau{margin: 6px 0 0;font-size: .84rem}
-.dd-llegenda{display: flex;flex-wrap: wrap;gap: 4px 16px}
-.dd-ll{display: inline-flex;align-items: center;gap: 6px;white-space: nowrap}
-.dd-ll i{display: inline-block;width: 16px;height: 14px;border-radius: 3px;flex: none}
-.dd-ll .dd-q-neu{width: 48px;background: linear-gradient(90deg,#6fa8f7 33.3%,#2563eb 33.3% 66.6%,#172f7a 66.6%)}
-.dd-q-nuvol{background: #bec6d1;box-shadow: inset 0 0 0 1px #94a3b8}
-.dd-q-res{background: #eef3e6;box-shadow: inset 0 0 0 1px #94a3b8}
-[data-tema="fosc"] .dd-ll .dd-q-neu{background: linear-gradient(90deg,#2f6fe0 33.3%,#7ab4ff 33.3% 66.6%,#e2efff 66.6%)}
-[data-tema="fosc"] .dd-q-nuvol{background: #5c687a}
-[data-tema="fosc"] .dd-q-res{background: #26332c}
-@media (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .dd-ll .dd-q-neu{background: linear-gradient(90deg,#2f6fe0 33.3%,#7ab4ff 33.3% 66.6%,#e2efff 66.6%)}:root:not([data-tema="clar"]) .dd-q-nuvol{background: #5c687a}:root:not([data-tema="clar"]) .dd-q-res{background: #26332c}:root:not([data-tema="clar"]) .dd-mapa:not(.dd-mapa-foto){background: #10151d}}
-[data-tema="fosc"] .dd-mapa:not(.dd-mapa-foto){background: #10151d}
-.dd-punt{margin: 4px 0 12px;font-size: .88rem;min-height: 1.5em}
-@media (max-width: 700px){.dd-parell{grid-template-columns: minmax(0,1fr)}details.dia-a-dia > .dd-cos{padding: 0 12px}.dd-xifres .xifra .valor{font-size: 1.3rem}}
+@media (max-width: 700px){.dd-mapa:not(.mapa-gran){aspect-ratio: 4 / 3}details.dia-a-dia > .dd-cos{padding: 0 12px}}
 details.dia-a-dia{background: linear-gradient(180deg,#eaf3ff,#dcebff);border-color: #a9cdfc}
 details.dia-a-dia > summary b{color: #0b4fb3}
 details.dia-a-dia > summary b::before{content: '';display: inline-block;width: 1.05em;height: 1.05em;margin-right: 7px;vertical-align: -.15em;background: currentColor;-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 7L9 3 5 7l4 4'/%3E%3Cpath d='M17 11l4 4-4 4-4-4'/%3E%3Cpath d='M8 12l4 4 6-6-4-4z'/%3E%3Cpath d='M16 8l3-3'/%3E%3Cpath d='M9 21a6 6 0 0 0-6-6'/%3E%3C/svg%3E") center / contain no-repeat;mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 7L9 3 5 7l4 4'/%3E%3Cpath d='M17 11l4 4-4 4-4-4'/%3E%3Cpath d='M8 12l4 4 6-6-4-4z'/%3E%3Cpath d='M16 8l3-3'/%3E%3Cpath d='M9 21a6 6 0 0 0-6-6'/%3E%3C/svg%3E") center / contain no-repeat}
@@ -3014,7 +2987,7 @@ header .estel-fugac.passa{animation: estel-fugac .85s cubic-bezier(.3,.6,.4,1) b
 .mapa-gran .gx-caixa{position: absolute;z-index: 1000;left: calc(10px + env(safe-area-inset-left));bottom: calc(30px + env(safe-area-inset-bottom))}
 html.app-mobil .mapa-gran .gx-caixa{top: calc(10px + env(safe-area-inset-top));bottom: auto}
 .mapa-gran .gx-tira.gx-caixa{right: calc(10px + env(safe-area-inset-right));max-width: none;display: flex;flex-wrap: wrap;align-items: center;gap: 4px 10px;padding: 7px 8px 5px 11px;font-size: .78rem}
-html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa,.terreny-caixa,.fons-ko):not(.gx-caixa){visibility: hidden}
+html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa,.terreny-caixa,.fons-ko,.gx-caixa){visibility: hidden}
 html.app-mobil .mapa-gran .leaflet-control-layers-expanded{max-width: calc(100vw - 80px - env(safe-area-inset-left) - env(safe-area-inset-right));box-sizing: border-box}
 html.app-mobil .mapa-gran .leaflet-control-layers-expanded .leaflet-control-layers-list{max-height: calc(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y: auto}
 html.app-mobil .mapa-gran > .fons-ko{top: calc(10px + env(safe-area-inset-top));bottom: auto}
@@ -3053,7 +3026,10 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko{top: calc(165
 .gx-modes button[aria-pressed="true"]{color: #fff;background: #1f5fd1;border-color: #1f5fd1}
 @media (max-width: 800px){.gx-modes button{flex: 1 1 auto;min-height: 44px;padding: 5px 8px}}
 .gx-dia{position: relative;z-index: 2;display: flex;flex-wrap: wrap;align-items: center;gap: 6px 10px;margin: 0 0 10px}
-.gruix-passat figcaption > b:first-child{display: none}
+.gruix-es-veu figcaption > b:first-child,.gruix-es-veu #mapa-llegenda,.gruix-passat #mapa-regions{display: none}
+#mapa-cercles .gx-canvi-peu,.gruix-canvi #mapa-cercles > span:not(.gx-canvi-peu){display: none}
+.gruix-canvi #mapa-cercles .gx-canvi-peu{display: inline}
+.mapa-falla{position: absolute;z-index: 500;left: 12px;right: 12px;top: 50%;transform: translateY(-50%);margin: 0 auto;max-width: 340px;padding: 12px 16px;color: var(--text);background: var(--targeta-b);border: 1px solid var(--vora);border-radius: 10px}
 .gx-dia label{display: inline-flex;align-items: center;gap: 6px;font-weight: 600}
 .gx-dia input{min-height: 36px;padding: 4px 8px;font: inherit;color: var(--text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px}
 .gx-dia button{min-height: 36px;padding: 5px 12px;font: inherit;font-weight: 600;color: var(--neu-text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px;cursor: pointer}
@@ -3118,7 +3094,7 @@ main .m-h3,main .resposta-dia h3,main .ll-vista h3,main .ll-pag > h3{font-size: 
 #estat .resposta-curta .rc-v{margin-bottom: var(--esp-2);font-size: var(--t-resposta);line-height: 1.02;font-weight: 750;letter-spacing: -.015em}
 .ra-x b{font-size: var(--t-xifra);line-height: 1.05}
 @media (max-width: 600px){#estat .resposta-curta{font-size: 1.02rem}#estat .resposta-curta .rc-v{font-size: clamp(1.35rem,calc((100vw - 42px) / 12.1),2.6rem);line-height: 1.08}.ra-x b{font-size: 1.45rem}}
-:is(.estat,.xifres,.dd-xifres,.gruix-cap) > .xifra,.records > .record{border: 0;border-radius: var(--radi);background: var(--panell);box-shadow: none;padding: var(--esp-3) var(--esp-4)}
+:is(.estat,.xifres,.gruix-cap) > .xifra,.records > .record{border: 0;border-radius: var(--radi);background: var(--panell);box-shadow: none;padding: var(--esp-3) var(--esp-4)}
 .xifres > .xifra{text-align: left}
 .estat,.xifres,.records{gap: var(--esp-3)}
 .xifra .valor,.record b,.rd-v{font-size: var(--t-xifra);line-height: 1.1;letter-spacing: -.005em;font-weight: 750}
@@ -3144,7 +3120,7 @@ a.rd-k:hover,a.rd-k:focus-visible{transform: none;border-left-color: var(--neu)}
 .ll-altres a:hover span:first-child{color: var(--neu-text);text-decoration: underline;text-underline-offset: 3px}
 @media (max-width: 600px){.ll-altres{padding: var(--esp-1) var(--esp-3) var(--esp-3)}.ll-altres:not(.ll-rutes){gap: 6px var(--esp-4)}.ll-altres:not(.ll-rutes) a,.ll-altres.ll-rutes a{padding-left: 0;padding-right: 0}}
 .ll-altres b{font-family: var(--lletra-t);font-size: 1.12rem}
-:is(.estat,.xifres,.dd-xifres,.gruix-cap) > .xifra,.records > .record,.resposta-dia,.avanc-emb .avanc-clima,.grafics > .grafic:not(.grafic-gran),.ll-altres{--neu: var(--neu-panell);--neu-text: var(--neu-panell)}
+:is(.estat,.xifres,.gruix-cap) > .xifra,.records > .record,.resposta-dia,.avanc-emb .avanc-clima,.grafics > .grafic:not(.grafic-gran),.ll-altres{--neu: var(--neu-panell);--neu-text: var(--neu-panell)}
 .grafics > .grafic:not(.grafic-gran) .nota-grafic{opacity: 1}
 @media (max-width: 600px){.grafics > .grafic:not(.grafic-gran){padding-left: 8px;padding-right: 8px}}
 .amb-icones .enllac-pagina strong{font-size: 1.35rem;line-height: 1.15}

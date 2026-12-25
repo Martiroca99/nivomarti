@@ -107,7 +107,7 @@
         var cls = r[1], img = new ImageData(T, T), d = img.data;
         var val = function (X, Y) {
           var p = pc[Math.floor(Y / P) + '_' + Math.floor(X / P)];
-          if (!p || X < 0 || Y < 0) { return -1; }
+          if (!p || X < 0 || Y < 0 || X >= ix.ample || Y >= ix.alt) { return -1; }   // fora de la graella no hi ha dades: abans hi pintava 9 h de sol
           return p.v[(Y % P) * p.w + (X % P)];
         };
         for (var jj = 0; jj < T; jj++) {

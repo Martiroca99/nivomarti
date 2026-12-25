@@ -247,6 +247,11 @@ def genera(html, carpeta):
     p.canvia("  </style>\n  <script>\n  // Les dades d'avui", (estret if parroquies else '') +
              "    /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones del Pirineu català */\n"
              "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix, #fz-full { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
+    # Amb <base href="../">, «#estat» sol portaria a la portada del Pirineu català
+    p.canvia('href="#estat"', 'href="%s/#estat"' % r['carpeta'], 2)
+    if not parroquies:      # les hores de sol (dades/relleu/s_*.webp) només estan calculades per al Pirineu català i Andorra
+        p.canvia("if (window.Terreny) {", "if (window.Terreny && false) {")
+        p.patro(r'(<meta (?:property|name)="(?:og:|twitter:)?description" content="[^"]*?)Mapa, cota i gruix de neu estimat\.', lambda m: m[1] + 'Mapa i cota de neu.', p.h.count('Mapa, cota i gruix de neu estimat.'))
     p.canvia('Quanta neu hi ha al Pirineu, on és i a quina cota', 'Quanta neu hi ha %s, on és i a quina cota' % r['a'])
     p.canvia(" · s'actualitza amb cada imatge nova · contrastat amb les estacions XEMA", " · s'actualitza amb cada imatge nova")
 
@@ -322,6 +327,8 @@ def genera(html, carpeta):
         p.canvia("'\\u00a0% de la zona')", "'\\u00a0% de la parròquia')")
         p.canvia("la zona més nevada, amb el ' + p + ' del terreny cobert.", "la parròquia més nevada, amb el ' + p + ' del terreny cobert.")
         p.canvia('no només de la zona triada.', 'no només de la parròquia triada.')
+        p.canvia("pctNevat(z) + '\\u00a0% de la zona';", "pctNevat(z) + '\\u00a0% de la parròquia';")
+        p.canvia('Tots els gràfics de la zona ↓', 'Tots els gràfics de la parròquia ↓')
     p.canvia('. Mira com ha canviat la neu des del 2000 a Clima i tendències', '. Mira-ho al gràfic amb els altres hiverns')
     p.canvia('Càlcul automàtic diari amb Google Earth Engine, quan', 'Càlcul automàtic diari, quan')
     # El laboratori només té les zones del Pirineu català
@@ -372,12 +379,12 @@ CANVIS = {'andorra': {
     'en': ((r'of (?:the )?terrain above 1,000[ \u00a0]m', 'of the country'), (r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Andorra'),
            (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Andorra'), ('the snowiest zone', 'the snowiest parish')),
 }, 'arago': {
-    'es': ((r'\b([Ee]l|[Dd]el|[Aa]l) Pirineo(?: catalán| de Cataluña)?\b(?! aragonés)', r'\1 Pirineo aragonés'),),
-    'en': ((r'\b([Tt]he (?:whole )?)(?:Catalan )?Pyrenees\b', r'\1Aragonese Pyrenees'),),
+    'es': ((r'\b([Ee]l|[Dd]el|[Aa]l) Pirineo(?: catalán| de Cataluña)?\b(?! aragonés)', r'\1 Pirineo aragonés'), (r'Mapa, cota y espesor de nieve estimado\.', 'Mapa y cota de nieve.')),
+    'en': ((r'\b([Tt]he (?:whole )?)(?:Catalan )?Pyrenees\b', r'\1Aragonese Pyrenees'), (r'Snow map, snow line and estimated snow depth\.', 'Snow map and snow line.')),
 }, 'catalunya-nord-arieja': {
     'es': ((r'\b([Tt])odo el Pirineo(?: catalán| de Cataluña)?\b', r'\1oda la Cataluña Norte y el Ariège'), (r'\bdel Pirineo(?: catalán| de Cataluña)?\b', 'de la Cataluña Norte y el Ariège'),
-           (r'\bal Pirineo(?: catalán| de Cataluña)?\b', 'a la Cataluña Norte y el Ariège'), (r'\bel Pirineo(?: catalán| de Cataluña)?\b', 'la Cataluña Norte y el Ariège')),
-    'en': ((r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Northern Catalonia and Ariège'), (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Northern Catalonia and Ariège')),
+           (r'\bal Pirineo(?: catalán| de Cataluña)?\b', 'a la Cataluña Norte y el Ariège'), (r'\bel Pirineo(?: catalán| de Cataluña)?\b', 'la Cataluña Norte y el Ariège'), (r'Mapa, cota y espesor de nieve estimado\.', 'Mapa y cota de nieve.')),
+    'en': ((r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Northern Catalonia and Ariège'), (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Northern Catalonia and Ariège'), (r'Snow map, snow line and estimated snow depth\.', 'Snow map and snow line.')),
 }}
 # Trossos que sí que parlen del Pirineu català: el selector de regió, el menú, la targeta per tornar-hi, les fonts i el peu
 INTACTES = r'<details class="regions".*?</details>|<section class="bloc-main ample.*?</section>|<p class="procedencia">.*?</p>|<nav>.*?</nav>|<footer\b.*?</footer>|<head>.*?</title>'

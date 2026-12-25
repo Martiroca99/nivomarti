@@ -121,6 +121,8 @@ jobs:
         run: python3 .github/scripts/prova_colors.py
       - name: Els robots que escriuen a main fan publicar
         run: python3 .github/scripts/prova_robots.py
+      - name: El rellotge repeteix la targeta encallada i demana els tuits que falten
+        run: python3 .github/scripts/prova_rellotge.py
       # El que entra a Git s'hi queda per sempre: ni vídeos ni grans paquets d'imatges sense voler (docs/pes-repositori.md)
       - name: Pes que s'afegeix al repositori
         run: |

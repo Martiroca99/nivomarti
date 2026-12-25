@@ -42,6 +42,8 @@ def comprova(mp4, projecte, r):
         p.append('no té so')
     if abs(float(d['format']['duration']) - r['durada']) > .15:
         p.append('dura %s s i n\'havia de durar %s' % (d['format']['duration'], r['durada']))
+    if not os.path.exists(os.path.join(projecte, 'portada.jpg')):
+        return p
     cru = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(r['portada_ms'] / 1000), '-i', mp4, '-frames:v', '1', '-vf', 'scale=270:480',
                           '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
     a = np.frombuffer(cru, 'uint8').reshape(480, 270, 3).astype('int16')
@@ -53,26 +55,40 @@ def comprova(mp4, projecte, r):
     return p
 
 
-def fes(projecte, desti):
+def munta(projecte, c):
+    """La carpeta c amb tot el que cal per renderitzar: el projecte, les imatges originals, la música, la lletra i GSAP."""
     r = json.load(open(os.path.join(projecte, 'reel.json'), encoding='utf-8'))
-    with tempfile.TemporaryDirectory() as t:
-        c = os.path.join(t, 'reel')
-        shutil.copytree(projecte, c)
-        os.makedirs(c + '/img', exist_ok=True)
-        os.makedirs(c + '/lletra', exist_ok=True)
-        shutil.copy(os.path.join(mon.ARREL, 'xarxes', 'lletra', 'SofiaSansSemiCondensed.ttf'), c + '/lletra')
-        shutil.copy(os.path.join(AQUI, 'relleu.webp'), c + '/img')
-        shutil.copy(os.path.join(AQUI, 'node_modules', 'gsap', 'dist', 'gsap.min.js'), c)
-        h = open(c + '/index.html', encoding='utf-8').read()
-        if GSAP not in h:
-            return ["a index.html li falta la línia «%s»" % GSAP]
-        open(c + '/index.html', 'w', encoding='utf-8').write(h.replace(GSAP, '<script src="gsap.min.js"></script>'))
-        json.dump({'name': r['nom'].replace('_', '-')}, open(c + '/hyperframes.json', 'w'))
+    shutil.copytree(projecte, c)
+    os.makedirs(c + '/img', exist_ok=True)
+    os.makedirs(c + '/lletra', exist_ok=True)
+    shutil.copy(os.path.join(mon.ARREL, 'xarxes', 'lletra', 'SofiaSansSemiCondensed.ttf'), c + '/lletra')
+    shutil.copy(os.path.join(AQUI, 'relleu.webp'), c + '/img')
+    shutil.copy(os.path.join(AQUI, 'node_modules', 'gsap', 'dist', 'gsap.min.js'), c)
+    h = open(c + '/index.html', encoding='utf-8').read()
+    if GSAP not in h:
+        raise ValueError('a index.html li falta la línia «%s»' % GSAP)
+    open(c + '/index.html', 'w', encoding='utf-8').write(h.replace(GSAP, '<script src="gsap.min.js"></script>'))
+    json.dump({'name': r['nom'].replace('_', '-')}, open(c + '/hyperframes.json', 'w'))
+    if r['fotos']:
         mon.fotos(r['fotos'], c + '/img')
-        if r.get('sentinel'):
-            mon.sentinel(r['fotos'][-1], r['sentinel'], c + '/img')
-        instagram_musica.desa(c + '/musica.wav', r['durada'], r['musica'])
-        mp4 = os.path.join(t, 'reel.mp4')
+    if r.get('sentinel'):
+        mon.sentinel(r['sentinel'], c + '/img')
+    instagram_musica.desa(c + '/musica.wav', r['durada'], r['musica'])
+    return r
+
+
+def fes(projecte, desti):
+    with tempfile.TemporaryDirectory() as t:
+        c, mp4 = os.path.join(t, 'reel'), os.path.join(t, 'reel.mp4')
+        try:
+            r = munta(projecte, c)
+        except (OSError, ValueError) as e:
+            return ['%s: %s' % (type(e).__name__, e)]
+        if not os.path.exists(os.path.join(projecte, 'portada.jpg')):       # reel automàtic: no l'ha mirat ningú
+            import revisa_quadre
+            p = revisa_quadre.revisa(c)
+            if p:
+                return p
         nav = os.environ.get('CHROME')
         entorn = dict(os.environ, **({'PUPPETEER_EXECUTABLE_PATH': nav, 'HYPERFRAMES_BROWSER_PATH': nav} if nav else {}))
         s = subprocess.run(['node', os.path.join(AQUI, 'node_modules', 'hyperframes', 'bin', 'hyperframes.mjs'), 'render', '-f', str(FPS), '-q', 'high',
@@ -82,6 +98,7 @@ def fes(projecte, desti):
         p = comprova(mp4, projecte, r)
         if not p:
             shutil.move(mp4, desti)
+            shutil.copy(os.path.join(projecte, 'reel.json'), desti[:-4] + '.json')
         return p
 
 

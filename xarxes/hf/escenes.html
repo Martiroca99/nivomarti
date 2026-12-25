@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Reel del dia · La neu en xifres</title>
+<!-- GSAP: el posa xarxes/hf/renderitza.py -->
+<!-- DADES: les posa xarxes/hf/historia.py -->
+<!-- Dibuixa les escenes que tria historia.py. Cap xifra ni cap frase és aquí: tot ve de dades.js. -->
+<style>
+@font-face{font-family:Sofia;src:url(lletra/SofiaSansSemiCondensed.ttf);font-weight:1 1000}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--nit:#0d2654;--gel:#b0cbf0;--blau:#5b8fd6}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--nit)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#071634;font-family:Sofia,sans-serif;color:#fff}
+#mon{position:absolute;left:0;top:0;transform-origin:0 0}
+#mon>*{position:absolute;left:0;top:0;display:block}
+#mon>img{visibility:hidden}
+#fosc{background:#071634;width:100%;height:100%}
+#fosc,#zones,.est,.nuvol{visibility:hidden}
+.nuvol{font-size:30px;font-weight:700;line-height:1;padding:5px 11px 8px;background:var(--nit);transform:translate(-50%,-50%);white-space:nowrap}
+.est{overflow:visible;transform-origin:250px 300px}
+#cel{position:absolute;left:0;top:0}
+#marca{position:absolute;left:70px;top:246px;font-size:40px;font-weight:700;color:var(--gel);line-height:1}
+.bloc{position:absolute;left:70px;top:298px;white-space:nowrap;visibility:hidden}
+.bloc div{line-height:1}
+.data{position:absolute;left:70px;top:1380px;font-size:84px;font-weight:750;line-height:1;white-space:nowrap;padding:12px 24px 16px;background:var(--nit)}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;visibility:hidden}
+.full svg{position:absolute;left:0;top:0}
+#cortina{position:absolute;top:560px;left:0;width:8px;height:1360px;background:#fff;visibility:hidden}
+#tall{overflow:hidden}
+#tall img{position:absolute;left:0;top:0;max-width:none}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-width="1080" data-height="1920" data-fps="30">
+  <div id="mon"></div>
+  <div id="cortina"></div>
+  <div id="capes"></div>
+  <svg id="cel" width="1080" height="900" viewBox="0 0 1080 900"><path id="carena" fill="#0d2654"/></svg>
+  <div id="marca">La neu en xifres</div>
+  <div id="blocs"></div>
+</div>
+<script>
+const D=window.DADES,$=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',P=60/76,T=n=>n*P;
+$('#root').dataset.duration=D.durada;
+const au=document.createElement('audio');au.id='musica';au.src='musica.wav';au.dataset.start=0;au.dataset.duration=D.durada;au.dataset.volume=1;$('#root').append(au);
+const E=(t,a,p,x)=>{const e=document.createElement(t);for(const k in a)k==='css'?e.style.cssText=a[k]:e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.append(e);return e;};
+const G=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.append(e);return e;};
+const num=v=>Math.round(v).toLocaleString('de-DE');
+const mon=$('#mon');mon.style.width=D.mon.w+'px';mon.style.height=D.mon.h+'px';
+$('#carena').setAttribute('d',D.carena);
+// ---- el món, de sota a dalt: fotos del dia, foscor, mapa Sentinel-2, relleu, límits i estacions
+const img=(id,src,b)=>E('img',{id,src,css:b?`left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px`:'width:100%;height:100%'},mon);
+D.dies.forEach(d=>img('f'+d,'img/dia_'+d.slice(8)+'.jpg'));
+const cort=D.escenes.find(e=>e.tipus==='cortina');
+const tall=E('div',{id:'tall',css:'width:0;height:'+D.mon.h+'px'},mon);
+if(cort)E('img',{src:'img/dia_'+cort.b.slice(8)+'.jpg',css:`width:${D.mon.w}px;height:${D.mon.h}px`},tall);
+E('div',{id:'fosc'},mon);
+if(D.s2){img('s2','img/s2.webp',D.s2);img('s2neu','img/s2_neu.webp',D.s2);}
+D.nuvols.forEach(q=>E('div',{class:'nuvol',css:`left:${q[0]}px;top:${q[1]}px`},mon,'Núvols'));
+img('relleu','img/relleu.webp',D.relleu);
+const svz=G('svg',{id:'zones',width:D.mon.w,height:D.mon.h},mon);
+Object.entries(D.zones).forEach(([z,ps])=>{const g=G('g',{class:'zona','data-z':z},svz);
+ [['#0d2654',9,.75],['#fff',3.6,1]].forEach(([c,w,o])=>ps.forEach(d=>G('path',{d,fill:'none',stroke:c,'stroke-width':w,opacity:o,'stroke-linejoin':'round'},g)));});
+const SE=D.escala_est,CM=D.px_cm;
+D.est.forEach(e=>{const s=G('svg',{id:'e'+e.codi,class:'est',width:500,height:420,viewBox:'-250 -300 500 420',style:`left:${e.p[0]-250}px;top:${e.p[1]-300}px;transform:scale(${1/SE})`},mon);
+ G('ellipse',{rx:33,ry:9,fill:'#071634',opacity:.7},s);
+ G('rect',{x:-22,y:-Math.max(2,Math.min(e.abans,e.ara)*CM),width:44,height:Math.max(2,Math.min(e.abans,e.ara)*CM),fill:'#5b8fd6'},s);
+ G('rect',{class:'canvi',x:-22,width:44,y:-Math.max(e.abans,e.ara)*CM,height:e.ara<e.abans?(e.abans-e.ara)*CM:0,fill:e.ara<e.abans?'none':'#fff',...(e.ara<e.abans?{stroke:'#fff','stroke-width':3,'stroke-dasharray':'8 7'}:{})},s);
+ const vora={stroke:'#0b2147','paint-order':'stroke'};
+ G('text',{class:'num',y:-Math.max(e.abans,e.ara)*CM-12,'text-anchor':'middle','font-size':e.gran?70:46,'font-weight':750,fill:'#fff','stroke-width':8,...vora},s,e.abans);
+ G('text',{class:'nom',x:e.costat==='b'?0:e.costat==='r'?34:-34,y:e.costat==='b'?40:2,'text-anchor':e.costat==='b'?'middle':e.costat==='r'?'start':'end','font-size':32,'font-weight':650,fill:'#dbe8fb','stroke-width':7,...vora},s,e.nom);});
+// ---- capes de pantalla de cada escena
+const capa=i=>E('div',{class:'full',id:'c'+i},$('#capes'));
+const recta=(r,p)=>{const s=G('svg',{width:1080,height:1920},p),X=v=>110+(v-r.min)/(r.max-r.min)*860,y=1456;
+ if(r.fons)G('rect',{x:0,y:y-136,width:1080,height:220,fill:'#0d2654'},s);
+ G('text',{x:70,y:y-80,'font-size':35,'font-weight':600,fill:'#b0cbf0'},s,r.titol);
+ G('line',{x1:70,x2:1010,y1:y,y2:y,stroke:'#b0cbf0','stroke-width':3},s);
+ r.punts.forEach(q=>{const g=G('g',{class:'punt'+(q.fort?' fort':'')},s);G('circle',{cx:X(q.v),cy:y,r:q.fort?17:12,fill:q.fort?'#fff':'#5b8fd6'},g);
+  if(q.txt)G('text',{x:X(q.v),y:y-30,'text-anchor':q.ancora||'middle','font-size':40,'font-weight':750,fill:'#fff'},g,q.txt);
+  if(q.nom)G('text',{x:X(q.v),y:y+52,'text-anchor':q.ancora||'middle','font-size':34,'font-weight':650,fill:'#dbe8fb'},g,q.nom);});};
+const barres=(b,p)=>{const s=G('svg',{width:1080,height:1920},p),pas=Math.min(112,700/b.files.length),y0=b.y||870;
+ b.files.forEach((f,i)=>{const y=y0+i*pas,g=G('g',{class:'fila'},s);
+  G('text',{x:70,y,'font-size':42,'font-weight':f.fort?750:600,fill:f.fort?'#fff':'#dbe8fb'},g,f.nom);
+  G('text',{class:'val',x:1010,y,'text-anchor':'end','font-size':42,'font-weight':750,fill:'#fff'},g,f.txt);
+  G('rect',{x:70,y:y+14,width:940,height:18,fill:'#fff',opacity:.14},g);
+  G('rect',{class:'barra',x:70,y:y+14,width:Math.max(3,940*f.v/b.max),height:18,fill:f.fort?'#fff':'#5b8fd6'},g);});};
+// ---- càmera i línia del temps
+const cam=c=>({x:540-c[0]*c[3],y:c[2]-c[1]*c[3],scale:c[3]});
+const tl=gsap.timeline({paused:true}),io='power2.inOut',o='power3.out';
+const CAPES=['.nuvol','#fosc','#s2','#s2neu','#relleu','#zones'].filter(q=>$(q));
+const EST={cortina:{},pelicula:{},foto:{},mapa:{'.nuvol':1,'#fosc':.86,'#s2':1,'#s2neu':1},estacions:{'#fosc':.8,'#relleu':1,'#zones':.55},barres:{'#fosc':.86,'#relleu':.5},relleu:{'#fosc':.8,'#relleu':1}};
+let foto=null;
+const posa=(d,t)=>{if(d===foto)return;const v=foto;tl.set('#f'+CSS.escape(d),{autoAlpha:0},t);tl.to('#f'+CSS.escape(d),{autoAlpha:1,duration:.1,ease:'none'},t);if(v)tl.set('#f'+CSS.escape(v),{autoAlpha:0},t+.12);foto=d;};
+// les fotos posteriors són a sobre de les anteriors: en tornar enrere s'amaga abans la que tapa
+D.escenes.forEach((e,i)=>{
+ const a=T(e.inici),b=T(e.final),q=i===0,ultima=i===D.escenes.length-1,est=EST[e.tipus],c=capa(i),d0=q?0:.5;
+ CAPES.forEach(k=>tl.to(k,{autoAlpha:(e.zona&&k==='#zones')?1:est[k]||0,duration:q?0:.55,ease:'none'},q?0:a-.12));
+ // a cada escena d'estacions, només les seves
+ const mou=e.tipus==='estacions'?D.est.map(x=>[x.codi,e.codis.includes(x.codi)?1:0]):i&&D.escenes[i-1].tipus==='estacions'?D.est.map(x=>[x.codi,0]):[];
+ mou.forEach(([k,v])=>tl.to('#e'+k,{autoAlpha:v,duration:q?0:v?.4:.16},q?0:v?a+.4:a-.2));
+ if(e.zona&&e.zona!=='*')tl.set('.zona',{opacity:(j,n)=>n.dataset.z===e.zona?1:0},a);else tl.set('.zona',{opacity:1},a);
+ // càmera: arriba amb una corba suau i continua derivant a poc a poc
+ q?tl.set(mon,cam(e.cam),0):tl.to(mon,{...cam(e.cam),duration:1.15,ease:io},a-.18);
+ tl.to(mon,{...cam(e.cam2),duration:b-a-(q?0:1)-.2,ease:'sine.inOut'},q?0:a+.98);
+ // text
+ const bl=E('div',{class:'bloc',id:'b'+i},$('#blocs'));
+ e.text.forEach(l=>{const n=E('div',{css:`font-size:${l.mida}px;font-weight:${l.pes};margin-top:${l.dalt||0}px;color:${l.suau?'#b0cbf0':'#fff'}`},bl);
+  if(l.compta){const s=E('span',{},n,num(l.compta[0]));E('span',{css:`font-size:${Math.round(l.mida*.6)}px`},n,' '+l.unitat);if(l.signe)n.prepend(l.signe);
+   const v={v:l.compta[0]};tl.to(v,{v:l.compta[1],duration:Math.min(1.4,b-a-1.2),ease:'power2.out',onUpdate:()=>{s.textContent=num(v.v);}},a+(q?.25:.35));}
+  else n.textContent=l.t;});
+ q?tl.set(bl,{autoAlpha:1},0):tl.fromTo(bl,{autoAlpha:0,y:26},{autoAlpha:1,y:0,duration:.4,ease:o},a);
+ if(!ultima)tl.to(bl,{autoAlpha:0,duration:.18,ease:'none'},b-.18);
+ // capa de pantalla
+ q?tl.set(c,{autoAlpha:1},0):tl.to(c,{autoAlpha:1,duration:.3},a+.25);
+ if(!ultima)tl.to(c,{autoAlpha:0,duration:.2},b-.2);
+ if(e.recta){recta(e.recta,c);tl.from('#c'+i+' .punt:not(.fort)',{opacity:0,duration:.25,stagger:.08},a+.7);tl.from('#c'+i+' .fort',{opacity:0,duration:.4,stagger:.35},a+1.4);}
+ if(e.tipus==='barres'){barres(e.barres,c);tl.from('#c'+i+' .barra',{scaleX:0,transformOrigin:'0 50%',duration:.9,ease:o,stagger:.09},a+.35);tl.from('#c'+i+' .val',{opacity:0,duration:.3,stagger:.09},a+.6);}
+ if(e.tipus==='estacions')e.codis.forEach((k,j)=>{const s=D.est.find(x=>x.codi===k);if(s.fet)return;s.fet=1;const v={v:s.abans},r=$('#e'+k+' .canvi'),n=$('#e'+k+' .num');
+  tl.to(v,{v:s.ara,duration:1.2,ease:'power2.out',onUpdate:()=>{const A=s.abans,V=v.v;n.textContent=num(V);if(s.ara>=A){r.setAttribute('y',-Math.max(A,V)*CM);r.setAttribute('height',Math.max(0,V-A)*CM);n.setAttribute('y',-Math.max(A,V)*CM-12);}}},a+(q?.25:.8)+j*.1);});
+ if(e.tipus==='foto')posa(e.dia,q?0:a-.05);
+ if(e.tipus==='pelicula'){const n=e.dies.length,p=(b-a-.9)/n,am=Math.min(78,880/n),s=G('svg',{width:1080,height:1920},c);
+  G('rect',{x:70,y:1336,width:300,height:108,fill:'#0d2654'},s);
+  e.dies.forEach((d,j)=>{const t=j?a+.35+j*p:q?0:a-.1;posa(d,t);
+   G('rect',{x:70+j*am,y:1464,width:am-8,height:8,fill:'#fff',opacity:.35},s);
+   const k=G('rect',{x:70+j*am,y:1464,width:am-8,height:8,fill:'#fff',opacity:0},s),m=G('text',{x:94,y:1416,'font-size':84,'font-weight':750,fill:'#fff',opacity:0},s,e.etiquetes[j]);
+   tl.set([k,m],{opacity:1},Math.max(0,t+.05));if(j<n-1)tl.set(m,{opacity:0},a+.35+(j+1)*p+.05);});}
+ if(e.tipus==='cortina'){posa(e.a,q?0:a-.05);
+  const da=E('div',{class:'data'},c,e.etiquetes[0]),db=E('div',{class:'data'},c,e.etiquetes[1]);da.style.left='0';db.style.opacity=0;
+  const v={p:0},mou=()=>{const x=v.p*1088-8,s=gsap.getProperty(mon,'scale'),X=gsap.getProperty(mon,'x');tall.style.width=Math.max(0,(x+4-X)/s)+'px';
+   $('#cortina').style.transform=`translateX(${x}px)`;db.style.opacity=Math.min(1,Math.max(0,(x-400)/80));da.style.transform=`translateX(${Math.max(x+8,70)}px)`;};
+  tl.set('#cortina',{autoAlpha:1},a+.5);tl.to(v,{p:1,duration:2.5,ease:'sine.inOut',onUpdate:mou},a+.55);tl.to(v,{p:1.0001,duration:b-a-3.05,ease:'none',onUpdate:mou},a+3.05);
+  tl.set('#cortina',{autoAlpha:0},a+3.05);posa(e.b,b-.3);tl.set('#tall',{autoAlpha:0},b-.1);mou();}
+});
+tl.set({}, {}, D.durada);
+window.__timelines=window.__timelines||{};window.__timelines.root=tl;
+</script>
+</body>
+</html>
