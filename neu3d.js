@@ -960,6 +960,8 @@ function posaDia(d) {
   }
   return clau;
 }
+// Si encara es calcula algun tros de la neu d'aquesta data
+function neuPendent(clau) { const u = 'neu://' + clau + '/'; return treballadors.some((T) => T.cua.some((q) => q.url.startsWith(u))) || [...pendents.values()].some((q) => q.url && q.url.startsWith(u) && !q.anullada); }
 function oblida(clau) { if (clau !== 'avui' && capes[clau]) { delete capes[clau]; avisaTots({ tipus: 'oblida', clau }); } }
 function triaData(d) {
   if (!d) { return Promise.resolve(); }
@@ -977,36 +979,45 @@ function triaData(d) {
   return ruta && ruta.clau !== clau ? carregaRuta(ruta.text, true) : Promise.resolve();   // la neu sota la ruta, del dia triat
 }
 // ---------- Compara dues dates amb una cortina (neu3d-compara.js, es carrega quan es demana) ----------
-let compara = null, comparaVol = 0;
+let compara = null, comparaVol = 0, comparaFent = null, comparaEnllac = null;   // comparaFent: la que s'està obrint; comparaEnllac: les dates de l'enllaç, mentre es baixen
 async function obreCompara(inici) {
-  const casella = $('n3-cmp'), torn = ++comparaVol;
+  const casella = $('n3-cmp'), torn = ++comparaVol; comparaEnllac = inici ? { a: inici.a, b: inici.b, p: Math.round((inici.p != null ? inici.p : 0.5) * 100) } : null;
   const abans = E.clau; casella.checked = true; if (mou) { await mou.tanca(); if (torn !== comparaVol) { return; } } aturaGir();
   if (E.capa !== 'cap') { const q = document.querySelector('input[name="n3-capa"][value="cap"]'); q.checked = true; E.capa = 'cap'; aplicaCapa(); }
   let nova = null;
   try {
-    const m = await import('./neu3d-compara.js?v=1');
-    if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava
+    const m = await import('./neu3d-compara.js?v=2');
+    await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
     if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
-    nova = m.creaCompara({ mapa, caixa, E, capes, enviaCapa, oblida: (clau) => avisaTots({ tipus: 'oblida', clau }), urlNeu, lleuger: (si) => posaNivell(si ? fluid.nivell : 0), detall: detallCompara, canviant: () => canviant, LANG, MOBIL, reduit,
-      dataL, nfL, nota: $('n3-cmp-nota'), canvia: (data) => { if (data) { oblidaNeu(); if (punt) { punt.tanca(); } } desaURL(); }, minVist: 0.9 }, inici || { a: abans === 'avui' ? null : abans });
+    comparaFent = m.creaCompara({ mapa, caixa, E, capes, enviaCapa, oblida: (clau) => avisaTots({ tipus: 'oblida', clau }), urlNeu, pendents: neuPendent, incompletes, viu: () => torn === comparaVol, lleuger: (si) => posaNivell(si ? fluid.nivell : 0), detall: detallCompara, canviant: () => canviant, LANG, MOBIL, reduit,
+      dataL, nfL, nota: $('n3-cmp-nota'), canvia: (data) => { if (data) { oblidaNeu(); if (punt) { punt.tanca(); } } desaURL(); }, minVist: 0.9 }, inici || { a: abans === 'avui' ? null : abans }).catch((e) => { console.warn('compara 3D', e); return null; });
+    nova = await comparaFent;
   } catch (e) { console.warn('compara 3D', e); if (torn !== comparaVol) { return; } }
+  if (nova === false || torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava la neu
+  comparaEnllac = null;
   if (!nova) { casella.checked = false; $('n3-cmp-nota').textContent = tx('Ara no es poden comparar dues dates.'); $('n3-cmp-nota').hidden = false; return; }
   compara = nova; if (punt) { punt.tanca(); } desaURL();
 }
 function tancaCompara() {
-  comparaVol++; $('n3-cmp').checked = false;
+  comparaVol++; comparaEnllac = null; $('n3-cmp').checked = false;
   if (!compara) { return; }
   const c = compara; compara = null; c.tanca(); if (punt) { punt.tanca(); } desaURL();
 }
-$('n3-cmp').addEventListener('change', (e) => { if (!e.target.checked) { tancaCompara(); } else if (mapa && mapa.getLayer('cims0')) { obreCompara(); } else { e.target.checked = false; } });
+// Tancar-la quan la neu del mapa de sempre ja torna a ser-hi
+async function treuCompara() {
+  const k = compara, casella = $('n3-cmp'); casella.checked = false;
+  if (k) { await k.abansDeTancar(() => !casella.checked); if (compara !== k) { return; } if (casella.checked) { k.segueix(); return; } }   // l'han tornat a marcar: es queda
+  tancaCompara();
+}
+$('n3-cmp').addEventListener('change', (e) => { if (!e.target.checked) { treuCompara(); } else if (compara) { /* encara no s'havia tancat: treuCompara la deixa oberta */ } else if (mapa && mapa.getLayer('cims0')) { obreCompara(); } else { e.target.checked = false; } });
 // ---------- L'hivern en moviment i el vol sobre la ruta (neu3d-moviment.js) ----------
 let mou = null, demanantMou = null;
 function moviment() {
   return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=5', import.meta.url).href).then((M) => {
     mou = M.crea({ E, caixa: document.querySelector('.n3-escena-caixa'), reduit, MOBIL, LANG, ml, nf: nfMou, COL_NEU, mapa: () => mapa, ruta: () => ruta, urlNeu, posaDia, oblida, oblidaNeu, noVist, incompletes, aturaDetall, demanaDetall, demanaPerfil, desaURL, barraActiva,
       dataAny, mes: (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(LOCAL, { month: 'short', timeZone: 'UTC' }).replace(/^(de |d['’])/, '').replace(/\.$/, ''),
-      pendents: (clau) => { const u = 'neu://' + clau + '/'; return treballadors.some((T) => T.cua.some((q) => q.url.startsWith(u))) || [...pendents.values()].some((q) => q.url && q.url.startsWith(u) && !q.anullada); },
+      pendents: neuPendent,
       triaAra: () => triaData(E.ara), rutaAra: () => (E.clau === 'avui' ? Promise.resolve() : triaData(E.ara)),
       nomesNeu: () => { aturaGir(); gra.posant = false; avisaTots({ tipus: 'espera', espera: ESPERA_GRA }); if (E.capa !== 'cap') { E.capa = 'cap'; document.querySelector('input[name="n3-capa"][value="cap"]').checked = true; aplicaCapa(); } },
       gruixRuta: (m) => codiGruix().then(() => window.Gruix.ruta(E.avuiData, m.map((p) => ({ lat: p.lat, lon: p.lon, alt: p.neu === 'fora' ? null : p.alt, neu: p.neu === 'nuvol' || p.neu === 'passada' ? null : p.neu === 'sense' ? 0 : 1 })))),
@@ -1023,7 +1034,7 @@ async function zonesDe(punts) {
   const px = cx.getImageData(0, 0, c.width, c.height).data, l = h.limits, y1 = mercY(l[1][0]), y0 = mercY(l[0][0]);
   return punts.map((p) => { const x = Math.floor((p.lon - l[0][1]) / (l[1][1] - l[0][1]) * c.width), y = Math.floor((y1 - mercY(p.lat)) / (y1 - y0) * c.height); return x >= 0 && y >= 0 && x < c.width && y < c.height ? px[(y * c.width + x) * 4 + 2] : 0; });
 }
-const obreMou = (b, fes) => { if (!mapa || b.getAttribute('aria-busy')) { return; } tancaCompara(); if (punt) { punt.tanca(); } aturaGir(); b.setAttribute('aria-busy', 'true'); moviment().then(fes).catch((e) => { console.warn('moviment 3D', e); if (mou) { mou.tanca(); } }).then(() => b.removeAttribute('aria-busy')); };
+const obreMou = (b, fes) => { if (!mapa || b.getAttribute('aria-busy')) { return; } if (punt) { punt.tanca(); } aturaGir(); b.setAttribute('aria-busy', 'true'); treuCompara().then(moviment).then(fes).catch((e) => { console.warn('moviment 3D', e); if (mou) { mou.tanca(); } }).then(() => b.removeAttribute('aria-busy')); };
 $('n3-play').addEventListener('click', () => { if (E.dates.length > 1) { obreMou($('n3-play'), (M) => M.hivern(E.dates, $('n3-play'))); } });
 $('n3-vola').addEventListener('click', () => obreMou($('n3-vola'), (M) => M.vol($('n3-vola'))));
 // Tria d'hivern: canvia les barres; el mapa no canvia fins que no se'n tria un dia o es reprodueix
@@ -1060,7 +1071,7 @@ function desaURL() {
   if (E.clau !== 'avui') { hs += '&d=' + E.clau; }
   if (E.fons !== 'orto') { hs += '&f=' + E.fons; }   // per defecte, l'ortofoto de l'ICGC
   if (E.capa !== 'cap') { hs += '&c=' + E.capa; }
-  if (compara) { const k = compara.estat; hs += '&cmp=' + k.a + ',' + k.b + ',' + k.p; }
+  const k = compara ? compara.estat : comparaEnllac; if (k) { hs += '&cmp=' + k.a + ',' + k.b + ',' + k.p; }
   try { history.replaceState(null, '', hs); } catch (e) { /* massa canvis seguits: es desa al pròxim moviment */ }
 }
 $('n3-comparteix').addEventListener('click', () => {
