@@ -79,10 +79,18 @@ jobs:
           DIA: ${{ github.event.inputs.dia }}
         run: bash xarxes/hf/munta.sh "${DIA:-$(TZ=Europe/Madrid date +%Y-%m-%d)}" /tmp/reels-dia
 
+      # El reel de les 18 h d'avui i de demà, triat i escrit amb les dades del dia. Si falla, surt el de sempre.
+      - name: Munta els reels automàtics (xarxes/hf/automatic.py)
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          DIA: ${{ github.event.inputs.dia }}
+        run: bash xarxes/hf/automatic.sh "${DIA:-$(TZ=Europe/Madrid date +%Y-%m-%d)}" /tmp/reels-auto
+
       - name: Fa el paquet d'avui i dels dos dies següents
         env:
           DIA: ${{ github.event.inputs.dia }}
-          REELS_DIA: /tmp/reels-dia
+          REELS_DIA: /tmp/reels-dia:/tmp/reels-auto
         run: |
           DIA=${DIA:-$(TZ=Europe/Madrid date +%Y-%m-%d)}
           echo "DIA=$DIA" >> "$GITHUB_ENV"
