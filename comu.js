@@ -547,12 +547,20 @@ function crc32(b, ini, fi) {
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
 // Torna (una promesa d')un URL blob amb la mateixa imatge però la neu blanca: el blau de neu passa a blanc opac i el
-// blau clar de les clapes a blanc mig transparent; el groc de núvol / possible neu es queda igual. null si no es pot.
+// blau clar de les clapes a blanc mig transparent. On no es veia el terreny no s'hi pinta res. null si no es pot.
+// Hi falta una part de la imatge? actual: dades/actual.json; zona: nom, o tota l'àrea
+window.partNoVista = function (actual, zona) {
+  var z = ((actual || {}).zones || {})[zona || 'Tota l\'àrea'];
+  return !!z && z.pct_sense_dades >= 5;
+};
 window.pngNeuBlanca = function (url) { return window.pngNeuColor(url, [255, 255, 255], 255, 150); };
 // El mateix amb qualsevol color per a la neu (rgb, opacitat 0-255) i opacitat de les clapes (del mateix color).
+// rgb null: la neu es queda blava i només es treu el color d'on no es veia el terreny. El PNG el conserva: el llegeixen
+// punt.js, ruta.js i el 3D per saber que allà no es veia, que no vol dir que no hi hagi neu.
+// partNoVista (a sota) decideix quan les pàgines ho diuen en paraules.
 // El timelapse de la portada la fa servir per pintar la neu en cian, com el comparador «Abans i ara».
 window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
-  var clau = url + '|' + rgb.join(',') + ',' + alfaNeu + ',' + alfaClapes;
+  var clau = url + '|' + (rgb || []).join(',') + ',' + alfaNeu + ',' + alfaClapes;
   if (NEU_BLANCA[clau]) { return NEU_BLANCA[clau]; }
   var pre = window.preNeu && window.preNeu[url];
   if (pre) { delete window.preNeu[url]; }   // el cos d'una resposta només es pot llegir una vegada
@@ -573,8 +581,9 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
     for (i = 0; i < n; i++) {
       var R = pal[i * 3], G = pal[i * 3 + 1], B = pal[i * 3 + 2];
       if (alfa[i] < 20) { continue; }
-      if (B > 150 && R < 90) { pal.set(rgb, i * 3); alfa[i] = alfaNeu < 255 ? Math.round(alfa[i] * alfaNeu / 255) : 255; canvi = true; }   // neu
-      else if (B > 200 && R > 120 && R < 180) { pal.set(rgb, i * 3); alfa[i] = alfaClapes; canvi = true; }   // clapes
+      if (B > 150 && R < 90) { if (rgb) { pal.set(rgb, i * 3); alfa[i] = alfaNeu < 255 ? Math.round(alfa[i] * alfaNeu / 255) : 255; canvi = true; } }   // neu
+      else if (B > 200 && R > 120 && R < 180) { if (rgb) { pal.set(rgb, i * 3); alfa[i] = alfaClapes; canvi = true; } }   // clapes
+      else if (R > 150 && G > 120 && B < 140) { alfa[i] = 0; canvi = true; }   // no vist (núvol o fora de la imatge): sense color, s'hi veu el fons
     }
     if (!canvi) { return null; }
     var tros = function (tipus, dades) {
@@ -703,7 +712,7 @@ window.capaNeu = function (m, op) {
     return l;
   });
   if (op && op.grup) { agrupa(); }
-  [general].concat(peces).forEach(function (l) { l._urlBlau = l._url; });
+  [general].concat(peces).forEach(function (l) { l._urlPng = l._url; });
   // Versió blanca ja feta cada dia (scripts/neu_blanca.py): no cal canviar la paleta al navegador
   if (m.capes.neu_blanc) { general._urlBlanc = m.capes.neu_blanc + v; }
   (m.capes.neu_parts || []).forEach(function (p, i) { if (p.blanc) { peces[i]._urlBlanc = p.blanc + v; } });
@@ -725,11 +734,15 @@ window.capaNeu = function (m, op) {
     grup.bringToFront = function () { if (caixa.parentNode) { caixa.parentNode.appendChild(caixa); } return grup; };
     grup.bringToBack = function () { if (caixa.parentNode) { caixa.parentNode.insertBefore(caixa, caixa.parentNode.firstChild); } return grup; };
   }
-  // Posa a la capa l'URL del color triat. Torna false si la versió blanca encara s'està preparant.
+  // Posa a la capa l'URL del color triat. Torna false si encara s'està preparant.
   function prepara(l) {
     var url = mode === 'blau' ? l._urlBlau : l._urlBlanc;
-    if (mode === 'blanc' && !url) {
-      if (!l._demanat) { l._demanat = true; window.pngNeuBlanca(l._urlBlau).then(function (u) { l._urlBlanc = u || l._urlBlau; actualitza(); }); }
+    if (!url) {
+      var clau = mode === 'blau' ? '_urlBlau' : '_urlBlanc', demanats = l._demanats = l._demanats || {};
+      if (!demanats[clau]) {
+        demanats[clau] = true;
+        (mode === 'blau' ? window.pngNeuColor(l._urlPng, null) : window.pngNeuBlanca(l._urlPng)).then(function (u) { l[clau] = u || l._urlPng; actualitza(); });
+      }
       return false;
     }
     if (l._url !== url) { l.setUrl(url); }

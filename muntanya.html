@@ -35,7 +35,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=992b3758">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/muntanya.html#pagina", "url": "https://laneuenxifres.cat/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://laneuenxifres.cat/muntanya.html"}]}]}</script>
@@ -598,7 +598,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
-  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Neu a cada lloc:</span><span><i class="ln-punt ln-p70"></i><span>70 % o més</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menys del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">Al mapa:</span><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Neu a cada lloc:</span><span><i class="ln-punt ln-p70"></i><span>70 % o més</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menys del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">Al mapa:</span><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span class="ln-falta" hidden>Una part no es veu: núvols o fora de la imatge</span></p>
   <details class="plec"><summary>Com llegir-ho</summary>
   <p class="peu">El color de cada punt és el % de terreny nevat a l'última imatge Sentinel-2 (<span id="m-data-sat">–</span>): la mitjana entre la neu que es veu en un radi de 500 m del lloc i la de la seva franja d'altitud i orientació a tota la zona. Fora de l'àmbit, només la de la franja. Toca on vulguis del mapa per fer la fitxa d'aquell punt exacte.</p>
   </details>
@@ -644,7 +644,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="grafics">
     <div class="grafic"><h3>El lloc, vist pel satèl·lit</h3><div class="m-mapa-lloc" id="f-mapa"></div>
-      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
+      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span class="ln-falta" hidden>Una part no es veu: núvols o fora de la imatge</span></p>
       <p class="peu">En blau, la neu detectada el <span id="f-data-mapa">–</span>. El cercle marca el radi de 500 m: la xifra del lloc és la mitjana entre la neu d'aquest cercle i la de la seva franja d'altitud i orientació a la zona (fora de l'àmbit, només la de la franja). El que tapen els núvols no compta; si en tapen més de la meitat, només val la franja.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Mira el lloc en 3D <small>gira la vall i mira on queda la neu a cada vessant</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevat per altitud a la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
@@ -859,17 +859,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=33" defer></script>
+<script src="punt.js?v=37" defer></script>
 <script src="terreny.js?v=4" defer></script>
 <script src="raco.js?v=19" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=2" defer></script>
-<script src="muntanya.js?v=93" defer></script>
+<script src="muntanya.js?v=95" defer></script>
 <script src="muntanya-seccions.js?v=40" defer></script>
 <script src="simulador.js?v=14" defer></script>
 <script src="ruta-analisi.js?v=3" defer></script>
@@ -879,7 +879,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="ruta.js?v=61" defer></script>
 <script src="fusio.js?v=12" defer></script>
 <script src="parcs.js?v=2" defer></script>
-<script src="sortida.js?v=23" defer></script>
+<script src="sortida.js?v=25" defer></script>
 <script src="assistent.js?v=13" defer></script>
 <script src="camp.js?v=8" defer></script>
 <script src="targeta.js?v=24" defer></script>

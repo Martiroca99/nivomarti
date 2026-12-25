@@ -98,7 +98,8 @@ def dates_disponibles(des, fins, totes=False):
 
 
 def fraccio_sense_nuvol(data, c):
-    """Fracció de la regió amb imatge i sense núvol segons SCL: decideix si cal baixar les bandes."""
+    """Fracció de la regió amb imatge i sense núvol segur (classe 9 de l'SCL): decideix si cal baixar les bandes. Les altres classes
+    de núvol poden ser un vel transparent, i això només ho diuen les bandes (motor.es_nuvol)."""
     dins, vist = c['zona'] > 0, np.zeros(c['forma'], bool)
     for t in motor.TESSELES:
         for _, u in motor.escenes_l2a(data, t):
@@ -109,7 +110,7 @@ def fraccio_sense_nuvol(data, c):
                     raise
                 raise motor.SenseImatge("sense el mapa de núvols de l'arxiu") from e
             if scl is not None:
-                vist[r0:r1, q0:q1] |= (scl > 0) & ~motor.es_nuvol(scl)
+                vist[r0:r1, q0:q1] |= (scl > 0) & (scl != 9)
     return float(vist[dins].mean())
 
 

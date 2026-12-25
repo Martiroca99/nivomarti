@@ -56,16 +56,14 @@ _, vist2, neu2 = motor.calcula({'A': im, 'B': nuvol}, c)
 prova('una segona passada ennuvolada no tapa la primera', (neu2 == neu).all() and (vist2 == vist).all())
 
 # ---- el vel prim (cirrus, classe 10): el terreny s'hi veu, i no pot tapar només les valls (Andorra, 24-XII-2026)
-scl = np.full((500, 500), 11, 'uint8')
-scl[:, 200:300] = 10                                            # una vall marcada com a cirrus, amb la neu dels costats a la vista
-prova('un vel prim sense núvols a prop no tapa el terreny', not motor.es_nuvol(scl).any())
-scl[:, 200:203] = 9
-prova('els núvols de debò es continuen comptant', (motor.es_nuvol(scl) == (scl == 9)).all())
-scl[:200, :200] = 8; scl[:200, 300:] = 9                        # al nord, la vall queda enmig de núvols: allà el vel ja no és prim
-m = motor.es_nuvol(scl)
-prova('un vel envoltat de núvols sí que tapa', m[:80, 200:300].all() and not m[420:, 203:300].any())
-prova('una imatge tota de cirrus es dona per vista, i sense imatge no hi ha núvol',
-      not motor.es_nuvol(np.full((60, 70), 10, 'uint8')).any() and not motor.es_nuvol(np.zeros((60, 70), 'uint8')).any())
+# Tampoc quan l'SCL en diu «núvol» (classes 8 i 9), com a les valls de la Catalunya Nord del mateix dia
+vel = {k: np.full((3, 4), x, 'uint16') for k, x in {'B03': 1100, 'B04': 1000, 'B08': 2100, 'B11': 1500}.items()}
+vel['SCL'] = np.array([[8] * 4, [9] * 4, [10] * 4], 'uint8')
+prova('sota un vel prim el terreny fosc es veu, digui el que digui l\'SCL', not motor.es_nuvol(vel).any() and motor.visible(vel, motor.ndsi_de(vel)).all())
+vel['B03'][:, 2:] = 4000; vel['B11'][:, 2:] = 3500              # mitja imatge amb núvols de debò, clars
+prova('un núvol de debò, clar, sí que tapa', motor.es_nuvol(vel)[:, 2:].all() and not motor.es_nuvol(vel)[:, :2].any())
+vel['SCL'][:] = 5
+prova('un terreny clar que l\'SCL no dona per núvol no ho és', not motor.es_nuvol(vel).any())
 
 # ---- el llindar es llegeix del càlcul del web: si baixa a 0,4, la reserva el segueix sense tocar res aquí
 vell = motor.web.PAR
@@ -114,9 +112,13 @@ with tempfile.TemporaryDirectory() as d:
     with open(f, 'w', encoding='utf-8') as s:
         json.dump({'features': [{'geometry': {'type': 'Polygon', 'coordinates': [marc]}}]}, s)
     g5 = dict(g, zona=np.ones((500, 500), 'uint8'), noms=['Prova'], bosc=np.zeros((500, 500), 'uint8'), aigua=np.zeros((500, 500), bool))
-    mapes.fes_mapes('2026-12-24', {'A': buit}, v5, n5, g5, d, f_zones=f)
+    m5 = mapes.fes_mapes('2026-12-24', {'A': buit}, v5, n5, g5, d, f_zones=f)
     k = np.array(mapes.Image.open(os.path.join(d, 'dades', 'mapa_neu_capa.png')))
-    prova('mapa d\'una regió: fora de la imatge és «no vist»', k[:, :1300].min() == mapes.DUBTE and k[:, 1700:].max() == 0)
+    prova('mapa d\'una regió: fora de la imatge té el seu color, ni núvol ni sense neu', k[:, :1300].min() == k[:, :1300].max() == mapes.FORA
+          and k[:, 1700:].max() == 0 and m5.get('fora_color') is True)
+    # Les pàgines desades als mòbils encara l'han de llegir com a «no es veu» (r > 150, g > 120, b < 140), mai com a sense neu
+    r5, g5_, b5, a5 = mapes.PALETA[mapes.FORA]
+    prova('el color de fora encara es llegeix com a «no es veu»', r5 > 150 and g5_ > 120 and b5 < 140 and a5 > 40 and mapes.PALETA[mapes.FORA] != mapes.PALETA[mapes.DUBTE])
 
 # ---- retall i reducció de 10 m a 20 m
 with tempfile.TemporaryDirectory() as d:

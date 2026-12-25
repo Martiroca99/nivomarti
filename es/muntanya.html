@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=c3fb8451"></script>
+  <script src="i18n/es.js?v=70856f4e"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dónde hay nieve en el Pirineo: cumbres, rutas y estaciones</title>
@@ -39,7 +39,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=992b3758">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/muntanya.html#pagina", "url": "https://laneuenxifres.cat/es/muntanya.html", "name": "En la montaña", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/muntanya.html#molla"}, "description": "Elige una cima, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes y webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "En la montaña", "item": "https://laneuenxifres.cat/es/muntanya.html"}]}]}</script>
@@ -602,7 +602,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
-  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Nieve en cada lugar:</span><span><i class="ln-punt ln-p70"></i><span>70 % o más</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menos del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">En el mapa:</span><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Nieve en cada lugar:</span><span><i class="ln-punt ln-p70"></i><span>70 % o más</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menos del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">En el mapa:</span><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span class="ln-falta" hidden>Una parte no se ve: nubes o fuera de la imagen</span></p>
   <details class="plec"><summary>Cómo leerlo</summary>
   <p class="peu">El color de cada punto es el % de terreno nevado en la última imagen Sentinel-2 (<span id="m-data-sat">–</span>): la media entre la nieve que se ve en un radio de 500 m del lugar y la de su franja de altitud y orientación en toda la zona. Fuera del ámbito, solo la de la franja. Toca donde quieras en el mapa para hacer la ficha de ese punto exacto.</p>
   </details>
@@ -648,7 +648,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="grafics">
     <div class="grafic"><h3>El lugar, visto por el satélite</h3><div class="m-mapa-lloc" id="f-mapa"></div>
-      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
+      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span class="ln-falta" hidden>Una parte no se ve: nubes o fuera de la imagen</span></p>
       <p class="peu">En azul, la nieve detectada el <span id="f-data-mapa">–</span>. El círculo marca el radio de 500 m: la cifra del lugar es la media entre la nieve de este círculo y la de su franja de altitud y orientación en la zona (fuera del ámbito, solo la de la franja). Lo que tapan las nubes no cuenta; si tapan más de la mitad, solo vale la franja.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Ver el lugar en 3D <small>gira el valle y mira dónde queda la nieve en cada vertiente</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevado por altitud en la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
@@ -863,17 +863,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=33" defer></script>
+<script src="punt.js?v=37" defer></script>
 <script src="terreny.js?v=4" defer></script>
 <script src="raco.js?v=19" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=2" defer></script>
-<script src="muntanya.js?v=93" defer></script>
+<script src="muntanya.js?v=95" defer></script>
 <script src="muntanya-seccions.js?v=40" defer></script>
 <script src="simulador.js?v=14" defer></script>
 <script src="ruta-analisi.js?v=3" defer></script>
@@ -883,7 +883,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="ruta.js?v=61" defer></script>
 <script src="fusio.js?v=12" defer></script>
 <script src="parcs.js?v=2" defer></script>
-<script src="sortida.js?v=23" defer></script>
+<script src="sortida.js?v=25" defer></script>
 <script src="assistent.js?v=13" defer></script>
 <script src="camp.js?v=8" defer></script>
 <script src="targeta.js?v=24" defer></script>

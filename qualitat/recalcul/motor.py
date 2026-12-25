@@ -42,9 +42,8 @@ ORBITES = None              # òrbites relatives que es fan servir ('R051', …)
 AWS = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/'
 GCS = 'https://storage.googleapis.com/gcp-public-data-sentinel-2/'
 GCS_LLISTA = 'https://storage.googleapis.com/storage/v1/b/gcp-public-data-sentinel-2/o?'
-SCL_NUVOL = (8, 9)                                  # núvol probable i núvol segur
-SCL_CIRRUS = 10                                     # vel prim: només tapa si té núvols de debò al voltant (vegeu es_nuvol)
-CIRRUS_ENTORN, CIRRUS_MAX = 5000, 0.3               # m del costat de la finestra i part de núvol a partir de la qual el vel compta
+SCL_NUVOL = (8, 9, 10)                              # núvol probable, núvol segur i cirrus
+NUVOL_VERD = 0.18                                   # reflectància de B03: per sota, el terreny es veu encara que l'SCL hi digui núvol
 SCL_OMBRA = 3
 SATELLIT_SENSE_L1C = False   # True: si d'un satèl·lit no n'hi ha l'L1C (Sentinel-2C, tardor del 2024), es calcula amb els altres
 DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_{0}_00_DEM/Copernicus_DSM_COG_10_N42_00_{0}_00_DEM.tif'
@@ -252,39 +251,18 @@ def ndsi_de(im):
     return (v - s) / np.maximum(v + s, 1)
 
 
-def _suma_finestra(a, n):
-    """Suma de cada finestra de n x n (n senar), amb la imatge integral. A les vores, només el que hi ha."""
-    s = np.pad(a, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
-    r, q = (np.arange(k) for k in a.shape)
-    r0, r1 = np.maximum(r - n // 2, 0), np.minimum(r + n // 2 + 1, a.shape[0])
-    q0, q1 = np.maximum(q - n // 2, 0), np.minimum(q + n // 2 + 1, a.shape[1])
-    return s[r1][:, q1] - s[r0][:, q1] - s[r1][:, q0] + s[r0][:, q0]
-
-
-def es_nuvol(scl):
-    """Màscara de núvols a partir de l'SCL. El cirrus (classe 10) és un vel prim i transparent: el terreny s'hi veu a sota, i
-    l'ESA només el marca per sota de 1.500 m, encara que cobreixi també els cims. Comptar-lo com a núvol tapava les valls sense neu
-    i en deixava només els píxels nevats (RESCAT_NEU), que inflaven l'estimació (Andorra, 24-XII-2026: 365 km² en lloc de 349).
-    Només es dona per núvol si al voltant hi ha núvols de debò, on el vel ja no és prim. Validació: LLEGEIX-ME.md, «El vel prim»."""
-    nuvol, cirrus = np.isin(scl, SCL_NUVOL), scl == SCL_CIRRUS
-    if not cirrus.any():
-        return nuvol
-    k = 25                                          # l'entorn es mira en blocs de 500 m: n'hi ha prou i és molt més ràpid
-    alt, ample = -(-scl.shape[0] // k), -(-scl.shape[1] // k)
-
-    def blocs(m):
-        g = np.zeros((alt * k, ample * k), 'uint8')
-        g[:scl.shape[0], :scl.shape[1]] = m
-        return _suma_finestra(g.reshape(alt, k, ample, k).sum((1, 3), dtype='int64'), int(CIRRUS_ENTORN / RES / k) | 1)
-    part = blocs(nuvol) / np.maximum(blocs((scl > 0) & ~cirrus), 1)
-    espes = np.repeat(np.repeat(part >= CIRRUS_MAX, k, 0), k, 1)[:scl.shape[0], :scl.shape[1]]
-    return nuvol | (cirrus & espes)
+def es_nuvol(im):
+    """Núvol: l'SCL ho diu i, a més, el píxel és clar com un núvol. L'SCL dona per núvol valls senceres cobertes només per un vel
+    prim, on el terreny es veu bé. Tapar-les en deixava a la vista només els píxels nevats (RESCAT_NEU), que inflaven l'estimació
+    (24-XII-2026: a la Catalunya Nord, 2.002 km² en lloc de 1.960). Un núvol de debò és clar; si el píxel és fosc, el que es veu
+    és el terreny. Validació: LLEGEIX-ME.md, «El vel prim»."""
+    return np.isin(im['SCL'], SCL_NUVOL) & (im['B03'] >= NUVOL_VERD * 1e4)
 
 
 def visible(im, ndsi, nuvol=None):
     """Píxels amb imatge i sense núvol, o amb aspecte inequívoc de neu (RESCAT_NEU), com al web."""
     if nuvol is None:
-        nuvol = es_nuvol(im['SCL'])
+        nuvol = es_nuvol(im)
     R = web.RESCAT_NEU
     rescat = (ndsi >= R['ndsi']) & (im['B03'] > R['verd'] * 1e4) & (im['B11'] < R['swir_max'] * 1e4)
     return (im['B03'] > 0) & (im['B11'] > 0) & (~nuvol | rescat)
