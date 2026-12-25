@@ -163,7 +163,7 @@ let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
 const ESPERA_GRA = 150, gra = { falta: false, posant: false };
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=13', import.meta.url)), cua: [], marxa: 0 };
+  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=14', import.meta.url)), cua: [], marxa: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
   T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.faltaNeu && p.url.startsWith('neu://' + E.clau + '/')) { avisNeu(); } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
   return T;
@@ -636,7 +636,7 @@ function aplicaLlum() {
   rotulLlum();
 }
 // Estil del rètol aquí (i no a estil.css) perquè només el fa servir aquesta pàgina
-{ const st = document.createElement('style'); st.textContent = '.n3-falta{margin-top:5px;padding:3px .6rem;border-radius:8px;width:fit-content;font-size:.8rem;font-weight:600;color:#1b1405;background:#ffd43b}.n3-falta[hidden]{display:none}.n3-cim-estat.e-passada{background:#6e87b4}.n3-llum{display:inline-flex;align-items:center;gap:.35rem;margin-top:5px;padding:2px .55rem 2px .45rem;border-radius:999px;font-size:.78rem;color:#f3e6cf;background:rgba(8,17,32,.45);border:1px solid rgba(255,255,255,.14)}.n3-llum[hidden]{display:none}.n3-llum svg{width:14px;height:14px;flex:none;fill:none;stroke:#ffd27a;stroke-width:1.5;stroke-linecap:round}.n3-llum svg circle{fill:#ffd27a;stroke:none}.n3-llum.nit{color:#d5def0}.n3-llum.nit svg{stroke:none;fill:#c9d6ee}'; document.head.append(st); }
+{ const st = document.createElement('style'); st.textContent = '.n3-falta{margin-top:5px;padding:3px .6rem;border-radius:8px;width:fit-content;font-size:.8rem;font-weight:600;color:#1b1405;background:#ffd43b}.n3-falta[hidden]{display:none}.n3-cim-estat.e-passada{background:#8a94a6}.n3-novist{display:block}@media (max-width:700px){.n3-novist-on{display:none}}.n3-llum{display:inline-flex;align-items:center;gap:.35rem;margin-top:5px;padding:2px .55rem 2px .45rem;border-radius:999px;font-size:.78rem;color:#f3e6cf;background:rgba(8,17,32,.45);border:1px solid rgba(255,255,255,.14)}.n3-llum[hidden]{display:none}.n3-llum svg{width:14px;height:14px;flex:none;fill:none;stroke:#ffd27a;stroke-width:1.5;stroke-linecap:round}.n3-llum svg circle{fill:#ffd27a;stroke:none}.n3-llum.nit{color:#d5def0}.n3-llum.nit svg{stroke:none;fill:#c9d6ee}'; document.head.append(st); }
 function rotulLlum() {
   const el = $('n3-llum'); if (!el) { return; }
   const hora = new Intl.DateTimeFormat('ca-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(LLUM.ms));
@@ -733,13 +733,9 @@ function llegenda() {
   }
   $('n3-llegenda').classList.remove('n3-llegenda-sol');
   nota.hidden = true;
-  // On la passada d'avui no cobreix tota una regió: un gris a part, o, si les peces encara no el porten, el groc del núvol amb els dos motius
-  const fora = E.clau === 'avui' ? (E.regions || []).filter((g) => g.fora) : [];
-  const noVist = fora.some((g) => !g.foraColor) ? 'No es veu: núvol o fora de la imatge' : 'Núvol: no es veu';
-  const noArriba = fora.some((g) => g.foraColor) ? '<span>' + q('#6e87b4') + t('La imatge no hi arriba') + '</span>' : '';
   $('n3-llegenda').innerHTML = E.mode === 'mapa'
-    ? '<span>' + q('#1d4ed8') + 'Neu</span><span>' + q('#93c5fd') + 'Clapes de neu</span><span>' + q('#f4d561') + noVist + '</span>' + noArriba
-    : '<span>' + q('#f6f9ff') + 'Neu</span><span>' + q('#c7cfd4') + 'Clapes de neu</span><span>' + q('#e8cf63') + noVist + '</span>' + noArriba;
+    ? '<span>' + q('#1d4ed8') + 'Neu</span><span>' + q('#93c5fd') + 'Clapes de neu</span>'
+    : '<span>' + q('#f6f9ff') + 'Neu</span><span>' + q('#c7cfd4') + 'Clapes de neu</span>';
 }
 
 // ---------- Mira els vessants / gira sola ----------
@@ -801,11 +797,21 @@ function carregaDates() {
   return json('dades/timelapse/index.json').then((idx) => {
     const anys = Object.keys(idx.temporades || {}).sort(), fr = anys.length ? idx.temporades[anys[anys.length - 1]] : [];
     capes._tl = idx;
-    return fr.filter((f) => f.f && !f.amaga).slice(-8).map((f) => ({ d: f.d, url: f.f + '?v=' + (idx.v || 1), ara: !!f.ara, km2: f.neu_ha != null ? f.neu_ha / 100 : null }));
+    return fr.filter((f) => f.f && !f.amaga).slice(-8).map((f) => ({ d: f.d, url: f.f + '?v=' + (idx.v || 1), ara: !!f.ara, vist: f.vist, km2: f.neu_ha != null ? f.neu_ha / 100 : null }));
   }).catch(() => []);
 }
 // La neu de les altres regions (<regió>/dades, scripts/neu_regio.py): les mateixes peces i els mateixos mapes setmanals que la seva
 // pàgina. Si d'alguna no es poden llegir, el mapa surt igual, sense la seva neu
+// El que els núvols tapen o queda fora de la passada no es pinta: s'hi veu l'ortofoto. Com que sembla terreny sense neu, es diu sota la data
+const MIN_TAPAT = 5;   // % de l'àrea
+const pctTapat = (act) => (((act && act.zones) || {})['Tota l\'àrea'] || {}).pct_sense_dades || 0;
+function noVist(d) {
+  const falten = d.ara
+    ? [{ nom: 'Pirineu català', tapat: pctTapat(E.actual) }].concat(E.regions.map((g) => ({ nom: g.R.nom, tapat: g.tapat }))).filter((x) => x.tapat >= MIN_TAPAT)
+    : d.vist != null && (1 - d.vist) * 100 >= MIN_TAPAT ? [{ nom: 'Pirineu català' }] : [];
+  if (!falten.length) { return ''; }
+  return '<span class="n3-novist">' + t('Una part no es veu: núvols o fora de la imatge') + '<span class="n3-novist-on"> (' + falten.map((x) => tx(x.nom)).join(', ') + ')</span></span>';
+}
 function carregaRegio(R) {
   const A = R.carpeta + '/';
   return Promise.all([json(A + 'dades/actual.json'), json(A + 'dades/timelapse/index.json').catch(() => null)]).then(([act, idx]) => {
@@ -813,7 +819,7 @@ function carregaRegio(R) {
     Object.values((idx && idx.temporades) || {}).forEach((l) => l.forEach((f) => {
       if (f.f && !f.ara && !f.amaga) { setmanes[f.d] = [{ url: A + f.f + '?v=' + (idx.v || 1), limits: idx.limits }]; }
     }));
-    return { R, data: m.data, fora: Object.keys(act.fora || {}).length > 0, foraColor: !!m.fora_color, limits: m.limits, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), setmanes };
+    return { R, data: m.data, tapat: pctTapat(act), fora: Object.keys(act.fora || {}).length > 0, foraColor: !!m.fora_color, limits: m.limits, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), setmanes };
   }).catch(() => null);
 }
 const limitsRegio = {};
@@ -852,6 +858,11 @@ function pintaBarres() {
     if (ra.right > rc.right) { cont.scrollLeft += ra.right - rc.right + 8; } else if (ra.left < rc.left) { cont.scrollLeft -= rc.left - ra.left + 8; }
   }
 }
+// Les regions amb la imatge d'un altre dia; les del mateix dia, juntes
+function datesRegions() {
+  const per = {}; E.regions.filter((g) => g.data !== E.avuiData).forEach((g) => { (per[g.data] = per[g.data] || []).push(tx(g.R.nom)); });
+  return Object.keys(per).sort().map((d) => ' (' + per[d].join(', ') + ': ' + dataCat(d) + ')').join('');
+}
 function triaData(d) {
   if (!d) { return; }
   const clau = d.ara ? 'avui' : d.d;
@@ -859,10 +870,11 @@ function triaData(d) {
   E.clau = clau; oblidaNeu();
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
-    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + E.regions.filter((g) => g.data !== E.avuiData).map((g) => ' (' + tx(g.R.nom) + ': ' + dataCat(g.data) + ')').join('') + ' · 20\u00a0m'
+    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + datesRegions() + ' · 20\u00a0m'
     : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150\u00a0m)</span>';
+  $('n3-data').insertAdjacentHTML('beforeend', noVist(d));
   $('n3-data').classList.toggle('passat', !d.ara);
-  if (E.capa === 'gruix') { demanaGruix(); } else { llegenda(); }
+  if (E.capa === 'gruix') { demanaGruix(); }
   pintaBarres(); desaURL();
   if (ruta && ruta.clau !== clau) { carregaRuta(ruta.text, true); }   // la neu sota la ruta, del dia triat
 }
@@ -930,14 +942,14 @@ const TR_RUTA = {
     'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del',
     'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'El mapa 3D tarda más de lo normal: el servidor del relieve o del mapa de fondo va lento.', 'Mostra\'l igualment': 'Muéstralo igualmente', 'Torna-ho a provar': 'Vuelve a probar',
-    'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'La imatge no hi arriba': 'La imagen no llega', 'la imatge no hi arriba': 'la imagen no llega', 'Fora de l\'àmbit o de la imatge': 'Fuera del ámbito o de la imagen' },
+    'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'Una part no es veu: núvols o fora de la imatge': 'Una parte no se ve: nubes o fuera de la imagen', 'la imatge no hi arriba': 'la imagen no llega', 'Fora de l\'àmbit o de la imatge': 'Fuera del ámbito o de la imagen' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
     'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100\u00a0km).': 'The route is too long (over 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
     'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of',
     'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'The 3D map is taking longer than usual: the terrain or base map server is slow.', 'Mostra\'l igualment': 'Show it anyway', 'Torna-ho a provar': 'Try again',
-    'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'La imatge no hi arriba': 'Outside the image', 'la imatge no hi arriba': 'outside the image', 'Fora de l\'àmbit o de la imatge': 'Outside the study area or the image' }
+    'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'Una part no es veu: núvols o fora de la imatge': 'Part of it is not visible: clouds or outside the image', 'la imatge no hi arriba': 'outside the image', 'Fora de l\'àmbit o de la imatge': 'Outside the study area or the image' }
 };
 const t = (x) => (TR_RUTA[LANG] && TR_RUTA[LANG][x]) || x;
 { const el = document.createElement('div'); el.id = 'n3-falta'; el.className = 'n3-falta'; el.hidden = true; el.setAttribute('role', 'status'); el.textContent = t('Falta part de la neu: no s\'ha pogut carregar'); $('n3-data').after(el); }
@@ -1183,15 +1195,15 @@ function activaCams() {
 // cim amb la mateixa regla dels 3 × 3 píxels de 20 m (al treballador) i l'enllaç al punt a «A la muntanya»
 const CIM_TX = {
   ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], neu: 'de neu', pctD: 'del terreny nevat a l\'altitud i la cara del cim',
-    kCim: 'Al cim', kHab: 'Respecte a l\'habitual', estat: { neu: 'Neu', clapes: 'Clapes', sense: 'Sense neu', nuvol: 'Núvol: no es veu', nuvolFora: 'No es veu: núvol o fora de la imatge', passada: 'La imatge no hi arriba' }, fora: 'Fora de l\'àrea que analitzem',
+    kCim: 'Al cim', kHab: 'Respecte a l\'habitual', estat: { neu: 'Neu', clapes: 'Clapes', sense: 'Sense neu', nuvol: 'No es veu: núvol', nuvolFora: 'No es veu: núvol o fora de la imatge', passada: 'La imatge no hi arriba' }, fora: 'Fora de l\'àrea que analitzem',
     hab: { molt_mes: 'Molt per sobre', mes: 'Per sobre', normal: 'Normal', menys: 'Per sota', molt_menys: 'Molt per sota', poca_base: 'Sense referència' },
     img: 'Sentinel-2, ', ult: 'Última imatge clara', fitxa: 'Fitxa del cim', punt: 'Obre el punt a «A la muntanya»', calcula: 'Mirant la neu al cim…', pagina: 'cims/', mun: 'muntanya.html' },
   es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], neu: 'de nieve', pctD: 'del terreno nevado a la altitud y la cara de la cumbre',
-    kCim: 'En la cumbre', kHab: 'Respecto a lo habitual', estat: { neu: 'Nieve', clapes: 'Manchas', sense: 'Sin nieve', nuvol: 'Nube: no se ve', nuvolFora: 'No se ve: nube o fuera de la imagen', passada: 'La imagen no llega' }, fora: 'Fuera del área que analizamos',
+    kCim: 'En la cumbre', kHab: 'Respecto a lo habitual', estat: { neu: 'Nieve', clapes: 'Manchas', sense: 'Sin nieve', nuvol: 'No se ve: nube', nuvolFora: 'No se ve: nube o fuera de la imagen', passada: 'La imagen no llega' }, fora: 'Fuera del área que analizamos',
     hab: { molt_mes: 'Muy por encima', mes: 'Por encima', normal: 'Normal', menys: 'Por debajo', molt_menys: 'Muy por debajo', poca_base: 'Sin referencia' },
     img: 'Sentinel-2, ', ult: 'Última imagen despejada', fitxa: 'Ficha de la cumbre', punt: 'Abre el punto en «En la montaña»', calcula: 'Mirando la nieve en la cumbre…', pagina: 'es/cims/', mun: 'es/muntanya.html' },
   en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], neu: 'snow', pctD: 'of the ground snow-covered at the peak\'s altitude and aspect',
-    kCim: 'On the summit', kHab: 'Compared with usual', estat: { neu: 'Snow', clapes: 'Patches', sense: 'No snow', nuvol: 'Cloud: not visible', nuvolFora: 'Not visible: cloud or outside the image', passada: 'Outside the image' }, fora: 'Outside the area we analyse',
+    kCim: 'On the summit', kHab: 'Compared with usual', estat: { neu: 'Snow', clapes: 'Patches', sense: 'No snow', nuvol: 'Not visible: cloud', nuvolFora: 'Not visible: cloud or outside the image', passada: 'Outside the image' }, fora: 'Outside the area we analyse',
     hab: { molt_mes: 'Well above', mes: 'Above', normal: 'Normal', menys: 'Below', molt_menys: 'Well below', poca_base: 'No reference' },
     img: 'Sentinel-2, ', ult: 'Latest clear image', fitxa: 'Peak page', punt: 'Open the point in «In the mountains»', calcula: 'Checking the snow on the summit…', pagina: 'en/cims/', mun: 'en/muntanya.html' }
 };

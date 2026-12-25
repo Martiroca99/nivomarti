@@ -43,10 +43,11 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   const cc = await camps(1.4, 1.5); assert(cc.falta && cc.cob.every((v) => v === 0)); assert.strictEqual(await camps(5, 5.1), null);
   await assert.rejects(vm.runInContext("neuEn(capes.x, 42.5, 1.5)", cx)); assert.strictEqual(await vm.runInContext("neuEn(capes.x, 42.5, 5)", cx), null);
   assert.strictEqual((await vm.runInContext(`demImatge(12, ${Math.floor(tx(2.2329))}, ${Math.floor(ty(42.4262))})`, cx)).pla, undefined);
-  // Fora de la passada (200, 170, 120): no es veu, però no és un núvol; ±1 per l'alfa, i cap barreja de les vores no s'hi confon
+  // El que no es veu no es pinta (s'hi veu l'ortofoto), però en tocar-ho no és «sense neu»: ni el núvol ni fora de la passada (±1 per l'alfa)
   const cl = (...v) => vm.runInContext(`classe(${v}, 141)`, cx);
-  assert.deepStrictEqual([cl(200, 170, 120), cl(199, 169, 119), cl(201, 171, 121), cl(250, 204, 21), cl(249, 205, 22), cl(29, 78, 216), cl(147, 197, 253)], [4, 4, 4, 3, 3, 2, 1]);
-  for (const v of [[29, 78, 216], [147, 197, 253]]) { for (let f = 0; f <= 1; f += 0.01) { assert.notStrictEqual(cl(...[250, 204, 21].map((x, i) => Math.round(x * f + v[i] * (1 - f)))), 4); } }
+  assert.deepStrictEqual([cl(200, 170, 120), cl(250, 204, 21), cl(29, 78, 216), cl(147, 197, 253)], [0, 0, 2, 1]);
+  const toca = (...v) => { cx.pixP = { w: 9, h: 9, d: Array.from({ length: 81 }, () => [...v, 141]).flat() }; return vm.runInContext("pixNeu['p.png'] = Promise.resolve(pixP), neuEnPeca({ url: 'p.png', limits: [[42, 1], [43, 2]] }, 42.5, 1.5)", cx); };
+  assert.deepStrictEqual([await toca(250, 204, 21), await toca(200, 170, 120), await toca(199, 171, 121), await toca(29, 78, 216), await toca(0, 0, 0)], ['nuvol', 'passada', 'passada', 'neu', 'sense']);
   vm.runInContext("awsBo = awsPixels; awsPixels = () => Promise.reject(new Error('503'));", cx);
   const mig = `(12, ${Math.floor(tx(2.44))}, ${Math.floor(ty(42.4262))})`;   // mitja tessel·la dins de les peces i mitja a fora
   assert.strictEqual((await vm.runInContext('demImatge' + mig, cx)).pla, true); vm.runInContext('awsPixels = awsBo;', cx);

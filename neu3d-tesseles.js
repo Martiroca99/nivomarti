@@ -20,8 +20,8 @@ const bitmap = (u) => imatges[u] || (imatges[u] = fetch(new URL(u, BASE)).then((
 // La vora de la neu es fa amb l'alfa interpolat (antialiàs, sense escales de píxels i sense inventar detall).
 // Vista real: la neu té llum i ombra com en una foto aèria d'hivern (sol baix del sud), calculades amb el relleu.
 const COLORS = {
-  real: { neu: [255, 255, 255, 255], clapes: [240, 245, 252, 150], nuvol: [250, 204, 21, 120], passada: [110, 135, 180, 153] },
-  mapa: { neu: [29, 78, 216, 235], clapes: [147, 197, 253, 220], nuvol: [250, 204, 21, 170], passada: [110, 135, 180, 153] }
+  real: { neu: [255, 255, 255, 255], clapes: [240, 245, 252, 150] },
+  mapa: { neu: [29, 78, 216, 235], clapes: [147, 197, 253, 220] }
 };
 const OMBRA_NEU = [170, 186, 210];   // obaga: blau grisós, com la neu a l'ombra en una foto
 const vecSol = (azG, alG) => { const az = azG * Math.PI / 180, al = alG * Math.PI / 180; return [Math.sin(az) * Math.cos(al), Math.cos(az) * Math.cos(al), Math.sin(al)]; };
@@ -68,14 +68,11 @@ async function llumNeu(z, x, y, SOL) {
   }
   return { L, s, S };
 }
-// On la passada no arriba, les peces porten (200, 170, 120): amb la regla general seria un núvol, i les pàgines antigues ho llegeixen així.
-// El marge és prou estret perquè la barreja d'un núvol amb neu o clapes, a les vores, no s'hi confongui
-const esPassada = (r, g, b) => r > 180 && g > 150 && g < 185 && b >= 105 && b < 135;
-// Classe de cada píxel de les peces (mateixos colors que tots els mapes del web): 0 res · 1 clapes · 2 neu · 3 núvol · 4 fora de la passada
+// Classe de cada píxel de les peces (mateixos colors que tots els mapes del web): 0 res · 1 clapes · 2 neu. El que no es veu (núvol o fora de
+// la passada) no es pinta: s'hi veu el fons tal com és, i la pàgina ho diu sota la data
 function classe(r, g, b, a) {
   if (a < 128) { return 0; }
-  if (b > r + 40) { return r < 100 ? 2 : 1; }
-  return (r > 150 && g > 120 && b < 140) ? (esPassada(r, g, b) ? 4 : 3) : 0;
+  return b > r + 40 ? (r < 100 ? 2 : 1) : 0;
 }
 // Pesos de la B-spline cúbica: un camp suau a partir dels píxels de 0 i 1, sense escales
 function pesosCR(t) {
@@ -107,17 +104,16 @@ function classesPeca(u) {
   }).catch((e) => { delete pecesNeu[u]; throw e; }));
 }
 async function campsHD(capa, lon0, lon1, my0, my1, T) {
-  const cob = new Float32Array(T * T), fneu = new Float32Array(T * T), nuv = new Float32Array(T * T), pas = new Uint8Array(T * T);   // pas: el que no es veu és fora de la passada
+  const cob = new Float32Array(T * T), fneu = new Float32Array(T * T);
   let res = false, aug = 1, falta = false;
   // Les peces de les altres regions i les del Pirineu català comparteixen tessel·la: cadascuna només té dades al seu costat del límit, i
   // la que hi és buida no ha d'esborrar la neu de l'altra
   // Cada peça té la seva mida de píxel: la vora (al 50 %, d'un píxel de la tessel·la) es talla abans d'ajuntar-les
   const talla = (v) => Math.max(0, Math.min(1, (v - 0.5) * aug + 0.5));
-  const suma = (q, s, nv, fn, ps) => {
-    s = talla(s); nv = talla(nv); fn = talla(fn);
+  const suma = (q, s, fn) => {
+    s = talla(s); fn = talla(fn);
     if (s > cob[q]) { fneu[q] = fn; }
-    if (nv > nuv[q]) { pas[q] = ps ? 1 : 0; }
-    cob[q] = Math.min(1, cob[q] + s); nuv[q] = Math.min(1, nuv[q] + nv);
+    cob[q] = Math.min(1, cob[q] + s);
   };
   for (const p of capa.parts) {
     const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
@@ -160,31 +156,30 @@ async function campsHD(capa, lon0, lon1, my0, my1, T) {
         if (!dins[i]) { continue; }
         if (filaBloc && CI[i * 4 + 3] - CI[i * 4] === 3) {
           const ub = U[RI[0] + CI[i * 4]];
-          if (ub !== 255) { if (ub) { suma(j * T + i, ub > 2 ? 0 : 1, ub > 2 ? 1 : 0, ub === 1 ? 0 : 1, ub === 4); } continue; }
+          if (ub !== 255) { if (ub) { suma(j * T + i, 1, ub === 1 ? 0 : 1); } continue; }
         }
-        let s = 0, n = 0, nv = 0, np = 0, tot = 0;
+        let s = 0, n = 0, tot = 0;
         for (let b = 0; b < 4; b++) {
           const ro = RI[b], wy = pw[b];
           for (let a = 0; a < 4; a++) {
             const kk = K[ro + CI[i * 4 + a]];
-            if (kk) { const wt = wy * CW[i * 4 + a]; tot++; if (kk > 2) { nv += wt; if (kk === 4) { np += wt; } } else { s += wt; if (kk === 2) { n += wt; } } }
+            if (kk) { const wt = wy * CW[i * 4 + a]; tot++; s += wt; if (kk === 2) { n += wt; } }
           }
         }
-        const q = j * T + i, esPas = np > 0 && np * 2 >= nv;
+        const q = j * T + i;
         if (!tot) { continue; }
         // El píxel de dades més proper mana a dins d'un cercle de radi 0,38 píxels al voltant del seu centre
         const kp = K[RI[by] + CI[i * 4 + AX[i]]], dd = Math.sqrt(DX[i] * DX[i] + dy * dy), dot = (0.38 - dd) * aug + 0.5;
         if (dot > 0) {
           const dins1 = 0.5 + (Math.min(1, dot) - 0.5) / aug, fora1 = 0.5 + (0.5 - Math.min(1, dot)) / aug;
           if (kp === 1 || kp === 2) { if (s < dins1) { s = dins1; if (kp === 2) { n = s; } } } else if (s > fora1) { s = fora1; }
-          if (kp > 2) { if (nv < dins1) { nv = dins1; } } else if (nv > fora1) { nv = fora1; }
         }
-        suma(q, s, nv, s > 0.05 ? Math.max(0, Math.min(1, n / s)) : (kp === 1 ? 0 : 1), esPas);
+        suma(q, s, s > 0.05 ? Math.max(0, Math.min(1, n / s)) : (kp === 1 ? 0 : 1));
       }
     }
     res = true;
   }
-  return res || falta ? { cob, fneu, nuv, pas, falta } : null;
+  return res || falta ? { cob, fneu, falta } : null;
 }
 // Textura de l'ortofoto de l'ICGC (només el detall fi, el «passa-alt» de la lluminositat): fa que la neu tingui
 // el gra del terreny com en una foto aèria. No canvia on hi ha neu ni on no n'hi ha. Si no hi ha ortofoto, res.
@@ -263,17 +258,17 @@ async function tesselaNeu(url) {
         for (let i = 0; i < T; i++, k += 4) {
           let col = null, neu = false, cob = 0, c0 = 0, c1 = 0, c2 = 0, c3 = 0;
           if (hd) {
-            const q = k >> 2, s = hd.cob[q], nv = hd.nuv[q];
-            if (s >= nv && s > 0) {
+            const q = k >> 2, s = hd.cob[q];
+            if (s > 0) {
               cob = s; neu = true;
               const f = hd.fneu[q], A = pal.neu, Cl = pal.clapes;   // vora neta també entre neu i clapes
               c0 = Cl[0] + (A[0] - Cl[0]) * f; c1 = Cl[1] + (A[1] - Cl[1]) * f; c2 = Cl[2] + (A[2] - Cl[2]) * f; c3 = Cl[3] + (A[3] - Cl[3]) * f;
-            } else if (nv > 0) { cob = nv; col = hd.pas[q] ? pal.passada : pal.nuvol; } else { continue; }
+            } else { continue; }
           } else {
             const a = px[k + 3];
             if (a < 60) { px[k + 3] = 0; continue; }
             const r = px[k], g = px[k + 1], b = px[k + 2];
-            if (b > r + 40) { col = r < 100 ? pal.neu : pal.clapes; neu = true; } else if (r > 150 && g > 120 && b < 140) { col = esPassada(r, g, b) ? pal.passada : pal.nuvol; }
+            if (b > r + 40) { col = r < 100 ? pal.neu : pal.clapes; neu = true; }
             if (!col) { px[k + 3] = 0; continue; }
             cob = Math.min(1, (a - 60) / 110);   // cobertura: vora suau
           }
@@ -410,6 +405,9 @@ async function neuEn(capa, lat, lon) {
   for (const p of ps) { const r = await neuEnPeca(p, lat, lon); if (r && r !== 'sense') { return r; } millor = millor || r; }
   return millor;
 }
+// On la passada no arriba, les peces porten (200, 170, 120): amb la regla general seria un núvol, i les pàgines antigues ho
+// llegeixen així. Marge per l'alfa, que pot canviar ±1 el color desat
+const esPassada = (r, g, b) => r > 180 && g > 150 && g < 185 && b >= 105 && b < 135;
 async function neuEnPeca(p, lat, lon) {
   const q = await pixelsNeu(p.url);
   const l = p.limits, x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * q.w;
