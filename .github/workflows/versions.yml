@@ -35,6 +35,10 @@ jobs:
       - name: Números i unitats a la mateixa línia (s'arregla amb «python3 scripts/unitats.py»)
         if: github.event_name == 'pull_request'
         run: python3 scripts/unitats.py --comprova
+      # Cada mapa i cada gràfic diu les fonts amb el text de i18n/credits.json. Només a les propostes de canvi
+      - name: Fonts de les dades citades igual a tot arreu (s'arregla amb «python3 scripts/credits.py», idiomes.py i regions.py)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/credits.py --comprova
       # «Molta menys neu»: el quantificador concorda amb el nom que ve després
       - name: Concordança de «molta més» i «molta menys»
         if: github.event_name == 'pull_request'

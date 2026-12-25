@@ -10,7 +10,6 @@
   var CAMS = 'https://app.projecte4estacions.com/snapshots/';
   var METEO = 'https://api.open-meteo.com/v1/';
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ORIENT = { N: 'nord', E: 'est', S: 'sud', O: 'oest' };
   var ORDRE = ['total', 'N', 'E', 'S', 'O'];
@@ -337,11 +336,11 @@
   // ---------- Mapa per triar ----------
   function capaNeu(m, op) {
     // A vista general una sola imatge; les peces de 20 m només en apropar-s'hi (comu.js)
-    return window.capaNeu(m, { noms: true, opacity: op || 0.85, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+    return window.capaNeu(m, { noms: true, opacity: op || 0.85, className: 'capa-neu', attribution: window.credit('s2') });
   }
   function creaMapaTria() {
     mapaTria = L.map('m-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
-    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapaTria);
+    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapaTria);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, vel gris (comu.js)
     var neuTria = actual.mapa && actual.mapa.capes ? capaNeu(actual.mapa).addTo(mapaTria) : null;
     if (window.opcioOrto) { window.opcioOrto(mapaTria, topo, neuTria); }   // topogràfic o ortofoto (comu.js)
@@ -508,9 +507,9 @@
   function mapaDelLloc(ll) {
     if (!mapaLloc) {
       mapaLloc = L.map('f-mapa', { scrollWheelZoom: false, zoomControl: true, maxZoom: 16 });
-      var gris = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
-      var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
-      var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
+      var gris = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') });
+      var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-orto') });
+      var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') });
       topo.addTo(mapaLloc);
       if (window.mascaraAmbit) { window.mascaraAmbit(mapaLloc, D.zones); }   // fora de les zones, el fons en gris (comu.js)
       var capes = {};
@@ -703,7 +702,7 @@
     $('f-cam').innerHTML = '<a class="webcam" href="' + CAMS + best[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener" title="Obre la imatge a mida completa">' +
       '<img alt="' + esc(best[1]) + '" src="' + CAMS + best[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.innerHTML=\'<p class=&quot;carregant error&quot;>La webcam no respon ara mateix.</p>\'">' +
       '<div class="peu-cam"><b>' + esc(best[1]) + '</b><span>' + nf(best[4]) + '\u00a0m · a ' + nf(best.km) + '\u00a0km del lloc</span></div></a>' +
-      '<p class="peu">Imatge del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), s\'actualitza cada pocs minuts.</p>';
+      '<p class="peu"><span>La imatge s\'actualitza cada pocs minuts.</span> ' + window.credit('p4e') + '</p>';
   }
 
   // Refugis a prop (dades/refugis.json, d'OpenStreetMap amb scripts/refugis_osm.py): els 3 més propers en 25 km,

@@ -7,8 +7,6 @@
   'use strict';
   function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
-  var ATR_DEM = 'Relleu: Copernicus DEM GLO-30';
   var TOT = "Tota l'àrea";
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
 
@@ -121,10 +119,10 @@
   function creaMapa() {
     var el = $('sim-mapa'); el.innerHTML = '';
     mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
-    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones); }   // fora de les zones, vel gris (comu.js)
     if (window.opcioOrto) { window.opcioOrto(mapa, topo); }   // topogràfic o ortofoto (comu.js)
-    capa = new CapaCanvas('', H.limits, { canvas: cv, className: 'sim-capa', attribution: ATR_DEM }).addTo(mapa);
+    capa = new CapaCanvas('', H.limits, { canvas: cv, className: 'sim-capa', attribution: window.credit('dem') }).addTo(mapa);
     capaZones = L.geoJSON(zones, {
       style: function () { return { color: fosc() ? '#9aabc2' : '#46526a', weight: 1, opacity: 0.7, fill: false }; },
       interactive: false
@@ -135,7 +133,7 @@
 
   function capaRealOnOff() {
     if (S.real && !capaReal && actual && actual.mapa) {
-      capaReal = window.capaNeu(actual.mapa, { opacity: 0.85, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+      capaReal = window.capaNeu(actual.mapa, { opacity: 0.85, className: 'capa-neu', attribution: window.credit('s2') });
     }
     if (capaReal) { if (S.real) { capaReal.addTo(mapa); } else { mapa.removeLayer(capaReal); } }
     document.querySelector('.sim-ll-real').hidden = !S.real;

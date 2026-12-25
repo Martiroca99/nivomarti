@@ -233,7 +233,7 @@
     el.innerHTML = '<button type="button" class="ge-torna"><span aria-hidden="true">←</span> ' + T.torna + '</button>' +
       '<div class="ge-cap"><b>' + t('titol', nf(o.z || o.alt)) + '</b> <a class="beta" href="' + pagina('gruix-hiverns') + '">BETA</a></div><p class="ge-frase" role="status">' + T.hiverns + '</p>' +
       '<div class="ge-graf" tabindex="0" role="slider" aria-label="' + T.graf + '" aria-valuemin="0" aria-valuemax="' + ULTIM + '"></div>' +
-      '<div class="ge-dia"></div><div class="ge-hiverns"></div><p class="ge-nota">' + T.arrossega + '</p><p class="ge-peu">' + T.peu + '</p><details class="plec ge-peu"><summary>' + T.plec + '</summary><p>' + T.metode + ' <a href="' + pagina('gruix-hiverns') + '">' + T.com + '</a></p></details>';
+      '<div class="ge-dia"></div><div class="ge-hiverns"></div><p class="ge-nota">' + T.arrossega + '</p><p class="ge-peu">' + T.peu + '</p><details class="plec ge-peu"><summary>' + T.plec + '</summary><p>' + T.metode + ' <a href="' + pagina('gruix-hiverns') + '">' + T.com + '</a></p></details><p class="ge-peu">' + window.credit.text('xema smn mf s2') + '</p>';
     $('details').addEventListener('toggle', encaixa);
     function $(s) { return el.querySelector(s); }
     var graf = $('.ge-graf'), G = {};

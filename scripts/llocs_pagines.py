@@ -5,6 +5,8 @@ les pàgines tinguin exactament el mateix aspecte que la resta del web. El text 
 import datetime as dt, html, json, math, os, re, subprocess
 import dates_pagines
 
+import credits as fonts_dades   # el text de cada font de dades (i18n/credits.json)
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
 IDIOMES = ['ca', 'es', 'en']
@@ -72,7 +74,7 @@ T = {
         'pct_neu': 'neu',
         'tip': '{0}: {1}\u00a0% nevat · habitual {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% nevat',
         'zoom_tot': '⤢ Tota la temporada', 'zoom_apropa': '⤡ Apropa a les dades',
-        'postal_h': 'Des de l\'espai, en color real', 'postal_gal': 'Totes les postals del dia', 'postal_peu': 'Imatge real del satèl·lit Sentinel-2 del {0}, a 10\u00a0m per píxel (© Copernicus): la mateixa de la postal del dia. Es veu quan el satèl·lit troba aquesta muntanya ben clara.',
+        'postal_h': 'Des de l\'espai, en color real', 'postal_gal': 'Totes les postals del dia', 'postal_peu': 'Imatge real del satèl·lit Sentinel-2 del {0}, a 10\u00a0m per píxel ({s2}): la mateixa de la postal del dia. Es veu quan el satèl·lit troba aquesta muntanya ben clara.',
     },
     'es': {
         'or': {'N': 'norte', 'E': 'este', 'S': 'sur', 'O': 'oeste'}, 'or_cara': 'cara {0}',
@@ -128,7 +130,7 @@ T = {
         'pct_neu': 'nieve',
         'tip': '{0}: {1}\u00a0% nevado · habitual {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% nevado',
         'zoom_tot': '⤢ Toda la temporada', 'zoom_apropa': '⤡ Acercar a los datos',
-        'postal_h': 'Desde el espacio, en color real', 'postal_gal': 'Todas las postales del día', 'postal_peu': 'Imagen real del satélite Sentinel-2 del {0}, a 10\u00a0m por píxel (© Copernicus): la misma de la postal del día. Se ve cuando el satélite encuentra esta montaña bien despejada.',
+        'postal_h': 'Desde el espacio, en color real', 'postal_gal': 'Todas las postales del día', 'postal_peu': 'Imagen real del satélite Sentinel-2 del {0}, a 10\u00a0m por píxel ({s2}): la misma de la postal del día. Se ve cuando el satélite encuentra esta montaña bien despejada.',
     },
     'en': {
         'or': {'N': 'north', 'E': 'east', 'S': 'south', 'O': 'west'}, 'or_cara': '{0} face',
@@ -184,9 +186,11 @@ T = {
         'pct_neu': 'snow',
         'tip': '{0}: {1}\u00a0% snow-covered · normal {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% snow-covered',
         'zoom_tot': '⤢ Whole season', 'zoom_apropa': '⤡ Zoom to data',
-        'postal_h': 'From space, in true colour', 'postal_gal': 'All the pictures of the day', 'postal_peu': 'Real Sentinel-2 satellite image of {0}, 10\u00a0m per pixel (© Copernicus): the same as the picture of the day. It shows when the satellite finds this mountain clear.',
+        'postal_h': 'From space, in true colour', 'postal_gal': 'All the pictures of the day', 'postal_peu': 'Real Sentinel-2 satellite image of {0}, 10\u00a0m per pixel ({s2}): the same as the picture of the day. It shows when the satellite finds this mountain clear.',
     }
 }
+for _l, _t in T.items():
+    _t['postal_peu'] = _t['postal_peu'].replace('{s2}', fonts_dades.FONTS['s2'][_l].replace('{any}', fonts_dades.ANY))
 
 ZONES = {  # noms de les zones (BPA) traduïts com a i18n/*.json
     'es': {"Aran - Franja Nord de la Pallaresa": "Arán - Franja Norte de la Pallaresa", "Ribagorçana - Vall Fosca": "Ribagorzana - Vall Fosca",
@@ -353,11 +357,11 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=42" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=43" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
-    return ('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
+    return fonts_dades.posa(('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
             '<html lang="%s">\n%s\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '  <base href="%s">\n  %s<title>%s</title>\n  <meta name="description" content="%s">\n  <link rel="canonical" href="%s">\n'
             '  <meta property="og:type" content="website">\n  <meta property="og:locale" content="%s">\n  <meta property="og:site_name" content="%s">\n'
@@ -372,7 +376,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], '' if cim or scripts is not None else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
-        cua if scripts is None else scripts)
+        cua if scripts is None else scripts), l)
 
 
 # =============================== VISTA DES DEL CIM ===============================
@@ -381,17 +385,17 @@ TV = {
     'ca': {'h': 'Vista des del cim', 'pista': 'Llisca per girar 360°', 'esq': 'Gira a l\'esquerra', 'dre': 'Gira a la dreta',
            'aria': 'Panoràmica de 360° des del cim de {0} amb la neu de la imatge Sentinel-2 del {1}',
            'neu': 'Neu', 'nuvol': 'Núvol: no es veu', 'fora': "Fora de l'àmbit: sense dades de neu",
-           'peu': 'El relleu tal com es veu des de dalt, calculat amb el model del terreny Copernicus GLO-30 (i AWS Terrain Tiles més enllà), amb la curvatura de la Terra i l\'alçada exagerada 2 vegades. La neu és la de la imatge Sentinel-2 del {0}, la mateixa del mapa. Noms dels cims: OpenStreetMap.',
+           'peu': 'El relleu tal com es veu des de dalt, calculat amb el model del terreny Copernicus GLO-30 (i AWS Terrain Tiles més enllà), amb la curvatura de la Terra i l\'alçada exagerada 2 vegades. La neu és la de la imatge Sentinel-2 del {0}, la mateixa del mapa.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'km': 'a {0}\u00a0km'},
     'es': {'h': 'Vista desde la cima', 'pista': 'Desliza para girar 360°', 'esq': 'Gira a la izquierda', 'dre': 'Gira a la derecha',
            'aria': 'Panorámica de 360° desde la cima de {0} con la nieve de la imagen Sentinel-2 del {1}',
            'neu': 'Nieve', 'nuvol': 'Nube: no se ve', 'fora': 'Fuera del ámbito: sin datos de nieve',
-           'peu': 'El relieve tal como se ve desde arriba, calculado con el modelo del terreno Copernicus GLO-30 (y AWS Terrain Tiles más allá), con la curvatura de la Tierra y la altura exagerada 2 veces. La nieve es la de la imagen Sentinel-2 del {0}, la misma del mapa. Nombres de las cimas: OpenStreetMap.',
+           'peu': 'El relieve tal como se ve desde arriba, calculado con el modelo del terreno Copernicus GLO-30 (y AWS Terrain Tiles más allá), con la curvatura de la Tierra y la altura exagerada 2 veces. La nieve es la de la imagen Sentinel-2 del {0}, la misma del mapa.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'km': 'a {0}\u00a0km'},
     'en': {'h': 'View from the summit', 'pista': 'Swipe to turn 360°', 'esq': 'Turn left', 'dre': 'Turn right',
            'aria': '360° panorama from the summit of {0} with the snow of the Sentinel-2 image of {1}',
            'neu': 'Snow', 'nuvol': 'Cloud: not visible', 'fora': 'Outside the study area: no snow data',
-           'peu': 'The relief as seen from the top, computed from the Copernicus GLO-30 terrain model (and AWS Terrain Tiles beyond), with the Earth\'s curvature and heights exaggerated 2 times. The snow is from the Sentinel-2 image of {0}, the same as the map. Peak names: OpenStreetMap.',
+           'peu': 'The relief as seen from the top, computed from the Copernicus GLO-30 terrain model (and AWS Terrain Tiles beyond), with the Earth\'s curvature and heights exaggerated 2 times. The snow is from the Sentinel-2 image of {0}, the same as the map.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 'km': '{0}\u00a0km away'},
 }
 
@@ -431,7 +435,7 @@ def vista_cim(r, l, idd, c):
             '<div class="lv-barra"><button type="button" class="lv-gira" data-d="-1" aria-label="%s">‹</button>'
             '<span class="lv-pista">%s</span><button type="button" class="lv-gira" data-d="1" aria-label="%s">›</button></div>'
             '<p class="llegenda-neu lv-llegenda"><span><i class="lv-ln-neu"></i>%s</span><span><i class="lv-ln-nuvol"></i>%s</span><span><i class="lv-ln-fora"></i>%s</span></p>'
-            '<figcaption class="peu">%s</figcaption></figure>\n') % (
+            '<figcaption class="peu">%s</figcaption><p class="g-fonts" data-fonts="s2 dem terrain osm"></p></figure>\n') % (
         idd, v, P['inici'], e(t['h']), e(f(t['aria'], c['nom'], data_llarga(v, l))), P['w'], P['h'],
         P['w'], P['h'], P['w'], P['h'], ''.join(noms), rumbs, e(t['esq']), e(t['pista']), e(t['dre']),
         e(t['neu']), e(t['nuvol']), e(t['fora']), e(f(t['peu'], data_llarga(v, l))))
@@ -956,8 +960,8 @@ def pagina_cim(P, r, l, idd, c):
     h2 = fa(t['q_cim'], c['nom'])
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
-           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
+           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p><p class="g-fonts" data-fonts="s2 icgc"></p></div>\n'
+           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details><p class="g-fonts" data-fonts="s2 icgc"></p></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']) + vista_cim(r, l, idd, c),
@@ -1051,8 +1055,8 @@ def pagina_refugi(P, r, l, idd, c):
     com = t['com'][:2] + [T[l]['com_cim'][2]] + t['com'][3:]
     lloc = al_refugi(nom, l)
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
-           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
+           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p><p class="g-fonts" data-fonts="s2 icgc osm"></p></div>\n'
+           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details><p class="g-fonts" data-fonts="s2 icgc"></p></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'refugis', nom), e(f(t['q'], lloc)), beta(l), veredicte(pct, fr, [expl]), sortir(l, 'ref-' + idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], nom),
@@ -1177,8 +1181,8 @@ def pagina_est(P, r, l, idd, c):
             nf(lo, l), nf(hi, l), p or 0, color(p), '%d %%' % p if p is not None else e(t['g_alt_poques'])))
     h2 = de_nom(t['q_est'], c['nom'], l)
     grafs = '' if sp else (
-        '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p></div>\n'
-        '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n') % (
+        '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p><p class="g-fonts" data-fonts="s2 dem osm"></p></div>\n'
+        '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details><p class="g-fonts" data-fonts="s2 icgc"></p></div>\n') % (
         e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
         e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))))
     titol, desc = (sp['title'], sp['desc']) if sp else (text_gruix(c, l, 'title_estacio', t['title_est']), text_gruix(c, l, 'desc_estacio', t['desc_est']))
@@ -1188,7 +1192,7 @@ def pagina_est(P, r, l, idd, c):
     if of_km:
         com.append(t['com_of'])
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
-           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
+           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p><p class="g-fonts" data-fonts="s2 icgc osm"></p></div>\n'
            '%s  </div>\n%s  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
@@ -1522,8 +1526,8 @@ def pagina_ruta(P, r, l, idd, c, rt):
     altres = ''.join('<a href="%s"%s><span>%s</span><b style="color:%s">%s</b></a>' % (cami(l, 'rutes', k), omple(x['pct']), e(nom_ruta(x['nom'], l)), color(x['pct']), '–' if x['pct'] is None else '%d %%' % x['pct'])
                      for k, x in sorted(r['rutes'].items(), key=lambda kv: nom_ruta(kv[1]['nom'], l)) if k != idd)
     cos = ('<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n'
-           '  <div class="grafics">\n    <div class="grafic rt-gperfil"><h3>%s</h3><div class="rt-perfil-caixa">%s</div><div class="ll-llegenda rt-llegenda">%s</div><p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n  </div>\n%s'
+           '  <div class="grafics">\n    <div class="grafic rt-gperfil"><h3>%s</h3><div class="rt-perfil-caixa">%s</div><div class="ll-llegenda rt-llegenda">%s</div><p class="peu">%s</p><p class="g-fonts" data-fonts="s2 dem osm"></p></div>\n'
+           '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p><p class="g-fonts" data-fonts="s2 icgc osm"></p></div>\n  </div>\n%s'
            '%s  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2 id="altres-t">%s</h2>\n  <nav class="ll-altres ll-rutes" aria-labelledby="altres-t">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
@@ -1761,7 +1765,7 @@ def bloc_historia(r, l, tipus, idd, mena=None):
     metode = '%scom-funciona.html#historia-llocs' % pre(l)
     return ('  <div class="grafic lh-bloc%s" id="historia">%s<h3>%s %s</h3><p class="lh-frase">%s</p>%s%s'
             '<div class="ll-llegenda lh-ll">%s</div>%s<p class="peu">%s</p>%s'
-            '<details class="plec"><summary>%s</summary><p class="peu">%s <a href="%s">%s →</a></p></details><div class="ll-tip lh-tip" hidden></div></div>\n') % (
+            '<details class="plec"><summary>%s</summary><p class="peu">%s <a href="%s">%s →</a></p></details><p class="g-fonts" data-fonts="s2"></p><div class="ll-tip lh-tip" hidden></div></div>\n') % (
         '' if es_est else ' lh-ruta', HIST_CSS, e(t['h_est' if es_est else 'h_ruta']), beta(l), e(frase), '<p class="lh-fin">%s</p>' % e(fin) if fin else '', g, ll, nordic,
         e(t['ll_est' if es_est else 'll_ruta']), nota, e(t['mes']), e(t['det_est' if es_est else 'det_ruta']), metode, e(t['metode']))
 

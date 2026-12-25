@@ -12,8 +12,6 @@
 (function () {
   'use strict';
   var CLAU = 'ruta-capes-v1';
-  var OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">col·laboradors d\'OpenStreetMap</a>';
-  var BYSA3 = '<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA</a>';
 
   // Graella de les teselles de camins = la del relleu (dades/relleu/index.json; format a scripts/camins_ruta.py)
   var GRAELLA = { oest: 0.63, nord: 42.87, pas: 1 / 3600, peca: 512 };
@@ -50,21 +48,21 @@
         id: 'traces', nom: 'Traces GPS d\'OpenStreetMap',
         capa: L.tileLayer('https://gps.tile.openstreetmap.org/lines/{z}/{x}/{y}.png', {
           maxZoom: 20, maxNativeZoom: 20, opacity: 0.85, className: 'capa-ext capa-traces',
-          attribution: 'Traces GPS: ' + OSM
+          attribution: window.credit('osm')
         })
       },
       {
         id: 'senders', nom: 'Senders senyalitzats (Waymarked Trails)',
         capa: L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {
           maxZoom: 20, maxNativeZoom: 18, opacity: 0.8, className: 'capa-ext',
-          attribution: 'Senders: ' + OSM + ' (ODbL) | <a href="https://hiking.waymarkedtrails.org" target="_blank" rel="noopener">waymarkedtrails.org</a> (' + BYSA3 + ')'
+          attribution: window.credit('osm', 'wmt')
         })
       },
       {
         id: 'esqui', nom: 'Pistes i itineraris d\'esquí (OpenSnowMap)',
         capa: L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png', {
           minZoom: 9, maxZoom: 20, maxNativeZoom: 18, opacity: 0.9, className: 'capa-ext',
-          attribution: 'Pistes: dades ' + OSM + ' (ODbL), <a href="https://www.opensnowmap.org" target="_blank" rel="noopener">www.opensnowmap.org</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA</a>)'
+          attribution: window.credit('osm', 'osnow')
         })
       }
     ];
@@ -144,7 +142,7 @@
     }
 
     var Capa = L.GridLayer.extend({
-      options: { minZoom: 13, maxZoom: 20, className: 'capa-camins', attribution: 'Camins: ' + OSM + ' (ODbL)', updateWhenZooming: false, keepBuffer: 1 },
+      options: { minZoom: 13, maxZoom: 20, className: 'capa-camins', attribution: window.credit('osm'), updateWhenZooming: false, keepBuffer: 1 },
       createTile: function (coords, fet) {
         var mida = this.getTileSize(), t = L.DomUtil.create('canvas', 'leaflet-tile'), r = window.devicePixelRatio > 1 ? 2 : 1;
         t.width = mida.x * r; t.height = mida.y * r;

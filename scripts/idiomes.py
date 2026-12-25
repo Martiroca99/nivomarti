@@ -11,6 +11,7 @@ al navegador amb el mateix diccionari.
 """
 import functools, json, os, re, sys, hashlib, html as htmlmod
 
+import credits           # el text de cada font de dades sota els gràfics (i18n/credits.json)
 import xifra_portada   # la xifra del dia, escrita a la portada en cada idioma
 import unitats           # número i unitat, sempre a la mateixa línia
 import cronica_portada # última crònica, escrita a cronica.html en cada idioma
@@ -304,7 +305,8 @@ def genera(idioma, dic, falten):
             src = xifra_portada.neutre(src)   # la xifra del dia no es tradueix: es torna a escriure, sencera, en cada idioma
         if pag == 'cronica.html':
             src = cronica_portada.neutre(src)   # ídem amb l'última crònica
-        nou = tradueix_html(src, tr)
+        src = credits.buida(src)
+        nou = credits.posa(tradueix_html(src, tr), idioma)
         nou = enllacos(nou, pag, idioma, pags)
         nou = re.sub(r'<html lang="ca"', '<html lang="%s"' % idioma, nou, count=1)
         nou = nou.replace('content="ca_ES"', 'content="%s"' % IDIOMES[idioma]['locale'])

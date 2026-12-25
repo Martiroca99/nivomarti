@@ -144,7 +144,7 @@
   var LOCD = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[L];
   var WEB = 'laneuenxifres.cat/';
   var T = {
-    ca: { marca: 'La neu en xifres', sub: 'Panell tècnic · Pirineu de Catalunya', imatge: 'Imatge Sentinel-2 del {0}', fet: 'Generat el {0}, {1}\u00a0h (hora de Catalunya)', desa: 'Desa en PDF', torna: '← La neu en xifres',
+    ca: { fonts: /* credits:ca s2 xema icgc-info */ 'Fonts: conté dades modificades de Copernicus Sentinel 2017–2026 · Servei Meteorològic de Catalunya (XEMA) · Institut Cartogràfic i Geològic de Catalunya (ICGC)', marca: 'La neu en xifres', sub: 'Panell tècnic · Pirineu de Catalunya', imatge: 'Imatge Sentinel-2 del {0}', fet: 'Generat el {0}, {1}\u00a0h (hora de Catalunya)', desa: 'Desa en PDF', torna: '← La neu en xifres',
       posD: 'de més a menys neu', k: { sup: 'Superfície nevada', pos: 'Posició entre temporades', hab: 'Respecte a l\'habitual', cota: 'Cota de neu (50\u00a0%)', inici: 'On comença la neu (20\u00a0%)', allaus: 'Perill d\'allaus avui', prev: 'Neu nova prevista 72\u00a0h', xema: 'Gruix màxim XEMA', aigua: 'Aigua a la neu' },
       nevat: '{0}\u00a0% del terreny nevat', rang: 'Sentinel-2, mitjana {0}', obaga: 'obaga (N) {0} · solana (S) {1}', poca: 'poca neu', fins: 'grau màxim, a {0}', senseGrau: 'sense grau', noBpa: 'BPA no disponible',
       prevD: 'a 2.000\u00a0m, màx. a {0}', prevNo: 'sense nevades importants', aiguaD: 'rang 80\u00a0%: {0}–{1}\u00a0hm³ · setmana del {2}', xemaD: '{0} · {1}\u00a0m', estD: '{0} estacions ≥\u00a01.400\u00a0m',
@@ -166,7 +166,7 @@
       cita: 'Roca Camps, M. (2026). La neu en xifres. Dades CC BY 4.0.', error: 'No s\'han pogut carregar les dades del panell.',
       edat: { vella: '<b>Dada {0}, de fa {1} dies.</b> És l\'última imatge clara que tenim. Des d\'aleshores la neu pot haver canviat molt.',
         fora: '<b>Fora de temporada.</b> El seguiment diari va de l\'1 de novembre a l\'1 de juny. Les xifres del satèl·lit són {0}, no d\'avui.' } },
-    es: { marca: 'La nieve en cifras', sub: 'Panel técnico · Pirineo de Cataluña', imatge: 'Imagen Sentinel-2 del {0}', fet: 'Generado el {0}, {1}\u00a0h (hora peninsular)', desa: 'Guardar en PDF', torna: '← La nieve en cifras',
+    es: { fonts: /* credits:es s2 xema icgc-info */ 'Fuentes: contiene datos modificados de Copernicus Sentinel 2017–2026 · Servei Meteorològic de Catalunya (XEMA) · Institut Cartogràfic i Geològic de Catalunya (ICGC)', marca: 'La nieve en cifras', sub: 'Panel técnico · Pirineo de Cataluña', imatge: 'Imagen Sentinel-2 del {0}', fet: 'Generado el {0}, {1}\u00a0h (hora peninsular)', desa: 'Guardar en PDF', torna: '← La nieve en cifras',
       posD: 'de más a menos nieve', k: { sup: 'Superficie nevada', pos: 'Posición entre temporadas', hab: 'Respecto a lo habitual', cota: 'Cota de nieve (50\u00a0%)', inici: 'Dónde empieza la nieve (20\u00a0%)', allaus: 'Peligro de aludes hoy', prev: 'Nieve nueva, 72\u00a0h', xema: 'Espesor máximo XEMA', aigua: 'Agua en la nieve' },
       nevat: '{0}\u00a0% del terreno nevado', rang: 'Sentinel-2, media {0}', obaga: 'umbría (N) {0} · solana (S) {1}', poca: 'poca nieve', fins: 'grado máximo, en {0}', senseGrau: 'sin grado', noBpa: 'BPA no disponible',
       prevD: 'a 2.000\u00a0m, máx. en {0}', prevNo: 'sin nevadas importantes', aiguaD: 'rango 80\u00a0%: {0}–{1}\u00a0hm³ · semana del {2}', xemaD: '{0} · {1}\u00a0m', estD: '{0} estaciones ≥\u00a01.400\u00a0m',
@@ -188,7 +188,7 @@
       cita: 'Roca Camps, M. (2026). La neu en xifres. Datos CC BY 4.0.', error: 'No se han podido cargar los datos del panel.',
       edat: { vella: '<b>Dato del {0}, de hace {1} días.</b> Es la última imagen despejada que tenemos. Desde entonces la nieve puede haber cambiado mucho.',
         fora: '<b>Fuera de temporada.</b> El seguimiento diario va del 1 de noviembre al 1 de junio. Las cifras del satélite son del {0}, no de hoy.' } },
-    en: { marca: 'Snow in Numbers', sub: 'Technical panel · Catalan Pyrenees', imatge: 'Sentinel-2 image from {0}', fet: 'Generated on {0}, {1} (Catalan time)', desa: 'Save as PDF', torna: '← Snow in Numbers',
+    en: { fonts: /* credits:en s2 xema icgc-info */ 'Sources: contains modified Copernicus Sentinel data 2017–2026 · Catalan Meteorological Service (XEMA) · Institut Cartogràfic i Geològic de Catalunya (ICGC)', marca: 'Snow in Numbers', sub: 'Technical panel · Catalan Pyrenees', imatge: 'Sentinel-2 image from {0}', fet: 'Generated on {0}, {1} (Catalan time)', desa: 'Save as PDF', torna: '← Snow in Numbers',
       posD: 'most to least snow', k: { sup: 'Snow-covered area', pos: 'Rank among seasons', hab: 'Compared with normal', cota: 'Snow line (50\u00a0%)', inici: 'Where snow starts (20\u00a0%)', allaus: 'Avalanche danger', prev: 'New snow, 72\u00a0h', xema: 'Max XEMA snow depth', aigua: 'Water in the snow' },
       nevat: '{0}\u00a0% of ground snow-covered', rang: 'Sentinel-2, {0} mean', obaga: 'north (N) {0} · south (S) {1}', poca: 'little snow', fins: 'highest level, in {0}', senseGrau: 'no level', noBpa: 'BPA unavailable',
       prevD: 'at 2,000\u00a0m, max in {0}', prevNo: 'no significant snowfall', aiguaD: '80\u00a0% range: {0}–{1}\u00a0hm³ · week of {2}', xemaD: '{0} · {1}\u00a0m', estD: '{0} stations ≥\u00a01,400\u00a0m',
@@ -240,7 +240,7 @@
     if (ZF >= 0) { history.replaceState(null, '', '?zona=' + SLUGS[ZF] + '&idioma=' + L); }
   }
   var fullZona = ZF < 0 ? null : new Promise(function (ok, ko) {
-    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=10'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=11'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
   });
 
   document.documentElement.lang = L;
@@ -521,7 +521,7 @@
       '<div class="baix-sota"><div><h2>' + T.mapa + '</h2>' + mapa + '<p class="peu">' + T.mapaPeu + '</p><h2 class="h-notes" style="margin-top:5px">' + T.notes + '</h2><div class="notes">' + T.notesTxt.slice(0, 2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' +
         '<div><h2>' + T.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + T.estPeu + '</p>' + '<div class="notes" style="margin-top:4px">' + T.notesTxt.slice(2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' + '</div>' +
         '<div><h2>' + T.rosa + '</h2>' + (zt.perfil ? rosa(zt.perfil) : '') + '<p class="peu">' + T.rosaPeu + '</p></div></div>' +
-      '<div class="peu-full"><span>' + T.cita + '</span><span>' + WEB + 'panell.html' + (L === 'ca' ? '' : '?idioma=' + L) + '</span></div></section>';
+      '<div class="peu-full"><span>' + T.cita + ' ' + T.fonts.replace(/(2017–)\d{4}/, '$1' + new Date().getFullYear()) + '</span><span>' + WEB + 'panell.html' + (L === 'ca' ? '' : '?idioma=' + L) + '</span></div></section>';
     document.title = T.marca + ' · ' + T.sub + ' · ' + dt(im, true);
     allaus(); xema(im, geo);
     if (window.ajustaFull) { ajustaFull(); }
