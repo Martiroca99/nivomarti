@@ -69,7 +69,7 @@ window.fullZona = function (P) {
     dies.forEach(function (d) { var q = d.zones && d.zones[zona]; if (q && q.pct_nevat >= 20 && q.neu_est_ha != null && (!b || q.pct_nevat > b.pct_nevat)) { b = q; } });
     return b ? Math.round(b.neu_est_ha / b.pct_nevat / 10) * 10 : null;
   })();
-  function esPoca(m) { return !!area && m < POCA * area; }
+  function esPoca(m) { return m < S2.MIN_MITJANA || !!area && m < POCA * area; }
   var poca = !!h && esPoca(h.mitjana);
   if (h) { h.km = h.valor; }      // el nom que fa servir pctHab (panell.html): «< 1 %», mai «0 %» si hi ha neu
   function iso(k) { return new Date(INI + k * DIA).toISOString().slice(0, 10); }
@@ -270,7 +270,7 @@ window.fullZona = function (P) {
     var d = { fes: imatge, nom: nom, titol: X.comp, text: X.titol + ' · ' + nom, url: 'https://' + url, fitxer: 'hivern-' + P.slug + '-' + im + '.jpg' };
     if (window.TargetaNeu) { window.TargetaNeu.obre(d); return; }
     bC.disabled = true;
-    var sc = document.createElement('script'); sc.src = 'targeta.js?v=23';
+    var sc = document.createElement('script'); sc.src = 'targeta.js?v=24';
     sc.onload = function () { bC.disabled = false; window.TargetaNeu.obre(d); }; sc.onerror = function () { bC.disabled = false; sc.remove(); };
     document.head.appendChild(sc);
   });

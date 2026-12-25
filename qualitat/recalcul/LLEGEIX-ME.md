@@ -12,7 +12,7 @@ recompte) és un altre programa. Té dos usos:
 | | Web | `l1c` (reserva) | `l2a` (via independent) |
 |---|---|---|---|
 | Imatge | Sentinel-2 L1C | la mateixa, de Google Cloud Storage | L2A, d'AWS (Element 84) |
-| Núvols | Cloud Score+ | SCL: classes 8, 9 i 10 | SCL: classes 8, 9 i 10 |
+| Núvols | Cloud Score+ | SCL: classes 8 i 9, i la 10 si té núvols al voltant | la mateixa |
 | Terreny | ICGC 5 m | Copernicus DEM 30 m | Copernicus DEM 30 m |
 
 La capa de bosc (WorldCover 2021), la d'aigua (JRC) i les zones són les mateixes a tot arreu.
@@ -43,6 +43,49 @@ Punts de % nevat de diferència amb la xifra publicada, a tota l'àrea:
 Cap no millora de manera clara tots els dies, i s'ha deixat el conjunt habitual en lloc d'ajustar-lo a aquests onze dies.
 
 Prova a GitHub Actions el mateix dia: dos dies recalculats en 3,5 minuts, amb les mateixes xifres que en un altre ordinador.
+
+La taula és d'abans del 24-XII-2026, quan la classe 10 sempre comptava com a núvol.
+
+## El vel prim (24-XII-2026, regla del 25-XII)
+
+L'SCL dona per núvol valls senceres cobertes només per un vel prim, on el terreny es veu bé: en diu cirrus (classe 10), però també
+«núvol probable» (classe 8). Com que els píxels amb aspecte de neu es rescaten del núvol i els de sense neu no, a les valls només
+quedava a la vista la neu i l'estimació s'inflava. El 24-XII-2026, a la Catalunya Nord, l'SCL tapava el 18 % del terreny dins de la
+imatge i la imatge real no hi ensenyava cap núvol, tret de l'extrem nord-oest.
+
+Regla (`motor.es_nuvol`): és núvol si l'SCL ho diu (classes 8, 9 i 10) i, a més, el píxel és clar com un núvol (B03 de 0,18 o més).
+Si és fosc, el que es veu és el terreny. La primera correcció (24-XII) només mirava la classe 10 i els seus voltants, i no n'hi havia prou.
+
+Provada a Andorra en 58 dies amb vel o núvols, del 2018 ençà, només amb el terreny on la imatge clara d'abans i la de després
+coincideixen. L'error és el de tot el càlcul (el que es veu més l'estimació per franges), en punts del % nevat:
+
+| Dies | Regla | Terreny vist | Biaix | Error mitjà | Error del 90 % dels dies |
+|---|---|---|---|---|---|
+| Es veu la meitat o més (46) | 24-XII | 79 % | +2,6 | 4,7 | 10,8 |
+| | **ara** | 85 % | +1,4 | 4,0 | 8,8 |
+| Es veu menys de la meitat (12; no es publiquen) | 24-XII | 29 % | +7,4 | 13,1 | 36,5 |
+| | **ara** | 38 % | +4,9 | 11,9 | 35,9 |
+
+Del terreny que ara es dona per vist i abans no, el 2,5 % surt mal classificat (gairebé tot, neu que no es veu sota el vel). Amb un
+tall de 0,20 l'error total és semblant (3,7), però aquest percentatge puja al 3,3 %. Mirar el terreny més fosc de cada bloc de 500 m, en
+lloc de cada píxel, no hi guanya res. L'error inclou el que la neu canvia de debò entre les imatges clares.
+
+| Dia | Regió | 24-XII | Ara |
+|---|---|---|---|
+| 24-XII-2026 | Catalunya Nord i Arieja | 2.002 km² (54,9 %), cota 1.559 m | 1.960 km² (53,8 %), cota 1.576 m |
+| 24-XII-2026 | Andorra | 349 km² (74,7 %), cota 1.705 m | 347 km² (74,2 %), cota 1.725 m |
+| 15-XII-2026 | Aragó | 602 km² (22,8 %) | 602 km² (22,8 %) |
+
+Límits: sota el vel, el terreny clar que no és neu del tot (clapes, bosc nevat, roca clara) encara es dona per núvol; el 24-XII
+és gairebé tot bosc nevat. Donar-lo per vist s'equivocaria entre el 16 i el 25 % de les vegades. També s'hi perd una part de la poca neu que
+hi ha dins del bosc i a l'ombra.
+
+## On la imatge no arriba
+
+Cap òrbita no veu sencera la Catalunya Nord i l'Arieja. A la capa del mapa, el terreny on la passada no arriba porta un color propi
+(`mapes.FORA`) i `mapa.fora_color` ho diu a les pàgines. A la pantalla no es pinta, com tampoc els núvols: s'hi veu l'ortofoto, i es diu en
+paraules al costat de la data i en tocar un punt. El valor desat és expressament dels que les pàgines desades als mòbils llegeixen com a
+«no es veu»: un gris el llegirien com a terreny sense neu.
 
 ## Mapes de la reserva
 

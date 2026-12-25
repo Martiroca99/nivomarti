@@ -28,13 +28,30 @@ const s = llegeix('neu3d.js'), ini = s.indexOf('const NUCLIS = '), fi = s.indexO
 assert(ini > 0 && fi > ini, 'no trobo la cua de tessel·les a neu3d.js');
 const obrers = [];
 class Worker { constructor() { this.rebuts = []; obrers.push(this); } postMessage(m) { this.rebuts.push(m); } }
-const q3 = vm.createContext({ Worker, URL, DOMException, Map, Array, Promise, navigator: { hardwareConcurrency: 8 }, MOBIL: false });
-vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\nglobalThis.demana = demanaTessela;', q3);
+const q3 = vm.createContext({ Worker, URL, DOMException, Map, Array, Promise, navigator: { hardwareConcurrency: 8 }, MOBIL: false, avisos: [], E: { clau: 'avui' }, avisRelleu() { q3.avisos.push('relleu'); }, setTimeout() {}, clearTimeout() {} });
+vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\navisNeu = () => avisos.push("neu"); globalThis.demana = demanaTessela;', q3);
 
 (async () => {
   assert(Math.abs(await altitud(42.519, 2.4564) - FORA) < 1, 'el Canigó (fora de les peces) ha de sortir de les Terrain Tiles');
   const dins = await altitud(42.4262, 2.2329), col = (2.2329 - 0.63) * 3600;
   assert(Math.abs(dins - (1000 + (col % 512))) < 2, 'dins de les peces, l\'altitud ha de ser la de la peça');
+
+  // El que no s'ha pogut baixar es diu: ni «sense neu», ni «fora de l'àrea», ni terreny pla sense avís
+  cx.fetch = () => Promise.resolve({ ok: false, status: 503 });
+  vm.runInContext("capes.x = { parts: [{ url: 'x.png', limits: [[42, 1], [43, 2]] }] };", cx);
+  const camps = (a, b) => vm.runInContext(`campsHD(capes.x, ${a}, ${b}, mercY(42.6), mercY(42.5), 8)`, cx);
+  const cc = await camps(1.4, 1.5); assert(cc.falta && cc.cob.every((v) => v === 0)); assert.strictEqual(await camps(5, 5.1), null);
+  await assert.rejects(vm.runInContext("neuEn(capes.x, 42.5, 1.5)", cx)); assert.strictEqual(await vm.runInContext("neuEn(capes.x, 42.5, 5)", cx), null);
+  assert.strictEqual((await vm.runInContext(`demImatge(12, ${Math.floor(tx(2.2329))}, ${Math.floor(ty(42.4262))})`, cx)).pla, undefined);
+  // El que no es veu no es pinta (s'hi veu l'ortofoto), però en tocar-ho no és «sense neu»: ni el núvol ni fora de la passada (±1 per l'alfa)
+  const cl = (...v) => vm.runInContext(`classe(${v}, 141)`, cx);
+  assert.deepStrictEqual([cl(200, 170, 120), cl(250, 204, 21), cl(29, 78, 216), cl(147, 197, 253)], [0, 0, 2, 1]);
+  const toca = (...v) => { cx.pixP = { w: 9, h: 9, d: Array.from({ length: 81 }, () => [...v, 141]).flat() }; return vm.runInContext("pixNeu['p.png'] = Promise.resolve(pixP), neuEnPeca({ url: 'p.png', limits: [[42, 1], [43, 2]] }, 42.5, 1.5)", cx); };
+  assert.deepStrictEqual([await toca(250, 204, 21), await toca(200, 170, 120), await toca(199, 171, 121), await toca(29, 78, 216), await toca(0, 0, 0)], ['nuvol', 'passada', 'passada', 'neu', 'sense']);
+  vm.runInContext("awsBo = awsPixels; awsPixels = () => Promise.reject(new Error('503'));", cx);
+  const mig = `(12, ${Math.floor(tx(2.44))}, ${Math.floor(ty(42.4262))})`;   // mitja tessel·la dins de les peces i mitja a fora
+  assert.strictEqual((await vm.runInContext('demImatge' + mig, cx)).pla, true); vm.runInContext('awsPixels = awsBo;', cx);
+  assert.strictEqual((await vm.runInContext('demImatge' + mig, cx)).pla, undefined, 'el relleu pla no s\'ha de guardar');
 
   assert.strictEqual(obrers.length, 3);
   const res = [], demana = (u) => { const a = new AbortController(); q3.demana({ url: u }, a).then((r) => res.push([u, r.data]), (e) => res.push([u, e.name])); return a; };
@@ -48,6 +65,14 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   await new Promise((ok) => setImmediate(ok));
   assert.strictEqual(res.length, 13);                                          // totes tenen resposta, un sol cop
   assert.deepStrictEqual(res.filter((r) => r[1] === 'AbortError').map((r) => r[0]).sort(), [urls[0], urls[8]].sort());
+  // Els avisos de neu i de relleu que falten arriben a la pàgina, però no els de peces que ja ningú no espera
+  { const diu = (d) => { const c = demana(d.url); if (d.anulla) { c.abort(); } const o = obrers.find((w) => w.rebuts.length && w.rebuts.at(-1).url === d.url); q3.avisos.length = 0; o.onmessage({ data: { id: o.rebuts.at(-1).id, bm: 'ok', ...d.resp } }); return q3.avisos.join(); };
+    assert.strictEqual(diu({ url: 'neu://avui/real0/13/1/1', resp: { faltaNeu: true } }), 'neu'); assert.strictEqual(diu({ url: 'neu://avui/real0/13/2/2', resp: { faltaNeu: true }, anulla: true }), '');
+    assert.strictEqual(diu({ url: 'neu://2026-12-06/real0/13/4/4', resp: { faltaNeu: true } }), '', 'una data que ja no es mira no avisa');
+    assert.strictEqual(diu({ url: 'dem://10/1/1', resp: { faltaRelleu: true } }), 'relleu'); assert.strictEqual(diu({ url: 'dem://10/2/2', resp: { error: 'dem 503' } }), 'relleu');
+    assert.strictEqual(diu({ url: 'neu://avui/real0/13/3/3', resp: {} }), ''); await new Promise((ok) => setImmediate(ok)); }
+  // «Gira sola»: Safari només deixa canviar l'enllaç 100 cops cada 10 s; i amb un full obert no es toca
+  assert(/function desaURL\(\) \{\s*if \(!mapa \|\| E\.gira\) \{ return; \}[\s\S]{0,300}history\.state\.fa\) \{ return; \}/.test(s), 'desaURL ha de callar girant i amb un full obert');
   // De prop: la neu i el relleu del mateix lloc, al mateix treballador
   obrers.forEach((o) => { o.rebuts.length = 0; });
   demana('dem://13/4131/3021'); demana('neu://avui/real0@1,2/14/8262/6043'); demana('neu://avui/real0/13/4131/3021');
@@ -58,11 +83,11 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`'].forEach((x) => {
       assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla i aprimaTerreny a neu3d.js'); });
     const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
-    let mou = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
+    let mou = true, foto = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
     for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
     const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
     const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, setPixelRatio() {} };
-    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true });
+    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => foto });
     vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto };', f);
     const id = { isChildOf: () => false };
     assert.strictEqual(f.x.NIVELLS_MOU.at(-1).pr, 0.75);
@@ -79,10 +104,13 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     { mou = true; f.x.posaNivell(1); const pintat = (k) => ({ fingerprint: { _tileKeys: k } }), nu = pintat('neu:a;orto:b'), vestit = pintat('neu:a;orto:b;orto-lluny:c');
       assert(lib.includes('this._tileKeys=Object.keys(e).sort().map(t=>`${t}:'), 'MapLibre ha canviat per dins: mira senseFoto a neu3d.js');
       assert(f.x.senseFoto([nu]) && !f.x.senseFoto([vestit]) && !f.x.senseFoto([]));
+      foto = false; assert(!f.x.senseFoto([nu])); foto = true;   // si encara no ha baixat, no serveix de res repintar
+      // Es demana des del principi i no al primer repòs, que no arriba si no pares de moure't
+      assert(/mapa\.once\('style\.load', posaFotoPirineu\);/.test(s) && !/once\('idle'[^\n]*posaFotoPirineu/.test(s), 'la foto de sota s\'ha de demanar en obrir el mapa');
       f.x.repinta.seguent = ara + 100; assert.strictEqual(rt._stackDifference(0, vestit), 'none'); assert.strictEqual(rt._stackDifference(0, nu), 'sourceTiles');
       peces.p.rttObjects = [nu]; soltes.length = 0; f.x.repinta.cua.clear(); tm.releaseRTT(id); assert.deepStrictEqual(soltes, ['p']); assert.strictEqual(f.x.repinta.cua.size, 0);
       peces.p.rttObjects = [vestit]; tm.releaseRTT(id); assert.deepStrictEqual(soltes, ['p']); assert.strictEqual(f.x.repinta.cua.size, 1);
-      const w = fs.readFileSync('img/fons-regions/pirineu.webp'); assert(w.length > 1e5 && w.length < 5e5); mou = false; f.x.repinta.cua.clear(); }
+      const w = fs.readFileSync('img/fons-regions/pirineu.webp'); assert(w.length > 3e4 && w.length < 1e5, 'la foto de sota ha de ser lleugera: es demana mentre el mapa s\'obre'); mou = false; f.x.repinta.cua.clear(); }
     // Detall amb el mapa quiet: en una pantalla normal no es fa mai; en una de densa, textures grans d'una en una, amb límit, i res en moure's
     ['this.rttSize=t.tileManager.tileSize*t.qualityFactor', 'r.acquireRTT(i,e,this.rttSize)', '_rttObjectRecyclePool=[]', 'calculateTileZoom:this._source.calculateTileZoom', 'pause(){this._paused=!0}', 'this._source.hasTile&&(r=r.filter(e=>this._source.hasTile(e)))'].forEach((x) => {
       assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira el detall en repòs a neu3d.js'); });

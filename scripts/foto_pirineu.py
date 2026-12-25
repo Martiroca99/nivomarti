@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Foto de tot el Pirineu en un sol fitxer, per posar-la a sota del mapa 3D: img/fons-regions/pirineu.webp.
 
-Al mapa 3D, quan et mous, l'ortofoto fina triga a arribar. Aquesta foto (uns 110 m per píxel) es baixa un cop i hi és sempre: mentre
-la fina no arriba, es veu borrosa però no desapareix. Dins de Catalunya és l'ortofoto de l'ICGC; a fora, la foto pròpia de Sentinel-2
+Al mapa 3D, quan et mous, l'ortofoto fina triga a arribar. Aquesta foto (uns 220 m per píxel) es baixa un cop i hi és sempre: mentre
+la fina no arriba, es veu borrosa però no desapareix. Ha de ser lleugera (menys de 100 kB): es demana mentre el mapa s'obre. Dins de Catalunya és l'ortofoto de l'ICGC; a fora, la foto pròpia de Sentinel-2
 de scripts/fons_regions.py, que ja és al web. On no n'hi ha cap de les dues, transparent.
 
     python scripts/foto_pirineu.py
@@ -50,10 +50,11 @@ def main():
                 capa.paste(Image.open(f).convert('RGBA').resize((256, 256)), ((x - X0) * 256, (y - Y0) * 256))
         foto = Image.alpha_composite(foto, capa)
     desti = os.path.join(ARREL, 'pirineu.webp')
+    foto = foto.resize((mida[0] // 2, mida[1] // 2), Image.LANCZOS)
     foto.save(desti, quality=60, method=6)
     n = 2 ** Z
     lat = lambda y: math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / n))))
-    print(mida, os.path.getsize(desti) // 1024, 'kB', [X0 / n * 360 - 180, lat(Y1 + 1), (X1 + 1) / n * 360 - 180, lat(Y0)])
+    print(foto.size, os.path.getsize(desti) // 1024, 'kB', [X0 / n * 360 - 180, lat(Y1 + 1), (X1 + 1) / n * 360 - 180, lat(Y0)])
 
 
 if __name__ == '__main__':

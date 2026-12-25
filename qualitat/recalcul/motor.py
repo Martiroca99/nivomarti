@@ -43,6 +43,7 @@ AWS = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/'
 GCS = 'https://storage.googleapis.com/gcp-public-data-sentinel-2/'
 GCS_LLISTA = 'https://storage.googleapis.com/storage/v1/b/gcp-public-data-sentinel-2/o?'
 SCL_NUVOL = (8, 9, 10)                              # núvol probable, núvol segur i cirrus
+NUVOL_VERD = 0.18                                   # reflectància de B03: per sota, el terreny es veu encara que l'SCL hi digui núvol
 SCL_OMBRA = 3
 SATELLIT_SENSE_L1C = False   # True: si d'un satèl·lit no n'hi ha l'L1C (Sentinel-2C, tardor del 2024), es calcula amb els altres
 DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_{0}_00_DEM/Copernicus_DSM_COG_10_N42_00_{0}_00_DEM.tif'
@@ -250,10 +251,18 @@ def ndsi_de(im):
     return (v - s) / np.maximum(v + s, 1)
 
 
+def es_nuvol(im):
+    """Núvol: l'SCL ho diu i, a més, el píxel és clar com un núvol. L'SCL dona per núvol valls senceres cobertes només per un vel
+    prim, on el terreny es veu bé. Tapar-les en deixava a la vista només els píxels nevats (RESCAT_NEU), que inflaven l'estimació
+    (24-XII-2026: a la Catalunya Nord, 2.002 km² en lloc de 1.960). Un núvol de debò és clar; si el píxel és fosc, el que es veu
+    és el terreny. Validació: LLEGEIX-ME.md, «El vel prim»."""
+    return np.isin(im['SCL'], SCL_NUVOL) & (im['B03'] >= NUVOL_VERD * 1e4)
+
+
 def visible(im, ndsi, nuvol=None):
     """Píxels amb imatge i sense núvol, o amb aspecte inequívoc de neu (RESCAT_NEU), com al web."""
     if nuvol is None:
-        nuvol = np.isin(im['SCL'], SCL_NUVOL)
+        nuvol = es_nuvol(im)
     R = web.RESCAT_NEU
     rescat = (ndsi >= R['ndsi']) & (im['B03'] > R['verd'] * 1e4) & (im['B11'] < R['swir_max'] * 1e4)
     return (im['B03'] > 0) & (im['B11'] > 0) & (~nuvol | rescat)

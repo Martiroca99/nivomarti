@@ -8,6 +8,9 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
+
 ARREL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ARREL / 'scripts'))
 import regions  # noqa: E402
@@ -84,6 +87,15 @@ def prova(regio):
         if href != './':   # a la portada s'hi dibuixa la neu de la regió, i el globus d'un punt porta la seva font oficial d'allaus
             exigeix(r and r[0]['properties'].get('neu') and r[0]['properties'].get('allaus') == allaus, '%s: la regió no porta la neu o la font d\'allaus' % f)
     exigeix("carrega('dades/regions.geojson')" in nova, 'la portada ja no dibuixa les altres regions al mapa')
+    # On no es veia el terreny el mapa no hi pinta res, però s'ha de dir (25-12-2026): a la mateixa regió i a la portada
+    exigeix('id="mapa-falta"' in nova and 'window.partNoVista(actual, zona)' in nova and 'window.partNoVista(r.actual) ?' in nova,
+            'la pàgina no diu que una part de la imatge no es veu')
+    for capa in [act['mapa']['capes'].get('neu_blanc')] + [p.get('blanc') for p in act['mapa']['capes']['neu_parts']]:
+        if capa:
+            with Image.open(A / capa) as im:
+                q = np.asarray(im.convert('RGBA')).astype(int)
+            taca = (q[..., 3] > 20) & (q[..., :3].min(-1) < 250)
+            exigeix(not taca.any(), '%s: la capa blanca pinta %d píxels que no són neu' % (capa, taca.sum()))
     if '--pagina' in sys.argv:
         exigeix((A / 'index.html').read_text(encoding='utf-8') == nova, 'index.html no està al dia: python scripts/regions.py')
     for x in mal[:20]:

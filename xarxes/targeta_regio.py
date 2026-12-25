@@ -104,7 +104,7 @@ def pinta(ll, avui, base):
     if avui.get('habitual') is not None:
         files.append(('%d %%' % avui['habitual'], t['hab']))
     if z.get('cota') and len(files) < 3:
-        files.append(('≈ ' + T.num(round(z['cota'] / 50) * 50, ll) + ' m', t['cota']))
+        files.append((T.num(round(z['cota'] / 50) * 50, ll) + ' m', t['cota']))
     y = e(226)
     for v, et in files:
         T.escriu(dr, reg, (x, y), v, T.encongeix(dr, v, 'b', 50, ample), blanc)

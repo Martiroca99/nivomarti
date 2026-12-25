@@ -9,7 +9,7 @@
     ca: {
       titol: 'D\'on surt aquesta xifra', boto: 'D\'on surt aquesta xifra?', tanca: 'Tanca',
       dada: 'Dada', zona: 'Zona', data: 'Data', font: 'Font', calc: 'Com es calcula', vis: 'Fiabilitat', estacio: 'Estació',
-      peu: 'Cian: neu detectada · groc: núvol o dubte · línia blanca: límit de les zones',
+      peu: 'Cian: neu detectada · línia blanca: límit de les zones',
       img: 'Imatge Sentinel-2 del {d}', imgAlt: 'Mapa de neu de Sentinel-2 del {d}',
       s2: 'Sentinel-2 (ESA/Copernicus), imatges L1C harmonitzades, píxels de 10 a 20\u00a0m',
       xema: 'Servei Meteorològic de Catalunya, XEMA (dades obertes de meteo.cat)',
@@ -19,8 +19,8 @@
       k: {
         data: ['Última imatge clara', 'Sentinel-2 passa cada 5 dies (més sovint a la meitat est, on se solapen dues òrbites). Es fa servir l\'última imatge en què la zona es veia prou sense núvols; la fiabilitat depèn de quants dies fa i de quina part de la zona es veia.'],
         sup: ['Superfície nevada estimada', 'Es compten els píxels de la zona que el satèl·lit classifica com a neu (índex de neu NDSI). La part tapada per núvols s\'estima franja a franja d\'altitud: s\'hi suposa el mateix % de neu que a la part vista de la franja.'],
-        cota: ['Cota de neu (50\u00a0%)', 'Amb el model del terreny de l\'ICGC es calcula el % de terreny nevat a cada franja de 100\u00a0m d\'altitud i s\'hi ajusta una corba. La cota és l\'altitud on la corba passa del 50\u00a0% (Krajčí et al., 2014). Només surt si la corba s\'ajusta bé (R² ≥\u00a00,7). Si la neu és a clapes i cap franja arriba al 50\u00a0%, es dona on comença la neu: la primera franja amb un 20\u00a0% de terreny nevat (≈).'],
-        orient: ['Cota de neu per orientació', 'El mateix càlcul que la cota de neu, però separant el terreny que mira al nord, a l\'est, al sud i a l\'oest (orientació del model del terreny de l\'ICGC). Quan cap orientació arriba al 50\u00a0% nevat, es dona on comença la neu (primera franja amb un 20\u00a0% de terreny nevat).'],
+        cota: ['Cota de neu (50\u00a0%)', 'Amb el model del terreny {mdt} es calcula el % de terreny nevat a cada franja de 100\u00a0m d\'altitud i s\'hi ajusta una corba. La cota és l\'altitud on la corba passa del 50\u00a0% (Krajčí et al., 2014). Només surt si la corba s\'ajusta bé (R² ≥\u00a00,7). Si no s\'hi ajusta bé, perquè la neu és a clapes o no passa del 50\u00a0% de manera seguida, es dona on comença la neu: la primera franja amb un 20\u00a0% de terreny nevat (≈).'],
+        orient: ['Cota de neu per orientació', 'El mateix càlcul que la cota de neu, però separant el terreny que mira al nord, a l\'est, al sud i a l\'oest (orientació del model del terreny {mdt}). Quan no es pot donar una cota de neu fiable, es dona on comença la neu (primera franja amb un 20\u00a0% de terreny nevat).'],
         habitual: ['Neu respecte de l\'habitual', 'La superfície nevada de Sentinel-2 de tota l\'àrea, interpolada dia a dia entre imatges clares separades 15 dies o menys, dividida per la mitjana de la mateixa data a les altres temporades Sentinel-2. 100\u00a0% vol dir la neu habitual per aquesta data. La posició ordena la temporada d\'ara amb les altres que tenen valor el mateix dia, de més a menys neu; calen almenys cinc temporades per comparar.'],
         gruix: ['Gruix de neu', 'Mesura directa d\'un sensor automàtic d\'ultrasons de l\'estació, que meteo.cat publica cada 30 minuts i aquí es consulta cada 10. Es descarten els salts impossibles del sensor. És la neu en un sol punt, no a tota la zona.'],
         viirs: ['Cota de neu del dia (VIIRS)', 'La mateixa regla del 50\u00a0% que amb Sentinel-2, però amb la imatge diària de VIIRS sobre el relleu de 30\u00a0m. És menys detallada: serveix per seguir els dies entre imatges Sentinel-2. Si no coincideix amb Sentinel-2, mana Sentinel-2.']
@@ -29,7 +29,7 @@
     es: {
       titol: 'De dónde sale esta cifra', boto: '¿De dónde sale esta cifra?', tanca: 'Cerrar',
       dada: 'Dato', zona: 'Zona', data: 'Fecha', font: 'Fuente', calc: 'Cómo se calcula', vis: 'Fiabilidad', estacio: 'Estación',
-      peu: 'Cian: nieve detectada · amarillo: nube o duda · línea blanca: límite de las zonas',
+      peu: 'Cian: nieve detectada · línea blanca: límite de las zonas',
       img: 'Imagen Sentinel-2 del {d}', imgAlt: 'Mapa de nieve de Sentinel-2 del {d}',
       s2: 'Sentinel-2 (ESA/Copernicus), imágenes L1C armonizadas, píxeles de 10 a 20\u00a0m',
       xema: 'Servei Meteorològic de Catalunya, XEMA (datos abiertos de meteo.cat)',
@@ -39,8 +39,8 @@
       k: {
         data: ['Última imagen despejada', 'Cada 2-3 días pasa un Sentinel-2. Se usa la última imagen en la que la zona se veía lo bastante sin nubes; la fiabilidad depende de cuántos días hace y de qué parte de la zona se veía.'],
         sup: ['Superficie nevada estimada', 'Se cuentan los píxeles de la zona que el satélite clasifica como nieve (índice de nieve NDSI). La parte tapada por nubes se estima franja a franja de altitud: se le supone el mismo % de nieve que a la parte vista de la franja.'],
-        cota: ['Cota de nieve (50\u00a0%)', 'Con el modelo del terreno del ICGC se calcula el % de terreno nevado en cada franja de 100\u00a0m de altitud y se ajusta una curva. La cota es la altitud donde la curva pasa del 50\u00a0% (Krajčí et al., 2014). Solo sale si la curva se ajusta bien (R² ≥\u00a00,7). Si la nieve está a manchas y ninguna franja llega al 50\u00a0%, se da dónde empieza la nieve: la primera franja con un 20\u00a0% de terreno nevado (≈).'],
-        orient: ['Cota de nieve por orientación', 'El mismo cálculo que la cota de nieve, pero separando el terreno que mira al norte, al este, al sur y al oeste (orientación del modelo del terreno del ICGC). Cuando ninguna orientación llega al 50\u00a0% nevado, se da dónde empieza la nieve (primera franja con un 20\u00a0% de terreno nevado).'],
+        cota: ['Cota de nieve (50\u00a0%)', 'Con el modelo del terreno {mdt} se calcula el % de terreno nevado en cada franja de 100\u00a0m de altitud y se ajusta una curva. La cota es la altitud donde la curva pasa del 50\u00a0% (Krajčí et al., 2014). Solo sale si la curva se ajusta bien (R² ≥\u00a00,7). Si no se ajusta bien, porque la nieve está a manchas o no pasa del 50\u00a0% de manera seguida, se da dónde empieza la nieve: la primera franja con un 20\u00a0% de terreno nevado (≈).'],
+        orient: ['Cota de nieve por orientación', 'El mismo cálculo que la cota de nieve, pero separando el terreno que mira al norte, al este, al sur y al oeste (orientación del modelo del terreno {mdt}). Cuando no se puede dar una cota de nieve fiable, se da dónde empieza la nieve (primera franja con un 20\u00a0% de terreno nevado).'],
         habitual: ['Nieve respecto a lo normal', 'La superficie nevada de Sentinel-2 de toda el área, interpolada día a día entre imágenes despejadas separadas 15 días o menos, dividida por la media de la misma fecha en las otras temporadas Sentinel-2. 100\u00a0% quiere decir la nieve normal para esta fecha. La posición ordena la temporada actual con las otras que tienen valor el mismo día, de más a menos nieve; hacen falta al menos cinco temporadas para comparar.'],
         gruix: ['Espesor de nieve', 'Medida directa de un sensor automático de ultrasonidos de la estación, que meteo.cat publica cada 30 minutos y aquí se consulta cada 10. Se descartan los saltos imposibles del sensor. Es la nieve en un solo punto, no en toda la zona.'],
         viirs: ['Cota de nieve del día (VIIRS)', 'La misma regla del 50\u00a0% que con Sentinel-2, pero con la imagen diaria de VIIRS sobre el relieve de 30\u00a0m. Es menos detallada: sirve para seguir los días entre imágenes Sentinel-2. Si no coincide con Sentinel-2, manda Sentinel-2.']
@@ -49,7 +49,7 @@
     en: {
       titol: 'Where this figure comes from', boto: 'Where does this figure come from?', tanca: 'Close',
       dada: 'Figure', zona: 'Zone', data: 'Date', font: 'Source', calc: 'How it is calculated', vis: 'Reliability', estacio: 'Station',
-      peu: 'Cyan: detected snow · yellow: cloud or uncertain · white line: zone boundaries',
+      peu: 'Cyan: detected snow · white line: zone boundaries',
       img: 'Sentinel-2 image of {d}', imgAlt: 'Sentinel-2 snow map of {d}',
       s2: 'Sentinel-2 (ESA/Copernicus), harmonised L1C images, 10 to 20\u00a0m pixels',
       xema: 'Servei Meteorològic de Catalunya, XEMA (meteo.cat open data)',
@@ -59,8 +59,8 @@
       k: {
         data: ['Latest clear image', 'A Sentinel-2 satellite passes every 2-3 days. The latest image in which the zone was clear enough of clouds is used; reliability depends on how many days ago it was and how much of the zone could be seen.'],
         sup: ['Estimated snow-covered area', 'The pixels of the zone that the satellite classifies as snow (NDSI snow index) are counted. The part hidden by clouds is estimated band by band of elevation: it is assumed to have the same % of snow as the visible part of the band.'],
-        cota: ['Snow line (50\u00a0%)', 'Using the ICGC terrain model, the % of snow-covered ground is calculated in each 100\u00a0m elevation band and a curve is fitted. The snow line is the elevation where the curve crosses 50\u00a0% (Krajčí et al., 2014). It is shown only if the curve fits well (R² ≥\u00a00.7). If the snow is patchy and no band reaches 50\u00a0%, the figure is where the snow starts: the first band with 20\u00a0% snow-covered ground (≈).'],
-        orient: ['Snow line by aspect', 'The same calculation as the snow line, but separating ground facing north, east, south and west (aspect from the ICGC terrain model). When no aspect reaches 50\u00a0% snow cover, the figure is where the snow starts (first band with 20\u00a0% snow-covered ground).'],
+        cota: ['Snow line (50\u00a0%)', 'Using the {mdt} terrain model, the % of snow-covered ground is calculated in each 100\u00a0m elevation band and a curve is fitted. The snow line is the elevation where the curve crosses 50\u00a0% (Krajčí et al., 2014). It is shown only if the curve fits well (R² ≥\u00a00.7). If it does not fit well, because the snow is patchy or does not stay above 50\u00a0%, the figure is where the snow starts: the first band with 20\u00a0% snow-covered ground (≈).'],
+        orient: ['Snow line by aspect', 'The same calculation as the snow line, but separating ground facing north, east, south and west (aspect from the {mdt} terrain model). When no reliable snow line can be given, the figure is where the snow starts (first band with 20\u00a0% snow-covered ground).'],
         habitual: ['Snow compared with normal', 'The Sentinel-2 snow-covered area of the whole study area, interpolated day by day between clear images no more than 15 days apart, divided by the mean for the same date in the other Sentinel-2 seasons. 100\u00a0% means the normal snow for this date. The rank places this season among the others with a value on the same day, from most to least snow; at least five seasons are needed to compare.'],
         gruix: ['Snow depth', 'Direct measurement from the station\'s automatic ultrasonic sensor, which meteo.cat publishes every 30 minutes and is checked here every 10. Impossible sensor jumps are discarded. It is the snow at a single point, not across the whole zone.'],
         viirs: ['Snow line of the day (VIIRS)', 'The same 50\u00a0% rule as with Sentinel-2, but using the daily VIIRS image over the 30\u00a0m relief. It is less detailed: it is used to follow the days between Sentinel-2 images. If it does not match Sentinel-2, Sentinel-2 prevails.']
@@ -136,6 +136,8 @@
   }
 
   function contingut(clau, cont, a) {
+    // El relleu de cada pàgina: l'ICGC al Pirineu català; a les altres regions, Copernicus GLO-30 (scripts/regions.py)
+    var mdt = window.regio ? { ca: 'Copernicus GLO-30', es: 'Copernicus GLO-30', en: 'Copernicus GLO-30' } : { ca: 'de l\'ICGC', es: 'del ICGC', en: 'ICGC' };
     var k = T.k[clau], c = el('div', 'or-full');
     c.setAttribute('translate', 'no');
     if (!(window.fullApp && window.fullApp.actiu())) { c.appendChild(el('h3', 'or-tit', T.titol)); }
@@ -157,7 +159,7 @@
     }
     if (clau === 'gruix') { fila(dl, T.estacio, [txt('g-alt'), txt('g-info')].filter(Boolean).join(' · ')); }
     fila(dl, T.font, clau === 'gruix' ? T.xema : clau === 'viirs' ? T.viirs : T.s2);
-    fila(dl, T.calc, k[1]);
+    fila(dl, T.calc, k[1].replace('{mdt}', mdt[lang] || mdt.ca));
     if (clau === 'habitual') { fila(dl, '', txt('avanc-s').replace(/\.\s*(Mira|Mira cómo|See how|Look at)[^.]*$/i, '.')); fila(dl, '', txt('avanc-r')); }
     c.appendChild(dl);
     var nav = el('p', 'or-enl');
@@ -238,7 +240,7 @@
     'button.or-b-fora{pointer-events:auto;top:6px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--suau);cursor:pointer}',
     'button.or-b-fora:hover,button.or-b-fora:focus-visible{background:color-mix(in srgb,var(--neu) 12%,transparent);color:var(--neu)}',
     'button.or-b-fora svg{width:18px;height:18px}',
-    '.or-dialeg{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:22px 24px 18px;border:1px solid var(--targeta-vora);border-radius:16px;background:var(--pagina);color:var(--text);box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:auto}',
+    '.or-dialeg{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:22px 24px 18px;border:1px solid var(--targeta-vora);border-radius:16px;background:var(--fons);color:var(--text);box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:auto}',
     '.or-dialeg::backdrop{background:rgba(8,14,26,.55)}',
     '.or-tanca{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--suau);font-size:1.6rem;line-height:1;cursor:pointer}',
     '.or-tanca:hover,.or-tanca:focus-visible{background:color-mix(in srgb,var(--neu) 12%,transparent);color:var(--text)}',

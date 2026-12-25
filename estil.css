@@ -559,10 +559,9 @@ header .primer-pla { fill: var(--terra); }
 .llegenda-mapa .m-neu { background: #22d3ee; }
 .llegenda-mapa .m-fora { background: #33405a; }
 /* Píxels nítids en fer zoom (sense difuminar) */
-.neu-grup { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }   /* comu.js capaNeu, op.grup */
+.neu-grup { position: absolute; left: 0; top: 0; z-index: 50; pointer-events: none; }   /* comu.js capaNeu, op.grup. Per sobre de la foto Sentinel-2: el control de capes li posa un z-index petit (l'ordre a la llista) */
 .leaflet-image-layer.capa-neu { image-rendering: pixelated; image-rendering: crisp-edges; }
 .llegenda-mapa .m-clapes { background: #93c5fd; }
-.llegenda-mapa .m-dubte { background: rgba(250, 204, 21, .6); }
 .peu-mapa { flex-basis: 100%; opacity: .7; font-size: .8rem; }
 .grafics > *, .grafic, .grafic .lloc { min-width: 0; }
 .grafic .lloc canvas { max-width: 100%; }
@@ -2189,6 +2188,7 @@ details.mes-context > .grafics, details.mes-context > .grafic { margin-left: 12p
 .pest-barra.dins { position: static; margin: 18px 0 10px; padding: 0; background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .grup-pest > .comp-bloc > h3, .grup-pest > .tl-bloc > .barra > h3 { display: none; }
 .grup-pest > .tl-bloc > .barra { justify-content: flex-end; }
+#tl-play span { min-width: 5.6em; text-align: left; }    /* «Reprodueix» i «Atura» ocupen el mateix: els controls no es mouen en tocar-lo */
 .grup-pest > .comp-bloc, .grup-pest > .tl-bloc { margin-top: 0; }
 .grup-pest > section { scroll-margin-top: 64px; }
 
@@ -3928,10 +3928,11 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
 /* Fila de mostres sota els mapes petits (muntanya, fitxes de cims, estacions i rutes) */
 .llegenda-neu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0 0; font-size: .8rem; color: var(--suau); text-align: left; hyphens: manual; }
 .llegenda-neu > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.llegenda-neu > .ln-falta { white-space: normal; }
+.llegenda-neu > [hidden] { display: none; }
 .llegenda-neu i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .llegenda-neu .ln-neu { background: #1d4ed8; }
 .llegenda-neu .ln-clapes { background: #93c5fd; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .35); }
-.llegenda-neu .ln-nuvol { background: #f4d561; box-shadow: inset 0 0 0 1px rgba(161, 98, 7, .35); }
 .llegenda-neu .ln-punt { border-radius: 50%; width: 11px; height: 11px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(15, 23, 42, .3); }
 .llegenda-neu .ln-tit { font-weight: 600; color: var(--text); }
 .llegenda-neu .ln-sep { flex-basis: 100%; height: 0; }
@@ -3941,7 +3942,6 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
 .llegenda-neu .ln-p15 { background: #a9dcff; box-shadow: 0 0 0 1.5px #172f7a, 0 0 0 2.5px rgba(255, 255, 255, .5); }
 .llegenda-neu .ln-p0 { background: #c9a27a; box-shadow: 0 0 0 1.5px #5b3a12, 0 0 0 2.5px rgba(255, 255, 255, .5); }
 .mapa-neu.interactiu .llegenda-mapa .m-fora { background: #5f6670; }
-.llegenda-mapa .m-dubte { background: #f4d561; }   /* opac: amb transparència es tornava verd oliva sobre el fons fosc */
 
 /* ===== Impressió neta de qualsevol pàgina (Ctrl+P / desa en PDF) =====
    Fons blanc i text fosc encara que el tema sigui fosc; fora la decoració de la capçalera, el menú, els botons i els
@@ -4786,7 +4786,7 @@ html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top))
    .github/scripts/prova_mapa_gran.py falla si els controls tapen massa mapa */
 .mapa-gran .gx-tira.gx-caixa { right: calc(10px + env(safe-area-inset-right)); max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 7px 8px 5px 11px; font-size: .78rem; }
 /* Res no es posa sobre res: amb la llista de capes oberta, les llegendes i els avisos s'aparten; l'avís del mapa de fons va a dalt */
-html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa, .terreny-caixa, .fons-ko):not(.gx-caixa) { visibility: hidden; }
+html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa, .terreny-caixa, .fons-ko, .gx-caixa) { visibility: hidden; }
 html.app-mobil .mapa-gran .leaflet-control-layers-expanded { max-width: calc(100vw - 80px - env(safe-area-inset-left) - env(safe-area-inset-right)); box-sizing: border-box; }
 /* Leaflet calcula l'alçada de la llista sense comptar el botó de tancar ni la barra d'inici de l'iPhone: de costat, la primera capa quedava fora */
 html.app-mobil .mapa-gran .leaflet-control-layers-expanded .leaflet-control-layers-list { max-height: calc(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; }
@@ -4833,7 +4833,10 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
 .gx-modes button[aria-pressed="true"] { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
 @media (max-width: 800px) { .gx-modes button { flex: 1 1 auto; min-height: 44px; padding: 5px 8px; } }
 .gx-dia { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
-.gruix-passat figcaption > b:first-child { display: none; }
+.gruix-es-veu figcaption > b:first-child, .gruix-es-veu #mapa-llegenda, .gruix-passat #mapa-regions { display: none; }
+#mapa-cercles .gx-canvi-peu, .gruix-canvi #mapa-cercles > span:not(.gx-canvi-peu) { display: none; }
+.gruix-canvi #mapa-cercles .gx-canvi-peu { display: inline; }
+.mapa-falla { position: absolute; z-index: 500; left: 12px; right: 12px; top: 50%; transform: translateY(-50%); margin: 0 auto; max-width: 340px; padding: 12px 16px; color: var(--text); background: var(--targeta-b); border: 1px solid var(--vora); border-radius: 10px; }
 .gx-dia label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .gx-dia input { min-height: 36px; padding: 4px 8px; font: inherit; color: var(--text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; }
 .gx-dia button { min-height: 36px; padding: 5px 12px; font: inherit; font-weight: 600; color: var(--neu-text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; cursor: pointer; }

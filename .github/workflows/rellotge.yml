@@ -3,7 +3,9 @@ name: Rellotge
 # Llegeix les estacions d'Andorra cada 20 minuts. Els horaris de GitHub («schedule») no serveixen: el 23-XII-2026 va fer 1 de les
 # 30 lectures programades en 10 hores. Aquí l'espera la fa el temporitzador de l'entorn «rellotge» (Settings > Environments >
 # rellotge > Wait timer: 20 minutes), que no ocupa cap màquina. En acabar, demana la lectura i es torna a engegar.
-# També engega «Neu d'Andorra» (les 4, les 14 i les 18 UTC) i «Avisos al mòbil» (les 6, les 11 i les 16) si GitHub se n'ha saltat l'horari.
+# També engega «Neu d'Andorra» (les 4, les 14 i les 18 UTC) i «Avisos al mòbil» (les 6, les 11 i les 16) si GitHub se n'ha saltat
+# l'horari, repeteix un cop la «Targeta per a xarxes» si s'ha encallat i demana els tuits del dia si al matí no s'han programat
+# (25-XII-2026: la targeta es va quedar encallada baixant el repositori i els tuits, que l'esperen, no van sortir).
 # Si la cadena es trenca, la reprèn la propera publicació del web o l'horari. Per aturar-la: Actions > Rellotge > Disable workflow.
 on:
   workflow_dispatch:
@@ -56,3 +58,19 @@ jobs:
           }
           recupera andorra.yml 11 04 14 18
           recupera avisos.yml 17 06 11 16
+          # Targeta per a xarxes: si l'última execució s'ha encallat o ha fallat, es repeteix un sol cop
+          t=$(gh api "repos/$GH_REPO/actions/workflows/xarxes.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0] | "\(.id) \(.status) \(.conclusion) \(.run_attempt)"') || t=
+          read -r id estat fi intent <<< "$t" || true
+          if [ "$estat" = "completed" ] && [ "$intent" = "1" ] && { [ "$fi" = "cancelled" ] || [ "$fi" = "failure" ] || [ "$fi" = "timed_out" ]; }; then
+            echo "La targeta ha acabat en «$fi»: es repeteix"
+            gh api -X POST "repos/$GH_REPO/actions/runs/$id/rerun-failed-jobs" || echo "::warning::No s'ha pogut repetir la targeta"
+          fi
+          # Tuits: entre les 6.30 i les 18.30 UTC, si avui (des de les 4 UTC) no han acabat bé cap cop. x_publica.py només programa el que falta
+          hm=$(date -u +%H%M)
+          if [ "$hm" -ge 0630 ] && [ "$hm" -le 1830 ]; then
+            be=$(gh api "repos/$GH_REPO/actions/workflows/x.yml/runs?branch=main&status=success&per_page=1&created=>=$(date -u +%F)T04:00:00Z" --jq .total_count) || be=
+            if [ "$be" = "0" ]; then
+              echo "Avui encara no s'han programat els tuits: es demanen"
+              gh workflow run x.yml --ref main -f mode=publica || echo "::warning::No s'han pogut demanar els tuits"
+            fi
+          fi

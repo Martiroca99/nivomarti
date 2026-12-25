@@ -63,7 +63,7 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 .pr-portada .pr-kicker, .pr-final .pr-kicker { color: #a9d0ff; }
 .pr-portada .pr-gran { color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, .35); }
 .pr-portada .pr-et, .pr-portada .pr-quan-et, .pr-portada .pr-conf, .pr-final .pr-nota { color: #cfe0f5; }
-.pr-portada .pr-conf .confianca { background: rgba(255, 255, 255, .92); }
+.pr-portada .pr-conf .confianca { background: rgba(255, 255, 255, .92); color: #12345f; }
 .pr-muntanyes { position: absolute; left: 0; bottom: -1px; width: 100%; height: 26vh; pointer-events: none; }
 .pr-muntanyes .primer-pla { fill: var(--fons); }
 
@@ -76,7 +76,7 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 .pr-llegenda span { display: inline-flex; align-items: center; gap: .4em; }
 .pr-llegenda i { width: .95em; height: .95em; border-radius: 3px; display: inline-block; }
 .pr-llegenda .m-neu { background: #22d3ee; } .pr-llegenda .m-clapes { background: #93c5fd; }
-.pr-llegenda .m-dubte { background: rgba(250, 204, 21, .6); } .pr-llegenda .m-fora { background: #33405a; box-shadow: inset 0 0 0 1px #5b6b88; }
+.pr-llegenda .m-fora { background: #33405a; box-shadow: inset 0 0 0 1px #5b6b88; }
 
 /* 3. Cota per orientació */
 .pr-et-or { margin-top: 1.1em; }

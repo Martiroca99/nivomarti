@@ -5,6 +5,7 @@
 // La secció es carrega només quan s'hi arriba fent scroll.
 (function () {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
   var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var ATR_DEM = 'Relleu: Copernicus DEM GLO-30';
@@ -201,13 +202,13 @@
     var o = actual && actual.zones && actual.zones[S.zona];
     if (o && o.neu_obs_ha != null) {
       $('sim-obs').innerHTML = km2(o.neu_obs_ha) + '<span class="unitat"> km²</span>';
-      $('sim-obs-d').textContent = 'nevats el ' + dataCat(actual.data) + (o.cota ? ', cota ≈\u00a0' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
+      $('sim-obs-d').textContent = 'nevats ' + dEl('el', dataCat(actual.data)) + (o.cota ? ', cota ' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
     } else {
       $('sim-obs').textContent = '–'; $('sim-obs-d').textContent = '';
     }
     var b = $('sim-avui');
     b.disabled = !(o && o.cota);
-    b.title = o && o.cota ? 'Posa la cota que va veure el satèl·lit el ' + dataCat(actual.data) : actual ? 'El ' + dataCat(actual.data) + ' la neu no cobria prou terreny per calcular-ne la cota' : '';
+    b.title = o && o.cota ? 'Posa la cota que va veure el satèl·lit ' + dEl('el', dataCat(actual.data)) : actual ? dEl('El', dataCat(actual.data)) + ' la neu no cobria prou terreny per calcular-ne la cota' : '';
     hipso();
   }
 

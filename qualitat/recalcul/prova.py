@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prova del recàlcul sense Earth Engine amb imatges inventades (no baixa res)."""
+import json
 import os
 import sys
 import tempfile
@@ -54,6 +55,16 @@ nuvol = {k: np.full_like(a, {'SCL': 9, 'B11': 4500}.get(k, 6000)) for k, a in im
 _, vist2, neu2 = motor.calcula({'A': im, 'B': nuvol}, c)
 prova('una segona passada ennuvolada no tapa la primera', (neu2 == neu).all() and (vist2 == vist).all())
 
+# ---- el vel prim (cirrus, classe 10): el terreny s'hi veu, i no pot tapar només les valls (Andorra, 24-XII-2026)
+# Tampoc quan l'SCL en diu «núvol» (classes 8 i 9), com a les valls de la Catalunya Nord del mateix dia
+vel = {k: np.full((3, 4), x, 'uint16') for k, x in {'B03': 1100, 'B04': 1000, 'B08': 2100, 'B11': 1500}.items()}
+vel['SCL'] = np.array([[8] * 4, [9] * 4, [10] * 4], 'uint8')
+prova('sota un vel prim el terreny fosc es veu, digui el que digui l\'SCL', not motor.es_nuvol(vel).any() and motor.visible(vel, motor.ndsi_de(vel)).all())
+vel['B03'][:, 2:] = 4000; vel['B11'][:, 2:] = 3500              # mitja imatge amb núvols de debò, clars
+prova('un núvol de debò, clar, sí que tapa', motor.es_nuvol(vel)[:, 2:].all() and not motor.es_nuvol(vel)[:, :2].any())
+vel['SCL'][:] = 5
+prova('un terreny clar que l\'SCL no dona per núvol no ho és', not motor.es_nuvol(vel).any())
+
 # ---- el llindar es llegeix del càlcul del web: si baixa a 0,4, la reserva el segueix sense tocar res aquí
 vell = motor.web.PAR
 motor.web.PAR = dict(vell, ndsi=0.4)
@@ -86,6 +97,28 @@ for merc in (False, True):
     m = mapes.Marc(1.46, 42.47, 1.54, 42.53, 800, mercator=merc)
     f, k = np.nonzero(m.mostra(quadrat, g, mapes.Resampling.nearest))
     prova('mapa: posició %s' % m.crs, abs(f.mean() - m.forma[0] / 2) < 2 and abs(k.mean() - 400) < 2)
+
+# ---- la capa d'una altra regió: on la passada no arriba s'ha de pintar com a no vist, no deixar-ho com si no hi hagués neu
+with tempfile.TemporaryDirectory() as d:
+    buit = {k: np.full((500, 500), v, 'uint16') for k, v in
+            {'B02': 1000, 'B03': 1000, 'B04': 1000, 'B08': 2000, 'B11': 2500, 'SCL': 4}.items()}
+    for v in buit.values():
+        v[:, :250] = 0                      # la meitat oest queda fora de la imatge
+    v5, n5 = np.zeros((500, 500), bool), np.zeros((500, 500), bool)
+    v5[:, 250:] = True
+    lat, lon = [42.47, 42.53], [1.46, 1.54]
+    marc = [[lon[0], lat[0]], [lon[1], lat[0]], [lon[1], lat[1]], [lon[0], lat[1]], [lon[0], lat[0]]]
+    f = os.path.join(d, 'zones.geojson')
+    with open(f, 'w', encoding='utf-8') as s:
+        json.dump({'features': [{'geometry': {'type': 'Polygon', 'coordinates': [marc]}}]}, s)
+    g5 = dict(g, zona=np.ones((500, 500), 'uint8'), noms=['Prova'], bosc=np.zeros((500, 500), 'uint8'), aigua=np.zeros((500, 500), bool))
+    m5 = mapes.fes_mapes('2026-12-24', {'A': buit}, v5, n5, g5, d, f_zones=f)
+    k = np.array(mapes.Image.open(os.path.join(d, 'dades', 'mapa_neu_capa.png')))
+    prova('mapa d\'una regió: fora de la imatge té el seu color, ni núvol ni sense neu', k[:, :1300].min() == k[:, :1300].max() == mapes.FORA
+          and k[:, 1700:].max() == 0 and m5.get('fora_color') is True)
+    # Les pàgines desades als mòbils encara l'han de llegir com a «no es veu» (r > 150, g > 120, b < 140), mai com a sense neu
+    r5, g5_, b5, a5 = mapes.PALETA[mapes.FORA]
+    prova('el color de fora encara es llegeix com a «no es veu»', r5 > 150 and g5_ > 120 and b5 < 140 and a5 > 40 and mapes.PALETA[mapes.FORA] != mapes.PALETA[mapes.DUBTE])
 
 # ---- retall i reducció de 10 m a 20 m
 with tempfile.TemporaryDirectory() as d:

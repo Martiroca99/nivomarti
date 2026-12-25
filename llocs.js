@@ -109,7 +109,9 @@
         var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), dalt = r.grups[r.grups.length - 1];
         var tot = v[v.length - 1] === 0 && v[0] === 0;
         val.textContent = tot ? t.gens : '≈\u00a0' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + '\u00a0cm';
-        det.textContent = t.que + t.marge.replace('{0}', dalt.p10).replace('{1}', dalt.p90) + ' ';
+        // De quan són les lectures: la pàgina ja escrita en diu el dia, i la xifra d'ara també l'ha de dir
+        var quan = new Date(r.t).toLocaleString({ ca: 'ca', es: 'es', en: 'en-GB' }[document.documentElement.lang] || 'ca', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+        det.textContent = t.que + t.marge.replace('{0}', dalt.p10).replace('{1}', dalt.p90) + (t.quan && isFinite(r.t) ? t.quan.replace('{0}', quan) : '') + ' ';
         var a = document.createElement('a');
         a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
         det.appendChild(a);
@@ -174,7 +176,7 @@
       if (L0.calca) { punts.forEach(function (p) { if (!calca && p.d >= L0.calca.d) { calca = { lat: p.lat, lon: p.lon, alt: L0.calca.alt }; } }); }
       var fes = function () { window.GpxNeu.desa({ nom: L0.nom, data: L0.data, punts: punts, calca: calca, fitxer: bg.getAttribute('data-gpx-neu') }); };
       if (window.GpxNeu) { fes(); return; }
-      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=4'; sc.onload = fes;
+      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=5'; sc.onload = fes;
       sc.onerror = function () { location.href = bg.getAttribute('href'); };
       document.head.appendChild(sc);
     });
@@ -189,7 +191,7 @@
     // bpa.js: grau i vigència del butlletí, la mateixa regla a tot el web
     new Promise(function (ok, ko) {
       if (window.Bpa) { ok(); return; }
-      var sc = document.createElement('script'); sc.src = 'bpa.js?v=2'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'bpa.js?v=3'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
     }).then(function () { return fetch('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + Bpa.avui() + ';1'); }).then(function (r) { return r.json(); }).then(function (llista) {
       var hi = Bpa.vigents(llista).filter(function (x) { return zones.indexOf(norm(x.nom_zona).slice(0, 8)) >= 0; })
         .sort(function (a, b) { return Bpa.grau(b) - Bpa.grau(a); });
@@ -211,6 +213,8 @@
             if (q && Bpa.frase(q)) { l.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(q)); }
           });
         } else if (det && Bpa.frase(z)) { det.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(z)); }
+        var em = Bpa.emissio(hi);      // de quin butlletí surt el grau
+        if (det && em) { var le = document.createElement('span'); le.className = 'rt-bpa-emes'; le.style.display = 'block'; le.setAttribute('translate', 'no'); le.textContent = em; det.appendChild(le); }
       } else { valor.textContent = z ? L0.sense_grau : L0.no_bpa; }
     }).catch(function (e) {
       var cad = window.Bpa ? Bpa.motiu(e) : '', det = bpa.querySelector('.detall');
@@ -341,8 +345,8 @@
     fons.once('load', llest); setTimeout(llest, 8000);
     if (L0.m) { mapa.fitBounds(L0.m, { padding: [18, 18] }); } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18] }); } else { mapa.setView([L0.lat, L0.lon], 13.5); }
     fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-      // Sense núvols a l'àmbit, la llegenda no n'anuncia
-      if (a.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
+      // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res)
+      if (window.partNoVista && window.partNoVista(a)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
       if (a.mapa && a.mapa.capes && window.capaNeu) {
         // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
         var neu = window.capaNeu(a.mapa, { noms: true, opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);

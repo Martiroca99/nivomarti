@@ -48,8 +48,8 @@ T = {
         'g': 'Aquest hivern i els altres', 'g_un': 'Hivern {0}', 'compara': 'Compara amb l\'hivern', 'cap': 'cap',
         'l_ara': 'hivern {0}', 'l_med': 'mediana dels altres', 'l_franja': 'el més habitual', 'l_rang': 'del que menys al que més',
         'g_peu': 'Gruix del migdia, en centímetres. {0}Toca el gràfic per llegir un dia.', 'g_peu_1': 'La franja va del gruix més baix al més alt de cada dia en els altres hiverns. ', 'g_peu_r': 'L\'exterior va del gruix més baix al més alt de cada dia en els altres hiverns. ', 'g_peu_f': 'La franja interior és on cauen la meitat dels hiverns. ',
-        'r': 'Rècords de gruix', 'r_max': 'Màxim des del {0}', 'r_ara': 'Màxim d\'aquest hivern', 'r_ara_d': '{0} · el {1}\u00a0% del rècord', 'r_dia': 'Màxim un {0}', 'r_dia_d': 'hivern {0}',
-        'r_prop': 'Qui s\'hi ha acostat més', 'r_prop_f': 'L\'hivern que més s\'hi ha acostat és el {0}: {1}\u00a0cm el {2}, {3}\u00a0cm menys.', 'r_nou': 'Aquest hivern ja té el rècord.',
+        'r': 'Rècords de gruix', 'r_max': 'Màxim des del {0}', 'r_ara': 'Màxim d\'aquest hivern', 'r_ara_d': '{0} · {1}\u00a0% del rècord', 'r_dia': 'Màxim un {0}', 'r_dia_d': 'hivern {0}',
+        'r_prop': 'Qui s\'hi ha acostat més', 'r_prop_f': 'L\'hivern que més s\'hi ha acostat és el {0}: {1}\u00a0cm el {2}, {3}\u00a0cm menys.', 'r_empat': 'L\'hivern {0} el va igualar: {1}\u00a0cm el {2}.', 'r_nou': 'Aquest hivern ja té el rècord.',
         'r_pocs1': 'Amb un sol hivern de dades acabat, un rècord encara no diu res.', 'r_pocs': 'Amb {0} hiverns de dades, un rècord encara diu poc.', 'r_peu': 'Els màxims són del gruix del migdia, no d\'una lectura solta. L\'estació pot ser més antiga que les dades obertes, que comencen el {0}.', 'r_min': 'com a mínim',
         'd': 'Dies amb neu a terra', 'd_f': 'Aquest hivern, {0} de {1} dies amb {2}\u00a0cm o més, fins al {3}. ', 'd_m': 'A la mateixa data, la mediana dels altres {0} hiverns és de {1} dies.', 'd_tot': ' De l\'1 de novembre al {2}, l\'hivern típic en té {0} de {1}.',
         't_h': 'Hivern', 't_max': 'Màxim', 't_dia': 'Dia', 't_neu': 'Dies amb neu', 't_dades': 'Dies amb dades', 't_cap': 'Tots els hiverns',
@@ -95,8 +95,8 @@ T = {
         'g': 'Este invierno y los demás', 'g_un': 'Invierno {0}', 'compara': 'Compara con el invierno', 'cap': 'ninguno',
         'l_ara': 'invierno {0}', 'l_med': 'mediana de los demás', 'l_franja': 'lo más habitual', 'l_rang': 'del que menos al que más',
         'g_peu': 'Espesor del mediodía, en centímetros. {0}Toca el gráfico para leer un día.', 'g_peu_1': 'La franja va del espesor más bajo al más alto de cada día en los demás inviernos. ', 'g_peu_r': 'La exterior va del espesor más bajo al más alto de cada día en los demás inviernos. ', 'g_peu_f': 'La franja interior es donde cae la mitad de los inviernos. ',
-        'r': 'Récords de espesor', 'r_max': 'Máximo desde {0}', 'r_ara': 'Máximo de este invierno', 'r_ara_d': '{0} · el {1}\u00a0% del récord', 'r_dia': 'Máximo un {0}', 'r_dia_d': 'invierno {0}',
-        'r_prop': 'Quién se ha acercado más', 'r_prop_f': 'El invierno que más se ha acercado es el {0}: {1}\u00a0cm el {2}, {3}\u00a0cm menos.', 'r_nou': 'Este invierno ya tiene el récord.',
+        'r': 'Récords de espesor', 'r_max': 'Máximo desde {0}', 'r_ara': 'Máximo de este invierno', 'r_ara_d': '{0} · {1}\u00a0% del récord', 'r_dia': 'Máximo un {0}', 'r_dia_d': 'invierno {0}',
+        'r_prop': 'Quién se ha acercado más', 'r_prop_f': 'El invierno que más se ha acercado es el {0}: {1}\u00a0cm el {2}, {3}\u00a0cm menos.', 'r_empat': 'El invierno {0} lo igualó: {1}\u00a0cm el {2}.', 'r_nou': 'Este invierno ya tiene el récord.',
         'r_pocs1': 'Con un solo invierno de datos terminado, un récord todavía no dice nada.', 'r_pocs': 'Con {0} inviernos de datos, un récord todavía dice poco.', 'r_peu': 'Los máximos son del espesor del mediodía, no de una lectura suelta. La estación puede ser más antigua que los datos abiertos, que empiezan en {0}.', 'r_min': 'como mínimo',
         'd': 'Días con nieve en el suelo', 'd_f': 'Este invierno, {0} de {1} días con {2}\u00a0cm o más, hasta el {3}. ', 'd_m': 'En la misma fecha, la mediana de los otros {0} inviernos es de {1} días.', 'd_tot': ' Del 1 de noviembre al {2}, el invierno típico tiene {0} de {1}.',
         't_h': 'Invierno', 't_max': 'Máximo', 't_dia': 'Día', 't_neu': 'Días con nieve', 't_dades': 'Días con datos', 't_cap': 'Todos los inviernos',
@@ -143,7 +143,7 @@ T = {
         'l_ara': 'winter {0}', 'l_med': 'median of the others', 'l_franja': 'most usual', 'l_rang': 'from lowest to highest',
         'g_peu': 'Midday depth, in centimetres. {0}Tap the chart to read a day.', 'g_peu_1': 'The band runs from the lowest to the highest depth of each day in the other winters. ', 'g_peu_r': 'The outer one runs from the lowest to the highest depth of each day in the other winters. ', 'g_peu_f': 'The inner band is where half of the winters fall. ',
         'r': 'Depth records', 'r_max': 'Maximum since {0}', 'r_ara': 'Maximum this winter', 'r_ara_d': '{0} · {1}\u00a0% of the record', 'r_dia': 'Maximum on {0}', 'r_dia_d': 'winter {0}',
-        'r_prop': 'Closest to the record', 'r_prop_f': 'The winter that came closest is {0}: {1}\u00a0cm on {2}, {3}\u00a0cm less.', 'r_nou': 'This winter already holds the record.',
+        'r_prop': 'Closest to the record', 'r_prop_f': 'The winter that came closest is {0}: {1}\u00a0cm on {2}, {3}\u00a0cm less.', 'r_empat': 'The winter of {0} equalled it: {1}\u00a0cm on {2}.', 'r_nou': 'This winter already holds the record.',
         'r_pocs1': 'With a single complete winter of data, a record says nothing yet.', 'r_pocs': 'With {0} winters of data, a record does not say much yet.', 'r_peu': 'Maximums are for the midday depth, not for a single reading. The station may be older than the open data, which start in {0}.', 'r_min': 'at least',
         'd': 'Days with snow on the ground', 'd_f': 'This winter, {0} of {1} days with {2}\u00a0cm or more, up to {3}. ', 'd_m': 'By the same date, the median of the other {0} winters is {1} days.', 'd_tot': ' From 1 November to {2}, a typical winter has {0} of {1}.',
         't_h': 'Winter', 't_max': 'Maximum', 't_dia': 'Day', 't_neu': 'Days with snow', 't_dades': 'Days with data', 't_cap': 'All winters',
@@ -387,7 +387,8 @@ def bloc_records(R, l):
     segon = next((r for r in fs if r is not top and r is not ara), None)
     if segon and len(R['altres']) >= 3:
         q = segon
-        p.append(f(t['r_prop_f'], temp_txt(q['any']), nf(q['max'], l), llarga(q['dia'], l), nf(top['max'] - q['max'], l)))
+        dif = top['max'] - q['max']
+        p.append(f(t['r_prop_f' if dif else 'r_empat'], temp_txt(q['any']), nf(q['max'], l), llarga(q['dia'], l), nf(dif, l)))
     if len(R['altres']) < MIN_FRANJA:
         p.append(t['r_pocs1'] if len(R['altres']) == 1 else f(t['r_pocs'], len(R['altres'])))
     p = ' '.join(p)

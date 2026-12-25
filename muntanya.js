@@ -3,6 +3,7 @@
 // (XEMA, BPA, Projecte 4 Estacions, Open-Meteo). No cal cap pas nou al workflow.
 (function () {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var XEMA_DADES = 'nzvn-apee', XEMA_ESTACIONS = 'yqwd-vj5e', V_GRUIX = '38';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
@@ -61,7 +62,7 @@
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nfl(x) { var k = LW.loc, f = (nfl.c || (nfl.c = {}))[k] || (nfl.c[k] = new Intl.NumberFormat(LW.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function dataL(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
-  function cotaText(t) { return /^\d+ m$/.test(t || '') ? '≈\u00a0' + nfl(cota50(parseInt(t, 10))) + '\u00a0m' : (LW.textos[t] || t || '').replace(/(\d) %/g, '$1\u00a0%'); }
+  function cotaText(t) { return /^\d+ m$/.test(t || '') ? nfl(cota50(parseInt(t, 10))) + '\u00a0m' : (LW.textos[t] || t || '').replace(/(\d) %/g, '$1\u00a0%'); }
   function frIdx(p) { return p == null ? 0 : p >= 70 ? 1 : p >= 40 ? 2 : p >= 15 ? 3 : 4; }
   function noTrad() { for (var i = 0; i < arguments.length; i++) { var el = $(arguments[i]); if (el) { el.setAttribute('translate', 'no'); } } }
 
@@ -313,10 +314,11 @@
     if (or && z.orient && z.orient[or]) { return { cota: z.orient[or].cota, text: z.orient[or].cota_text, or: or }; }
     return { cota: z.cota, text: z.cota_text, or: null };
   }
+  var FORA_MAX_KM = 1.5;  // un cim de carena arran del límit s'assembla a la zona del costat; més lluny (Andorra, França), la xifra seria la d'un altre lloc
   var MAX_TAPAT = 50;     // si els núvols tapen més d'aquest % de l'entorn, el que se'n veu no el representa
   function avalua(ll) {
     var z = zonaDe(ll.lat, ll.lon);
-    if (ll.sensealt) { return { zona: z, franja: null, local: null, pct: null }; }   // sense altitud no s'inventa cap xifra
+    if (ll.sensealt || (!z.dins && z.km > FORA_MAX_KM)) { return { zona: z, franja: null, local: null, pct: null }; }   // sense altitud no s'inventa cap xifra
     var loc = z.dins ? neuLocal(ll.lat, ll.lon, 500) : null;
     // Més de la meitat de l'entorn sota els núvols: no compta, i només val la franja (scripts/llocs.py, la mateixa regla)
     var tapat = loc && loc.dubte > MAX_TAPAT ? loc.dubte : 0; if (tapat) { loc = null; }
@@ -464,7 +466,7 @@
     var c = ll.sensealt ? null : cotaZona(z.nom, ll.or);
     if (c && c.cota) {
       var dif = Math.round((ll.alt - cota50(c.cota)) / 10) * 10;
-      $('k-cota').textContent = '≈\u00a0' + nf(cota50(c.cota)) + '\u00a0m';
+      $('k-cota').textContent = nf(cota50(c.cota)) + '\u00a0m';
       $('k-cota-d').textContent = (c.or ? fw(LW.vessants, LW.or[c.or]) + ' · ' : '') + fw({ ca: dif >= 0 ? 'el lloc és {0}\u00a0m per sobre' : 'el lloc és {0}\u00a0m per sota', es: dif >= 0 ? 'el lugar está {0}\u00a0m por encima' : 'el lugar está {0}\u00a0m por debajo', en: dif >= 0 ? 'the place is {0}\u00a0m above' : 'the place is {0}\u00a0m below' }[LANG] || '', nfl(Math.abs(dif)));
     } else {
       $('k-cota').textContent = ll.sensealt ? '–' : 'Sense cota';
@@ -596,7 +598,7 @@
           plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
             tooltip: { filter: function (it) { return it.datasetIndex !== 1; },
               callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; },
-                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ≈\u00a0' + nfl(cota50(c.raw.y)) + '\u00a0m'; } } } },
+                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ' + nfl(cota50(c.raw.y)) + '\u00a0m'; } } } },
           scales: { x: { type: 'time', min: ini, max: fi, time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
                     y: { min: TERRA, max: SOSTRE, afterBuildTicks: function (ax) { ax.ticks = [1000, 1500, 2000, 2500, 3000].map(function (v) { return { value: v }; }); }, ticks: { color: s.c, callback: function (v) { return nfl(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
       };
@@ -679,7 +681,7 @@
         .filter(function (t) { return t[1] && String(t[1]).trim(); })
         .map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + Bpa.text(String(t[1]).trim()) + '</span></p>'; }).join(''); if (txt) { txt += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
       $('f-bpa').innerHTML = '<div class="bpa-grau">' + (g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + GRAUS[g][1] : '') + '">' + g + '</div>' : '<div class="num g0">–</div>') +
-        '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + esc(z.nom_zona) + ' · butlletí del ' + dataCat(z.databutlleti || avui) + '</span></div></div>' +
+        '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + esc(z.nom_zona) + ' · butlletí ' + dEl('del', dataCat(z.databutlleti || avui)) + '</span></div></div>' +
         (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + (txt ? '<details class="plec"><summary>Llegeix el butlletí</summary>' + txt + '</details>' : '') +
         '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
       document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));   // el dia de la sortida (assistent.js) hi posa el d'un altre dia
@@ -709,10 +711,11 @@
   var REFUGIS_MAX_KM = 25, REFUGIS_N = 3, refugisDades = null;
   function refugis(ll) {
     var cont = $('f-refugis');
-    if (!refugisDades) { refugisDades = json('dades/refugis.json').then(function (r) { return r.refugis || []; }).catch(function () { refugisDades = null; return []; }); }
+    if (!refugisDades) { refugisDades = json('dades/refugis.json').then(function (r) { return r.refugis || []; }).catch(function () { refugisDades = null; return null; }); }
     Promise.all([refugisDades, llP]).then(function (d) {
       var llista = d[0];
       if (actualLloc !== ll) { return; }
+      if (!llista) { cont.innerHTML = '<p class="carregant error">No s\'ha pogut carregar la llista de refugis. Torna-ho a provar més tard.</p>'; return; }
       var a_prop = llista.map(function (r) { return { r: r, km: km(ll.lat, ll.lon, r[1], r[2]) }; })
         .filter(function (x) { return x.km <= REFUGIS_MAX_KM; })
         .sort(function (a, b) { return a.km - b.km; }).slice(0, REFUGIS_N);
@@ -839,8 +842,8 @@
   function carregaSerie() { serieP = serieP || dadesNeu.serie().then(function (d) { D.serie = d; return d; }); return serieP; }
   Promise.all([json('dades/actual.json'), json('dades/zones.geojson')]).then(function (r) {
     actual = r[0]; D.zones = r[1];
-    // Si la imatge no té cap núvol a l'àmbit, la llegenda no l'anuncia (com a la portada)
-    if (actual.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
+    // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res), com a la portada
+    if (window.partNoVista && window.partNoVista(actual)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
     $('m-data-sat').textContent = dataCat(actual.data);
     return carregaPixels();
   }).then(function () {

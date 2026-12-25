@@ -18,7 +18,10 @@ FONTS
     mateixes dades que dades/validacio_parelles.csv) i zona de cada estació (dades/validacio_productes.json).
 
 MÈTODE
-  1. Superfície nevada diària S(d) = Σ_z (% nevat_z(d) / 100) × àrea_z, per a les 7 zones (= Tota l'àrea).
+  1. Superfície nevada diària S(d) = Σ_z (% nevat_z(d) / 100) × àrea_z, per a les 7 zones.
+     Des de la temporada CORREGIDA_DES (2026-27), la sèrie és la corregida amb VIIRS (scripts/clima_viirs.py) i S(d) és
+     la de Tota l'àrea, la mateixa que dibuixa clima.html: així els km² de l'episodi i els de la pàgina són els mateixos.
+     Les temporades anteriors (també 2024-25 i 2025-26) continuen amb la de MODIS sense corregir.
   2. Soroll: canvis S(j) − S(i) entre dos dies clars separats L = 1..7 dies (de novembre a maig), en períodes en
      què cap zona té més de 0,5 mm/dia de neu caiguda ERA5-Land (del dia abans d'i fins a j). Sense nevada, la
      superfície no pot créixer de debò: el que creix és soroll (núvols mal classificats, interpolació).
@@ -82,6 +85,7 @@ L_REF = 3              # dies de la finestra de referència del llindar de nevad
 ESTRENY = 0.9          # la finestra s'estreny mentre conservi el 90 % del canvi
 DIPOL = 1 / 3          # |dipol| per sobre: entrada atlàntica o mediterrània
 ZONES_GENERAL = 6      # zones afectades (de 7) perquè sigui general
+CORREGIDA_DES = 2026   # primera temporada amb la sèrie corregida amb VIIRS (vegeu MÈTODE, 1)
 S2_DIES = 10           # dies màxims entre la neu i la imatge Sentinel-2
 S2_NUVOLS = 50         # % sense dades màxim d'una imatge Sentinel-2
 S2_SOROLL_KM2 = 124    # p90 del soroll entre imatges Sentinel-2 (validacio_productes.json, si no hi és)
@@ -118,6 +122,9 @@ class Temporada:
         self.pz = {z: [None if x is None else x / 100 * arees[z]['total'] for x in m[z]['total']] for z in zones}
         self.S = [None if any(self.pz[z][i] is None for z in zones) else sum(self.pz[z][i] for z in zones)
                   for i in range(self.n)]
+        if self.any >= CORREGIDA_DES:       # la sèrie de tota l'àrea, la de la pàgina, i no la suma de zones
+            tot = m[TOT]['total']
+            self.S = [None if s is None or tot[i] is None else tot[i] / 100 * arees[TOT]['total'] for i, s in enumerate(self.S)]
         self.era = t['era5']
         self.iso = (t.get('xema') or {}).get('isoterma') or []
 
@@ -382,7 +389,7 @@ def main():
             t = json.load(fh)
         if t.get('exemple') or not t.get('modis'):
             continue
-        temps.append(Temporada(original(t), resum['arees_km2'], zones))
+        temps.append(Temporada(t if t['temporada'] >= CORREGIDA_DES else original(t), resum['arees_km2'], zones))
     per_l, per_z = soroll(temps)
     llindar_neu = pctl(per_l[L_REF], P_NEU)
     llindar_fusio = {L: pctl(v, P_FUSIO) for L, v in per_l.items()}

@@ -76,8 +76,20 @@
   function mercY(lat) { var r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); }
 
   // Relleu: peces de 512 x 512 (altitud = R * 256 + G)
+  // Dos models, com a punt.js: el del Pirineu català i Andorra i, on aquest no arriba, el de les altres regions
   function relleu(caixa) {
-    return un('dades/relleu/index.json').then(function (idx) {
+    return Promise.all(['dades/relleu/', 'dades/relleu/regions/'].map(function (dir) {
+      return relleuDe(dir, caixa).catch(function (e) { if (dir === 'dades/relleu/') { throw e; } return null; });
+    })).then(function (m) {
+      var a = m[0], b = m[1];
+      if (!b) { return a; }
+      var alt = function (lat, lon) { return a(lat, lon) || b(lat, lon); };
+      alt.b = function (lat, lon) { return a.b(lat, lon) || b.b(lat, lon); };
+      return alt;
+    });
+  }
+  function relleuDe(dir, caixa) {
+    return un(dir + 'index.json').then(function (idx) {
       var P = idx.peca, x0 = Math.floor((caixa.oest - idx.oest) / idx.pas_lon), x1 = Math.ceil((caixa.est - idx.oest) / idx.pas_lon);
       var y0 = Math.floor((idx.nord - caixa.nord) / idx.pas_lat), y1 = Math.ceil((idx.nord - caixa.sud) / idx.pas_lat);
       var claus = [];
@@ -88,7 +100,7 @@
       }
       var peces = {};
       return Promise.all(claus.map(function (k) {
-        return imatge('dades/relleu/r_' + k + '.webp').then(function (im) {
+        return imatge(dir + 'r_' + k + '.webp').then(function (im) {
           var p = pixels(im), a = new Int16Array(p.w * p.h);
           for (var i = 0; i < a.length; i++) { a[i] = p.d[i * 4] * 256 + p.d[i * 4 + 1]; }
           peces[k] = { w: p.w, a: a };
