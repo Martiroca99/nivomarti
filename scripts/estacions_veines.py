@@ -45,7 +45,8 @@ DIES, MAX, ALT_MIN = 4, 600, 1400
 MARC = (42.08, 43.20, -1.90, 3.00)         # latituds i longituds: tot el Pirineu
 
 PASTUIRA = {'codi': 'pastuira', 'nom': 'Pastuïra', 'alt': 2000, 'lat': 42.4209, 'lon': 2.2697, 'font': 'icgc', 'manual': True}
-NOMS_AEMET = {'9839V': 'Cerler-Cogulla'}   # les altres surten amb el nom que els dona AEMET
+NOMS_AEMET = {'9195C': 'Astún · la Raca', '9445L': 'Formigal · Sarrios', '9451F': 'Panticosa · Petrosos', '9590D': 'Cap de Rec', '9677': "Port Ainé · l'Orri",
+              '9814I': 'Torla · el Cebollar', '9839V': 'Cerler-Cogulla', '9988B': 'Cap de Vaquèira'}   # les altres surten amb el nom que els dona AEMET
 # Coordenades i altitud de la fitxa de cada telenivòmetre
 TELENIVOMETRES = {
     'N006': ('Ordiceto', 2380, 42.6685, 0.2768),
