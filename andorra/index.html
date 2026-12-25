@@ -1069,6 +1069,7 @@ quanScripts(function () {
     var z = ((actual || {}).zones || {})[zona], f = ((actual || {}).fora || {})[zona] || 0;
     return !!z && f >= 1 && f >= z.pct_sense_dades / 2;
   }
+  function llegendaFora() { document.getElementById('ll-dubte').lastChild.textContent = ' No es veu: núvol o fora de la imatge'; }
   function estimatsOn(zona) { return foraImatge(zona) ? 'estimats on no arriba la imatge' : 'estimats sota núvols'; }
   // Darrera vista clara d'una zona: la imatge més nova on els núvols no tapaven més de la meitat de la zona
   function vistaClara(zona) {
@@ -2640,7 +2641,7 @@ quanScripts(function () {
       document.getElementById('mapa-fora').parentNode.hidden = false;
       document.getElementById('mapa-fora').textContent = 'Fora de l\'àmbit';
       document.getElementById('ll-dubte').hidden = !!(actual && actual.visible >= 100);
-      if (foraImatge(ZONA_TOTA)) { document.getElementById('ll-dubte').lastChild.textContent = ' No es veu: núvol o fora de la imatge'; }
+      if (foraImatge(ZONA_TOTA)) { llegendaFora(); }
       document.getElementById('mapa-ajuda').hidden = false;
       document.getElementById('mapa-peu-estatic').hidden = true;
       document.getElementById('mapa-neu').classList.add('interactiu');
@@ -2945,6 +2946,7 @@ quanScripts(function () {
           if (!rs.length) { return; }
           rs.forEach(function (r) { limRegions.extend(r.actual.mapa.limits); }); limitaMobil();
           if (rs.some(function (r) { return r.actual.visible < 100; })) { document.getElementById('ll-dubte').hidden = false; }
+          if (rs.some(function (r) { return Object.keys(r.actual.fora || {}).length; })) { llegendaFora(); }   // una passada que no cobreix tota la regió
           var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data; }), peu = document.getElementById('mapa-regions');
           peu.hidden = !altres.length;
           peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>'; }).join(' · ');
