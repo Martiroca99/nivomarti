@@ -22,6 +22,9 @@ Si s'atura:
 - **Fotos del web**: WebP, i a la mida en què es veuen. Generar-les un sol cop, quan ja són definitives: cada versió compta sencera.
 - **El fitxer gros ja és en un commit de la branca**: cal refer la branca sense aquell commit; esborrar-lo després no serveix.
 - **El pes és volgut**: una línia `Pes-acceptat: <motiu>` al missatge d'un commit.
+- **Moltes pàgines generades de nou diverses vegades**: les versions intermèdies compten, però en fusionar-ho en un sol commit no
+  entren a `main`. El pes de debò, abans d'acceptar-lo:
+  `C=$(git commit-tree HEAD^{tree} -p origin/main -m x); printf '%s\n^%s\n' $C origin/main | git pack-objects --revs --thin --stdout -q | wc -c`.
 
 ## Què no es publica
 

@@ -58,7 +58,8 @@
     // neu_ha és només la neu vista: amb setmanes tapades no és el total del Pirineu
     var pv = f.vist != null ? Math.round(f.vist * 100) : 100;
     el('tl-xifra').textContent = pocVista(f) ? '· massa núvols: només es veia el ' + pv + '\u00a0% del terreny'
-      : f.neu_ha == null ? '' : pv < VIST_TOT ? '· almenys ' + km2(f.neu_ha) + '\u00a0km² amb neu (es veia el ' + pv + '\u00a0% del terreny)' : '· ' + km2(f.neu_ha) + '\u00a0km² amb neu';
+      // El de la darrera imatge és el total de la targeta: la part tapada ja hi va estimada
+      : f.neu_ha == null ? '' : f.ara && pv < 100 ? '· ' + km2(f.neu_ha) + '\u00a0km² amb neu (estimació; es veia el ' + pv + '\u00a0% del terreny)' : pv < VIST_TOT ? '· almenys ' + km2(f.neu_ha) + '\u00a0km² amb neu (es veia el ' + pv + '\u00a0% del terreny)' : '· ' + km2(f.neu_ha) + '\u00a0km² amb neu';
     var lent = setTimeout(function () { if (torn === demanat) { el('tl-carrega').hidden = false; } }, 250);
     carrega(fitxer(f)).then(function (u) {
       if (torn !== demanat) { return; }

@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/en.js?v=e5da0a59"></script>
+  <script src="i18n/en.js?v=26b39ab7"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>Snow depth at Coll Ordino (1,901 m): now and history</title>
   <meta name="description" content="Snow depth at Coll Ordino (1,901 m): 24 cm (24 December 2026). Maximum since 2021: 125 cm (15 February 2026). Comparison with other winters, days with snow on the ground and reliability.">
@@ -37,7 +37,7 @@
   if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
-    <link rel="stylesheet" href="estil.min.css?v=0ec7785f">
+    <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/gruix/coll-ordino.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/gruix/coll-ordino.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/gruix/coll-ordino.html">
@@ -509,20 +509,23 @@ var REAL = {
 ca: { b: 'Què és real en aquest paisatge?', t: 'Què és real en aquest paisatge',
 c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta, la claror de la lluna sobre la neu i, a la pantalla d\'entrada, els estels del cel del nord.',
 d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
+s: '<b>Dades</b>: sense cota de neu a la imatge Sentinel-2 {img}, perquè la neu no cobreix la meitat del terreny a cap altitud de manera seguida. La del dibuix només es posa als cims més alts. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
 i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, els estels de la capçalera i els estels fugaços de les nits de pluja d\'estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
-del: 'del {d} ({c}\u00a0m)', ult: 'més recent', tanca: 'Tanca',
+del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', ult: 'més recent', tanca: 'Tanca',
 mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'] },
 es: { b: '¿Qué es real en este paisaje?', t: 'Qué es real en este paisaje',
 c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer, la claridad de la luna sobre la nieve y, en la pantalla de entrada, las estrellas del cielo del norte.',
 d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
+s: '<b>Datos</b>: sin cota de nieve en la imagen Sentinel-2 {img}, porque la nieve no cubre la mitad del terreno a ninguna altitud de manera seguida. La del dibujo solo se pone en las cimas más altas. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
 i: '<b>Ilustración</b>: los colores, la forma de las nubes y de la niebla, las estrellas de la cabecera y las fugaces de las noches de lluvia de estrellas. La silueta es el relieve real visto desde el sur, con la altura exagerada unas 6-8 veces; el sol y la luna van en su dirección real, pero más cerca de las crestas.',
-del: 'del {d} ({c}\u00a0m)', ult: 'más reciente', tanca: 'Cerrar',
+del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', ult: 'más reciente', tanca: 'Cerrar',
 mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'] },
 en: { b: 'What is real in this landscape?', t: 'What is real in this landscape',
 c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset, the moonlight on the snow and, on the entry screen, the stars of the northern sky.',
 d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
+s: '<b>Data</b>: no snow line in the Sentinel-2 image {img}, because the snow does not steadily cover half of the terrain at any altitude. The snow drawn here is only on the highest peaks. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
 i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, the stars in the header and the shooting stars on meteor-shower nights. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
-del: 'of {d} ({c}\u00a0m)', ult: 'most recent', tanca: 'Close',
+del: 'of {d} ({c}\u00a0m)', dels: 'of {d}', ult: 'most recent', tanca: 'Close',
 mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
 };
 (function () {
@@ -534,17 +537,19 @@ bt.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="
 pn.className = 'cel-real'; pn.id = 'cel-real'; pn.hidden = true; pn.setAttribute('role', 'region'); pn.setAttribute('aria-label', x.t);
 h.appendChild(bt); h.appendChild(pn);
 function omple() {
-var img = x.ult, dc = null;
+var img = x.ult, dc = null, sense = false;
 try { dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); } catch (err) { dc = null; }
 var q = /[?&]cota=(\d{3,4})/.exec(location.search);
 if (q) dc = { cota: +q[1] };
 if (dc && dc.cota) {
 var m = dc.data ? /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dc.data) : null, c = Math.round(dc.cota / 10) * 10;
+sense = dc.sense === true || (dc.sense == null && !q && (dc.cota === 3100 || dc.cota === 3300));
 var dt = m ? +m[3] + ' ' + x.mes[+m[2] - 1] : '';
 var cs = String(c).replace(/(\d)(\d{3})$/, '$1' + (l === 'en' ? ',' : '.') + '$2');
-img = dt ? x.del.replace('{d}', dt).replace('{c}', cs) : '(' + cs + '\u00a0m)';
+if (sense) { img = dt ? x.dels.replace('{d}', dt) : x.ult; }
+else img = dt ? x.del.replace('{d}', dt).replace('{c}', cs) : '(' + cs + '\u00a0m)';
 }
-pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + x.d.replace('{img}', img) + '</p><p>' + x.i + '</p>' +
+pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + (sense ? x.s : x.d).replace('{img}', img) + '</p><p>' + x.i + '</p>' +
 '<button type="button" class="cr-tanca" aria-label="' + x.tanca + '">×</button>';
 pn.querySelector('.cr-tanca').addEventListener('click', function () { obre(false); bt.focus(); });
 }
@@ -595,7 +600,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
 <script>window.FITXA = {"codi":"99130022","andorra":true,"any":2026,"ara":true,"franja":false,"H":{"2021":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,12,12,11,15,27,22,20,16,24,23,32,62,58,48,68,85,118,97,91,84,82,80,80,75,75,72,73,70,67,65,70,65,69,65,64,60,56,56,54,54,52,52,54,52,55,67,69,72,72,72,71,72,71,71,70,71,67,72,72,71,68,69,69,68,66,68,64,64,71,65,63,64,63,62,63,64,62,62,63,62,62,65,66,69,69,65,61,71,69,65,66,67,67,64,63,67,61,27,60,60,60,59,58,61,60,59,61,70,68,68,69,66,64,62,59,59,59,60,58,57,53,51,49,49,45,46,43,42,66,63,55,56,50,48,44,38,32,27,21,16,13,7,2,0,0,0,4,0,0,1,0,1,0,1,2,0,0,0,0,0,0,1,3,0,2,2,0,0,0,0,0,0,1,3,4,4,6,7,6,8,9,9,9,8,10,8,8,7],"2022":[0,0,0,0,7,4,4,2,3,2,1,3,2,2,0,0,2,3,4,2,7,12,16,14,14,13,13,6,9,12,17,18,18,26,23,25,20,19,21,20,22,21,27,23,23,21,6,21,24,23,22,24,21,22,26,23,23,19,17,21,21,25,25,22,19,20,21,22,20,21,18,16,21,20,21,20,14,17,29,31,49,44,41,41,41,39,38,37,36,36,38,37,36,37,36,35,36,36,39,41,44,43,45,44,11,44,42,42,42,42,40,39,39,38,37,58,56,54,51,56,55,55,54,54,58,54,59,57,47,44,39,34,29,24,22,20,17,13,9,8,2,1,1,2,1,1,1,3,1,3,2,2,2,3,2,3,3,3,3,2,3,3,2,2,2,2,3,2,2,2,2,3,4,0,2,1,1,0,0,0,2,3,2,1,2,1,1,0,3,2,3,4,4,2,1,2,2,4,4,1,2,4,2,2,2,0,0,0,0,6,6,7],"2023":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,11,8,8,8,11,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13,11,10,10,0,7,8,6,6,4,5,4,4,5,5,3,0,0,0,1,1,0,0,27,null,null,null,null,null,null,12,14,14,11,10,8,3,5,8,8,5,6,6,6,7,3,5,8,6,8,7,6,6,9,7,6,5,6,1,3,4,0,7,8,5,0,0,7,0,4,0,0,0,0,0,0,null,null,7,null,27,null,null,32,28,48,85,53,70,null,57,47,45,38,37,30,25,23,19,15,0,12,0,5,0,26,12,12,null,28,27,10,0,19,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2024":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,2,2,2,1,0,1,1,0,30,32,31,29,24,20,21,21,22,23,18,19,21,21,25,58,24,23,22,21,19,20,20,21,21,21,21,21,21,21,18,18,18,21,19,22,21,20,20,21,22,21,21,18,18,22,21,18,18,21,18,12,20,19,null,21,23,23,24,23,23,23,36,33,35,32,28,29,30,30,29,30,26,26,26,27,27,24,26,26,26,28,28,25,29,29,29,26,25,24,24,35,31,33,35,35,45,47,45,57,50,48,41,38,52,51,58,62,56,53,53,86,57,51,46,42,44,42,36,32,28,24,16,12,6,1,0,0,1,2,1,1,0,8,5,1,0,0,1,0,0,0,0,0,0,0,0,0,0,3,1,1,1,1,2,1,2,1,0,2,2,2,0,2,4,4,4,5,4,4,4,5,6,4,4],"2025":[4,1,1,4,2,6,6,4,1,1,1,2,3,2,2,0,6,1,2,4,0,null,16,11,9,0,12,10,10,10,14,14,10,8,13,15,15,14,14,15,13,13,13,14,13,16,13,null,16,17,18,34,41,null,44,42,41,44,47,46,43,44,44,39,38,38,37,37,36,83,80,null,70,63,61,62,62,59,72,66,76,78,81,null,null,86,null,107,111,106,98,102,111,109,106,102,108,null,null,110,108,116,107,104,99,119,125,116,109,109,108,57,111,106,105,105,102,103,101,100,97,94,92,88,87,87,84,81,79,80,78,79,74,71,88,87,81,76,74,71,68,66,67,64,63,61,62,62,null,76,69,111,89,86,79,74,68,65,59,52,47,40,36,58,34,30,24,17,11,5,2,4,2,0,2,0,2,0,2,2,2,0,0,2,2,3,4,4,4,2,3,4,3,4,4,5,4,4,6,5,4,2,3,5,31,6,8,7,8,9,9,6],"2026":[0,0,0,8,16,11,13,1,0,6,14,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,3,2,0,0,0,1,0,0,1,0,0,5,6,7,5,6,8,8,8,19,28,29,24]},"classes":[5,10,20,30,40,50,75,100,150,200],"colors":["#bfe5fd","#8fcdf8","#5aaef0","#2f86e3","#2560cc","#3f3fb8","#6a2fae","#94229f","#bf2888","#e0507a"],"mesos":["Nov","Dec","Jan","Feb","Mar","Apr","May"],"t":{"sense":"no snow","lect":"reading at {0}","fa":"over 3 h ago","igual":"no change","glacat":"no data","glacat_d":"anemometer possibly frozen","ratxa":"gust {0} km/h","val":"validated","sv":"not validated","res":"There is no recent reading right now.","forat":"no data","altres":"other winters","med":"median","dirs":["N","NE","E","SE","S","SW","W","NW"],"g":"Snow depth chart. Use the arrow keys to move day by day.","c":"Snow depth calendar. Use the arrow keys to move day by day."},"l":"en"};</script>
 <script src="xema-mapa.js?v=32" defer></script>
 <script src="fitxa-gruix.js?v=3" defer></script>

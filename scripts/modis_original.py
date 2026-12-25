@@ -1,7 +1,7 @@
 """La sèrie de MODIS tal com surt d'Earth Engine, sense la correcció de VIIRS dels hiverns (scripts/clima_viirs.py).
 
 És en un mòdul a part, sense dependències, perquè la puguin llegir els scripts que no fan servir Earth Engine ni numpy:
-el catàleg de nevades (episodis.py), que compara dies molt propers entre ells, i la validació (qualitat/valida_productes.py).
+el catàleg de nevades (episodis.py) per a les temporades anteriors al 2026-27, i la validació (qualitat/valida_productes.py).
 """
 import json
 import os

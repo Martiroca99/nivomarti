@@ -8,6 +8,7 @@
 // Ús: Punt.activa(mapa, { extraFn: function (o) { return html; } })  ·  Punt.popup(mapa, latlng, opcions)  ·  Punt.info(lat, lon) -> Promise
 (function () {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var ORIENT = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var EST = {
@@ -219,7 +220,7 @@
     var t = '<div class="punt-cal"><span class="punt-ic" aria-hidden="true">🗓</span> <span>Neu habitual aquí:</span> ';
     if (c.set === 254) { return t + '<span>poques dades</span> ' + BETA + '</div>'; }
     if (c.set === 0) {
-      return t + '<span>no n\'hi sol haver</span> <span>(algunes temporades, fins a ' + nf(c.max) + ' setmanes)</span> ' + BETA + '</div>';
+      return t + '<span>no n\'hi sol haver</span> <span>(algunes temporades, fins a ' + (c.max === 1 ? '1 setmana' : nf(c.max) + ' setmanes') + ')</span> ' + BETA + '</div>';
     }
     var de = c.pri <= 1 ? 'de principis de novembre' : 'de ' + partMes(c.pri);
     var a = c.ult >= 29 ? 'a finals de maig o més tard' : 'a ' + partMes(c.ult);
@@ -320,7 +321,7 @@
       var e = EST[o.neu];
       t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + (o.neu === 'nuvol' && o.potserFora ? 'No es veia: núvol o fora de la imatge' : e[1]) + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small> <small class="punt-edat">' + faDies(o.data) + '</small></div>';
       // L'edat de l'observació: sota un núvol, l'última vegada que el satèl·lit va veure aquest punt
-      if (o.vist) { t += '<div class="punt-vist"><span>Vist per última vegada el ' + dataCat(o.vist.data) + '</span> (<span>' + faDies(o.vist.data) + '</span>), <span>' + VIST_TXT[o.vist.neu] + '</span></div>'; }
+      if (o.vist) { t += '<div class="punt-vist"><span>Vist per última vegada ' + dEl('el', dataCat(o.vist.data)) + '</span> (<span>' + faDies(o.vist.data) + '</span>), <span>' + VIST_TXT[o.vist.neu] + '</span></div>'; }
       if (o.bosc) { t += '<div class="punt-bosc"><span>Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.</span></div>'; }
     } else if (o.data) {
       t += '<div class="punt-neu p-fora"><span>' + (o.zona || o.regio ? 'Sense dades de neu en aquest punt' : 'Fora del mapa de neu') + '</span></div>';
