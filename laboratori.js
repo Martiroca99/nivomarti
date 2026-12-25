@@ -1111,10 +1111,11 @@
   function pctHabitual(z) {
     // Només si l'últim dia amb valor es pot comparar. Franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
     var h = neuS2.habitual(D.serie.dies, z, tempTxt(actualS2()));
-    return h && h.darrer ? { r: h.r, terc: h.terc || [85, 115], pos: h.posicio, n: h.vals.length } : null;
+    return h && h.darrer ? { r: h.poca ? null : h.r, terc: h.terc || [85, 115], pos: h.posicio, n: h.vals.length } : null;
   }
   function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
-  function cotaTxt(c) { return '≈\u00a0' + num(window.cota50(c)) + '\u00a0m'; }
+  // Sense «≈»: a tot el web aquest signe vol dir «on comença la neu» (20 %), no la línia del 50 %
+  function cotaTxt(c) { return num(window.cota50(c)) + '\u00a0m'; }
   // Sense cota: gairebé sense neu, neu a clapes (ajust bo, però cap altitud no arriba al 50 %) o ajust poc fiable
   function senseCota(q) {
     if (q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA) { return F('gairebé sense neu'); }
@@ -1143,7 +1144,7 @@
       var q = x.q || {}, files = [
         [F('Superfície nevada'), q.neu_est_ha == null ? '–' : kmNeu(q.neu_est_ha / 100) + '\u00a0km²'],
         [F('Posició entre temporades'), x.hab == null || !x.hab.pos ? '–' : window.posicioText(x.hab.pos).curt],
-        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + '\u00a0%' + (x.hab.n < 5 ? ' (' + F('només {0} temporades', x.hab.n) + ')' : '')],
+        [F('Respecte a l\'habitual'), x.hab == null || x.hab.r == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + '\u00a0%' + (x.hab.n < 5 ? ' (' + F('només {0} temporades', x.hab.n) + ')' : '')],
         [F('Cota de neu'), x.cota != null ? cotaTxt(x.cota) : senseCota(q)],
         [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
         [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)]
@@ -1151,7 +1152,7 @@
       return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b>' + esc(x.nom) + '</b></div>' +
         '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : esc(window.pctPetit(q.pct_nevat, q.neu_est_ha, 0.1) || num(q.pct_nevat, 1))) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(dU))) + '</div>' +
         '<dl>' + files.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
-        (x.hab != null ? '<div class="lab-zona-hab">' + esc(judici(x.hab)) + '</div>' : '') + '</div>';
+        (x.hab != null && x.hab.r != null ? '<div class="lab-zona-hab">' + esc(judici(x.hab)) + '</div>' : '') + '</div>';
     }).join('');
     // veredicte en una frase
     var A = zz[0], B = zz[1], fr = [];
@@ -1163,7 +1164,7 @@
       } else {
         var pN = function (x) { return window.pctPetit(x.q.pct_nevat, x.q.neu_est_ha, 0.1) || num(x.q.pct_nevat, 1); };
         fr.push(F('{0}: {1} té un {2}\u00a0% del terreny nevat i {3}, un {4}\u00a0%.', dataLlarga(dU), A.nom, pN(A), B.nom, pN(B)));
-        if (A.hab != null && B.hab != null) {
+        if (A.hab != null && B.hab != null && A.hab.r != null && B.hab.r != null) {
           var pocs = [A, B].filter(function (x) { return window.pctPetit(x.hab.r, x.q.neu_est_ha); }), altra = pocs[0] === A ? B : A;
           fr.push(pocs.length === 2 ? F('Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1\u00a0%.')
             : pocs.length ? F('Respecte al que és habitual per aquesta data, {0} és al {1}\u00a0% i {2} no arriba a l\'1\u00a0%.', altra.nom, num(altra.hab.r), pocs[0].nom)

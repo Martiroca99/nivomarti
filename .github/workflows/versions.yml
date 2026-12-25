@@ -93,6 +93,9 @@ jobs:
           python3 .github/scripts/prova_limits.py
           pip install -q numpy Pillow
           python3 .github/scripts/prova_capes_regions.py
+      # Tres cims del mapa 3D tenien una altitud impossible (d'OpenStreetMap): cap pot apartar-se 300 m del relleu
+      - name: Altitud dels cims
+        run: python3 .github/scripts/prova_cims.py
       # Una regla amb :has() acabada en «span» fa recalcular tots els textos de la pàgina a cada moviment d'un mapa
       - name: Regles d'estil que alenteixen els mapes
         run: |

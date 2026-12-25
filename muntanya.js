@@ -62,7 +62,7 @@
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nfl(x) { var k = LW.loc, f = (nfl.c || (nfl.c = {}))[k] || (nfl.c[k] = new Intl.NumberFormat(LW.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function dataL(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
-  function cotaText(t) { return /^\d+ m$/.test(t || '') ? '≈\u00a0' + nfl(cota50(parseInt(t, 10))) + '\u00a0m' : (LW.textos[t] || t || '').replace(/(\d) %/g, '$1\u00a0%'); }
+  function cotaText(t) { return /^\d+ m$/.test(t || '') ? nfl(cota50(parseInt(t, 10))) + '\u00a0m' : (LW.textos[t] || t || '').replace(/(\d) %/g, '$1\u00a0%'); }
   function frIdx(p) { return p == null ? 0 : p >= 70 ? 1 : p >= 40 ? 2 : p >= 15 ? 3 : 4; }
   function noTrad() { for (var i = 0; i < arguments.length; i++) { var el = $(arguments[i]); if (el) { el.setAttribute('translate', 'no'); } } }
 
@@ -466,7 +466,7 @@
     var c = ll.sensealt ? null : cotaZona(z.nom, ll.or);
     if (c && c.cota) {
       var dif = Math.round((ll.alt - cota50(c.cota)) / 10) * 10;
-      $('k-cota').textContent = '≈\u00a0' + nf(cota50(c.cota)) + '\u00a0m';
+      $('k-cota').textContent = nf(cota50(c.cota)) + '\u00a0m';
       $('k-cota-d').textContent = (c.or ? fw(LW.vessants, LW.or[c.or]) + ' · ' : '') + fw({ ca: dif >= 0 ? 'el lloc és {0}\u00a0m per sobre' : 'el lloc és {0}\u00a0m per sota', es: dif >= 0 ? 'el lugar está {0}\u00a0m por encima' : 'el lugar está {0}\u00a0m por debajo', en: dif >= 0 ? 'the place is {0}\u00a0m above' : 'the place is {0}\u00a0m below' }[LANG] || '', nfl(Math.abs(dif)));
     } else {
       $('k-cota').textContent = ll.sensealt ? '–' : 'Sense cota';
@@ -598,7 +598,7 @@
           plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
             tooltip: { filter: function (it) { return it.datasetIndex !== 1; },
               callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; },
-                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ≈\u00a0' + nfl(cota50(c.raw.y)) + '\u00a0m'; } } } },
+                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ' + nfl(cota50(c.raw.y)) + '\u00a0m'; } } } },
           scales: { x: { type: 'time', min: ini, max: fi, time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
                     y: { min: TERRA, max: SOSTRE, afterBuildTicks: function (ax) { ax.ticks = [1000, 1500, 2000, 2500, 3000].map(function (v) { return { value: v }; }); }, ticks: { color: s.c, callback: function (v) { return nfl(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
       };

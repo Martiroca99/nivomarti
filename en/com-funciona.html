@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=3ef83985"></script>
+  <script src="i18n/en.js?v=2a1e6d38"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -1069,7 +1069,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-superficie">Snow-covered area and % snow cover</dt>
     <dd>Part of the ground covered by snow, in hectares (1 ha = 10,000 m²) or as a % of the area. The % is computed over the part the satellite sees without clouds; the total area assumes the hidden part has the same % as the visible part of the same elevation band. It is snow <i>visible from above</i>: under dense forest canopy (23 % of the ground above 1,000 m) the satellite cannot see it, and on very snowy days the forest's % snow-covered comes out well below that of the open ground next to it.</dd>
     <dt id="glossari-cota-de-neu">Snow line</dt>
-    <dd>Elevation above which more than half of the ground is snow-covered. It is found by fitting a curve to the % snow cover of each <a href="en/com-funciona.html#glossari-franja">elevation band</a> and finding where it reaches 50 %. It is not the elevation where snow begins (there may be patches lower down) nor the snow level during a snowfall, which depends on the temperature at that moment. On the site it is shown rounded to 50 m (≈); the downloadable data keep it to the metre. Against the XEMA stations it is right on 86 % of days; when it is wrong, the station is about 165 m from the snow line (median of the errors), and stations often have snow about 230 m below the snow line, because it marks where half the ground is snow-covered, not where snow begins.</dd>
+    <dd>Elevation above which more than half of the ground is snow-covered. It is found by fitting a curve to the % snow cover of each <a href="en/com-funciona.html#glossari-franja">elevation band</a> and finding where it reaches 50 %. It is not the elevation where snow begins (there may be patches lower down) nor the snow level during a snowfall, which depends on the temperature at that moment. On the site it is shown rounded to 50 m; the “≈” sign is kept for the elevation where snow begins. The downloadable data keep it to the metre. Against the XEMA stations it is right on 86 % of days; when it is wrong, the station is about 165 m from the snow line (median of the errors), and stations often have snow about 230 m below the snow line, because it marks where half the ground is snow-covered, not where snow begins.</dd>
     <dt id="glossari-franja">Elevation band</dt>
     <dd>A 100 m elevation interval (for example, from 1,800 to 1,900 m). The study area is split into 22 bands between 1,000 and 3,200 m.</dd>
     <dt id="glossari-orientacio">Aspect</dt>
@@ -1198,7 +1198,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 })();
 </script>
 <script src="descarrega.js?v=8" defer></script>
-<script src="bpa.js?v=2" defer></script>
+<script src="bpa.js?v=3" defer></script>
 <script src="transparencia.js?v=3" defer></script>
 </body>
 </html>

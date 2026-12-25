@@ -353,7 +353,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=41" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=42" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
@@ -908,7 +908,7 @@ def explica_cim(r, l, c, cara, t=None):
 def xifra_cota(c, l, z, cara, t):
     """Cota de neu a la cara del lloc, o per què no se'n pot donar cap (cims i refugis)."""
     cota = c['cota_or_text']
-    cota_v = '≈\u00a0' + nf(cota50(c['cota_or']), l) + '\u00a0m' if c['cota_or'] else '–'
+    cota_v = nf(cota50(c['cota_or']), l) + '\u00a0m' if c['cota_or'] else '–'
     if c['cota_or']:
         cota_d = e(t['k_cota_lloc'])
     elif 'fiable' in (cota or '') or (c.get('franja') or 0) >= 50:
@@ -1169,7 +1169,7 @@ def pagina_est(P, r, l, idd, c):
     if h:
         ks.append(xifra(t['k_hab_est'], t['hab_curt'][h['judici']], e(f(t['k_hab_est_d'], h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
     if c.get('cota_zona'):
-        ks.append(xifra(t['k_cota_zona'], '≈\u00a0' + nf(cota50(c['cota_zona']), l) + '\u00a0m', e(f(t['k_cota_d'], z))))
+        ks.append(xifra(t['k_cota_zona'], nf(cota50(c['cota_zona']), l) + '\u00a0m', e(f(t['k_cota_d'], z))))
     ks.append(xifra_gruix(c, l, 'estacio'))
     barres = []
     for lo, hi, p in c['bandes']:

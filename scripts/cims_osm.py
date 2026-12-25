@@ -14,6 +14,20 @@ CONSULTA = '[out:json][timeout:120];node["natural"="peak"]["name"](%s,%s,%s,%s);
 SERVIDORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 
 
+# Altituds d'OpenStreetMap que no poden ser: s'aparten més de 300 m del relleu (les altres 3.373, com a molt 206 m, i són agulles).
+# (nom, altitud equivocada): altitud bona, o None si no n'hem trobat cap font (al mapa 3D no surt cap cim sense altitud).
+# Si algú ho corregeix a OpenStreetMap, el valor deixa de coincidir i mana el d'allà.
+CORRECCIONS = {
+    ('Roc Mercadal', 1242): 1742,                   # mapa de l'IGN, segons mc2rando.fr/pyreneesorientales/1187mercadal.html; relleu, 1.731 m
+    ("Puig d'en Vidal", 2392): None,                # relleu, 1.297 m
+    ('Pic de la Coume d’Agnel', 2249): None,        # relleu, 2.629 m
+}
+
+
+def corregeix(nom, alt):
+    return CORRECCIONS.get((nom, alt), alt)
+
+
 def altitud(t):
     m = re.match(r'^\s*(\d{3,4})(?:[.,]\d+)?\s*(m)?\s*$', t.get('ele', '') or '')
     return int(m.group(1)) if m else None
@@ -56,7 +70,7 @@ def main():
         if clau in vist:
             continue
         vist.add(clau)
-        cims.append([nom, round(e['lat'], 4), round(e['lon'], 4), altitud(t)])
+        cims.append([nom, round(e['lat'], 4), round(e['lon'], 4), corregeix(nom, altitud(t))])
     cims.sort(key=lambda c: -(c[3] or 0))
     out = os.path.join(ARREL, 'dades', 'cims.json')
     json.dump({'font': '© OpenStreetMap contributors (ODbL)', 'cims': cims}, open(out, 'w', encoding='utf-8'),

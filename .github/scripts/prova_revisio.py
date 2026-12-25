@@ -11,7 +11,10 @@
   - «Estat actual», a les pàgines d'altres regions, es queda a la regió;
   - Hidrologia avisa si no arriben les zones del mapa;
   - sense cota de neu, els 3.100 m del sostre del gràfic no es diuen enlloc (ⓘ de la capçalera, globus, text del gràfic i CSV);
-  - els km² de «Les grans nevades» d'aquesta temporada són els de la sèrie que dibuixa Clima.
+  - els km² de «Les grans nevades» d'aquesta temporada són els de la sèrie que dibuixa Clima;
+  - amb menys de 10 km² de mitjana per a aquella data, cap % ni judici («33 km² de neu, un 1123 % de la mitjana»);
+  - Clima diu quanta neu va veure Sentinel-2 si el màxim de la temporada en curs, de MODIS i VIIRS, es queda curt;
+  - «≈» vol dir «on comença la neu»: mai davant de la cota del 50 %.
 Les fonts externes es tallen.
 
 python3 .github/scripts/prova_revisio.py   (cal: pip install playwright && playwright install chromium)
@@ -166,6 +169,55 @@ def nevades(br, base):
             ok(abs(v - km2) <= 0.51, 'Les grans nevades, %s: %s km², i la sèrie de Clima diu %.1f' % (dia, km2, v))
 
 
+def comparacio(br, base):
+    for idi, diu in (('', 'no arriba a 10'), ('es/', 'no llega a 10'), ('en/', 'is below 10')):
+        p = pagina(br, base, idi + 'index.html')
+        p.wait_for_function("document.getElementById('sel-temporada').options.length > 5", timeout=30000)
+        p.evaluate("document.getElementById('comp-text').scrollIntoView()")
+        t = {}
+        for temp, zona in (('2017-2018', 'Prepirineu'), ('2017-2018', "Tota l'àrea")):
+            p.evaluate("""([t, z]) => { for (const [id, v] of [['sel-temporada', t], ['sel-zona', z]]) { const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } }""", [temp, zona])
+            p.wait_for_function("document.getElementById('comp-text').textContent.includes('2018')", timeout=20000)
+            p.wait_for_timeout(700)
+            t[zona] = p.evaluate("document.getElementById('comp-text').textContent").replace('\u00a0', ' ')
+        ok('33 km²' in t['Prepirineu'] and '%' not in t['Prepirineu'] and diu in t['Prepirineu'], '%sportada, Prepirineu 2017-18: %s' % (idi, t['Prepirineu']))
+        ok('%' in t["Tota l'àrea"] and diu not in t["Tota l'àrea"], '%sportada, tota l\'àrea 2017-18: hi falta el %%: %s' % (idi, t["Tota l'àrea"]))
+        p.close()
+
+
+def maxim_clima(br, base):
+    """Amb un màxim de 929 km² a la sèrie i 1.658 km² a Sentinel-2 el 27-11-2026. Es fixen les dades: les de cada dia canvien."""
+    def json_amb(nom, fes):
+        d = json.loads(llegeix(*nom.split('/')))
+        fes(d)
+        return lambda r: r.fulfill(json=d)
+
+    def talla(d):
+        d['dies'] = [x for x in d['dies'] if x['data'] <= '2026-12-15']
+
+    def en_curs(d):
+        d['temporades'] = [a for a in d['temporades'] if a <= 2026]
+        d['indicadors']['2026']["Tota l'àrea"].update(sup_max_km2=929, complet=False)
+    canvis = {'**/dades/serie.json*': json_amb('dades/serie.json', talla), '**/dades/clima/resum.json*': json_amb('dades/clima/resum.json', en_curs)}
+    for idi, diu in (('', 'Sentinel-2, que té més detall, en va veure 1.658 km² el 27 nov. La sèrie'), ('es/', 'vio 1.658 km² el 27 nov. La serie'), ('en/', 'saw 1,658 km² on 27 Nov. The MODIS')):
+        p = pagina(br, base, idi + 'clima.html', canvis=canvis)
+        try:
+            p.wait_for_function("document.getElementById('r-s2').textContent.length > 20", timeout=25000)
+            p.wait_for_timeout(800)
+        except Exception:  # noqa: BLE001
+            pass
+        t = p.evaluate("document.getElementById('r-s2').textContent").replace('\u00a0', ' ')
+        ok(diu in t, '%sClima: la nota del màxim diu «%s»' % (idi, t))
+        p.close()
+
+
+def aproximat(br, base):
+    for f in ('muntanya.js', 'raco.js', 'simulador.js', 'sortida.js', 'laboratori.js', 'llocs.js', 'widget.html', 'panell.html', 'butlleti.html', 'index.html', 'resposta.js',
+              'scripts/llocs_pagines.py', 'xarxes/story.py', 'xarxes/targeta.py', 'xarxes/targeta_regio.py', 'xarxes/tuit.py', 'xarxes/instagram.py'):
+        for n, linia in enumerate(llegeix(*f.split('/')).split('\n'), 1):
+            ok(not re.search(r"≈[^,;]{0,30}(?:cota50|round\(z\[.cota|z\.cota|mn\(cota)", linia), '%s:%d: «≈» davant de la cota del 50 %%' % (f, n))
+
+
 def regions(br, base):
     for r in ('arago', 'catalunya-nord-arieja', 'andorra'):
         for idi in ('', 'es/', 'en/'):
@@ -226,7 +278,7 @@ def main():
     base = 'http://127.0.0.1:%d/' % srv.server_port
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-        proves = (planificador, regions, hidrologia, portada, csv, cota, nevades, tapats)
+        proves = (planificador, regions, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
         for prova in [f for f in proves if not sys.argv[1:] or f.__name__ in sys.argv[1:]]:
             try:
                 prova(br, base)

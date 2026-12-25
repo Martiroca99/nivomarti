@@ -674,7 +674,7 @@
     if (zd && zd.pct_nevat != null) {
       var ok = zd.pct_nevat >= 2 && (zd.r2 == null || zd.r2 >= 0.7) && zd.cota != null;
       var cota = ok ? (window.cota50 ? window.cota50(zd.cota) : Math.round(zd.cota / 50) * 50) : null;   // arrodonida a 50 m, com a tot el web
-      $('ms-cota').textContent = ok ? '≈ ' + mn(cota) + ' m' : '–';
+      $('ms-cota').textContent = ok ? mn(cota) + ' m' : '–';
       var d = '';
       if (ok && alt != null) { var dif = Math.round((alt - cota) / 10) * 10; d = mf(dif >= 0 ? MT.per : MT.sota, mn(Math.abs(dif))) + ' · '; }
       $('ms-cota-d').textContent = (ok ? d : MT.sense + ' · ') + z + (a.mapa && a.mapa.data ? ' · ' + mf(MT.imatge, mData(a.mapa.data)) : '');

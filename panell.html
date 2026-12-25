@@ -129,8 +129,8 @@
 <body>
 <header class="eines"><button type="button" id="desa">Desa en PDF</button><span class="idiomes" id="idiomes"></span><a id="torna" href="./">← La neu en xifres</a></header>
 <main id="fulls"><p class="error">…</p></main>
-<script src="bpa.js?v=2"></script>
-<script src="serie-s2.js?v=2"></script>
+<script src="bpa.js?v=3"></script>
+<script src="serie-s2.js?v=3"></script>
 <script src="dades-web.js?v=2"></script>
 <script>
 (function () {
@@ -240,7 +240,7 @@
     if (ZF >= 0) { history.replaceState(null, '', '?zona=' + SLUGS[ZF] + '&idioma=' + L); }
   }
   var fullZona = ZF < 0 ? null : new Promise(function (ok, ko) {
-    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=9'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=10'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
   });
 
   document.documentElement.lang = L;
@@ -309,7 +309,7 @@
   // % de l'habitual: serie-s2.js, el mateix càlcul que la portada
   function habitualZona(serie, zona, dataAct) {
     var h = neuS2.habitual(serie, zona, neuS2.temporadaDe(dataAct));
-    return h && { r: h.r, km: h.valor, jud: neuS2.judici(h.r, h.terc), rang: h.rang, n: h.vals.length };
+    return h && !h.poca && { r: h.r, km: h.valor, jud: neuS2.judici(h.r, h.terc), rang: h.rang, n: h.vals.length };
   }
   // Dada de més de 10 dies: la mateixa regla i els mateixos textos que comu.js (window.estatDada i avisDada). Si canvia allà, canvia aquí.
   function edat(im, dies) {

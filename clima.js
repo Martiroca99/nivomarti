@@ -241,7 +241,10 @@
     pintaXipsMetrica();
     pintaXips();
     pinta();
-    dadesNeu.serie().then(function (s) { serieS2 = s && s.dies ? s : null; }).catch(function () {}).then(function () { esperaS2 = false; pintaTemporada(); });
+    dadesNeu.serie().then(function (s) { serieS2 = s && s.dies ? s : null; }).catch(function () {}).then(function () {
+      esperaS2 = false; pintaTemporada(); pintaNotaS2(selZ.value);
+      if (metrica === 'sup_max_km2') { pintaHistoria(selZ.value, Number(selT.value)); }      // hi va la mateixa nota
+    });
     carrega('dades/swe_alta.json').then(function (a) { alta = a && a.temporades ? a : null; }).catch(function () {}).then(function () { esperaAlta = false; pintaTemporada(); });
   }).catch(function (e) {
     console.warn('clima: resum', e);
@@ -339,7 +342,7 @@
     if (!ult) { return null; }
     var actualT = neuS2.temporadaDe(dies[dies.length - 1].data), h = neuS2.habitual(dies, zona, actualT);
     var z = ult.zones[zona];
-    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, pos: h ? h.posicio : null, temp: Number(actualT.slice(0, 4)), rang: h ? h.rang : '', n: h ? h.vals.length : 0 };
+    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h && !h.poca ? h.r : null, pos: h ? h.posicio : null, temp: Number(actualT.slice(0, 4)), rang: h ? h.rang : '', n: h ? h.vals.length : 0 };
   }
   // Aigua a la neu: estimació BETA (Sentinel-2 + estacions), la mateixa xifra que Hidrologia
   // Volum experimental: només l'ordre de magnitud (una xifra significativa), la mateixa regla que hidrologia.js (fmtAprox)
@@ -699,7 +702,7 @@
                clar ? 'És estadísticament significativa (95\u00a0%), però el període és curt.' : 'No és estadísticament clara: podria no haver-hi cap canvi de fons.');
       if (tr.lo != null && tr.hi != null) { notes.push('Interval del 95\u00a0% del pendent: de ' + sg(tr.lo * 10) + ' a ' + sg(tr.hi * 10) + (m.data ? ' dies' : ' ' + (m.unitatPendent || m.unitat)) + ' per dècada.'); }
       notes.push(clar ? 'Prova de Mann-Kendall. Amb uns 25 anys no es pot separar d\'oscil·lacions naturals que duren decennis.' : '',
-                  m.context || '',
+                  m.context || '', m.k === 'sup_max_km2' ? notaMaximS2(z) : '',
                   m.calor ? 'Barres: en blau, per sota de la línia de tendència (més fred); en taronja, per sobre.' : 'Barres: en blau, per sobre de la línia de tendència; en taronja, per sota.',
                   'La franja de colors de sota compara cada temporada amb la mitjana.',
                   m.k === 'isoterma_hivern' || m.k === 'albedo_primavera' ? 'L\'eix no comença a zero: les barres exageren les diferències entre anys.' : '');
@@ -902,7 +905,23 @@
     });
   }
   if (mqRank.addEventListener) { mqRank.addEventListener('change', plegaRanquing); }
+  // El màxim de la temporada en curs surt de la sèrie de MODIS i VIIRS, suavitzada: un pic de pocs dies hi queda retallat. Quan
+  // Sentinel-2 n'ha vist força més (un 10 % o més), es diu al costat; la xifra i el rànquing no canvien
+  function notaMaximS2(zona) {
+    var a = resum.temporades[resum.temporades.length - 1], r = (resum.indicadors[a] || {})[zona] || {}, mx = null;
+    if (r.complet || r.sup_max_km2 == null || !serieS2) { return ''; }
+    var dies = serieS2.dies, ult = dies.length ? dies[dies.length - 1].data : null, t = a + '-' + (a + 1);
+    dies.forEach(function (d) {
+      if (!neuS2.dinsTemporada(d.data) || neuS2.temporadaDe(d.data) !== t || !neuS2.diaUtil(d, zona, ult) || d.zones[zona].pct_sense_dades > neuS2.MAX_TAPAT) { return; }
+      var v = d.zones[zona].neu_est_ha / 100; if (!mx || v > mx.v) { mx = { v: v, d: d.data }; }
+    });
+    if (!mx || mx.v < 1.1 * r.sup_max_km2) { return ''; }
+    return 'Aquesta temporada, de moment, MODIS i VIIRS donen un màxim de ' + num(r.sup_max_km2) + '\u00a0km². Sentinel-2, que té més detall, en va veure ' + num(mx.v) + '\u00a0km² ' +
+      dEl('el', dataCurta(mx.d)).replace(/\.?$/, '.') + ' La sèrie de MODIS i VIIRS és suavitzada i els pics de pocs dies hi queden retallats.';
+  }
+  function pintaNotaS2(zona) { var p = document.getElementById('r-s2'), t = notaMaximS2(zona); if (p.textContent !== t) { p.textContent = t; } p.hidden = !t; }
   function pintaRanquing(zona, triat) {
+    pintaNotaS2(zona);
     var col = COLS.filter(function (x) { return x.k === ordre.col; })[0];
     var cap = document.getElementById('r-cap');
     ambFocus(cap, 'c', function () { cap.innerHTML = '<th class="n" scope="col">#</th><th scope="col">Temporada</th>' + COLS.map(function (x) {

@@ -1000,7 +1000,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=37', 'terreny.js?v=4', 'xema-mapa.js?v=32',
+window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=37', 'terreny.js?v=4', 'xema-mapa.js?v=32',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -1851,15 +1851,16 @@ quanScripts(function () {
     for (var k = tapada ? -1 : meva.length - 1; k >= 0; k--) {
       if (meva[k] != null && mitjana[k].y) {
         var r = Math.round(100 * meva[k] / mitjana[k].y);
-        rPortada = r; kTxt = k;
+        kTxt = k;
         nComp = altres.filter(function (o) { return o.s[k] != null; }).length;   // temporades amb valor aquell dia: les que fan la mitjana
         posPortada = neuS2.posicio(serie.dies, zona, neuS2.compara(meva, altres.map(function (o) { return o.s; })));
         // Franja normal d'aquesta data: terciles de les altres temporades (com els butlletins climàtics), en % de la mitjana
         terciles = tercilsPct(altres.map(function (o) { return o.s[k]; }), mitjana[k].y);
-        var jud = judiciHabitual(r, terciles);
+        var jud = judiciHabitual(r, terciles), poca = mitjana[k].y < neuS2.MIN_MITJANA;   // serie-s2.js: gairebé mai no hi ha neu
+        rPortada = poca ? null : r;
         txt = dEl('El', dataLlarga(isoLocal(dataDe(k)))) + ' hi havia ' + kmFrase(meva[k]) +
-              ' km² de neu, ' + (window.pctPetit(r, meva[k]) ? 'menys de l\'1' : 'un ' + r) + '\u00a0% de la mitjana d\'aquella data (' + nComp + ' de les ' + anys.length + ' temporades ' + rang + ')' +
-              (nComp < 5 ? '.' : jud === 'molt_mes' ? ': molt per sobre del que és habitual.' : jud === 'mes' ? ': per sobre del que és habitual.' : jud === 'molt_menys' ? ': molt per sota del que és habitual.' : jud === 'menys' ? ': per sota del que és habitual.' : ': dins del que és habitual.');
+              ' km² de neu' + (poca ? '. La mitjana d\'aquella data no arriba a ' + neuS2.MIN_MITJANA + '\u00a0km²: és massa petita per donar-ne un percentatge.' : ', ' + (window.pctPetit(r, meva[k]) ? 'menys de l\'1' : 'un ' + r) + '\u00a0% de la mitjana d\'aquella data (' + nComp + ' de les ' + anys.length + ' temporades ' + rang + ')' +
+              (nComp < 5 ? '.' : jud === 'molt_mes' ? ': molt per sobre del que és habitual.' : jud === 'mes' ? ': per sobre del que és habitual.' : jud === 'molt_menys' ? ': molt per sota del que és habitual.' : jud === 'menys' ? ': per sota del que és habitual.' : ': dins del que és habitual.'));
         break;
       }
     }
@@ -1871,7 +1872,7 @@ quanScripts(function () {
       if (!sB || sB[kTxt] == null) { return 'La temporada ' + tB + ' no té cap imatge clara prou propera a aquesta data.'; }
       var vA = meva[kTxt], vB = sB[kTxt];
       return 'El mateix dia de la temporada ' + tB + ' n\'hi havia ' + kmFrase(vB) + '\u00a0km²' +
-        (vA > 0 ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + '\u00a0% ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.');
+        (vA > 0 && !(mitjana[kTxt].y < neuS2.MIN_MITJANA) ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + '\u00a0% ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.');
     };
     if (tempB && mateixDia(tempB, sevaB)) {
       document.getElementById('comp-text').appendChild(document.createTextNode(' ' + mateixDia(tempB, sevaB)));
@@ -3387,8 +3388,8 @@ quanScripts(function () {
       fora = anys.filter(function (t) { var s = serieInterpolada(zona, t); return !s || s[ara.k] == null; });   // sense valor per aquesta data: no compten
     }
     // Si per aquesta data la zona sol tenir molt poca neu (mitjana < 5 % de la zona), el % de l'habitual salta molt
-    // d'una imatge a l'altra: es donen els km² en lloc del %
-    var area = areaDe(serie.dies, zona), poca = r != null && area && kmMitj < 0.05 * area;
+    // d'una imatge a l'altra: es donen els km² en lloc del %. També si la mitjana no arriba a 10 km² (serie-s2.js, poca)
+    var area = areaDe(serie.dies, zona), poca = r != null && (ara.poca || area && kmMitj < 0.05 * area);
     return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj, menys: menys, posicio: posicio, nAltres: nAltres, fora: fora, tapada: tapada, darrer: darrer,
              rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
   }
