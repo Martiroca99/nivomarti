@@ -80,6 +80,19 @@ Límits: sota el vel, el terreny clar que no és neu del tot (clapes, bosc nevat
 és gairebé tot bosc nevat. Donar-lo per vist s'equivocaria entre el 16 i el 25 % de les vegades. També s'hi perd una part de la poca neu que
 hi ha dins del bosc i a l'ombra.
 
+### Hiverns passats (25-XII-2026)
+
+Tots els dies d'Andorra (des del 2016-17) i de l'Aragó (des del 2017-18, amb la vall d'Astún a dins) estan calculats amb aquesta regla:
+
+| Regió | Dies publicats | Canvi mitjà del % nevat | Dies que canvien més d'1 punt | Canvi més gran |
+|---|---|---|---|---|
+| Andorra | 447 -> 480 | -0,5 | 52 | -10,4 (10-II-2019) |
+| Aragó | 217 -> 237 | -0,4 | 14 | -19,6 (21-XII-2021) |
+
+No se'n perd cap. Els dies que canvien més d'1 punt ara s'assemblen més als del costat: la diferència amb la mitjana del dia d'abans i el
+de després (a 11 dies com a molt) baixa de 8,3 a 7,6 punts a Andorra i de 12,2 a 8,5 a l'Aragó. El 21-XII-2021, per exemple, passa del
+84,5 % al 64,9 %, entre un 70,0 % i un 61,4 %.
+
 ## On la imatge no arriba
 
 Cap òrbita no veu sencera la Catalunya Nord i l'Arieja. A la capa del mapa, el terreny on la passada no arriba porta un color propi

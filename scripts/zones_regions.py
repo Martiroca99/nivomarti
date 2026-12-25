@@ -48,7 +48,9 @@ FONT = {AD: "© OpenStreetMap (ODbL), via Overture Maps; límits no oficials, aj
 FONT[FR] = FONT[ES]
 UTM = 25831
 SIMPLE = 6          # m: detall de les fronteres (un píxel de la neu en fa 20)
-FINS_FRONTERA = 1500    # m: mitja amplada del que es pot omplir entre una zona d'EAWS i la frontera
+# m: mitja amplada del que es pot omplir entre una zona d'EAWS i la frontera. A l'Aragó cal més: a la vall d'Astún, la zona d'EAWS
+# acaba massa avall i amb 1.500 m en quedaven fora 14 km². Amb 3.500 m ja s'hi afegia terreny que no toca.
+FINS_FRONTERA = {ES: 2500, FR: 1500}
 RESIDU = 700        # m: el mateix entre regions veïnes, un cop ajustades a la frontera
 _anada = pyproj.Transformer.from_crs(4326, UTM, always_xy=True).transform
 _tornada = pyproj.Transformer.from_crs(UTM, 4326, always_xy=True).transform
@@ -101,12 +103,12 @@ def zones_del_web(carpeta):
 PARROQUIES = [x['properties']['nom'] for x in zones_del_web(AD)]
 
 
-def reparteix(g, zones):
+def reparteix(g, zones, amplada=1500):
     """Parteix g entre les zones: cada punt, a la zona més propera."""
-    noms = [k for k in zones if zones[k].distance(g) < 2 * FINS_FRONTERA]
+    noms = [k for k in zones if zones[k].distance(g) < 2 * amplada]
     if len(noms) == 1:
         return {noms[0]: g}
-    punts = [shapely.get_coordinates(shapely.segmentize(zones[k].boundary & g.buffer(2 * FINS_FRONTERA), 40)) for k in noms]
+    punts = [shapely.get_coordinates(shapely.segmentize(zones[k].boundary & g.buffer(2 * amplada), 40)) for k in noms]
     de = np.repeat(np.arange(len(noms)), [len(p) for p in punts])
     punts = np.vstack(punts)
     _, un = np.unique(punts.round(2), axis=0, return_index=True)
@@ -117,13 +119,13 @@ def reparteix(g, zones):
     return {k: x for k, x in trossos.items() if not x.is_empty}
 
 
-def fins_a_la_frontera(zones, territori, altra_banda):
+def fins_a_la_frontera(zones, territori, altra_banda, amplada):
     """Afegeix a les zones el terreny del seu territori que queda entre elles i la frontera. Torna els km² afegits."""
     u = unary_union(list(zones.values()))
     tot = u | altra_banda
-    g = net((tanca(tot, FINS_FRONTERA) - tot) & territori)
+    g = net((tanca(tot, amplada) - tot) & territori)
     g = unary_union([p for p in polis(g) if p.distance(altra_banda) < 1 and p.distance(u) < 1 and p.area > 1])
-    for k, x in reparteix(g, zones).items():
+    for k, x in reparteix(g, zones, amplada).items():
         zones[k] = net(zones[k] | x)
     return g.area / 1e6
 
@@ -166,7 +168,7 @@ def main(eaws, versio=OVERTURE):
         # Llívia: envoltada pel massís i sense zona de l'ICGC
         llivia = unary_union([p for p in polis(catalunya) if p.area < 2e7 and p.within(unary_union([totes[k] for k in noms]))]) if carpeta == FR else shapely.Polygon()
         grups[carpeta] = {nom: net(totes[k] & (propi | llivia)) for k, nom in noms.items()}
-        print(carpeta, 'fins a la frontera: %.0f km² més' % fins_a_la_frontera(grups[carpeta], propi - altres, fora))
+        print(carpeta, 'fins a la frontera: %.0f km² més' % fins_a_la_frontera(grups[carpeta], propi - altres, fora, FINS_FRONTERA[carpeta]))
         codis.update({nom: k for k, nom in noms.items()})
     for z in grups.values():
         for k in z:

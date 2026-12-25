@@ -144,7 +144,7 @@ def desa_capa(k, cami):
         Image.new('RGBA', k.shape[::-1]).save(cami)
         return
     im = Image.fromarray(k, 'P')
-    colors = [(0, 0, 0, 0)] + [PALETA[i] for i in (NEU, CLAPES, DUBTE, FORA)]
+    colors = [(0, 0, 0, 0)] + [PALETA[i] for i in (NEU, CLAPES, DUBTE, FORA) if i <= max(DUBTE, k.max())]     # amb 4 colors, 2 bits per píxel
     im.putpalette([v for x in colors for v in x[:3]])
     im.save(cami, optimize=True, transparency=bytes(x[3] for x in colors))
 
