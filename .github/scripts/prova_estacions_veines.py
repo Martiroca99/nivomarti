@@ -50,16 +50,21 @@ for dolent in (grafic(barres, 3), grafic({}, 0)):
     except ValueError:
         pass
 
-hor = 'NUM_POSTE;LAT;LON;ALTI;AAAAMMJJHH;NEIGETOT;QNEIGETOT\n' + ''.join(f'09285400;42.77;1.114333;2140;{h};{g};{q}\n' for h, g, q in (
-    ('2026121003', 50, 9), ('2026122302', 98, 9), ('2026122303', 300, 2), ('2026122304', '', '')))
-r = V.automatiques(gzip.compress(hor.encode()), {'09285400': "Port d'Aula"}, ara)
-assert len(r) == 1 and r[0]['gruix'] == [[ts(23, 2), 98]] and not r[0]['manual'], r
+hor = 'NUM_POSTE;NOM_USUEL;LAT;LON;ALTI;AAAAMMJJHH;NEIGETOT;QNEIGETOT\n' + ''.join(f"09285400;PORT D'AULA-NIVOSE;42.77;1.114333;2140;{h};{g};{q}\n" for h, g, q in (
+    ('2026121003', 50, 9), ('2026122302', 98, 9), ('2026122303', 300, 2), ('2026122304', '', ''))) + '\n'.join((
+        '09032403;AX SAQUET;42.674167;1.791333;1997;2026122212;75;9', '09032403;AX SAQUET;42.674167;1.791333;1997;2026122306;80;9',
+        '65138401;Cauterets -S-;42.8855;-0.163667;1955;2026122306;125;9', '64024001;BIARRITZ;43.469;-1.534;71;2026122306;0;9')) + '\n'
+r = V.departament(gzip.compress(hor.encode()), {'09285400': "Port d'Aula"}, ara)
+assert [(e['nom'], e['manual'], e['gruix']) for e in r] == [("Port d'Aula", False, [[ts(23, 2), 98]]), ('Ax · Saquet', True, [[ts(22, 12), 75], [ts(23, 6), 80]])], r
+horaris = r
 
-obs = [{'idema': '9839V', 'fint': '2026-12-23T08:00:00+0000', 'nieve': 23.8}, {'idema': '9839V', 'fint': '2026-12-23T09:00:00', 'ta': -4.5},
-       {'idema': '9838B', 'fint': '2026-12-23T08:00:00+0000', 'nieve': 3.0}]
-r = V.aemet(json.dumps(obs).encode(), '9839V')
+lloc = {'lat': 42.555, 'lon': 0.5431, 'alt': 2374, 'ubi': 'CERLER, COGULLA'}
+obs = [{**lloc, 'idema': '9839V', 'fint': '2026-12-23T08:00:00+0000', 'nieve': 23.8}, {**lloc, 'idema': '9839V', 'fint': '2026-12-23T09:00:00', 'ta': -4.5},
+       {**lloc, 'alt': 1100, 'idema': '9838B', 'fint': '2026-12-23T08:00:00+0000', 'nieve': 3.0},
+       {**lloc, 'lat': 40.8, 'idema': '2462', 'fint': '2026-12-23T08:00:00+0000', 'nieve': 9.0}]
+r = V.aemet(json.dumps(obs).encode())
 assert [(e['nom'], e['font'], e['gruix']) for e in r] == [('Cerler-Cogulla', 'aemet', [[ts(23, 8), 24]])], r     # sense «nieve» no és un 0
-assert V.aemet(json.dumps(obs[1:]).encode(), '9839V') == []
+assert V.aemet(json.dumps(obs[1:]).encode()) == []
 
 senyal = lambda codi, valor: {'senal': codi, 'valor': valor, 'unidades': 'cm', 'fecha': '22/12/2026 12:45', 'tendencia': 'estable'}   # noqa: E731
 r = V.saih(json.dumps([senyal('N011Z02NIEVE', '37,4'), senyal('N006Z02NIEVE', 0), senyal('N010Z02NIEVE', None), senyal('N015Z02NIEVE', ''),
@@ -77,6 +82,9 @@ niv = 'lat;lon;geo_id_wmo;Altitude;name;validity_time;ht_neige\n' + '\n'.join((
     '42.7265;2.017;07976;1530;Mijanes;2026-12-22T08:00:00Z;')) + '\n'
 r = V.manuals(gzip.compress(niv.encode()), ara)
 assert [(e['nom'], e['gruix'][0][1], e['manual']) for e in r] == [('Ax · Saquet', 75, True)], r     # la primavera, el pla, els Alps i els buits, fora
+
+r = V.ajunta([], V.mateix_codi(r + horaris), ara)      # la mateixa estació als dos fitxers: un sol punt, amb l'hora exacta si se sap
+assert [(e['codi'], e['gruix']) for e in r] == [('mf07972', [[ts(22, 10) + 600, 75], [ts(23, 6), 80]]), ('09285400', [[ts(23, 2), 98]])], r
 
 vella = dict(V.PASTUIRA, gruix=[[ts(10, 7), 40], [ts(21, 7), 4]])
 r = V.ajunta([vella], [dict(V.PASTUIRA, gruix=[[ts(22, 7), 5], [ts(22, 8), 999]])], ara)
