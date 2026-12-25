@@ -36,7 +36,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=992b3758">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/aransa.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/aransa.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/aransa.html">
@@ -583,7 +583,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="ll-sortir"><a href="muntanya.html#aransa"><i class="ll-ic" aria-hidden="true"></i>Perill d&#x27;allaus per al teu dia de sortida i on mirar la previsió oficial →</a></p>
   <div class="estat" data-xifres><div class="xifra ll-ample"><span class="etiqueta">Quilòmetres de circuits</span><span class="valor">31 km</span><span class="detall"><a href="https://www.aransaesqui.cat/" target="_blank" rel="noopener">web oficial</a></span></div></div>
     <div class="grafics">
-    <div class="grafic"><h3>Vist pel satèl·lit</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Neu</span><span><i class="ln-clapes"></i>Clapes de neu</span><span><i class="ln-nuvol"></i>Núvol: no es veu</span></p><p class="peu">En blau, la neu detectada el 15 de desembre.</p></div>
+    <div class="grafic"><h3>Vist pel satèl·lit</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Neu</span><span><i class="ln-clapes"></i>Clapes de neu</span><span class="ln-falta" hidden>Una part no es veu: núvols o fora de la imatge</span></p><p class="peu">En blau, la neu detectada el 15 de desembre.</p></div>
   </div>
   <div class="ll-botons"><a class="v3d-obre" href="muntanya.html#aransa">Fitxa completa →<small>gruix de neu a l&#x27;estació més propera, perill d&#x27;allaus, webcam i previsió del Meteocat</small></a><a class="v3d-obre" href="neu3d.html#ll=42.4226,1.6362&amp;zm=13.4&amp;p=62">Mira-ho en 3D<small>gira la muntanya i mira on queda la neu a cada vessant</small></a></div>
   <details class="fd-com"><summary>Com ho calculem</summary><p><b>Les dades de l'estació.</b> Cotes, quilòmetres i nombre de pistes publicats per les estacions, FGC Turisme o Turespaña (temporada 2025-26). Les franges de «Neu per altitud» només inclouen les pistes dibuixades a OpenStreetMap, que en algunes estacions no hi són totes.</p></details>
@@ -604,12 +604,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
-<script src="punt.js?v=33" defer></script>
+<script src="punt.js?v=37" defer></script>
 <script>window.LLOC = {"tipus": "estacio", "id": "aransa", "nom": "Aransa", "pct": null, "data": "2026-12-15", "lat": 42.4226, "lon": 1.6362, "caixa": [[42.4106, 1.6202], [42.4346, 1.6522]]};</script>
 <script src="raco.js?v=19" defer></script>
-<script src="llocs.js?v=39" defer></script>
+<script src="llocs.js?v=41" defer></script>
 <script src="targeta.js?v=24" defer></script>
 </body>
 </html>

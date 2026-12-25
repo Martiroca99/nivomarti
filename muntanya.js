@@ -842,8 +842,8 @@
   function carregaSerie() { serieP = serieP || dadesNeu.serie().then(function (d) { D.serie = d; return d; }); return serieP; }
   Promise.all([json('dades/actual.json'), json('dades/zones.geojson')]).then(function (r) {
     actual = r[0]; D.zones = r[1];
-    // Si la imatge no té cap núvol a l'àmbit, la llegenda no l'anuncia (com a la portada)
-    if (actual.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
+    // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res), com a la portada
+    if (window.partNoVista && window.partNoVista(actual)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
     $('m-data-sat').textContent = dataCat(actual.data);
     return carregaPixels();
   }).then(function () {

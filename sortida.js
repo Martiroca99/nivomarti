@@ -341,8 +341,12 @@
         if (!l.length || bs.some(function (b) { return !b; })) { return false; }
         if (V.urls) { V.urls.forEach(URL.revokeObjectURL); }
         V.urls = bs.map(function (b) { return URL.createObjectURL(b); });
-        l.forEach(function (p, i) { L.imageOverlay(V.urls[i], p.limits, op).addTo(g); });
-        return true;
+        // Sense el color d'on no es veia el terreny, com a la resta de mapes (comu.js pngNeuColor)
+        return Promise.all(V.urls.map(function (u) { return window.pngNeuColor ? window.pngNeuColor(u, null) : null; })).then(function (us) {
+          us.forEach(function (u) { if (u) { V.urls.push(u); } });
+          l.forEach(function (p, i) { L.imageOverlay(us[i] || V.urls[i], p.limits, op).addTo(g); });
+          return true;
+        });
       });
     };
     // Un mapa sense la capa semblaria un mapa sense neu: es diu

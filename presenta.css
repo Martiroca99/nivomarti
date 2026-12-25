@@ -76,7 +76,7 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 .pr-llegenda span { display: inline-flex; align-items: center; gap: .4em; }
 .pr-llegenda i { width: .95em; height: .95em; border-radius: 3px; display: inline-block; }
 .pr-llegenda .m-neu { background: #22d3ee; } .pr-llegenda .m-clapes { background: #93c5fd; }
-.pr-llegenda .m-dubte { background: rgba(250, 204, 21, .6); } .pr-llegenda .m-fora { background: #33405a; box-shadow: inset 0 0 0 1px #5b6b88; }
+.pr-llegenda .m-fora { background: #33405a; box-shadow: inset 0 0 0 1px #5b6b88; }
 
 /* 3. Cota per orientació */
 .pr-et-or { margin-top: 1.1em; }

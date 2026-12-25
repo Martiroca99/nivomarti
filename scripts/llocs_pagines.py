@@ -271,14 +271,14 @@ def zona_nom(z, l):
 
 
 # Mostres de color de la capa de neu sota el mapa (els mateixos colors que la capa: comu.js capaNeu)
-LLEGENDA_NEU = {'ca': ('Neu', 'Clapes de neu', 'Núvol: no es veu'), 'es': ('Nieve', 'Manchas de nieve', 'Nube: no se ve'),
-                'en': ('Snow', 'Patchy snow', 'Cloud: not visible')}
+LLEGENDA_NEU = {'ca': ('Neu', 'Clapes de neu', 'Una part no es veu: núvols o fora de la imatge'), 'es': ('Nieve', 'Manchas de nieve', 'Una parte no se ve: nubes o fuera de la imagen'),
+                'en': ('Snow', 'Patchy snow', 'Part of it is not visible: clouds or outside the image')}
 
 
 def llegenda_neu(l):
     n, c, v = LLEGENDA_NEU[l]
     return ('<p class="llegenda-neu"><span><i class="ln-neu"></i>%s</span><span><i class="ln-clapes"></i>%s</span>'
-            '<span><i class="ln-nuvol"></i>%s</span></p>') % (e(n), e(c), e(v))
+            '<span class="ln-falta" hidden>%s</span></p>') % (e(n), e(c), e(v))
 
 def color(p):
     if p is None:
@@ -352,7 +352,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=39" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=41" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»

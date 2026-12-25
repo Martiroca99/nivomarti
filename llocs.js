@@ -343,8 +343,8 @@
     fons.once('load', llest); setTimeout(llest, 8000);
     if (L0.m) { mapa.fitBounds(L0.m, { padding: [18, 18] }); } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18] }); } else { mapa.setView([L0.lat, L0.lon], 13.5); }
     fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-      // Sense núvols a l'àmbit, la llegenda no n'anuncia
-      if (a.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
+      // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res)
+      if (window.partNoVista && window.partNoVista(a)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
       if (a.mapa && a.mapa.capes && window.capaNeu) {
         // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
         var neu = window.capaNeu(a.mapa, { noms: true, opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);

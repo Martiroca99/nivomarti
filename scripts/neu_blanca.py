@@ -2,7 +2,7 @@
 
 El mapa de la portada surt sobre l'ortofoto amb la neu en blanc. Fins ara el navegador canviava la paleta del PNG
 (comu.js pngNeuBlanca) i això retardava el mapa al mòbil. Aquest script fa el mateix canvi de paleta un cop al dia
-(mateixa regla: neu -> blanc opac, clapes -> blanc al 59 %) i desa dades/..._blanc.webp al costat de cada capa.
+(mateixa regla: neu -> blanc opac, clapes -> blanc al 59 %, no vist -> transparent) i desa dades/..._blanc.webp al costat de cada capa.
 WebP sense pèrdua: els mateixos píxels que el PNG i un 30 % menys de pes, que a la portada compta quatre vegades (les altres regions).
 A dades/actual.json hi afegeix capes.neu_blanc i neu_parts[i].blanc; si no hi són, el navegador fa el canvi com abans.
 
@@ -42,6 +42,8 @@ def blanca(rel):
             pal[i * 3:i * 3 + 3] = [255, 255, 255]; alfa[i] = 255; canvi = True
         elif b > 200 and 120 < r < 180:              # clapes
             pal[i * 3:i * 3 + 3] = [255, 255, 255]; alfa[i] = 150; canvi = True
+        elif r > 150 and g > 120 and b < 140:        # no vist (núvol o fora de la imatge): sense color, s'hi veu l'ortofoto
+            alfa[i] = 0; canvi = True
     if not canvi:
         return None
     im.putpalette(pal)

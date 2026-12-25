@@ -562,7 +562,6 @@ header .primer-pla { fill: var(--terra); }
 .neu-grup { position: absolute; left: 0; top: 0; z-index: 50; pointer-events: none; }   /* comu.js capaNeu, op.grup. Per sobre de la foto Sentinel-2: el control de capes li posa un z-index petit (l'ordre a la llista) */
 .leaflet-image-layer.capa-neu { image-rendering: pixelated; image-rendering: crisp-edges; }
 .llegenda-mapa .m-clapes { background: #93c5fd; }
-.llegenda-mapa .m-dubte { background: rgba(250, 204, 21, .6); }
 .peu-mapa { flex-basis: 100%; opacity: .7; font-size: .8rem; }
 .grafics > *, .grafic, .grafic .lloc { min-width: 0; }
 .grafic .lloc canvas { max-width: 100%; }
@@ -3929,10 +3928,11 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
 /* Fila de mostres sota els mapes petits (muntanya, fitxes de cims, estacions i rutes) */
 .llegenda-neu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0 0; font-size: .8rem; color: var(--suau); text-align: left; hyphens: manual; }
 .llegenda-neu > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.llegenda-neu > .ln-falta { white-space: normal; }
+.llegenda-neu > [hidden] { display: none; }
 .llegenda-neu i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .llegenda-neu .ln-neu { background: #1d4ed8; }
 .llegenda-neu .ln-clapes { background: #93c5fd; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .35); }
-.llegenda-neu .ln-nuvol { background: #f4d561; box-shadow: inset 0 0 0 1px rgba(161, 98, 7, .35); }
 .llegenda-neu .ln-punt { border-radius: 50%; width: 11px; height: 11px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(15, 23, 42, .3); }
 .llegenda-neu .ln-tit { font-weight: 600; color: var(--text); }
 .llegenda-neu .ln-sep { flex-basis: 100%; height: 0; }
@@ -3942,7 +3942,6 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
 .llegenda-neu .ln-p15 { background: #a9dcff; box-shadow: 0 0 0 1.5px #172f7a, 0 0 0 2.5px rgba(255, 255, 255, .5); }
 .llegenda-neu .ln-p0 { background: #c9a27a; box-shadow: 0 0 0 1.5px #5b3a12, 0 0 0 2.5px rgba(255, 255, 255, .5); }
 .mapa-neu.interactiu .llegenda-mapa .m-fora { background: #5f6670; }
-.llegenda-mapa .m-dubte { background: #f4d561; }   /* opac: amb transparència es tornava verd oliva sobre el fons fosc */
 
 /* ===== Impressió neta de qualsevol pàgina (Ctrl+P / desa en PDF) =====
    Fons blanc i text fosc encara que el tema sigui fosc; fora la decoració de la capçalera, el menú, els botons i els
