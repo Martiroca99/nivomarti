@@ -20,15 +20,18 @@ const TXT = {
   ca: { a: 'Data de l\'esquerra', b: 'Data de la dreta', linia: 'Línia que separa les dues dates', valor: '{x}\u00a0% del mapa amb la data de l\'esquerra',
     temp: 'Temporada', aquesta: 'Aquesta temporada', altres: 'Els mateixos dies, altres anys', ultima: 'última',
     nota: '<b>Esquerra, {A}:</b> {x} de neu al Pirineu català. <b>Dreta, {B}:</b> {y}.', notaSense: '<b>Esquerra:</b> {A}. <b>Dreta:</b> {B}.',
-    setm: 'Són mapes setmanals de Sentinel-2: a cada punt hi ha l\'última observació sense núvols dels 14 dies anteriors, amb menys detall que la imatge de l\'última passada. Diuen on hi havia neu, no quanta ni com estava. Mentre mous el mapa només es veu la data de la dreta.' },
+    setm: 'Són mapes setmanals de Sentinel-2: a cada punt hi ha l\'última observació sense núvols dels 14 dies anteriors, amb menys detall que la imatge de l\'última passada. Diuen on hi havia neu, no quanta ni com estava. Mentre mous el mapa només es veu la data de la dreta.',
+    novist: 'Una part no es veu, per núvols o perquè la imatge no hi arriba: allà surt el fons tal com és, i no se sap si hi havia neu.' },
   es: { a: 'Fecha de la izquierda', b: 'Fecha de la derecha', linia: 'Línea que separa las dos fechas', valor: '{x}\u00a0% del mapa con la fecha de la izquierda',
     temp: 'Temporada', aquesta: 'Esta temporada', altres: 'Los mismos días, otros años', ultima: 'última',
     nota: '<b>Izquierda, {A}:</b> {x} de nieve en el Pirineo catalán. <b>Derecha, {B}:</b> {y}.', notaSense: '<b>Izquierda:</b> {A}. <b>Derecha:</b> {B}.',
-    setm: 'Son mapas semanales de Sentinel-2: en cada punto está la última observación sin nubes de los 14 días anteriores, con menos detalle que la imagen de la última pasada. Dicen dónde había nieve, no cuánta ni cómo estaba. Mientras mueves el mapa solo se ve la fecha de la derecha.' },
+    setm: 'Son mapas semanales de Sentinel-2: en cada punto está la última observación sin nubes de los 14 días anteriores, con menos detalle que la imagen de la última pasada. Dicen dónde había nieve, no cuánta ni cómo estaba. Mientras mueves el mapa solo se ve la fecha de la derecha.',
+    novist: 'Una parte no se ve, por nubes o porque la imagen no llega: ahí sale el fondo tal como es, y no se sabe si había nieve.' },
   en: { a: 'Date on the left', b: 'Date on the right', linia: 'Line between the two dates', valor: '{x}% of the map shows the date on the left',
     temp: 'Season', aquesta: 'This season', altres: 'Same days, other years', ultima: 'latest',
     nota: '<b>Left, {A}:</b> {x} of snow in the Catalan Pyrenees. <b>Right, {B}:</b> {y}.', notaSense: '<b>Left:</b> {A}. <b>Right:</b> {B}.',
-    setm: 'These are weekly Sentinel-2 maps: each point shows the last cloud-free observation of the previous 14 days, in less detail than the image of the latest pass. They show where there was snow, not how much or what it was like. While you move the map, only the date on the right is shown.' }
+    setm: 'These are weekly Sentinel-2 maps: each point shows the last cloud-free observation of the previous 14 days, in less detail than the image of the latest pass. They show where there was snow, not how much or what it was like. While you move the map, only the date on the right is shown.',
+    novist: 'Part of it is not visible, because of clouds or because the image does not reach it: the background shows there as it is, and there is no telling whether there was snow.' }
 };
 const ESTIL = '.n3-cmp-linia{position:absolute;top:0;bottom:0;left:50%;width:0;pointer-events:none}' +
   '.n3-cmp-linia::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(8,17,32,.35),0 0 10px rgba(8,17,32,.45)}' +
@@ -184,10 +187,12 @@ export function creaCompara(c, inici) {
       anys.filter((a) => a !== t0).map((a) => grup(T.temp + ' ' + nomTemp(a), enrere.filter((f) => temporada(f.d) === a && !ja.has(f.d)))).join('');
     selA.innerHTML = h; selB.innerHTML = h;
   }
+  // El que no es veia no es pinta: es diu aquí i en tocar el punt. El mateix llindar que sota la data (MIN_TAPAT, neu3d.js)
+  const tapat = (d) => [perDia[d], ...E.regions.map((R) => R.idx && Object.values(R.idx.temporades || {}).flat().find((x) => x.d === d && x.f && !x.amaga))].some((f) => f && f.vist != null && (1 - f.vist) * 100 >= 5);
   function escriu() {
     selA.value = tria.a; selB.value = tria.b;
     const fa = perDia[tria.a], fb = perDia[tria.b], o = { A: llarga(tria.a), B: llarga(tria.b), x: km2(fa), y: km2(fb) };
-    c.nota.innerHTML = '<span>' + posa(o.x && o.y ? T.nota : T.notaSense, o) + '</span> <span>' + T.setm + '</span>'; c.nota.hidden = false;
+    c.nota.innerHTML = '<span>' + posa(o.x && o.y ? T.nota : T.notaSense, o) + '</span> <span>' + T.setm + '</span>' + (tapat(tria.a) || tapat(tria.b) ? ' <span>' + T.novist + '</span>' : ''); c.nota.hidden = false;
   }
   function mou(p) {
     retall.p = Math.min(1, Math.max(0, p));
