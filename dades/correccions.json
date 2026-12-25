@@ -3,7 +3,7 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
-   "data": "2026-12-24",
+   "data": "2026-12-25",
    "tipus": "error",
    "titol": {
     "ca": "Grans nevades d'aquesta temporada, amb massa km²",
