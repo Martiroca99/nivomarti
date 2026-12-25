@@ -150,7 +150,8 @@ export function creaCompara(c, inici) {
   let penja = 0;
   function mira() {
     penja = 0; if (!viva) { return; }
-    const ara = Object.fromEntries(mapa.getStyle().layers.map((l) => [l.id, l]));
+    const estil = mapa.getStyle(); if (!estil || !estil.layers) { return; }   // el navegador ha tret la memòria gràfica al mapa i l'està refent
+    const ara = Object.fromEntries(estil.layers.map((l) => [l.id, l]));
     copies.forEach((id) => {
       const o = ara[id], k = ara[PRE + id]; if (!o || !k) { return; }
       const vo = (o.layout && o.layout.visibility) || 'visible', vk = (k.layout && k.layout.visibility) || 'visible';
