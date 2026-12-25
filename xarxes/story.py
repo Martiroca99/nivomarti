@@ -36,7 +36,7 @@ TXT = {
            'mapa': 'Neu vista pel satèl·lit · zones nivològiques', 'zones': 'On n\'hi ha més', 'record': 'Destacat',
            'web': 'laneuenxifres.cat'},
     'es': {'marca': 'La nieve en cifras', 'ull': 'La nieve en el Pirineo', 'img': 'Imagen Sentinel-2 del {d}',
-           'neu': 'de nieve · el {p} % del terreno por encima de 1.000 m', 'hab': 'de lo habitual', 'temp': 'temporadas, de más a menos nieve', 'cota': 'cota de nieve',
+           'neu': 'de nieve · el {p} % del terreno sobre 1.000\u00a0m', 'hab': 'de lo habitual', 'temp': 'temporadas, de más a menos nieve', 'cota': 'cota de nieve',
            'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'poca nieve para calcularla', 'inici': 'dónde empieza la nieve', 'nocota_v': 'Poca nieve',
            'mapa': 'Nieve vista por el satélite · zonas nivológicas', 'zones': 'Dónde hay más', 'record': 'Destacado',
            'web': 'laneuenxifres.cat/es'},
@@ -235,7 +235,7 @@ def text(dr, xy, t, fnt, fill, anchor='la', espai=0):
 def parteix(dr, t, fnt, ample):
     """Parteix un text en línies que caben en `ample` píxels (finals)."""
     linies, ara = [], ''
-    for p in t.split():
+    for p in t.split(' '):       # l'espai fix no es parteix: «1.000 m» va sencer
         prova = (ara + ' ' + p).strip()
         if dr.textlength(prova, font=fnt) / S <= ample or not ara:
             ara = prova

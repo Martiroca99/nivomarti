@@ -83,7 +83,8 @@ def signatura_punt(regio, tl):
     neu_punt.ARREL = os.path.join(ARREL, regio)
     tots, ara = sorted(int(t) for t in tl['temporades']), dt.date.today()
     completes = [t for t in tots if dt.date(t + 1, 6, 1) <= ara]
-    return neu_punt.signatura(tl, completes, None if tots[-1] in completes else tots[-1])
+    acabada = tots[-1] in completes
+    return neu_punt.signatura(tl, completes, None if acabada else tots[-1], None if acabada else llegeix(regio, 'dades/actual.json').get('data'))
 
 
 def prova(regio):

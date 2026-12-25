@@ -35,7 +35,7 @@
   if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
-    <link rel="stylesheet" href="estil.min.css?v=0ec7785f">
+    <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/cims/puigmal.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/cims/puigmal.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/cims/puigmal.html">
@@ -507,20 +507,23 @@ var REAL = {
 ca: { b: 'Què és real en aquest paisatge?', t: 'Què és real en aquest paisatge',
 c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta, la claror de la lluna sobre la neu i, a la pantalla d\'entrada, els estels del cel del nord.',
 d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
+s: '<b>Dades</b>: sense cota de neu a la imatge Sentinel-2 {img}, perquè la neu no cobreix la meitat del terreny a cap altitud de manera seguida. La del dibuix només es posa als cims més alts. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
 i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, els estels de la capçalera i els estels fugaços de les nits de pluja d\'estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
-del: 'del {d} ({c}\u00a0m)', ult: 'més recent', tanca: 'Tanca',
+del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', ult: 'més recent', tanca: 'Tanca',
 mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'] },
 es: { b: '¿Qué es real en este paisaje?', t: 'Qué es real en este paisaje',
 c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer, la claridad de la luna sobre la nieve y, en la pantalla de entrada, las estrellas del cielo del norte.',
 d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
+s: '<b>Datos</b>: sin cota de nieve en la imagen Sentinel-2 {img}, porque la nieve no cubre la mitad del terreno a ninguna altitud de manera seguida. La del dibujo solo se pone en las cimas más altas. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
 i: '<b>Ilustración</b>: los colores, la forma de las nubes y de la niebla, las estrellas de la cabecera y las fugaces de las noches de lluvia de estrellas. La silueta es el relieve real visto desde el sur, con la altura exagerada unas 6-8 veces; el sol y la luna van en su dirección real, pero más cerca de las crestas.',
-del: 'del {d} ({c}\u00a0m)', ult: 'más reciente', tanca: 'Cerrar',
+del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', ult: 'más reciente', tanca: 'Cerrar',
 mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'] },
 en: { b: 'What is real in this landscape?', t: 'What is real in this landscape',
 c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset, the moonlight on the snow and, on the entry screen, the stars of the northern sky.',
 d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
+s: '<b>Data</b>: no snow line in the Sentinel-2 image {img}, because the snow does not steadily cover half of the terrain at any altitude. The snow drawn here is only on the highest peaks. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
 i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, the stars in the header and the shooting stars on meteor-shower nights. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
-del: 'of {d} ({c}\u00a0m)', ult: 'most recent', tanca: 'Close',
+del: 'of {d} ({c}\u00a0m)', dels: 'of {d}', ult: 'most recent', tanca: 'Close',
 mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
 };
 (function () {
@@ -532,17 +535,19 @@ bt.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="
 pn.className = 'cel-real'; pn.id = 'cel-real'; pn.hidden = true; pn.setAttribute('role', 'region'); pn.setAttribute('aria-label', x.t);
 h.appendChild(bt); h.appendChild(pn);
 function omple() {
-var img = x.ult, dc = null;
+var img = x.ult, dc = null, sense = false;
 try { dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); } catch (err) { dc = null; }
 var q = /[?&]cota=(\d{3,4})/.exec(location.search);
 if (q) dc = { cota: +q[1] };
 if (dc && dc.cota) {
 var m = dc.data ? /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dc.data) : null, c = Math.round(dc.cota / 10) * 10;
+sense = dc.sense === true || (dc.sense == null && !q && (dc.cota === 3100 || dc.cota === 3300));
 var dt = m ? +m[3] + ' ' + x.mes[+m[2] - 1] : '';
 var cs = String(c).replace(/(\d)(\d{3})$/, '$1' + (l === 'en' ? ',' : '.') + '$2');
-img = dt ? x.del.replace('{d}', dt).replace('{c}', cs) : '(' + cs + '\u00a0m)';
+if (sense) { img = dt ? x.dels.replace('{d}', dt) : x.ult; }
+else img = dt ? x.del.replace('{d}', dt).replace('{c}', cs) : '(' + cs + '\u00a0m)';
 }
-pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + x.d.replace('{img}', img) + '</p><p>' + x.i + '</p>' +
+pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + (sense ? x.s : x.d).replace('{img}', img) + '</p><p>' + x.i + '</p>' +
 '<button type="button" class="cr-tanca" aria-label="' + x.tanca + '">×</button>';
 pn.querySelector('.cr-tanca').addEventListener('click', function () { obre(false); bt.focus(); });
 }
@@ -601,9 +606,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=191"></script><i id="comu-llest" hidden></i>
-<script>window.LLOC = {"tipus": "cim", "id": "puigmal", "nom": "Puigmal", "pct": 6, "data": "2026-12-15", "lat": 42.3833, "lon": 2.1168, "gx": {"alt": 2910, "canvi": {"dia": "Canvi en 24 h", "set": "Canvi en 7 dies", "clar": "sense canvi clar", "poc": "menys de {0} cm: no se sap si puja o baixa", "marge": "8 de cada 10 vegades, entre {0} i {1} cm", "falta": "falten lectures", "mes": "Mesurat a {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " i {0} en 7 dies", "zero": "cap canvi", "compara": "Compara'l amb un altre lloc"}, "p": [[[2800, 50, 0, 36, 25, 114], [2740, 70, 0, 42, 85, 101], [2810, 50, 0, 39, 41, 114], [2770, 70, 0, 40, 101, 114], [2760, 70, 0, 31, 119, 114], [2790, 80, 0, 33, 102, 114], [2780, 60, 0, 32, 103, 114], [2860, 60, 0, 27, 57, 140], [2820, 60, 0, 31, 87, 127], [2780, 60, 0, 27, 102, 114], [2880, 50, 0, 29, 57, 141], [2830, 50, 0, 31, 87, 127], [2900, 10, 0, 26, 27, 154], [2890, 20, 0, 21, 9, 141], [2840, 30, 0, 23, 72, 140], [2890, -20, 0, 31, 10, 154], [2870, 20, 0, 30, 25, 141], [2840, -20, 0, 25, 72, 140], [2870, -50, 0, 13, 9, 154], [2870, 0, 0, 25, 9, 141], [2810, -10, 0, 29, 41, 140], [2830, -90, 0, 12, 105, 141], [2850, -50, 0, 28, 56, 141], [2850, 0, 0, 27, 25, 141], [2820, -40, 0, 21, 27, 140], [2790, -100, 0, 13, 120, 140], [2840, -60, 0, 18, 87, 141], [2860, -20, 0, 17, 9, 141], [2730, -100, 0, 16, 119, 127], [2740, -90, 0, 25, 117, 127], [2840, -60, 0, 17, 90, 141], [2680, -100, 0, 26, 118, 114], [2700, -90, 0, 22, 116, 114], [2820, -80, 0, 14, 122, 141], [2650, -90, 0, 24, 115, 100], [2760, -90, 0, 14, 120, 127]]], "js": ["xema-mapa.js?v=32", "gruix.js?v=28"], "t": {"que": "de mitjana al voltant del cim (500 m)", "marge": ". En un punt concret, 8 de cada 10 vegades són entre {0} i {1} cm", "gens": "Quasi gens", "com": "estimació, no mesura", "falla": "ara no es pot calcular: falten lectures de les estacions"}}, "js": {"mapa": ["vendor/leaflet/leaflet.js", "punt.js?v=31"], "targeta": ["targeta.js?v=23"]}};</script>
+<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script>window.LLOC = {"tipus": "cim", "id": "puigmal", "nom": "Puigmal", "pct": 6, "data": "2026-12-15", "lat": 42.3833, "lon": 2.1168, "gx": {"alt": 2910, "canvi": {"dia": "Canvi en 24 h", "set": "Canvi en 7 dies", "clar": "sense canvi clar", "poc": "menys de {0} cm: no se sap si puja o baixa", "marge": "8 de cada 10 vegades, entre {0} i {1} cm", "falta": "falten lectures", "mes": "Mesurat a {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " i {0} en 7 dies", "zero": "cap canvi", "compara": "Compara'l amb un altre lloc"}, "p": [[[2800, 50, 0, 36, 25, 114], [2740, 70, 0, 42, 85, 101], [2810, 50, 0, 39, 41, 114], [2770, 70, 0, 40, 101, 114], [2760, 70, 0, 31, 119, 114], [2790, 80, 0, 33, 102, 114], [2780, 60, 0, 32, 103, 114], [2860, 60, 0, 27, 57, 140], [2820, 60, 0, 31, 87, 127], [2780, 60, 0, 27, 102, 114], [2880, 50, 0, 29, 57, 141], [2830, 50, 0, 31, 87, 127], [2900, 10, 0, 26, 27, 154], [2890, 20, 0, 21, 9, 141], [2840, 30, 0, 23, 72, 140], [2890, -20, 0, 31, 10, 154], [2870, 20, 0, 30, 25, 141], [2840, -20, 0, 25, 72, 140], [2870, -50, 0, 13, 9, 154], [2870, 0, 0, 25, 9, 141], [2810, -10, 0, 29, 41, 140], [2830, -90, 0, 12, 105, 141], [2850, -50, 0, 28, 56, 141], [2850, 0, 0, 27, 25, 141], [2820, -40, 0, 21, 27, 140], [2790, -100, 0, 13, 120, 140], [2840, -60, 0, 18, 87, 141], [2860, -20, 0, 17, 9, 141], [2730, -100, 0, 16, 119, 127], [2740, -90, 0, 25, 117, 127], [2840, -60, 0, 17, 90, 141], [2680, -100, 0, 26, 118, 114], [2700, -90, 0, 22, 116, 114], [2820, -80, 0, 14, 122, 141], [2650, -90, 0, 24, 115, 100], [2760, -90, 0, 14, 120, 127]]], "js": ["xema-mapa.js?v=32", "gruix.js?v=29"], "t": {"que": "de mitjana al voltant del cim (500 m)", "marge": ". En un punt concret, 8 de cada 10 vegades són entre {0} i {1} cm", "gens": "Quasi gens", "com": "estimació, no mesura", "falla": "ara no es pot calcular: falten lectures de les estacions", "quan": ". Lectures de les estacions: {0}"}}, "js": {"mapa": ["vendor/leaflet/leaflet.js", "punt.js?v=33"], "targeta": ["targeta.js?v=24"]}};</script>
 <script src="raco.js?v=19" defer></script>
-<script src="llocs.js?v=38" defer></script>
+<script src="llocs.js?v=39" defer></script>
 </body>
 </html>

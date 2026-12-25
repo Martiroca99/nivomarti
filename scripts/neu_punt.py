@@ -445,17 +445,25 @@ def valida(resums, temporades, fotos_t, limits, mida, ambit):
 
 
 # ------------------------------------------------------------------ principal
-def signatura(idx, completes, actual_t):
-    fot = []
+def data_mapa():
+    """El dia de la imatge del mapa de la portada (dades/actual.json), o None."""
+    return (llegeix(os.path.join(ARREL, 'dades', 'actual.json')) or {}).get('data')
+
+
+def signatura(idx, completes, actual_t, dia=None):
+    """Empremta del que fa canviar el resultat. dia: la imatge del mapa (data_mapa), perquè l'anomalia es refaci quan canvia."""
+    fot, avui = [], []
     for t in completes + [actual_t]:
         for f in idx['temporades'].get(str(t), []):
-            if f.get('ara'):
+            if f.get('ara'):        # el d'avui només compta per a la comparació de la temporada en curs, i s'hi ha de refer
+                if dia and t == actual_t:
+                    avui.append([f['d'], f.get('f'), f.get('hd'), f.get('neu_ha'), f.get('vist')])
                 continue
             fot.append([f['d'], f.get('f'), f.get('hd'), f.get('neu_ha'), f.get('vist')])
-    clau = [VERSIO, idx.get('limits'), idx.get('mida_hd'), fot]
+    clau = [VERSIO, idx.get('limits'), idx.get('mida_hd'), fot] + ([avui, dia] if dia else [])
     if idx.get('v'):        # altres regions (scripts/neu_regio.py): un fotograma es pot refer amb el mateix nom, i cal mirar què hi ha a dins
         h = hashlib.md5()
-        for f in fot:
+        for f in fot + avui:
             with open(os.path.join(ARREL, f[2] or f[1]), 'rb') as fh:
                 h.update(fh.read())
         clau.append(h.hexdigest())
@@ -481,7 +489,7 @@ def main():
     if len(completes) < TEMP_MIN:
         print('Calen almenys %d temporades completes.' % TEMP_MIN)
         return 0
-    sig = signatura(idx, completes, actual_t)
+    sig = signatura(idx, completes, actual_t, data_mapa() if actual_t is not None else None)
     vell = llegeix(os.path.join(DIR, 'index.json')) or {}
     if not arg.forca and vell.get('signatura') == sig:
         print('Els fotogrames setmanals no han canviat (%s): res a fer.' % sig)
@@ -508,14 +516,10 @@ def main():
     if actual_t is not None:
         # El mapa d'avui ha de ser el MATEIX que el de la portada (una sola veritat): el fotograma «ara» de la
         # imatge Sentinel-2 del dia (dades/actual.json), si n'hi ha; si no, l'últim fotograma visible (no «amaga»).
-        try:
-            with open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8') as fh:
-                data_mapa = json.load(fh).get('data')
-        except (OSError, ValueError):
-            data_mapa = None
+        dm = data_mapa()
         visibles = sorted([f for f in idx['temporades'][str(actual_t)] if not f.get('amaga')], key=lambda f: f['d'])
-        del_dia = [f for f in visibles if f['d'] == data_mapa]
-        ara = sorted(del_dia, key=lambda f: not f.get('ara')) or [f for f in visibles if f['d'] <= (data_mapa or '9999')]
+        del_dia = [f for f in visibles if f['d'] == dm]
+        ara = sorted(del_dia, key=lambda f: not f.get('ara')) or [f for f in visibles if f['d'] <= (dm or '9999')]
         if ara:
             fd = ara[0] if del_dia else ara[-1]
             dd = dia_temporada(fd['d'], actual_t)

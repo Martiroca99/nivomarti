@@ -625,7 +625,7 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   if (['ca', 'es', 'en'].indexOf(LANG) < 0) { LANG = 'ca'; }
   var LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LANG];
-  var M = { ca: { cap: 'Encara no s\'ha enviat cap avís.', copiat: 'Copiat' }, es: { cap: 'Aún no se ha enviado ningún aviso.', copiat: 'Copiado' }, en: { cap: 'No alerts have been sent yet.', copiat: 'Copied' } }[LANG];
+  var M = { ca: { cap: 'Encara no s\'ha enviat cap avís.', copiat: 'Copiat', ko: 'No s\'han pogut carregar els avisos. Torna-ho a provar més tard.' }, es: { cap: 'Aún no se ha enviado ningún aviso.', copiat: 'Copiado', ko: 'No se han podido cargar los avisos. Vuelve a intentarlo más tarde.' }, en: { cap: 'No alerts have been sent yet.', copiat: 'Copied', ko: 'The alerts could not be loaded. Try again later.' } }[LANG];
   var llista = document.getElementById('av-darrers');
   if (!llista) { return; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -652,7 +652,7 @@
       return '<li><a href="' + esc(u) + '"><span class="cr-arxiu-data">' + esc(dia) + '</span> ' + esc(t) + (x ? '<span class="av-text">' + esc(x) + '</span>' : '') + '</a></li>';
     }).join('') : '<li class="carregant">' + M.cap + '</li>';
     llista.setAttribute('translate', 'no');
-  }).catch(function () { llista.innerHTML = '<li class="carregant">' + M.cap + '</li>'; natiu(tema); });
+  }).catch(function () { llista.innerHTML = '<li class="carregant">' + M.ko + '</li>'; llista.setAttribute('translate', 'no'); natiu(tema); });
 
   // Avisos natius (Web Push), sense instal·lar cap app: avisos-web.js
   // Dos interruptors (els avisos generals i els del teu racó) i un avís de prova de cap a cap.

@@ -22,6 +22,7 @@
 // Els camins comencen per «./dades» o «andorra/dades» perquè la pàgina d'Andorra desvia els que comencen per «dades/».
 (function (arrel) {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var KM = 111.32, COS = Math.cos(42.5 * Math.PI / 180);
 
   // =================== NUCLI ===================
@@ -779,7 +780,7 @@
     if (!res) { return '<p><span>Calculant…</span></p>'; }
     var i = zonaTriada(), base = AND ? PAR : 1, q = AND ? 1 : 0;
     var m = i < 0 ? res.mitjana(base, base + 6) : res.mitjana(base + i, base + i), ma = AND || i >= 0 || curta ? null : res.mitjana(PAR, PAR + 6);
-    return m == null ? '' : '<p><b><span>' + (m < 10 ? 'Menys de 10\u00a0cm' : 'Uns ' + nf(Math.round(m / 5) * 5) + '\u00a0cm') + ' de mitjana</span></b> <span>' + (passat ? (res.vella[q] ? 'per sobre de 1.000\u00a0m' : 'on el satèl·lit veia neu (14 dies fins al ' + diaAny(res.F.im[q].data) + ')') : 'on la imatge del ' + dia(res.F.im[q].data) + ' veu neu') + '</span>' + (ma != null ? ' · <span>a Andorra, ' + rodo(ma) + '</span>' : '') + '</p>';
+    return m == null ? '' : '<p><b><span>' + (m < 10 ? 'Menys de 10\u00a0cm' : 'Uns ' + nf(Math.round(m / 5) * 5) + '\u00a0cm') + ' de mitjana</span></b> <span>' + (passat ? (res.vella[q] ? 'per sobre de 1.000\u00a0m' : 'on el satèl·lit veia neu (14 dies fins ' + dEl('al', diaAny(res.F.im[q].data)) + ')') : 'on la imatge ' + dEl('del', dia(res.F.im[q].data)) + ' veu neu') + '</span>' + (ma != null ? ' · <span>a Andorra, ' + rodo(ma) + '</span>' : '') + '</p>';
   }
   function llegendaTotal() {
     if (fiable && res) { return llegendaFiable(); }
@@ -819,11 +820,17 @@
     refa().catch(function (e) {
       if (window.console) { console.warn('gruix', e); }
       if (!engegat || passat !== d) { return; }
-      error = d ? 'No hi ha prou lectures d\'aquell dia per calcular-ho.' : 'Ara no es pot calcular: falten lectures de les estacions.'; buida(); pintaLlegenda();
+      // Només falten lectures si ho diu el càlcul («poques»); si no, és un fitxer que no ha arribat
+      error = d ? 'No hi ha prou lectures d\'aquell dia per calcular-ho.' : e && e.message === 'poques' ? 'Ara no es pot calcular: falten lectures de les estacions.' : 'No s\'ha pogut carregar el gruix. Torna-ho a provar.'; buida(); pintaLlegenda();
     });
   }
-  // «Mapa de neu · data de l'última imatge», sota el mapa, no parla del dia passat que es veu
-  function peu() { var f = document.getElementById('mapa-neu'); if (f) { f.classList.toggle('gruix-passat', engegat && !!passat); } }
+  // Sota el mapa, res que no parli del que s'hi veu: ni la data ni la llegenda de la imatge del satèl·lit, amagada mentre es veu el gruix,
+  // ni, en un dia passat, les imatges de les altres regions. En 24 h, els cercles són canvis i els punts francesos no hi són
+  function peu() {
+    var f = document.getElementById('mapa-neu'); if (!f) { return; }
+    f.classList.toggle('gruix-es-veu', engegat); f.classList.toggle('gruix-passat', engegat && !!passat);
+    f.classList.toggle('gruix-canvi', engegat && mode !== 'total');
+  }
   function buida() { peu(); if (cv) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); } if (window.XemaMapa.passat) { window.XemaMapa.passat(passat ? [] : null); } }
   function canviaDia(ev) {   // el selector natiu avisa a cada xifra que s'escriu: s'espera que la data sigui sencera
     var i = ev.target; if (!i.hasAttribute || !i.hasAttribute('data-dia')) { return; }
@@ -861,8 +868,9 @@
     });
   }
   function falla24() { caixes.forEach(function (c) { c.insertAdjacentHTML('beforeend', '<p><span>Ara no es pot calcular el que ha canviat en 24\u00a0h: falten lectures de les estacions.</span></p>'); }); }
-  function falla() {
-    caixes.forEach(function (c) { c.hidden = false; c.innerHTML = '<b>Gruix de neu estimat</b><p><span>Ara no es pot calcular: falten lectures de les estacions.</span> <span>Torna-ho a provar d\'aquí a una estona.</span></p>'; });
+  function falla(e) {
+    var poques = e && e.message === 'poques';   // la resta de fallades són fitxers que no han arribat: no és culpa de les estacions
+    caixes.forEach(function (c) { c.hidden = false; c.innerHTML = '<b>Gruix de neu estimat</b><p><span>' + (poques ? 'Ara no es pot calcular: falten lectures de les estacions.' : 'No s\'ha pogut carregar el gruix.') + '</span> <span>Torna-ho a provar d\'aquí a una estona.</span></p>'; });
   }
   function creaCapa() {
     var L = window.L, mapa = op.leaflet, F = fix;
@@ -1082,7 +1090,7 @@
   }
   function punt24(v, mode, passat) {
     var nova = mode === 'nova', D = res.F.M.dia, m = margeCanvi(res.F.C[nova ? 'nova' : 'dia'].marge, v);
-    var cap = '<b><span>' + (nova ? 'Neu nova estimada en 24\u00a0h' : 'Canvi estimat en 24\u00a0h') + (passat ? ' el ' + diaAny(passat) : '') + ':</span> ';
+    var cap = '<b><span>' + (nova ? 'Neu nova estimada en 24\u00a0h' : 'Canvi estimat en 24\u00a0h') + (passat ? ' ' + dEl('el', diaAny(passat)) : '') + ':</span> ';
     if (Math.abs(v) < D.llindar) { return cap + '<span>' + (nova ? 'gens o quasi gens' : 'igual o quasi') + '</span></b>'; }
     return cap + '<span>uns ' + (nova ? nf(v) : signe(v)) + '\u00a0cm</span></b> ' + BETA + '<br><small><span>En llocs així, 8 de cada 10 vegades són entre ' + (nova ? nf(Math.max(0, Math.floor(m.p10))) : signe(Math.floor(m.p10))) + ' i ' + (nova ? nf(Math.ceil(m.p90)) : signe(Math.ceil(m.p90))) + '\u00a0cm</span></small>';
   }
@@ -1278,9 +1286,9 @@
   function textPunt(v, mode, passat, o) {   // el dia i el que es mirava en tocar: mentre arriba la peça es poden haver canviat
     if (!v) { return ''; }
     if (v.v24 != null && mode !== 'total') { return punt24(v.v24, mode, passat); }
-    if (!v.g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + (v.vist ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
-    var mot = motiuPunt(o.lat, o.lon, v.alt), cap = '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + rodo(v.g) + '</span></b> ' + BETA + '<br><small>';
-    if (v.nou) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge del ' + dia(v.data)) + '</span></small>'; }
+    if (!v.g) { return '<b><span>Gruix estimat' + (passat ? ' ' + dEl('el', diaAny(passat)) : '') + ':</span> <span>' + (v.vist ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
+    var mot = motiuPunt(o.lat, o.lon, v.alt), cap = '<b><span>Gruix estimat' + (passat ? ' ' + dEl('el', diaAny(passat)) : '') + ':</span> <span>' + rodo(v.g) + '</span></b> ' + BETA + '<br><small>';
+    if (v.nou) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge ' + dEl('del', dia(v.data))) + '</span></small>'; }
     return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(v.p10) + ' i ' + nf(v.p90) + '\u00a0cm</span>' +
       (MOTIUS[mot] ? ' <span>' + MOTIUS[mot] + '</span>' : '') + '</small>';
   }

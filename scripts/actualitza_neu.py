@@ -383,7 +383,6 @@ def mapa_neu(c, data, fitxer, zona=None):
     ndsi = image.normalizedDifference(['B3', 'B11'])
     neu = es_neu(image, c)
     neu_vis = neu.selfMask().visualize(palette=['22d3ee'], opacity=0.55)
-    dubte_vis = no_vist(col).selfMask().visualize(palette=[COLOR_DUBTE], opacity=0.5)
     clapes_vis = clapes_neu(image, c).selfMask().visualize(palette=[COLOR_CLAPES], opacity=0.55)
     zones = ee.FeatureCollection(ZONES)
     if zona is None:
@@ -393,6 +392,8 @@ def mapa_neu(c, data, fitxer, zona=None):
         ambit = ee.FeatureCollection([ee.Feature(zones.toList(zones.size()).get(zona - 1))])
         regio = ambit.geometry().bounds().buffer(1500).bounds()
     dins = ee.Image(0).paint(ambit, 1)
+    # Només dins de l'àmbit: a fora no se'n dona cap dada, i un rectangle de núvol sobre cel clar enganya
+    dubte_vis = no_vist(col).updateMask(dins).selfMask().visualize(palette=[COLOR_DUBTE], opacity=0.5)
     fora = dins.eq(0).selfMask().visualize(palette=['0b1424'], opacity=0.6)
     vores = ee.Image().byte().paint(zones, 1, 1).visualize(palette=['ffffff'], opacity=0.6)
     composicio = rgb.blend(dubte_vis).blend(clapes_vis).blend(neu_vis).blend(fora).blend(vores)

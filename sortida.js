@@ -7,6 +7,7 @@
 //    es va desar i «On soc» amb el GPS del mòbil (funciona sense cobertura).
 (function () {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var CLAU = 'sortides', CAU = 'sortides', MAX = 8;
   var TOPO = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png';
   var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
@@ -228,7 +229,7 @@
       punts: r.m.map(function (p) {
         return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5, p.alt == null ? null : Math.round(p.alt), CODI.indexOf(p.neu) < 0 ? 4 : CODI.indexOf(p.neu), p.pmax == null ? null : Math.round(p.pmax), Math.round(p.d)];
       }),
-      calca: r.calca ? [r.calca.lat, r.calca.lon, Math.round(r.calca.alt)] : null,
+      calca: r.calca ? [r.calca.lat, r.calca.lon, Math.round(r.calca.alt), r.talls || 0] : null,
       trams: (r.trams || []).map(function (t) { return [t.ini.lat, t.ini.lon, Math.round(t.pmax), t.ambNeu ? 1 : t.neuNd ? 2 : 0]; }),
       xifres: xifres('#ruta-res'), tramsHtml: senseIds($('ruta-trams').innerHTML), bpa: senseIds($('ruta-bpa').innerHTML)
     }, boto);
@@ -257,7 +258,7 @@
     el.innerHTML = l.map(function (e) {
       var det = e.tipus === 'ruta' && e.punts && e.punts.length ? km(e.punts[e.punts.length - 1][5]) + '\u00a0km' : (e.alt != null ? nf(e.alt) + '\u00a0m' : '');
       return '<li><button type="button" class="s-obre" data-id="' + esc(e.id) + '"><span class="s-ic" aria-hidden="true">' + (e.tipus === 'ruta' ? '🥾' : '⛰') + '</span>' +
-        '<span><b>' + esc(e.nom) + '</b><small><span>' + (e.tipus === 'ruta' ? 'Ruta' : 'Lloc') + '</span> · ' + det + ' · <span>desada el ' + dataHora(e.desat) + '</span></small></span></button>' +
+        '<span><b>' + esc(e.nom) + '</b><small><span>' + (e.tipus === 'ruta' ? 'Ruta' : 'Lloc') + '</span> · ' + det + ' · <span>desada ' + dEl('el', dataHora(e.desat)) + '</span></small></span></button>' +
         '<button type="button" class="s-esborra" data-id="' + esc(e.id) + '" aria-label="Esborra">✕</button></li>';
     }).join('');
     el.querySelectorAll('.s-obre').forEach(function (b) { b.addEventListener('click', function () { obre(b.getAttribute('data-id')); }); });
@@ -285,8 +286,8 @@
     history.replaceState(null, '', '#' + id);
     $('s-detall').hidden = false;
     $('s-nom').textContent = e.nom;
-    $('s-meta').innerHTML = '<span>' + (e.tipus === 'ruta' ? 'Ruta' : 'Lloc') + '</span> · <span>desada el ' + dataHora(e.desat) + '</span>' +
-      (e.mapa && e.mapa.data ? ' · <span>neu de la imatge Sentinel-2 del ' + dataCat(e.mapa.data) + '</span>' : '');
+    $('s-meta').innerHTML = '<span>' + (e.tipus === 'ruta' ? 'Ruta' : 'Lloc') + '</span> · <span>desada ' + dEl('el', dataHora(e.desat)) + '</span>' +
+      (e.mapa && e.mapa.data ? ' · <span>neu de la imatge Sentinel-2 ' + dEl('del', dataCat(e.mapa.data)) + '</span>' : '');
     // Xifres desades
     var h = '';
     if (e.tipus === 'lloc') {
@@ -325,10 +326,10 @@
   function htmlBpa(e, val, desatEl) {
     var a = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>';
     if (!e.bpa) { return '<p><span>No s\'hi va desar cap butlletí d\'allaus. Consulta</span> ' + a + '.</p>'; }
-    if (!val) { return '<p><b>' + (e.bpaFins ? 'El butlletí desat va caducar el ' + dataCat(e.bpaFins) : 'El butlletí desat era del ' + dataCat(desatEl) + ' i ja no serveix') + '</b> · <span>Consulta el d\'avui a</span> ' + a + '.</p>'; }
+    if (!val) { return '<p><b>' + (e.bpaFins ? 'El butlletí desat va caducar ' + dEl('el', dataCat(e.bpaFins)) : 'El butlletí desat era ' + dEl('del', dataCat(desatEl)) + ' i ja no serveix') + '</b> · <span>Consulta el d\'avui a</span> ' + a + '.</p>'; }
     var d = document.createElement('div'); d.innerHTML = e.bpa;
     if (e.tipus === 'ruta') { d.querySelectorAll('p.peu:not(.ruta-bpa-fora)').forEach(function (p) { p.remove(); }); }   // hi deia «d'avui» i l'enllaç
-    return d.innerHTML + '<p class="peu"><span>Butlletí de l\'ICGC desat el ' + dataCat(desatEl) + '</span> · ' + (e.bpaFins ? '<span>vàlid fins al ' + dataCat(e.bpaFins) + '</span> · ' : '') + '<span>Si tens cobertura, mira si n\'hi ha un de nou a</span> ' + a + '.</p>';
+    return d.innerHTML + '<p class="peu"><span>Butlletí de l\'ICGC desat ' + dEl('el', dataCat(desatEl)) + '</span> · ' + (e.bpaFins ? '<span>vàlid fins ' + dEl('al', dataCat(e.bpaFins)) + '</span> · ' : '') + '<span>Si tens cobertura, mira si n\'hi ha un de nou a</span> ' + a + '.</p>';
   }
 
   // La neu tal com es va desar: el fitxer del mapa es diu sempre igual, i demanar-lo a la xarxa donaria la d'avui amb la data vella
@@ -384,7 +385,7 @@
       L.circleMarker([m[m.length - 1][0], m[m.length - 1][1]], { radius: 6, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip('Final').addTo(V.capa);
       if (e.calca) {
         L.marker([e.calca[0], e.calca[1]], { icon: L.divIcon({ className: 'ruta-calca', html: '<span>⛷</span>', iconSize: [28, 28] }) })
-          .bindTooltip('Aquí comença la neu continuada (' + nf(e.calca[2]) + '\u00a0m)').addTo(V.capa);
+          .bindTooltip((e.calca[3] ? 'Aquí comença el primer tram llarg de neu (' : 'Aquí comença la neu continuada (') + nf(e.calca[2]) + '\u00a0m)').addTo(V.capa);
       }
       V.mapa.fitBounds(L.latLngBounds(m.map(function (p) { return [p[0], p[1]]; })).pad(0.1));
     } else {
@@ -509,7 +510,7 @@
         var t = [];
         if (o.alt != null) { t.push('<span>Relleu: ' + nf(o.alt) + '\u00a0m</span>'); }
         if (o.pend != null) { t.push('<span>pendent ' + nf(o.pend) + '°</span>' + (o.or ? ' <span>' + o.or + '</span>' : '')); }
-        if (o.neu) { t.push('<span>' + { neu: '❄ neu', clapes: 'clapes de neu', sense: 'sense neu', nuvol: 'núvol' }[o.neu] + '</span>' + (o.data ? ' <span>(imatge del ' + dataCat(o.data) + ')</span>' : '')); }
+        if (o.neu) { t.push('<span>' + { neu: '❄ neu', clapes: 'clapes de neu', sense: 'sense neu', nuvol: 'núvol' }[o.neu] + '</span>' + (o.data ? ' <span>(imatge ' + dEl('del', dataCat(o.data)) + ')</span>' : '')); }
         else { t.push('<span>sense dades de neu</span>'); }
         el.innerHTML = t.join(' · ') + (o.pmax >= 30 && ruta.indexOf('Ara passes') < 0 ? '<br><span>Pendent de ' + nf(o.pmax) + '° a prop (30° o més)</span>' : '');
         encaixaGps();

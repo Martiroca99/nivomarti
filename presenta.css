@@ -63,7 +63,7 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 .pr-portada .pr-kicker, .pr-final .pr-kicker { color: #a9d0ff; }
 .pr-portada .pr-gran { color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, .35); }
 .pr-portada .pr-et, .pr-portada .pr-quan-et, .pr-portada .pr-conf, .pr-final .pr-nota { color: #cfe0f5; }
-.pr-portada .pr-conf .confianca { background: rgba(255, 255, 255, .92); }
+.pr-portada .pr-conf .confianca { background: rgba(255, 255, 255, .92); color: #12345f; }
 .pr-muntanyes { position: absolute; left: 0; bottom: -1px; width: 100%; height: 26vh; pointer-events: none; }
 .pr-muntanyes .primer-pla { fill: var(--fons); }
 
