@@ -5,7 +5,7 @@
 const BPA = 'https://bpa.icgc.cat/', GEO = 'https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus';
 const TXT = {
   ca: { cara: { N: 'Cara nord', NE: 'Cara nord-est', E: 'Cara est', SE: 'Cara sud-est', S: 'Cara sud', SO: 'Cara sud-oest', O: 'Cara oest', NO: 'Cara nord-oest' }, pla: 'Terreny pla', senseAlt: 'Sense altitud', punt: 'Punt del mapa',
-    neu: 'El satèl·lit hi veu', estat: { neu: 'Neu', clapes: 'Clapes', sense: 'Sense neu', nuvol: 'Núvol: no es veu' }, fora: 'Fora de l\'àrea que analitzem', mira: 'Mirant la neu…', setm: 'mapa setmanal',
+    neu: 'El satèl·lit hi veu', estat: { neu: 'Neu', clapes: 'Clapes', sense: 'Sense neu', nuvol: 'No es veu: núvol', nuvolFora: 'No es veu: núvol o fora de la imatge', passada: 'La imatge no hi arriba', falla: 'Ara no es pot llegir' }, fora: 'Fora de l\'àrea que analitzem', mira: 'Mirant la neu…', setm: 'mapa setmanal',
     gruix: 'Gruix estimat', betaT: 'Estimació amb un error gran, no una mesura. Mira com es calcula.', calcula: 'Calculant…', cap: 'Sense neu o quasi gens', m5: 'Menys de 5\u00a0cm', m10: 'Menys de 10\u00a0cm', uns: 'Uns {x}\u00a0cm',
     entre: 'de {a} a {b}\u00a0cm', setmanals: 'Mapes setmanals de les dues dates.', margeQue: 'Sota el gruix, on cauen 8 de cada 10 casos.',
     marge: 'En llocs així, 8 de cada 10 vegades n\'hi ha entre {a} i {b}\u00a0cm.', mot: { 2: 'Entre 2.300 i 2.700\u00a0m hi ha carenes on el vent s\'emporta la neu: allà el mapa en posa de més.', 3: 'Cap estació no és en un pendent tan dret: aquí no s\'ha pogut comprovar.', 4: 'Dins del bosc dens no hi ha cap estació: aquí no s\'ha pogut comprovar.', 5: 'Per sobre de 2.700\u00a0m no hi ha cap estació per comprovar-ho.', 6: 'Per sota de 1.400\u00a0m no s\'ha comprovat.' }, nou: 'És el que hi ha nevat després de la imatge del {d}.', nouP: 'És neu nova: el satèl·lit no n\'hi veia.',
@@ -13,7 +13,7 @@ const TXT = {
     vist: 'Vist per última vegada el {d}: {e}.', vistE: { neu: 'amb neu', clapes: 'amb clapes', sense: 'sense neu' }, bosc: 'Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.',
     peuG: 'El gruix és una estimació, no una mesura.', peu: 'Res d\'això diu si hi ha perill d\'allaus. Mira el', bpa: 'butlletí (BPA)', i: 'i el', geo: 'Geoíndex Allaus', peuR: 'Res d\'això diu si hi ha perill d\'allaus:', obre: 'Obre el punt a «A la muntanya»', mun: 'muntanya.html', com: 'com-funciona.html', ko: 'Ara no es poden llegir les dades d\'aquest punt.' },
   es: { cara: { N: 'Cara norte', NE: 'Cara nordeste', E: 'Cara este', SE: 'Cara sudeste', S: 'Cara sur', SO: 'Cara suroeste', O: 'Cara oeste', NO: 'Cara noroeste' }, pla: 'Terreno llano', senseAlt: 'Sin altitud', punt: 'Punto del mapa',
-    neu: 'El satélite ve', estat: { neu: 'Nieve', clapes: 'Manchas', sense: 'Sin nieve', nuvol: 'Nube: no se ve' }, fora: 'Fuera del área que analizamos', mira: 'Mirando la nieve…', setm: 'mapa semanal',
+    neu: 'El satélite ve', estat: { neu: 'Nieve', clapes: 'Manchas', sense: 'Sin nieve', nuvol: 'No se ve: nube', nuvolFora: 'No se ve: nube o fuera de la imagen', passada: 'La imagen no llega', falla: 'Ahora no se puede leer' }, fora: 'Fuera del área que analizamos', mira: 'Mirando la nieve…', setm: 'mapa semanal',
     gruix: 'Espesor estimado', betaT: 'Estimación con un error grande, no una medida. Mira cómo se calcula.', calcula: 'Calculando…', cap: 'Sin nieve o casi nada', m5: 'Menos de 5\u00a0cm', m10: 'Menos de 10\u00a0cm', uns: 'Unos {x}\u00a0cm',
     entre: 'de {a} a {b}\u00a0cm', setmanals: 'Mapas semanales de las dos fechas.', margeQue: 'Bajo el espesor, donde caen 8 de cada 10 casos.',
     marge: 'En lugares así, 8 de cada 10 veces hay entre {a} y {b}\u00a0cm.', mot: { 2: 'Entre 2.300 y 2.700\u00a0m hay crestas donde el viento se lleva la nieve: allí el mapa pone de más.', 3: 'Ninguna estación está en una pendiente tan fuerte: aquí no se ha podido comprobar.', 4: 'Dentro del bosque denso no hay ninguna estación: aquí no se ha podido comprobar.', 5: 'Por encima de 2.700\u00a0m no hay ninguna estación para comprobarlo.', 6: 'Por debajo de 1.400\u00a0m no se ha comprobado.' }, nou: 'Es lo que ha nevado después de la imagen del {d}.', nouP: 'Es nieve nueva: el satélite no la veía.',
@@ -21,7 +21,7 @@ const TXT = {
     vist: 'Visto por última vez el {d}: {e}.', vistE: { neu: 'con nieve', clapes: 'con manchas', sense: 'sin nieve' }, bosc: 'Bosque denso: bajo los árboles puede haber nieve que desde arriba no se ve.',
     peuG: 'El espesor es una estimación, no una medida.', peu: 'Nada de esto dice si hay peligro de aludes. Mira el', bpa: 'boletín (BPA)', i: 'y el', geo: 'Geoíndex Allaus', peuR: 'Nada de esto dice si hay peligro de aludes:', obre: 'Abre el punto en «En la montaña»', mun: 'es/muntanya.html', com: 'es/com-funciona.html', ko: 'Ahora no se pueden leer los datos de este punto.' },
   en: { cara: { N: 'North face', NE: 'North-east face', E: 'East face', SE: 'South-east face', S: 'South face', SO: 'South-west face', O: 'West face', NO: 'North-west face' }, pla: 'Flat ground', senseAlt: 'No altitude', punt: 'Point on the map',
-    neu: 'The satellite sees', estat: { neu: 'Snow', clapes: 'Patches', sense: 'No snow', nuvol: 'Cloud: not visible' }, fora: 'Outside the area we analyse', mira: 'Checking the snow…', setm: 'weekly map',
+    neu: 'The satellite sees', estat: { neu: 'Snow', clapes: 'Patches', sense: 'No snow', nuvol: 'Not visible: cloud', nuvolFora: 'Not visible: cloud or outside the image', passada: 'Outside the image', falla: 'Cannot be read right now' }, fora: 'Outside the area we analyse', mira: 'Checking the snow…', setm: 'weekly map',
     gruix: 'Estimated depth', betaT: 'An estimate with a large error, not a measurement. See how it is calculated.', calcula: 'Calculating…', cap: 'No snow or hardly any', m5: 'Less than 5\u00a0cm', m10: 'Less than 10\u00a0cm', uns: 'About {x}\u00a0cm',
     entre: '{a} to {b}\u00a0cm', setmanals: 'Weekly maps of both dates.', margeQue: 'Below the depth, the range that holds 8 cases out of 10.',
     marge: 'In places like this, 8 times out of 10 there is between {a} and {b}\u00a0cm.', mot: { 2: 'Between 2,300 and 2,700\u00a0m there are ridges where the wind strips the snow: there the map shows too much.', 3: 'No station stands on a slope this steep: it could not be checked here.', 4: 'There is no station inside dense forest: it could not be checked here.', 5: 'Above 2,700\u00a0m there is no station to check it against.', 6: 'Below 1,400\u00a0m it has not been checked.' }, nou: 'This is what has fallen since the image of {d}.', nouP: 'This is new snow: the satellite did not see any.',
@@ -67,7 +67,9 @@ export function creaPunt(c) {
     return o;
   }
 
-  const estat = (f) => (f.neu === 'pendent' ? '<span class="n3-cim-calc">…</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.neu] : T.fora);
+  // On no es veia el terreny el mapa no hi posa cap color: només ho diu aquest text. En un mapa setmanal, o si a la regió la imatge pot
+  // no arribar-hi, no se sap si era un núvol
+  const estat = (f) => (f.neu === 'pendent' ? '<span class="n3-cim-calc">…</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.neu === 'nuvol' && (f.dia || f.potserFora) ? 'nuvolFora' : f.neu] : T.fora);
   // Quan es comparen dues dates, una columna per a cada una: es llegeixen de costat, com al mapa
   function taula(files) {
     const g = files.map((f) => (f.gruix === undefined ? null : filaGruix(f.gruix, c, true))), ambMarge = files.map((f) => f.gruix && f.gruix.g && !f.gruix.nou);
@@ -155,14 +157,14 @@ export function creaPunt(c) {
     // Les dates que es miren ara: l'última imatge, una setmana passada, o les dues de la comparació
     // El gruix es calcula al Pirineu català i a Andorra. Just a l'altra banda del límit el mapa encara en pinta una franja: si
     // en aquell punt n'hi ha, es diu el mateix valor; si no, la fila no surt
-    const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu,
+    const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu, potserFora: !!o.potserFora,
       cap: d.dia ? c.dataL(d.dia) + (LANG === 'en' ? ', ' : ' ') + d.dia.slice(0, 4) + (c.dates().length === 2 ? '' : ' <span>· ' + T.setm + '</span>') : '',
       gruix: !seu ? undefined : d.dia && d.dia < '2021-11-01' ? 'no2021' : 'pendent' }));
     const pinta = (ultima) => { if (meu === torn) { el.innerHTML = html(o, files); encaixa(meu, ultima); } };
     pinta();
     await Promise.all(files.map(async (f) => {
       if (f.dia) {
-        try { const r = await c.demanaPerfil([{ lat, lon }], f.clau); f.neu = o.zona || o.regio ? r[0].neu : null; } catch (e) { f.neu = null; }
+        try { const r = await c.demanaPerfil([{ lat, lon }], f.clau); f.neu = o.zona || o.regio ? r[0].neu : null; } catch (e) { f.neu = 'falla'; }
         pinta();
       }
       if (!calcula || f.gruix === 'no2021' || (f.dia && f.dia < '2021-11-01')) { return; }
