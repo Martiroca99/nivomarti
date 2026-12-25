@@ -84,6 +84,8 @@ def prova(regio):
         if href != './':   # a la portada s'hi dibuixa la neu de la regió, i el globus d'un punt porta la seva font oficial d'allaus
             exigeix(r and r[0]['properties'].get('neu') and r[0]['properties'].get('allaus') == allaus, '%s: la regió no porta la neu o la font d\'allaus' % f)
     exigeix("carrega('dades/regions.geojson')" in nova, 'la portada ja no dibuixa les altres regions al mapa')
+    exigeix('r.actual.fora || {}).length; })) { llegendaFora(); }' in nova,
+            "la llegenda de la portada diu «núvol» on la passada no arriba a una altra regió (25-12-2026)")
     if '--pagina' in sys.argv:
         exigeix((A / 'index.html').read_text(encoding='utf-8') == nova, 'index.html no està al dia: python scripts/regions.py')
     for x in mal[:20]:

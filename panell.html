@@ -240,7 +240,7 @@
     if (ZF >= 0) { history.replaceState(null, '', '?zona=' + SLUGS[ZF] + '&idioma=' + L); }
   }
   var fullZona = ZF < 0 ? null : new Promise(function (ok, ko) {
-    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=8'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=9'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
   });
 
   document.documentElement.lang = L;

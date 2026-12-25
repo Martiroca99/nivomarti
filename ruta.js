@@ -7,6 +7,7 @@
 //   zones.geojson i el BPA de l'ICGC (perill d'avui per zona)
 (function () {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
   var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
@@ -25,6 +26,17 @@
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
   function km(m) { return m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2).replace(/0$/, ''); }
+  // Què queda a partir d'on es calçarien els esquís: % sense neu, o 0 si la neu hi és prou seguida per dir-ne «continuada».
+  // Els mateixos llindars que les pàgines de les rutes (scripts/llocs_pagines.py te_talls): 15 % o més del que queda, o 250 m seguits
+  function tallsDe(m) {
+    var vist = 0, nu = 0, seguit = 0, tall = 0;
+    m.forEach(function (p, i) {
+      if (p.neu === 'sense') { nu++; seguit += i ? p.d - m[i - 1].d : 0; tall = Math.max(tall, seguit); } else { seguit = 0; }
+      if (p.neu === 'sense' || p.neu === 'neu' || p.neu === 'clapes') { vist++; }
+    });
+    var pc = vist ? 100 * nu / vist : 0;
+    return pc >= 15 || tall >= 250 ? Math.max(1, Math.round(pc)) : 0;
+  }
   function dist(a, b) {
     var r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r;
     return Math.sqrt(x * x + y * y) * 6371000;
@@ -272,12 +284,12 @@
     }
     // On es troba la neu de manera continuada: primer punt des del qual almenys el 70 % dels 400 m següents són neu
     var finestra = Math.round(400 / PAS);
-    R0.calca = null;
+    R0.calca = null; R0.talls = 0;   // talls: % sense neu del que queda, si no es pot dir «continuada»
     for (var a = 0; a < m.length - 1; a++) {
       if (m[a].neu !== 'neu') { continue; }
       var n = 0, t = 0;
       for (var b = a; b < Math.min(m.length, a + finestra); b++) { t++; if (m[b].neu === 'neu' || m[b].neu === 'clapes') { n++; } }
-      if (t >= Math.min(finestra, Math.round(200 / PAS)) && n / t >= 0.7) { R0.calca = m[a]; break; }
+      if (t >= Math.min(finestra, Math.round(200 / PAS)) && n / t >= 0.7) { R0.calca = m[a]; R0.talls = tallsDe(m.slice(a)); break; }
     }
     // Trams on la ruta passa per terreny de 30° o més (dins o a tocar), agrupats
     var trams = [], cur = null;
@@ -470,7 +482,7 @@
     var d = {
       v: 2, nom: r.nom || '', data: N.data, dist: r.dist, puja: r.puja, baixa: r.baixa, min: r.min, max: r.max,
       neu: r.neu, clapes: r.clapes, sense: r.sense, nuvol: r.nuvol, fora: r.fora, dret: r.dret, dretNeu: r.dretNeu, dretNd: r.dretNd, senseRel: r.senseRel, foraZona: r.foraZona, recta: r.recta || 0, zones: r.zones,
-      calca: r.calca ? [r.calca.lat, r.calca.lon, r.calca.alt, r.calca.d] : null,
+      calca: r.calca ? [r.calca.lat, r.calca.lon, r.calca.alt, r.calca.d] : null, talls: r.talls,
       trams: r.trams.map(function (t) { return { d0: t.ini.d, d1: t.fi.d, a0: t.altMin, a1: t.altMax, p: t.pmax, or: t.or, neu: t.ambNeu, nn: t.neu, nd: t.nd, n: t.n, lat: t.ini.lat, lon: t.ini.lon }; }),
       m: m.map(function (p) { return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5, p.alt == null ? null : Math.round(p.alt), Math.max(0, CODI.indexOf(p.neu)), p.pmax == null ? null : Math.round(p.pmax), Math.round(p.d)]; }),
       pend: m.pend || null,
@@ -489,11 +501,11 @@
   function desaGpx() {
     if (!ruta) { return; }
     var r = ruta, fes = function () {
-      window.GpxNeu.desa({ nom: r.nom || 'Ruta', data: N.data, recta: r.recta || 0, calca: r.calca ? { lat: r.calca.lat, lon: r.calca.lon, alt: Math.round(r.calca.alt / 10) * 10 } : null, fitxer: (String(r.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'ruta') + '-neu-' + (N.data || '') + '.gpx',
+      window.GpxNeu.desa({ nom: r.nom || 'Ruta', data: N.data, recta: r.recta || 0, calca: r.calca ? { lat: r.calca.lat, lon: r.calca.lon, alt: Math.round(r.calca.alt / 10) * 10, talls: r.talls } : null, fitxer: (String(r.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'ruta') + '-neu-' + (N.data || '') + '.gpx',
         punts: r.m.map(function (p) { return { lat: p.lat, lon: p.lon, alt: p.alt, d: p.d, neu: p.neu, pmax: p.pmax }; }) });
     };
     if (window.GpxNeu) { fes(); return; }
-    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=4'; sc.onload = fes; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=5'; sc.onload = fes; document.head.appendChild(sc);
   }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
@@ -562,7 +574,7 @@
     L.circleMarker([m[m.length - 1].lat, m[m.length - 1].lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip('Final').addTo(capaRuta);
     if (r.calca) {
       L.marker([r.calca.lat, r.calca.lon], { icon: L.divIcon({ className: 'ruta-calca', html: '<span>⛷</span>', iconSize: [28, 28] }) })
-        .bindTooltip('Aquí comença la neu continuada (' + nf(r.calca.alt) + '\u00a0m)').addTo(capaRuta);
+        .bindTooltip((r.talls ? 'Aquí comença el primer tram llarg de neu (' : 'Aquí comença la neu continuada (') + nf(r.calca.alt) + '\u00a0m)').addTo(capaRuta);
     }
     mapa.fitBounds(L.latLngBounds(m.map(function (p) { return [p.lat, p.lon]; })).pad(0.15));
     if (capaPend) { mapa.capes.removeLayer(capaPend); mapa.removeLayer(capaPend); capaPend = null; }
@@ -585,9 +597,10 @@
     $('ruta-neu').textContent = capDada ? NOSAP : km(neuKm) + NBKM;
     $('ruta-neu-d').innerHTML = capDada ? sp(SENSE) : trossos([Math.round(100 * neuKm / mesurat) + '\u00a0% del recorregut amb dades']
       .concat(r.nuvol > 0 ? [km(r.nuvol) + '\u00a0km sota núvols'] : [], r.fora >= 10 ? [km(r.fora) + '\u00a0km sense dades de neu'] : []));
+    $('ruta-calca-et').textContent = r.calca && r.talls ? 'Primer tram llarg de neu des de' : 'Neu continuada des de';
     if (r.calca) {
       $('ruta-calca').textContent = nf(Math.round(r.calca.alt / 10) * 10) + '\u00a0m';
-      $('ruta-calca-d').textContent = 'Al km ' + km(r.calca.d) + ': a partir d\'aquí la neu és continuada';
+      $('ruta-calca-d').textContent = 'Al km ' + km(r.calca.d) + (r.talls ? '; més endavant torna a haver-hi trams sense neu (' + r.talls + '\u00a0% del que queda)' : ': a partir d\'aquí la neu és continuada');
     } else {
       // «Enlloc» només si tota la ruta té dades; si no, no se sap
       $('ruta-calca').textContent = senseNeu >= 10 ? NOSAP : 'Enlloc';
@@ -662,7 +675,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=30'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=31'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -703,7 +716,7 @@
     LA.forEach(function (q) { m.p10 += q.p10 / LA.length; m.p90 += q.p90 / LA.length; });
     var mitj = amb.reduce(function (a, b) { return a + b; }, 0) / amb.length, n5 = function (v) { return v < 10 ? 'menys de 10' : 'uns ' + Math.round(v / 5) * 5; };
     txt.innerHTML = '<span>On hi ha neu, ' + n5(mitj) + '\u00a0cm de mitjana.</span> <span>En un punt concret, 8 de cada 10 vegades n\'hi ha entre ' + nf(Math.round(m.p10 / 5) * 5) + ' i ' + nf(Math.round(m.p90 / 5) * 5) + '\u00a0cm.</span> ' +
-      (x.nova ? '<span>Inclou la neu que ha caigut des de la imatge del ' + dataCurta(N.data) + ', quan una part de la ruta encara no en tenia.</span> ' : '') +
+      (x.nova ? '<span>Inclou la neu que ha caigut des de la imatge ' + dEl('del', dataCurta(N.data)) + ', quan una part de la ruta encara no en tenia.</span> ' : '') +
       '<span>Surt de les estacions, no s\'ha mesurat a la ruta, i no diu res del perill d\'allaus.</span>';
     if (typeof Chart === 'undefined') { return; }
     lloc.hidden = false; lloc.nextElementSibling.hidden = false;

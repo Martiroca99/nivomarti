@@ -288,7 +288,7 @@ const caixa = $('n3-escena');
 function suportaWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
 
 // Sota l'ortofoto fina, sempre una altra foto: en moure't, la fina triga a arribar i sense res a sota s'hi veia el relleu pelat.
-//   orto-lluny  tot el Pirineu en un sol fitxer de 315 kB (scripts/foto_pirineu.py): un cop baixat, hi és sempre
+//   orto-lluny  tot el Pirineu en un sol fitxer de menys de 100 kB (scripts/foto_pirineu.py): un cop baixat, hi és sempre
 //   orto-prop   la mateixa ortofoto fins al zoom 12: poques peces, de 7 km, que gairebé sempre ja hi són
 const FOTO_PIRINEU = [-1.0546875, 42.03297433244139, 3.515625, 43.06888777416962];   // oest, sud, est, nord
 const IDS_ORTO = ['orto-lluny', 'orto-prop', 'orto'];   // de sota a dalt
@@ -298,6 +298,8 @@ function posaFotoPirineu() {
   mapa.addSource('orto-lluny', { type: 'image', url: new URL('img/fons-regions/pirineu.webp', document.baseURI).href, coordinates: [[o, n], [e, n], [e, s], [o, s]] });
   mapa.addLayer({ id: 'orto-lluny', type: 'raster', source: 'orto-lluny', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } }, 'orto-prop');
 }
+// La foto de tot el Pirineu ja ha baixat
+const fotoASota = () => { const f = mapa.getSource('orto-lluny'); return !!f && f.loaded(); };
 let mapa = null;
 const BUIT = { type: 'FeatureCollection', features: [] };
 function estil(limits) {
@@ -391,7 +393,8 @@ function creaMapa(inici) {
   }, 20000);
   // El mapa s'ensenya quan ja hi ha el relleu i la neu del que es veu; la foto de fons es demana llavors i va
   // caient a sobre dels colors d'altitud. Demanar-la alhora que el relleu era pitjor: cada rajola fa repintar el terreny, i
-  // l'obertura trigava gairebé el doble
+  // l'obertura trigava gairebé el doble. La de tot el Pirineu, que és lleugera i no l'alenteix, es demana des del
+  // principi: si et mous de seguida i no pares, el primer repòs no arriba i s'hi veia el relleu pelat
   let obert = false; const vistes = {};
   const obre = () => {
     if (obert) { return; }
@@ -406,9 +409,10 @@ function creaMapa(inici) {
   const mira = (e) => { if (e.tile) { vistes[e.sourceId] = true; } };
   const prou = () => { if (['dem', 'demo', 'neu'].every((x) => vistes[x] && mapa.isSourceLoaded(x))) { obre(); } };
   mapa.on('sourcedata', mira); mapa.on('render', prou);
+  mapa.once('style.load', posaFotoPirineu);
   mapa.once('load', obre);
   // Els colors d'altitud ja no calen quan el fons és sencer
-  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; posaFotoPirineu(); aplicaFons(); demanaDetall(); });
+  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); demanaDetall(); });
   mapa.on('moveend', desaURL);
   mapa.on('idle', posaGra); mapa.on('idle', pintaDetall);
   vigilaFluidesa();
@@ -455,7 +459,7 @@ function posaNivell(n) { aprimaTerreny(); fluid.lleuger = n > 0; posaMalla(NIVEL
 const PAUSA_REPINTA = 150, repinta = { cua: new Set(), seguent: 0, fet: false };
 const alleujat = () => detall.carrega || (fluid.lleuger && mapa.isMoving());
 // Un tros pintat abans que arribés cap foto no espera el seu torn: es repinta tan bon punt n'hi ha una, encara que sigui la borrosa
-const senseFoto = (pintats) => E.fons === 'orto' && fonsSencer && pintats.some((o) => o && o.fingerprint && !/(^|;)orto-(lluny|prop):/.test(o.fingerprint._tileKeys));
+const senseFoto = (pintats) => E.fons === 'orto' && fotoASota() && pintats.some((o) => o && o.fingerprint && !/(^|;)orto-(lluny|prop):/.test(o.fingerprint._tileKeys));
 function aprimaTerreny() {
   const T = mapa.terrain, rt = mapa.painter && mapa.painter.renderToTexture, tm = T && T.tileManager;
   if (!tm || !rt || tm.n3Aprimat || !tm.releaseRTT || !rt._stackDifference) { return; }
@@ -672,7 +676,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=30'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=31'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 // Un dia es calcula un sol cop, per a la capa i per a la fitxa d'un punt: el valor que es llegeix és el del píxel que es pinta.
 // Gruix.imatge només en pot fer un alhora (fan cua). El d'ara es refà als 10 minuts; dels altres dies se'n guarden dos

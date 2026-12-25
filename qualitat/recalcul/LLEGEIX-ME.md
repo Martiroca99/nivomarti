@@ -12,7 +12,7 @@ recompte) és un altre programa. Té dos usos:
 | | Web | `l1c` (reserva) | `l2a` (via independent) |
 |---|---|---|---|
 | Imatge | Sentinel-2 L1C | la mateixa, de Google Cloud Storage | L2A, d'AWS (Element 84) |
-| Núvols | Cloud Score+ | SCL: classes 8, 9 i 10 | SCL: classes 8, 9 i 10 |
+| Núvols | Cloud Score+ | SCL: classes 8 i 9, i la 10 si té núvols al voltant | la mateixa |
 | Terreny | ICGC 5 m | Copernicus DEM 30 m | Copernicus DEM 30 m |
 
 La capa de bosc (WorldCover 2021), la d'aigua (JRC) i les zones són les mateixes a tot arreu.
@@ -43,6 +43,33 @@ Punts de % nevat de diferència amb la xifra publicada, a tota l'àrea:
 Cap no millora de manera clara tots els dies, i s'ha deixat el conjunt habitual en lloc d'ajustar-lo a aquests onze dies.
 
 Prova a GitHub Actions el mateix dia: dos dies recalculats en 3,5 minuts, amb les mateixes xifres que en un altre ordinador.
+
+La taula és d'abans del 24-XII-2026, quan la classe 10 sempre comptava com a núvol.
+
+## El vel prim (24-XII-2026)
+
+La classe 10 de l'SCL (cirrus) és un vel prim: el terreny s'hi veu a sota. A les imatges d'Andorra, l'SCL només la marca per sota
+de 1.500 m, encara que la banda de cirrus (B10) hi sigui igual o més alta als cims. El 24-XII-2026 tapava el 74 % del terreny entre 1.400 i
+1.500 m i el 0 % entre 1.500 i 1.600 m. Com que els píxels amb aspecte de neu es rescaten del núvol i els de sense neu no, a les
+valls només quedava a la vista la neu, i l'estimació s'inflava: 365 km² en lloc de 349.
+
+Regla (`motor.es_nuvol`): la classe 10 només compta com a núvol si, en un quadrat d'uns 5 km al voltant, el 30 % o més del terreny
+que no és cirrus és núvol de debò (classes 8 i 9). Provada a Andorra en 30 dies del 2018 al 2023, en blocs de 600 m i només amb el
+terreny on la imatge clara d'abans i la de després (12 dies o menys) coincideixen:
+
+| Terreny | Blocs | S'hi reconeix el terreny | Encert de neu | Neu falsa |
+|---|---|---|---|---|
+| Vel que ara es dona per vist | 2.447 | 98 % | 99,8 % | 0,0 % |
+| Vel que es continua tapant | 885 | 73 % | 94,7 % | 5,1 % |
+| Núvol (classes 8 i 9), sense canvis | 8.729 | 47 % | 78,4 % | 9,1 % |
+| Terreny clar per sota de 1.500 m, per comparar | 728 | 94 % | 99,3 % | 0,6 % |
+
+«S'hi reconeix»: la correlació de B08 amb les imatges clares veïnes passa de 0,8. Al Pirineu català, la part sense veure s'acosta a
+la de Cloud Score+: el 10-IV-2022, 0,3 % al web, 14,0 % abans i 0,3 % ara; el 25-III-2026, 0,4 %, 3,4 % i 0,5 %.
+
+Límits: sota el vel es perd bona part de la poca neu que hi ha dins del bosc i a l'ombra (era el 0,3 % del terreny provat). La classe 8
+també marca com a núvol algun bosc nevat amb vel (el 24-XII-2026, uns 9 km²), però sota aquesta classe la neu surt massa sovint
+malament per donar-la per vista.
 
 ## Mapes de la reserva
 

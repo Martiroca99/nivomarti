@@ -3,6 +3,35 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2026-12-25",
+   "tipus": "error",
+   "titol": {
+    "ca": "Grans nevades d'aquesta temporada, amb massa km²",
+    "es": "Grandes nevadas de esta temporada, con demasiados km²",
+    "en": "This season's large snowfalls, with too many km²"
+   },
+   "abans": {
+    "ca": "Cinc nevades i dues fusions. La del 24 al 26 de novembre, de 1.487 a 1.915 km².",
+    "es": "Cinco nevadas y dos fusiones. La del 24 al 26 de noviembre, de 1.487 a 1.915 km².",
+    "en": "Five snowfalls and two melts. The one of 24 to 26 November, from 1,487 to 1,915 km²."
+   },
+   "ara": {
+    "ca": "Quatre nevades i cap fusió. La del 24 al 26 de novembre, de 334 a 829 km².",
+    "es": "Cuatro nevadas y ninguna fusión. La del 24 al 26 de noviembre, de 334 a 829 km².",
+    "en": "Four snowfalls and no melts. The one of 24 to 26 November, from 334 to 829 km²."
+   },
+   "motiu": {
+    "ca": "El catàleg encara feia servir la sèrie de MODIS sense corregir, que aquesta tardor veia neu falsa als vessants ombrívols. Ara fa servir la mateixa sèrie que els gràfics de Clima.",
+    "es": "El catálogo todavía usaba la serie de MODIS sin corregir, que este otoño veía nieve falsa en las umbrías. Ahora usa la misma serie que los gráficos de Clima.",
+    "en": "The catalogue was still using the uncorrected MODIS series, which this autumn saw false snow on shaded slopes. It now uses the same series as the Climate charts."
+   },
+   "abast": {
+    "ca": "«Les grans nevades» de Clima i l'informe del novembre. No canvien les xifres de Sentinel-2. Les nevades del 2024-25 i del 2025-26 encara són les de MODIS sense corregir.",
+    "es": "«Las grandes nevadas» de Clima y el informe de noviembre. No cambian las cifras de Sentinel-2. Las nevadas de 2024-25 y 2025-26 todavía son las de MODIS sin corregir.",
+    "en": "The large snowfalls on the Climate page and the November report. The Sentinel-2 figures do not change. The 2024-25 and 2025-26 snowfalls are still the uncorrected MODIS ones."
+   }
+  },
+  {
    "data": "2026-12-24",
    "tipus": "metode",
    "titol": {
@@ -57,7 +86,7 @@
    "abast": {
     "ca": "El mapa «Gruix de neu» quan es tria un d'aquests dies. No canvia el gruix d'avui.",
     "es": "El mapa «Espesor de nieve» cuando se elige uno de esos días. No cambia el espesor de hoy.",
-    "en": "The «Snow depth» map when one of those days is chosen. Today's depth does not change."
+    "en": "The “Snow depth” map when one of those days is chosen. Today's depth does not change."
    }
   },
   {

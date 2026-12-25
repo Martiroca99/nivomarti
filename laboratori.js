@@ -555,7 +555,7 @@
           var clau = cb.v + cb.z + cb.o;
           if (!ds.some(function (d) { return d.clauHab === clau; })) {
             var g = c.gris;
-            ds.push({ label: hab.nom + (v.tota || !corbes.some(function (x) { return x.z !== cb.z; }) ? '' : ' · ' + lloc(cb)), clauHab: clau, data: hab.mitjana, borderColor: g, backgroundColor: g, borderDash: [6, 4], borderWidth: 1.4,
+            ds.push({ label: tt(hab.nom) + (v.tota || !corbes.some(function (x) { return x.z !== cb.z; }) ? '' : ' · ' + lloc(cb)), clauHab: clau, data: hab.mitjana, borderColor: g, backgroundColor: g, borderDash: [6, 4], borderWidth: 1.4,
               yAxisID: eix ? 'y1' : 'y', spanGaps: true, unitat: v.u, dec: v.dec, order: 2, pointRadius: 0 });
             if (hab.p10 && hab.p90) {
               ds.push({ label: 'p90', data: hab.p90, borderWidth: 0, pointRadius: 0, backgroundColor: col + '22', fill: '+1', yAxisID: eix ? 'y1' : 'y', amagaLlegenda: true, amagaTooltip: true, order: 3 });
@@ -1025,7 +1025,7 @@
   var gruixCodi = null;
   function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
     if (!gruixCodi) {
-      gruixCodi = ['xema-mapa.js?v=32', 'gruix.js?v=30'].reduce(function (p, src) {
+      gruixCodi = ['xema-mapa.js?v=32', 'gruix.js?v=31'].reduce(function (p, src) {
         return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
       }, Promise.resolve());
       gruixCodi.catch(function () { gruixCodi = null; });
@@ -1289,6 +1289,29 @@
     var ms = modeDeSeccio(); if (ms) { posaMode(ms, true); desaAdreca(); return; }
     if (location.hash.replace('#', '') !== adreca() && llegeixAdreca()) { posaMode(E.m); }
   });
+
+  // Zona Pro: no sempre és oberta. Es mira si respon abans d'anar-hi, perquè ningú acabi en una pàgina d'error del navegador
+  var pro = document.querySelector('.lab-pro a'), avisPro = $('pro-avis');
+  if (pro && avisPro) {
+    var mirant = false;
+    pro.addEventListener('click', function (e) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
+      e.preventDefault();
+      if (mirant) { return; }
+      mirant = true; avisPro.textContent = '';
+      var senyal = new Image(), espera = setTimeout(function () { fet(false); }, 8000);
+      var lent = setTimeout(function () { avisPro.textContent = tt('Connectant…'); }, 600);
+      function fet(respon) {
+        if (!mirant) { return; }
+        mirant = false; clearTimeout(espera); clearTimeout(lent); senyal.onload = senyal.onerror = null;
+        avisPro.textContent = respon ? '' : tt('Ara mateix no està disponible. Torna-ho a provar més tard.');
+        if (respon) { location.href = pro.href; }
+      }
+      senyal.onload = function () { fet(true); }; senyal.onerror = function () { fet(false); };
+      senyal.referrerPolicy = 'no-referrer';
+      senyal.src = new URL('/pro/peces/carena.svg', pro.href).href + '?t=' + Date.now();
+    });
+  }
 
   Promise.all([dadesNeu.resum(), dadesNeu.serie(),
     carrega('dades/swe_alta.json').catch(function () { return null; }), carrega('dades/validacio.json').catch(function () { return null; })]).then(function (r) {

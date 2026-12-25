@@ -2,6 +2,7 @@
 // distribució per conques, sèrie 2000–ara i comparació amb els embassaments (ACA).
 (function () {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
   var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
@@ -279,7 +280,7 @@
       // 1. Quanta aigua: millor estimació (Sentinel-2 + estacions), experimental: només l'ordre de magnitud
       if (a) {
         hm3 = a.mm * a.x.area / 1000;
-        $('k-alta-d').textContent = 'Ordre de magnitud · setmana del ' + diaMes(a.d) + ' · satèl·lit + estacions';
+        $('k-alta-d').textContent = 'Ordre de magnitud · setmana ' + dEl('del', diaMes(a.d)) + ' · satèl·lit + estacions';
         // el mateix rang que el panell tècnic (banda d'error a les estacions, 8 dies de cada 10)
         if (hm3 >= 0.5 && E.alta.factor_baix && E.alta.factor_alt) {
           var rg = document.createElement('span'); rg.textContent = 'rang 80\u00a0%: ' + nf(Math.max(1, hm3 * E.alta.factor_baix)) + '–' + nf(hm3 * E.alta.factor_alt) + '\u00a0hm³';
@@ -298,7 +299,7 @@
       if (s2 && s2.r != null) {
         var rT = window.pctPetit(s2.r, s2.km2);   // mai «0 %» si hi ha neu
         $('k-anom').textContent = (rT || s2.r) + '\u00a0%';
-        $('k-anom-d').textContent = kmNeu(s2.km2) + '\u00a0km² nevats el ' + diaMes(s2.data) + (s2.n < 5 ? ' · comparats només amb ' + s2.n + ' temporades anteriors de Sentinel-2' : ' · superfície habitual de Sentinel-2, ' + s2.rang);
+        $('k-anom-d').textContent = kmNeu(s2.km2) + '\u00a0km² nevats ' + dEl('el', diaMes(s2.data)) + (s2.n < 5 ? ' · comparats només amb ' + s2.n + ' temporades anteriors de Sentinel-2' : ' · superfície habitual de Sentinel-2, ' + s2.rang);
         // Amb posició entre temporades: primer els km² i la posició, i el % de l'habitual al detall (l'ordre de tot el web)
         var pT = window.posicioText && window.posicioText(s2.pos);
         $('k-anom-et').textContent = pT ? 'Superfície nevada' : 'Neu comparada amb l\'habitual per a aquesta data';
@@ -497,7 +498,7 @@
     var uA = !antiga && ultimAlta(E.actual);
     if (uA && uA.d !== t.data_franges) {
       var sp = document.createElement('span');
-      sp.textContent = ' Aquest repartiment és del ' + diaMes(t.data_franges) + '; la xifra de dalt és de la setmana del ' + diaMes(uA.d) + ', i per això no sumen igual.';
+      sp.textContent = ' Aquest repartiment és ' + dEl('del', diaMes(t.data_franges)) + '; la xifra de dalt és de la setmana ' + dEl('del', diaMes(uA.d)) + ', arrodonida perquè el volum només és orientatiu.';
       $('n-franges').appendChild(sp);
     }
     // Frase a part (perquè es tradueixi sola): el gràfic és d'una temporada anterior
@@ -517,6 +518,7 @@
     io.observe(el);
   }
   function creaMapaConques() {
+    var el = $('c-mapa');
     // Amb el dit, arrossegar el mapa amb un sol dit atrapava el scroll de la pàgina (i el mapa se n'anava fora de les zones):
     // a les pantalles tàctils sense ratolí, un dit fa scroll de la pàgina i dos dits fan zoom i mouen el mapa
     var tactil = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -534,6 +536,11 @@
         }
       }).addTo(mapa);
       mapa.fitBounds(E.capa.getBounds());
+    }).catch(function (e) {      // sense les zones, un mapa buit no s'entén: es diu
+      if (window.console) { console.warn('zones', e); }
+      mapa.setView([42.45, 1.4], 8);
+      var avis = document.createElement('p'); avis.className = 'mapa-falla'; avis.setAttribute('role', 'status');
+      avis.textContent = 'No s\'han pogut carregar les zones del mapa.'; el.appendChild(avis);
     });
   }
 
@@ -551,7 +558,7 @@
       ] },
       options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } },
-          tooltip: { callbacks: { label: function (x) { if (x.dataset.type === 'line') { return 'Mitjana: ' + nf(x.raw) + ' ' + uTxt(); } var d = ind[x.dataIndex]; return 'Pic: ' + nf(x.raw) + ' ' + uTxt() + (d.data_swe_max ? ' el ' + dataCat(d.data_swe_max) : '') + (d.complet ? '' : ' (temporada en curs)'); } } } },
+          tooltip: { callbacks: { label: function (x) { if (x.dataset.type === 'line') { return 'Mitjana: ' + nf(x.raw) + ' ' + uTxt(); } var d = ind[x.dataIndex]; return 'Pic: ' + nf(x.raw) + ' ' + uTxt() + (d.data_swe_max ? ' ' + dEl('el', dataCat(d.data_swe_max)) : '') + (d.complet ? '' : ' (temporada en curs)'); } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } }, y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     $('n-pic').textContent = 'En gris, la temporada en curs (pic provisional). Mitjana del pic: ' + (mitj == null ? '–' : nf(mitj, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt()) + '.';

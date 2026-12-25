@@ -3,6 +3,7 @@
 // (XEMA, BPA, Projecte 4 Estacions, Open-Meteo). No cal cap pas nou al workflow.
 (function () {
   'use strict';
+  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var XEMA_DADES = 'nzvn-apee', XEMA_ESTACIONS = 'yqwd-vj5e', V_GRUIX = '38';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
@@ -313,10 +314,11 @@
     if (or && z.orient && z.orient[or]) { return { cota: z.orient[or].cota, text: z.orient[or].cota_text, or: or }; }
     return { cota: z.cota, text: z.cota_text, or: null };
   }
+  var FORA_MAX_KM = 1.5;  // un cim de carena arran del límit s'assembla a la zona del costat; més lluny (Andorra, França), la xifra seria la d'un altre lloc
   var MAX_TAPAT = 50;     // si els núvols tapen més d'aquest % de l'entorn, el que se'n veu no el representa
   function avalua(ll) {
     var z = zonaDe(ll.lat, ll.lon);
-    if (ll.sensealt) { return { zona: z, franja: null, local: null, pct: null }; }   // sense altitud no s'inventa cap xifra
+    if (ll.sensealt || (!z.dins && z.km > FORA_MAX_KM)) { return { zona: z, franja: null, local: null, pct: null }; }   // sense altitud no s'inventa cap xifra
     var loc = z.dins ? neuLocal(ll.lat, ll.lon, 500) : null;
     // Més de la meitat de l'entorn sota els núvols: no compta, i només val la franja (scripts/llocs.py, la mateixa regla)
     var tapat = loc && loc.dubte > MAX_TAPAT ? loc.dubte : 0; if (tapat) { loc = null; }
@@ -679,7 +681,7 @@
         .filter(function (t) { return t[1] && String(t[1]).trim(); })
         .map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + Bpa.text(String(t[1]).trim()) + '</span></p>'; }).join(''); if (txt) { txt += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
       $('f-bpa').innerHTML = '<div class="bpa-grau">' + (g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + GRAUS[g][1] : '') + '">' + g + '</div>' : '<div class="num g0">–</div>') +
-        '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + esc(z.nom_zona) + ' · butlletí del ' + dataCat(z.databutlleti || avui) + '</span></div></div>' +
+        '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + esc(z.nom_zona) + ' · butlletí ' + dEl('del', dataCat(z.databutlleti || avui)) + '</span></div></div>' +
         (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + (txt ? '<details class="plec"><summary>Llegeix el butlletí</summary>' + txt + '</details>' : '') +
         '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
       document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));   // el dia de la sortida (assistent.js) hi posa el d'un altre dia
@@ -709,10 +711,11 @@
   var REFUGIS_MAX_KM = 25, REFUGIS_N = 3, refugisDades = null;
   function refugis(ll) {
     var cont = $('f-refugis');
-    if (!refugisDades) { refugisDades = json('dades/refugis.json').then(function (r) { return r.refugis || []; }).catch(function () { refugisDades = null; return []; }); }
+    if (!refugisDades) { refugisDades = json('dades/refugis.json').then(function (r) { return r.refugis || []; }).catch(function () { refugisDades = null; return null; }); }
     Promise.all([refugisDades, llP]).then(function (d) {
       var llista = d[0];
       if (actualLloc !== ll) { return; }
+      if (!llista) { cont.innerHTML = '<p class="carregant error">No s\'ha pogut carregar la llista de refugis. Torna-ho a provar més tard.</p>'; return; }
       var a_prop = llista.map(function (r) { return { r: r, km: km(ll.lat, ll.lon, r[1], r[2]) }; })
         .filter(function (x) { return x.km <= REFUGIS_MAX_KM; })
         .sort(function (a, b) { return a.km - b.km; }).slice(0, REFUGIS_N);

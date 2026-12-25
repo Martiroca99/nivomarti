@@ -52,7 +52,7 @@ export function creaPunt(c) {
   let torn = 0, pop = null, marca = null, codi = null, regions = null;
   // punt.js es baixa amb el primer toc
   const carregaPunt = () => codi || (codi = window.Punt ? Promise.resolve() : new Promise((ok, ko) => {
-    const s = document.createElement('script'); s.src = 'punt.js?v=30'; s.onload = ok; s.onerror = ko; document.head.append(s);
+    const s = document.createElement('script'); s.src = 'punt.js?v=33'; s.onload = ok; s.onerror = ko; document.head.append(s);
   }).catch((e) => { codi = null; throw e; }));
   // Les altres regions (Andorra, Aragó, Catalunya Nord i Arieja), com als mapes 2D (comu.js, neuRegions): només si el punt no és al Pirineu català
   const carregaRegions = () => regions || (regions = c.json('dades/regions.geojson').then((gj) => Promise.all(gj.features.filter((f) => f.properties.neu).map((f) => {
