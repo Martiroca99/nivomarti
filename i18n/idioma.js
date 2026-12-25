@@ -150,7 +150,7 @@
 
   // 4. Enllaços: amb <base href="../">, les #àncores i les pàgines del web han d'anar a la carpeta de l'idioma
   var pag = location.pathname.split('/' + IDI + '/').pop().replace(/^\/|index\.html$/g, '');   // el que ve darrere d'es/ (també «andorra/»)
-  var PAGINES = /^(?:\.\/|index\.html|andorra\/|arago\/|catalunya-nord-arieja\/|[a-z0-9-]+\.html)?(#.*)?$/;
+  var PAGINES = /^(?:\.\/|index\.html|andorra\/|arago\/|luchon-navarra\/|catalunya-nord-arieja\/|[a-z0-9-]+\.html)?(#.*)?$/;
   var UNA = /^(404|offline|widget|butlleti|panell|full-sortida)\.html/;   // una sola versió, sense es/ ni en/ (EXCLOSES de scripts/idiomes.py)
   function enllac(a) {
     var h = a.getAttribute('href');

@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=247aaeae">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -708,7 +708,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <ul>
       <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. On hi havia núvols o la imatge no arriba, s'hi veu l'ortofoto tal com és, i es diu sota la data: allà no se sap si hi ha neu.</li>
       <li><b>L'hivern en moviment:</b> només hi surten els dies amb una imatge clara de Sentinel-2 (90 % del terreny visible o més), amb una resolució d'uns 70 m. Entre dues imatges no es calcula res: la data fa el salt que hi va haver de veritat. Als hiverns anteriors, si quedava algun núvol, a sota hi ha l'última observació clara d'aquell lloc, de 14 dies abans com a molt. Si una part no es veu, també es diu sota la data.</li>
-      <li><b>Altres regions:</b> la neu és la mateixa que a les pàgines d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a> i la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
+      <li><b>Altres regions:</b> la neu és la mateixa que a les pàgines d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a>, el <a href="luchon-navarra/">Pirineu de Luchon a Navarra</a> i la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
       <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
       <li><b>Ortofoto i topogràfic:</b> els mapes base de l'ICGC. L'ortofoto és una imatge d'arxiu: la neu que val és la capa de Sentinel-2.</li>
       <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL), amb l'altitud que hi consta. El mapa mostra els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més.</li>
@@ -741,6 +741,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=77" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=78" onerror="n3SensePrograma()"></script>
 </body>
 </html>

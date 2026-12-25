@@ -20,9 +20,9 @@ from PIL import Image
 
 ARREL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img', 'fons-regions')
 ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/orto/MON3857NW/{}/{}/{}.png'
-Z, X0, X1, Y0, Y1 = 10, 509, 521, 376, 379
-# Fora de Catalunya el servei de l'ICGC hi posa una altra foto: només se n'agafa des d'aquesta columna i, al nord-est, per sota d'aquesta fila
-OEST, EST_NORD = 1240, (2850, 585)
+Z, X0, X1, Y0, Y1 = 10, 508, 521, 375, 379
+# Fora de Catalunya el servei de l'ICGC hi posa una altra foto: només se n'agafa des d'aquesta columna i per sota d'aquestes files, la segona, al nord-est
+OEST, NORD, EST_NORD = 1496, 256, (3106, 841)
 
 
 def rajola(xy):
@@ -40,6 +40,7 @@ def main():
     alfa = np.full((mida[1], mida[0]), 255, np.uint8)
     alfa[:, :OEST] = 0
     alfa[:EST_NORD[1], EST_NORD[0]:] = 0
+    alfa[:NORD] = 0
     foto = icgc.convert('RGBA')
     foto.putalpha(Image.fromarray(alfa))
     for nom in ('entorn', 'regions', 'andorra'):
@@ -51,7 +52,7 @@ def main():
         foto = Image.alpha_composite(foto, capa)
     desti = os.path.join(ARREL, 'pirineu.webp')
     foto = foto.resize((mida[0] // 2, mida[1] // 2), Image.LANCZOS)
-    foto.save(desti, quality=60, method=6)
+    foto.save(desti, quality=52, method=6)
     n = 2 ** Z
     lat = lambda y: math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / n))))
     print(foto.size, os.path.getsize(desti) // 1024, 'kB', [X0 / n * 360 - 180, lat(Y1 + 1), (X1 + 1) / n * 360 - 180, lat(Y0)])

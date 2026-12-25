@@ -6,7 +6,7 @@ Ara a sobre del mapa només hi ha una tira, i les opcions s'obren en un full des
   - que les zones queden senceres a la pantalla i n'aprofiten l'amplada (o l'alçada);
   - que cap control no se superposa a un altre ni surt de la pantalla, amb cada capa engegada, amb la llista de capes oberta i sense mapa
     de fons, en tots els mapes que es poden ampliar (portada, Andorra, A la muntanya, planificador, fitxes i rutes);
-  - que arrossegant amb el dit s'arriba a l'Aragó i a dalt de tot de França, i que el Pirineu no es pot perdre;
+  - que arrossegant amb el dit s'arriba a Navarra i a dalt de tot de França, i que el Pirineu no es pot perdre;
   - que el gruix es pinta, que totes les opcions són al full i que «enrere» el tanca sense tancar el mapa.
 Les lectures de les estacions són inventades i les fonts externes es tallen.
 
@@ -316,9 +316,9 @@ def un(base, dades, cas):
     return errors
 
 
-# Extrems on s'ha de poder arribar arrossegant: l'Aragó, dalt de tot de França i el Canigó, amb el centre de la pantalla a sobre
+# Extrems on s'ha de poder arribar arrossegant: l'oest de Navarra, dalt de tot de França i el Canigó, amb el centre de la pantalla a sobre
 # (nom, cap on va el dit, condició i des d'on se surt, ja a prop: amb menys passades la prova és més curta)
-EXTREMS = [("l'oest de l'Aragó", 1, 0, 'c.lng < -0.8', [42.6, -0.4]), ('dalt de tot de França', 0, 1, 'c.lat > 42.97', [42.75, 1.3]),
+EXTREMS = [("l'oest de Navarra", 1, 0, 'c.lng < -1.3', [42.95, -0.9]), ('dalt de tot de França', 0, 1, 'c.lat > 43.15', [42.93, -0.1]),
            ("l'est de França", -1, 0, 'c.lng > 2.65', [42.55, 2.3]), ('el sud del Pirineu', 0, -1, 'c.lat < 42.15', [42.4, 1.5])]
 MOU = [('index.html', 360, 740), ('index.html', 412, 915), ('index.html', 844, 390)]
 TARD = [('index.html', 390, 844), ('en/index.html', 360, 740)]    # a les pàgines de les regions, Leaflet sempre espera comu.js

@@ -1,4 +1,4 @@
-"""Dades de les altres regions (andorra/, arago/, catalunya-nord-arieja/) coherents: les zones sumen el total, l'última imatge
+"""Dades de les altres regions (andorra/, arago/, luchon-navarra/, catalunya-nord-arieja/) coherents: les zones sumen el total, l'última imatge
 és la mateixa a tot arreu, els fitxers que demana la pàgina hi són i <regió>/index.html surt d'index.html (scripts/regions.py).
 
 Ús: python .github/scripts/prova_regions.py [regió…] [--pagina]   (sense dir-ne cap, totes)
@@ -17,7 +17,7 @@ import regions  # noqa: E402
 import serie_s2  # noqa: E402
 
 TOTA = "Tota l'àrea"
-N_ZONES = {'andorra': 7, 'arago': 4, 'catalunya-nord-arieja': 5}
+N_ZONES = {'andorra': 7, 'arago': 4, 'luchon-navarra': 6, 'catalunya-nord-arieja': 5}
 INDEX = (ARREL / 'index.html').read_text(encoding='utf-8')
 
 

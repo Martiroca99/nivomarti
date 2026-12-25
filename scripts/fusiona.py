@@ -25,7 +25,7 @@ import tempfile
 
 ARREL = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True, check=True).stdout.strip()
 SOL = 'Al dia amb main'      # fusió feta sense que ningú toqui res: .github/scripts/ja_provat.py la reconeix per aquest text
-GENERATS = re.compile(r'^((es|en)/[^/]+\.html|(es|en)/(andorra|arago|catalunya-nord-arieja)/.*|i18n/(es|en)(-\w+)?\.js|estil\.min\.css|(andorra|arago|catalunya-nord-arieja)/index\.html)$')
+GENERATS = re.compile(r'^((es|en)/[^/]+\.html|(es|en)/(andorra|arago|luchon-navarra|catalunya-nord-arieja)/.*|i18n/(es|en)(-\w+)?\.js|estil\.min\.css|(andorra|arago|luchon-navarra|catalunya-nord-arieja)/index\.html)$')
 REF = re.compile(r'((?<![\w./-])[\w./-]+\.(?:js|mjs|css)\?v=)([0-9A-Za-z]+(?:\.[0-9]+)*)')
 V_IDIOMA = re.compile(r"(\bV_IDIOMA = ')([0-9]+)")
 CODI = ('*.html', '*.js', '*.mjs', '*.py', ':!.github', ':!vendor', ':!docs')
@@ -187,7 +187,7 @@ def main():
             print('scripts/%s.py ha fallat:\n%s%s' % (ordre, r.stdout[-1500:], r.stderr[-1500:]))
             return 1
     git('add', '-u')
-    git('add', '--', *[x for x in ('es', 'en', 'andorra', 'arago', 'catalunya-nord-arieja', 'i18n') if os.path.isdir(x)])
+    git('add', '--', *[x for x in ('es', 'en', 'andorra', 'arago', 'luchon-navarra', 'catalunya-nord-arieja', 'i18n') if os.path.isdir(x)])
 
     # La mateixa vista que tindrà la proposta a GitHub: main primer i la branca després
     prova = text('commit-tree', text('write-tree'), '-p', main_, '-p', nostre, '-m', 'prova de fusió')

@@ -54,7 +54,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=247aaeae">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -953,7 +953,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <button type="button" class="boto-gruix" id="boto-gruix" aria-pressed="false" title="Pinta al mapa quants centímetres de neu hi ha, segons les estacions, l'altitud, l'orientació i el satèl·lit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M7 5h4M7 9h3M7 13h4M7 17h3"/><path d="M13 21h8M13 17.5c1.4-2 2.7-2 4 0s2.6 1.5 4 0"/></svg><span>Gruix de neu</span><span class="boto-nou" hidden>Nou</span></button>
     <label>Zona: <select id="sel-zona"></select></label>
     <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
-    <details class="regions" id="regions"><summary>Altres regions</summary><div class="regions-menu"><a href="./" aria-current="true">Pirineu català</a><a href="andorra/">Andorra</a><a href="arago/">Aragó</a><a href="catalunya-nord-arieja/">Catalunya Nord i Arieja</a></div></details>
+    <details class="regions" id="regions"><summary>Altres regions</summary><div class="regions-menu"><a href="./" aria-current="true">Pirineu català</a><a href="andorra/">Andorra</a><a href="arago/">Aragó</a><a href="luchon-navarra/">De Luchon a Navarra</a><a href="catalunya-nord-arieja/">Catalunya Nord i Arieja</a></div></details>
     <script>(function () {   // es tanca tocant fora o amb Esc
       var d = document.getElementById('regions');
       document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) { d.open = false; } });
@@ -1340,7 +1340,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=37', 'terreny.js?v=4', 'camp.js?v=9', 'xema-mapa.js?v=33',
+window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=38', 'terreny.js?v=4', 'camp.js?v=9', 'xema-mapa.js?v=33',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=3', 'observacio.js?v=24'];
 </script>
 <script>
@@ -4080,6 +4080,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=11" defer></script>
 <script src="diari.js?v=16" defer></script>
-<script src="targeta.js?v=25" defer></script>
+<script src="targeta.js?v=26" defer></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 name: Neu d'Andorra
 
-# Les altres regions (/andorra, /arago i /catalunya-nord-arieja): busca imatges noves de Sentinel-2 i calcula la neu sense
+# Les altres regions (/andorra, /arago, /luchon-navarra i /catalunya-nord-arieja): busca imatges noves de Sentinel-2 i calcula la neu sense
 # Google Earth Engine. Una feina per regió: si una falla, les altres es publiquen igual. El nom és el que esperen publica.yml
 # i rellotge.yml.
 # Les imatges arriben als arxius públics unes 3 hores després del pas del satèl·lit (cap a les 11 UTC).
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        regio: ${{ fromJSON(inputs.regio && format('["{0}"]', inputs.regio) || '["andorra", "arago", "catalunya-nord-arieja"]') }}
+        regio: ${{ fromJSON(inputs.regio && format('["{0}"]', inputs.regio) || '["andorra", "arago", "luchon-navarra", "catalunya-nord-arieja"]') }}
     env:
       REGIO: ${{ matrix.regio }}
     runs-on: ubuntu-latest

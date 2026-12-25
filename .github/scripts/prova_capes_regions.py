@@ -23,7 +23,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REGIONS = ('andorra', 'arago', 'catalunya-nord-arieja')
+REGIONS = ('andorra', 'arago', 'luchon-navarra', 'catalunya-nord-arieja')
 FORA = 0.002        # part dels píxels pintats que poden quedar fora de les zones (arrodoniment de la vora)
 VORA = 2            # píxels
 
