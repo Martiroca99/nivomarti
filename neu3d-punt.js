@@ -52,7 +52,7 @@ export function creaPunt(c) {
   let torn = 0, pop = null, marca = null, codi = null, regions = null;
   // punt.js es baixa amb el primer toc
   const carregaPunt = () => codi || (codi = window.Punt ? Promise.resolve() : new Promise((ok, ko) => {
-    const s = document.createElement('script'); s.src = 'punt.js?v=33'; s.onload = ok; s.onerror = ko; document.head.append(s);
+    const s = document.createElement('script'); s.src = 'punt.js?v=37'; s.onload = ok; s.onerror = ko; document.head.append(s);
   }).catch((e) => { codi = null; throw e; }));
   // Les altres regions (Andorra, Aragó, Catalunya Nord i Arieja), com als mapes 2D (comu.js, neuRegions): només si el punt no és al Pirineu català
   const carregaRegions = () => regions || (regions = c.json('dades/regions.geojson').then((gj) => Promise.all(gj.features.filter((f) => f.properties.neu).map((f) => {
@@ -158,7 +158,7 @@ export function creaPunt(c) {
     // El gruix es calcula al Pirineu català i a Andorra. Just a l'altra banda del límit el mapa encara en pinta una franja: si
     // en aquell punt n'hi ha, es diu el mateix valor; si no, la fila no surt
     const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu, potserFora: !!o.potserFora,
-      cap: d.dia ? c.dataL(d.dia) + (LANG === 'en' ? ', ' : ' ') + d.dia.slice(0, 4) + (c.dates().length === 2 ? '' : ' <span>· ' + T.setm + '</span>') : '',
+      cap: d.dia ? c.dataL(d.dia) + (LANG === 'en' ? ', ' : ' ') + d.dia.slice(0, 4) + (c.dates().length === 2 ? '' : ' <span>· ' + (d.imatge ? 'Sentinel-2' : T.setm) + '</span>') : '',
       gruix: !seu ? undefined : d.dia && d.dia < '2021-11-01' ? 'no2021' : 'pendent' }));
     const pinta = (ultima) => { if (meu === torn) { el.innerHTML = html(o, files); encaixa(meu, ultima); } };
     pinta();

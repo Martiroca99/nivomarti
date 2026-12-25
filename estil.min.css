@@ -262,7 +262,6 @@ header .primer-pla{fill: var(--terra)}
 .neu-grup{position: absolute;left: 0;top: 0;z-index: 50;pointer-events: none}
 .leaflet-image-layer.capa-neu{image-rendering: pixelated;image-rendering: crisp-edges}
 .llegenda-mapa .m-clapes{background: #93c5fd}
-.llegenda-mapa .m-dubte{background: rgba(250,204,21,.6)}
 .peu-mapa{flex-basis: 100%;opacity: .7;font-size: .8rem}
 .grafics > *,.grafic,.grafic .lloc{min-width: 0}
 .grafic .lloc canvas{max-width: 100%}
@@ -2297,9 +2296,12 @@ html.gpu-justa .salt-fix{background: #08162e}
 html.app-mobil .pest-barra,html.app-mobil .tria-clima{-webkit-backdrop-filter: none;backdrop-filter: none}
 @media (prefers-reduced-transparency: reduce){.barra-app,.tria-clima,.salt-fix,.pest-barra{-webkit-backdrop-filter: none;backdrop-filter: none}.barra-app{background: rgba(255,255,255,.97)}[data-tema="fosc"] .barra-app{background: rgba(13,26,46,.97)}.salt-fix{background: #08162e}}
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .barra-app{background: rgba(13,26,46,.97)}}
-html.app-mobil .leaflet-bottom.leaflet-right{max-width: 100%}
-html.app-mobil .leaflet-control-attribution{box-sizing: border-box;max-width: min(100%,calc(100vw - 72px - env(safe-area-inset-left) - env(safe-area-inset-right)));white-space: nowrap;overflow: hidden;text-overflow: ellipsis;cursor: pointer}
-html.app-mobil .leaflet-control-attribution.attr-oberta{white-space: normal}
+.leaflet-bottom.leaflet-right{max-width: calc(100% - 72px)}
+.leaflet-control-attribution{max-width: min(560px,100%);box-sizing: border-box;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;cursor: pointer}
+@media (hover: hover){.leaflet-control-attribution:hover{white-space: normal}}
+.leaflet-control-attribution:focus-within{white-space: normal}
+.leaflet-control-attribution.attr-oberta{white-space: normal}
+.mapa-gran .leaflet-control-attribution.attr-oberta{padding-right: 58px}
 html.app-mobil .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded) .eina-mapa{visibility: hidden}
 header .idiomes{right: min(0px,calc((1200px - 100vw) / 2 + 24px))}
 :root[data-tema="fosc"] :is(.visor-facana button,.passos-simples li::before,.rd-boto:hover,.rd-boto:focus-visible,.salta-contingut,.ll-sortir a:hover){color: #0b1a33}
@@ -2458,10 +2460,11 @@ html.app-mobil header .idiomes .boto-tema{display: none}
 .llegenda-mapa > span[hidden]{display: none}
 .llegenda-neu{display: flex;flex-wrap: wrap;align-items: center;gap: 4px 14px;margin: 8px 0 0;font-size: .8rem;color: var(--suau);text-align: left;hyphens: manual}
 .llegenda-neu > span{display: inline-flex;align-items: center;gap: 5px;white-space: nowrap}
+.llegenda-neu > .ln-falta{white-space: normal}
+.llegenda-neu > [hidden]{display: none}
 .llegenda-neu i{display: inline-block;width: 12px;height: 12px;border-radius: 3px;flex: none}
 .llegenda-neu .ln-neu{background: #1d4ed8}
 .llegenda-neu .ln-clapes{background: #93c5fd;box-shadow: inset 0 0 0 1px rgba(29,78,216,.35)}
-.llegenda-neu .ln-nuvol{background: #f4d561;box-shadow: inset 0 0 0 1px rgba(161,98,7,.35)}
 .llegenda-neu .ln-punt{border-radius: 50%;width: 11px;height: 11px;box-shadow: 0 0 0 1.5px #fff,0 0 0 2.5px rgba(15,23,42,.3)}
 .llegenda-neu .ln-tit{font-weight: 600;color: var(--text)}
 .llegenda-neu .ln-sep{flex-basis: 100%;height: 0}
@@ -2470,7 +2473,6 @@ html.app-mobil header .idiomes .boto-tema{display: none}
 .llegenda-neu .ln-p15{background: #a9dcff;box-shadow: 0 0 0 1.5px #172f7a,0 0 0 2.5px rgba(255,255,255,.5)}
 .llegenda-neu .ln-p0{background: #c9a27a;box-shadow: 0 0 0 1.5px #5b3a12,0 0 0 2.5px rgba(255,255,255,.5)}
 .mapa-neu.interactiu .llegenda-mapa .m-fora{background: #5f6670}
-.llegenda-mapa .m-dubte{background: #f4d561}
 @page{size: A4;margin: 12mm 12mm 14mm}
 @media print{:root,:root[data-tema="fosc"]{color-scheme: light;--text: #111827;--suau: #4b5563;--xifra: #12345f;--fons: #fff;--fons-base: #fff;--pagina: #fff;--pagina-vora: #d6dbe4;--targeta-a: #fff;--targeta-b: #fff;--targeta-vora: #d6dbe4;--vora: #e2e6ee;--ombra-targeta: none;--ombra-hover: none}html,body{background: #fff !important;color: #111827 !important;font-size: 10.5pt}body{padding: 0 !important}header{background: none !important;color: #111827 !important;padding: 0 0 6pt !important;min-height: 0 !important;height: auto !important;border-bottom: 1.5pt solid #12345f;margin-bottom: 8pt}header :is(canvas,.estels,.astre,.nuvols,.muntanyes,.sol-cims,nav,.idiomes,.cap-mini){display: none !important}header h1{color: #12345f !important;font-size: 20pt !important;margin: 0 0 2pt !important;text-shadow: none !important}header :is(.subtitol,.tecnic){color: #4b5563 !important;text-shadow: none !important;margin: 0 !important}button,input[type="range"],.portada,.ll-sortir,.rd-accions,.barra-app,.salta,.salta-toc,.salta-contingut,.pest-barra,.comp-tria,.comp-anys,.leaflet-control-container,.ll-botons,.v3d-obre,.m-comparteix,.novetat,.visor,.visor-titol,.peu-visor,.visor-mobil,.ruta-full,.ruta-deixa,.ruta-dibuix-barra,.ll-tip,.tooltip,.eina-mapa,footer :is(button,.instal,.comparteix-pagina){display: none !important}section,.dades{box-shadow: none !important;background: #fff !important}.grafic,.targeta,.xifra,.m-veredicte,.ll-temp-caixa,figure,table,.comparador,.ruta-mapa,.m-mapa-lloc{break-inside: avoid;box-shadow: none !important}.grafic,.targeta,.xifra{border: 0.75pt solid #d6dbe4 !important;background: #fff !important}h2,h3,.m-h3{break-after: avoid;color: #12345f !important}p,li{orphans: 3;widows: 3}a{color: inherit !important;text-decoration: none !important}*,*::before,*::after{animation: none !important;transition: none !important}.revela,.ll-temp-caixa :is(.ll-banda,.ll-mitjana,.ll-rang,.ll-any){opacity: 1 !important;transform: none !important}html.ll-anima .ll-meva{stroke-dashoffset: 0 !important}canvas{max-width: 100% !important}.leaflet-container{background: #fff !important}footer{border-top: 0.75pt solid #d6dbe4;margin-top: 10pt;padding-top: 6pt;color: #4b5563 !important;font-size: 8.5pt}}
 .boto-tema svg{display: block}
@@ -3078,6 +3080,8 @@ details.plec.gx-encert[open] > :not(summary){border-left: 0;padding-left: 0;marg
 @media (max-width: 700px){#f-xifres{grid-template-columns: repeat(2,minmax(0,1fr))}#f-xifres .valor{font-size: min(1.5rem,5.6vw)}:lang(en) #k-bpa{font-size: min(1.5rem,4.6vw)}}
 @media (max-width: 400px){.m-filtre .ico{display: none}}
 @media (max-width: 345px){.m-filtre{padding-inline: 3px;font-size: .78rem}.m-filtres{gap: 1px}}
+.g-fonts{margin: 6px 0 2px;font-size: var(--t-xs);line-height: 1.4;color: var(--suau)}
+.g-fonts a{color: inherit}
 @font-face{font-family: "Neu Xifres";src: url("vendor/lletra/sofia-sans-sc.woff2") format("woff2");font-weight: 500 800;font-style: normal;font-display: swap}
 @font-face{font-family: "Neu Xifres prov";src: local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust: 88%;ascent-override: 102%;descent-override: 34%;line-gap-override: 0%}
 :root{--lletra-t: "Neu Xifres","Neu Xifres prov",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--sep: color-mix(in srgb,var(--text) 13%,transparent);--panell: color-mix(in srgb,var(--targeta-a) 55%,var(--fons-base));--neu-panell: color-mix(in srgb,var(--text) 12%,var(--neu-text));--t-seccio: clamp(1.65rem,1.4rem + .8vw,2rem);--t-xifra: clamp(1.85rem,1.6rem + .8vw,2.3rem);--t-resposta: clamp(2rem,1.2rem + 3.4vw,3.6rem)}

@@ -24,6 +24,10 @@ LAT = 42.6
 MARGE = 2       # m: les coordenades es guarden amb 1 m de precisió; més estret que el doble d'això no és cap forat
 ESCLETXA = 5    # m: un forat més estret que el doble d'això és mig píxel de neu
 BUIT = 700      # m: mitja amplada dels buits que es busquen
+# Llocs del vessant espanyol que han de ser dins de l'Aragó, també quan el buit és obert per un costat i la cerca de forats no el veu.
+# La vall d'Astún, 14 km² al costat de la frontera, en va quedar fora fins al 25-XII-2026. (lat, lon)
+DINS = {'Aragó': {'Astún': (42.812, -.503), 'Candanchú': (42.789, -.527), 'Formigal': (42.774, -.372), 'Panticosa': (42.722, -.283),
+                  'Bujaruelo': (42.705, -.115), 'Cerler': (42.572, .545)}}
 KX, KY = 111320 * math.cos(math.radians(LAT)), 111130
 
 
@@ -70,6 +74,11 @@ def problemes(regions):
     return mal
 
 
+def llocs_fora(regions):
+    return ['%s: %s hi ha de ser dins' % (n, lloc) for n, llocs in DINS.items() for lloc, (lat, lon) in llocs.items()
+            if not any(z.covers(shapely.Point(lon * KX, lat * KY)) for z in regions[n])]
+
+
 def linies(cami, zones):
     """Al mapa, cap tros de línia blanca pot anar al costat d'una altra ni de la taronja de les zones de la pàgina."""
     mal = []
@@ -104,7 +113,7 @@ def main():
                 return 1
         print('la prova troba un forat i un encavalcament de 30 m')
         return 0
-    mal = problemes(regions) + mapa_3d()
+    mal = problemes(regions) + llocs_fora(regions) + mapa_3d()
     for n, c in REGIONS.items():
         mal += linies(c + 'dades/regions.geojson', regions[n])
     for x in mal[:20]:

@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -87,7 +87,11 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .fa-full-cim .n3-cim-xifra strong{font-size:2.3rem}
 .fa-full-cim a.n3-cim-enl{min-height:46px;font-size:.98rem}
 /* Alt contrast de Windows: l'opció triada i els colors de la llegenda es continuen distingint */
-@media (forced-colors:active){.n3-opcions input:checked+span,.n3-escena-caixa [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}.n3-llegenda i{forced-color-adjust:none}}</style>
+@media (forced-colors:active){.n3-opcions input:checked+span,.n3-escena-caixa [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}.n3-llegenda i{forced-color-adjust:none}}
+  /* Tria d'hivern, al costat del botó que el posa en moviment */
+  .n3-tria-hivern { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; font-size: .9rem; }
+  @media (max-width: 600px) { .n3-tria-hivern { margin-left: 0; } }
+  </style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/neu3d.html#pagina", "url": "https://laneuenxifres.cat/neu3d.html", "name": "Neu en 3D", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/neu3d.html#molla"}, "description": "Gira les valls del Pirineu de Catalunya en 3D i mira on hi ha neu a cada vessant, amb l'última imatge clara de Sentinel-2 sobre el relleu. Compara-ho amb les setmanes anteriors.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/neu3d.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/neu3d.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Neu en 3D", "item": "https://laneuenxifres.cat/neu3d.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/neu3d.html">
@@ -628,7 +632,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela visible" id="neu3d">
   <div class="avis" data-avis-dada hidden></div>
   <p class="intro-clima">La neu que ha vist el satèl·lit Sentinel-2, posada sobre el relleu de tot el Pirineu.</p>
-  <details class="plec"><summary>Com llegir-ho</summary><p class="intro-clima">Mou-te on vulguis: arrossega per desplaçar-te, gira i inclina amb dos dits (o amb el botó dret del ratolí) i apropa't fins a veure cada vessant. A sota pots passar les setmanes anteriors.</p></details>
+  <details class="plec"><summary>Com llegir-ho</summary><p class="intro-clima">Mou-te on vulguis: arrossega per desplaçar-te, gira i inclina amb dos dits (o amb el botó dret del ratolí) i apropa't fins a veure cada vessant. A sota pots veure com ha canviat la neu durant l'hivern.</p></details>
 
   <div class="n3-barra">
     <label class="n3-tria"><span class="v3d-amaga">Lloc</span><select id="n3-lloc"></select></label>
@@ -679,6 +683,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <h3 role="heading" aria-level="2">La teva ruta en 3D</h3>
       <label class="m-comparteix n3-ruta-puja"><input type="file" id="n3-ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"> 📂 Puja un GPX</label>
       <button type="button" class="m-comparteix" id="n3-ruta-exemple">Prova amb un exemple (Núria – Puigmal)</button>
+      <button type="button" class="boto-play" id="n3-vola" hidden>▶ Vola per damunt</button>
       <button type="button" class="m-comparteix" id="n3-ruta-treu" hidden>✕ Treu la ruta</button>
     </div>
     <p class="nota-grafic" id="n3-ruta-estat" hidden></p>
@@ -693,24 +698,24 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <div class="n3-dates">
-    <div class="n3-dates-cap"><h3>Com ha canviat la neu</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Passa les setmanes</button></div>
+    <div class="n3-dates-cap"><h3>Com ha canviat la neu</h3><label class="n3-tria n3-tria-hivern"><span>Hivern</span> <select id="n3-hivern" translate="no"></select></label><button type="button" class="boto-play" id="n3-play">▶ Mira-ho en moviment</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic">Cada barra és la superfície nevada del Pirineu català entre 1.000 i 3.200 m, sense comptar-hi les altres regions: la mateixa de «La temporada setmana a setmana» de la portada. Toca-la per veure aquell dia en 3D.</p>
+    <p class="nota-grafic">Cada barra és un dia amb una imatge clara de Sentinel-2. L'alçada és la superfície nevada del Pirineu català entre 1.000 i 3.200 m, sense comptar-hi les altres regions, la mateixa xifra que a la portada. Toca-la per veure aquell dia en 3D.</p>
   </div>
 
   <details class="parametres">
     <summary>Com funciona la vista 3D</summary>
     <ul>
       <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. On hi havia núvols o la imatge no arriba, s'hi veu l'ortofoto tal com és, i es diu sota la data: allà no se sap si hi ha neu.</li>
-      <li><b>Setmanes anteriors:</b> els mapes setmanals de «La temporada setmana a setmana» (portada): per a cada píxel, l'última observació sense núvols dels 14 dies anteriors, amb una resolució d'uns 150 m. Per això són més borrosos que l'última imatge.</li>
+      <li><b>L'hivern en moviment:</b> només hi surten els dies amb una imatge clara de Sentinel-2 (90 % del terreny visible o més), amb una resolució d'uns 70 m. Entre dues imatges no es calcula res: la data fa el salt que hi va haver de veritat. Als hiverns anteriors, si quedava algun núvol, a sota hi ha l'última observació clara d'aquell lloc, de 14 dies abans com a molt. Si una part no es veu, també es diu sota la data.</li>
       <li><b>Altres regions:</b> la neu és la mateixa que a les pàgines d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a> i la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
       <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
       <li><b>Ortofoto i topogràfic:</b> els mapes base de l'ICGC. L'ortofoto és una imatge d'arxiu: la neu que val és la capa de Sentinel-2.</li>
       <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL), amb l'altitud que hi consta. El mapa mostra els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més.</li>
       <li><b>Toca qualsevol punt:</b> surt l'altitud, cap on mira el vessant, si el satèl·lit hi veu neu i el gruix estimat amb el seu marge, amb els mateixos valors que els mapes de la portada i d'«A la muntanya». No diu res del perill d'allaus: per a això hi ha el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex Allaus</a> de l'ICGC.</li>
       <li><b>Compara dues dates:</b> la línia separa dues dates, i la pots arrossegar mentre gires el mapa. Totes dues són mapes setmanals, de novembre a maig des del 2017, perquè la comparació sigui entre iguals: per això l'última data s'hi veu amb menys detall que al mapa normal.</li>
-      <li><b>Webcams:</b> en blau, les del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), amb la imatge en directe; en gris, càmeres 360° de Roundshot i de 3Cat, que no tenen llicència oberta i s'obren a la seva web. La posició és aproximada.</li>
-      <li><b>La teva ruta:</b> el GPX es llegeix al teu navegador i no s'envia enlloc. Cada 25 m es mira l'altitud i el pendent (GLO-30, ~30 m; pendent màxim en ~60 m al voltant) i si hi ha neu, igual que a «Planifica la sortida». La neu és la del dia que tinguis triat.</li>
+      <li><b>Webcams:</b> en blau, les del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), amb la imatge en directe; en gris, càmeres 360° de Roundshot i de 3Cat, que no tenen llicència oberta i s'obren a la seva web. La posició és aproximada.</li>
+      <li><b>La teva ruta:</b> el GPX es llegeix al teu navegador i no s'envia enlloc. Cada 25 m es mira l'altitud i el pendent (GLO-30, ~30 m; pendent màxim en ~60 m al voltant) i si hi ha neu, igual que a «Planifica la sortida». La neu és la del dia que tinguis triat. El vol segueix la ruta amb la neu de l'última imatge. El gruix que hi surt és el del mapa «Gruix de neu» de la portada: una estimació en proves, en mitjanes de 250 m, amb el marge on cau 8 de cada 10 vegades. No diu si la ruta és segura.</li>
       <li><b>Hores de sol a l'hivern:</b> les hores de sol directe el 21 de desembre en un dia serè, calculades cada 5 minuts amb la posició del sol i les ombres que fan les muntanyes fins a 40 km. Mostra per què la neu aguanta a les obagues. <a href="com-funciona.html#terreny">Com es calcula</a>.</li>
       <li>El satèl·lit veu si hi ha neu, no quanta: per al gruix, mira les estacions a <a href="muntanya.html">A la muntanya</a>.</li>
     </ul>
@@ -720,13 +725,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
-  <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="muntanya.html">A la muntanya</a> · <a href="hidrologia.html">Hidrologia nival</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a> ·
-  Dades: Copernicus Sentinel-2, Copernicus DEM GLO-30, EU-DEM, ICGC, OpenStreetMap
-  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
+  <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="muntanya.html">A la muntanya</a> · <a href="hidrologia.html">Hidrologia nival</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a>
+  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS i VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France i OpenStreetMap · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -737,6 +741,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=72" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=75" onerror="n3SensePrograma()"></script>
 </body>
 </html>

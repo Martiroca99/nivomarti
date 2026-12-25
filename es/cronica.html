@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es-cronica.js?v=d05ff933"></script>
+  <script src="i18n/es-cronica.js?v=ddb2dad8"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
     /* Al mòbil, comu.js plega els «Destacats» llargs a tres ratlles i hi afegeix el botó de desplegar: el lloc (tres ratlles
        i el botó) es guarda des del principi i hi cap també un text de quatre ratlles, que no es plega. Així el mapa de sota
@@ -597,7 +597,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="nota-tecnica" id="cr-correccio" translate="no" hidden></div>
     <div class="cr-cos" id="cr-cos"></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>La superficie nevada esta temporada (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
-      <p class="peu">Cada punto es una imagen Sentinel-2 sin nubes. El punto resaltado es la imagen de esta crónica.</p></div>
+      <p class="peu">Cada punto es una imagen Sentinel-2 sin nubes. El punto resaltado es la imagen de esta crónica.</p><p class="g-fonts" data-fonts="s2"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
     <div class="cr-nav">
       <button type="button" class="m-comparteix" id="cr-ant" hidden>← Semana anterior</button>
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Semana siguiente →</button>
@@ -627,8 +627,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>⚠️ Sube el peligro de aludes:</b> el boletín del ICGC llega a grado 3 (notable) o más, y es más alto que el día anterior.</li>
     <li><b>📰 Hay crónica nueva:</b> cada lunes, cuando se escribe la crónica de la semana.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de En la montaña o de la ficha de una zona), la campanita junto al rincón, en la portada, te avisa solo de su zona. Lo hace cuando Sentinel-2 ve nieve nueva allí: entre dos imágenes seguidas con al menos la mitad de la zona visible, la superficie nevada crece más que el ruido normal entre imágenes (percentil 90) y el modelo Open-Meteo (horas ya pasadas, no previsión) confirma que ha nevado esos días (al menos 0,5 cm algún día a 2.000 m). <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
-  <p>Son pocos avisos, y de noche, de 22 a 7 h, no se envía ninguno. No avisamos de previsiones: para saber cuándo viene una nevada, mira la predicción oficial del Meteocat en <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada aviso lleva las cifras. Te puedes dar de baja cuando quieras, y no hace falta registrarse ni dar ningún correo.</p>
+  <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de A la montaña o de la ficha de una zona), la campanita que hay junto al rincón, en la portada, te avisa cuando nieva en su zona. Lo sabe de dos maneras:</p>
+  <ul class="av-tipus">
+    <li><b>Por las estaciones del Meteocat:</b> el espesor medido ha subido 10 cm o más en 24 horas, hacía frío y otra estación cercana también lo ha notado. Un sensor solo nunca hace saltar un aviso. Hay uno por nevada, y un segundo si el espesor sube 30 cm más. Según la zona, son de unos 5 a unos 30 avisos por invierno.</li>
+    <li><b>Por el satélite:</b> entre dos imágenes seguidas de Sentinel-2 con al menos la mitad de la zona visible, la superficie nevada crece más que el ruido normal entre imágenes (percentil 90) y el modelo Open-Meteo (horas ya pasadas, no previsión) confirma que ha nevado esos días (al menos 0,5 cm algún día a 2.000 m). Si las estaciones ya han avisado, no se repite. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></li>
+  </ul>
+  <p>De noche, de 22 a 7 h, no se envía ninguno. No avisamos de previsiones: para saber cuándo viene una nevada, mira la predicción oficial del Meteocat en <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada aviso lleva las cifras. Te puedes dar de baja cuando quieras, y no hace falta registrarse ni dar ningún correo.</p>
   <h3 class="m-h3">En el móvil, sin instalar nada más</h3>
   <p>Elige qué avisos quieres y acepta el permiso de notificaciones: te llegarán como los de cualquier otra app, y si tocas uno se abre la página con el detalle.</p>
   <div class="av-panell" id="av-panell" hidden>
@@ -665,16 +669,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer>
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/muntanya.html">En la montaña</a> · <a href="es/com-funciona.html">Cómo funciona</a>
-  <p class="peu-llicencia">Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS y VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France y OpenStreetMap · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <!-- El gràfic és més avall: cronica.js els executa en acostar-s'hi. L'etiqueta hi és perquè sw.js els desi per a fora de línia -->
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=57" defer></script>
-<script src="fitxa-nevada.js?v=3" defer></script>
+<script src="cronica.js?v=58" defer></script>
+<script src="fitxa-nevada.js?v=4" defer></script>
 </body>
 </html>

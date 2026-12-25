@@ -562,7 +562,6 @@ header .primer-pla { fill: var(--terra); }
 .neu-grup { position: absolute; left: 0; top: 0; z-index: 50; pointer-events: none; }   /* comu.js capaNeu, op.grup. Per sobre de la foto Sentinel-2: el control de capes li posa un z-index petit (l'ordre a la llista) */
 .leaflet-image-layer.capa-neu { image-rendering: pixelated; image-rendering: crisp-edges; }
 .llegenda-mapa .m-clapes { background: #93c5fd; }
-.llegenda-mapa .m-dubte { background: rgba(250, 204, 21, .6); }
 .peu-mapa { flex-basis: 100%; opacity: .7; font-size: .8rem; }
 .grafics > *, .grafic, .grafic .lloc { min-width: 0; }
 .grafic .lloc canvas { max-width: 100%; }
@@ -3658,9 +3657,13 @@ html.app-mobil .pest-barra, html.app-mobil .tria-clima { -webkit-backdrop-filter
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .97); } }
 /* Mapes al mòbil: l'atribució (Leaflet, ICGC, OSM, Sentinel-2) ocupava 3 línies a sobre del mapa. Ara una sola línia
    amb punts suspensius; tocar-la la desplega sencera (comu.js) */
-html.app-mobil .leaflet-bottom.leaflet-right { max-width: 100%; }   /* de costat, el mapa de dins la pàgina és més estret que la pantalla */
-html.app-mobil .leaflet-control-attribution { box-sizing: border-box; max-width: min(100%, calc(100vw - 72px - env(safe-area-inset-left) - env(safe-area-inset-right))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-html.app-mobil .leaflet-control-attribution.attr-oberta { white-space: normal; }
+/* Les fonts del mapa, en una línia; senceres en passar-hi el ratolí, amb el teclat o amb un toc (comu.js) */
+.leaflet-bottom.leaflet-right { max-width: calc(100% - 72px); }
+.leaflet-control-attribution { max-width: min(560px, 100%); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+@media (hover: hover) { .leaflet-control-attribution:hover { white-space: normal; } }
+.leaflet-control-attribution:focus-within { white-space: normal; }
+.leaflet-control-attribution.attr-oberta { white-space: normal; }
+.mapa-gran .leaflet-control-attribution.attr-oberta { padding-right: 58px; }   /* els botons de baix a la dreta no tapen cap font */
 /* Amb la llista de capes oberta, els botons 3D i Previsió (a sota) quedaven mig tapats i tallats: s'amaguen fins que es plega */
 html.app-mobil .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded) .eina-mapa { visibility: hidden; }
 
@@ -3929,10 +3932,11 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
 /* Fila de mostres sota els mapes petits (muntanya, fitxes de cims, estacions i rutes) */
 .llegenda-neu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0 0; font-size: .8rem; color: var(--suau); text-align: left; hyphens: manual; }
 .llegenda-neu > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.llegenda-neu > .ln-falta { white-space: normal; }
+.llegenda-neu > [hidden] { display: none; }
 .llegenda-neu i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .llegenda-neu .ln-neu { background: #1d4ed8; }
 .llegenda-neu .ln-clapes { background: #93c5fd; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .35); }
-.llegenda-neu .ln-nuvol { background: #f4d561; box-shadow: inset 0 0 0 1px rgba(161, 98, 7, .35); }
 .llegenda-neu .ln-punt { border-radius: 50%; width: 11px; height: 11px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(15, 23, 42, .3); }
 .llegenda-neu .ln-tit { font-weight: 600; color: var(--text); }
 .llegenda-neu .ln-sep { flex-basis: 100%; height: 0; }
@@ -3942,7 +3946,6 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
 .llegenda-neu .ln-p15 { background: #a9dcff; box-shadow: 0 0 0 1.5px #172f7a, 0 0 0 2.5px rgba(255, 255, 255, .5); }
 .llegenda-neu .ln-p0 { background: #c9a27a; box-shadow: 0 0 0 1.5px #5b3a12, 0 0 0 2.5px rgba(255, 255, 255, .5); }
 .mapa-neu.interactiu .llegenda-mapa .m-fora { background: #5f6670; }
-.llegenda-mapa .m-dubte { background: #f4d561; }   /* opac: amb transparència es tornava verd oliva sobre el fons fosc */
 
 /* ===== Impressió neta de qualsevol pàgina (Ctrl+P / desa en PDF) =====
    Fons blanc i text fosc encara que el tema sigui fosc; fora la decoració de la capçalera, el menú, els botons i els
@@ -4953,6 +4956,10 @@ details.plec.gx-encert[open] > :not(summary) { border-left: 0; padding-left: 0; 
 /* Filtres de la llista de llocs: en pantalles estretes, sense icona, perquè hi càpiguen tots quatre sense lliscar */
 @media (max-width: 400px) { .m-filtre .ico { display: none; } }
 @media (max-width: 345px) { .m-filtre { padding-inline: 3px; font-size: .78rem; } .m-filtres { gap: 1px; } }
+
+/* Fonts de cada gràfic (scripts/credits.py): el mateix text a tot el web, discret, a sota de tot */
+.g-fonts { margin: 6px 0 2px; font-size: var(--t-xs); line-height: 1.4; color: var(--suau); }
+.g-fonts a { color: inherit; }
 
 /* ============================================================================================
    Una lletra pròpia, una resposta gran i menys caixes (24-XII-2026)

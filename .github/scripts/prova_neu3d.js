@@ -73,7 +73,7 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     assert.strictEqual(diu({ url: 'dem://10/1/1', resp: { faltaRelleu: true } }), 'relleu'); assert.strictEqual(diu({ url: 'dem://10/2/2', resp: { error: 'dem 503' } }), 'relleu');
     assert.strictEqual(diu({ url: 'neu://avui/real0/13/3/3', resp: {} }), ''); await new Promise((ok) => setImmediate(ok)); }
   // «Gira sola»: Safari només deixa canviar l'enllaç 100 cops cada 10 s; i amb un full obert no es toca
-  assert(/function desaURL\(\) \{\s*if \(!mapa \|\| E\.gira\) \{ return; \}[\s\S]{0,300}history\.state\.fa\) \{ return; \}/.test(s), 'desaURL ha de callar girant i amb un full obert');
+  assert(/function desaURL\(\) \{\s*if \(!mapa \|\| E\.gira \|\| E\.vola\) \{ return; \}[\s\S]{0,300}history\.state\.fa\) \{ return; \}/.test(s), 'desaURL ha de callar girant, volant i amb un full obert');
   // De prop: la neu i el relleu del mateix lloc, al mateix treballador
   obrers.forEach((o) => { o.rebuts.length = 0; });
   demana('dem://13/4131/3021'); demana('neu://avui/real0@1,2/14/8262/6043'); demana('neu://avui/real0/13/4131/3021');

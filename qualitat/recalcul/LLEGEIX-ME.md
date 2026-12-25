@@ -46,30 +46,61 @@ Prova a GitHub Actions el mateix dia: dos dies recalculats en 3,5 minuts, amb le
 
 La taula és d'abans del 24-XII-2026, quan la classe 10 sempre comptava com a núvol.
 
-## El vel prim (24-XII-2026)
+## El vel prim (24-XII-2026, regla del 25-XII)
 
-La classe 10 de l'SCL (cirrus) és un vel prim: el terreny s'hi veu a sota. A les imatges d'Andorra, l'SCL només la marca per sota
-de 1.500 m, encara que la banda de cirrus (B10) hi sigui igual o més alta als cims. El 24-XII-2026 tapava el 74 % del terreny entre 1.400 i
-1.500 m i el 0 % entre 1.500 i 1.600 m. Com que els píxels amb aspecte de neu es rescaten del núvol i els de sense neu no, a les
-valls només quedava a la vista la neu, i l'estimació s'inflava: 365 km² en lloc de 349.
+L'SCL dona per núvol valls senceres cobertes només per un vel prim, on el terreny es veu bé: en diu cirrus (classe 10), però també
+«núvol probable» (classe 8). Com que els píxels amb aspecte de neu es rescaten del núvol i els de sense neu no, a les valls només
+quedava a la vista la neu i l'estimació s'inflava. El 24-XII-2026, a la Catalunya Nord, l'SCL tapava el 18 % del terreny dins de la
+imatge i la imatge real no hi ensenyava cap núvol, tret de l'extrem nord-oest.
 
-Regla (`motor.es_nuvol`): la classe 10 només compta com a núvol si, en un quadrat d'uns 5 km al voltant, el 30 % o més del terreny
-que no és cirrus és núvol de debò (classes 8 i 9). Provada a Andorra en 30 dies del 2018 al 2023, en blocs de 600 m i només amb el
-terreny on la imatge clara d'abans i la de després (12 dies o menys) coincideixen:
+Regla (`motor.es_nuvol`): és núvol si l'SCL ho diu (classes 8, 9 i 10) i, a més, el píxel és clar com un núvol (B03 de 0,18 o més).
+Si és fosc, el que es veu és el terreny. La primera correcció (24-XII) només mirava la classe 10 i els seus voltants, i no n'hi havia prou.
 
-| Terreny | Blocs | S'hi reconeix el terreny | Encert de neu | Neu falsa |
+Provada a Andorra en 58 dies amb vel o núvols, del 2018 ençà, només amb el terreny on la imatge clara d'abans i la de després
+coincideixen. L'error és el de tot el càlcul (el que es veu més l'estimació per franges), en punts del % nevat:
+
+| Dies | Regla | Terreny vist | Biaix | Error mitjà | Error del 90 % dels dies |
+|---|---|---|---|---|---|
+| Es veu la meitat o més (46) | 24-XII | 79 % | +2,6 | 4,7 | 10,8 |
+| | **ara** | 85 % | +1,4 | 4,0 | 8,8 |
+| Es veu menys de la meitat (12; no es publiquen) | 24-XII | 29 % | +7,4 | 13,1 | 36,5 |
+| | **ara** | 38 % | +4,9 | 11,9 | 35,9 |
+
+Del terreny que ara es dona per vist i abans no, el 2,5 % surt mal classificat (gairebé tot, neu que no es veu sota el vel). Amb un
+tall de 0,20 l'error total és semblant (3,7), però aquest percentatge puja al 3,3 %. Mirar el terreny més fosc de cada bloc de 500 m, en
+lloc de cada píxel, no hi guanya res. L'error inclou el que la neu canvia de debò entre les imatges clares.
+
+| Dia | Regió | 24-XII | Ara |
+|---|---|---|---|
+| 24-XII-2026 | Catalunya Nord i Arieja | 2.002 km² (54,9 %), cota 1.559 m | 1.960 km² (53,8 %), cota 1.576 m |
+| 24-XII-2026 | Andorra | 349 km² (74,7 %), cota 1.705 m | 347 km² (74,2 %), cota 1.725 m |
+| 15-XII-2026 | Aragó | 602 km² (22,8 %) | 602 km² (22,8 %) |
+
+Límits: sota el vel, el terreny clar que no és neu del tot (clapes, bosc nevat, roca clara) encara es dona per núvol; el 24-XII
+és gairebé tot bosc nevat. Donar-lo per vist s'equivocaria entre el 16 i el 25 % de les vegades. També s'hi perd una part de la poca neu que
+hi ha dins del bosc i a l'ombra.
+
+### Hiverns passats (25-XII-2026)
+
+Tots els dies d'Andorra (des del 2016-17) i de l'Aragó (des del 2017-18, amb la vall d'Astún a dins) estan calculats amb aquesta regla:
+
+| Regió | Dies publicats | Canvi mitjà del % nevat | Dies que canvien més d'1 punt | Canvi més gran |
 |---|---|---|---|---|
-| Vel que ara es dona per vist | 2.447 | 98 % | 99,8 % | 0,0 % |
-| Vel que es continua tapant | 885 | 73 % | 94,7 % | 5,1 % |
-| Núvol (classes 8 i 9), sense canvis | 8.729 | 47 % | 78,4 % | 9,1 % |
-| Terreny clar per sota de 1.500 m, per comparar | 728 | 94 % | 99,3 % | 0,6 % |
+| Andorra | 447 -> 480 | -0,5 | 52 | -10,4 (10-II-2019) |
+| Aragó | 217 -> 237 | -0,4 | 14 | -19,6 (21-XII-2021) |
 
-«S'hi reconeix»: la correlació de B08 amb les imatges clares veïnes passa de 0,8. Al Pirineu català, la part sense veure s'acosta a
-la de Cloud Score+: el 10-IV-2022, 0,3 % al web, 14,0 % abans i 0,3 % ara; el 25-III-2026, 0,4 %, 3,4 % i 0,5 %.
+No se'n perd cap. Els dies que canvien més d'1 punt ara s'assemblen més als del costat: la diferència amb la mitjana del dia d'abans i el
+de després (a 11 dies com a molt) baixa de 8,3 a 7,6 punts a Andorra i de 12,2 a 8,5 a l'Aragó. El 21-XII-2021, per exemple, passa del
+84,5 % al 64,9 %, entre un 70,0 % i un 61,4 %.
 
-Límits: sota el vel es perd bona part de la poca neu que hi ha dins del bosc i a l'ombra (era el 0,3 % del terreny provat). La classe 8
-també marca com a núvol algun bosc nevat amb vel (el 24-XII-2026, uns 9 km²), però sota aquesta classe la neu surt massa sovint
-malament per donar-la per vista.
+En refer dies passats d'Andorra cal tornar a passar `scripts/gruix_vist.py`: `dades/gruix/vist/` surt dels seus mapes setmanals.
+
+## On la imatge no arriba
+
+Cap òrbita no veu sencera la Catalunya Nord i l'Arieja. A la capa del mapa, el terreny on la passada no arriba porta un color propi
+(`mapes.FORA`) i `mapa.fora_color` ho diu a les pàgines. A la pantalla no es pinta, com tampoc els núvols: s'hi veu l'ortofoto, i es diu en
+paraules al costat de la data i en tocar un punt. El valor desat és expressament dels que les pàgines desades als mòbils llegeixen com a
+«no es veu»: un gris el llegirien com a terreny sense neu.
 
 ## Mapes de la reserva
 

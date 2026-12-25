@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -602,6 +602,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-s"></canvas><div class="sense-dades" id="s-buit" hidden><span id="s-buit-t">Carregant…</span></div></div>
         <p class="nota-grafic" id="s-nota"></p>
         <div class="lab-accions" data-mode="s"></div>
+        <p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p>
       </div>
     </div>
   </div>
@@ -635,6 +636,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           </div>
           <p class="nota-grafic" id="g-nota2"></p>
         </details>
+        <p class="g-fonts" data-fonts="xema s2"><a href="com-funciona.html#dades">Fonts</a>: Servei Meteorològic de Catalunya (XEMA) · conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p>
       </div>
     </div>
   </div>
@@ -652,6 +654,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <p class="nota-grafic" id="t-nota"></p>
         <div class="lab-accions" data-mode="t"></div>
         <div class="taula-wrap lab-taula"><table class="taula" id="t-taula"><thead><tr id="t-cap"></tr></thead><tbody id="t-files"></tbody></table></div>
+        <p class="g-fonts" data-fonts="s2 modis viirs"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · NASA MODIS (MOD10A1 i MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC)</p>
       </div>
     </div>
   </div>
@@ -670,6 +673,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <p class="nota-grafic" id="p-nota"></p>
         <div class="lab-accions" data-mode="p"></div>
         <ol class="ranking lab-semblants" id="p-llista"></ol>
+        <p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p>
       </div>
     </div>
   </div>
@@ -690,6 +694,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <div class="lloc lab-lloc lab-lloc-z"><canvas id="g-lab-zf"></canvas></div>
         <p class="nota-grafic" id="z-nota"></p>
         <div class="lab-accions" data-mode="z"></div>
+        <p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p>
       </div>
     </div>
   </div>
@@ -712,18 +717,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 
 <footer data-dades="dades/web/serie_ara.json" data-camp="actualitzat">
-  <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="muntanya.html">A la muntanya</a> · <a href="hidrologia.html">Hidrologia nival</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a> ·
-  Dades: Copernicus Sentinel-2, Meteocat (XEMA), NASA MODIS, Copernicus ERA5-Land
-  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
+  <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="muntanya.html">A la muntanya</a> · <a href="hidrologia.html">Hidrologia nival</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a>
+  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS i VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France i OpenStreetMap · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="serie-s2.js?v=2" defer></script>
+<script src="serie-s2.js?v=3" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="laboratori.js?v=74" defer></script>
+<script src="laboratori.js?v=76" defer></script>
 </body>
 </html>

@@ -20,7 +20,7 @@
       llista: 'Mesurat a les estacions', abans: 'de {0} a {1}\u00a0cm', vent: 'carena ventosa', gruix: 'Mira el gruix total del {0} al mapa',
       com: 'Com es fa', com1: 'Hi ha nevada quan almenys {0} estacions del Meteocat guanyen {1}\u00a0cm o més en dies seguits, o amb un sol dia de pausa. El gruix guanyat és el més gran que hi ha hagut al migdia durant la nevada, menys el del migdia d\'abans. No és tota la neu caiguda: la que s\'assenta o es fon mentre neva no hi compta, i la que hi porta el vent, sí.',
       com2: 'El mapa reparteix el que han guanyat les estacions catalanes, andorranes i franceses segons l\'altitud i la distància, com la <a href="com-funciona.html#gruix-24h">neu nova en 24\u00a0h</a>. Provat amagant cada estació en {0} nevades de cinc hiverns (2021-22 a 2025-26): on la mesura era de 5\u00a0cm o més, l\'error és de {1}\u00a0cm; amb la mitjana de les altres estacions seria de {2}. Només es pinta a partir de 3\u00a0cm i de 1.000\u00a0m. A les carenes ventoses el vent s\'emporta la neu: surten a la llista, però no entren al mapa.',
-      com3: 'Les dates poden no coincidir amb les de <a href="clima.html#grans-nevades">les grans nevades des del 2000</a>, que surten del satèl·lit i no de les estacions. Fonts: Meteocat (XEMA), Servei Meteorològic Nacional d\'Andorra i Météo-France.',
+      com3: 'Les dates poden no coincidir amb les de <a href="clima.html#grans-nevades">les grans nevades des del 2000</a>, que surten del satèl·lit i no de les estacions.',
       cap: 'Aquest hivern encara no hi ha hagut cap nevada de {0}\u00a0cm o més a {1} estacions alhora.', error: 'No s\'han pogut carregar les nevades.', beta: 'Estimació, no una mesura. Mira com es calcula.' },
     es: { passats: 'Nevadas de otros inviernos, desde 2021\u201122', triaH: 'Elige un invierno', hivern: 'En el invierno {0} hubo {1} nevadas. La que más hizo crecer el espesor en las estaciones altas, la del {2}: +{3}\u00a0cm de media.',
       tria: 'Elige una nevada', mitjana: 'de media en las {0} estaciones de 2.000\u00a0m o más', mes: 'en {0} ({1}\u00a0m), donde más', zero: 'No ha crecido en:', dia: 'día', dies: 'días',
@@ -31,7 +31,7 @@
       llista: 'Medido en las estaciones', abans: 'de {0} a {1}\u00a0cm', vent: 'cresta ventosa', gruix: 'Mira el espesor total del {0} en el mapa',
       com: 'Cómo se hace', com1: 'Hay nevada cuando al menos {0} estaciones del Meteocat ganan {1}\u00a0cm o más en días seguidos, o con un solo día de pausa. El espesor ganado es el mayor que ha habido a mediodía durante la nevada, menos el del mediodía anterior. No es toda la nieve caída: la que se asienta o se funde mientras nieva no cuenta, y la que trae el viento, sí.',
       com2: 'El mapa reparte lo que han ganado las estaciones catalanas, andorranas y francesas según la altitud y la distancia, como la <a href="com-funciona.html#gruix-24h">nieve nueva en 24\u00a0h</a>. Probado ocultando cada estación en {0} nevadas de cinco inviernos (2021-22 a 2025-26): donde la medida era de 5\u00a0cm o más, el error es de {1}\u00a0cm; con la media de las otras estaciones sería de {2}. Solo se pinta a partir de 3\u00a0cm y de 1.000\u00a0m. En las crestas ventosas el viento se lleva la nieve: salen en la lista, pero no entran en el mapa.',
-      com3: 'Las fechas pueden no coincidir con las de <a href="clima.html#grans-nevades">las grandes nevadas desde 2000</a>, que salen del satélite y no de las estaciones. Fuentes: Meteocat (XEMA), Servicio Meteorológico Nacional de Andorra y Météo-France.',
+      com3: 'Las fechas pueden no coincidir con las de <a href="clima.html#grans-nevades">las grandes nevadas desde 2000</a>, que salen del satélite y no de las estaciones.',
       cap: 'Este invierno todavía no ha habido ninguna nevada de {0}\u00a0cm o más en {1} estaciones a la vez.', error: 'No se han podido cargar las nevadas.', beta: 'Estimación, no una medida. Mira cómo se calcula.' },
     en: { passats: 'Snowfalls in other winters, since 2021\u201122', triaH: 'Choose a winter', hivern: 'Winter {0} had {1} snowfalls. The one that raised the depth most at the high stations was {2}: +{3}\u00a0cm on average.',
       tria: 'Choose a snowfall', mitjana: 'on average at the {0} stations at 2,000\u00a0m or higher', mes: 'at {0} ({1}\u00a0m), the most', zero: 'No gain at:', dia: 'day', dies: 'days',
@@ -42,7 +42,7 @@
       llista: 'Measured at the stations', abans: 'from {0} to {1}\u00a0cm', vent: 'windy ridge', gruix: 'See the total depth on {0} on the map',
       com: 'How it is made', com1: 'A snowfall is when at least {0} Meteocat stations gain {1}\u00a0cm or more on consecutive days, or with a single day’s pause. The depth gained is the greatest midday depth during the snowfall minus the depth at midday before it. It is not all the snow that fell: snow that settles or melts while it is snowing is not counted, and snow carried in by the wind is.',
       com2: 'The map spreads what the Catalan, Andorran and French stations gained by altitude and distance, like the <a href="com-funciona.html#gruix-24h">24\u00a0h new snow</a>. Tested by hiding each station in {0} snowfalls over five winters (2021-22 to 2025-26): where the measurement was 5\u00a0cm or more, the error is {1}\u00a0cm; using the average of the other stations it would be {2}. Only 3\u00a0cm or more, at 1,000\u00a0m or higher, is drawn. On windy ridges the wind strips the snow: they are in the list but not used in the map.',
-      com3: 'Dates may differ from those of <a href="clima.html#grans-nevades">the major snowfalls since 2000</a>, which come from the satellite, not the stations. Sources: Meteocat (XEMA), the National Meteorological Service of Andorra and Météo-France.',
+      com3: 'Dates may differ from those of <a href="clima.html#grans-nevades">the major snowfalls since 2000</a>, which come from the satellite, not the stations.',
       cap: 'So far this winter there has been no snowfall of {0}\u00a0cm or more at {1} stations at once.', error: 'The snowfalls could not be loaded.', beta: 'An estimate, not a measurement. See how it is calculated.' }
   };
   var L = T[LANG] || T.ca, cos = document.getElementById('nv-cos'), PRIMER = 2021, ARA = 0, H = {};      // H: les temporades baixades
@@ -171,7 +171,7 @@
     if (d.nevades.length) { tria(ara, d, d.nevades[d.nevades.length - 1].id); } else { ara.innerHTML = '<p>' + esc(cm(f(L.cap, d.min_cm, d.min_estacions))) + '</p>'; }
     cos.appendChild(passats());
     com.className = 'plec';
-    com.innerHTML = '<summary>' + esc(L.com) + '</summary><p>' + cm(f(L.com1, d.min_estacions, d.min_cm)) + '</p><p>' + cm(f(L.com2, P.nevades, nf(P.error_5, 1), nf(P.error_5_mitjana, 1))) + '</p><p>' + L.com3 + '</p>';
+    com.innerHTML = '<summary>' + esc(L.com) + '</summary><p>' + cm(f(L.com1, d.min_estacions, d.min_cm)) + '</p><p>' + cm(f(L.com2, P.nevades, nf(P.error_5, 1), nf(P.error_5_mitjana, 1))) + '</p><p>' + L.com3 + ' ' + esc(window.credit.text('xema smn mf')) + '.</p>';
     cos.appendChild(com);
     segueix();
   }

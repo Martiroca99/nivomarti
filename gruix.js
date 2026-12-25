@@ -686,7 +686,7 @@
   }
   var evolucioP = null;
   function demanaEvolucio() {   // gruix per altitud i evolució d'un punt
-    return evolucioP || (evolucioP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-evolucio.js?v=1'; s.onload = ok; s.onerror = function () { evolucioP = null; ko(new Error('gruix-evolucio.js')); }; document.head.appendChild(s); })
+    return evolucioP || (evolucioP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-evolucio.js?v=2'; s.onload = ok; s.onerror = function () { evolucioP = null; ko(new Error('gruix-evolucio.js')); }; document.head.appendChild(s); })
       .then(function () { return window.GruixEvolucio.llest; }));
   }
   // Un cop pintat el mapa. Si falla, no passa res: es torna a demanar la propera vegada
@@ -882,7 +882,7 @@
       if (this._zoomAnimated) { L.DomUtil.addClass(el, 'leaflet-zoom-animated'); }
       el.onselectstart = el.onmousemove = L.Util.falseFn;
     } });
-    capa = new Llenc('', op.mapa.limits, { pane: 'gruix', opacity: 0.88, attribution: '<span>Gruix: Meteocat, SMN d\'Andorra i Météo-France</span>' });
+    capa = new Llenc('', op.mapa.limits, { pane: 'gruix', opacity: 0.88, attribution: window.credit('xema', 'smn', 'mf') });
   }
   // Full amb totes les opcions (comu.js fullApp). fet: el que s'ha de fer un cop tancat, quan l'historial ja ha tornat enrere
   var caixaTira = null, full = null;
@@ -1119,7 +1119,7 @@
   function envia(b) {
     if (!res || error || (mode !== 'total' && !(dia24 && dia24.quin === mode))) { return; }
     var e = estat(); b.setAttribute('aria-busy', 'true');
-    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=4'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
+    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=5'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
     imatgeJs.then(function () { b.removeAttribute('aria-busy'); window.GruixImatge.obre(e, false); }, function () { b.removeAttribute('aria-busy'); });
   }
   // El mapa que es veu, en GeoTIFF (gruix-geotiff.js, es baixa en tocar el botó)
@@ -1134,7 +1134,7 @@
   function baixaTif(b) {
     if (!res || error || b.getAttribute('aria-busy')) { return; }
     var e = dadesTif(); b.setAttribute('aria-busy', 'true');
-    tifJs = tifJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-geotiff.js?v=1'; s.onload = ok; s.onerror = function () { tifJs = null; ko(new Error('gruix-geotiff.js')); }; document.head.appendChild(s); });
+    tifJs = tifJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-geotiff.js?v=2'; s.onload = ok; s.onerror = function () { tifJs = null; ko(new Error('gruix-geotiff.js')); }; document.head.appendChild(s); });
     tifJs.then(function () { return window.GruixGeotiff.baixa(e); }).catch(function (x) {
       if (window.console) { console.warn('geotiff', x); }
       b.parentNode.insertAdjacentHTML('beforeend', '<span role="status">No s\'ha pogut baixar. Torna-ho a provar.</span>');

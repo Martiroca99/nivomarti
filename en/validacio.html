@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b29b6d60"></script>
+  <script src="i18n/en.js?v=eec3dc88"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
@@ -671,23 +671,23 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>By station elevation</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
       <p class="nota-grafic">Sentinel-2 accuracy and kappa by elevation band.</p>
-      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>Most of these omissions are readings of a few centimetres with the pixel clearly snow-free: it may be grass under the sensor or snow that had already melted around it.</span> <span id="n-alt-r2"></span></p></div>
+      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>Most of these omissions are readings of a few centimetres with the pixel clearly snow-free: it may be grass under the sensor or snow that had already melted around it.</span> <span id="n-alt-r2"></span></p><p class="g-fonts" data-fonts="s2 xema"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA)</p></div>
     <div class="grafic"><h3>By month</h3>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
-      <p class="nota-grafic" id="n-mes">Sentinel-2 and MODIS accuracy by month. For Sentinel-2, the hardest months are December to February: the sun is low, north-facing slopes stay in shadow all day and wind redistributes fresh snow.</p></div>
+      <p class="nota-grafic" id="n-mes">Sentinel-2 and MODIS accuracy by month. For Sentinel-2, the hardest months are December to February: the sun is low, north-facing slopes stay in shadow all day and wind redistributes fresh snow.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA) · NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC)</p></div>
     <div class="grafic"><h3>By snow depth</h3>
       <div class="lloc"><canvas id="g-gruix"></canvas></div>
-      <p class="nota-grafic">% of Sentinel-2 hits by depth measured at the station. Errors concentrate in snow only a few centimetres deep.</p></div>
+      <p class="nota-grafic">% of Sentinel-2 hits by depth measured at the station. Errors concentrate in snow only a few centimetres deep.</p><p class="g-fonts" data-fonts="s2 xema"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA)</p></div>
     <div class="grafic"><h3>Sensitivity to the depth threshold</h3>
       <div class="lloc"><canvas id="g-llindar"></canvas></div>
-      <p class="nota-grafic">Kappa depending on how many centimetres are needed to say there is snow on the ground. Between 1 and 5 cm it hardly changes; from 10 cm it drops, because the satellite also sees thinner snow.</p></div>
+      <p class="nota-grafic">Kappa depending on how many centimetres are needed to say there is snow on the ground. Between 1 and 5 cm it hardly changes; from 10 cm it drops, because the satellite also sees thinner snow.</p><p class="g-fonts" data-fonts="s2 xema"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA)</p></div>
     <div class="grafic"><h3>Sensitivity to the NDSI threshold</h3><div class="ajuda" id="aj-ndsi" hidden><p><b>What it shows.</b> How agreement with the stations (kappa, detection and false alarm) would change if the snow rule used a different NDSI threshold.</p><p><b>How to read it.</b> If kappa is high and flat around 0.5 (the value used on the site), the threshold is well chosen and the result hardly depends on it. Lowering it detects more snow but gives more false alarms.</p><p><b>Keep in mind.</b> Only the general rule changes; the shade and rock-mixed snow rules stay the same.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-ndsi">More in the glossary →</a></p></div>
       <div class="lloc"><canvas id="g-ndsi"></canvas></div>
       <p class="nota-grafic">How agreement with the stations would change if the snow rule used another NDSI threshold (general rule only, NDSI and near infrared). The website uses 0.5.</p>
-      <p class="nota-grafic" id="n-ndsi-extra"></p></div>
+      <p class="nota-grafic" id="n-ndsi-extra"></p><p class="g-fonts" data-fonts="s2 xema"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA)</p></div>
     <div class="grafic"><h3>By season</h3>
       <div class="lloc"><canvas id="g-temp"></canvas></div>
-      <p class="nota-grafic">Sentinel-2 and MODIS kappa for each season. The current season has few pairs.</p></div>
+      <p class="nota-grafic">Sentinel-2 and MODIS kappa for each season. The current season has few pairs.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA) · NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC)</p></div>
   </div>
 
   <h3>Where the errors come from</h3>
@@ -791,11 +791,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/validacio.json" data-camp="generat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a>
-  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span>; NASA MODIS and VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France and OpenStreetMap · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="validacio.js?v=37" defer></script>

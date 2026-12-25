@@ -19,7 +19,7 @@ const fs = require('fs'); global.window = global; require(process.argv[1]);
 const { casos } = JSON.parse(fs.readFileSync(0, 'utf8'));
 console.log(JSON.stringify(casos.map((c) => c.talls.map((n) => {
   const dies = c.dies.slice(0, n), t = neuS2.temporadaDe(dies[n - 1].data);
-  return c.zones.map((z) => { const h = neuS2.habitual(dies, z, t); return { serie: neuS2.interpola(dies, z, t), h: h && [h.k, h.valor, h.mitjana, h.r, h.terc, h.vals.length], pos: h && h.posicio && [h.posicio.lloc, h.posicio.de] }; });
+  return c.zones.map((z) => { const h = neuS2.habitual(dies, z, t); return { serie: neuS2.interpola(dies, z, t), h: h && [h.k, h.valor, h.mitjana, h.r, h.terc, h.vals.length, +h.poca], pos: h && h.posicio && [h.posicio.lloc, h.posicio.de] }; });
 }))));
 """
 
@@ -41,7 +41,7 @@ def en_python(cas):
         for z in cas['zones']:
             h = serie_s2.habitual(dies, data, z, 100)
             fila.append({'serie': serie_s2.interpola(dies, serie_s2.temporada(data), z, 100),
-                         'h': h and [h['k'], h['valor'], h['mitjana'], h['pct'], h['terc'], len(h['altres'])],
+                         'h': h and [h['k'], h['valor'], h['mitjana'], h['pct'], h['terc'], len(h['altres']), int(h['poca'])],
                          'pos': (lambda p: p and [p['lloc'], p['de']])(serie_s2.posicio(dies, data, z))})
         out.append(fila)
     return out

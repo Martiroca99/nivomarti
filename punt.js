@@ -13,7 +13,7 @@
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var EST = {
     neu: ['❄', 'Neu', 'p-neu'], clapes: ['◐', 'Clapes de neu', 'p-clapes'], sense: ['○', 'Sense neu', 'p-sense'],
-    nuvol: ['☁', 'Núvol: a la imatge no es veia', 'p-nuvol']
+    nuvol: ['☁', 'No es veu: núvol', 'p-nuvol']
   };
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -114,7 +114,7 @@
       q.px = px;
       var l = q.lim, x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * px.w;
       var y = (mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * px.h;
-      var n = 0, cl = 0, nv = 0, tot = 0;
+      var n = 0, cl = 0, nv = 0, fo = 0, tot = 0;
       for (var j = -1; j <= 1; j++) {
         for (var i = -1; i <= 1; i++) {
           var X = Math.floor(x) + i, Y = Math.floor(y) + j; if (X < 0 || Y < 0 || X >= px.w || Y >= px.h) { continue; }
@@ -122,14 +122,14 @@
           tot++;
           if (a > 40) {
             if (b > r + 40) { if (r < 100) { n++; } else { cl++; } }
-            else if (r > 150 && g > 120 && b < 140) { nv++; }
+            else if (r > 150 && g > 120 && b < 140) { nv++; if (r < 225) { fo++; } }   // (200, 170, 120): on la imatge no arriba
           }
         }
       }
       if (!tot) { return null; }
       if (n / tot >= 0.45) { return 'neu'; }
       if ((n + cl) / tot >= 0.3) { return 'clapes'; }
-      if (nv / tot >= 0.45) { return 'nuvol'; }
+      if (nv / tot >= 0.45) { return fo > nv / 2 ? 'fora' : 'nuvol'; }
       return 'sense';
     });
   }
@@ -280,14 +280,16 @@
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
       return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { 
         // Fora de les zones la capa és buida perquè no s'hi ha mirat, no perquè no hi hagi neu: null = «Fora del mapa de neu»
-        o.neu = !o.zona && !o.regio && q[0] === 'sense' ? null : q[0]; if (q[1]) { o.sol = q[1].sol; }
+        o.neu = !o.zona && !o.regio && q[0] === 'sense' ? null : q[0];
+        if (o.neu === 'fora') { o.neu = 'nuvol'; o.foraImatge = true; }   // tampoc no es veu, però no per un núvol
+        if (q[1]) { o.sol = q[1].sol; }
         if (o.zona && o.alt != null) {
           o.pct = pctFranja(actual, o.zona, o.alt, o.or4, o.neu === 'nuvol');
           o.pctTapat = o.pct == null && o.neu === 'nuvol';
         }
-        // Una regió pot quedar a mitges fora de la passada: llavors el que no es veu no és per força un núvol
+        // Una regió pot quedar a mitges fora de la passada. Si la capa no ho distingeix (mapa.fora_color), no se sap si era un núvol
         var fora = actual && actual.fora || {};
-        o.potserFora = o.zona ? fora[o.zona] >= 1 : Object.keys(fora).length > 0;
+        o.potserFora = !(actual && actual.mapa && actual.mapa.fora_color) && (o.zona ? fora[o.zona] >= 1 : Object.keys(fora).length > 0);
         if (o.zona && o.neu === 'nuvol') {
           return vist(lat, lon).catch(function () { return null; }).then(function (v) { if (v && v.data < o.data) { o.vist = v; } return o; });
         }
@@ -319,7 +321,7 @@
     if (o.zona || o.regio) { t += '<div class="punt-zona">' + esc(o.zona || o.regio.nom) + '</div>'; }
     if (o.neu) {
       var e = EST[o.neu];
-      t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + (o.neu === 'nuvol' && o.potserFora ? 'No es veia: núvol o fora de la imatge' : e[1]) + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small> <small class="punt-edat">' + faDies(o.data) + '</small></div>';
+      t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + (o.foraImatge ? 'La imatge no hi arriba' : o.neu === 'nuvol' && o.potserFora ? 'No es veu: núvol o fora de la imatge' : e[1]) + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small> <small class="punt-edat">' + faDies(o.data) + '</small></div>';
       // L'edat de l'observació: sota un núvol, l'última vegada que el satèl·lit va veure aquest punt
       if (o.vist) { t += '<div class="punt-vist"><span>Vist per última vegada ' + dEl('el', dataCat(o.vist.data)) + '</span> (<span>' + faDies(o.vist.data) + '</span>), <span>' + VIST_TXT[o.vist.neu] + '</span></div>'; }
       if (o.bosc) { t += '<div class="punt-bosc"><span>Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.</span></div>'; }
@@ -331,7 +333,7 @@
       t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', hi ha neu al ' + nf(o.pct) + '\u00a0% del terreny</span></div>';
     }
     if (o.pctTapat) {
-      t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', no se sap quanta neu hi ha: ' + (o.potserFora ? 'no es veia a la imatge' : 'ho tapaven els núvols') + '</span></div>';
+      t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', no se sap quanta neu hi ha: ' + (o.foraImatge || o.potserFora ? 'no es veia a la imatge' : 'ho tapaven els núvols') + '</span></div>';
     }
     var ex = op.extraFn ? op.extraFn(o) : op.extra;
     if (ex) { t += '<div class="punt-extra">' + ex + '</div>'; }

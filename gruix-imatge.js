@@ -8,15 +8,15 @@
     ca: { web: 'La neu en xifres', total: 'Gruix de neu estimat', nova: 'Neu nova en 24\u00a0h, estimada', canvi: 'Canvi de gruix en 24\u00a0h, estimat', ara: '{0}, lectures de les {1}', passat: '{0}, gruix del migdia',
       mTotal: 'de mitjana on el satèl·lit veu neu', mTotalP: 'de mitjana on el satèl·lit veia neu', mAlt: 'de mitjana per sobre de 2.000\u00a0m', mTot: 'de mitjana per sobre de 1.000\u00a0m', menys: 'menys de {0}\u00a0cm', and: 'Andorra', tot: 'Pirineu català', totA: 'Andorra',
       zones: 'Mitjana de cada zona, en cm', nota: 'Estimació a partir de les estacions, no una mesura. Error mitjà en un punt: uns {0}\u00a0cm.', nota24: 'Estimació a partir de les estacions, no una mesura. Error mitjà en un punt amb 5\u00a0cm o més: uns {0}\u00a0cm.',
-      fonts: 'Dades: Meteocat, SMN d\'Andorra, Météo-France i Sentinel-2 (Copernicus)', titol: 'Mapa per compartir', story: 'Format story', img: 'Format imatge', loc: 'ca-ES' },
+      titol: 'Mapa per compartir', story: 'Format story', img: 'Format imatge', loc: 'ca-ES' },
     es: { web: 'La nieve en cifras', total: 'Espesor de nieve estimado', nova: 'Nieve nueva en 24\u00a0h, estimada', canvi: 'Cambio de espesor en 24\u00a0h, estimado', ara: '{0}, lecturas de las {1}', passat: '{0}, espesor del mediodía',
       mTotal: 'de media donde el satélite ve nieve', mTotalP: 'de media donde el satélite veía nieve', mAlt: 'de media por encima de 2.000\u00a0m', mTot: 'de media por encima de 1.000\u00a0m', menys: 'menos de {0}\u00a0cm', and: 'Andorra', tot: 'Pirineo catalán', totA: 'Andorra',
       zones: 'Media de cada zona, en cm', nota: 'Estimación a partir de las estaciones, no una medida. Error medio en un punto: unos {0}\u00a0cm.', nota24: 'Estimación a partir de las estaciones, no una medida. Error medio en un punto con 5\u00a0cm o más: unos {0}\u00a0cm.',
-      fonts: 'Datos: Meteocat, SMN de Andorra, Météo-France y Sentinel-2 (Copernicus)', titol: 'Mapa para compartir', story: 'Formato story', img: 'Formato imagen', loc: 'es-ES' },
+      titol: 'Mapa para compartir', story: 'Formato story', img: 'Formato imagen', loc: 'es-ES' },
     en: { web: 'Snow in Numbers', total: 'Estimated snow depth', nova: 'Estimated new snow in 24\u00a0h', canvi: 'Estimated depth change in 24\u00a0h', ara: '{0}, readings from {1}', passat: '{0}, midday depth',
       mTotal: 'on average where the satellite sees snow', mTotalP: 'on average where the satellite saw snow', mAlt: 'on average above 2,000\u00a0m', mTot: 'on average above 1,000\u00a0m', menys: 'less than {0}\u00a0cm', and: 'Andorra', tot: 'Catalan Pyrenees', totA: 'Andorra',
       zones: 'Average of each zone, in cm', nota: 'An estimate from the stations, not a measurement. Average error at one point: about {0}\u00a0cm.', nota24: 'An estimate from the stations, not a measurement. Average error at one point with 5\u00a0cm or more: about {0}\u00a0cm.',
-      fonts: 'Data: Meteocat, SMN Andorra, Météo-France and Sentinel-2 (Copernicus)', titol: 'Map to share', story: 'Story format', img: 'Image format', loc: 'en-GB' }
+      titol: 'Map to share', story: 'Story format', img: 'Image format', loc: 'en-GB' }
   }[lang];
   var FONT = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', W = 1080, M = 64;
 
@@ -103,7 +103,7 @@
     var base = H - (story ? 230 : 40);
     x.fillStyle = '#fff'; x.font = '800 30px ' + FONT; x.fillText('laneuenxifres.cat', M, base);
     x.fillStyle = 'rgba(222,235,252,.72)'; x.font = '400 20px ' + FONT;
-    var peu = linies(x, T[e.mode === 'total' ? 'nota' : 'nota24'].replace('{0}', e.error), W - 2 * M).concat(T.fonts);
+    var peu = linies(x, T[e.mode === 'total' ? 'nota' : 'nota24'].replace('{0}', e.error), W - 2 * M).concat(linies(x, window.credit.text('xema smn mf s2'), W - 2 * M));
     peu.forEach(function (t, k) { x.fillText(t, M, base - 44 - (peu.length - 1 - k) * 26); });
     return c;
   }

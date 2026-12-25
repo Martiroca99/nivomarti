@@ -3,6 +3,9 @@
 'use strict';
 const zlib = require('zlib'), path = require('path'), assert = require('assert');
 const { GruixGeotiff } = require(path.join(__dirname, '../../gruix-geotiff.js'));
+// Al navegador, window.credit.text és a comu.js; aquí surt del mateix i18n/credits.json
+const FONTS = require('../../i18n/credits.json').fonts;
+globalThis.window = { credit: { text: ks => ks.split(' ').map(k => FONTS[k].ca.replace('{any}', '2026')).join(' · ') } };
 const w = 70, h = 130, n = w * h, val = new Uint16Array(n), inf = new Uint8Array(n), alt = new Int16Array(n);
 for (let i = 0; i < n; i++) { inf[i] = i % 7 === 0 ? 0 : (i % 5 === 0 ? 9 : 2) | (i % 3 << 4); alt[i] = 900 + i % 11 * 100; val[i] = i % 4 === 0 ? 0 : i % 401; }
 const e = { w, h, limits: [[42, 0.6], [42.9, 2.4]], val, inf, alt, zMin: 1000, par: 8, vella: [false, true], andorra: false, passat: false, error: 25.6, mitjaProva: 61, estacionsProva: 36, hivernsProva: 6,
@@ -27,6 +30,6 @@ const e = { w, h, limits: [[42, 0.6], [42.9, 2.4]], val, inf, alt, zMin: 1000, p
   const y = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 6378137;
   assert(Math.abs(T[33922][3] - 66791.695) < 0.01 && Math.abs(T[33922][4] - y(42.9)) < 0.01 && Math.abs(T[33922][4] - T[33550][1] * h - y(42)) < 0.01, 'georeferència');
   assert(T[34735].includes(3857) && T[42113] === '-9999');
-  ['BETA', '25,6 cm', '2026-12-23', '2026-12-15', 'CC BY 4.0'].forEach(t => assert(T[42112].includes(t), 'falta «' + t + '»'));
+  ['BETA', '25,6 cm', '2026-12-23', '2026-12-15', 'CC BY 4.0', 'conté dades modificades de Copernicus Sentinel 2017–2026'].forEach(t => assert(T[42112].includes(t), 'falta «' + t + '»'));
   console.log('GeoTIFF del gruix: ' + n + ' píxels i 3 bandes iguals, georeferència i metadades bones');
 })().catch(x => { console.error(x); process.exit(1); });

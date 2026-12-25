@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=a69f1847"></script>
+  <script src="i18n/es.js?v=f98d3893"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sobre el proyecto y el autor · La nieve en cifras</title>
@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -657,12 +657,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul>
     <li><strong>Sentinel-2</strong> (Copernicus, ESA): imágenes de 10–20 m cada 5 días (más a menudo en la mitad este del Pirineo catalán, donde se solapan dos órbitas), procesadas con <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Nubes con Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): superficie nevada diaria a 500 m desde 2000.</li>
+    <li><strong>VIIRS</strong> (NASA): superficie nevada de los últimos inviernos y cota de nieve día a día, entre imágenes Sentinel-2.</li>
+    <li><strong>VIIRS</strong> (NASA): superficie nevada de los últimos inviernos y cota de nieve día a día, entre imágenes Sentinel-2.</li>
     <li><strong>Landsat</strong> (USGS / NASA): nieve media de cada invierno de 1984 a 2021 y fotos antiguas.</li>
     <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): agua en la nieve, nieve caída, fusión y temperatura, a unos 9 km.</li>
     <li><strong>XEMA</strong> (Servei Meteorològic de Catalunya, datos abiertos): espesor de nieve, temperatura y viento en las estaciones automáticas.</li>
+    <li><strong>Estaciones de los alrededores</strong>: Servicio Meteorológico Nacional de Andorra, Météo-France, AEMET y Confederación Hidrográfica del Ebro.</li>
+    <li><strong>Estaciones de los alrededores</strong>: Servicio Meteorológico Nacional de Andorra, Météo-France, AEMET y Confederación Hidrográfica del Ebro.</li>
     <li><strong>BPA</strong> (Boletín de Peligro de Aludes, ICGC): peligro de aludes por zonas.</li>
     <li><strong>ACA</strong> (Agència Catalana de l'Aigua, datos abiertos): volumen de los embalses.</li>
-    <li>Modelo de elevaciones de 5 m, área de estudio y zonas nivoclimáticas: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
+    <li><strong>Modelo digital de elevaciones de 5 m</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
+    <li><strong>Límites de las zonas nivoclimáticas</strong> y área de estudio: Institut Cartogràfic i Geològic de Catalunya (ICGC), según sus <a href="https://www.icgc.cat/en/ICGC/Public-Information/Transparency/Re-use-information" target="_blank" rel="noopener">condiciones generales de reutilización</a>.</li>
   </ul>
   </details>
   <p>La lista completa de créditos y licencias está en <a href="es/com-funciona.html#dades">Datos y créditos</a>.</p>
@@ -700,12 +705,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · Visor hecho con <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>
-  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS y VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France y OpenStreetMap · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
 <script src="dades-web.js?v=2" defer></script>
 <script src="premsa.js?v=20" defer></script>
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

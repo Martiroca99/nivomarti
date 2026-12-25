@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b29b6d60"></script>
+  <script src="i18n/en.js?v=eec3dc88"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pictures of the day: snowy peaks from space · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <link rel="stylesheet" href="postals.css?v=10">
   <link rel="preload" href="dades/postals.json" as="fetch" crossorigin="anonymous">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -54,7 +54,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="postals.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/postals.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/postals.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
     <h1>Pictures of the day</h1>
     <p class="subtitol">The snowy Pyrenees from space, one peak for every clear day</p>
-    <p class="tecnic">Sentinel-2 · true colour · 10 m per pixel · © Copernicus</p>
+    <p class="tecnic">Sentinel-2 · true colour · 10 m per pixel</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
         <a class="pag" href="en/">Snow in Numbers</a>
@@ -579,6 +579,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div id="postals" class="postals" aria-live="polite"><p class="postals-carrega">Loading the pictures…</p></div>
 
+  <p class="g-fonts" data-fonts="s2"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p>
+
   <details class="plec"><summary>How these images are made</summary>
   <p class="peu">These are real images from the Sentinel-2 satellite of the European Copernicus programme (surface reflectance product, red, green and blue bands, 10 m per pixel). A program picks the peak without looking at them: among the peaks with a page on the site, the one with the most snow around it that day, with less than 8 % cloud and 99 % of the window covered by the satellite, rotating peaks when several are good. The colours only get a gentle tone curve, the same for all, so the snow is not blown out and north-facing slopes are not black: there is no manual retouching. Pictures before 7 Dec 2026 were rebuilt from the same Sentinel-2 images (Copernicus open archive on AWS) with the same curve; their peak was picked with the scene classification of the same product (snow, clouds and cloud shadows).</p>
   </details>
@@ -590,12 +592,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · Viewer built with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>
-  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span>; NASA MODIS and VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France and OpenStreetMap · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
-<script src="targeta.js?v=24" defer></script>
-<script src="postals.js?v=12" defer></script>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="targeta.js?v=25" defer></script>
+<script src="postals.js?v=13" defer></script>
 </body>
 </html>

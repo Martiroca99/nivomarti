@@ -10,7 +10,6 @@
   function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var CLAU = 'sortides', CAU = 'sortides', MAX = 8;
   var TOPO = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var ZMIN = 11, ZMAX = 15, MAX_TESSEL = 900;
   var COLORS = { neu: '#1d4ed8', clapes: '#93c5fd', sense: '#b08560', nuvol: '#f4d561', fora: '#8a94a6' };
   var NOMS = { neu: 'neu', clapes: 'clapes de neu', sense: 'sense neu', nuvol: 'núvol (no se sap)', fora: 'fora de l\'àrea' };
@@ -341,8 +340,12 @@
         if (!l.length || bs.some(function (b) { return !b; })) { return false; }
         if (V.urls) { V.urls.forEach(URL.revokeObjectURL); }
         V.urls = bs.map(function (b) { return URL.createObjectURL(b); });
-        l.forEach(function (p, i) { L.imageOverlay(V.urls[i], p.limits, op).addTo(g); });
-        return true;
+        // Sense el color d'on no es veia el terreny, com a la resta de mapes (comu.js pngNeuColor)
+        return Promise.all(V.urls.map(function (u) { return window.pngNeuColor ? window.pngNeuColor(u, null) : null; })).then(function (us) {
+          us.forEach(function (u) { if (u) { V.urls.push(u); } });
+          l.forEach(function (p, i) { L.imageOverlay(us[i] || V.urls[i], p.limits, op).addTo(g); });
+          return true;
+        });
       });
     };
     // Un mapa sense la capa semblaria un mapa sense neu: es diu
@@ -358,14 +361,14 @@
   function pintaMapa(e) {
     if (!V.mapa) {
       V.mapa = L.map('s-mapa', { zoomSnap: 0.5, minZoom: ZMIN - 1, maxZoom: 17 });
-      L.tileLayer(TOPO, { maxNativeZoom: ZMAX, maxZoom: 17, attribution: ATR_ICGC }).addTo(V.mapa);
+      L.tileLayer(TOPO, { maxNativeZoom: ZMAX, maxZoom: 17, attribution: window.credit('icgc-mapa') }).addTo(V.mapa);
       L.control.scale({ imperial: false }).addTo(V.mapa);
       if (window.Punt) { window.Punt.activa(V.mapa, { fitxa: false }); }
     }
     if (V.capa) { V.mapa.removeLayer(V.capa); }
     V.capa = L.featureGroup().addTo(V.mapa);
     if (e.mapa && e.mapa.capes) {
-      capaDesada(e, { pane: window.planolNeu ? window.planolNeu(V.mapa) : 'overlayPane', opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(V.capa);
+      capaDesada(e, { pane: window.planolNeu ? window.planolNeu(V.mapa) : 'overlayPane', opacity: 0.55, className: 'capa-neu', attribution: window.credit('s2') }).addTo(V.capa);
     }
     if (e.tipus === 'ruta') {
       var m = e.punts, ini = 0;
@@ -670,7 +673,7 @@
     if (zd && zd.pct_nevat != null) {
       var ok = zd.pct_nevat >= 2 && (zd.r2 == null || zd.r2 >= 0.7) && zd.cota != null;
       var cota = ok ? (window.cota50 ? window.cota50(zd.cota) : Math.round(zd.cota / 50) * 50) : null;   // arrodonida a 50 m, com a tot el web
-      $('ms-cota').textContent = ok ? '≈ ' + mn(cota) + ' m' : '–';
+      $('ms-cota').textContent = ok ? mn(cota) + ' m' : '–';
       var d = '';
       if (ok && alt != null) { var dif = Math.round((alt - cota) / 10) * 10; d = mf(dif >= 0 ? MT.per : MT.sota, mn(Math.abs(dif))) + ' · '; }
       $('ms-cota-d').textContent = (ok ? d : MT.sense + ' · ') + z + (a.mapa && a.mapa.data ? ' · ' + mf(MT.imatge, mData(a.mapa.data)) : '');

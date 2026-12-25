@@ -31,6 +31,7 @@ import os
 import re
 import sys
 
+import credits
 import cronica as C
 import gruix_estacions
 
@@ -85,7 +86,7 @@ T = {
         'met': ['La neu es detecta a les imatges Sentinel-2 (ESA/Copernicus) amb l\'índex NDSI (llindar general {0}) i la màscara de núvols Cloud Score+; la superfície es calcula a 30 m, per sobre dels 1.000 m, i inclou una estimació de la part tapada. «Habitual» és la mitjana de les altres temporades des del 2017 el mateix dia, interpolada entre imatges clares separades 15 dies com a màxim.',
                 'Límits: a les {1} estacions de la XEMA, Sentinel-2 encerta el {2} % dels dies si hi ha neu o no, però aquestes estacions no representen tot el terreny. Sota el bosc i a cotes baixes en detecta menys de la que hi ha. Superfície nevada no vol dir gruix, i aquest informe no serveix per valorar el perill d\'allaus: consulta el butlletí de l\'ICGC (bpa.icgc.cat).'],
         'cita': 'Com citar-lo: Roca Camps, M. ({0}). La neu en xifres: informe mensual, {1}. laneuenxifres.cat. Llicència CC BY 4.0.',
-        'fonts': 'Dades: Copernicus Sentinel-2, NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC. Mètode complet: laneuenxifres.cat/com-funciona.html. Contacte: laneuenxifres.cat/sobre.html#autor',
+        'fonts': credits.text('s2 modis viirs era5 xema icgc-info', 'ca') + '. Mètode complet: laneuenxifres.cat/com-funciona.html. Contacte: laneuenxifres.cat/sobre.html#autor',
         'pub': 'Publicat el {0}', 'rev': 'Revisat el {0}', 'pag': 'Pàgina {0} de 2', 'de_mes': '{0} de {1}',
     },
     'es': {
@@ -117,7 +118,7 @@ T = {
         'met': ['La nieve se detecta en las imágenes Sentinel-2 (ESA/Copernicus) con el índice NDSI (umbral general {0}) y la máscara de nubes Cloud Score+; la superficie se calcula a 30 m, por encima de 1.000 m, e incluye una estimación de la parte tapada. «Habitual» es la media de las otras temporadas desde 2017 el mismo día, interpolada entre imágenes despejadas separadas 15 días como máximo.',
                 'Límites: en las {1} estaciones de la XEMA, Sentinel-2 acierta el {2} % de los días si hay nieve o no, pero estas estaciones no representan todo el terreno. Bajo el bosque y en cotas bajas detecta menos de la que hay. Superficie nevada no significa espesor, y este informe no sirve para valorar el peligro de aludes: consulta el boletín del ICGC (bpa.icgc.cat).'],
         'cita': 'Cómo citarlo: Roca Camps, M. ({0}). La neu en xifres: informe mensual, {1}. laneuenxifres.cat. Licencia CC BY 4.0.',
-        'fonts': 'Datos: Copernicus Sentinel-2, NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC. Método completo: laneuenxifres.cat/es/com-funciona.html. Contacto: laneuenxifres.cat/es/sobre.html#autor',
+        'fonts': credits.text('s2 modis viirs era5 xema icgc-info', 'es') + '. Método completo: laneuenxifres.cat/es/com-funciona.html. Contacto: laneuenxifres.cat/es/sobre.html#autor',
         'pub': 'Publicado el {0}', 'rev': 'Revisado el {0}', 'pag': 'Página {0} de 2', 'de_mes': '{0} de {1}',
     },
     'en': {
@@ -149,7 +150,7 @@ T = {
         'met': ['Snow is detected in Sentinel-2 images (ESA/Copernicus) with the NDSI index (general threshold {0}) and the Cloud Score+ cloud mask; the area is computed at 30 m, above 1,000 m, and includes an estimate for the part hidden by cloud. “Normal” is the mean of the other seasons since 2017 on the same day, interpolated between clear images no more than 15 days apart.',
                 'Limits: at the {1} XEMA stations, Sentinel-2 is right about snow or no snow on {2} % of days, but these stations do not represent all the terrain. Under forest and at low elevations it detects less snow than there is. Snow-covered area is not snow depth, and this report cannot be used to assess avalanche danger: see the ICGC bulletin (bpa.icgc.cat).'],
         'cita': 'How to cite: Roca Camps, M. ({0}). La neu en xifres: monthly report, {1}. laneuenxifres.cat. Licence CC BY 4.0.',
-        'fonts': 'Data: Copernicus Sentinel-2, NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC. Full method: laneuenxifres.cat/en/com-funciona.html. Contact: laneuenxifres.cat/en/sobre.html#autor',
+        'fonts': credits.text('s2 modis viirs era5 xema icgc-info', 'en') + '. Full method: laneuenxifres.cat/en/com-funciona.html. Contact: laneuenxifres.cat/en/sobre.html#autor',
         'pub': 'Published on {0}', 'rev': 'Revised on {0}', 'pag': 'Page {0} of 2', 'de_mes': '{0} {1}',
     },
 }

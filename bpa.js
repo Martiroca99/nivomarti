@@ -12,11 +12,11 @@
   'use strict';
   if (window.Bpa) { return; }
   var T = {
-    ca: { loc: 'ca-ES', cad: 'L\'últim butlletí va caducar el {0}. Consulta bpa.icgc.cat.', ofi: '',
+    ca: { loc: 'ca-ES', emes: 'Butlletí de l\'ICGC emès {0}', fins: ', vàlid fins {1}', cad: 'L\'últim butlletí va caducar el {0}. Consulta bpa.icgc.cat.', ofi: '',
       varia: 'On el grau canvia amb l\'altitud, l\'hora o el dia, es mostra el més alt.' },
-    es: { loc: 'es-ES', cad: 'El último boletín caducó el {0}. Consulta bpa.icgc.cat.', ofi: 'Texto oficial: ',
+    es: { loc: 'es-ES', emes: 'Boletín del ICGC emitido el {0}', fins: ', válido hasta el {1}', cad: 'El último boletín caducó el {0}. Consulta bpa.icgc.cat.', ofi: 'Texto oficial: ',
       varia: 'Donde el grado cambia con la altitud, la hora o el día, se muestra el más alto.' },
-    en: { loc: 'en-GB', cad: 'The latest bulletin expired on {0}. Check bpa.icgc.cat.', ofi: 'Official text (in Catalan): ',
+    en: { loc: 'en-GB', emes: 'ICGC bulletin issued on {0}', fins: ', valid until {1}', cad: 'The latest bulletin expired on {0}. Check bpa.icgc.cat.', ofi: 'Official text (in Catalan): ',
       varia: 'Where the level changes with elevation, time or day, the highest one is shown.' }
   };
   // L'idioma es mira cada cop: el panell i el full de sortida el posen després de carregar aquest fitxer
@@ -53,6 +53,20 @@
     if (!e || e.message !== 'caducat' || !e.fins) { return ''; }
     return t().cad.replace('{0}', new Date(e.fins + 'T12:00:00Z').toLocaleDateString(t().loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }));
   }
+  // De quin butlletí surt el grau: «Butlletí de l'ICGC emès el 24 de desembre, vàlid fins al 25». Accepta una zona o una llista;
+  // si no són del mateix butlletí, una frase per a cada un. '' si l'API no en dona la data
+  function emissio(z) {
+    var L = t(), ca = L === T.ca, fet = {};
+    function text(d, curt, al) {
+      var n = Number(d.slice(8)), s = curt ? String(n) : new Date(d + 'T12:00:00Z').toLocaleDateString(L.loc, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+      return ca ? (n === 1 || n === 11 ? (al ? 'a l\'' : 'l\'') : al ? 'al ' : 'el ') + s : s;
+    }
+    return [].concat(z || []).map(function (x) {
+      var e = dia(x && x.databutlleti), f = dia(x && x.datavalidesabutlleti);
+      if (!e) { return ''; }
+      return L.emes.replace('{0}', text(e)) + (f && f !== e ? L.fins.replace('{1}', text(f, L !== T.en && f.slice(0, 7) === e.slice(0, 7), true)) : '') + '.';
+    }).filter(function (s) { var nou = s && !fet[s]; fet[s] = 1; return nou; }).join(' ');
+  }
   // Text oficial en HTML segur, amb la xifra i la unitat sempre a la mateixa línia («1.100 m»)
   function text(s) { return esc(String(s).replace(/(\d) (?=(?:%|km²|km\/h|km|m|cm|mm|hm³|h|°C)(?![\wà-ú²³]))/g, '$1\u00a0')); }
   // La frase oficial del grau (HTML segur), només quan n'hi ha dos
@@ -60,5 +74,5 @@
     var ofi = z && String(z.perill_text || '').replace(/\s+/g, ' ').trim();
     return partit(z) && ofi ? '<span class="bpa-ofi" translate="no">' + t().ofi + '<span lang="ca">' + text(ofi) + '</span></span>' : '';
   }
-  window.Bpa = { avui: avui, grau: grau, partit: partit, vigent: vigent, vigents: vigents, motiu: motiu, frase: frase, text: text, varia: function () { return t().varia; } };
+  window.Bpa = { avui: avui, grau: grau, partit: partit, vigent: vigent, vigents: vigents, motiu: motiu, emissio: emissio, frase: frase, text: text, varia: function () { return t().varia; } };
 })();

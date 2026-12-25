@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b29b6d60"></script>
+  <script src="i18n/en.js?v=eec3dc88"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow climate and trends since 2000 · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
@@ -610,7 +610,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="ind-titular" id="h-frase"></p>
       <div class="lloc lloc-alt"><canvas id="g-hist"></canvas></div>
       <div class="franges" id="h-franges" aria-hidden="true"></div>
-      <p class="nota-grafic" id="t-hist"></p></div>
+      <p class="nota-grafic" id="t-hist"></p><p class="g-fonts" data-fonts="modis viirs era5 landsat"><a href="en/com-funciona.html#dades">Sources</a>: NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC) · contains modified Copernicus Climate Change Service information 2000–<span class="cr-any">2026</span> (ERA5-Land) · Landsat, courtesy of the U.S. Geological Survey</p></div>
   </div>
   <div class="records" id="h-records"></div>
   <div class="grafics">
@@ -628,6 +628,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <button type="button" class="comp-amplia" id="lf-amplia" aria-label="Open the photos full screen" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
       </div>
       <details class="plec"><summary>More details</summary><p class="nota-grafic">There is one photo per winter, the closest to early February with almost the whole area clear, in natural colour and with the same light adjustment. Nine winters are missing because there is no photo clear enough between mid-January and late March: 1986, 1999, 2004, 2006, 2008, 2011, 2012, 2013 and 2016. The yellow lines are the boundaries of the seven snow-climate zones (ICGC), and the % snow cover is for that day above 1,000 m. The smooth white patches in the valleys and plains are fog or low cloud. Images: Landsat 5, 7 and 8 (USGS / NASA).</p></details>
+      <p class="g-fonts" data-fonts="landsat icgc"><a href="en/com-funciona.html#dades">Sources</a>: Landsat, courtesy of the U.S. Geological Survey · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p>
     </div>
   </div>
   <div class="grafics ind-clima" id="ind-hist">
@@ -636,12 +637,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="lloc"><canvas id="g-grau" aria-label="Snow days of each season against winter temperature, with the regression line"></canvas></div>
       <p class="nota-grafic" id="t-grau"></p>
       <details class="plec"><summary>More details</summary><p class="nota-grafic" id="grau-mes"></p></details>
+      <p class="g-fonts" data-fonts="modis viirs era5"><a href="en/com-funciona.html#dades">Sources</a>: NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC) · contains modified Copernicus Climate Change Service information 2000–<span class="cr-any">2026</span> (ERA5-Land)</p>
     </div>
     <div class="grafic ample" id="desembre"><div class="cap-grafic"><h3 id="des-titol">December doesn't decide the season (MODIS and VIIRS, context)</h3><div class="ajuda" id="aj-des" hidden><p><b>What it shows.</b> Whether a month with little snow foretells another month with little snow. Each cell is the (Spearman) correlation between the mean % snow-covered of two months, using the complete seasons since 2000 (MODIS and VIIRS).</p><p><b>How to read it.</b> 1 means they always go hand in hand; 0, that they have nothing to do with each other; in blue, when one is high the other tends to be too. Pale cells are not statistically clear (p ≥ 0.05). The cell with a border is December × April.</p><p><b>Keep in mind.</b> With 26 seasons and 21 pairs of months, some cell may come out clear by chance. A low correlation doesn't mean December doesn't matter at all: it means it doesn't let you guess April.</p><p class="ajuda-mes"><a href="en/com-funciona.html#ind-desembre">Method →</a></p></div></div>
       <p class="ind-titular" id="des-frase"></p>
       <div class="lloc lloc-des"><canvas id="g-des" aria-label="Correlation between the % snow-covered of the months from November to May"></canvas></div>
       <p class="nota-grafic" id="t-des"></p>
       <details class="plec"><summary>More details</summary><p class="nota-grafic">Decembers and Aprils split into thirds (low, middle and high) by the mean % snow-covered of the month: how many seasons fall into each combination.</p><div class="taula-wrap"><table class="taula ind-taula" id="des-taula"></table></div></details>
+      <p class="g-fonts" data-fonts="modis viirs"><a href="en/com-funciona.html#dades">Sources</a>: NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC)</p>
     </div>
   </div>
 </section>
@@ -664,7 +667,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3>Context since 2000 (MODIS and VIIRS): % snow-covered area</h3><div class="ajuda" id="aj-sca" hidden><p><b>What it shows.</b> The % of the zone covered by snow, day by day, according to the MODIS and VIIRS satellites, compared with every season since 2000.</p><p><b>How to read it.</b> The coloured line is the season; the dashed one, the average; the grey band holds 8 out of 10 seasons (10th–90th percentiles). Above the band, on that day there is more snow-covered area than in 9 out of 10 seasons.</p><p><b>Keep in mind.</b> MODIS has 500 m pixels: it misses the detail of small patches and in winter tends to give more snow-covered area than Sentinel-2 on the same days. That's why this % doesn't match the one on the home page. Since 2024-25, data from November to February come from VIIRS, because MODIS was seeing false snow.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-percentil">More in the glossary →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc lloc-alt"><canvas id="g-sca"></canvas></div>
       <p class="nota-grafic" id="t-sca"></p>
-      <p class="nota-grafic nota-context"><b>This is context, not today’s figure.</b> The reference figure is the Sentinel-2 one (above, “% of normal”): it compares with the seasons since 2017 and sees patchy snow better, so the two may not match. <a href="en/validacio.html#s2-modis">Why →</a></p></div>
+      <p class="nota-grafic nota-context"><b>This is context, not today’s figure.</b> The reference figure is the Sentinel-2 one (above, “% of normal”): it compares with the seasons since 2017 and sees patchy snow better, so the two may not match. <a href="en/validacio.html#s2-modis">Why →</a></p><p class="g-fonts" data-fonts="modis viirs"><a href="en/com-funciona.html#dades">Sources</a>: NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC)</p></div>
   </div>
   <div class="grafics ind-clima" id="sequera">
     <div class="grafic ample"><div class="cap-grafic"><h3>Snow drought monitor (MODIS and VIIRS, context) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3><div class="ajuda" id="aj-seq" hidden><p><b>What it shows.</b> Whether each zone has less snow-covered area than usual for the date, compared with the complete seasons since 2000 (MODIS and VIIRS, the same value as the context chart). Each row is a zone and each column a day.</p><p><b>How to read it.</b> Grey: normal or more snow than usual. Yellow: slightly dry (among the 3 in 10 seasons with least snow). Orange and red: moderate, severe and extreme drought (among the 2, 1 or half in 10). Maroon: the lowest since 2000 for that day.</p><p><b>Keep in mind.</b> This is snow-covered area, not water: a zone can have little snow but deep, or a lot but thin. At the start and end of the season (when less than 10 % snow cover is usual) it isn't classified. It says nothing about the snowpack or avalanche danger: for that, see the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC avalanche bulletin (BPA)</a>.</p><p class="ajuda-mes"><a href="en/com-funciona.html#ind-sequera">Method →</a></p></div></div>
@@ -675,6 +678,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="seq-llegenda" id="seq-llegenda" aria-hidden="true"></div>
       <p class="nota-grafic" id="t-seq"></p>
       <details class="plec"><summary>More details</summary><p class="nota-grafic">Each day, the day's % snow-covered (the same smoothed series as the context chart) is compared with the same day in each complete season since 2000. The percentile says how many seasons in 100 had less snow on that day. Fixed thresholds: below the 30th percentile, slightly dry; below the 20th, moderate drought; the 10th, severe; the 5th, extreme; below all of them, record. It is the same idea as the snow drought indices in the literature (Huning and AghaKouchak, 2020, <a href="https://doi.org/10.1073/pnas.1915921117" target="_blank" rel="noopener">PNAS</a>), but with area instead of water.</p></details>
+      <p class="g-fonts" data-fonts="modis viirs"><a href="en/com-funciona.html#dades">Sources</a>: NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC)</p>
     </div>
   </div>
 </section>
@@ -707,11 +711,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Every snowfall and every rapid melt, season by season (MODIS, context since 2000)</h3><div class="ajuda" id="aj-ep" hidden><p><b>What it shows.</b> Each dot is a major snowfall (above each season's line) or a rapid melt (below, in orange), seen by the MODIS satellite since 2000.</p><p><b>How to read it.</b> The bigger the dot, the more km² of ground turned white (or lost its snow). The colour tells where the snow lay, not the weather pattern that brought it: blue, in the west (mostly Aran and Ribagorçana); green, in the east (mostly Ter-Freser and Perafita); purple, widespread across almost all the Pyrenees; grey, local. Tap a dot to see its card.</p><p><b>Keep in mind.</b> The km² say how much area turned white, not how much snow fell: a very deep snowfall on old snow gains few km². MODIS has 500 m pixels and cannot see through clouds: the last clear day before is compared with the first one after.</p><p class="ajuda-mes"><a href="en/com-funciona.html#episodis">How it is calculated →</a></p></div></div>
     <div class="lloc gn-lloc"><canvas id="gn-graf"></canvas></div>
     <p class="peu">MODIS (500 m) as context since 2000. Since 2017, each episode is checked with Sentinel-2 (20 m) when there are clear images nearby.</p>
+    <p class="g-fonts" data-fonts="modis viirs era5 s2"><a href="en/com-funciona.html#dades">Sources</a>: NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC) · contains modified Copernicus Climate Change Service information 2000–<span class="cr-any">2026</span> (ERA5-Land) · contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p>
   </div>
   <div class="gn-fitxa" id="gn-fitxa" aria-live="polite" hidden></div>
   <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Where the snow lay each season (% of km² gained)</h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>What it shows.</b> Of all the area whitened by a season's major snowfalls, which part came from snowfalls in the west, in the east, widespread or local.</p><p><b>How to read it.</b> A very blue bar is a winter whose snowfalls left the snow mostly in the west; a very green one, mostly in the east.</p><p><b>Keep in mind.</b> It counts km² gained, not depth. The current season is not complete yet.</p></div></div>
     <div class="lloc"><canvas id="gn-reg"></canvas></div>
     <p class="peu" id="gn-reg-peu">MODIS, context since 2000.</p>
+    <p class="g-fonts" data-fonts="modis viirs"><a href="en/com-funciona.html#dades">Sources</a>: NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC)</p>
   </div>
   <details class="plec"><summary>More details</summary>
   <p>A snowfall enters the catalogue when the snow-covered area of the whole Catalan Pyrenees grows more than the normal MODIS noise (the 95th percentile of 3-day changes without snowfall, about 50&nbsp;km²) between two clear days at most 7 days apart, and the ERA5-Land model gives snowfall. A melt is rapid when the snow retreats more than in 95&nbsp;% of the periods without snowfall of the same length, with melt in ERA5-Land or the 0&nbsp;°C isotherm above 2,500&nbsp;m. The signature compares the relative gain of the west (Aran and Ribagorçana) with that of the east (Ter-Freser and Perafita).</p>
@@ -727,10 +733,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>More details</summary><p class="intro-clima">It comes from Copernicus's ERA5-Land model (≈ 9 km), which falls short on volume: it is good for comparing seasons. The order of magnitude of today's volume (BETA estimate) is on <a href="en/hidrologia.html">Snow hydrology</a>.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Water stored in the snow according to the ERA5-Land model (hm³)</h3><div class="ajuda" id="aj-swe" hidden><p><b>What it shows.</b> The water stored in the snow (SWE) over the whole zone, in cubic hectometres, according to the ERA5-Land reanalysis.</p><p><b>How to read it.</b> It rises when it snows and falls as the snow melts. Compared with the average, it tells whether there is more or less water in reserve than usual. 1 hm³ is a billion litres.</p><p><b>Keep in mind.</b> ERA5-Land has cells of about 9 km and falls short in the mountains: use it to compare seasons, not as an exact figure. Snow hydrology has a high-resolution estimate.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
-      <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
+      <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p><p class="g-fonts" data-fonts="era5"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Climate Change Service information 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Snowfall and melt (mm of water per day)</h3></div>
       <div class="lloc"><canvas id="g-bal"></canvas></div><p class="nota-grafic clau-grafic" id="k-bal" hidden></p>
-      <p class="nota-grafic">Bars pointing up: snowfall. Bars pointing down: melted snow. 1 mm = 1 litre per square metre.</p></div>
+      <p class="nota-grafic">Bars pointing up: snowfall. Bars pointing down: melted snow. 1 mm = 1 litre per square metre.</p><p class="g-fonts" data-fonts="era5"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Climate Change Service information 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
 </section>
 
@@ -741,10 +747,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>0 °C isotherm and snow line (m)</h3><div class="ajuda" id="aj-iso" hidden><p><b>What it shows.</b> The altitude where the day's mean temperature is 0 °C (Meteocat stations) and the snow line seen by Sentinel-2.</p><p><b>How to read it.</b> When the 0 °C isotherm drops, falling snow can reach lower. From February to May the snow line is usually below the 0 °C isotherm: the accumulated snow takes time to melt. From November to January it can be above or below.</p><p><b>Keep in mind.</b> The isotherm is estimated from 10 stations spread across the Pyrenees. Temperature inversions on anticyclonic days can throw it off.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-isoterma">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_cota.0.t.a~iso.0.t.a&amp;h=1" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">There is no station data for this season yet.</span></div></div>
-      <p class="nota-grafic" id="t-iso"></p></div>
+      <p class="nota-grafic" id="t-iso"></p><p class="g-fonts" data-fonts="xema s2"><a href="en/com-funciona.html#dades">Sources</a>: Catalan Meteorological Service (XEMA) · contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Daily mean temperature of the zone (°C)</h3><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=era5_t.0.t.a~era5_t.0.t.a1&amp;h=1" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc"><canvas id="g-temp"></canvas></div><p class="nota-grafic clau-grafic" id="k-temp" hidden></p>
-      <p class="nota-grafic">ERA5-Land 2 m temperature above 1,000 m, compared with the average of all seasons. <span>The line is smoothed; touch it to see the actual value for the day.</span></p></div>
+      <p class="nota-grafic">ERA5-Land 2 m temperature above 1,000 m, compared with the average of all seasons. <span>The line is smoothed; touch it to see the actual value for the day.</span></p><p class="g-fonts" data-fonts="era5"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Climate Change Service information 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
 </section>
 
@@ -764,7 +770,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic" id="f-prov" hidden>* Season in progress: provisional dates. Until the snow really melts in spring, the peak and the start of melt may change.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Snow albedo (%) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3></div>
-      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic clau-grafic" id="k-alb" hidden></p><p class="nota-grafic" id="t-alb">Mean albedo of well snow-covered pixels (MODIS), compared with the average of all seasons.</p></div>
+      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic clau-grafic" id="k-alb" hidden></p><p class="nota-grafic" id="t-alb">Mean albedo of well snow-covered pixels (MODIS), compared with the average of all seasons.</p><p class="g-fonts" data-fonts="modis"><a href="en/com-funciona.html#dades">Sources</a>: NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC)</p></div>
   </div>
 </section>
 
@@ -777,6 +783,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </table></div>
   <p class="r-mes"><button type="button" class="boto-play" id="r-mes" aria-controls="r-files" aria-expanded="false" hidden>Show all seasons</button></p>
   <p class="nota-grafic">The current season is shown in italics and does not count towards the positions until it ends.</p>
+  <p class="nota-grafic" id="r-s2" hidden></p>
   <p class="nota-grafic">Snow days, area and half melted: MODIS and VIIRS satellites. Water, snowfall (in mm of water) and December to February temperature: ERA5-Land model. The home page ranking uses Sentinel-2, which is more detailed but only goes back to 2017, so figures and positions differ.</p>
 </section>
 
@@ -802,18 +809,18 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </main>
 
 <footer data-dades="dades/web/resum_ara.json" data-camp="actualitzat">
-  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> · Data: NASA MODIS, Copernicus ERA5-Land, Meteocat (XEMA)
-  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span>; NASA MODIS and VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France and OpenStreetMap · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="serie-s2.js?v=2" defer></script>
+<script src="serie-s2.js?v=3" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=67" defer></script>
+<script src="clima.js?v=68" defer></script>
 <script src="landsat-fotos.js?v=8" defer></script>
 <script src="atles.js?v=13" defer></script>
 <script src="grans-nevades.js?v=7" defer></script>

@@ -547,12 +547,20 @@ function crc32(b, ini, fi) {
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
 // Torna (una promesa d')un URL blob amb la mateixa imatge però la neu blanca: el blau de neu passa a blanc opac i el
-// blau clar de les clapes a blanc mig transparent; el groc de núvol / possible neu es queda igual. null si no es pot.
+// blau clar de les clapes a blanc mig transparent. On no es veia el terreny no s'hi pinta res. null si no es pot.
+// Hi falta una part de la imatge? actual: dades/actual.json; zona: nom, o tota l'àrea
+window.partNoVista = function (actual, zona) {
+  var z = ((actual || {}).zones || {})[zona || 'Tota l\'àrea'];
+  return !!z && z.pct_sense_dades >= 5;
+};
 window.pngNeuBlanca = function (url) { return window.pngNeuColor(url, [255, 255, 255], 255, 150); };
 // El mateix amb qualsevol color per a la neu (rgb, opacitat 0-255) i opacitat de les clapes (del mateix color).
+// rgb null: la neu es queda blava i només es treu el color d'on no es veia el terreny. El PNG el conserva: el llegeixen
+// punt.js, ruta.js i el 3D per saber que allà no es veia, que no vol dir que no hi hagi neu.
+// partNoVista (a sota) decideix quan les pàgines ho diuen en paraules.
 // El timelapse de la portada la fa servir per pintar la neu en cian, com el comparador «Abans i ara».
 window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
-  var clau = url + '|' + rgb.join(',') + ',' + alfaNeu + ',' + alfaClapes;
+  var clau = url + '|' + (rgb || []).join(',') + ',' + alfaNeu + ',' + alfaClapes;
   if (NEU_BLANCA[clau]) { return NEU_BLANCA[clau]; }
   var pre = window.preNeu && window.preNeu[url];
   if (pre) { delete window.preNeu[url]; }   // el cos d'una resposta només es pot llegir una vegada
@@ -573,8 +581,9 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
     for (i = 0; i < n; i++) {
       var R = pal[i * 3], G = pal[i * 3 + 1], B = pal[i * 3 + 2];
       if (alfa[i] < 20) { continue; }
-      if (B > 150 && R < 90) { pal.set(rgb, i * 3); alfa[i] = alfaNeu < 255 ? Math.round(alfa[i] * alfaNeu / 255) : 255; canvi = true; }   // neu
-      else if (B > 200 && R > 120 && R < 180) { pal.set(rgb, i * 3); alfa[i] = alfaClapes; canvi = true; }   // clapes
+      if (B > 150 && R < 90) { if (rgb) { pal.set(rgb, i * 3); alfa[i] = alfaNeu < 255 ? Math.round(alfa[i] * alfaNeu / 255) : 255; canvi = true; } }   // neu
+      else if (B > 200 && R > 120 && R < 180) { if (rgb) { pal.set(rgb, i * 3); alfa[i] = alfaClapes; canvi = true; } }   // clapes
+      else if (R > 150 && G > 120 && B < 140) { alfa[i] = 0; canvi = true; }   // no vist (núvol o fora de la imatge): sense color, s'hi veu el fons
     }
     if (!canvi) { return null; }
     var tros = function (tipus, dades) {
@@ -595,6 +604,74 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
   }).catch(function () { return null; });
   return NEU_BLANCA[clau];
 };
+// Fonts de les dades, amb el mateix text a tots els mapes i imatges (i18n/credits.json; sota els gràfics el posa scripts/credits.py).
+//   window.credit('icgc-mapa', 's2')       HTML per a l'atribució d'una capa, en la llengua de la pàgina
+//   window.credit.text('s2 xema')          «Fonts: …» sense enllaços, per a les imatges i els fitxers que es baixen (amb true, sense «Fonts:»)
+//   window.credit.grafic(p, 's2 xema')     canvia les fonts d'un gràfic que en pot ensenyar de diferents
+(function () {
+  // credits:inici (ho escriu scripts/credits.py a partir de i18n/credits.json: no ho editis aquí)
+  var FONTS = {
+    "s2": ["https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice", "", "conté dades modificades de Copernicus Sentinel 2017–{any}", "contiene datos modificados de Copernicus Sentinel 2017–{any}", "contains modified Copernicus Sentinel data 2017–{any}"],
+    "modis": ["https://doi.org/10.5067/MODIS/MOD10A1.061", "", "NASA MODIS (MOD10A1 i MYD10A1, NSIDC DAAC)", "NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)", "NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC)"],
+    "viirs": ["https://doi.org/10.5067/UAJGR7WVWDDI", "", "NASA VIIRS (NSIDC DAAC)"],
+    "gibs": ["https://earthdata.nasa.gov/gibs", "", "imatges VIIRS de NASA GIBS (ESDIS)", "imágenes VIIRS de NASA GIBS (ESDIS)", "VIIRS imagery from NASA GIBS (ESDIS)"],
+    "landsat": ["https://www.usgs.gov/information-policies-and-instructions/crediting-usgs", "", "Landsat, cortesia de l'U.S. Geological Survey", "Landsat, cortesía del U.S. Geological Survey", "Landsat, courtesy of the U.S. Geological Survey"],
+    "era5": ["https://doi.org/10.24381/cds.e2161bac", "", "conté informació modificada del Copernicus Climate Change Service 2000–{any} (ERA5-Land)", "contiene información modificada del Copernicus Climate Change Service 2000–{any} (ERA5-Land)", "contains modified Copernicus Climate Change Service information 2000–{any} (ERA5-Land)"],
+    "xema": ["https://analisi.transparenciacatalunya.cat/d/nzvn-apee", "", "Servei Meteorològic de Catalunya (XEMA)", "Servei Meteorològic de Catalunya (XEMA)", "Catalan Meteorological Service (XEMA)"],
+    "icgc": ["https://www.icgc.cat/", "© ICGC, CC BY 4.0", "Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0"],
+    "icgc-info": ["https://www.icgc.cat/", "", "Institut Cartogràfic i Geològic de Catalunya (ICGC)"],
+    "omt": ["https://openmaptiles.org/", "", "© OpenMapTiles"],
+    "osm": ["https://www.openstreetmap.org/copyright", "", "© col·laboradors d'OpenStreetMap (ODbL)", "© colaboradores de OpenStreetMap (ODbL)", "© OpenStreetMap contributors (ODbL)"],
+    "eox": ["https://cloudless.eox.at", "", "EOxCloudless by EOX IT Services GmbH"],
+    "pnoa": ["https://www.scne.es/", "", "PNOA, CC BY 4.0 scne.es"],
+    "dem": ["https://doi.org/10.5270/ESA-c5d3d65", "", "relleu Copernicus WorldDEM-30 © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018", "relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018", "relief Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018"],
+    "terrain": ["https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "", "Terrain Tiles (EU-DEM, amb dades de Copernicus finançades per la Unió Europea)", "Terrain Tiles (EU-DEM, con datos de Copernicus financiados por la Unión Europea)", "Terrain Tiles (EU-DEM, using Copernicus data funded by the European Union)"],
+    "mf": ["https://meteo.data.gouv.fr/", "", "Météo-France (Licence Ouverte 2.0)"],
+    "smn": ["https://www.meteo.ad/climatologia", "", "Servei Meteorològic Nacional d'Andorra", "Servicio Meteorológico Nacional de Andorra", "Andorran National Meteorological Service"],
+    "aemet": ["https://www.aemet.es/es/nota_legal", "", "© AEMET"],
+    "che": ["https://www.saihebro.com/", "", "Confederació Hidrogràfica de l'Ebre (SAIH)", "Confederación Hidrográfica del Ebro (SAIH)", "Ebro Hydrographic Confederation (SAIH)"],
+    "aca": ["https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr", "", "Agència Catalana de l'Aigua", "Agència Catalana de l'Aigua", "Catalan Water Agency"],
+    "p4e": ["https://app.projecte4estacions.com/", "", "© Projecte 4 Estacions, CC BY-NC-SA 4.0"],
+    "otm": ["https://opentopomap.org/", "", "OpenTopoMap (CC BY-SA)"],
+    "wmt": ["https://hiking.waymarkedtrails.org", "", "waymarkedtrails.org (CC BY-SA 3.0)"],
+    "osnow": ["https://www.opensnowmap.org", "", "www.opensnowmap.org (CC BY-SA)"]
+  }, GRUPS = {"icgc-mapa": ["icgc", "omt", "osm"], "icgc-orto": ["icgc", "eox", "pnoa"]};
+  // credits:fi
+  var L = Math.max(0, ['ca', 'es', 'en'].indexOf((document.documentElement.lang || 'ca').slice(0, 2)));
+  // L'any de les últimes dades: els primers dies de gener encara és l'anterior
+  var ANY = String(new Date(Date.now() - 12 * 864e5).getFullYear());
+  function claus(ks) {
+    return [].concat.apply([], ks.join(' ').split(' ').map(function (k) { return GRUPS[k] || [k]; })).filter(function (k, i, t) { return FONTS[k] && t.indexOf(k) === i; });
+  }
+  function text(k, mapa) { return ((mapa && FONTS[k][1]) || FONTS[k][2 + L] || FONTS[k][2]).replace('{any}', ANY); }
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  // Dues capes amb una font en comú (p. ex. OpenStreetMap, al mapa i als camins) no l'han de dir dos cops: Leaflet compta cada font per separat
+  function unics() {
+    var C = window.L && L.Control && L.Control.Attribution && L.Control.Attribution.prototype;
+    if (!C || C.fontsSoltes) { return; }
+    C.fontsSoltes = true;
+    ['addAttribution', 'removeAttribution'].forEach(function (f) {
+      var fa = C[f];
+      C[f] = function (t) { String(t || '').split(/, (?=<a )/).forEach(function (x) { fa.call(this, x); }, this); return this; };
+    });
+  }
+  window.credit = function () {
+    unics();
+    return claus([].slice.call(arguments)).map(function (k) {
+      var t = text(k, true);
+      return '<a href="' + FONTS[k][0] + '" target="_blank" rel="noopener">' + esc(t.charAt(0).toUpperCase() + t.slice(1)) + '</a>';
+    }).join(', ');
+  };
+  window.credit.text = function (ks, sol) { return (sol ? '' : ['Fonts', 'Fuentes', 'Sources'][L] + ': ') + claus([ks]).map(function (k) { return text(k); }).join(' · '); };
+  window.credit.grafic = function (p, ks) {
+    if (!p) { return; }
+    p.setAttribute('data-fonts', ks);
+    p.innerHTML = '<a href="' + ['', 'es/', 'en/'][L] + 'com-funciona.html#dades">' + ['Fonts', 'Fuentes', 'Sources'][L] + '</a>: ' + claus([ks]).map(function (k) { return esc(text(k)); }).join(' · ');
+  };
+  function anys() { [].forEach.call(document.querySelectorAll('.cr-any'), function (e) { if (e.textContent !== ANY) { e.textContent = ANY; } }); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', anys); } else { anys(); }
+})();
+
 // El mapa de fons es veu en color, amb un vel gris translúcid a sobre perquè la neu (blanca o blava) ressalti (velFons).
 // Fora de les zones nivoclimàtiques el vel és més fort: hi perd part del color i s'enfosqueix, perquè ressalti l'àmbit d'estudi.
 // Un polígon del món amb un forat per zona, en dues capes entre el fons i la neu: una apaga el color (mix-blend-mode, estil.css)
@@ -608,8 +685,7 @@ window.velFons = function (mapa) {
 // Botó de capes amb l'opció d'ortofoto de l'ICGC al costat del topogràfic (topo: la capa de fons ja posada). Si es passa
 // la capa de neu, es pinta blanca sobre la foto i blava sobre el mapa (colorNeuSegonsFons). Torna la capa d'ortofoto.
 window.opcioOrto = function (mapa, topo, neu) {
-  var atr = ((topo.getLayers ? topo.getLayers()[0] : topo) || {}).options.attribution;
-  var orto = (window.fonsNitid || L.tileLayer)('https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: atr });
+  var orto = (window.fonsNitid || L.tileLayer)('https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-orto') });
   L.control.layers({ 'Topogràfic (ICGC)': topo, 'Ortofoto (ICGC)': orto }, {}, { collapsed: true }).addTo(mapa);
   if (neu && window.colorNeuSegonsFons) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
   return orto;
@@ -677,7 +753,7 @@ window.fonsRegions = function (mapa, orto) {
     var capes = L.layerGroup(Object.keys(llista).map(function (nom, i) {
       var hi = {}, zs = Object.keys(llista[nom]).map(Number);
       zs.forEach(function (z) { llista[nom][z].forEach(function (t) { hi[z + '/' + t] = true; }); });
-      return window.senseRatlles(new Capa(carpeta + nom + '/{z}/{x}/{y}.webp', { hi: hi, minNativeZoom: Math.min.apply(null, zs), maxNativeZoom: Math.max.apply(null, zs), maxZoom: nom === 'andorra' ? 13 : 18, zIndex: 5 + i, attribution: 'Sentinel-2 © Copernicus' }));
+      return window.senseRatlles(new Capa(carpeta + nom + '/{z}/{x}/{y}.webp', { hi: hi, minNativeZoom: Math.min.apply(null, zs), maxNativeZoom: Math.max.apply(null, zs), maxZoom: nom === 'andorra' ? 13 : 18, zIndex: 5 + i, attribution: window.credit('s2') }));
     }));
     var posa = function () { if (mapa.hasLayer(orto)) { capes.addTo(mapa); } else { capes.remove(); } };
     mapa.on('baselayerchange', posa); posa();
@@ -703,7 +779,7 @@ window.capaNeu = function (m, op) {
     return l;
   });
   if (op && op.grup) { agrupa(); }
-  [general].concat(peces).forEach(function (l) { l._urlBlau = l._url; });
+  [general].concat(peces).forEach(function (l) { l._urlPng = l._url; });
   // Versió blanca ja feta cada dia (scripts/neu_blanca.py): no cal canviar la paleta al navegador
   if (m.capes.neu_blanc) { general._urlBlanc = m.capes.neu_blanc + v; }
   (m.capes.neu_parts || []).forEach(function (p, i) { if (p.blanc) { peces[i]._urlBlanc = p.blanc + v; } });
@@ -725,11 +801,15 @@ window.capaNeu = function (m, op) {
     grup.bringToFront = function () { if (caixa.parentNode) { caixa.parentNode.appendChild(caixa); } return grup; };
     grup.bringToBack = function () { if (caixa.parentNode) { caixa.parentNode.insertBefore(caixa, caixa.parentNode.firstChild); } return grup; };
   }
-  // Posa a la capa l'URL del color triat. Torna false si la versió blanca encara s'està preparant.
+  // Posa a la capa l'URL del color triat. Torna false si encara s'està preparant.
   function prepara(l) {
     var url = mode === 'blau' ? l._urlBlau : l._urlBlanc;
-    if (mode === 'blanc' && !url) {
-      if (!l._demanat) { l._demanat = true; window.pngNeuBlanca(l._urlBlau).then(function (u) { l._urlBlanc = u || l._urlBlau; actualitza(); }); }
+    if (!url) {
+      var clau = mode === 'blau' ? '_urlBlau' : '_urlBlanc', demanats = l._demanats = l._demanats || {};
+      if (!demanats[clau]) {
+        demanats[clau] = true;
+        (mode === 'blau' ? window.pngNeuColor(l._urlPng, null) : window.pngNeuBlanca(l._urlPng)).then(function (u) { l[clau] = u || l._urlPng; actualitza(); });
+      }
       return false;
     }
     if (l._url !== url) { l.setUrl(url); }
@@ -1067,20 +1147,32 @@ window.gruixAra = function (s) {
 
   // Imatge del gràfic: fons del tema, títol a dalt i adreça del web a baix
   function imatge(canvas, titol, cb, extra) {
-    var esc = Math.max(1, canvas.width / (canvas.clientWidth || canvas.width)), w = canvas.width, h = canvas.height, m = 18 * esc, cap = 44 * esc, peu = (extra ? 48 : 30) * esc;
-    var c = document.createElement('canvas'); c.width = w + 2 * m; c.height = h + cap + peu;
-    var x = c.getContext('2d'), st = getComputedStyle(document.body);
+    var esc = Math.max(1, canvas.width / (canvas.clientWidth || canvas.width)), w = canvas.width, h = canvas.height, m = 18 * esc, cap = 44 * esc;
+    var c = document.createElement('canvas'), x = c.getContext('2d'), st = getComputedStyle(document.body), lletra = '500 ' + (12 * esc) + 'px Inter, system-ui, sans-serif';
+    // Fonts del gràfic, en les línies que calguin
+    x.font = lletra;
+    var peu = [];
+    (extra || fontsDe(canvas)).split(' ').forEach(function (p) {
+      var n = peu.length - 1, t = n < 0 ? p : peu[n] + ' ' + p;
+      if (n < 0 || x.measureText(t).width > w) { peu.push(p); } else { peu[n] = t; }
+    });
+    c.width = w + 2 * m; c.height = h + cap + (30 + 18 * peu.length) * esc;
     x.fillStyle = st.backgroundColor && st.backgroundColor !== 'rgba(0, 0, 0, 0)' ? st.backgroundColor : '#ffffff';
     x.fillRect(0, 0, c.width, c.height);
     x.fillStyle = st.color || '#1f2937';
     x.font = '700 ' + (17 * esc) + 'px Inter, system-ui, sans-serif';
     x.fillText(titol, m, 30 * esc);
     x.drawImage(canvas, m, cap);
-    x.font = '500 ' + (12 * esc) + 'px Inter, system-ui, sans-serif';
+    x.font = lletra;
     x.globalAlpha = 0.7;
     x.fillText(T.web + ' · laneuenxifres.cat', m, c.height - 11 * esc);
-    if (extra) { x.fillText(extra, m, c.height - 29 * esc); }
+    peu.forEach(function (t, n) { x.fillText(t, m, c.height - (11 + 18 * (peu.length - n)) * esc); });
     c.toBlob(cb, 'image/png');
+  }
+  // «Fonts: …», tal com surt a sota del gràfic
+  function fontsDe(canvas) {
+    var g = canvas.closest('.grafic'), p = g && g.querySelector('.g-fonts');
+    return p ? p.textContent.replace(/\s+/g, ' ').trim() : '';
   }
   window.imatgeGrafic = imatge;   // el laboratori la fa servir per als seus botons de PNG
   function nomFitxer(titol) {
@@ -1124,7 +1216,7 @@ window.gruixAra = function (s) {
     var tx = ch.options && ch.options.scales && ch.options.scales.x && ch.options.scales.x.title, nomX = tx && tx.display && tx.text ? String(tx.text) : (temps ? 'data' : 'x');
     if (typeof window.tradueix === 'function') { nomX = window.tradueix(nomX); }
     if (temps || xs.every(function (k) { return !isNaN(Number(k)); })) { xs.sort(function (a, b) { return isNaN(Number(a)) ? (a < b ? -1 : a > b ? 1 : 0) : Number(a) - Number(b); }); }
-    var l = ['# ' + T.font, '# ' + location.href.split('#')[0]].concat(buides ? ['# ' + T.buida] : [], '"' + nomX.replace(/"/g, "'") + '",' + series.map(function (n) { return '"' + n + '"'; }).join(','));
+    var l = ['# ' + T.font, '# ' + fontsDe(canvas), '# ' + location.href.split('#')[0]].concat(buides ? ['# ' + T.buida] : [], '"' + nomX.replace(/"/g, "'") + '",' + series.map(function (n) { return '"' + n + '"'; }).join(','));
     xs.forEach(function (k) { l.push('"' + k.replace(/"/g, "'") + '",' + series.map(function (n, c) { var v = files[k][c]; return v == null ? '' : String(Math.round(v * 1000) / 1000); }).join(',')); });
     return new Blob(['\ufeff' + l.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
   }
@@ -3517,7 +3609,7 @@ document.addEventListener('click', function (e) {
   var T = { ca: ['Llegeix més', 'Mostra\'n menys'], es: ['Leer más', 'Ver menos'], en: ['Read more', 'Show less'] }[lg] || ['Llegeix més', 'Mostra\'n menys'];
   var FORA = 'details, header, footer, figure, table, form, nav, .fa-full, .salt-fix, .barra-app, .cap-mini, .presenta';
   var fets = new WeakSet();
-  function pla(p) { return p && p.tagName === 'P' && !p.querySelector('button, input, select, textarea, canvas, svg') && !p.classList.contains('carregant') && !p.closest(FORA); }
+  function pla(p) { return p && p.tagName === 'P' && !p.querySelector('button, input, select, textarea, canvas, svg') && !p.classList.contains('carregant') && !p.classList.contains('g-fonts') && !p.closest(FORA); }   // les fonts es veuen sempre
   function plega(p) {
     fets.add(p);
     var seg = [], s = p.nextElementSibling;
@@ -3546,11 +3638,11 @@ document.addEventListener('click', function (e) {
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();
 
-// Mapes al mòbil: tocar l'atribució plegada (una línia amb punts suspensius, estil.css) la desplega o la torna a plegar
+// Mapes: tocar l'atribució plegada (una línia amb punts suspensius, estil.css) la desplega o la torna a plegar
 document.addEventListener('click', function (e) {
-  if (!document.documentElement.classList.contains('app-mobil') || !e.target.closest) { return; }
+  if (!e.target.closest) { return; }
   var a = e.target.closest('.leaflet-control-attribution');
-  if (!a) { return; }
+  if (!a || (!document.documentElement.classList.contains('app-mobil') && (a.matches(':hover') && matchMedia('(hover: hover)').matches))) { return; }
   // Plegada, el primer toc només la desplega (encara que caigui sobre un enllaç); desplegada, els enllaços funcionen
   if (!a.classList.contains('attr-oberta')) { e.preventDefault(); a.classList.add('attr-oberta'); return; }
   if (!e.target.closest('a')) { a.classList.remove('attr-oberta'); }

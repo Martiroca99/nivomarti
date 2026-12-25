@@ -23,6 +23,7 @@ MIN_IMATGES = 3
 MIN_TEMPORADES = 3
 MIN_TERC = 5
 MIN_POSICIO = 5     # altres temporades per donar la posició
+MIN_MITJANA = 10        # km²: amb menys de mitjana aquell dia (gairebé mai no hi ha neu), només els km², sense % ni judici
 
 
 def temporada(d):
@@ -104,7 +105,7 @@ def habitual(dies, data, zona, unitats_ha=1):
             continue
         mitj = sum(v.values()) / len(v)
         return {'k': k, 'dia': (dt.date(actual, 11, 1) + dt.timedelta(days=k)).isoformat(), 'valor': meva[k], 'mitjana': mitj,
-                'pct': round(100 * meva[k] / mitj), 'terc': tercils_pct(v.values(), mitj), 'altres': v, 'anys': anys}
+                'pct': round(100 * meva[k] / mitj), 'poca': mitj * unitats_ha / 100 < MIN_MITJANA, 'terc': tercils_pct(v.values(), mitj), 'altres': v, 'anys': anys}
     return None
 
 

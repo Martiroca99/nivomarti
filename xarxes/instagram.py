@@ -801,7 +801,7 @@ def story_zona(D, out, zona):
     z = D.z[zona]
     d, y = panell(c, 740, 'ZONA DEL DIA · SENTINEL-2 · %s' % dcurta(D.img).upper(), CURT[zona])
     caps = [('%d %%' % round(z['pct_nevat']), 'del terreny amb neu'), ('%s km²' % num(z['km2']), 'de neu'),
-            ('≈ %s m' % num(int(z['cota'] / 50 + .5) * 50) if z.get('cota') else '—', 'cota de neu')]
+            ('%s m' % num(int(z['cota'] / 50 + .5) * 50) if z.get('cota') else '—', 'cota de neu')]
     for i, (v, t) in enumerate(caps):
         x = 70 + i * 320
         d.rounded_rectangle((x, y, x + 300, y + 150), 20, fill=(255, 255, 255), outline=(218, 225, 236), width=2)
