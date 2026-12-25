@@ -12,9 +12,11 @@
  * - Posició entre temporades: 1 + les altres amb més neu aquell mateix dia. Cal que sigui el dia de l'última imatge, 5 temporades
  *   més per comparar, la zona vista almenys a mitges i una mitjana del 5 % de la zona o més (si gairebé mai no hi ha neu, no diu res).
  * - L'habitual és la mitjana de les altres temporades el mateix dia (3 o més). «Normal» és el seu terç central (5 o més).
+ * - Si aquella mitjana no arriba a 10 km² (gairebé mai no hi ha neu), «poca»: només es donen els km², sense % ni judici. El
+ *   10-V-2018 el Prepirineu tenia 33 km² i sortia «un 1123 % de la mitjana».
  */
 (function () {
-  var N = 212, MAX_TAPAT = 50, MAX_FORAT = 15, MIN_POSICIO = 5, DIA = 86400000;
+  var N = 212, MAX_TAPAT = 50, MAX_FORAT = 15, MIN_POSICIO = 5, MIN_MITJANA = 10, DIA = 86400000;
 
   function dinsTemporada(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
   // Es crida desenes de milers de vegades (temporades × dies): es recorda el resultat
@@ -68,7 +70,7 @@
     var v = altres.map(function (s) { return s[k]; }).filter(noNul);
     return v.length >= 3 ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null;
   }
-  // L'últim dia amb valor i amb habitual: {k, valor, mitjana, r: %, terc, vals: les altres temporades aquell dia}, o null.
+  // L'últim dia amb valor i amb habitual: {k, valor, mitjana, r: %, poca, terc, vals: les altres temporades aquell dia}, o null.
   // darrer: false si després d'aquell dia hi ha valors més nous sense prou temporades per comparar
   function compara(meva, altres) {
     var darrer = true;
@@ -76,7 +78,7 @@
       var mj = meva[k] == null ? null : mitjana(altres, k);
       if (mj) {
         var vals = altres.map(function (s) { return s[k]; }).filter(noNul);
-        return { k: k, valor: meva[k], mitjana: mj, r: Math.round(100 * meva[k] / mj), terc: tercilsPct(vals, mj), vals: vals, darrer: darrer };
+        return { k: k, valor: meva[k], mitjana: mj, r: Math.round(100 * meva[k] / mj), poca: mj < MIN_MITJANA, terc: tercilsPct(vals, mj), vals: vals, darrer: darrer };
       }
       if (meva[k] != null) { darrer = false; }
     }
@@ -114,6 +116,6 @@
     return r <= 50 ? 'molt_menys' : r >= 150 ? 'molt_mes' : r < lo ? 'menys' : r > hi ? 'mes' : 'normal';
   }
 
-  window.neuS2 = { N: N, MAX_TAPAT: MAX_TAPAT, dinsTemporada: dinsTemporada, temporadaDe: temporadaDe, diaUtil: diaUtil, interpola: interpola,
+  window.neuS2 = { N: N, MAX_TAPAT: MAX_TAPAT, MIN_MITJANA: MIN_MITJANA, dinsTemporada: dinsTemporada, temporadaDe: temporadaDe, diaUtil: diaUtil, interpola: interpola,
     tercilsPct: tercilsPct, mitjana: mitjana, compara: compara, posicio: posicio, altresTemporades: altresTemporades, habitual: habitual, judici: judici };
 })();

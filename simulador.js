@@ -202,7 +202,7 @@
     var o = actual && actual.zones && actual.zones[S.zona];
     if (o && o.neu_obs_ha != null) {
       $('sim-obs').innerHTML = km2(o.neu_obs_ha) + '<span class="unitat"> km²</span>';
-      $('sim-obs-d').textContent = 'nevats ' + dEl('el', dataCat(actual.data)) + (o.cota ? ', cota ≈\u00a0' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
+      $('sim-obs-d').textContent = 'nevats ' + dEl('el', dataCat(actual.data)) + (o.cota ? ', cota ' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
     } else {
       $('sim-obs').textContent = '–'; $('sim-obs-d').textContent = '';
     }

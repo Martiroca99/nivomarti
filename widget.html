@@ -99,7 +99,7 @@
     if (es !== 'recent') { gran = fw(T.fa, diesDes(a.data)) + gran; }
     var xifres = (p ? '<div><b>' + ordinal(p.lloc) + (L === 'en' ? ' of ' : ' de ') + p.de + '</b><span>' + T.pos + '</span></div>' : '') +
       (hab != null ? '<div><b class="' + (hab < 100 ? 'baix' : hab > 100 ? 'alt' : '') + '">' + (hab === 0 && z.km2 > 0 ? '&lt; 1' : nf(hab)) + '\u00a0%</b><span>' + T.hab + '</span></div>' : '') +
-      (z.cota ? '<div><b>≈\u00a0' + nf(Math.round(z.cota / 50) * 50) + '\u00a0m</b><span>' + T.cota + '</span></div>' : '');
+      (z.cota ? '<div><b>' + nf(Math.round(z.cota / 50) * 50) + '\u00a0m</b><span>' + T.cota + '</span></div>' : '');
     w.innerHTML = '<div class="cap"><b>' + T.titol + '</b><span>' + (zona === "Tota l'àrea" ? T.tot : nomZona(zona)) + '</span></div>' +
       '<div class="gran">' + gran + '</div><div class="xifres">' + xifres + '</div>' +
       '<div class="peu"><span>' + (desada ? fw(T.desada, data) : es === 'fora' ? fw(T.fora, data) : fw(T.img, data) + conf(a.data, z.visible)) + '</span><span class="mes">' + T.mes + '</span></div>';

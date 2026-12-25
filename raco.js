@@ -119,7 +119,7 @@
         v.textContent = pctZona(z) + '\u00a0%';     // el mateix format que la fitxa de zona
         // Cota: la mateixa regla que la fitxa de zona (prou neu i ajust fiable)
         var ok = z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) && z.cota != null;
-        s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, '≈\u00a0' + nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
+        s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
         return;
       }
       var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
@@ -214,7 +214,7 @@
   // cota de la zona amb la mateixa regla (prou neu i ajust fiable, arrodonida a 50 m) i la corba de la temporada del mini-gràfic.
   function cotaZona(z) {
     var ok = z && z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) && z.cota != null;
-    return ok ? '≈\u00a0' + nf(cota50(z.cota)) + '\u00a0m' : null;
+    return ok ? nf(cota50(z.cota)) + '\u00a0m' : null;
   }
   function arrel() { return new URL(document.querySelector('base') ? document.baseURI : location.href.split('#')[0]).href.split('#')[0]; }
   // El nom es va desar en l'idioma d'aquell moment: «Tot el Pirineu català» i «Punt 42,65…» es diuen en el de la pàgina

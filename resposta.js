@@ -434,7 +434,7 @@
   // bpa.js (grau i vigència del butlletí, compartit amb tot el web): aquest fitxer és async, així que el demana ell mateix
   function ambBpa() {
     if (window.Bpa) { return Promise.resolve(); }
-    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'bpa.js?v=2'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'bpa.js?v=3'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
   }
   function zonaBpa(b, z) { return b.filter(function (q) { return norm(q.nom_zona).slice(0, 8) === norm(z[0]).slice(0, 8); })[0]; }
   // Una zona que falta, o amb un grau al text que l'API no dona en el camp de sempre, no és «sense grau»: és una dada que falta (null)

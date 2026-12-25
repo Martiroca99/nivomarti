@@ -788,7 +788,7 @@
         return '<div class="ruta-bpa-z"><span class="num" style="background:' + (g ? GRAUS[g][1] : '#cfd6e0') + ';color:' + (g === 5 ? '#fff' : '#111') + '">' + (g || '–') + '</span>' +
           '<span><b>' + esc(nom) + '</b><br><span>' + (g ? 'Perill ' + GRAUS[g][0].toLowerCase() : z ? 'Sense grau' : b && b.motiu ? '<span translate="no">' + esc(b.motiu) + '</span>' : b && b.length ? 'Aquesta zona no surt al butlletí d\'avui' : 'No s\'ha pogut carregar el butlletí') + '</span>' + (probs ? ' · <span>' + probs + '</span>' : '') + (Bpa.frase(z) ? '<br><small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
       }).join('') + (r.foraZona >= 100 ? '<p class="peu ruta-bpa-fora">' + km(r.foraZona) + '\u00a0km de la ruta són fora de les zones d\'allaus que cobreix el web.</p>' : '') +
-        (hiHa ? '<p class="peu">Perill d\'allaus d\'avui a les zones per on passa la ruta, segons el butlletí de l\'ICGC.</p>' : '') + enllac;
+        (hiHa ? '<p class="peu"><span>Perill d\'allaus d\'avui a les zones per on passa la ruta.</span> <span translate="no">' + esc(Bpa.emissio(r.zones.map(function (nom) { return perClau[norm(nom).slice(0, 8)]; }))) + '</span></p>' : '') + enllac;
     });
   }
 

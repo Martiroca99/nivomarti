@@ -110,7 +110,7 @@
 <main id="fulls"></main>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="bpa.js?v=2"></script>
+<script src="bpa.js?v=3"></script>
 <script>
   // Icones de línia (les mateixes del web, comu.js), nítides en pantalla i en paper; abans eren emojis de color
   var ICD = {
@@ -486,7 +486,7 @@
     if (!zones.length) { el.innerHTML = '<p class="cap-tram"><b>' + esc(T.bpaFora) + '</b></p>'; encaixaTaula(); ajustaMapa(); return; }
     Promise.all(zones.map(function (n) { return bpaDia(n).catch(function (e) { return { motiu: Bpa.motiu(e) }; }); })).then(function (rs) {
       if (dia !== DIA) { return; }
-      var gMax = 0;
+      var gMax = 0, emes = Bpa.emissio(rs.map(function (r) { return r && r.z; }));      // de quin butlletí surt cada grau
       el.innerHTML = zones.map(function (nom, i) {
         var r = rs[i], z = r && r.z, g = Bpa.grau(z);
         gMax = Math.max(gMax, g);
@@ -494,7 +494,7 @@
         var txt = !r || r.motiu !== undefined ? (r && r.motiu) || T.noBpa : g ? fw(T.grau, g, T.graus[g]) : (z ? T.senseGrau : T.noBpa);
         return '<div class="bpa-z"><span class="grau" style="background:' + (g ? GRAU_COLOR[g] : '#fff') + ';color:' + (g === 5 ? '#fff' : '#1d2330') + '">' + (g || '–') + '</span><span><b>' + esc(nom) + '</b>' +
           (r && r.propi === false ? '<small>' + esc(fw(T.noSurt, dLlarg(DIES[dia]))) + '</small>' : '') + '<small>' + esc(txt) + (probs ? ' · ' + probs : '') + '</small>' + (Bpa.frase(z) ? '<small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
-      }).join('') + (R.foraZona >= 100 ? '<p class="cap-tram">' + esc(fw(T.bpaPart, km(R.foraZona))) + '</p>' : '') + (gMax >= 3 ? '<p class="avis-g3">' + esc(T.g3) + '</p>' : '');
+      }).join('') + (emes ? '<p class="cap-tram" id="bpa-emes">' + esc(emes) + '</p>' : '') + (R.foraZona >= 100 ? '<p class="cap-tram">' + esc(fw(T.bpaPart, km(R.foraZona))) + '</p>' : '') + (gMax >= 3 ? '<p class="avis-g3">' + esc(T.g3) + '</p>' : '');
       encaixaTaula(); ajustaMapa();
     });
   }
