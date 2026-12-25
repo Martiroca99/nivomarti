@@ -458,6 +458,17 @@ async function perfil(punts, clau) {
   return out;
 }
 
+// Una data que ja no es mira: les seves imatges (uns 9 MB cadascuna) es deixen anar, tret de les que també fa servir una altra data
+function oblida(clau) {
+  const c = capes[clau]; if (!c) { return; }
+  delete capes[clau];
+  c.parts.forEach((p) => {
+    if (Object.values(capes).some((q) => q.parts.some((r) => r.url === p.url))) { return; }
+    const im = imatges[p.url]; delete imatges[p.url]; delete pecesNeu[p.url]; delete pixNeu[p.url];
+    if (im) { im.then((b) => setTimeout(() => b.close(), 10000), () => {}); }   // les tessel·les a mig fer encara la poden necessitar
+  });
+}
+
 self.onmessage = async (e) => {
   const d = e.data;
   if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; ESPERA = d.espera || 0; return; }
@@ -466,8 +477,7 @@ self.onmessage = async (e) => {
     return;
   }
   if (d.tipus === 'espera') { ESPERA = d.espera; return; }
-  // Un dia que ja no es mira: fora de la memòria (si es torna a demanar, es torna a llegir de la memòria cau del navegador)
-  if (d.tipus === 'oblida') { ((capes[d.clau] || {}).parts || []).forEach((p) => { delete pecesNeu[p.url]; delete imatges[p.url]; delete pixNeu[p.url]; }); delete capes[d.clau]; return; }
+  if (d.tipus === 'oblida') { oblida(d.clau); return; }
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {

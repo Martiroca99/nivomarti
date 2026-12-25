@@ -1027,7 +1027,7 @@
   var gruixCodi = null;
   function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
     if (!gruixCodi) {
-      gruixCodi = ['xema-mapa.js?v=33', 'gruix.js?v=30'].reduce(function (p, src) {
+      gruixCodi = ['xema-mapa.js?v=33', 'gruix.js?v=32'].reduce(function (p, src) {
         return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
       }, Promise.resolve());
       gruixCodi.catch(function () { gruixCodi = null; });

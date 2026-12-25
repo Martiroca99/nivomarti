@@ -71,11 +71,11 @@ const TOT = { nom: 'Pirineu català', lat: 42.30, lon: 1.50, zm: 8.7, p: 58, b: 
 // Al mòbil, les vistes d'una regió sencera s'obren una mica més de lluny: si no, no hi cap
 const zoomVista = (l) => (!MOBIL || !l.zm || l.zm >= 12 ? l.zm : l === TOT ? 8.3 : l.zm - 0.9);
 const TX = {
-  es: { 'Tot Andorra': 'Toda Andorra', 'La neu a Andorra': 'La nieve en Andorra', 'Aragó': 'Aragón', 'Tot el Pirineu aragonès': 'Todo el Pirineo aragonés', 'La neu al Pirineu aragonès': 'La nieve en el Pirineo aragonés',
+  es: { 'Ara no es poden comparar dues dates.': 'Ahora no se pueden comparar dos fechas.', 'Tot Andorra': 'Toda Andorra', 'La neu a Andorra': 'La nieve en Andorra', 'Aragó': 'Aragón', 'Tot el Pirineu aragonès': 'Todo el Pirineo aragonés', 'La neu al Pirineu aragonès': 'La nieve en el Pirineo aragonés',
     'Catalunya Nord i Arieja': 'Cataluña Norte y Ariège', 'Tota la Catalunya Nord i l\'Arieja': 'Toda la Cataluña Norte y el Ariège', 'La neu a la Catalunya Nord i l\'Arieja': 'La nieve en la Cataluña Norte y el Ariège', 'Ves a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
     'Llum de les': 'Luz de las', nit: 'noche', "trenc d'alba": 'amanecer', capvespre: 'atardecer', 'sol baix del matí': 'sol bajo de la mañana', 'sol baix de la tarda': 'sol bajo de la tarde', 'sol de migdia': 'sol de mediodía', 'sol del matí': 'sol de la mañana', 'sol de la tarda': 'sol de la tarde',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'El relieve y la nieve se iluminan con la posición real del sol a esta hora. La nieve es la de la imagen de satélite; la luz, la de ahora.' },
-  en: { 'Tot Andorra': 'All of Andorra', 'La neu a Andorra': 'Snow in Andorra', 'Aragó': 'Aragon', 'Tot el Pirineu aragonès': 'All of the Aragonese Pyrenees', 'La neu al Pirineu aragonès': 'Snow in the Aragonese Pyrenees',
+  en: { 'Ara no es poden comparar dues dates.': 'Two dates cannot be compared right now.', 'Tot Andorra': 'All of Andorra', 'La neu a Andorra': 'Snow in Andorra', 'Aragó': 'Aragon', 'Tot el Pirineu aragonès': 'All of the Aragonese Pyrenees', 'La neu al Pirineu aragonès': 'Snow in the Aragonese Pyrenees',
     'Catalunya Nord i Arieja': 'Northern Catalonia and Ariège', 'Tota la Catalunya Nord i l\'Arieja': 'All of Northern Catalonia and Ariège', 'La neu a la Catalunya Nord i l\'Arieja': 'Snow in Northern Catalonia and Ariège', 'Ves a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
     'Llum de les': 'Light at', nit: 'night', "trenc d'alba": 'dawn', capvespre: 'dusk', 'sol baix del matí': 'low morning sun', 'sol baix de la tarda': 'low afternoon sun', 'sol de migdia': 'midday sun', 'sol del matí': 'morning sun', 'sol de la tarda': 'afternoon sun',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'Relief and snow are lit by the real position of the sun at this time. The snow is from the satellite image; the light is from now.' }
@@ -163,9 +163,9 @@ let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
 const ESPERA_GRA = 150, gra = { falta: false, posant: false };
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=15', import.meta.url)), cua: [], marxa: 0 };
+  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=16', import.meta.url)), cua: [], marxa: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
-  T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.faltaNeu) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith('neu://' + E.clau + '/')) { avisNeu(); } } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
+  T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.faltaNeu) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith(compara ? 'neu://cmp-' : 'neu://' + E.clau + '/')) { avisNeu(); } } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
   return T;
 });
 const avisaTots = (m) => treballadors.forEach((T) => T.w.postMessage(m));
@@ -420,7 +420,8 @@ function creaMapa(inici) {
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     json('dades/cims.json').then((d) => { cimsLlista = d.cims || []; mapa.getSource('cims').setData(cimsGeo(cimsLlista)); }).catch(() => {});
-    aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); aplicaCapa();
+    aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); activaTocPunt(); aplicaCapa();
+    if (inici.cmp && E.capa === 'cap') { obreCompara(inici.cmp); }
   };
   const mira = (e) => { if (e.tile) { vistes[e.sourceId] = true; } };
   const prou = () => { if (['dem', 'demo', 'neu'].every((x) => vistes[x] && mapa.isSourceLoaded(x))) { obre(); } };
@@ -549,7 +550,7 @@ function aturaDetall() {
 function demanaDetall() {
   clearTimeout(detall.espera); if (!detall.max) { return; }
   detall.espera = setTimeout(() => {
-    if (mapa.isMoving() || document.hidden || E.passa || E.vola || !fonsSencer || !mapa.terrain || mapa.getZoom() < detall.zoom || !mapa.painter.renderToTexture) { return; }
+    if (mapa.isMoving() || document.hidden || E.passa || E.vola || comparant || !fonsSencer || !mapa.terrain || mapa.getZoom() < detall.zoom || !mapa.painter.renderToTexture) { return; }
     detall.actiu = true;
     if (E.fons === 'orto' && !estalviDades()) {
       detall.foto = navigator.connection && navigator.connection.type === 'cellular' ? 0.7 : 0.8;
@@ -560,13 +561,23 @@ function demanaDetall() {
     mapa.triggerRepaint();
   }, 400);
 }
+// Mentre es comparen dues dates (neu3d-compara.js) no n'hi ha: fora la capa fina i les textures grans
+let comparant = false;
+function detallCompara(si) {
+  comparant = !si; aturaDetall();
+  if (mapa.getLayer('orto-hd')) { mapa.setLayoutProperty('orto-hd', 'visibility', si && E.fons === 'orto' ? 'visible' : 'none'); }
+  if (si) { if (!mapa.isMoving()) { demanaDetall(); } return; }
+  if (mapa.terrain) { Object.values(mapa.terrain.tileManager._tiles).forEach((t) => { if (midaTros(t) > 1024) { t.releaseRTT(mapa.painter); } }); }
+  if (mapa.painter._rttObjectRecyclePool) { buidaGrans(mapa.painter._rttObjectRecyclePool); }
+}
 function acabaCarrega() { clearTimeout(detall.limit); clearInterval(detall.tic); detall.carrega = false; mapa.triggerRepaint(); }
+const buidaGrans = (cua) => { for (let i = cua.length - 1; i >= 0; i--) { if (cua[i].size > 1024) { cua[i].texture.destroy(); cua.splice(i, 1); } } };   // memòria que ja no cal
 // Cada cop que el mapa queda quiet i pintat: un tros més a 2.048 px
 function pintaDetall() {
   if (!detall.actiu || mapa.isMoving() || !mapa.terrain) { return; }
   if (detall.carrega) { acabaCarrega(); return; }
   const rt = mapa.painter.renderToTexture, cua = mapa.painter._rttObjectRecyclePool; if (!rt || !cua) { return; }
-  for (let i = cua.length - 1; i >= 0; i--) { if (cua[i].size > 1024) { cua[i].texture.destroy(); cua.splice(i, 1); } }   // memòria que ja no cal
+  buidaGrans(cua);
   const volen = trossosHD(), tots = Object.values(mapa.terrain.tileManager._tiles);
   const sobra = tots.find((t) => midaTros(t) > 1024 && !volen.includes(t)), falta = volen.find((t) => midaTros(t) && midaTros(t) < detall.mida);
   if (!sobra && !falta) { return; }
@@ -616,7 +627,7 @@ function aplicaFons() {
   if (!mapa || !mapa.getLayer('orto')) { return; }
   const f = E.fons;
   [...IDS_ORTO, ...IDS_FOTO].filter((id) => mapa.getLayer(id)).forEach((id) => mapa.setLayoutProperty(id, 'visibility', f === 'orto' ? 'visible' : 'none'));
-  if (mapa.getLayer('orto-hd')) { mapa.setLayoutProperty('orto-hd', 'visibility', f === 'orto' ? 'visible' : 'none'); }
+  if (mapa.getLayer('orto-hd')) { mapa.setLayoutProperty('orto-hd', 'visibility', f === 'orto' && !comparant ? 'visible' : 'none'); }
   mapa.setLayoutProperty('topo', 'visibility', f === 'topo' ? 'visible' : 'none');
   mapa.setLayoutProperty('altitud', 'visibility', f === 'relleu' || !fonsSencer ? 'visible' : 'none');
   // Sobre l'ortofoto (que ja té ombres) l'ombrejat va molt fluix
@@ -666,11 +677,12 @@ $('n3-cims').addEventListener('change', aplicaCims);
 function aplicaCapa() {
   if (!mapa || !mapa.getLayer('terreny')) { return; }
   const c = E.capa;
+  if (c !== 'cap') { tancaCompara(); }
   versioTer++;
   if (c === 'sol') { mapa.getSource('ter').setTiles([urlTer()]); }
   mapa.setLayoutProperty('terreny', 'visibility', c === 'sol' ? 'visible' : 'none');
   mapa.setPaintProperty('terreny', 'raster-opacity', 0.8);
-  mapa.setLayoutProperty('neu', 'visibility', c === 'cap' ? 'visible' : 'none');   // amb una capa de dades, la neu s'amaga perquè no es barregin colors
+  mapa.setLayoutProperty('neu', 'visibility', c === 'cap' && !compara ? 'visible' : 'none');   // amb una capa de dades, la neu s'amaga perquè no es barregin colors
   if (mapa.getLayer('gruix')) { mapa.setLayoutProperty('gruix', 'visibility', c === 'gruix' ? 'visible' : 'none'); }
   if (c === 'gruix') { demanaGruix(); }
   aplicaLlum();
@@ -685,8 +697,21 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=33', 'gruix.js?v=30'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=33', 'gruix.js?v=32'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
+// Un dia es calcula un sol cop, per a la capa i per a la fitxa d'un punt: el valor que es llegeix és el del píxel que es pinta.
+// Gruix.imatge només en pot fer un alhora (fan cua). El d'ara es refà als 10 minuts; dels altres dies se'n guarden dos
+const gxDies = new Map();
+let gxCua = Promise.resolve();
+function calculaGruix(clau) {
+  if (clau > new Date(Date.now() - 864e5).toISOString().slice(0, 10)) { clau = 'avui'; }   // un mapa d'avui mateix: el gruix d'ara
+  const ja = gxDies.get(clau); if (ja && (clau !== 'avui' || Date.now() - ja.t < 6e5)) { return ja.p; }
+  const p = gxCua.then(codiGruix).then(() => window.Gruix.imatge({ mapa: E.actual.mapa, petit: MOBIL, dia: clau === 'avui' ? null : clau }));
+  gxCua = p.catch(() => {}); gxDies.delete(clau); gxDies.set(clau, { t: Date.now(), p });
+  p.catch(() => { if ((gxDies.get(clau) || {}).p === p) { gxDies.delete(clau); } });
+  const vells = [...gxDies.keys()].filter((k) => k !== 'avui'); if (vells.length > 2) { gxDies.delete(vells[0]); }
+  return p;
+}
 const codiGruix = () => gx.codi || (gx.codi = GX_JS.reduce((p, u) => p.then(() => new Promise((ok, ko) => {
   const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.append(sc);
 })), Promise.resolve()).catch((e) => { gx.codi = null; throw e; }));
@@ -703,7 +728,7 @@ function demanaGruix() {
   const clau = gx.vol; gx.ocupat = true; gx.falla = false;
   if (mapa.getLayer('gruix')) { mapa.setPaintProperty('gruix', 'raster-opacity', 0.35); }   // el que es veu és d'un altre dia
   llegenda();
-  codiGruix().then(() => window.Gruix.imatge({ mapa: E.actual.mapa, petit: MOBIL, dia: clau === 'avui' ? null : clau })).then((r) => {
+  calculaGruix(clau).then((r) => {
     posaGruix(r); gx.fet = clau; gx.r = r; mapa.setPaintProperty('gruix', 'raster-opacity', 0.85);
   }).catch((e) => {
     console.warn('gruix 3D', e); gx.fet = null; gx.r = null; gx.falla = true;
@@ -724,7 +749,7 @@ function llegendaGruix(nota) {
       ' <span>En un punt, l\'error mitjà és d\'uns ' + nf(r.error) + '\u00a0cm.</span> <span>No diu res del perill d\'allaus.</span>');
 }
 function refesNeu() {
-  versioNeu++; const a = mou && mou.actiu(); if (a && a.refes) { a.refes(); return; }   // mentre l'hivern es mou, la capa que es veu
+  versioNeu++; if (compara) { compara.refes(); } const a = mou && mou.actiu(); if (a && a.refes) { a.refes(); return; }   // mentre l'hivern es mou, la capa que es veu
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(E.clau)]); }
 }
 function llegenda() {
@@ -868,7 +893,7 @@ function carregaRegio(R) {
     Object.values((idx && idx.temporades) || {}).forEach((l) => l.forEach((f) => {
       if (f.f && !f.ara && !f.amaga) { setmanes[f.d] = [{ url: A + (f.hd || f.f) + '?v=' + (idx.v || 1), limits: idx.limits }]; }
     }));
-    return { R, data: m.data, tapat: pctTapat(act), fora: Object.keys(act.fora || {}).length > 0, foraColor: !!m.fora_color, limits: m.limits, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), setmanes };
+    return { R, data: m.data, tapat: pctTapat(act), fora: Object.keys(act.fora || {}).length > 0, foraColor: !!m.fora_color, limits: m.limits, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), setmanes, idx };
   }).catch(() => null);
 }
 const limitsRegio = {};
@@ -908,7 +933,8 @@ function pintaBarres() {
 }
 // Al mòbil no hi caben totes: el dia triat (d'entrada, l'últim) sempre a la vista, sense moure la pàgina
 function barraActiva() {
-  const cont = $('n3-barres');
+  const cont = $('n3-barres'); if (punt) { punt.tanca(); }   // la fitxa oberta era d'un altre dia
+
   [...cont.children].forEach((b, i) => { const d = E.dates[i], act = !!d && (d.ara ? E.clau === 'avui' : E.clau === d.d); b.classList.toggle('activa', act); b.setAttribute('aria-pressed', act); });
   const a = cont.querySelector('.activa') || (E.dates.some((d) => d.ara) ? cont.lastElementChild : cont.firstElementChild);
   if (a && cont.scrollWidth > cont.clientWidth) {
@@ -937,8 +963,9 @@ function posaDia(d) {
 function oblida(clau) { if (clau !== 'avui' && capes[clau]) { delete capes[clau]; avisaTots({ tipus: 'oblida', clau }); } }
 function triaData(d) {
   if (!d) { return Promise.resolve(); }
+  if (compara) { compara.posaData('b', d.setmana || d.d); return Promise.resolve(); }   // mentre es compara, tocar una barra canvia la data de la dreta
   const clau = posaDia(d);
-  E.clau = clau; oblidaNeu();
+  E.clau = clau; E.setmanal = d.setmanal ? clau : null; oblidaNeu();
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
     ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + datesRegions() + ' · 20\u00a0m'
@@ -949,6 +976,30 @@ function triaData(d) {
   barraActiva(); desaURL();
   return ruta && ruta.clau !== clau ? carregaRuta(ruta.text, true) : Promise.resolve();   // la neu sota la ruta, del dia triat
 }
+// ---------- Compara dues dates amb una cortina (neu3d-compara.js, es carrega quan es demana) ----------
+let compara = null, comparaVol = 0;
+async function obreCompara(inici) {
+  const casella = $('n3-cmp'), torn = ++comparaVol;
+  const abans = E.clau; casella.checked = true; if (mou) { await mou.tanca(); if (torn !== comparaVol) { return; } } aturaGir();
+  if (E.capa !== 'cap') { const q = document.querySelector('input[name="n3-capa"][value="cap"]'); q.checked = true; E.capa = 'cap'; aplicaCapa(); }
+  let nova = null;
+  try {
+    const m = await import('./neu3d-compara.js?v=1');
+    if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava
+    if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
+    // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
+    nova = m.creaCompara({ mapa, caixa, E, capes, enviaCapa, oblida: (clau) => avisaTots({ tipus: 'oblida', clau }), urlNeu, lleuger: (si) => posaNivell(si ? fluid.nivell : 0), detall: detallCompara, canviant: () => canviant, LANG, MOBIL, reduit,
+      dataL, nfL, nota: $('n3-cmp-nota'), canvia: (data) => { if (data) { oblidaNeu(); if (punt) { punt.tanca(); } } desaURL(); }, minVist: 0.9 }, inici || { a: abans === 'avui' ? null : abans });
+  } catch (e) { console.warn('compara 3D', e); if (torn !== comparaVol) { return; } }
+  if (!nova) { casella.checked = false; $('n3-cmp-nota').textContent = tx('Ara no es poden comparar dues dates.'); $('n3-cmp-nota').hidden = false; return; }
+  compara = nova; if (punt) { punt.tanca(); } desaURL();
+}
+function tancaCompara() {
+  comparaVol++; $('n3-cmp').checked = false;
+  if (!compara) { return; }
+  const c = compara; compara = null; c.tanca(); if (punt) { punt.tanca(); } desaURL();
+}
+$('n3-cmp').addEventListener('change', (e) => { if (!e.target.checked) { tancaCompara(); } else if (mapa && mapa.getLayer('cims0')) { obreCompara(); } else { e.target.checked = false; } });
 // ---------- L'hivern en moviment i el vol sobre la ruta (neu3d-moviment.js) ----------
 let mou = null, demanantMou = null;
 function moviment() {
@@ -972,7 +1023,7 @@ async function zonesDe(punts) {
   const px = cx.getImageData(0, 0, c.width, c.height).data, l = h.limits, y1 = mercY(l[1][0]), y0 = mercY(l[0][0]);
   return punts.map((p) => { const x = Math.floor((p.lon - l[0][1]) / (l[1][1] - l[0][1]) * c.width), y = Math.floor((y1 - mercY(p.lat)) / (y1 - y0) * c.height); return x >= 0 && y >= 0 && x < c.width && y < c.height ? px[(y * c.width + x) * 4 + 2] : 0; });
 }
-const obreMou = (b, fes) => { if (!mapa || b.getAttribute('aria-busy')) { return; } aturaGir(); b.setAttribute('aria-busy', 'true'); moviment().then(fes).catch((e) => { console.warn('moviment 3D', e); if (mou) { mou.tanca(); } }).then(() => b.removeAttribute('aria-busy')); };
+const obreMou = (b, fes) => { if (!mapa || b.getAttribute('aria-busy')) { return; } tancaCompara(); if (punt) { punt.tanca(); } aturaGir(); b.setAttribute('aria-busy', 'true'); moviment().then(fes).catch((e) => { console.warn('moviment 3D', e); if (mou) { mou.tanca(); } }).then(() => b.removeAttribute('aria-busy')); };
 $('n3-play').addEventListener('click', () => { if (E.dates.length > 1) { obreMou($('n3-play'), (M) => M.hivern(E.dates, $('n3-play'))); } });
 $('n3-vola').addEventListener('click', () => obreMou($('n3-vola'), (M) => M.vol($('n3-vola'))));
 // Tria d'hivern: canvia les barres; el mapa no canvia fins que no se'n tria un dia o es reprodueix
@@ -1009,6 +1060,7 @@ function desaURL() {
   if (E.clau !== 'avui') { hs += '&d=' + E.clau; }
   if (E.fons !== 'orto') { hs += '&f=' + E.fons; }   // per defecte, l'ortofoto de l'ICGC
   if (E.capa !== 'cap') { hs += '&c=' + E.capa; }
+  if (compara) { const k = compara.estat; hs += '&cmp=' + k.a + ',' + k.b + ',' + k.p; }
   try { history.replaceState(null, '', hs); } catch (e) { /* massa canvis seguits: es desa al pròxim moviment */ }
 }
 $('n3-comparteix').addEventListener('click', () => {
@@ -1033,6 +1085,8 @@ function llegeixURL() {
   if (p.d && /^\d{4}-\d\d-\d\d$/.test(p.d)) { out.clau = p.d; }
   if (p.f === 'orto' || p.f === 'topo' || p.f === 'relleu') { out.fons = p.f; }
   if (p.c === 'sol' || p.c === 'gruix') { out.capa = p.c; }
+  const k = /^(\d{4}-\d\d-\d\d),(\d{4}-\d\d-\d\d)(?:,(\d{1,3}))?$/.exec(p.cmp || '');
+  if (k) { out.cmp = { a: k[1], b: k[2], p: k[3] ? Math.min(95, Math.max(5, Number(k[3]))) / 100 : undefined }; }
   if (out.lat != null && !out.nom) { const l = LLOCS.concat(LLOCS_REGIONS, CIMS_VISTA).find((x) => Math.abs(x.lat - out.lat) < 2e-3 && Math.abs(x.lon - out.lon) < 2e-3); if (l) { out.nom = l.nom; } }
   return out;
 }
@@ -1265,6 +1319,7 @@ let popCam = null;
 // Els fulls del mòbil pengen de la pàgina i, a pantalla completa, quedarien sota el mapa: allà, la finestreta del mapa
 const ambFull = () => !!(window.fullApp && window.fullApp.actiu()) && !document.fullscreenElement && !document.webkitFullscreenElement && !document.querySelector('.maplibregl-pseudo-fullscreen');
 function obreCam(f) {
+  if (punt) { punt.tanca(); }
   const pr = f.properties, enl = String(pr.enl || '').split(',').filter(Boolean).map(Number).map((i) => CAMS_ENLLAC[i]);
   let h = '';
   if (pr.tipus === '4e') {
@@ -1330,7 +1385,7 @@ function fitxaDe(d, lat, lon) {
   Object.keys(d.cims).forEach((id) => { const c = d.cims[id], x = distM({ lat, lon }, c); if (x < dm) { dm = x; mill = Object.assign({ id }, c); } });
   return mill;
 }
-function htmlCim(c, L, estat, data, and) {
+function htmlCim(c, L, estat, data, and, gruix) {
   const alt = c[3] != null ? nfL(c[3]) + '\u00a0m' : '';
   let h = '<div class="n3-cim-cap"><b class="n3-cim-nom">' + escH(L ? L.nom : c[0]) + '</b>' + (alt ? '<span class="n3-cim-alt">' + alt + '</span>' : '') + '</div>';
   if (L && L.pct != null) {
@@ -1341,8 +1396,11 @@ function htmlCim(c, L, estat, data, and) {
   const files = [];
   if (estat !== undefined) { files.push([CT.kCim, estat === 'pendent' ? '<span class="n3-cim-calc">' + CT.calcula + '</span>' : estat && CT.estat[estat] ? '<i class="n3-cim-estat e-' + estat + '"></i>' + CT.estat[estat === 'nuvol' && and && and.fora && !and.foraColor ? 'nuvolFora' : estat] : CT.fora]); }
   if (L && L.habitual && L.habitual.judici && CT.hab[L.habitual.judici]) { files.push([CT.kHab, CT.hab[L.habitual.judici]]); }
+  if (gruix) { files.push([gruix.fila.nom, gruix.fila.val]); }
   if (files.length) { h += '<dl class="n3-cim-files">' + files.map((f) => '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>').join('') + '</dl>'; }
+  if (gruix && gruix.fila.nota) { h += '<small class="n3-cim-data">' + gruix.fila.nota + '</small>'; }
   if (data) { h += '<small class="n3-cim-data">' + (window.quanImatge && !window.quanImatge(data).avui ? CT.ult + ' · ' : '') + CT.img + dataL(data) + '</small>'; }
+  if (gruix) { h += gruix.peu; }
   h += L
     ? '<a class="n3-cim-enl boto" href="' + CT.pagina + L.id + '.html">' + CT.fitxa + ' →</a>'
     : and ? '<a class="n3-cim-enl n3-cim-enl-sec" href="' + (LANG === 'ca' ? '' : LANG + '/') + and.R.carpeta + '/">' + tx(and.R.frase) + ' →</a>'
@@ -1360,10 +1418,12 @@ async function obreCim(f) {
   const data = L && d.data ? d.data : and ? and.data : E.avuiData;
   let estat = L ? (L.cim || null) : 'pendent';
   const el = document.createElement('div'); el.className = 'n3-cim';
-  const pinta = () => { el.innerHTML = htmlCim(c, L, estat, data, and); };
+  let gruix = null;
+  const pinta = () => { el.innerHTML = htmlCim(c, L, estat, data, and, gruix); };
   pinta();
   if (popCim) { popCim.remove(); popCim = null; }
   if (popCam) { popCam.remove(); popCam = null; }
+  if (punt) { punt.tanca(); }
   if (ambFull()) {
     window.fullApp.obre(el, { titol: L ? L.nom : c[0], classe: 'fa-full-cim', enTancar: desaURL });
     // El cim, a la part de dalt del mapa: que no quedi sota el full
@@ -1378,6 +1438,58 @@ async function obreCim(f) {
     try { const r = await demanaPerfil([{ lat, lon }], 'avui'); estat = r && r[0] ? r[0].neu : null; } catch (e) { estat = undefined; }
     if (toc === tocCim) { pinta(); }
   }
+  // Gruix estimat: als cims amb pàgina, el de la pàgina (els mateixos punts del voltant del cim, dades/gruix/llocs.json); als altres, el del
+  // píxel del mapa de gruix. Fora del Pirineu català i d'Andorra no es
+  // calcula: només surt si el mapa n'hi pinta (la franja just a l'altra banda del límit)
+  if (!L && estat == null) { return; }
+  const seu = L || !and || and.R.carpeta === 'andorra';
+  try {
+    const m = await import(JS_PUNT), cx = { LANG, dataL, nfL }, peu = m.peuAllaus(cx, and && (await allausDe(and.R.carpeta)), true);
+    const posa = (v) => { if (toc === tocCim) { gruix = { fila: m.filaGruix(v, cx), peu }; pinta(); } };
+    if (seu) { posa('pendent'); }
+    gruixCim(L, lat, lon).then((v) => { if (v || seu) { posa(v || 'no'); } }, (e) => { console.warn('gruix del cim', e); if (seu) { posa('falla'); } });
+  } catch (e) { console.warn('gruix del cim', e); }
+}
+let llocsGruix = null;
+async function gruixCim(L, lat, lon) {
+  if (L) {
+    await codiGruix();
+    const d = await (llocsGruix || (llocsGruix = json('dades/gruix/llocs.json').catch((e) => { llocsGruix = null; throw e; }))), x = d.llocs[L.id];
+    if (x) { const g = (await window.Gruix.llocs(d.data, x.lat, x.lon, [x.p])).grups[0]; return { ...g, g: Math.round(g.g / 5) * 5, pagina: true }; }
+  }
+  return (await calculaGruix('avui')).punt(lat, lon);
+}
+// La font oficial d'allaus d'una altra regió (dades/regions.geojson)
+const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
+
+// ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
+const JS_PUNT = './neu3d-punt.js?v=1';
+let punt = null, puntVol = 0;
+async function obrePunt(ll) {
+  const torn = ++puntVol;
+  if (!punt) {
+    let m; try { m = await import(JS_PUNT); } catch (e) { console.warn('punt 3D', e); return; }
+    punt = punt || m.creaPunt({ ml, mapa, E, LANG, reduit, json, demanaPerfil, calculaGruix, tx, dataL, nfL, escH, ult: CT.ult, ambFull, desaURL,
+      tanca: () => { tocCim++; if (popCim) { popCim.remove(); popCim = null; } if (popCam) { popCam.remove(); popCam = null; } },
+      dates: () => (compara ? [compara.estat.a, compara.estat.b].map((d) => ({ dia: d, clau: 'cmp-' + d })) : E.clau === 'avui' ? [{ clau: 'avui' }] : [{ dia: E.clau, clau: E.clau, imatge: E.setmanal !== E.clau }]) });
+  }
+  if (torn === puntVol) { punt.obre(ll); }
+}
+function activaTocPunt() {
+  const damunt = ['cams', ...NIVELLS.map((n, k) => 'cims' + k)];
+  let espera = 0;
+  mapa.on('click', (e) => {
+    clearTimeout(espera);
+    if (mapa.queryRenderedFeatures(e.point, { layers: damunt.filter((id) => mapa.getLayer(id)) }).length) { return; }   // un cim o una webcam ja tenen la seva fitxa
+    // El cel no és cap punt: el lloc que en surt no torna a caure on s'ha tocat
+    const q = mapa.project(e.lngLat); if (Math.hypot(q.x - e.point.x, q.y - e.point.y) > 24) { return; }
+    aturaGir();
+    // Amb la ruta volant, el toc només la para; amb l'hivern en moviment, el para i obre la fitxa del dia que es veu
+    const a = mou && mou.actiu(); if (a) { if (a.tipus === 'vol') { return; } a.para(); }
+    // Al mòbil, un moment d'espera: si és un doble toc, el mapa s'apropa i no s'obre cap fitxa
+    if (ambFull()) { espera = setTimeout(() => obrePunt(e.lngLat), 300); } else { obrePunt(e.lngLat); }
+  });
+  mapa.on('dblclick', () => clearTimeout(espera)); mapa.on('movestart', () => clearTimeout(espera));
 }
 function activaTocCims() {
   const capesC = NIVELLS.map((n, k) => 'cims' + k);

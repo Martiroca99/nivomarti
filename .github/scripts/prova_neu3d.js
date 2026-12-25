@@ -28,7 +28,7 @@ const s = llegeix('neu3d.js'), ini = s.indexOf('const NUCLIS = '), fi = s.indexO
 assert(ini > 0 && fi > ini, 'no trobo la cua de tessel·les a neu3d.js');
 const obrers = [];
 class Worker { constructor() { this.rebuts = []; obrers.push(this); } postMessage(m) { this.rebuts.push(m); } }
-const q3 = vm.createContext({ Worker, URL, DOMException, Map, Array, Promise, navigator: { hardwareConcurrency: 8 }, MOBIL: false, avisos: [], E: { clau: 'avui' }, avisRelleu() { q3.avisos.push('relleu'); }, setTimeout() {}, clearTimeout() {} });
+const q3 = vm.createContext({ Worker, URL, DOMException, Map, Array, Promise, navigator: { hardwareConcurrency: 8 }, MOBIL: false, avisos: [], E: { clau: 'avui' }, compara: null, avisRelleu() { q3.avisos.push('relleu'); }, setTimeout() {}, clearTimeout() {} });
 vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\navisNeu = () => avisos.push("neu"); globalThis.demana = demanaTessela;', q3);
 
 (async () => {
@@ -69,6 +69,7 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   { const diu = (d) => { const c = demana(d.url); if (d.anulla) { c.abort(); } const o = obrers.find((w) => w.rebuts.length && w.rebuts.at(-1).url === d.url); q3.avisos.length = 0; o.onmessage({ data: { id: o.rebuts.at(-1).id, bm: 'ok', ...d.resp } }); return q3.avisos.join(); };
     assert.strictEqual(diu({ url: 'neu://avui/real0/13/1/1', resp: { faltaNeu: true } }), 'neu'); assert.strictEqual(diu({ url: 'neu://avui/real0/13/2/2', resp: { faltaNeu: true }, anulla: true }), '');
     assert.strictEqual(diu({ url: 'neu://2026-12-06/real0/13/4/4', resp: { faltaNeu: true } }), '', 'una data que ja no es mira no avisa');
+    q3.compara = {}; assert.strictEqual(diu({ url: 'neu://cmp-2026-12-06/real0/13/5/5', resp: { faltaNeu: true } }), 'neu', 'amb la cortina oberta, la neu que falta també es diu'); q3.compara = null;
     assert.strictEqual(diu({ url: 'dem://10/1/1', resp: { faltaRelleu: true } }), 'relleu'); assert.strictEqual(diu({ url: 'dem://10/2/2', resp: { error: 'dem 503' } }), 'relleu');
     assert.strictEqual(diu({ url: 'neu://avui/real0/13/3/3', resp: {} }), ''); await new Promise((ok) => setImmediate(ok)); }
   // «Gira sola»: Safari només deixa canviar l'enllaç 100 cops cada 10 s; i amb un full obert no es toca
@@ -77,6 +78,59 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   obrers.forEach((o) => { o.rebuts.length = 0; });
   demana('dem://13/4131/3021'); demana('neu://avui/real0@1,2/14/8262/6043'); demana('neu://avui/real0/13/4131/3021');
   assert.deepStrictEqual(obrers.map((o) => o.rebuts.length).sort(), [0, 0, 3]);
+  // ---------- La cortina (neu3d-compara.js) i la fitxa del punt (neu3d-punt.js) ----------
+  // La cortina s'agafa a peces internes de MapLibre: si una versió nova les canvia, s'ha de saber aquí i no al mapa
+  const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
+  for (const x of ['.renderToTexture=new ', '_renderableTiles', '_stacks.length-1', '_prevRenderedToTexture', 'prepareForRender(', '.bindFramebuffer.set(null)']) {
+    assert(lib.includes(x), 'MapLibre ja no té «' + x + '»: la cortina del mapa 3D (posaRetall, neu3d-compara.js) s\'ha de revisar');
+  }
+  const modul = (f, noms) => vm.runInNewContext(llegeix(f).replace(/^export /gm, '') + '\n({ ' + noms + ' })', { console });
+  const { posaRetall } = modul('neu3d-compara.js', 'posaRetall');
+  {
+    const fets = [], gl = { SCISSOR_TEST: 1, actiu: false, enable() { gl.actiu = true; }, disable() { gl.actiu = false; }, scissor(...a) { gl.caixa = a; } };
+    // Com MapLibre: cada pila de capes planes es dibuixa quan arriba una capa que no ho és
+    class Rtt {
+      prepareForRender() { this._stacks = []; this._prevRenderedToTexture = false; this._renderableTiles = ['p']; }
+      renderLayer(plana) {
+        if (plana) { if (!this._prevRenderedToTexture) { this._stacks.push([]); } this._prevRenderedToTexture = true; return true; }
+        if (this._prevRenderedToTexture) {
+          this._prevRenderedToTexture = false; p.context.bindFramebuffer.set('textura'); assert(!gl.actiu, 'la textura del relleu no s\'ha de retallar');
+          p.context.bindFramebuffer.set(null); fets.push([this._stacks.length - 1, this._renderableTiles.length, gl.actiu && gl.caixa.join()]);
+        }
+        return false;
+      }
+    }
+    class Fb { set(v) { this.v = v; } }
+    class Pintor { render() { const r = this.renderToTexture; r.prepareForRender(); [1, 1, 0, 1, 1, 0, 0].forEach((q) => r.renderLayer(q)); } }
+    const p = new Pintor(); Object.assign(p, { width: 1000, height: 600, context: { gl, bindFramebuffer: new Fb() }, renderToTexture: new Rtt() });
+    const retall = { p: 0.3, nomes: false }, treu = posaRetall({ painter: p }, retall), passa = () => { fets.length = 0; p.render(); assert(!gl.actiu, 'el retall no pot quedar engegat'); return JSON.stringify(fets); };
+    assert(passa() === '[[0,1,"300,0,700,600"],[1,1,"0,0,300,600"]]', 'la data de la dreta va a la dreta de la línia i la de l\'esquerra, a l\'esquerra: ' + JSON.stringify(fets));
+    p.renderToTexture = new Rtt();   // MapLibre en fa un de nou quan s'exagera el relleu
+    assert(passa().includes('"0,0,300,600"'), 'la cortina ha de seguir quan canvia el relleu');
+    retall.nomes = true;
+    assert(passa() === '[[0,1,false],[1,0,false]]', 'en mode lleuger, mentre et mous només es dibuixa la dreta: ' + JSON.stringify(fets));
+    treu(); retall.nomes = false;
+    assert(passa() === '[[0,1,false],[1,1,false]]' && !Object.keys(p).includes('render'), 'en tancar la comparació, MapLibre ha de quedar com era');
+    assert(posaRetall({ painter: {} }, retall) === null, 'sense les peces de MapLibre, no hi ha cortina');
+  }
+  {
+    const { filaGruix, peuAllaus } = modul('neu3d-punt.js', 'filaGruix, peuAllaus');
+    for (const LANG of ['ca', 'es', 'en']) {
+      const c = { LANG, nfL: String, dataL: () => '15 des.' }, f = (v) => filaGruix(v, c).val + '|' + filaGruix(v, c).nota;
+      const v = { g: 33, vist: 1, nou: false, p10: 10, p90: 75, alt: 2300 };
+      assert(/35\u00a0cm/.test(f(v)) && /10 .* 75\u00a0cm/.test(f(v)), LANG + ': el gruix porta sempre el marge');
+      assert(!/undefined|\{|\.\./.test(f(v) + f({ ...v, nou: true, data: 'x' }) + f({ ...v, g: 0 }) + f('no') + f('falla') + f('pendent') + peuAllaus(c, '', true)), LANG + ': falta un text');
+      // Per què és menys fiable: els mateixos motius, amb les mateixes paraules, que la fitxa dels mapes 2D (MOTIUS, gruix.js, i les traduccions)
+      const mots = vm.runInNewContext('(' + /var MOTIUS = (\{[\s\S]*?\});/.exec(fs.readFileSync('gruix.js', 'utf8'))[1] + ')'), trad = LANG === 'ca' ? null : JSON.parse(fs.readFileSync('i18n/' + LANG + '.json', 'utf8'));
+      const net = (x) => x.replace(/\u00a0/g, ' '), busca = (o, k) => { for (const q of Object.keys(o)) { if (net(q) === k) { return o[q]; } if (o[q] && typeof o[q] === 'object') { const r = busca(o[q], k); if (r) { return r; } } } return null; };
+      Object.keys(mots).forEach((k) => { const vol = trad ? busca(trad, net(mots[k])) : mots[k]; assert(vol && net(f({ ...v, mot: +k })).includes(net(vol)), LANG + ': motiu ' + k + ' diferent del mapa 2D: ' + vol); });
+      assert(/BETA/.test(filaGruix(v, c).nom), LANG + ': el gruix és una estimació i ho ha de dir');
+      assert(peuAllaus(c).includes('bpa.icgc.cat') && peuAllaus(c).includes('Geoindex-Allaus'), LANG + ': les allaus remeten a l\'ICGC');
+      assert(peuAllaus(c, '<a href="https://www.meteo.ad/estatneu">x</a>').includes('meteo.ad') && !peuAllaus(c, 'x').includes('bpa.icgc.cat'), LANG + ': una altra regió porta la seva font');
+    }
+    const v = /punt\.js\?v=\d+/.exec(llegeix('neu3d-punt.js'))[0];
+    assert(llegeix('index.html').includes("'" + v + "'"), 'neu3d-punt.js ha de baixar el mateix ' + v + ' que la portada');
+  }
   // Fluïdesa: mentre et mous, malla de 64 i repintats espaiats; en parar, tot sencer i res pendent
   {
     const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
@@ -133,6 +187,7 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     { const font = {}; let rang = null; Object.assign(mapa, { getSource: () => font, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); g2.x.ajustaHD();
       const vol = Math.round(g2.x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15); }
     g2.x.aturaDetall(); assert.strictEqual(g2.x.detall.actiu, false);
+    assert(/function demanaDetall\(\) \{[\s\S]{0,300}\|\| comparant \|\|/.test(s) && /const FORA = \{ 'orto-hd': 1/.test(fs.readFileSync('neu3d-compara.js', 'utf8')), 'amb la cortina oberta no hi ha d\'haver detall en repòs');
   }
-  console.log('Mapa 3D, relleu, cua de tessel·les i fluïdesa: correcte');
+  console.log('Mapa 3D, relleu, cua de tessel·les, cortina i fluïdesa: correcte');
 })().catch((e) => { console.error(e); process.exit(1); });
