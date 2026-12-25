@@ -701,7 +701,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="parametres">
     <summary>Com funciona la vista 3D</summary>
     <ul>
-      <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. En groc, el que tapaven els núvols.</li>
+      <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. On hi havia núvols o la imatge no arriba, s'hi veu l'ortofoto tal com és, i es diu sota la data: allà no se sap si hi ha neu.</li>
       <li><b>Setmanes anteriors:</b> els mapes setmanals de «La temporada setmana a setmana» (portada): per a cada píxel, l'última observació sense núvols dels 14 dies anteriors, amb una resolució d'uns 150 m. Per això són més borrosos que l'última imatge.</li>
       <li><b>Altres regions:</b> la neu és la mateixa que a les pàgines d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a> i la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
       <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
@@ -737,6 +737,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=68" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=72" onerror="n3SensePrograma()"></script>
 </body>
 </html>
