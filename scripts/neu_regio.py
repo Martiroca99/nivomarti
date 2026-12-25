@@ -301,7 +301,7 @@ def timelapse(anys, avui, serie):
                     os.remove(os.path.join(carpeta, f))
         if os.path.exists(os.path.join(D_TL, 'imatges.json')):
             os.remove(os.path.join(D_TL, 'imatges.json'))
-    idx.update({'v': empremta(json.dumps([lim, web.VERSIO_MASCARA]).encode()), 'm': web.VERSIO_MASCARA, 'finestra': FINESTRA, 'mida': [ample // 2, alt // 2], 'mida_hd': [ample, alt], 'limits': lim,
+    idx.update({'v': empremta(json.dumps([lim, web.VERSIO_MASCARA, motor.NUVOL_VERD]).encode()), 'm': web.VERSIO_MASCARA, 'finestra': FINESTRA, 'mida': [ample // 2, alt // 2], 'mida_hd': [ample, alt], 'limits': lim,
                 'fons': 'dades/timelapse/fons.jpg', 'fons_hd': 'dades/timelapse/fons_hd.jpg'})
     zona, _ = neu_punt.rasteritza_zones(web.llegeix(F_ZONES, None), lim, (ample, alt))
     area = neu_punt.area_fila_km2(lim, (ample, alt))[:, None]

@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-25T11:28:54Z",
- "signatura": "a78152373dd22c87",
+ "generat": "2026-12-25T11:32:02Z",
+ "signatura": "485227098cc94b44",
  "limits": [
   [
    42.3822,
@@ -95,9 +95,9 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 150262,
-  "poques_dades": 32,
-  "ambit": 153750
+  "amb_mediana": 153179,
+  "poques_dades": 2,
+  "ambit": 154580
  },
  "anomalia": {
   "data": "2026-12-15",
@@ -117,49 +117,49 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 500.4,
-    "poc_habitual": 17.7,
-    "com_sempre": 624.6,
+    "falta": 444.9,
+    "poc_habitual": 1.5,
+    "com_sempre": 658.6,
     "no_vist": 0.0,
-    "habitual": 1032.5,
-    "neu_avui": 665.1,
-    "ambit": 2710.1
+    "habitual": 1020.7,
+    "neu_avui": 673.6,
+    "ambit": 2724.5
    },
    "Jacetània": {
-    "falta": 83.8,
-    "poc_habitual": 1.2,
-    "com_sempre": 146.1,
+    "falta": 76.6,
+    "poc_habitual": 0.3,
+    "com_sempre": 156.5,
     "no_vist": 0.0,
-    "habitual": 189.0,
-    "neu_avui": 156.2,
-    "ambit": 436.0
+    "habitual": 185.2,
+    "neu_avui": 164.7,
+    "ambit": 450.0
    },
    "Alt Gàllego": {
-    "falta": 93.7,
-    "poc_habitual": 2.2,
-    "com_sempre": 152.4,
+    "falta": 80.4,
+    "poc_habitual": 0.2,
+    "com_sempre": 155.8,
     "no_vist": 0.0,
-    "habitual": 233.9,
+    "habitual": 222.4,
     "neu_avui": 157.9,
     "ambit": 414.4
    },
    "Sobrarb": {
-    "falta": 182.0,
-    "poc_habitual": 8.1,
-    "com_sempre": 198.9,
+    "falta": 154.9,
+    "poc_habitual": 0.8,
+    "com_sempre": 210.4,
     "no_vist": 0.0,
-    "habitual": 357.2,
+    "habitual": 349.3,
     "neu_avui": 214.6,
     "ambit": 1022.0
    },
    "Ribagorça": {
-    "falta": 141.0,
-    "poc_habitual": 6.2,
-    "com_sempre": 127.3,
+    "falta": 133.0,
+    "poc_habitual": 0.3,
+    "com_sempre": 135.9,
     "no_vist": 0.0,
-    "habitual": 252.4,
+    "habitual": 263.9,
     "neu_avui": 136.4,
-    "ambit": 837.8
+    "ambit": 838.2
    }
   }
  },

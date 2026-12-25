@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-25T10:46:42Z",
- "signatura": "fde6ce9c47ca1399",
+ "generat": "2026-12-25T11:31:42Z",
+ "signatura": "3a09f463a3175e9f",
  "limits": [
   [
    42.41987,
@@ -97,7 +97,7 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 320750,
+  "amb_mediana": 320700,
   "poques_dades": 0,
   "ambit": 321928
  },
@@ -120,18 +120,18 @@
   "n_temporades": 10,
   "km2": {
    "Tota l'àrea": {
-    "falta": 1.9,
-    "poc_habitual": 29.1,
-    "com_sempre": 280.8,
+    "falta": 1.8,
+    "poc_habitual": 29.5,
+    "com_sempre": 280.1,
     "no_vist": 0.0,
-    "habitual": 229.4,
+    "habitual": 229.0,
     "neu_avui": 350.2,
     "ambit": 469.0
    },
    "Canillo": {
     "falta": 0.5,
     "poc_habitual": 2.9,
-    "com_sempre": 91.4,
+    "com_sempre": 91.1,
     "no_vist": 0.0,
     "habitual": 72.7,
     "neu_avui": 105.1,
@@ -149,18 +149,18 @@
    "Ordino": {
     "falta": 0.1,
     "poc_habitual": 4.6,
-    "com_sempre": 58.5,
+    "com_sempre": 58.4,
     "no_vist": 0.0,
-    "habitual": 47.2,
+    "habitual": 47.1,
     "neu_avui": 72.2,
     "ambit": 85.1
    },
    "La Massana": {
     "falta": 0.1,
-    "poc_habitual": 7.8,
-    "com_sempre": 30.4,
+    "poc_habitual": 8.0,
+    "com_sempre": 30.2,
     "no_vist": 0.0,
-    "habitual": 20.8,
+    "habitual": 20.7,
     "neu_avui": 46.9,
     "ambit": 65.0
    },
@@ -185,7 +185,7 @@
    "Escaldes-Engordany": {
     "falta": 0.3,
     "poc_habitual": 2.2,
-    "com_sempre": 29.3,
+    "com_sempre": 29.2,
     "no_vist": 0.0,
     "habitual": 26.5,
     "neu_avui": 35.0,
