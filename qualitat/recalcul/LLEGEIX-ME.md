@@ -82,15 +82,16 @@ hi ha dins del bosc i a l'ombra.
 
 ### Hiverns passats (25-XII-2026)
 
-Tots els dies d'Andorra (des del 2016-17) i de l'Aragó (des del 2017-18, amb la vall d'Astún a dins) estan calculats amb aquesta regla:
+Tots els dies d'Andorra i de la Catalunya Nord i l'Arieja (des del 2016-17), i de l'Aragó (des del 2017-18, amb la vall d'Astún a dins), estan calculats amb aquesta regla:
 
 | Regió | Dies publicats | Canvi mitjà del % nevat | Dies que canvien més d'1 punt | Canvi més gran |
 |---|---|---|---|---|
 | Andorra | 447 -> 480 | -0,5 | 52 | -10,4 (10-II-2019) |
 | Aragó | 217 -> 237 | -0,4 | 14 | -19,6 (21-XII-2021) |
+| Catalunya Nord i Arieja | 322 -> 370 | -0,5 | 41 | -6,8 (7-IV-2021) |
 
 No se'n perd cap. Els dies que canvien més d'1 punt ara s'assemblen més als del costat: la diferència amb la mitjana del dia d'abans i el
-de després (a 11 dies com a molt) baixa de 8,3 a 7,6 punts a Andorra i de 12,2 a 8,5 a l'Aragó. El 21-XII-2021, per exemple, passa del
+de després (a 11 dies com a molt) baixa de 8,3 a 7,6 punts a Andorra i de 12,2 a 8,5 a l'Aragó. A la Catalunya Nord i l'Arieja gairebé no canvia, però el terreny vist passa de mitjana del 74 % al 78 %. El 21-XII-2021, per exemple, passa del
 84,5 % al 64,9 %, entre un 70,0 % i un 61,4 %.
 
 En refer dies passats d'Andorra cal tornar a passar `scripts/gruix_vist.py`: `dades/gruix/vist/` surt dels seus mapes setmanals.
