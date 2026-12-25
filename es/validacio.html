@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=6eba14a3"></script>
+  <script src="i18n/es.js?v=64901ac3"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=992b3758">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
@@ -671,23 +671,23 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Por altitud de la estación</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
       <p class="nota-grafic">Exactitud y kappa de Sentinel-2 por franja de altitud.</p>
-      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>La mayoría de estas omisiones son lecturas de pocos centímetros con el píxel claramente sin nieve: puede ser hierba bajo el sensor o nieve que ya se había fundido alrededor.</span> <span id="n-alt-r2"></span></p></div>
+      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>La mayoría de estas omisiones son lecturas de pocos centímetros con el píxel claramente sin nieve: puede ser hierba bajo el sensor o nieve que ya se había fundido alrededor.</span> <span id="n-alt-r2"></span></p><p class="g-fonts" data-fonts="s2 xema"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Por mes</h3>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
-      <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 y MODIS según el mes. Para Sentinel-2, los meses más difíciles son de diciembre a febrero: el sol está bajo, las umbrías quedan a la sombra todo el día y el viento redistribuye la nieve nueva.</p></div>
+      <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 y MODIS según el mes. Para Sentinel-2, los meses más difíciles son de diciembre a febrero: el sol está bajo, las umbrías quedan a la sombra todo el día y el viento redistribuye la nieve nueva.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)</p></div>
     <div class="grafic"><h3>Según el espesor de nieve</h3>
       <div class="lloc"><canvas id="g-gruix"></canvas></div>
-      <p class="nota-grafic">% de aciertos de Sentinel-2 según el espesor medido en la estación. Los errores se concentran en la nieve de pocos centímetros.</p></div>
+      <p class="nota-grafic">% de aciertos de Sentinel-2 según el espesor medido en la estación. Los errores se concentran en la nieve de pocos centímetros.</p><p class="g-fonts" data-fonts="s2 xema"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Sensibilidad al umbral de espesor</h3>
       <div class="lloc"><canvas id="g-llindar"></canvas></div>
-      <p class="nota-grafic">Kappa según cuántos centímetros hacen falta para decir que hay nieve en el suelo. Entre 1 y 5 cm casi no cambia; a partir de 10 cm baja, porque el satélite también ve la nieve más fina.</p></div>
+      <p class="nota-grafic">Kappa según cuántos centímetros hacen falta para decir que hay nieve en el suelo. Entre 1 y 5 cm casi no cambia; a partir de 10 cm baja, porque el satélite también ve la nieve más fina.</p><p class="g-fonts" data-fonts="s2 xema"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Sensibilidad al umbral de NDSI</h3><div class="ajuda" id="aj-ndsi" hidden><p><b>Qué muestra.</b> Cómo cambiaría el acuerdo con las estaciones (kappa, detección y falsa alarma) si la regla de nieve usara otro umbral de NDSI.</p><p><b>Cómo leerlo.</b> Si la kappa es alta y plana cerca de 0,5 (el valor de la web), el umbral está bien elegido y el resultado apenas depende de él. Bajarlo detecta más nieve pero da más falsas alarmas.</p><p><b>Atención.</b> Solo varía la regla general; las reglas de sombra y de nieve mezclada con roca quedan igual.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-ndsi">Más en el glosario →</a></p></div>
       <div class="lloc"><canvas id="g-ndsi"></canvas></div>
       <p class="nota-grafic">Cómo cambiaría el acuerdo con las estaciones si la regla de nieve usara otro umbral de NDSI (solo la regla general, NDSI e infrarrojo cercano). La web usa 0,5.</p>
-      <p class="nota-grafic" id="n-ndsi-extra"></p></div>
+      <p class="nota-grafic" id="n-ndsi-extra"></p><p class="g-fonts" data-fonts="s2 xema"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Por temporada</h3>
       <div class="lloc"><canvas id="g-temp"></canvas></div>
-      <p class="nota-grafic">Kappa de Sentinel-2 y MODIS en cada temporada. La temporada en curso tiene pocas parejas.</p></div>
+      <p class="nota-grafic">Kappa de Sentinel-2 y MODIS en cada temporada. La temporada en curso tiene pocas parejas.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)</p></div>
   </div>
 
   <h3>De dónde vienen los errores</h3>
@@ -791,11 +791,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/validacio.json" data-camp="generat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/com-funciona.html">Cómo funciona</a> · <a href="es/com-funciona.html#descarrega">Descarga los datos (CSV)</a>
-  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS y VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France y OpenStreetMap · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="validacio.js?v=37" defer></script>

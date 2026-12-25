@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=992b3758">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -1153,23 +1153,30 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     </details>
     <details class="plec mf"><summary><h3 id="dades">Dades i crèdits</h3> <span>D'on venen les imatges, les mesures i els mapes.</span></summary>
   <ul>
-    <li><strong>Sentinel-2</strong> (L1C i L2A harmonitzats): conté dades modificades de Copernicus Sentinel, ESA.</li>
+    <li><strong>Sentinel-2</strong> (L1C i L2A harmonitzats): conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span>.</li>
     <li><strong>Cloud Score+</strong> per a Sentinel-2: Google.</li>
-    <li><strong>MODIS</strong> (MOD10A1, MYD10A1 i albedo) i <strong>VIIRS</strong> (NDSI Snow Cover): NASA.</li>
-    <li><strong>Landsat 4, 5, 7 i 8</strong> (1984-2021): cortesia de l'U.S. Geological Survey / NASA.</li>
-    <li><strong>ERA5-Land</strong>: Copernicus Climate Change Service / ECMWF.</li>
-    <li><strong>ESA WorldCover 2021</strong> (v200): © ESA WorldCover project, CC BY 4.0.</li>
+    <li><strong>MODIS</strong> (<a href="https://doi.org/10.5067/MODIS/MOD10A1.061" target="_blank" rel="noopener">MOD10A1</a> i <a href="https://nsidc.org/data/myd10a1" target="_blank" rel="noopener">MYD10A1</a>, versió 6.1, amb l'albedo): Hall, D. K. i Riggs, G. A. (2021), NASA NSIDC DAAC.</li>
+    <li><strong>VIIRS</strong> (NDSI Snow Cover): Riggs, G. A. i Hall, D. K. (2023), NASA NSIDC DAAC, <a href="https://doi.org/10.5067/UAJGR7WVWDDI" target="_blank" rel="noopener">doi:10.5067/UAJGR7WVWDDI</a>. Imatges servides per NASA GIBS: <span lang="en">We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).</span></li>
+    <li><strong>Landsat 4, 5, 7 i 8</strong> (1984-2021): imatges cortesia de l'U.S. Geological Survey.</li>
+    <li><strong>ERA5-Land</strong> (<a href="https://doi.org/10.24381/cds.e2161bac" target="_blank" rel="noopener">doi:10.24381/cds.e2161bac</a>): conté informació modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span>. Ni la Comissió Europea ni l'ECMWF són responsables de l'ús que es faci de la informació o les dades de Copernicus que conté.</li>
+    <li><strong>ESA WorldCover 2021</strong> (v200): © ESA WorldCover project, conté dades modificades de Copernicus Sentinel (2021) processades pel consorci ESA WorldCover, CC BY 4.0.</li>
+    <li><strong>Rius i llacs</strong> (Global Surface Water): EC JRC/Google.</li>
     <li><strong>Recobriment arbori 2016–2017</strong> (Mapes de variables biofísiques de l'arbrat de Catalunya): ICGC i CREAF, CC BY 4.0.</li>
-    <li><strong>Model digital d'elevacions de 5 m</strong>, àrea d'estudi i zones nivoclimàtiques: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
-    <li><strong>Copernicus DEM GLO-30</strong>: © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, proporcionat sota COPERNICUS per la Unió Europea i l'ESA.</li>
+    <li><strong>Model digital d'elevacions de 5 m</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
+    <li><strong>Límits de les zones nivoclimàtiques</strong> i àrea d'estudi: Institut Cartogràfic i Geològic de Catalunya (ICGC), segons les seves <a href="https://www.icgc.cat/en/ICGC/Public-Information/Transparency/Re-use-information" target="_blank" rel="noopener">condicions generals de reutilització</a>.</li>
+    <li><strong>Copernicus DEM GLO-30</strong>: <span lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</span> Les organitzacions responsables del programa Copernicus no assumeixen cap responsabilitat per l'ús que es faci del Copernicus WorldDEM-30.</li>
+    <li><strong>Altres relleus</strong>: Terrain Tiles al mapa 3D (<span lang="en">EU-DEM, produced using Copernicus data and information funded by the European Union</span>) i SRTM 90 m versió 4 (Jarvis i altres, 2008, CGIAR-CSI) per separar el terreny de més de 1.000 m a les sèries de MODIS i ERA5-Land.</li>
     <li>Processament i visor: <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>.</li>
     <li><strong>Gruix de neu (InfoGruixNEU) i Butlletí de Perill d'Allaus</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
-    <li><strong>Estacions automàtiques (XEMA)</strong>: Servei Meteorològic de Catalunya, via el Portal de Dades Obertes de la Generalitat de Catalunya.</li>
+    <li><strong>Estacions automàtiques (XEMA)</strong>: Servei Meteorològic de Catalunya, <a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">dades obertes de la Generalitat de Catalunya</a>. La data de cada lectura surt al costat de la xifra.</li>
+    <li><strong>Estacions dels voltants</strong>: <a href="https://www.meteo.ad/climatologia" target="_blank" rel="noopener">Servei Meteorològic Nacional d'Andorra</a>; <a href="https://meteo.data.gouv.fr/" target="_blank" rel="noopener">Météo-France</a> (Licence Ouverte 2.0); © AEMET; Confederació Hidrogràfica de l'Ebre (SAIH).</li>
+    <li><strong>Límits de l'Aragó, la Catalunya Nord, l'Arieja i Andorra</strong>: zones d'<a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a> (CC0) i © col·laboradors d'OpenStreetMap, Overture Maps Foundation (ODbL).</li>
     <li><strong>Embassaments</strong>: Agència Catalana de l'Aigua (ACA), dades obertes.</li>
     <li><strong>Model meteorològic</strong>: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0.</li>
-    <li><strong>Webcams</strong>: Projecte 4 Estacions, CC BY-SA 4.0. Panoràmiques 360° (Roundshot) de cada estació d'esquí i càmeres de TV3 (3Cat): només enllaçades, sense copiar-ne la imatge.</li>
-    <li><strong>Mapa interactiu</strong>: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>; fons topogràfic i ortofoto © ICGC, i © OpenStreetMap i OpenTopoMap (CC BY-SA). Cims, pistes, camins i refugis: © OpenStreetMap (ODbL).</li>
-    <li><strong>Gràfics</strong>: <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
+    <li><strong>Webcams</strong>: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a>, CC BY-NC-SA 4.0. Panoràmiques 360° (Roundshot) de cada estació d'esquí i càmeres de TV3 (3Cat): només enllaçades, sense copiar-ne la imatge.</li>
+    <li><strong>Mapes de fons</strong>: topogràfic i ortofoto de l'Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0. Fora de Catalunya, el topogràfic és © OpenMapTiles i © col·laboradors d'OpenStreetMap (ODbL), i l'ortofoto, <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (<span lang="en">contains modified Copernicus Sentinel data</span>) i PNOA, CC BY 4.0 scne.es. També OpenTopoMap (CC BY-SA).</li>
+    <li><strong>Cims, pistes, camins i refugis</strong>: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© col·laboradors d'OpenStreetMap</a> (ODbL). Al planificador de rutes, també waymarkedtrails.org (CC BY-SA 3.0) i www.opensnowmap.org (CC BY-SA).</li>
+    <li><strong>Mapes i gràfics</strong>, fets amb <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>, <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre</a> i <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
   </ul>
     </details>
   </div>
@@ -1183,11 +1190,11 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> ·
   Visor fet amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>
-  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
+  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS i VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France i OpenStreetMap · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

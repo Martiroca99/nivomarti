@@ -47,7 +47,8 @@ Roca Camps, M. (2026). *La neu en xifres: superfície nevada del Pirineu de Cata
 snow cover of the Catalan Pyrenees] (method v2.0) [website and dataset]. https://laneuenxifres.cat/
 
 See also [`CITATION.cff`](CITATION.cff). Please cite the original data sources too
-(Copernicus, NASA, ECMWF, Meteocat, ICGC).
+(Copernicus, NASA, USGS, ECMWF, Meteocat, ICGC, Météo-France, OpenStreetMap…): exact wording per source in
+[`i18n/credits.json`](i18n/credits.json) and at https://laneuenxifres.cat/en/com-funciona.html#dades
 
 ## Licence
 

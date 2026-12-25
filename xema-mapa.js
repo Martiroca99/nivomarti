@@ -21,7 +21,6 @@
   var ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
   var VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json';
   var VEINES_VELL_H = 36, VEINES_MASSA_VELL_H = 72;   // les dades arriben un cop al dia: esvaïdes a partir de 36 h i fora a partir de 72
-  var FONTS = { icgc: 'Institut Cartogràfic i Geològic de Catalunya (InfoGruixNEU).', mf: 'Météo-France.', aemet: '© AEMET.', che: 'Confederació Hidrogràfica de l\'Ebre (SAIH).' };
   var SEMPRE = ['pastuira', '66067402'];   // Pastuïra i Puigmal: surten a qualsevol zoom, encara que tinguin Ulldeter i Núria al costat
   var IRREGULARS = ['99130024', '99130026'];   // Caborreu i Setúria: salts de 10 cm o més d'una hora a l'altra
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
@@ -260,7 +259,7 @@
       if (e.d24 != null) { h += fila('Canvi en 24\u00a0h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + '\u00a0cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
       var q = e.dia.split('-');
       return h + '<p class="xm-peu"><span>Gruix del migdia del ' + Number(q[2]) + ' ' + MESOS[Number(q[1]) - 1] + ' ' + q[0] + '</span><br>' +
-        (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span>' : '<span>XEMA, Servei Meteorològic de Catalunya.</span>') + '</p>' + enllac(e) + '</div>';
+        window.credit(e.andorra ? 'smn' : 'xema') + '.' + '</p>' + enllac(e) + '</div>';
     }
     h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + '\u00a0cm' : '<span>sense neu</span>');
     if (mode === 'nova' && valor24(e) != null) { h += fila('Neu nova en 24\u00a0h', nf(e.nova24) + '\u00a0cm'); }
@@ -270,7 +269,7 @@
       return h + '<p class="xm-peu"><span>Lectura del ' + dv.getDate() + ' ' + MESOS[dv.getMonth()] + ' a les ' + hora(dv) + '</span> · <span>' + fa(Date.now() - e.t) + '</span><br>' +
         (e.manual ? '<span>Mesura feta a mà.</span>' : '<span>Estació automàtica.</span>') + ' <span>' + (e.veina === 'aemet' || e.veina === 'che' ? 'Les dades arriben unes quantes vegades al dia.' : 'Les dades arriben un cop al dia.') + '</span><br>' +
         (e.veina === 'icgc' ? '<span>Xifra llegida del gràfic que publica l\'ICGC.</span><br>' : '') +
-        '<span>' + FONTS[e.veina] + '</span>' + (e.veina === 'icgc' ? '' : ' <span>Dades sense validar.</span>') + '</p></div>';
+        window.credit(e.veina === 'icgc' ? 'icgc-info' : e.veina) + '.' + (e.veina === 'icgc' ? '' : ' <span>Dades sense validar.</span>') + '</p></div>';
     }
     if (e.dImg != null && dataImatge) {
       var d = new Date(dataImatge + 'T12:00:00');
@@ -283,7 +282,7 @@
     if (e.glacat) { h += fila('Vent', '<span>sense dada</span><br><small>' + TXT_GLACAT + '</small>'); }
     if (e.temp != null) { h += fila('Temperatura', (e.temp < 0 ? '−' + nf(-e.temp, 1) : nf(e.temp, 1)) + '\u00a0°C'); }
     h += '<p class="xm-peu"><span>Lectura de les ' + hora(new Date(e.t)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span>' +
-      (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br>' + (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span> ' : '<span>XEMA, Servei Meteorològic de Catalunya.</span> ') +
+      (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br>' + window.credit(e.andorra ? 'smn' : 'xema') + '. ' +
       (e.valid ? '<span>Lectura validada.</span>' : e.b ? '<span>Lectura en brut, corregida amb les que el Meteocat ja ha validat:</span> ' + signe(-e.b) + '\u00a0cm.' : '<span>Dades sense validar.</span>') + '</p>' +
       (e.andorra ? '' : '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button>') + enllac(e) + '</div>';
     return h;
@@ -402,7 +401,20 @@
         m.alt = e.alt; m.codi = e.codi; m.manual = e.manual; m.font = e.veina;
         g.addLayer(m);
       });
+      cita(llista);
       mapa.fire('estacions');
+    }
+    // De qui són les mesures, també a les fonts del mapa (només les que hi surten)
+    var fonts = '';
+    g.getAttribution = function () { return fonts; };
+    function cita(llista) {
+      var ks = [];
+      llista.forEach(function (e) { var k = e.veina === 'icgc' ? 'icgc-info' : e.veina || (e.andorra ? 'smn' : 'xema'); if (ks.indexOf(k) < 0) { ks.push(k); } });
+      var nova = ks.length ? window.credit.apply(null, ks) : '', c = mapa.hasLayer(g) && mapa.attributionControl;
+      if (nova === fonts) { return; }
+      if (c && fonts) { c.removeAttribution(fonts); }
+      fonts = nova;
+      if (c && fonts) { c.addAttribution(fonts); }
     }
     // En directe (comu.js xemaViu): cada 10 minuts es tornen a demanar les lectures i es redibuixen els punts,
     // si la capa és al mapa i no hi ha cap fitxa d'estació oberta (no se li tanca a qui l'està llegint)

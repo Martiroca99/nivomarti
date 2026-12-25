@@ -8,7 +8,6 @@
   var TOT = "Tota l'àrea";
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_{sat}_CorrectedReflectance_TrueColor/default/{dia}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg';
-  var ATR_GIBS = 'VIIRS: <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a>';
   var LIMITS = [[41.95, 0.3], [43.05, 2.9]];
   var LLOCS = [['Vielha', 42.702, 0.796], ['Sort', 42.413, 1.130], ['la Seu d\'Urgell', 42.358, 1.456], ['Puigcerdà', 42.432, 1.928], ['Ripoll', 42.201, 2.190]];
 
@@ -93,7 +92,7 @@
     var d = D.dies[iDia], be = 0;
     avis('');
     var nova = capa = (window.senseRatlles || function (c) { return c; })(L.tileLayer(GIBS, { sat: d.foto || 'NOAA20', dia: d.data, maxNativeZoom: L.Browser.retina ? 8 : 9, maxZoom: 12, detectRetina: true,   // GIBS arriba al zoom 9, i a les pantalles HD Leaflet en demana un més
-      attribution: ATR_GIBS }));
+      attribution: window.credit('gibs') }));
     nova.on('tileload', function () { be++; });
     nova.on('load', function () {
       if (nova !== capa) { return; }

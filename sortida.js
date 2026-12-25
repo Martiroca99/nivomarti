@@ -10,7 +10,6 @@
   function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var CLAU = 'sortides', CAU = 'sortides', MAX = 8;
   var TOPO = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var ZMIN = 11, ZMAX = 15, MAX_TESSEL = 900;
   var COLORS = { neu: '#1d4ed8', clapes: '#93c5fd', sense: '#b08560', nuvol: '#f4d561', fora: '#8a94a6' };
   var NOMS = { neu: 'neu', clapes: 'clapes de neu', sense: 'sense neu', nuvol: 'núvol (no se sap)', fora: 'fora de l\'àrea' };
@@ -362,14 +361,14 @@
   function pintaMapa(e) {
     if (!V.mapa) {
       V.mapa = L.map('s-mapa', { zoomSnap: 0.5, minZoom: ZMIN - 1, maxZoom: 17 });
-      L.tileLayer(TOPO, { maxNativeZoom: ZMAX, maxZoom: 17, attribution: ATR_ICGC }).addTo(V.mapa);
+      L.tileLayer(TOPO, { maxNativeZoom: ZMAX, maxZoom: 17, attribution: window.credit('icgc-mapa') }).addTo(V.mapa);
       L.control.scale({ imperial: false }).addTo(V.mapa);
       if (window.Punt) { window.Punt.activa(V.mapa, { fitxa: false }); }
     }
     if (V.capa) { V.mapa.removeLayer(V.capa); }
     V.capa = L.featureGroup().addTo(V.mapa);
     if (e.mapa && e.mapa.capes) {
-      capaDesada(e, { pane: window.planolNeu ? window.planolNeu(V.mapa) : 'overlayPane', opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(V.capa);
+      capaDesada(e, { pane: window.planolNeu ? window.planolNeu(V.mapa) : 'overlayPane', opacity: 0.55, className: 'capa-neu', attribution: window.credit('s2') }).addTo(V.capa);
     }
     if (e.tipus === 'ruta') {
       var m = e.punts, ini = 0;

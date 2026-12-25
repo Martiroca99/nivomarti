@@ -12,17 +12,17 @@
     ca: { temporada: 'Temporada', nova: 'La més nova', compte: '{0} postals des del {1}', una: '1 postal, del {0}', cap: 'Encara no hi ha cap postal.',
       error: "No s'han pogut carregar les postals.", cim: 'Pàgina del cim', comp: 'Comparteix', baixa: 'Baixa en HD', cimC: 'El cim', baixaC: 'Baixa', tanca: 'Tanca', pc: 'Pantalla completa', pcSurt: 'Surt de la pantalla completa',
       pista: 'Llisca per passar de postal · pessiga o fes doble toc per ampliar', pistaO: 'Fletxes per passar de postal · roda del ratolí o doble clic per ampliar', ant: 'Anterior', seg: 'Següent',
-      veure: 'Veure la postal de {0}, {1}', font: 'Sentinel-2 · color real · 10\u00a0m per píxel · © Copernicus', titol: 'Postal del dia', web: 'La neu en xifres',
+      veure: 'Veure la postal de {0}, {1}', font: 'Sentinel-2 · color real · 10\u00a0m per píxel', titol: 'Postal del dia', web: 'La neu en xifres',
       text: '{0} des de l\'espai, {1}' },
     es: { temporada: 'Temporada', nova: 'La más nueva', compte: '{0} postales desde el {1}', una: '1 postal, del {0}', cap: 'Todavía no hay ninguna postal.',
       error: 'No se han podido cargar las postales.', cim: 'Página de la cumbre', comp: 'Comparte', baixa: 'Descarga en HD', cimC: 'La cumbre', baixaC: 'Descarga', tanca: 'Cerrar', pc: 'Pantalla completa', pcSurt: 'Sal de la pantalla completa',
       pista: 'Desliza para pasar de postal · pellizca o toca dos veces para ampliar', pistaO: 'Flechas para pasar de postal · rueda del ratón o doble clic para ampliar', ant: 'Anterior', seg: 'Siguiente',
-      veure: 'Ver la postal de {0}, {1}', font: 'Sentinel-2 · color real · 10\u00a0m por píxel · © Copernicus', titol: 'Postal del día', web: 'La nieve en cifras',
+      veure: 'Ver la postal de {0}, {1}', font: 'Sentinel-2 · color real · 10\u00a0m por píxel', titol: 'Postal del día', web: 'La nieve en cifras',
       text: '{0} desde el espacio, {1}' },
     en: { temporada: 'Season', nova: 'Newest', compte: '{0} pictures since {1}', una: '1 picture, from {0}', cap: 'There are no pictures yet.',
       error: 'The pictures could not be loaded.', cim: 'Peak page', comp: 'Share', baixa: 'Download in HD', cimC: 'Peak', baixaC: 'Download', tanca: 'Close', pc: 'Full screen', pcSurt: 'Exit full screen',
       pista: 'Swipe to change picture · pinch or double-tap to zoom', pistaO: 'Arrow keys to change picture · mouse wheel or double-click to zoom', ant: 'Previous', seg: 'Next',
-      veure: 'View the picture of {0}, {1}', font: 'Sentinel-2 · true colour · 10\u00a0m per pixel · © Copernicus', titol: 'Picture of the day', web: 'Snow in Numbers',
+      veure: 'View the picture of {0}, {1}', font: 'Sentinel-2 · true colour · 10\u00a0m per pixel', titol: 'Picture of the day', web: 'Snow in Numbers',
       text: '{0} from space, {1}' }
   }[lang] || null;
   var cont = document.getElementById('postals');
@@ -315,7 +315,7 @@
     var a = pv.querySelector('.pv-titol a');
     a.textContent = p.nom + ' · ' + metres(p.alt); a.href = CIMS + p.cim + '.html';
     var sm = pv.querySelector('.pv-titol small'); sm.textContent = '';
-    (dia(p.d, true) + ' · ' + T.font).split(' · ').forEach(function (t, k) {   // talla la línia només entre trossos
+    (dia(p.d, true) + ' · ' + T.font + ' · ' + window.credit.text('s2', true)).split(' · ').forEach(function (t, k) {   // talla la línia només entre trossos
       if (k) { sm.appendChild(document.createTextNode(' · ')); }
       sm.appendChild(el('span', null, t));
     });

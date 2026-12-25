@@ -31,7 +31,7 @@
       ['VALORS', 'Centímetres. 0: sense neu o menys de 5 cm. -9999: fora del mapa o per sota de 1.000 m. Màxim: 400.'],
       ['LLICENCIA', 'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/'],
       ['CITA', 'La neu en xifres, laneuenxifres.cat. Gruix de neu estimat, ' + dia + ' (BETA).'],
-      ['FONTS', 'Meteocat (XEMA), Servei Meteorològic Nacional d\'Andorra, Météo-France, Copernicus Sentinel-2, ICGC.'],
+      ['FONTS', window.credit.text('xema smn mf s2 icgc', true)],
       ['METODE', 'https://laneuenxifres.cat/com-funciona.html#gruix-estimat'],
       ['SUMMARY_EN', 'BETA. Estimated snow depth in cm, not a measurement. Mean error at one point: about ' + e.error + ' cm. Bands 2 and 3: range holding 8 out of 10 measurements. 0: no snow or under 5 cm. -9999: no data. CC BY 4.0, laneuenxifres.cat']
     ];

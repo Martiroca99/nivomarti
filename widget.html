@@ -51,15 +51,15 @@
   var L = (q.get('idioma') || q.get('lang') || 'ca').slice(0, 2);
   if (['ca', 'es', 'en'].indexOf(L) < 0) { L = 'ca'; }
   var T = {
-    ca: { loc: 'ca-ES', titol: 'La neu en xifres', tot: 'Pirineu de Catalunya', pos: 'temporades, de més a menys neu', hab: 'de l\'habitual', fa: 'Fa {0} dies: ', fora: 'Fora de temporada · imatge del {0}', desada: 'Sense connexió · dada desada del {0}',
+    ca: { fonts: /* credits:ca s2 */ 'Fonts: conté dades modificades de Copernicus Sentinel 2017–2026', loc: 'ca-ES', titol: 'La neu en xifres', tot: 'Pirineu de Catalunya', pos: 'temporades, de més a menys neu', hab: 'de l\'habitual', fa: 'Fa {0} dies: ', fora: 'Fora de temporada · imatge del {0}', desada: 'Sense connexió · dada desada del {0}',
       error: 'Ara no es poden carregar les dades', errorS: 'Torna-ho a provar d\'aquí a una estona o obre el web.', obre: 'Obre el web →',
       neu: '{0}\u00a0km² de neu', nevat: 'del terreny nevat', cota: 'cota de neu', img: 'Sentinel-2 · imatge del {0}', mes: 'Més dades →', web: '',
       conf: { alta: 'confiança alta', mitjana: 'confiança mitjana', baixa: 'confiança baixa' }, confT: 'Imatge de fa {0} dies. Com es decideix: a la web, Com funciona.' },
-    es: { loc: 'es-ES', titol: 'La nieve en cifras', tot: 'Pirineo de Cataluña', pos: 'temporadas, de más a menos nieve', hab: 'de lo habitual', fa: 'Hace {0} días: ', fora: 'Fuera de temporada · imagen del {0}', desada: 'Sin conexión · dato guardado del {0}',
+    es: { fonts: /* credits:es s2 */ 'Fuentes: contiene datos modificados de Copernicus Sentinel 2017–2026', loc: 'es-ES', titol: 'La nieve en cifras', tot: 'Pirineo de Cataluña', pos: 'temporadas, de más a menos nieve', hab: 'de lo habitual', fa: 'Hace {0} días: ', fora: 'Fuera de temporada · imagen del {0}', desada: 'Sin conexión · dato guardado del {0}',
       error: 'Ahora no se pueden cargar los datos', errorS: 'Vuelve a intentarlo dentro de un rato o abre la web.', obre: 'Abre la web →',
       neu: '{0}\u00a0km² de nieve', nevat: 'del terreno nevado', cota: 'cota de nieve', img: 'Sentinel-2 · imagen del {0}', mes: 'Más datos →', web: 'es/',
       conf: { alta: 'confianza alta', mitjana: 'confianza media', baixa: 'confianza baja' }, confT: 'Imagen de hace {0} días. Cómo se decide: en la web, Cómo funciona.' },
-    en: { loc: 'en-GB', titol: 'Snow in Numbers', tot: 'Catalan Pyrenees', pos: 'seasons, most to least snow', hab: 'of normal', fa: '{0} days ago: ', fora: 'Out of season · image from {0}', desada: 'Offline · saved figure from {0}',
+    en: { fonts: /* credits:en s2 */ 'Sources: contains modified Copernicus Sentinel data 2017–2026', loc: 'en-GB', titol: 'Snow in Numbers', tot: 'Catalan Pyrenees', pos: 'seasons, most to least snow', hab: 'of normal', fa: '{0} days ago: ', fora: 'Out of season · image from {0}', desada: 'Offline · saved figure from {0}',
       error: 'The data cannot be loaded right now', errorS: 'Try again in a while or open the website.', obre: 'Open the website →',
       neu: '{0}\u00a0km² of snow', nevat: 'of the ground snow-covered', cota: 'snow line', img: 'Sentinel-2 · image from {0}', mes: 'More data →', web: 'en/',
       conf: { alta: 'high confidence', mitjana: 'medium confidence', baixa: 'low confidence' }, confT: 'Image from {0} days ago. How it is decided: on the website, How it works.' }
@@ -75,6 +75,7 @@
   function nomZona(n) { return n === 'Prepirineu' ? { ca: n, es: 'Prepirineo', en: 'Pre-Pyrenees' }[L] : n; }
   function nf(x, d) { return Number(x).toLocaleString(L === 'en' ? 'en-GB' : 'ca-ES', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   var w = document.getElementById('w');
+  w.title = T.fonts.replace(/(2017–)\d{4}/, '$1' + new Date().getFullYear());
   w.href = 'https://laneuenxifres.cat/' + T.web + (zona === "Tota l'àrea" ? '' : 'muntanya.html');
   // Confiança: la mateixa regla que comu.js (window.confianca). Si canvia allà, canvia aquí.
   function avui() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }

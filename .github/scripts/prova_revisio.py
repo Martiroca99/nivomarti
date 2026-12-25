@@ -113,7 +113,7 @@ def csv(br, base):
       await new Promise(r => setTimeout(r, 500));
       if (!blob) { return { falta: true }; }
       const d = new Date(min);
-      return { csv: (await blob.text()).split('\\n')[3], dia: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
+      return { csv: (await blob.text()).split('\\n').filter(l => !l.startsWith('#'))[1], dia: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
     }""")
     ok(not r.get('falta') and r['csv'].replace('"', '').startswith(r['dia'] + ','), 'CSV de Clima: la primera fila no és el primer dia del gràfic: %s' % r)
     p.close()
