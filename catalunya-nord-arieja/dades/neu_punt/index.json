@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-25T14:29:18Z",
- "signatura": "d6f1096ab89097e6",
+ "generat": "2026-12-25T14:44:09Z",
+ "signatura": "166e71a84edc730e",
  "limits": [
   [
    42.33276,
@@ -95,8 +95,8 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 152473,
-  "poques_dades": 2494,
+  "amb_mediana": 159521,
+  "poques_dades": 1,
   "ambit": 165027
  },
  "anomalia": {
@@ -117,56 +117,56 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 160.6,
-    "poc_habitual": 314.3,
-    "com_sempre": 1180.8,
+    "falta": 158.7,
+    "poc_habitual": 333.1,
+    "com_sempre": 1171.8,
     "no_vist": 0.0,
-    "habitual": 1048.9,
+    "habitual": 1044.1,
     "neu_avui": 1722.1,
     "ambit": 4686.6
    },
    "Coserans": {
-    "falta": 146.3,
-    "poc_habitual": 30.8,
-    "com_sempre": 87.9,
+    "falta": 145.4,
+    "poc_habitual": 33.3,
+    "com_sempre": 86.7,
     "no_vist": 0.0,
-    "habitual": 191.8,
+    "habitual": 190.4,
     "neu_avui": 149.0,
     "ambit": 1464.2
    },
    "Alta Arieja": {
     "falta": 0.2,
-    "poc_habitual": 63.7,
-    "com_sempre": 370.7,
+    "poc_habitual": 65.7,
+    "com_sempre": 368.5,
     "no_vist": 0.0,
-    "habitual": 319.5,
+    "habitual": 319.1,
     "neu_avui": 476.6,
     "ambit": 638.7
    },
    "Orlu - Sant Bartomeu": {
-    "falta": 0.7,
-    "poc_habitual": 104.1,
-    "com_sempre": 227.2,
+    "falta": 0.6,
+    "poc_habitual": 110.5,
+    "com_sempre": 226.1,
     "no_vist": 0.0,
-    "habitual": 160.6,
+    "habitual": 160.3,
     "neu_avui": 392.6,
     "ambit": 697.6
    },
    "Capcir - Pimorent": {
-    "falta": 2.7,
-    "poc_habitual": 107.5,
-    "com_sempre": 349.1,
+    "falta": 2.6,
+    "poc_habitual": 114.9,
+    "com_sempre": 344.8,
     "no_vist": 0.0,
-    "habitual": 264.9,
+    "habitual": 264.0,
     "neu_avui": 530.5,
     "ambit": 923.1
    },
    "Cerdanya - Canigó": {
-    "falta": 10.8,
-    "poc_habitual": 8.0,
-    "com_sempre": 145.9,
+    "falta": 9.9,
+    "poc_habitual": 8.7,
+    "com_sempre": 145.6,
     "no_vist": 0.0,
-    "habitual": 112.0,
+    "habitual": 110.5,
     "neu_avui": 173.4,
     "ambit": 963.0
    }
