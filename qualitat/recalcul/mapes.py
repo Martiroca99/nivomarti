@@ -190,6 +190,8 @@ def fes_mapes(data, im, vist, neu, c, surt, f_zones=None, color=None):
         mapa_estatic(color, cl, c, geoms, cami(mapa['zones'][nom]), zona=i, mercator=mercator)
 
     dins = np.where(c['zona'] > 0, cl, 0).astype('uint8')
+    if f_zones:         # on la passada no arriba tampoc s'ha vist el terreny: sense pintar, el mapa diria que no hi ha neu
+        dins[(c['zona'] > 0) & ~vist & (cl == 0)] = DUBTE
     m = Marc(w, s, e, n, AMPLE_CAPA, mercator=True)
     _jpg(m.mostra(color, c, Resampling.bilinear), cami('dades/mapa_rgb.jpg'))
     desa_capa(m.mostra(dins, c, Resampling.nearest), cami('dades/mapa_neu_capa.png'))

@@ -8,12 +8,23 @@
    "11:30": "zona-extensio-Aran",
    "17:30": "gruix-anys-Z2",
    "20:30": "sabies-nadal-Aran"
+  },
+  "2026-12-25": {
+   "09:00": "gruix-2026-12-25",
+   "11:30": "zona-vessants-Aran",
+   "14:00": "ruta-montsent-sallente",
+   "17:30": "landsat-2005-01-11",
+   "20:30": "sabies-fusio-1500"
   }
  },
  "historial": {
   "cim-pedraforca": "2026-12-24",
   "zona-extensio-Aran": "2026-12-24",
   "gruix-anys-Z2": "2026-12-24",
-  "sabies-nadal-Aran": "2026-12-24"
+  "sabies-nadal-Aran": "2026-12-24",
+  "zona-vessants-Aran": "2026-12-25",
+  "ruta-montsent-sallente": "2026-12-25",
+  "landsat-2005-01-11": "2026-12-25",
+  "sabies-fusio-1500": "2026-12-25"
  }
 }
