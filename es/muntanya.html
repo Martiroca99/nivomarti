@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=6eba14a3"></script>
+  <script src="i18n/es.js?v=64901ac3"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dónde hay nieve en el Pirineo: cumbres, rutas y estaciones</title>
@@ -39,7 +39,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=992b3758">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/muntanya.html#pagina", "url": "https://laneuenxifres.cat/es/muntanya.html", "name": "En la montaña", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/muntanya.html#molla"}, "description": "Elige una cima, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes y webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "En la montaña", "item": "https://laneuenxifres.cat/es/muntanya.html"}]}]}</script>
@@ -650,20 +650,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>El lugar, visto por el satélite</h3><div class="m-mapa-lloc" id="f-mapa"></div>
       <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span class="ln-falta" hidden>Una parte no se ve: nubes o fuera de la imagen</span></p>
       <p class="peu">En azul, la nieve detectada el <span id="f-data-mapa">–</span>. El círculo marca el radio de 500 m: la cifra del lugar es la media entre la nieve de este círculo y la de su franja de altitud y orientación en la zona (fuera del ámbito, solo la de la franja). Lo que tapan las nubes no cuenta; si tapan más de la mitad, solo vale la franja.</p>
-      <button type="button" class="v3d-obre" id="f-3d">⛰ Ver el lugar en 3D <small>gira el valle y mira dónde queda la nieve en cada vertiente</small></button></div>
+      <button type="button" class="v3d-obre" id="f-3d">⛰ Ver el lugar en 3D <small>gira el valle y mira dónde queda la nieve en cada vertiente</small></button><p class="g-fonts" data-fonts="s2 icgc"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevado por altitud en la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
-      <p class="peu">La barra resaltada es la franja de altitud del lugar o, si no hay datos, la más cercana por debajo que los tiene.</p></div>
+      <p class="peu">La barra resaltada es la franja de altitud del lugar o, si no hay datos, la más cercana por debajo que los tiene.</p><p class="g-fonts" data-fonts="s2 icgc"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p></div>
     <div class="grafic ample"><h3 id="f-cota-t">La cota de nieve esta temporada vs. la altitud del lugar</h3><p class="peu f-cota-zona" id="f-cota-z" style="margin:-4px 0 6px"></p><p class="f-cota-frase" id="f-cota-f" style="margin:0 0 8px;font-weight:600;font-size:.92rem" hidden></p><div class="lloc"><canvas id="g-cota"></canvas></div>
-      <p class="peu" id="f-cota-peu">Cuando la línea de la cota está por debajo de la línea discontinua, el lugar queda dentro de la zona nevada.</p></div>
+      <p class="peu" id="f-cota-peu">Cuando la línea de la cota está por debajo de la línea discontinua, el lugar queda dentro de la zona nevada.</p><p class="g-fonts" data-fonts="s2 icgc"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p></div>
   </div>
 
   <div class="grafics">
-    <div class="grafic"><h3>Webcam más cercana</h3><div id="f-cam" class="m-cam"><p class="carregant">Cargando…</p></div></div>
-    <div class="grafic"><h3 id="f-bpa-t">Aludes en la zona</h3><div id="f-bpa" class="m-bpa"><p class="carregant">Cargando…</p></div></div>
+    <div class="grafic" data-fonts-dins><h3>Webcam más cercana</h3><div id="f-cam" class="m-cam"><p class="carregant">Cargando…</p></div></div>
+    <div class="grafic"><h3 id="f-bpa-t">Aludes en la zona</h3><div id="f-bpa" class="m-bpa"><p class="carregant">Cargando…</p></div><p class="g-fonts" data-fonts="icgc-info"><a href="es/com-funciona.html#dades">Fuentes</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
     <div class="grafic ample"><h3>Refugios cercanos</h3><div id="f-refugis" class="m-refugis"><p class="carregant">Cargando…</p></div>
       <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Distancia en línea recta. Refugios de <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> que tienen web o predicción del <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a>. La nieve es la del satélite en un radio de 500 m, en la misma imagen que el resto de la ficha. Antes de subir, confirma que el refugio está abierto.</p>
-  </details></div>
+  </details><p class="g-fonts" data-fonts="osm s2"><a href="es/com-funciona.html#dades">Fuentes</a>: © colaboradores de OpenStreetMap (ODbL) · contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
   </div>
 </section>
 
@@ -706,13 +706,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <div id="ruta-gruix" class="ruta-gruix" hidden><h4>Espesor de nieve estimado <a class="beta" href="es/com-funciona.html#gruix-estimat" title="Estimación con un error grande, no una medida. Mira cómo se calcula.">BETA</a></h4>
           <p id="ruta-gruix-t" aria-live="polite"></p>
           <div class="lloc" hidden><canvas id="ruta-gruix-g" role="img" aria-label="Espesor de nieve estimado a lo largo de la ruta, con el margen de error"></canvas></div>
-          <div class="ruta-llegenda" hidden><span><i style="background:#2560cc"></i>Espesor estimado</span><span><i class="mg"></i>Donde caen 8 de cada 10 casos</span></div></div></div>
-      <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div></div>
-      <div class="grafic"><h3>Peligro de aludes en la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div></div>
+          <div class="ruta-llegenda" hidden><span><i style="background:#2560cc"></i>Espesor estimado</span><span><i class="mg"></i>Donde caen 8 de cada 10 casos</span></div></div><p class="g-fonts" data-fonts="dem s2"><a href="es/com-funciona.html#dades">Fuentes</a>: relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018 · contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+      <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div><p class="g-fonts" data-fonts="dem s2"><a href="es/com-funciona.html#dades">Fuentes</a>: relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018 · contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+      <div class="grafic"><h3>Peligro de aludes en la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div><p class="g-fonts" data-fonts="icgc-info"><a href="es/com-funciona.html#dades">Fuentes</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
     </div>
   </div>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="peu">Relieve: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado bajo COPERNICUS por la Unión Europea y la ESA). Nieve: Sentinel-2 (Copernicus). Peligro de aludes: BPA (ICGC). Pendientes: amarillo 30–35°, naranja 35–40°, rojo 40–45°, lila más de 45°. Es una ayuda para preparar la salida: no sustituye el boletín de aludes ni tu criterio en la montaña.</p>
+  <p class="peu">Pendientes: amarillo 30–35°, naranja 35–40°, rojo 40–45°, lila más de 45°. Es una ayuda para preparar la salida: no sustituye el boletín de aludes ni tu criterio en la montaña.</p>
   </details>
 </section>
 
@@ -735,7 +735,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec" id="parcs"><summary>La nieve en los parques naturales</summary>
   <p class="intro-clima">Cuánta nieve hay en cada parque en la última imagen despejada y cómo va respecto a las otras temporadas en la misma fecha.</p>
   <div id="parcs-taula"><p class="carregant">Cargando…</p></div>
-  <p class="peu">Nieve: Sentinel-2 (Copernicus). Límites: ICGC. <a href="es/com-funciona.html#parcs">Cómo se calcula</a> · <a href="dades/csv/es/neu_parcs_naturals.csv" download>Descarga la serie semanal desde 2017 (CSV)</a></p>
+  <p class="peu">Para saber más: <a href="es/com-funciona.html#parcs">Cómo se calcula</a> · <a href="dades/csv/es/neu_parcs_naturals.csv" download>Descarga la serie semanal desde 2017 (CSV)</a></p>
+  <p class="g-fonts" data-fonts="s2 icgc"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p>
   </details>
   <details class="plec m-ranquing-plec"><summary data-img="data" data-img-sense="Els llocs amb més neu" data-img-avui="Els llocs amb més neu avui">Los lugares con más nieve</summary>
   <p class="intro-clima">Los lugares con más nieve (% de terreno nevado) según la última imagen del satélite. Toca uno para ver su ficha.</p>
@@ -760,10 +761,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="m-mes-avis">🔔 ¿Quieres saber cuándo sube el peligro de aludes? <a href="es/cronica.html#avisos">Avísame en el móvil →</a></p>
   <div class="grafics">
     <div class="grafic"><h3>Peligro de aludes por zona</h3><div class="m-mapa-lloc" id="al-mapa"></div>
-      <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Débil</span><span><i style="background:#ffff00"></i>2 Limitado</span><span><i style="background:#ff9900"></i>3 Notable</span><span><i style="background:#ff0000"></i>4 Fuerte</span><span><i style="background:#000"></i>5 Muy fuerte</span><span><i style="background:#cfd6e0"></i>Sin grado</span></div></div>
-    <div class="grafic"><h3 id="al-zona-t">Toca una zona del mapa</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Cargando el boletín…</p></div></div>
+      <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Débil</span><span><i style="background:#ffff00"></i>2 Limitado</span><span><i style="background:#ff9900"></i>3 Notable</span><span><i style="background:#ff0000"></i>4 Fuerte</span><span><i style="background:#000"></i>5 Muy fuerte</span><span><i style="background:#cfd6e0"></i>Sin grado</span></div><p class="g-fonts" data-fonts="icgc-info"><a href="es/com-funciona.html#dades">Fuentes</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
+    <div class="grafic"><h3 id="al-zona-t">Toca una zona del mapa</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Cargando el boletín…</p></div><p class="g-fonts" data-fonts="icgc-info"><a href="es/com-funciona.html#dades">Fuentes</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
     <div class="grafic ample"><h3>Espesor de nieve en los últimos 10 días (estaciones XEMA ≥ 1.800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
-      <p class="peu">Datos abiertos de la XEMA (Meteocat), cada 30 minutos. Toca la leyenda para ocultar o mostrar estaciones.</p></div>
+      <p class="peu">Datos abiertos de la XEMA (Meteocat), cada 30 minutos. Toca la leyenda para ocultar o mostrar estaciones.</p><p class="g-fonts" data-fonts="xema"><a href="es/com-funciona.html#dades">Fuentes</a>: Servei Meteorològic de Catalunya (XEMA)</p></div>
   </div>
 </section>
 
@@ -794,10 +795,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><h3>Cuánto terreno hay a cada altitud</h3><div class="sim-hipso" id="sim-hipso" role="img" aria-label="Superficie de la zona por franja de altitud, con la parte nevada en azul"></div>
       <details class="plec"><summary>Cómo leerlo</summary>
   <p class="peu">Cada barra es la superficie de la zona en una franja de 100 m de altitud; la parte azul es la que quedaría nevada con la cota elegida. Cuanto más terreno hay justo por debajo de la cota, más superficie gana cada metro que baja la nieve.</p>
-  </details></div>
+  </details><p class="g-fonts" data-fonts="dem"><a href="es/com-funciona.html#dades">Fuentes</a>: relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018</p></div>
   </div>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="peu">Relieve: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado bajo COPERNICUS por la Unión Europea y la ESA). Umbría = laderas orientadas entre el noroeste y el noreste; solana = entre el sureste y el suroeste; los terrenos llanos y las laderas este y oeste usan la cota elegida.</p>
+  <p class="peu">Umbría = laderas orientadas entre el noroeste y el noreste; solana = entre el sureste y el suroeste; los terrenos llanos y las laderas este y oeste usan la cota elegida.</p>
   </details>
 </section>
 
@@ -816,7 +817,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><h3>Fecha típica del fin de la nieve por altitud</h3><div class="lloc fu-lloc"><canvas id="fu-graf"></canvas></div>
       <details class="plec"><summary>Cómo leerlo</summary>
   <p class="peu">Cada línea es una orientación: cuanto más arriba, más tarde se funde la nieve, y en las umbrías (norte) aguanta más que en las solanas (sur). La zona sombreada es el intervalo habitual de la orientación elegida, y el punto grande es la franja elegida.</p>
-  </details></div>
+  </details><p class="g-fonts" data-fonts="s2 icgc"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p></div>
   </div>
   <h3 class="m-h3" id="fu-dies-t">Cuántos días seguidos dura la nieve</h3>
   <p class="fu-frase fu-dies-frase" id="fu-dies"></p>
@@ -852,18 +853,18 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </div>
 
 <section class="bloc-main">
-  <details class="plec"><summary>Fuentes y detalles</summary><p class="peu m-credits">Fuentes: nieve de Sentinel-2 (Copernicus) procesada con Google Earth Engine; espesor y viento de la XEMA (Meteocat, datos abiertos); peligro de aludes del BPA y zonas de aludes del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-SA); altitud de los puntos que tocas en el mapa, de Open-Meteo (solo el relieve; la previsión es la del Meteocat); superficie nevada MODIS (NASA); mapas base del ICGC. Las coordenadas de los lugares son aproximadas.</p></details>
+  <details class="plec"><summary>Fuentes y detalles</summary><p class="peu m-credits">Fuentes: nieve de Sentinel-2 (Copernicus) procesada con Google Earth Engine; espesor y viento de la XEMA (Meteocat, datos abiertos); peligro de aludes del BPA y zonas de aludes del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA 4.0); altitud de los puntos que tocas en el mapa, de Open-Meteo (solo el relieve; la previsión es la del Meteocat); superficie nevada MODIS (NASA); mapas base del ICGC. Las coordenadas de los lugares son aproximadas.</p></details>
   <p class="peu m-credits">Esta página no sustituye al boletín de aludes ni a tu criterio en la montaña.</p>
 </section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/hidrologia.html">Hidrología nival</a> · <a href="es/com-funciona.html">Cómo funciona</a>
-  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS y VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France y OpenStreetMap · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
@@ -873,19 +874,19 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="raco.js?v=21" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=3" defer></script>
-<script src="muntanya.js?v=96" defer></script>
-<script src="muntanya-seccions.js?v=40" defer></script>
-<script src="simulador.js?v=15" defer></script>
+<script src="muntanya.js?v=97" defer></script>
+<script src="muntanya-seccions.js?v=41" defer></script>
+<script src="simulador.js?v=16" defer></script>
 <script src="ruta-analisi.js?v=3" defer></script>
 <script src="ruta-traca.js?v=7" defer></script>
 <script src="ruta-desti.js?v=10" defer></script>
-<script src="ruta-capes.js?v=4" defer></script>
-<script src="ruta.js?v=62" defer></script>
+<script src="ruta-capes.js?v=5" defer></script>
+<script src="ruta.js?v=63" defer></script>
 <script src="fusio.js?v=12" defer></script>
 <script src="parcs.js?v=2" defer></script>
-<script src="sortida.js?v=26" defer></script>
+<script src="sortida.js?v=27" defer></script>
 <script src="assistent.js?v=13" defer></script>
-<script src="camp.js?v=8" defer></script>
-<script src="targeta.js?v=24" defer></script>
+<script src="camp.js?v=9" defer></script>
+<script src="targeta.js?v=25" defer></script>
 </body>
 </html>

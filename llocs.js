@@ -334,10 +334,9 @@
   } else { vesMapa(); }
   function fesMapa() {
     var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-    var ATR = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
     var mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 16 });
     if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // al mòbil, un dit fa scroll de la pàgina (comu.js)
-    var fons = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR }).addTo(mapa);
+    var fons = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, vel gris (comu.js)
     var orto = window.opcioOrto ? window.opcioOrto(mapa, fons) : null;   // topogràfic o ortofoto (comu.js)
     // Esquelet: el requadre brilla fins que arriba el fons del mapa (o 8 s)
@@ -349,7 +348,7 @@
       if (window.partNoVista && window.partNoVista(a)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
       if (a.mapa && a.mapa.capes && window.capaNeu) {
         // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
-        var neu = window.capaNeu(a.mapa, { noms: true, opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
+        var neu = window.capaNeu(a.mapa, { noms: true, opacity: 0.62, className: 'capa-neu', attribution: window.credit('s2') }).addTo(mapa);
         if (window.colorNeuSegonsFons && orto) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
       }
     }).catch(function () {});

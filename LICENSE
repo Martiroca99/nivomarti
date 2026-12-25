@@ -15,7 +15,8 @@ La neu en xifres · Llicències / Licences
 
 2. Dades d'origen / Source data
    Conserven la seva pròpia llicència / keep their own licences:
-   Copernicus Sentinel-2 (ESA) i ERA5-Land (ECMWF / Copernicus), NASA MODIS,
+   Copernicus Sentinel-2 (ESA) i ERA5-Land (ECMWF / Copernicus), NASA MODIS i
+   VIIRS, Landsat (USGS), Météo-France,
    XEMA (Servei Meteorològic de Catalunya), ICGC (zones nivoclimàtiques, model
    d'elevacions, InfoGruixNEU, BPA), ACA. Els fitxers derivats d'OpenStreetMap
    (p. ex. dades/cims.json, dades/pistes_osm.json, dades/refugis.json,

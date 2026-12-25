@@ -8,7 +8,6 @@
   'use strict';
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var RECENT = 7, A_PROP_KM = 5, A_PROP_DIES = 14;
 
   function $(id) { return document.getElementById(id); }
@@ -99,7 +98,7 @@
   function creaMapa(d) {
     if (mapa) { return; }
     mapa = L.map('camp-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 16 });
-    (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     if (window.velFons) { window.velFons(mapa); }   // fons en color amb un vel gris translúcid, perquè la neu ressalti (comu.js)
     mapa.fitBounds([[42.15, 0.65], [42.86, 2.45]]);
     capaObs = L.layerGroup().addTo(mapa);

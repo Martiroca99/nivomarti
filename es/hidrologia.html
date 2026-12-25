@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=6eba14a3"></script>
+  <script src="i18n/es.js?v=64901ac3"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hidrología nival: agua de la nieve por cuencas · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=992b3758">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -615,7 +615,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-alta">Mejor estimación semanal: esta temporada y las anteriores</span> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div class="ajuda" id="aj-alta" hidden><p><b>Qué muestra.</b> El agua guardada en la nieve cada semana según el satélite y las estaciones, para la temporada actual (lila) y las anteriores desde 2021 (gris).</p><p><b>Cómo leerlo.</b> Fíjate en la forma de la temporada y compara la línea lila con las grises en la misma fecha. La franja lila solo incluye el error de las estaciones y de la densidad: el error real puede ser mayor.</p><p><b>Atención.</b> Solo hay cinco temporadas anteriores, demasiado pocas para decir qué es «normal»: por eso la comparación con lo habitual se hace con el modelo ERA5-Land (gráfico siguiente). Las semanas con demasiadas nubes no salen.</p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=alta_hm3.0.t.a~alta_hm3.0.t.a1" data-zona="h-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc"><canvas id="g-alta"></canvas></div>
       <p class="nota-grafic" id="n-alta"></p>
-      <p class="nota-grafic"><b>Puede quedarse corta en la alta montaña.</b> En cuatro sensores de agua de la nieve de la Confederación Hidrográfica del Ebro (<a href="https://zenodo.org/records/854619" target="_blank" rel="noopener">datos</a>), entre 2.180 y 2.400 m, el mismo cálculo de espesor y densidad da de media un 35 % menos de agua de la medida. Son solo cuatro puntos y dos inviernos (2011-12 y 2012-13): no permite saber si el volumen de toda la zona también se queda corto.</p></div>
+      <p class="nota-grafic"><b>Puede quedarse corta en la alta montaña.</b> En cuatro sensores de agua de la nieve de la Confederación Hidrográfica del Ebro (<a href="https://zenodo.org/records/854619" target="_blank" rel="noopener">datos</a>), entre 2.180 y 2.400 m, el mismo cálculo de espesor y densidad da de media un 35 % menos de agua de la medida. Son solo cuatro puntos y dos inviernos (2011-12 y 2012-13): no permite saber si el volumen de toda la zona también se queda corto.</p><p class="g-fonts" data-fonts="s2 xema"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
   </div>
 </section>
 
@@ -626,7 +626,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Equivalente en agua de la nieve</h3><div class="ajuda" id="aj-corba" hidden><p><b>Qué muestra.</b> El agua acumulada en la nieve esta temporada, sobre la distribución de todas las temporadas acabadas desde 2000, todo según el modelo ERA5-Land.</p><p><b>Cómo leerlo.</b> La franja oscura contiene 8 de cada 10 temporadas (percentiles 10–90) y la clara va del mínimo al máximo. Si la línea sale de la franja oscura, ese día hay más (o menos) agua que en 9 de cada 10 temporadas.</p><p><b>Atención.</b> ERA5-Land se queda corto en valor absoluto (celdas de 9 km): sirve para comparar años, no para saber el volumen. El volumen, en el gráfico lila de arriba.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
-      <p class="nota-grafic" id="n-corba"></p></div>
+      <p class="nota-grafic" id="n-corba"></p><p class="g-fonts" data-fonts="era5"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
 </section>
 
@@ -644,7 +644,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-balanc">Nieve caída, fundida y restante</h3><div class="ajuda" id="aj-balanc" hidden><p><b>Qué muestra.</b> Desde el 1 de octubre, cuánta nieve ha caído, cuánta se ha fundido y cuánta queda, todo en agua.</p><p><b>Cómo leerlo.</b> La nieve caída (azul) y la fundida (naranja) solo pueden subir. La diferencia entre ambas es, aproximadamente, la nieve que queda (en verde). Cuando la línea naranja sube deprisa, es época de deshielo.</p><p><b>Atención.</b> Son datos del modelo ERA5-Land. El balance no cuadra del todo: la sublimación y la lluvia sobre la nieve no aparecen.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-fusio">Más en el glosario →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-balanc"></canvas></div>
-      <p class="nota-grafic">Totales acumulados desde el 1 de octubre. La nieve fundida es, aproximadamente, el agua que la nieve ya ha cedido a los ríos y al suelo.</p></div>
+      <p class="nota-grafic">Totales acumulados desde el 1 de octubre. La nieve fundida es, aproximadamente, el agua que la nieve ya ha cedido a los ríos y al suelo.</p><p class="g-fonts" data-fonts="era5"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
 </section>
 
@@ -654,8 +654,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">La Val d'Aran drena hacia el Garona (vertiente atlántica); las Nogueras y el Segre hacia el Ebro; el Ter y el Llobregat son cuencas internas de Cataluña.</p></details>
   <div class="grafics">
     <div class="grafic"><h3>Cada zona comparada con lo habitual (modelo ERA5-Land)</h3><div class="m-mapa-lloc" id="c-mapa"></div>
-      <div class="bpa-escala" id="c-escala"></div></div>
-    <div class="grafic"><h3>Contribución de cada zona al volumen total <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div id="c-barres" class="m-comp"><p class="carregant">Cargando…</p></div></div>
+      <div class="bpa-escala" id="c-escala"></div><p class="g-fonts" data-fonts="era5"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
+    <div class="grafic"><h3>Contribución de cada zona al volumen total <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div id="c-barres" class="m-comp"><p class="carregant">Cargando…</p></div><p class="g-fonts" data-fonts="s2 xema"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
   </div>
   <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
     <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones de Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media del mismo día desde 2000 (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Pico temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
@@ -663,7 +663,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics" id="c-franges-g" hidden>
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-franges">Dónde está el agua: volumen por franja de altitud</span> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3></div>
       <div class="lloc"><canvas id="g-franges"></canvas></div>
-      <p class="nota-grafic" id="n-franges"></p></div>
+      <p class="nota-grafic" id="n-franges"></p><p class="g-fonts" data-fonts="s2 xema"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
   </div>
   <p class="peu">Toca una fila o una zona del mapa para verla en el resto de la página. Asignación a cuencas aproximada: algunas zonas (Prepirineo, Ribagorçana – Vall Fosca) drenan a más de una.</p>
 </section>
@@ -674,10 +674,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-pic">Máximo de agua en la nieve de cada invierno</h3><a class="boto-lab" href="es/laboratori.html#m=t&amp;x=neu_caiguda_mm&amp;y=swe_max_hm3&amp;z=0" data-zona="h-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-pic"></canvas></div>
-      <p class="nota-grafic" id="n-pic"></p></div>
+      <p class="nota-grafic" id="n-pic"></p><p class="g-fonts" data-fonts="era5"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Cuándo se funde: del máximo hasta que queda menos del 10 %</h3><a class="boto-lab" href="es/laboratori.html#m=t&amp;x=any&amp;y=fi_neu_swe&amp;z=0" data-zona="h-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-fusio"></canvas></div>
-      <p class="nota-grafic">Cada barra va del día en que la nieve guardaba más agua hasta el primer día en que queda menos del 10 % de ese máximo, según el modelo. No significa que ya no haya nieve: después puede volver a nevar. Cuanto más abajo, más tarde se ha fundido.</p></div>
+      <p class="nota-grafic">Cada barra va del día en que la nieve guardaba más agua hasta el primer día en que queda menos del 10 % de ese máximo, según el modelo. No significa que ya no haya nieve: después puede volver a nevar. Cuanto más abajo, más tarde se ha fundido.</p><p class="g-fonts" data-fonts="era5"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
   <div class="records" id="h-records"></div>
   <p class="peu">Récords según el modelo ERA5-Land. La fecha de fusión es el primer día, después del máximo, en que el agua baja del 10 % del máximo. Algún invierno, como 2024-25, puede salir demasiado bajo: lo explicamos en <a href="es/hidrologia.html#metode">Cómo se calcula</a>.</p>
@@ -690,11 +690,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><h3>Agua en la nieve (hm³) y embalses de cabecera (% lleno), últimos 15 meses</h3><div class="lloc"><canvas id="w-graf"></canvas></div>
       <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Embalses de la Baells, la Llosa del Cavall, Sant Ponç, Sau y Susqueda (Agència Catalana de l'Aigua, datos abiertos diarios). Agua en la nieve: la mejor estimación semanal (Sentinel-2 + estaciones), con el modelo ERA5-Land diario en línea discontinua (se queda corto de volumen, pero muestra bien cuándo sube y cuándo baja).</p>
-  </details></div>
+  </details><p class="g-fonts" data-fonts="s2 xema era5 aca"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land) · Agència Catalana de l'Aigua</p></div>
     <div class="grafic ample"><h3>¿Cuántos embalses «caben» en la nieve de ahora? <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div id="w-comp" class="m-comp"><p class="carregant">Cargando…</p></div>
       <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Nieve: mejor estimación (satélite + estaciones). Embalses: capacidad total. Los del Segre y las Nogueras (cuenca del Ebro) no publican datos abiertos accesibles desde el navegador, por eso mostramos su capacidad.</p>
-  </details></div>
+  </details><p class="g-fonts" data-fonts="s2 xema aca"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · Agència Catalana de l'Aigua</p></div>
   </div>
 </section>
 
@@ -728,17 +728,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/swe_alta.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/muntanya.html">En la montaña</a> · <a href="es/com-funciona.html">Cómo funciona</a> · <a href="es/com-funciona.html#descarrega">Descarga los datos (CSV)</a>
-  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS y VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France y OpenStreetMap · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=3" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="hidrologia.js?v=56" defer></script>
+<script src="hidrologia.js?v=57" defer></script>
 </body>
 </html>

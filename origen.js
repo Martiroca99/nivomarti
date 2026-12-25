@@ -158,7 +158,7 @@
       if (clau === 'data' || clau === 'sup') { fila(dl, T.vis, parts('e-vis')); }
     }
     if (clau === 'gruix') { fila(dl, T.estacio, [txt('g-alt'), txt('g-info')].filter(Boolean).join(' · ')); }
-    fila(dl, T.font, clau === 'gruix' ? T.xema : clau === 'viirs' ? T.viirs : T.s2);
+    fila(dl, T.font, clau === 'gruix' ? T.xema : clau === 'viirs' ? T.viirs + ' · ' + window.credit.text('gibs', true) : T.s2 + ' · ' + window.credit.text('s2', true));
     fila(dl, T.calc, k[1].replace('{mdt}', mdt[lang] || mdt.ca));
     if (clau === 'habitual') { fila(dl, '', txt('avanc-s').replace(/\.\s*(Mira|Mira cómo|See how|Look at)[^.]*$/i, '.')); fila(dl, '', txt('avanc-r')); }
     c.appendChild(dl);

@@ -22,6 +22,7 @@ import re
 import sys
 from urllib.parse import quote
 
+import credits
 import idiomes
 import unitats
 import xifra_portada
@@ -100,6 +101,7 @@ def enllacos_oficials(allaus, previsio):
         targeta('rd-allaus', allaus[0], '⚠️', "Perill d'allaus", *allaus[1:]), targeta('rd-previsio', previsio[0], '🌨', 'Previsió', *previsio[1:]))
 
 
+S2_PEU = credits.linia('s2').split(': ', 1)[1]      # «conté dades modificades de Copernicus Sentinel…», com a tot el web
 # De cada regió: el nom amb la preposició que toca («a», «de», article i «tot», sense la primera lletra) i el que no surt de les
 # dades. «parroquies»: les zones són parròquies i els % són del país sencer (Andorra); si no, són zones per sobre de 1.000 m.
 # «esborra»: on els textos del Pirineu català en castellà i en anglès s'han de canviar (vegeu CANVIS).
@@ -115,7 +117,7 @@ REGIONS = {
             ('https://www.meteo.ad/', 'meteo.ad', "Predicció oficial del Servei Meteorològic d'Andorra")),
         # Al globus d'un punt amb pendent: l'ICGC no cobreix Andorra
         'allaus': '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Butlletí d\'allaus d\'Andorra (meteo.ad)</a>',
-        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC",
+        'fonts': S2_PEU + "; Copernicus WorldDEM-30, ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC",
     },
     'arago': {
         'carpeta': 'arago', 'nom': 'Aragó', 'a': 'al Pirineu aragonès', 'de': 'del Pirineu aragonès', 'el': 'el Pirineu aragonès', 'tot': 'ot el Pirineu aragonès',
@@ -126,7 +128,7 @@ REGIONS = {
             ('https://aludes.aragon.es/', 'Butlletí oficial', "Govern d'Aragó, amb 20 zones i en castellà"),
             ('https://www.aemet.es/es/eltiempo/prediccion/montana', 'AEMET', 'Predicció oficial de muntanya, en castellà')),
         'allaus': '<a href="https://aludes.aragon.es/" target="_blank" rel="noopener">Butlletí d\'allaus del Govern d\'Aragó</a>',
-        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover, zones d'EAWS i OpenStreetMap; mapes de fons, ICGC",
+        'fonts': S2_PEU + "; Copernicus WorldDEM-30, ESA WorldCover, zones d'EAWS i OpenStreetMap; mapes de fons, ICGC",
         'limits': {'ca': "les quatre comarques del butlletí d'allaus fins al 2025", 'es': 'las cuatro comarcas del boletín de aludes hasta 2025',
                    'en': 'the four districts of the avalanche bulletin until 2025'},
     },
@@ -140,7 +142,7 @@ REGIONS = {
             ('https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche', 'Butlletí oficial', 'Météo-France, per massissos i en francès'),
             ('https://meteofrance.com/pyrenees', 'Météo-France', 'Predicció oficial del Pirineu francès')),
         'allaus': '<a href="https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche" target="_blank" rel="noopener">Butlletí d\'allaus de Météo-France</a>',
-        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover, zones d'EAWS i OpenStreetMap; gruix als punts, Météo-France; mapes de fons, ICGC",
+        'fonts': S2_PEU + "; Copernicus WorldDEM-30, ESA WorldCover, zones d'EAWS i OpenStreetMap; gruix als punts, Météo-France; mapes de fons, ICGC",
         'limits': {'ca': "els massissos del butlletí d'allaus de Météo-France", 'es': 'los macizos del boletín de aludes de Météo-France',
                    'en': "the massifs of Météo-France's avalanche bulletin"},
     },
@@ -299,7 +301,12 @@ def genera(html, carpeta):
   </a>
 </section>''')
     p.patro(r'\n  Visor fet amb <a href="https://earthengine\.google\.com/"[^>]*>Google Earth Engine</a>', '\n  <a href="./">La neu al Pirineu català</a>')
-    p.canvia('Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC', 'Fonts: ' + r['fonts'])
+    p.h = credits.buida(p.h)      # si no, el patró del peu començaria a les fonts del primer gràfic
+    p.patro(r'(?<=>Fonts</a>: ).*?(?= · <a href="sobre\.html#citar">)', r['fonts'])
+    # Sota els gràfics: aquí no hi ha ERA5-Land, i les altituds surten del relleu Copernicus, no del de l'ICGC
+    p.canvia('data-fonts="s2 era5"', 'data-fonts="s2"')
+    p.canvia('data-fonts="s2 icgc"', 'data-fonts="s2 dem"', None)
+    p.h = credits.posa(p.h)
     # El mapa 3D també té la regió: sense apropar-se, s'obre amb tot l'àmbit
     if parroquies:
         p.canvia("(mapaL.getZoom() >= 11 ? ", "(mapaL.getZoom() >= 12 ? ")
@@ -402,7 +409,7 @@ def tradueix(ca, carpeta, idioma):
     dins = lambda x: idiomes.norm(re.sub(r'^<p[^>]*>|</p>$', '', x))  # noqa: E731
     tr.dic[dins(procedencia(carpeta, 'ca'))] = dins(procedencia(carpeta, idioma))
     h = re.sub(r'\s*<!-- idiomes:inici.*?<!-- idiomes:fi -->|\n[ \t]*<!-- idiomes:selector -->.*?<!-- /idiomes:selector -->', '', ca, flags=re.S)
-    h = idiomes.tradueix_html(xifra_portada.neutre(h), tr)
+    h = credits.posa(idiomes.tradueix_html(credits.buida(xifra_portada.neutre(h)), tr), idioma)
     h = idiomes.enllacos(h, pag, idioma, idiomes.pagines())
     h = xifra_portada.aplica(h, idioma, avui)
     p = Pagina(h)
