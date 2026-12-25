@@ -138,6 +138,9 @@ jobs:
       # Un anemòmetre glaçat no és calma, i un sensor espatllat s'ha de detectar sense avisar per una nevada
       - name: Lectures estranyes de les estacions
         run: python3 .github/scripts/prova_estacions_xema.py
+      # Un pic, un salt o un sensor sol no poden fer saltar un «Ha nevat» al mòbil
+      - name: Avisos de neu mesurada al racó
+        run: python3 .github/scripts/prova_neu_mesurada.py
       # Un gruix que balla mitja nit no pot sortir en un post, i la pista d'un cim no pot contradir la solució
       - name: Dades del paquet d'Instagram
         run: python3 .github/scripts/prova_instagram_dades.py

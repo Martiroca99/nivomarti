@@ -15,7 +15,7 @@
       gL: 'Aquesta temporada (línia) i el més habitual a la mateixa data, temporades {0} (franja)',
       gZ: 'Superfície nevada d\'aquesta temporada (línia) vs. temporades {0}: mitjana (discontínua) i mínim–màxim (franja)',
       avOn: 'Avisos del racó activats. Toca per desactivar-los', avOff: 'Avisa\'m al mòbil quan nevi al meu racó',
-      avFet: '✓ T\'avisarem en aquest aparell quan Sentinel-2 vegi neu nova a {0}.', avBeta: 'BETA',
+      avFet: '✓ T\'avisarem en aquest aparell quan nevi a {0}: 10\u00a0cm o més mesurats a les estacions, o neu nova vista per Sentinel-2',
       avBaixa: 'Avisos del racó desactivats en aquest aparell.', avFent: 'Activant els avisos…',
       avNo: 'Aquest navegador no pot rebre avisos.', avIos: 'A l\'iPhone primer afegeix el web a la pantalla d\'inici («Instal·la l\'app», al peu) i obre\'l des d\'allà.',
       avBloc: 'Has blocat les notificacions d\'aquest web. Activa-les a la configuració del navegador i torna-ho a provar.', avError: 'No s\'han pogut activar. Torna-ho a provar d\'aquí a una estona.',
@@ -27,7 +27,7 @@
       gL: 'Esta temporada (línea) y lo más habitual en la misma fecha, temporadas {0} (franja)',
       gZ: 'Superficie nevada de esta temporada (línea) frente a las temporadas {0}: media (discontinua) y mínimo–máximo (franja)',
       avOn: 'Avisos del rincón activados. Toca para desactivarlos', avOff: 'Avísame en el móvil cuando nieve en mi rincón',
-      avFet: '✓ Te avisaremos en este dispositivo cuando Sentinel-2 vea nieve nueva en {0}.', avBeta: 'BETA',
+      avFet: '✓ Te avisaremos en este dispositivo cuando nieve en {0}: 10\u00a0cm o más medidos en las estaciones, o nieve nueva vista por Sentinel-2',
       avBaixa: 'Avisos del rincón desactivados en este dispositivo.', avFent: 'Activando los avisos…',
       avNo: 'Este navegador no puede recibir avisos.', avIos: 'En el iPhone, primero añade la web a la pantalla de inicio («Instala la app», al pie) y ábrela desde allí.',
       avBloc: 'Has bloqueado las notificaciones de esta web. Actívalas en la configuración del navegador y vuelve a probar.', avError: 'No se han podido activar. Vuelve a probar dentro de un rato.',
@@ -39,7 +39,7 @@
       gL: 'This season (line) and the most usual range for the same date, seasons {0} (band)',
       gZ: 'Snow-covered area this season (line) vs. seasons {0}: mean (dashed) and min–max (band)',
       avOn: 'Spot alerts are on. Tap to turn them off', avOff: 'Alert me on my phone when it snows at my spot',
-      avFet: '✓ We\'ll alert this device when Sentinel-2 sees new snow in {0}.', avBeta: 'BETA',
+      avFet: '✓ We\'ll alert this device when it snows in {0}: 10\u00a0cm or more measured at the stations, or new snow seen by Sentinel-2',
       avBaixa: 'Spot alerts are off for this device.', avFent: 'Turning on alerts…',
       avNo: 'This browser can\'t receive alerts.', avIos: 'On iPhone, first add the site to your Home Screen (“Install the app”, at the bottom) and open it from there.',
       avBloc: 'You have blocked notifications for this site. Allow them in your browser settings and try again.', avError: 'Couldn\'t turn them on. Please try again later.',
@@ -372,7 +372,7 @@
             b.disabled = true;
             if (!on) { diu(T.avFent); }
             AW.canvia(on ? [] : [tema], esTemaRaco).then(function () {
-              pinta(!on); diu(on ? T.avBaixa : fw(T.avFet, nomZ).replace(/ a el /g, ' al ') + ' ' + T.avBeta);
+              pinta(!on); diu(on ? T.avBaixa : fw(T.avFet, nomZ).replace(/ a el /g, ' al ') + ' (BETA).');
               if (!on && window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: 'avisos-raco', event: true }); }
             }).catch(function (er) {
               pinta(on); diu(er && er.message === 'bloc' ? T.avBloc : (AW.ios && !AW.dins ? T.avIos : T.avError));

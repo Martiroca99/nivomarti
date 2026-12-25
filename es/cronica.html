@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es-cronica.js?v=ffb012de"></script>
+  <script src="i18n/es-cronica.js?v=31971334"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
@@ -627,8 +627,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>⚠️ Sube el peligro de aludes:</b> el boletín del ICGC llega a grado 3 (notable) o más, y es más alto que el día anterior.</li>
     <li><b>📰 Hay crónica nueva:</b> cada lunes, cuando se escribe la crónica de la semana.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de En la montaña o de la ficha de una zona), la campanita junto al rincón, en la portada, te avisa solo de su zona. Lo hace cuando Sentinel-2 ve nieve nueva allí: entre dos imágenes seguidas con al menos la mitad de la zona visible, la superficie nevada crece más que el ruido normal entre imágenes (percentil 90) y el modelo Open-Meteo (horas ya pasadas, no previsión) confirma que ha nevado esos días (al menos 0,5 cm algún día a 2.000 m). <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
-  <p>Son pocos avisos, y de noche, de 22 a 7 h, no se envía ninguno. No avisamos de previsiones: para saber cuándo viene una nevada, mira la predicción oficial del Meteocat en <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada aviso lleva las cifras. Te puedes dar de baja cuando quieras, y no hace falta registrarse ni dar ningún correo.</p>
+  <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de A la montaña o de la ficha de una zona), la campanita que hay junto al rincón, en la portada, te avisa cuando nieva en su zona. Lo sabe de dos maneras:</p>
+  <ul class="av-tipus">
+    <li><b>Por las estaciones del Meteocat:</b> el espesor medido ha subido 10 cm o más en 24 horas, hacía frío y otra estación cercana también lo ha notado. Un sensor solo nunca hace saltar un aviso. Hay uno por nevada, y un segundo si el espesor sube 30 cm más. Según la zona, son de unos 5 a unos 30 avisos por invierno.</li>
+    <li><b>Por el satélite:</b> entre dos imágenes seguidas de Sentinel-2 con al menos la mitad de la zona visible, la superficie nevada crece más que el ruido normal entre imágenes (percentil 90) y el modelo Open-Meteo (horas ya pasadas, no previsión) confirma que ha nevado esos días (al menos 0,5 cm algún día a 2.000 m). Si las estaciones ya han avisado, no se repite. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></li>
+  </ul>
+  <p>De noche, de 22 a 7 h, no se envía ninguno. No avisamos de previsiones: para saber cuándo viene una nevada, mira la predicción oficial del Meteocat en <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada aviso lleva las cifras. Te puedes dar de baja cuando quieras, y no hace falta registrarse ni dar ningún correo.</p>
   <h3 class="m-h3">En el móvil, sin instalar nada más</h3>
   <p>Elige qué avisos quieres y acepta el permiso de notificaciones: te llegarán como los de cualquier otra app, y si tocas uno se abre la página con el detalle.</p>
   <div class="av-panell" id="av-panell" hidden>
@@ -674,7 +678,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=57" defer></script>
+<script src="cronica.js?v=58" defer></script>
 <script src="fitxa-nevada.js?v=3" defer></script>
 </body>
 </html>

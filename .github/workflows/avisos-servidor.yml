@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['avisos-servidor/servidor.mjs', 'scripts/avisos_servidor.py', '.github/workflows/avisos-servidor.yml']
   pull_request:
-    paths: ['avisos-servidor/**', 'scripts/avisos.py', 'scripts/avisos_servidor.py', 'avisos-web.js', 'sw.js', '.github/scripts/prova_avisos*', '.github/workflows/avisos-servidor.yml']
+    paths: ['avisos-servidor/**', 'scripts/avisos.py', 'scripts/neu_mesurada.py', 'scripts/avisos_servidor.py', 'avisos-web.js', 'sw.js', '.github/scripts/prova_avisos*', '.github/workflows/avisos-servidor.yml']
   workflow_dispatch:
 
 permissions:
