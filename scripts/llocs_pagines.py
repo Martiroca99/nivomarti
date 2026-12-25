@@ -3,6 +3,7 @@ a partir de dades/llocs.json (scripts/llocs.py). Capçalera, menú i peu: els de
 les pàgines tinguin exactament el mateix aspecte que la resta del web. El text ja surt traduït (Google l'indexa tal qual).
 """
 import datetime as dt, html, json, math, os, re, subprocess
+import dates_pagines
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -1860,4 +1861,4 @@ def sitemap(r):
         for l in IDIOMES:
             loc = re.escape(URL + pre(l) + pag)
             s = re.sub(r'(<url><loc>%s</loc>)(?:<lastmod>[^<]*</lastmod>)?' % loc, lambda m: m.group(1) + '<lastmod>%s</lastmod>' % dia, s)
-    open(p, 'w', encoding='utf-8').write(s)
+    open(p, 'w', encoding='utf-8').write(dates_pagines.posa(s))
