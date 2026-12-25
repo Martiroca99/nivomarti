@@ -265,6 +265,8 @@ def tapats(br, base):
         ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
         p = ctx.new_page()
         p.goto(base + 'index.html', wait_until='load', timeout=45000)
+        # El mapa només es munta quan s'hi arriba (400 px de marge). Amb el mòbil de costat queda just al límit: cal baixar-hi
+        p.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
         p.wait_for_function("window.mapaGran && document.querySelector('#mapa-int .leaflet-control-layers')", timeout=30000)
         n = p.evaluate("""() => { const m = document.getElementById('mapa-int'); m.classList.add('mapa-gran'); m.querySelector('.leaflet-control-layers').classList.add('leaflet-control-layers-expanded');
           const c = document.createElement('div'); c.className = 'gx-caixa'; m.appendChild(c); const v = getComputedStyle(c).visibility; c.remove(); return v; }""")
