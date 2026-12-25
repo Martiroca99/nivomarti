@@ -15,6 +15,8 @@ ESTACIONS Les de 1.500 m o més de cada zona. A Espot i a Salòria, les dues de 
           veïnes no es presten: amb vent del nord neva a un vessant i a l'altre no.
 UN AVÍS PER NEVADA  Després d'un avís, la zona calla ESPERA hores, si no és que una estació guanya MES_CM més que quan es va avisar.
 TOT EL PIRINEU  Quan hi ha neu nova a TOT_ESTACIONS estacions o més.
+SENSE LECTURES  Una estació que fa més de tres hores que calla no compta. Si les seves lectures arriben tard, com va passar a Malniu el
+          desembre del 2026, la nevada es queda sense avís: val més això que avisar amb dades velles.
 """
 import datetime as dt
 import json
