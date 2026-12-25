@@ -1,13 +1,15 @@
-"""Gruix de neu dels punts amb una lectura al dia, dins del marc del mapa de la portada (xema-mapa.js, capaVeines).
+"""Gruix de neu dels punts amb una lectura al dia, de tot el Pirineu, per al mapa de la portada (xema-mapa.js, capaVeines).
 
 python3 scripts/estacions_veines.py sortida.json     (dependència: pillow, per al gràfic de Pastuïra)
 
 - ICGC: Pastuïra, estació manual. Només en publica el gràfic: vegeu gruix_pastuira.py.
 - Météo-France (llicència oberta Etalab 2.0): estacions automàtiques, amb lectures cada hora però publicades un cop al dia, i
-  la xarxa nivometeorològica, amb lectures fetes a mà, sobretot a les estacions d'esquí.
+  la xarxa nivometeorològica, amb lectures fetes a mà, sobretot a les estacions d'esquí. Les manuals surten a dos fitxers: el
+  de la xarxa, amb l'hora exacta, i els horaris de cada departament, que sovint van un dia més avançats. S'ajunten per la
+  posició. Els noms acabats en «-S-» (dalt de l'estació d'esquí) repeteixen el valor de baix i no es llegeixen.
   Alguns punts només tenen lectures de la primavera passada: no es dona res de més de DIES dies.
-- AEMET (OpenData): Cerler-Cogulla, automàtica, amb la lectura de cada hora. Cal la clau gratuïta, a la variable
-  AEMET_API_KEY; sense clau se la salta. Se n'ha de citar l'autoria.
+- AEMET (OpenData): les estacions automàtiques del Pirineu que donin gruix, amb la lectura de cada hora. Cal la clau gratuïta, a la variable
+  AEMET_API_KEY; sense clau se les salta. Se n'ha de citar l'autoria.
 - Confederació Hidrogràfica de l'Ebre (API Open Data del SAIH): telenivòmetres. Cal la clau, a la variable SAIH_API_KEY;
   sense clau se'ls salta. Dades provisionals; l'avís legal en permet la reproducció citant l'origen. Només dona l'última
   lectura: les anteriors surten del fitxer que ja teníem desat. El 23-12-2026 el seu servidor no acceptava connexions des de
@@ -35,16 +37,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gruix_pastuira  # noqa: E402
 
 ANTERIOR = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json'
-AEMET = 'https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/'
+AEMET = 'https://opendata.aemet.es/opendata/api/observacion/convencional/todas'
 SAIH = 'https://www.saihebro.com/datos/apiopendata'
 FRANCA = 'https://meteofrance.s3.sbg.io.cloud.ovh.net/data/'
 MADRID = ZoneInfo('Europe/Madrid')
 DIES, MAX, ALT_MIN = 4, 600, 1400
-MARC = (42.08, 42.90, 0.22, 2.83)          # latituds i longituds del marc del mapa de la portada
+MARC = (42.08, 43.20, -1.90, 3.00)         # latituds i longituds: tot el Pirineu
 
 PASTUIRA = {'codi': 'pastuira', 'nom': 'Pastuïra', 'alt': 2000, 'lat': 42.4209, 'lon': 2.2697, 'font': 'icgc', 'manual': True}
-# Coordenades de la fitxa de l'estació a aemet.es
-ARAGO = {'9839V': ('Cerler-Cogulla', 2374, 42.5550, 0.5431)}
+NOMS_AEMET = {'9839V': 'Cerler-Cogulla'}   # les altres surten amb el nom que els dona AEMET
 # Coordenades i altitud de la fitxa de cada telenivòmetre
 TELENIVOMETRES = {
     'N006': ('Ordiceto', 2380, 42.6685, 0.2768),
@@ -54,10 +55,13 @@ TELENIVOMETRES = {
 }
 AUTOMATIQUES = {
     '09': {'09024004': 'Aston', '09285400': "Port d'Aula"},
-    '65': {'65283001': 'Loudervielle'},
+    '31': {},
+    '64': {},
+    '65': {'65059022': 'La Mongie', '65138005': 'Cauterets', '65283001': 'Loudervielle', '65413400': "Lac d'Ardiden"},
     '66': {'66067402': 'Puigmal', '66082004': 'Formiguères', '66202001': 'Targasona', '66204400': 'Canigó'},
 }
-NOMS = {'AX SAQUET': 'Ax · Saquet', 'Ascou Pailheres': 'Ascou-Pailhères', 'CAMBRE AZE': "Cambra d'Ase", 'CAPCIR NORDIQUE': 'Capcir Nordique',
+NOMS = {'ARETTE LA-PIERRE-SAINT-MARTIN': 'La Pierre-Saint-Martin', 'AX SAQUET': 'Ax · Saquet', 'Ascou Pailheres': 'Ascou-Pailhères',
+        'Bareges': 'Barèges', 'Boutx le Mourtis': 'Le Mourtis', 'CAUTERETS_LYS': 'Cauterets · Lys', 'GAVARNIE_ESPECIERES': 'Gavarnie · Espécières', 'CAMBRE AZE': "Cambra d'Ase", 'CAPCIR NORDIQUE': 'Capcir Nordique',
         'FONT-ROMEU-GALINERA': 'Font-romeu · Galinera', 'LE CHIOULA': 'Le Chioula', 'Les Angles': 'Els Angles', 'Mijanes': 'Mijanès',
         'Mont d Olmes': "Mont d'Olmes", 'PORTE-PUYMORENS': 'Portè-Pimorent', 'ST LARY LITA': 'Saint-Lary · Lita',
         'STATION FORMIGUERES': "Formiguères · estació d'esquí", 'Superbagneres': 'Superbagnères'}
@@ -87,21 +91,28 @@ def icgc(ara):
     return [dict(PASTUIRA, gruix=[list(u)])] if u else []
 
 
-def aemet(dades, codi):
-    """Lectures de les últimes hores d'una estació, en UTC. Sense el camp «nieve» no hi ha lectura: no vol dir 0."""
-    nom, alt, lat, lon = ARAGO[codi]
-    lectures = []
+def dins(lat, lon, alt):
+    return alt >= ALT_MIN and MARC[0] < lat < MARC[1] and MARC[2] < lon < MARC[3]
+
+
+def aemet(dades):
+    """Lectures de les últimes hores de totes les estacions del Pirineu, en UTC. Sense el camp «nieve» no hi ha lectura: no vol dir 0."""
+    per = {}
     for r in json.loads(dades.decode('utf-8', 'replace')):
-        if r.get('idema') != codi or r.get('nieve') is None:
+        if r.get('nieve') is None or r.get('lat') is None or r.get('lon') is None or r.get('alt') is None:
+            continue
+        codi, lat, lon, alt = r['idema'], float(r['lat']), float(r['lon']), float(r['alt'])
+        if not dins(lat, lon, alt):
             continue
         t = datetime.fromisoformat(r['fint'][:19]).replace(tzinfo=timezone.utc)
-        lectures.append([int(t.timestamp()), round(float(r['nieve']))])
-    return [estacio(codi, nom, alt, lat, lon, 'aemet', False, lectures)] if lectures else []
+        e = per.setdefault(codi, estacio(codi, NOMS_AEMET.get(codi) or r['ubi'].strip().title(), alt, lat, lon, 'aemet', False, []))
+        e['gruix'].append([int(t.timestamp()), round(float(r['nieve']))])
+    return list(per.values())
 
 
-def baixa_aemet(codi, clau):
+def baixa_aemet(clau):
     """AEMET respon amb l'adreça on ha deixat les dades."""
-    r = json.loads(baixa(AEMET + codi, api_key=clau)[0].decode('utf-8', 'replace'))
+    r = json.loads(baixa(AEMET, api_key=clau)[0].decode('utf-8', 'replace'))
     if r.get('estado') != 200 or not r['datos'].startswith('https://opendata.aemet.es/'):
         raise ValueError(f"resposta {r.get('estado')}")
     return baixa(r['datos'])[0]
@@ -132,22 +143,25 @@ def data_saih(text):
     raise ValueError(f'data desconeguda: {text!r}')
 
 
-def automatiques(dades, noms, ara):
-    """Fitxer horari d'un departament. El codi de qualitat 2 és una dada dubtosa."""
+def departament(dades, noms, ara):
+    """Fitxer horari d'un departament: les automàtiques de «noms» i, a més, les lectures a mà dels punts del Pirineu.
+    El codi de qualitat 2 és una dada dubtosa."""
     per, des = {}, (ara - timedelta(days=DIES)).strftime('%Y%m%d%H')
     with gzip.open(io.BytesIO(dades), 'rt', encoding='utf-8') as f:
         for r in csv.DictReader(f, delimiter=';'):
-            codi = r['NUM_POSTE'].strip()
-            if codi not in noms or r['AAAAMMJJHH'] < des or not r['NEIGETOT'].strip() or r['QNEIGETOT'].strip() == '2':
+            if r['AAAAMMJJHH'] < des or not r['NEIGETOT'].strip() or r['QNEIGETOT'].strip() == '2':
+                continue
+            codi, nom, lat, lon, alt = r['NUM_POSTE'].strip(), r['NOM_USUEL'].strip(), float(r['LAT']), float(r['LON']), float(r['ALTI'])
+            if codi not in noms and (nom.endswith('-S-') or not dins(lat, lon, alt)):
                 continue
             t = datetime.strptime(r['AAAAMMJJHH'], '%Y%m%d%H').replace(tzinfo=timezone.utc)
-            e = per.setdefault(codi, estacio(codi, noms[codi], float(r['ALTI']), float(r['LAT']), float(r['LON']), 'mf', False, []))
+            e = per.setdefault(codi, estacio(codi, noms.get(codi) or NOMS.get(nom, nom), alt, lat, lon, 'mf', codi not in noms, []))
             e['gruix'].append([int(t.timestamp()), round(float(r['NEIGETOT']))])
     return list(per.values())
 
 
 def manuals(dades, ara):
-    """Xarxa nivometeorològica: tots els punts del marc que hagin donat una lectura aquests dies (ht_neige, en metres)."""
+    """Xarxa nivometeorològica: tots els punts del Pirineu que hagin donat una lectura aquests dies (ht_neige, en metres)."""
     per, des = {}, ara - timedelta(days=DIES)
     with gzip.open(io.BytesIO(dades), 'rt', encoding='utf-8') as f:
         for r in csv.DictReader(f, delimiter=';'):
@@ -155,12 +169,31 @@ def manuals(dades, ara):
                 continue
             lat, lon, alt = float(r['lat']), float(r['lon']), float(r['Altitude'])
             t = datetime.fromisoformat(r['validity_time'].replace('Z', '+00:00'))
-            if t < des or alt < ALT_MIN or not (MARC[0] < lat < MARC[1] and MARC[2] < lon < MARC[3]):
+            if t < des or not dins(lat, lon, alt):
                 continue
             codi = 'mf' + r['geo_id_wmo']
             e = per.setdefault(codi, estacio(codi, NOMS.get(r['name'], r['name']), alt, lat, lon, 'mf', True, []))
             e['gruix'].append([int(t.timestamp()), round(float(r['ht_neige']) * 100)])
     return list(per.values())
+
+
+def mateix_codi(llista):
+    """Una estació manual de Météo-France té un codi diferent a cada fitxer: totes les del mateix lloc queden amb un de sol.
+    Als horaris l'hora és arrodonida: si aquell dia la xarxa ja en dona la lectura, val la seva, que té l'hora exacta."""
+    lloc = lambda e: (round(e['lat'], 3), round(e['lon'], 3))   # noqa: E731
+    dia = lambda t: t // 86400   # noqa: E731
+    xarxa = {}
+    for e in llista:
+        if e['codi'].startswith('mf'):
+            codi, dies = xarxa.setdefault(lloc(e), (e['codi'], set()))
+            dies.update(dia(t) for t, _ in e['gruix'] if t % 21600)      # les 6, 12 i 18 h en punt són les arrodonides
+    r = []
+    for e in llista:
+        if e['font'] == 'mf' and e['manual'] and lloc(e) in xarxa:
+            codi, dies = xarxa[lloc(e)]
+            e = dict(e, codi=codi, gruix=[[t, g] for t, g in e['gruix'] if t % 21600 or dia(t) not in dies])
+        r.append(e)
+    return r
 
 
 def ajunta(anteriors, noves, ara):
@@ -187,7 +220,7 @@ def main(sortida):
     }
     clau = os.environ.get('AEMET_API_KEY', '').strip()
     if clau:
-        fonts['AEMET'] = lambda: [e for codi in ARAGO for e in aemet(baixa_aemet(codi, clau), codi)]
+        fonts['AEMET'] = lambda: aemet(baixa_aemet(clau))
     else:
         print('AEMET: sense clau, no es llegeix')
     clau_saih = os.environ.get('SAIH_API_KEY', '').strip()
@@ -201,7 +234,7 @@ def main(sortida):
         def llegeix(dep=dep, noms=noms):
             for a in (ara.year, ara.year - 1):
                 try:
-                    r = automatiques(baixa(FRANCA + f'synchro_ftp/BASE/HOR/H_{dep}_latest-{a - 1}-{a}.csv.gz')[0], noms, ara)
+                    r = departament(baixa(FRANCA + f'synchro_ftp/BASE/HOR/H_{dep}_latest-{a - 1}-{a}.csv.gz')[0], noms, ara)
                     if r:
                         return r
                 except urllib.error.HTTPError as err:
@@ -220,7 +253,7 @@ def main(sortida):
             print(f'::warning::{nom}: {type(err).__name__} {err}', flush=True)
     if not bones:
         sys.exit('Cap font no ha respost')
-    llista = ajunta(anteriors, noves, ara)
+    llista = ajunta([], mateix_codi(anteriors + noves), ara)
     for e in llista:
         t, g = e['gruix'][-1]
         print(f"{e['font']:5}{e['nom']:32}{e['alt']:5} m {g:4} cm  {datetime.fromtimestamp(t, MADRID):%d/%m %H:%M}")
