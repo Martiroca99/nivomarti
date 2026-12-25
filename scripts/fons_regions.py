@@ -5,7 +5,7 @@ L'ortofoto de l'ICGC s'acaba una mica més enllà de Catalunya, en graons quadra
 de més fosca: al mapa es veien rectangles. Aquí es fa una foto de Sentinel-2 de dies clars d'estiu, amb els colors ajustats als de
 l'ortofoto, retallada exactament a la frontera: el canvi de foto cau a sota de la línia. La posa comu.js fonsRegions, en tres capes:
 
-    regions   França i l'Aragó, a 14 m (Sentinel-2 en té 10)
+    regions   França, l'Aragó i Navarra, a 14 m (Sentinel-2 en té 10)
     andorra   a part, perquè molt a prop l'ortofoto de l'ICGC ja la cobreix sencera i té més detall
     entorn    la resta del voltant, a 28 m, que s'esvaeix cap a fora
 
@@ -38,7 +38,10 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESTI = os.path.join(ARREL, 'img', 'fons-regions')
 # Marc (oest, sud, est, nord) i dia clar d'estiu, sense neu. El primer mana on se sobreposen; el 3-IX-2025 hi va haver dues passades
 FONTS = [((0.55, 42.05, 2.95, 43.10), '2025-09-03', ('31CH', '31DH', '31CG', '31DG')),
-         ((-1.05, 42.05, 0.85, 43.05), '2026-07-28', ('30YN', '30XN', '31CH', '31BG', '31CG', '30YM', '30XM'))]
+         ((-1.45, 42.05, 0.85, 43.25), '2026-07-28', ('30YN', '30XN', '31CH', '31BG', '31CG', '30YM', '30XM')),
+         # L'extrem oest del País Basc: la passada d'aquell dia no hi arriba. No toca Catalunya, i els tons són els de la foto d'abans
+         ((-1.45, 42.75, -0.80, 43.25), '2026-08-12', ('30XN',))]
+GRANS = ('arago', 'catalunya-nord-arieja', 'luchon-navarra')     # les regions de la capa «regions»
 CAPES = {'entorn': (7, 11), 'regions': (8, 12), 'andorra': (8, 12)}     # nivells de rajola de cada capa
 Z1, COSTAT = 12, 512                # rajoles de 512 píxels: nítides a les pantalles HD
 FOS = 9000                          # m en què la foto s'esvaeix cap a fora
@@ -106,8 +109,8 @@ def baixa(t, dia, k, T, forma, out):
         out[m] = nou[m]
 
 
-def mosaic(caixa, dia, tesseles, cat):
-    """Finestra de rajoles i foto (RGB, on n'hi ha) del nivell més fi, amb els tons de l'ortofoto."""
+def mosaic(caixa, dia, tesseles, cat, veina=None):
+    """Finestra de rajoles i foto (RGB, on n'hi ha) del nivell més fi, amb els tons de l'ortofoto o, si es diu, d'una altra foto."""
     f = finestra(caixa)
     pas, T, forma = transformacio(f)
     n.motor.ORBITES = None
@@ -117,11 +120,17 @@ def mosaic(caixa, dia, tesseles, cat):
             baixa(t, dia, k, T, forma, im[i])
         print(dia, k, flush=True)
     hi = (im > 0).all(0)
-    ref = hi & (rasterize(cat, forma, transform=T, dtype='uint8') > 0)
-    orto, out, q = ortofoto(f), np.zeros(forma + (3,), 'uint8'), np.linspace(0, 100, 201)
-    for i in range(3):          # mateixa distribució de tons que l'ortofoto als trossos de Catalunya que surten al mateix marc
+    out, q = np.zeros(forma + (3,), 'uint8'), np.linspace(0, 100, 201)
+    if veina:                   # els tons d'on totes dues fotos veuen el terreny
+        g, foto, ple = veina
+        tros = np.s_[(f[1] - g[1]) * COSTAT:(f[3] - g[1]) * COSTAT, (f[0] - g[0]) * COSTAT:(f[2] - g[0]) * COSTAT]
+        orto, ref = foto[tros], hi & ple[tros]
+    else:                       # els de l'ortofoto als trossos de Catalunya que surten al mateix marc
+        ref = hi & (rasterize(cat, forma, transform=T, dtype='uint8') > 0)
+        orto = ortofoto(f)
+    for i in range(3):
         a = np.percentile(im[i][ref][::7], q)
-        o = np.percentile(orto[..., i][ref[2::4, 2::4]], q)
+        o = np.percentile(orto[..., i][ref][::7] if veina else orto[..., i][ref[2::4, 2::4]], q)
         taula = np.interp(np.arange(65536), np.maximum.accumulate(a) + np.arange(201) * 1e-3, o)
         out[..., i] = taula[im[i]].round().astype('uint8')
     return f, out, hi
@@ -129,7 +138,8 @@ def mosaic(caixa, dia, tesseles, cat):
 
 def main(gml):
     cat = catalunya(gml)
-    parts = [mosaic(c, d, t, cat) for c, d, t in FONTS]
+    parts = [mosaic(c, d, t, cat) for c, d, t in FONTS[:2]]
+    parts.append(mosaic(*FONTS[2], cat, parts[1]))
     f = tuple(g(p[0][i] for p in parts) for i, g in enumerate((min, min, max, max)))
     pas, T, forma = transformacio(f)
     rgb, ple = np.zeros(forma + (3,), 'uint8'), np.zeros(forma, bool)
@@ -141,7 +151,7 @@ def main(gml):
     del parts, im, hi
     mascara = lambda gs: rasterize(gs, forma, transform=T, dtype='uint8') > 0
     m_cat, m_and = mascara(cat), mascara(geometries('andorra')) & ple
-    m_reg = mascara(geometries('arago') + geometries('catalunya-nord-arieja')) & ple
+    m_reg = mascara([g for r in GRANS for g in geometries(r)]) & ple
     # Entorn: on no hi ha res més (hi entra uns píxels, perquè no quedi cap escletxa) i més transparent com més a la vora
     marge = np.zeros((forma[0] // 16 + 2, forma[1] // 16 + 2), bool)
     marge[1:-1, 1:-1] = ple[8::16, 8::16]
@@ -149,7 +159,7 @@ def main(gml):
     vora = np.asarray(Image.fromarray((lluny * 255).astype('uint8')).resize(forma[::-1], Image.BILINEAR))
     dins = ndimage.binary_erosion((m_reg | m_and)[::2, ::2], iterations=5).repeat(2, 0).repeat(2, 1)
     alfa = {'regions': m_reg & ~m_cat, 'andorra': m_and & ~m_cat, 'entorn': np.where(ple & ~m_cat & ~dins, vora, 0)}
-    print('sense foto: %.2f %% de les regions' % (100 * (mascara(geometries('arago') + geometries('catalunya-nord-arieja') + geometries('andorra')) & ~ple).mean()))
+    print('sense foto: %.2f %% de les regions' % (100 * (mascara([g for r in GRANS for g in geometries(r)] + geometries('andorra')) & ~ple).mean()))
     shutil.rmtree(DESTI, ignore_errors=True)
     llista = {}
     for nom, (z0, z1) in CAPES.items():

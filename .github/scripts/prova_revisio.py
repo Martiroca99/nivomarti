@@ -219,7 +219,7 @@ def aproximat(br, base):
 
 
 def regions(br, base):
-    for r in ('arago', 'catalunya-nord-arieja', 'andorra'):
+    for r in ('arago', 'luchon-navarra', 'catalunya-nord-arieja', 'andorra'):
         for idi in ('', 'es/', 'en/'):
             h = llegeix(*(idi + r + '/index.html').split('/'))
             ok(set(re.findall(r'href="([^"]*#estat)"', h)) == {idi + r + '/#estat'}, '%s%s: «Estat actual» no es queda a la regió' % (idi, r))

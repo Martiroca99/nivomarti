@@ -28,7 +28,7 @@ LLETRES = re.compile(r'[A-Za-zÀ-ÿ]{2}')
 TOKEN = re.compile(r'(<script\b.*?</script\s*>|<style\b.*?</style\s*>|<!--.*?-->|<svg\b.*?</svg\s*>|<[^>]+>)', re.S | re.I)
 
 
-REGIONS = ('andorra/', 'arago/', 'catalunya-nord-arieja/')   # portades d'altres regions: les escriu scripts/regions.py en els tres idiomes
+REGIONS = ('andorra/', 'arago/', 'luchon-navarra/', 'catalunya-nord-arieja/')   # portades d'altres regions: les escriu scripts/regions.py en els tres idiomes
 
 
 def pagines():
@@ -336,7 +336,7 @@ def genera(idioma, dic, falten):
 _FONTS = None
 
 
-V_IDIOMA = '14'   # versió d'i18n/idioma.js: puja-la quan el canviïs
+V_IDIOMA = '15'   # versió d'i18n/idioma.js: puja-la quan el canviïs
 # Pàgines que porten a la capçalera només els textos que necessiten per arrencar (i18n/<idioma>-<pàgina>.js, ~5 KB comprimit
 # en lloc de ~50): al mòbil lent, el diccionari general endarreria més de mig segon el mapa de la crònica
 DIC_CURT = ('cronica.html',)

@@ -1,0 +1,185 @@
+{
+ "versio": 1,
+ "generat": "2026-12-25T23:17:51Z",
+ "signatura": "335b8421dcb81929",
+ "limits": [
+  [
+   42.67418,
+   -1.30985
+  ],
+  [
+   43.1571,
+   0.7504
+  ]
+ ],
+ "projeccio": "EPSG:3857",
+ "mida": [
+  1000,
+  321
+ ],
+ "mida_hd": [
+  2000,
+  642
+ ],
+ "setmanes": [
+  "11-01",
+  "11-08",
+  "11-15",
+  "11-22",
+  "11-29",
+  "12-06",
+  "12-13",
+  "12-20",
+  "12-27",
+  "01-03",
+  "01-10",
+  "01-17",
+  "01-24",
+  "01-31",
+  "02-07",
+  "02-14",
+  "02-21",
+  "02-28",
+  "03-07",
+  "03-14",
+  "03-21",
+  "03-28",
+  "04-04",
+  "04-11",
+  "04-18",
+  "04-25",
+  "05-02",
+  "05-09",
+  "05-16",
+  "05-23",
+  "05-30"
+ ],
+ "temporades": [
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "fotogrames": {
+  "2017": 29,
+  "2018": 29,
+  "2019": 30,
+  "2020": 30,
+  "2021": 30,
+  "2022": 29,
+  "2023": 29,
+  "2024": 30,
+  "2025": 30
+ },
+ "fotograma_actual": "2026-12-25",
+ "regla": {
+  "neu": "NDSI >= 0,5 a l'última observació clara dels 14 dies anteriors (fotogrames del timelapse)",
+  "setmana": "dies des de l'1 de novembre / 7 (0..30)",
+  "forats": "setmanes no vistes entre dues amb neu compten com a neu si el forat és <= 2 setmanes",
+  "temporada_valida": "píxel vist en >= 60 % dels fotogrames de la temporada",
+  "temporades_min": 5,
+  "agregacio": "2 x 2 píxels HD per majoria (empat: neu > no vist > sense neu)",
+  "calendari": "R = mediana primera setmana amb neu, G = mediana última, B = mediana de setmanes amb neu; 254 = poques dades (< 5 temporades vàlides); 255 = cap temporada amb neu o fora de l'àmbit",
+  "calendari_rang": "R = mínim de setmanes amb neu, G = màxim (254 si < 5 temporades), B = temporades vàlides; 255 = fora de l'àmbit",
+  "anomalia": "freqüència = setmanes amb neu / vist en el fotograma més proper (±4 dies de temporada) de cada temporada completa (>= 5 vist); falta = sense neu i freq >= 0.75; poc habitual = neu i freq <= 0.25; com sempre = neu i freq >= 0.50"
+ },
+ "colors_anomalia": {
+  "falta": "#f97316",
+  "poc_habitual": "#a855f7",
+  "com_sempre": "#1d4ed8",
+  "no_vist": "#64748b"
+ },
+ "pixels_calendari": {
+  "amb_mediana": 149612,
+  "poques_dades": 6790,
+  "ambit": 160292
+ },
+ "anomalia": {
+  "data": "2026-12-25",
+  "temporada": 2026,
+  "dia_temporada": 85,
+  "comparats": {
+   "2017": "2017-12-24",
+   "2018": "2018-12-23",
+   "2019": "2019-12-22",
+   "2020": "2020-12-27",
+   "2021": "2021-12-26",
+   "2022": "2022-12-25",
+   "2023": "2023-12-24",
+   "2024": "2024-12-22",
+   "2025": "2025-12-28"
+  },
+  "n_temporades": 9,
+  "km2": {
+   "Tota l'àrea": {
+    "falta": 347.0,
+    "poc_habitual": 32.1,
+    "com_sempre": 1495.0,
+    "no_vist": 0.0,
+    "habitual": 1573.3,
+    "neu_avui": 1720.2,
+    "ambit": 4491.1
+   },
+   "Luchon": {
+    "falta": 38.7,
+    "poc_habitual": 0.8,
+    "com_sempre": 107.8,
+    "no_vist": 0.0,
+    "habitual": 122.9,
+    "neu_avui": 114.6,
+    "ambit": 393.6
+   },
+   "Aura - Louron": {
+    "falta": 87.9,
+    "poc_habitual": 5.1,
+    "com_sempre": 212.8,
+    "no_vist": 0.0,
+    "habitual": 256.0,
+    "neu_avui": 239.1,
+    "ambit": 751.2
+   },
+   "Alta Bigorra": {
+    "falta": 201.8,
+    "poc_habitual": 1.6,
+    "com_sempre": 670.2,
+    "no_vist": 0.0,
+    "habitual": 809.5,
+    "neu_avui": 682.7,
+    "ambit": 1560.8
+   },
+   "Aspa - Ossau": {
+    "falta": 16.9,
+    "poc_habitual": 13.8,
+    "com_sempre": 440.1,
+    "no_vist": 0.0,
+    "habitual": 336.4,
+    "neu_avui": 507.4,
+    "ambit": 1036.1
+   },
+   "País Basc Nord": {
+    "falta": 0.3,
+    "poc_habitual": 8.7,
+    "com_sempre": 22.4,
+    "no_vist": 0.0,
+    "habitual": 10.8,
+    "neu_avui": 98.0,
+    "ambit": 626.5
+   },
+   "Navarra": {
+    "falta": 1.4,
+    "poc_habitual": 2.1,
+    "com_sempre": 41.8,
+    "no_vist": 0.0,
+    "habitual": 37.6,
+    "neu_avui": 78.4,
+    "ambit": 123.0
+   }
+  }
+ },
+ "validacio": null
+}

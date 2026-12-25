@@ -94,6 +94,8 @@ No se'n perd cap. Els dies que canvien més d'1 punt ara s'assemblen més als de
 de després (a 11 dies com a molt) baixa de 8,3 a 7,6 punts a Andorra i de 12,2 a 8,5 a l'Aragó. A la Catalunya Nord i l'Arieja gairebé no canvia, però el terreny vist passa de mitjana del 74 % al 78 %. El 21-XII-2021, per exemple, passa del
 84,5 % al 64,9 %, entre un 70,0 % i un 61,4 %.
 
+La regió de Luchon a Navarra (25-XII-2026) ja s'ha calculat tota amb aquesta regla, des del 2017-18, només amb l'òrbita R051.
+
 En refer dies passats d'Andorra cal tornar a passar `scripts/gruix_vist.py`: `dades/gruix/vist/` surt dels seus mapes setmanals.
 
 ## On la imatge no arriba

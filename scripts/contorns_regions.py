@@ -22,12 +22,13 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUNTS = {
     'andorra': ((42.652, 1.575), (42.60, 1.29)),
     'arago': ((42.62, 0.02), (42.26, 0.80)),
+    'luchon-navarra': ((42.95, -0.10), (42.70, 0.78)),
     'catalunya-nord-arieja': ((42.75, 1.75), (42.36, 1.2)),
 }
 
 
-# A l'Aragó, Catalunya cau a la vora dreta del mapa: el botó va cap a l'esquerra del lloc on apunta, perquè no es talli
-PUNTA = {'arago': {'punta': '88%'}, 'catalunya-nord-arieja': {'punta': '64%'}}
+# A l'Aragó i de Luchon a Navarra, Catalunya cau a la vora dreta del mapa: el botó va cap a l'esquerra del lloc on apunta, perquè no es talli
+PUNTA = {'arago': {'punta': '88%'}, 'luchon-navarra': {'punta': '88%'}, 'catalunya-nord-arieja': {'punta': '64%'}}
 
 
 # Les fronteres ja venen encaixades de zones_regions.py: aquí no se simplifiquen ni es tornen a tancar, perquè cada tros de línia

@@ -33,8 +33,8 @@
   function un(u) { return memo[u] || (memo[u] = json(u).catch(function () { delete memo[u]; return null; })); }
 
   // =================== RELLEU (peces de 512 x 512, ~30 m) ===================
-  // El del Pirineu català i Andorra i, on aquest no arriba, el de les altres regions (scripts/relleu_regions.py)
-  var RELLEUS = ['dades/relleu/', 'dades/relleu/regions/'].map(function (dir) { return { dir: dir, idx: null, peces: {}, pendents: {} }; });
+  // El del Pirineu català i Andorra i, on aquest no arriba, els de les altres regions (scripts/relleu_regions.py)
+  var RELLEUS = ['dades/relleu/', 'dades/relleu/regions/', 'dades/relleu/oest/'].map(function (dir) { return { dir: dir, idx: null, peces: {}, pendents: {} }; });
   function peca(R, k) {
     if (R.peces[k] !== undefined) { return Promise.resolve(R.peces[k]); }
     if (R.pendents[k]) { return R.pendents[k]; }
@@ -52,7 +52,7 @@
     return v > 0 ? v : null;
   }
   function relleu(lat, lon) {
-    return relleuDe(RELLEUS[0], lat, lon).then(function (r) { return r || relleuDe(RELLEUS[1], lat, lon); });
+    return RELLEUS.reduce(function (p, R) { return p.then(function (r) { return r || relleuDe(R, lat, lon); }); }, Promise.resolve(null));
   }
   function relleuDe(R, lat, lon) {
     return un(R.dir + 'index.json').then(function (idx) {

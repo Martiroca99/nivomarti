@@ -46,7 +46,7 @@ SCL_NUVOL = (8, 9, 10)                              # núvol probable, núvol se
 NUVOL_VERD = 0.18                                   # reflectància de B03: per sota, el terreny es veu encara que l'SCL hi digui núvol
 SCL_OMBRA = 3
 SATELLIT_SENSE_L1C = False   # True: si d'un satèl·lit no n'hi ha l'L1C (Sentinel-2C, tardor del 2024), es calcula amb els altres
-DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_{0}_00_DEM/Copernicus_DSM_COG_10_N42_00_{0}_00_DEM.tif'
+DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{0}_00_{1}_00_DEM/Copernicus_DSM_COG_10_{0}_00_{1}_00_DEM.tif'
 WORLDCOVER = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42{0}_Map.tif'
 AIGUA = 'https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_{0}_50Nv1_4_2021.tif'
 
@@ -109,10 +109,11 @@ def capes_fixes(cau=None):
     else:
         zona = rasterize([(g, i) for i, g in enumerate(geoms, 1)], out_shape=forma, transform=T, dtype='uint8')
         dem = np.zeros(forma, 'float32')
-        w, _, e, _ = rasterio.warp.transform_bounds(CRS, 'EPSG:4326', *rasterio.transform.array_bounds(*forma, T))
-        for g in range(int(np.floor(w)), int(np.floor(e)) + 1):
-            d = capa(DEM.format('%s%03d' % ('W' if g < 0 else 'E', abs(g))), T, forma, Resampling.bilinear, 'float32')
-            dem = np.where(d > 0, d, dem)
+        w, s, e, n = rasterio.warp.transform_bounds(CRS, 'EPSG:4326', *rasterio.transform.array_bounds(*forma, T))
+        for p in range(int(np.floor(s)), int(np.floor(n)) + 1):
+            for g in range(int(np.floor(w)), int(np.floor(e)) + 1):
+                d = capa(DEM.format('N%02d' % p, '%s%03d' % ('W' if g < 0 else 'E', abs(g))), T, forma, Resampling.bilinear, 'float32')
+                dem = np.where(d > 0, d, dem)
         gy, gx = np.gradient(dem, RES)
         pendent = np.degrees(np.arctan(np.hypot(gx, gy)))
         aspecte = np.degrees(np.arctan2(-gx, gy)) % 360          # cap on mira el vessant, des del nord
