@@ -28,7 +28,7 @@ const s = llegeix('neu3d.js'), ini = s.indexOf('const NUCLIS = '), fi = s.indexO
 assert(ini > 0 && fi > ini, 'no trobo la cua de tessel·les a neu3d.js');
 const obrers = [];
 class Worker { constructor() { this.rebuts = []; obrers.push(this); } postMessage(m) { this.rebuts.push(m); } }
-const q3 = vm.createContext({ Worker, URL, DOMException, Map, Array, Promise, navigator: { hardwareConcurrency: 8 }, MOBIL: false, avisos: [], E: { clau: 'avui' }, avisRelleu() { q3.avisos.push('relleu'); }, setTimeout() {}, clearTimeout() {} });
+const q3 = vm.createContext({ Worker, URL, DOMException, Map, Array, Promise, navigator: { hardwareConcurrency: 8 }, MOBIL: false, avisos: [], E: { clau: 'avui' }, compara: null, avisRelleu() { q3.avisos.push('relleu'); }, setTimeout() {}, clearTimeout() {} });
 vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\navisNeu = () => avisos.push("neu"); globalThis.demana = demanaTessela;', q3);
 
 (async () => {
@@ -69,6 +69,7 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   { const diu = (d) => { const c = demana(d.url); if (d.anulla) { c.abort(); } const o = obrers.find((w) => w.rebuts.length && w.rebuts.at(-1).url === d.url); q3.avisos.length = 0; o.onmessage({ data: { id: o.rebuts.at(-1).id, bm: 'ok', ...d.resp } }); return q3.avisos.join(); };
     assert.strictEqual(diu({ url: 'neu://avui/real0/13/1/1', resp: { faltaNeu: true } }), 'neu'); assert.strictEqual(diu({ url: 'neu://avui/real0/13/2/2', resp: { faltaNeu: true }, anulla: true }), '');
     assert.strictEqual(diu({ url: 'neu://2026-12-06/real0/13/4/4', resp: { faltaNeu: true } }), '', 'una data que ja no es mira no avisa');
+    q3.compara = {}; assert.strictEqual(diu({ url: 'neu://cmp-2026-12-06/real0/13/5/5', resp: { faltaNeu: true } }), 'neu', 'amb la cortina oberta, la neu que falta també es diu'); q3.compara = null;
     assert.strictEqual(diu({ url: 'dem://10/1/1', resp: { faltaRelleu: true } }), 'relleu'); assert.strictEqual(diu({ url: 'dem://10/2/2', resp: { error: 'dem 503' } }), 'relleu');
     assert.strictEqual(diu({ url: 'neu://avui/real0/13/3/3', resp: {} }), ''); await new Promise((ok) => setImmediate(ok)); }
   // «Gira sola»: Safari només deixa canviar l'enllaç 100 cops cada 10 s; i amb un full obert no es toca

@@ -46,7 +46,7 @@ export const peuAllaus = (c, allaus, ambGruix) => {
   return '<p class="n3-cim-peu">' + (ambGruix ? '<span>' + T.peuG + '</span> ' : '') + (allaus ? '<span>' + T.peuR + '</span> ' + allaus + '.' : '<span>' + T.peu + '</span> ' + a(BPA, T.bpa) + ' <span>' + T.i + '</span> ' + a(GEO, T.geo) + '.') + '</p>';
 };
 
-// c: el que cal de neu3d.js (ml, mapa, E, LANG, reduit, json, demanaPerfil, calculaGruix, tanca, tx, dataL, nfL, escH, dates)
+// c: el que cal de neu3d.js (ml, mapa, E, LANG, reduit, json, demanaPerfil, calculaGruix, tanca, ambFull, desaURL, tx, dataL, nfL, escH, dates)
 export function creaPunt(c) {
   const { ml, mapa, E, LANG } = c, T = TXT[LANG] || TXT.ca;
   let torn = 0, pop = null, marca = null, codi = null, regions = null;
@@ -143,10 +143,10 @@ export function creaPunt(c) {
     el.innerHTML = '<span class="n3-cim-calc">' + T.mira + '</span>';
     const pin = document.createElement('i'); pin.className = 'n3-punt-marca';
     marca = new ml.Marker({ element: pin }).setLngLat(ll).addTo(mapa);
-    const full = window.fullApp && window.fullApp.actiu();
+    const full = c.ambFull();
     if (full) {
       // En tancar el full (creu, lliscant o tirant enrere), fora la marca
-      window.fullApp.obre(el, { titol: T.punt, classe: 'fa-full-cim', enTancar: () => { if (meu === torn) { tanca(); } } });
+      window.fullApp.obre(el, { titol: T.punt, classe: 'fa-full-cim', enTancar: () => { if (meu === torn) { tanca(); } c.desaURL(); } });
       if (!c.reduit) { mapa.easeTo({ center: ll, offset: [0, -mapa.getContainer().clientHeight * 0.18], duration: 650 }); }
     } else {
       pop = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop n3-punt-pop', maxWidth: c.dates().length === 2 ? '340px' : '310px', offset: 14, focusAfterOpen: false }).setLngLat(ll).setDOMContent(el).addTo(mapa);
