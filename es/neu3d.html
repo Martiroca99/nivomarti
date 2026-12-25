@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=fa876ba4"></script>
+  <script src="i18n/es.js?v=3cbbcb98"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=992b3758">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -683,7 +683,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="parametres">
     <summary>Cómo funciona la vista 3D</summary>
     <ul>
-      <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. En amarillo, lo que tapaban las nubes.</li>
+      <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. Donde había nubes o la imagen no llega se ve la ortofoto tal cual, y se indica bajo la fecha: ahí no se sabe si hay nieve.</li>
       <li><b>Semanas anteriores:</b> los mapas semanales de «La temporada semana a semana» (portada): para cada píxel, la última observación sin nubes de los 14 días anteriores, con una resolución de unos 150 m. Por eso son más borrosos que la última imagen.</li>
       <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
@@ -705,7 +705,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -716,6 +716,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=67" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=71" onerror="n3SensePrograma()"></script>
 </body>
 </html>

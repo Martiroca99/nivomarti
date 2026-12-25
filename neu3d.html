@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=992b3758">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -679,7 +679,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="parametres">
     <summary>Com funciona la vista 3D</summary>
     <ul>
-      <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. En groc, el que tapaven els núvols.</li>
+      <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. On hi havia núvols o la imatge no arriba, s'hi veu l'ortofoto tal com és, i es diu sota la data: allà no se sap si hi ha neu.</li>
       <li><b>Setmanes anteriors:</b> els mapes setmanals de «La temporada setmana a setmana» (portada): per a cada píxel, l'última observació sense núvols dels 14 dies anteriors, amb una resolució d'uns 150 m. Per això són més borrosos que l'última imatge.</li>
       <li><b>Altres regions:</b> la neu és la mateixa que a les pàgines d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a> i la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
       <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
@@ -702,7 +702,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=198"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -713,6 +713,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=67" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=71" onerror="n3SensePrograma()"></script>
 </body>
 </html>

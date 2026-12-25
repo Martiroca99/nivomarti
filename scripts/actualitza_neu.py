@@ -396,7 +396,7 @@ def mapa_neu(c, data, fitxer, zona=None):
     dubte_vis = no_vist(col).updateMask(dins).selfMask().visualize(palette=[COLOR_DUBTE], opacity=0.5)
     fora = dins.eq(0).selfMask().visualize(palette=['0b1424'], opacity=0.6)
     vores = ee.Image().byte().paint(zones, 1, 1).visualize(palette=['ffffff'], opacity=0.6)
-    composicio = rgb.blend(dubte_vis).blend(clapes_vis).blend(neu_vis).blend(fora).blend(vores)
+    composicio = rgb.blend(clapes_vis).blend(neu_vis).blend(fora).blend(vores)
     if zona is not None:
         composicio = composicio.blend(ee.Image().byte().paint(ambit, 1, 3).visualize(palette=['ffffff']))
     url = composicio.getThumbURL({'region': regio, 'dimensions': MAPA_PX, 'format': 'jpg'})

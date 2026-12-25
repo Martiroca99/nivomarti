@@ -17,10 +17,13 @@ from rasterio.warp import reproject
 import motor
 from motor import web
 
-NEU, CLAPES, DUBTE = 1, 2, 3
+NEU, CLAPES, DUBTE, FORA = 1, 2, 3, 4            # FORA: on la passada no arriba (només a les altres regions)
 # Colors amb què Earth Engine pinta les capes (capes_mapa) i els mapes estàtics (mapa_neu)
-PALETA = {NEU: (0x1d, 0x4e, 0xd8, 255), CLAPES: (0x93, 0xc5, 0xfd, 255), DUBTE: (0xfa, 0xcc, 0x15, 141)}
-VELS = ((DUBTE, web.COLOR_DUBTE, 0.5), (CLAPES, web.COLOR_CLAPES, 0.55), (NEU, '22d3ee', 0.55))
+PALETA = {NEU: (0x1d, 0x4e, 0xd8, 255), CLAPES: (0x93, 0xc5, 0xfd, 255), DUBTE: (0xfa, 0xcc, 0x15, 141),
+          # Valor propi que les pàgines velles, desades als mòbils, encara llegeixen com a «no es veu». DUBTE i FORA no es pinten a
+          # la pantalla (scripts/neu_blanca.py, comu.js): són al fitxer perquè les pàgines ho puguin dir en tocar un punt
+          FORA: (200, 170, 120, 141)}
+VELS = ((CLAPES, web.COLOR_CLAPES, 0.55), (NEU, '22d3ee', 0.55))
 AMPLE_CAPA = 3000
 MARGE_ZONA = 1500           # m al voltant de cada zona al seu mapa
 
@@ -141,7 +144,7 @@ def desa_capa(k, cami):
         Image.new('RGBA', k.shape[::-1]).save(cami)
         return
     im = Image.fromarray(k, 'P')
-    colors = [(0, 0, 0, 0)] + [PALETA[i] for i in (NEU, CLAPES, DUBTE)]
+    colors = [(0, 0, 0, 0)] + [PALETA[i] for i in (NEU, CLAPES, DUBTE, FORA)]
     im.putpalette([v for x in colors for v in x[:3]])
     im.save(cami, optimize=True, transparency=bytes(x[3] for x in colors))
 
@@ -191,7 +194,7 @@ def fes_mapes(data, im, vist, neu, c, surt, f_zones=None, color=None):
 
     dins = np.where(c['zona'] > 0, cl, 0).astype('uint8')
     if f_zones:         # on la passada no arriba tampoc s'ha vist el terreny: sense pintar, el mapa diria que no hi ha neu
-        dins[(c['zona'] > 0) & ~vist & (cl == 0)] = DUBTE
+        dins[(c['zona'] > 0) & ~vist & (cl == 0)] = FORA
     m = Marc(w, s, e, n, AMPLE_CAPA, mercator=True)
     _jpg(m.mostra(color, c, Resampling.bilinear), cami('dades/mapa_rgb.jpg'))
     desa_capa(m.mostra(dins, c, Resampling.nearest), cami('dades/mapa_neu_capa.png'))
@@ -200,5 +203,7 @@ def fes_mapes(data, im, vist, neu, c, surt, f_zones=None, color=None):
         (ps, pw), (pn, pe) = limits
         desa_capa(Marc(pw, ps, pe, pn, ample, alt, mercator=True).mostra(dins, c, Resampling.nearest), cami(fitxer))
         parts.append({'fitxer': fitxer, 'limits': limits})
+    if (dins == FORA).any():
+        mapa['fora_color'] = True           # la capa distingeix «fora de la imatge» de «núvol» (punt.js, neu3d.js)
     mapa['capes'] = {'rgb': 'dades/mapa_rgb.jpg', 'neu': 'dades/mapa_neu_capa.png', 'neu_parts': parts}
     return mapa

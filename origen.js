@@ -9,7 +9,7 @@
     ca: {
       titol: 'D\'on surt aquesta xifra', boto: 'D\'on surt aquesta xifra?', tanca: 'Tanca',
       dada: 'Dada', zona: 'Zona', data: 'Data', font: 'Font', calc: 'Com es calcula', vis: 'Fiabilitat', estacio: 'Estació',
-      peu: 'Cian: neu detectada · groc: núvol o dubte · línia blanca: límit de les zones',
+      peu: 'Cian: neu detectada · línia blanca: límit de les zones',
       img: 'Imatge Sentinel-2 del {d}', imgAlt: 'Mapa de neu de Sentinel-2 del {d}',
       s2: 'Sentinel-2 (ESA/Copernicus), imatges L1C harmonitzades, píxels de 10 a 20\u00a0m',
       xema: 'Servei Meteorològic de Catalunya, XEMA (dades obertes de meteo.cat)',
@@ -29,7 +29,7 @@
     es: {
       titol: 'De dónde sale esta cifra', boto: '¿De dónde sale esta cifra?', tanca: 'Cerrar',
       dada: 'Dato', zona: 'Zona', data: 'Fecha', font: 'Fuente', calc: 'Cómo se calcula', vis: 'Fiabilidad', estacio: 'Estación',
-      peu: 'Cian: nieve detectada · amarillo: nube o duda · línea blanca: límite de las zonas',
+      peu: 'Cian: nieve detectada · línea blanca: límite de las zonas',
       img: 'Imagen Sentinel-2 del {d}', imgAlt: 'Mapa de nieve de Sentinel-2 del {d}',
       s2: 'Sentinel-2 (ESA/Copernicus), imágenes L1C armonizadas, píxeles de 10 a 20\u00a0m',
       xema: 'Servei Meteorològic de Catalunya, XEMA (datos abiertos de meteo.cat)',
@@ -49,7 +49,7 @@
     en: {
       titol: 'Where this figure comes from', boto: 'Where does this figure come from?', tanca: 'Close',
       dada: 'Figure', zona: 'Zone', data: 'Date', font: 'Source', calc: 'How it is calculated', vis: 'Reliability', estacio: 'Station',
-      peu: 'Cyan: detected snow · yellow: cloud or uncertain · white line: zone boundaries',
+      peu: 'Cyan: detected snow · white line: zone boundaries',
       img: 'Sentinel-2 image of {d}', imgAlt: 'Sentinel-2 snow map of {d}',
       s2: 'Sentinel-2 (ESA/Copernicus), harmonised L1C images, 10 to 20\u00a0m pixels',
       xema: 'Servei Meteorològic de Catalunya, XEMA (meteo.cat open data)',
