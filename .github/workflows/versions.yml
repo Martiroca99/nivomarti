@@ -29,6 +29,8 @@ jobs:
       # Un error de sintaxi trenca tot el fitxer (p. ex. un comentari // que s'empassa el final d'una línia)
       - name: Sintaxi del JavaScript (.js i <script> de les pàgines)
         run: python3 .github/scripts/comprova_sintaxi.py
+      - name: Sitemap complet, sense repetits i amb dates reals
+        run: python3 .github/scripts/prova_sitemap.py
       # «12 cm» o «50 %» partits en dues línies. Només a les propostes de canvi: no ha d'aturar mai la neu del dia
       - name: Números i unitats a la mateixa línia (s'arregla amb «python3 scripts/unitats.py»)
         if: github.event_name == 'pull_request'
