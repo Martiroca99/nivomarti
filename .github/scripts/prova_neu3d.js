@@ -113,6 +113,42 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     assert(passa() === '[[0,1,false],[1,1,false]]' && !Object.keys(p).includes('render'), 'en tancar la comparació, MapLibre ha de quedar com era');
     assert(posaRetall({ painter: {} }, retall) === null, 'sense les peces de MapLibre, no hi ha cortina');
   }
+  // La neu que es veu no se'n va mai fins que la nova és sencera: amb connexió de mòbil, quedaven uns segons de foto sense neu sota una data real
+  {
+    const el = () => { const t = { style: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, addEventListener() {}, setAttribute() {}, append() {}, prepend() {}, after() {}, remove() {}, closest: () => t, querySelector: () => t, getBoundingClientRect: () => ({ left: 0, width: 100 }) };
+      Object.defineProperty(t, 'firstChild', { get: () => el() }); return t; };
+    const mon = async (pas) => {
+      const capes = [{ id: 'orto', type: 'raster', source: 'orto' }, { id: 'neu', type: 'raster', source: 'neu' }, { id: 'llum', type: 'hillshade', source: 'dem' }, { id: 'ruta-punts', type: 'circle', source: 'p' }], fonts = { neu: { type: 'raster', tiles: ['neu://avui'] } }, oients = {}, carregades = new Set();
+      const de = (id) => capes.find((l) => l.id === id), estat = { trencada: false, viu: true };
+      const mapa = { painter: {}, getStyle: () => ({ layers: capes.map((l) => JSON.parse(JSON.stringify(l))), sources: { ...fonts } }), getLayer: de, getSource: (id) => fonts[id],
+        addSource(id, f) { assert(!fonts[id], 'font repetida ' + id); fonts[id] = f; }, removeSource(id) { delete fonts[id]; carregades.delete(id); }, addLayer(l, abans) { assert(!de(l.id), 'capa repetida ' + l.id); const i = capes.findIndex((x) => x.id === abans); capes.splice(i < 0 ? capes.length : i, 0, JSON.parse(JSON.stringify(l))); },
+        removeLayer(id) { capes.splice(capes.findIndex((l) => l.id === id), 1); }, moveLayer(id, abans) { const [l] = capes.splice(capes.findIndex((x) => x.id === id), 1); capes.splice(capes.findIndex((x) => x.id === abans), 0, l); },
+        setPaintProperty(id, k, v) { (de(id).paint = de(id).paint || {})[k] = v; }, setLayoutProperty(id, k, v) { (de(id).layout = de(id).layout || {})[k] = v; },
+        on(q, f) { (oients[q] = oients[q] || []).push(f); }, once() {}, off(q, f) { oients[q] = (oients[q] || []).filter((x) => x !== f); }, isMoving: () => false, isSourceLoaded: (id) => carregades.has(id), triggerRepaint() {}, getCanvasContainer: el };
+      const visibles = () => capes.filter((l) => /neu/.test(l.id) && (l.layout || {}).visibility !== 'none' && (l.paint || {})['raster-opacity'] !== 0).map((l) => l.id.replace(/\d+$/, '')).join();
+      const ctx = vm.createContext({ console: { warn() {} }, document: { createElement: el, head: el() }, performance, setTimeout, clearTimeout, requestAnimationFrame: () => 0, cancelAnimationFrame() {} });
+      const { creaCompara } = vm.runInContext(llegeix('neu3d-compara.js').replace(/^export /gm, '') + '\nposaRetall = () => () => {}; ({ creaCompara })', ctx);
+      const setm = ['2024-12-15', '2025-12-14', '2026-12-13'].map((d) => ({ d, f: d + '.png', neu_ha: 1000 })), f = (sources) => sources.forEach((id) => carregades.add(id));
+      const nova = creaCompara({ mapa, caixa: el(), E: { capa: 'cap', clau: 'avui', regions: [] }, capes: { _tl: { temporades: { t: setm }, limits: [] } }, LANG: 'ca', minVist: 0.9, enviaCapa() {}, oblida() {}, urlNeu: (k) => 'neu://' + k, pendents: () => false, incompletes: new Set(), viu: () => estat.viu,
+        lleuger() {}, detall() {}, canviant: () => false, dataL: String, nfL: String, nota: el(), canvia() {} }, {});
+      const espera = (ms) => new Promise((ok) => setTimeout(ok, ms)), noves = () => Object.keys(fonts).filter((q) => q.startsWith('cmp-'));
+      await pas({ nova, estat, visibles, noves, f, espera, falla: (id) => (oients.error || []).forEach((g) => g({ sourceId: id, error: 'x' })), capes });
+    };
+    await Promise.all([
+      mon(async (m) => {
+        await m.espera(250); assert.strictEqual(m.visibles(), 'neu', 'mentre es baixen les dues dates, el mapa ha de seguir com era'); assert.strictEqual(m.noves().length, 2);
+        m.f(m.noves().slice(0, 1)); await m.espera(250); assert.strictEqual(m.visibles(), 'neu', 'amb una sola data a punt, encara no');
+        m.f(m.noves()); const c = await m.nova; assert.strictEqual(m.visibles(), 'cmp-neu-b,cmp-neu-a');
+        c.posaData('a', '2024-12-15'); await m.espera(250); assert.strictEqual(m.visibles(), 'cmp-neu-b,cmp-neu-a', 'la data vella es queda fins que la nova és sencera'); assert.strictEqual(c.estat.a, '2025-12-14'); assert.strictEqual(m.noves().length, 3);
+        m.f(m.noves()); await m.espera(400); assert.strictEqual(c.estat.a, '2024-12-15'); assert.strictEqual(m.noves().length, 2, 'la data vella s\'ha de deixar anar');
+        c.posaData('b', '2025-12-14'); await m.espera(100); m.falla(m.noves().at(-1)); await m.espera(200); assert.strictEqual(c.estat.b, '2026-12-13', 'si una data falla, es queda la d\'abans'); assert.strictEqual(m.visibles(), 'cmp-neu-b,cmp-neu-a');
+        let tancada = false; const t = c.abansDeTancar(() => true).then(() => { tancada = true; }); await m.espera(250); assert(!tancada && m.visibles() === 'cmp-neu-b,cmp-neu-a', 'en tancar, la cortina es queda fins que torna la neu de sempre');
+        m.f(['neu']); await t; c.tanca(); assert.strictEqual(m.visibles(), 'neu'); assert(!m.capes.some((l) => l.id.startsWith('cmp-')) && !m.noves().length, 'en tancar no pot quedar res');
+      }),
+      mon(async (m) => { await m.espera(100); m.falla(m.noves()[0]); assert.strictEqual(await m.nova, null); assert.strictEqual(m.visibles(), 'neu'); assert(!m.noves().length, 'si falla, no pot quedar cap capa'); }),
+      mon(async (m) => { await m.espera(100); m.estat.viu = false; assert.strictEqual(await m.nova, false); assert.strictEqual(m.visibles(), 'neu'); assert(!m.noves().length); }),
+    ]);
+  }
   {
     const { filaGruix, peuAllaus } = modul('neu3d-punt.js', 'filaGruix, peuAllaus');
     for (const LANG of ['ca', 'es', 'en']) {
