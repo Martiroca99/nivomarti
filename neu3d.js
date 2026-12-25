@@ -921,7 +921,7 @@ function llegeixURL() {
 // ---------- Ruta GPX ----------
 // La traça es llegeix al navegador (no s'envia enlloc). Mostres cada 25 m amb el mateix criteri que «Planifica la sortida».
 const PAS_RUTA = 25;
-const COL_NEU = { neu: '#1d4ed8', clapes: '#93c5fd', sense: '#b08560', nuvol: '#f4d561', passada: '#64748b', fora: '#8a94a6' };
+const COL_NEU = { neu: '#1d4ed8', clapes: '#93c5fd', sense: '#b08560', nuvol: '#f4d561', fora: '#8a94a6' };
 let ruta = null;
 const TR_RUTA = {
   es: { 'El fitxer no és un GPX vàlid.': 'El archivo no es un GPX válido.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No he encontrado ningún track (hacen falta al menos dos puntos).',
@@ -930,14 +930,14 @@ const TR_RUTA = {
     'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del',
     'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'El mapa 3D tarda más de lo normal: el servidor del relieve o del mapa de fondo va lento.', 'Mostra\'l igualment': 'Muéstralo igualmente', 'Torna-ho a provar': 'Vuelve a probar',
-    'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'La imatge no hi arriba': 'La imagen no llega', 'la imatge no hi arriba': 'la imagen no llega' },
+    'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'La imatge no hi arriba': 'La imagen no llega', 'la imatge no hi arriba': 'la imagen no llega', 'Fora de l\'àmbit o de la imatge': 'Fuera del ámbito o de la imagen' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
     'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100\u00a0km).': 'The route is too long (over 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
     'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of',
     'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'The 3D map is taking longer than usual: the terrain or base map server is slow.', 'Mostra\'l igualment': 'Show it anyway', 'Torna-ho a provar': 'Try again',
-    'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'La imatge no hi arriba': 'Outside the image', 'la imatge no hi arriba': 'outside the image' }
+    'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'La imatge no hi arriba': 'Outside the image', 'la imatge no hi arriba': 'outside the image', 'Fora de l\'àmbit o de la imatge': 'Outside the study area or the image' }
 };
 const t = (x) => (TR_RUTA[LANG] && TR_RUTA[LANG][x]) || x;
 { const el = document.createElement('div'); el.id = 'n3-falta'; el.className = 'n3-falta'; el.hidden = true; el.setAttribute('role', 'status'); el.textContent = t('Falta part de la neu: no s\'ha pogut carregar'); $('n3-data').after(el); }
@@ -1027,9 +1027,9 @@ function resumRuta() {
     [t('Per neu'), nf(neu / tot * 100) + '\u00a0%'], [t('Terreny de 30° o més'), dret ? kmTxt(dret) + (dretNeu ? ' <small>' + kmTxt(dretNeu) + ' ' + t('amb neu') + '</small>' : '') : t('cap tram')]
   ].map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('');
   $('n3-ruta-data').textContent = ruta.clau === 'avui' ? t('Neu de l\'última imatge clara') + ' (Sentinel-2, ' + dataCat(E.avuiData) + ')' : t('Neu del mapa setmanal del') + ' ' + dataCat(ruta.clau);
-  const lg = document.querySelector('#n3-ruta-res .ruta-llegenda'); let el = $('n3-ruta-passada');
-  if (!el && lg) { el = document.createElement('span'); el.id = 'n3-ruta-passada'; el.innerHTML = '<i style="background:' + COL_NEU.passada + '"></i>' + t('La imatge no hi arriba'); lg.append(el); }
-  if (el) { el.hidden = !m.some((p) => p.neu === 'passada'); }
+  // Fora de l'àmbit i fora de la passada comparteixen el gris de «sense dades» (COL_NEU.fora): la llegenda ho diu quan toca
+  const lg = $('n3-ruta-res').querySelector('.ruta-llegenda span:nth-child(5)');
+  if (lg) { lg.dataset.t = lg.dataset.t || lg.lastChild.textContent; lg.lastChild.textContent = m.some((p) => p.neu === 'passada') ? t('Fora de l\'àmbit o de la imatge') : lg.dataset.t; }
   $('n3-ruta-res').hidden = false; $('n3-ruta-treu').hidden = false;
   dibuixaPerfil();
 }
