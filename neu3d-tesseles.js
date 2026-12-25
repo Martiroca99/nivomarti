@@ -20,8 +20,8 @@ const bitmap = (u) => imatges[u] || (imatges[u] = fetch(new URL(u, BASE)).then((
 // La vora de la neu es fa amb l'alfa interpolat (antialiàs, sense escales de píxels i sense inventar detall).
 // Vista real: la neu té llum i ombra com en una foto aèria d'hivern (sol baix del sud), calculades amb el relleu.
 const COLORS = {
-  real: { neu: [255, 255, 255, 255], clapes: [240, 245, 252, 150], nuvol: [250, 204, 21, 120], passada: [100, 116, 139, 153] },
-  mapa: { neu: [29, 78, 216, 235], clapes: [147, 197, 253, 220], nuvol: [250, 204, 21, 170], passada: [100, 116, 139, 153] }
+  real: { neu: [255, 255, 255, 255], clapes: [240, 245, 252, 150], nuvol: [250, 204, 21, 120], passada: [110, 135, 180, 153] },
+  mapa: { neu: [29, 78, 216, 235], clapes: [147, 197, 253, 220], nuvol: [250, 204, 21, 170], passada: [110, 135, 180, 153] }
 };
 const OMBRA_NEU = [170, 186, 210];   // obaga: blau grisós, com la neu a l'ombra en una foto
 const vecSol = (azG, alG) => { const az = azG * Math.PI / 180, al = alG * Math.PI / 180; return [Math.sin(az) * Math.cos(al), Math.cos(az) * Math.cos(al), Math.sin(al)]; };
