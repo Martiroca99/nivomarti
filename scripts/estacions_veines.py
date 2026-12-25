@@ -98,7 +98,7 @@ def dins(lat, lon, alt):
 def aemet(dades):
     """Lectures de les últimes hores de totes les estacions del Pirineu, en UTC. Sense el camp «nieve» no hi ha lectura: no vol dir 0."""
     per = {}
-    for r in json.loads(dades.decode('utf-8', 'replace')):
+    for r in json.loads(dades.decode('cp1252', 'replace')):      # AEMET no fa servir UTF-8
         if r.get('nieve') is None or r.get('lat') is None or r.get('lon') is None or r.get('alt') is None:
             continue
         codi, lat, lon, alt = r['idema'], float(r['lat']), float(r['lon']), float(r['alt'])
@@ -256,7 +256,7 @@ def main(sortida):
     llista = ajunta([], mateix_codi(anteriors + noves), ara)
     for e in llista:
         t, g = e['gruix'][-1]
-        print(f"{e['font']:5}{e['nom']:32}{e['alt']:5} m {g:4} cm  {datetime.fromtimestamp(t, MADRID):%d/%m %H:%M}")
+        print(f"{e['font']:5}{e['nom']:32}{e['alt']:5} m {g:4} cm  {datetime.fromtimestamp(t, MADRID):%d/%m %H:%M}  {e['codi']} {e['lat']} {e['lon']}  {len(e['gruix'])} lectures, de {min(g for _, g in e['gruix'])} a {max(g for _, g in e['gruix'])} cm")
     Path(sortida).write_text(json.dumps({'quan': int(ara.timestamp()), 'estacions': llista}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 
 
