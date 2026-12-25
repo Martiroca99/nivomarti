@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7c99fe38"></script>
-  <script src="i18n/idioma.js?v=14"></script>
+  <script src="i18n/en.js?v=5e99e651"></script>
+  <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
   <meta name="description" content="How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -701,7 +701,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">0 °C isotherm</td><td>Standard method</td><td class="ajusta">Temperature gradient with altitude, 10 fixed XEMA stations since 2002-03</td><td class="ajusta">Winter by winter, correlation of 0.96 with the isotherm of the ERA5 reanalysis. Not yet compared with radiosondes</td></tr>
       <tr><td class="ajusta">Avalanche danger and station snow depth</td><td>Official source</td><td class="ajusta">ICGC and Meteocat</td><td class="ajusta">That of each agency</td></tr>
       <tr><td class="ajusta">Trip planner slopes</td><td>Standard method</td><td class="ajusta">Copernicus 30 m terrain model; 30° as the avalanche-terrain threshold (McClung and Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">A 30 m elevation model smooths slopes: the real slope can be steeper. It only gives the slope, not the danger: always follow the BPA and the ICGC <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">avalanche Geoíndex</a></td></tr>
-      <tr><td class="ajusta">Major snowfalls and melts since 2000 (Climate)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Jumps in the MODIS snow-covered area between clear days (≤ 7 days) larger than the noise (p95 of changes without snowfall, 49&nbsp;km² in 3 days), with ERA5-Land snowfall or melt; west/east signature from the relative gain of each zone</td><td class="ajusta">XEMA (≥ 1,900&nbsp;m, 2016–2026): 86&nbsp;% of the snowfalls bring ≥ 5&nbsp;cm of new snow (29&nbsp;% by chance), but it only picks up 53&nbsp;% of the station snowfalls. Sentinel-2 confirms 44 of 62, and 13 of 13 melts</td></tr>
+      <tr><td class="ajusta">Major snowfalls and melts since 2000 (Climate)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Jumps in the MODIS snow-covered area between clear days (≤ 7 days) larger than the noise (p95 of changes without snowfall, 49&nbsp;km² in 3 days), with ERA5-Land snowfall or melt; west/east signature from the relative gain of each zone</td><td class="ajusta">XEMA (≥ 1,900&nbsp;m, 2016–2026): 86&nbsp;% of the snowfalls bring ≥ 5&nbsp;cm of new snow (29&nbsp;% by chance), but it only picks up 53&nbsp;% of the station snowfalls. Sentinel-2 confirms 43 of 62, and 11 of 11 melts</td></tr>
       <tr><td class="ajusta">Classic ski touring routes</td><td><span class="beta">BETA</span></td><td class="ajusta">Track: least-cost path over the 30 m elevation model between start, waypoints and summit (following OpenStreetMap ski touring tracks where there are any). Snow and terrain of 30° or more with the same rules as the trip planner</td><td class="ajusta">The track is approximate, not a guidebook one: it may take another side of the valley than the real route. Inherits the snow map validation</td></tr>
       <tr><td class="ajusta">Weeks with snow on the pistes and routes (each resort and route page)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Weekly timelapse frames (latest clear Sentinel-2 observation within 14 days, ~75 m pixels) over the OpenStreetMap pistes and the approximate track of each route; thresholds of 50 % of the pistes and 90 % of the route, typical window = ≥ 5 of 9 seasons</td><td class="ajusta">Not validated separately: inherits the validation of the snow map, but it cannot tell machine-made or groomed snow apart, and narrow or forest pistes are mixed with the ground next to them</td></tr>
       <tr><td class="ajusta">Winter sun hours (map layer)</td><td>Standard method</td><td class="ajusta">Sun position and terrain shadows from the 30 m model, on 21 December on a clear day</td><td class="ajusta">Geometric calculation: ignores clouds and fog</td></tr>
@@ -791,7 +791,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <thead><tr><th>Confidence</th><th>Rule</th><th>Why</th></tr></thead>
     <tbody>
       <tr><td><span class="confianca alta">High confidence</span></td><td class="ajusta">Image 5 days old or less and at least 70 % of the zone visible</td><td class="ajusta">Sentinel-2 passes every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap). Between two clear images 5 days or less apart, a zone's % snow-covered changes by a median of 5 points (562 pairs)</td></tr>
-      <tr><td><span class="confianca mitjana">Medium confidence</span></td><td class="ajusta">Image 6 to 10 days old, or between 50 and 70 % of the zone visible</td><td class="ajusta">Between 6 and 10 days, the change almost doubles: a median of 9 points and 23 at the 80th percentile (580 pairs). With 50–70 % visible, the difference from MODIS is half as large again as with clear images (a mean of 7.6 points against 5.1; 175 cases); with 70–90 %, almost the same (5.4)</td></tr>
+      <tr><td><span class="confianca mitjana">Medium confidence</span></td><td class="ajusta">Image 6 to 10 days old, or between 50 and 70 % of the zone visible</td><td class="ajusta">Between 6 and 10 days, the change almost doubles: a median of 9 points and 23 at the 80th percentile (591 pairs). With 50–70 % visible, the difference from MODIS is half as large again as with clear images (a mean of 7.6 points against 5.1; 175 cases); with 70–90 %, almost the same (5.4)</td></tr>
       <tr><td><span class="confianca baixa">Low confidence</span></td><td class="ajusta">Image more than 10 days old, or less than half of the zone visible</td><td class="ajusta">Beyond two passes without a valid image, the change exceeds 10 points. And when less than half of the zone is visible, the under-cloud estimate is three times as wrong: a median of 9 points, against 3 to 4 points when more than half is visible</td></tr>
     </tbody></table></div>
   <p class="peu">Our own check with the site's Sentinel-2 series (seasons 2017–2026, no Earth Engine): <code>qualitat/proves/confianca.py</code>. The under-cloud error is measured by comparing the % snow-covered of each cloudy day with the interpolation between the nearby clear days (6 days or less). It is also compared with the MODIS % snow-covered of the same day, converted to the Sentinel-2 scale using the clear days of each zone. Days are counted in Catalan time, from the image date to today.</p>
@@ -882,7 +882,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>The snow map shows a single day, and the card for each point says how many days ago that was. If the point was under a cloud that day, the card shows the last time the satellite had a clear view of it and whether there was snow. This is kept pixel by pixel (~72&nbsp;m) through the season, using every image published on the map.</p>
     </details>
     <details class="plec mf"><summary><h3 id="persistencia">How many days in a row snow lasts <span class="beta">BETA</span></h3> <span>The longest run of weeks with snow, by altitude and aspect.</span></summary>
-      <p class="peu"><a href="en/com-funciona.html#estat-validacio">Estimate not yet validated. See the validation status of each figure.</a></p>
+      <p class="peu"><a href="en/com-funciona.html#estat-validacio">Estimació BETA. Mira l'estat de validació de cada dada.</a></p>
   <p>For each pixel and season, the longest run of consecutive snowy weeks in the weekly timelapse maps. Shown in <a href="en/muntanya.html#fusio">“When will the snow melt?”</a>, by zone, altitude and aspect.</p>
   <ul>
     <li><b>What breaks a run:</b> two or more consecutive snow-free weeks. A single snow-free week between two snowy ones does not: at the XEMA stations, in 29 of 56 cases there were 5&nbsp;cm or more, so it was a detection error. Nor does a cloud gap of two weeks or less.</li>
@@ -910,11 +910,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
     </details>
     <details class="plec mf"><summary><h3 id="episodis">Major snowfalls and melts since 2000 <span class="beta">BETA</span></h3> <span>The sharpest changes in snow-covered area, year by year.</span></summary>
-      <p class="peu"><a href="en/com-funciona.html#estat-validacio">Estimate not yet validated. See the validation status of each figure.</a></p>
+      <p class="peu"><a href="en/com-funciona.html#estat-validacio">Estimació BETA. Mira l'estat de validació de cada dada.</a></p>
   <p>The catalogue on the <a href="en/clima.html#grans-nevades">Climate page</a> looks in the daily MODIS series since 2000 for sudden jumps in the snow-covered area of the Catalan Pyrenees, and tells whether the west or the east of the Pyrenees turned whiter. It looks at where the snow lay, not at the weather pattern that brought it. Since 2017 each episode is checked with Sentinel-2.</p>
   <ul>
     <li><b>Area:</b> the sum, over the seven zones, of the MODIS % snow cover times the zone area above 1,000&nbsp;m. MODIS cannot see through clouds: only days with at least 50&nbsp;% of the area clear are compared, at most 7 days apart (the last clear day before with the first one after). Since 2026-27 it is the area of the whole region in the VIIRS-corrected series, the one on the Climate page; before that, including 2024-25 and 2025-26, the uncorrected MODIS one.</li>
-    <li><b>Snowfall:</b> the area grows more than the noise and the ERA5-Land model gives at least 0.5&nbsp;mm of snowfall on some day in some zone. The noise is the 95th percentile of 3-day changes without snowfall (49&nbsp;km², 699 pairs of clear days from November to May since 2000; with 1 to 7 days it gives between 30 and 53&nbsp;km²).</li>
+    <li><b>Snowfall:</b> the area grows more than the noise and the ERA5-Land model gives at least 0.5&nbsp;mm of snowfall on some day in some zone. The noise is the 95th percentile of 3-day changes without snowfall (49&nbsp;km², 699 pairs of clear days from November to May since 2000; with 1 to 7 days it gives between 30 and 50&nbsp;km²).</li>
     <li><b>Rapid melt:</b> the snow retreats more than in 95&nbsp;% of the periods without snowfall of the same length (−304&nbsp;km² in 3 days, −558&nbsp;km² in 7), with melt in ERA5-Land or the XEMA 0&nbsp;°C isotherm above 2,500&nbsp;m.</li>
     <li><b>Overlapping episodes:</b> the largest change is kept and the window is narrowed while it keeps 90&nbsp;% of the change. The snowfall dates are the days with ERA5-Land snowfall within the window.</li>
     <li><b>Signature:</b> relative gain of each zone (km² gained / km² of the zone). Dipole index = (west − east) / (west + east), with west = Aran and Ribagorçana and east = Ter-Freser and Perafita, from −1 to +1. “In the west” if ≥ +1/3 (the west gains at least twice as much as the east, in proportion), “in the east” if ≤ −1/3, widespread otherwise if at least 6 of the 7 zones change more than their noise, and local the rest.</li>
@@ -1171,7 +1171,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Snow depth (InfoGruixNEU) and Avalanche Danger Bulletin</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
     <li><strong>Automatic weather stations (XEMA)</strong>: Catalan Meteorological Service, <a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">open data from the Generalitat de Catalunya</a>. The date of each reading is shown next to the figure.</li>
     <li><strong>Stations in neighbouring areas</strong>: <a href="https://www.meteo.ad/climatologia" target="_blank" rel="noopener">Andorran National Meteorological Service</a>; <a href="https://meteo.data.gouv.fr/" target="_blank" rel="noopener">Météo-France</a> (Licence Ouverte 2.0); © AEMET; Ebro Hydrographic Confederation (SAIH).</li>
-    <li><strong>Boundaries of Aragon, Northern Catalonia, Ariège and Andorra</strong>: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a> zones (CC0) and © OpenStreetMap contributors, Overture Maps Foundation (ODbL).</li>
+    <li><strong>Boundaries of Aragon, the Pyrenees from Luchon to Navarre, Northern Catalonia, Ariège and Andorra</strong>: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a> zones (CC0) and © OpenStreetMap contributors, Overture Maps Foundation (ODbL).</li>
     <li><strong>Reservoirs</strong>: Catalan Water Agency (ACA), open data.</li>
     <li><strong>Weather model</strong>: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0.</li>
     <li><strong>Webcams</strong>: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a>, CC BY-NC-SA 4.0. 360° panoramas (Roundshot) from each ski resort and TV3 cameras (3Cat): linked only, their images are not copied.</li>
@@ -1194,7 +1194,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

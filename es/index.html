@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=dd51778c"></script>
-  <script src="i18n/idioma.js?v=14"></script>
+  <script src="i18n/es.js?v=50cd6f2c"></script>
+  <script src="i18n/idioma.js?v=15"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
@@ -55,7 +55,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -954,7 +954,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <button type="button" class="boto-gruix" id="boto-gruix" aria-pressed="false" title="Pinta en el mapa cuántos centímetros de nieve hay, según las estaciones, la altitud, la orientación y el satélite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M7 5h4M7 9h3M7 13h4M7 17h3"/><path d="M13 21h8M13 17.5c1.4-2 2.7-2 4 0s2.6 1.5 4 0"/></svg><span>Espesor de nieve</span><span class="boto-nou" hidden>Nuevo</span></button>
     <label>Zona: <select id="sel-zona"></select></label>
     <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
-    <details class="regions" id="regions"><summary>Otras regiones</summary><div class="regions-menu"><a href="es/" aria-current="true">Pirineo catalán</a><a href="es/andorra/">Andorra</a><a href="es/arago/">Aragón</a><a href="es/catalunya-nord-arieja/">Cataluña Norte y Ariège</a></div></details>
+    <details class="regions" id="regions"><summary>Otras regiones</summary><div class="regions-menu"><a href="es/" aria-current="true">Pirineo catalán</a><a href="es/andorra/">Andorra</a><a href="es/arago/">Aragón</a><a href="es/luchon-navarra/">De Luchon a Navarra</a><a href="es/catalunya-nord-arieja/">Cataluña Norte y Ariège</a></div></details>
     <script>(function () {   // es tanca tocant fora o amb Esc
       var d = document.getElementById('regions');
       document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) { d.open = false; } });
@@ -996,7 +996,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="peu-mapa" id="mapa-falta" hidden>Una parte no se ve: nubes o fuera de la imagen</span>
       <span class="peu-mapa" id="mapa-regions" hidden></span>
       <span class="peu-mapa" id="mapa-cercles" hidden><span>Los números son centímetros de nieve.</span> <span class="gx-canvi-peu">Los números son centímetros: lo que ha cambiado en cada estación en 24 h.</span> <span id="mapa-rodones">Círculos: el espesor medido en cada estación.</span> <span id="mapa-quadrats" hidden>Cuadrados: puntos con una lectura al día.</span></span>
-      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Leyenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sense neu</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimàtica</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estació (XEMA o Andorra): gruix ara (cm) <span>➤ cap on va el vent (a partir de 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Punt amb una lectura al dia (cm)</span></span></details>
+      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Leyenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Nieve <span><i class="m-clapes"></i> Manchas de nieve</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sin nieve</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimática</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estación (XEMA o Andorra): espesor ahora (cm) <span>➤ hacia dónde va el viento (a partir de 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Punto con una lectura al día (cm)</span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y, para acercarte, pellizca con dos dedos o usa + / − (en el móvil salen con el mapa a pantalla completa). Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen despejada, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
@@ -1049,7 +1049,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (demanat) { return; }
         demanat = true;
         var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=8'; document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = 'presenta.js?v=9';
+        var s = document.createElement('script'); s.src = 'presenta.js?v=10';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
       }
@@ -1121,8 +1121,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <input type="range" id="tl-lliscador" min="0" max="0" value="0" step="1" aria-label="Semana de la temporada">
       <div class="tl-eix"><span id="tl-ini"></span><span id="tl-fi"></span></div>
     </div>
-    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> Neu</span>
-      <span>Cada semana muestra la última observación sin nubes de cada punto de los 14 días anteriores (Sentinel-2), pintada sobre la imagen real del satélite de un verano sin nieve. El último fotograma es la imagen más reciente, la misma de la tarjeta y de «Antes y ahora».</span></p>
+    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> Nieve</span>
+      <span>Cada semana muestra la última observación sin nubes de cada punto de los 14 días anteriores (Sentinel-2), pintada sobre la imagen real del satélite de un verano sin nieve.</span> <span id="tl-nota-ara">El último fotograma es la imagen más reciente, la misma de la tarjeta y de «Antes y ahora».</span></p>
   </div>
   </div>
 
@@ -1301,7 +1301,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <a class="enllac-pagina revela" href="es/cronica.html">
     <strong>Crónica semanal</strong>
-    <span>Cómo ha ido la semana para la nieve, explicado en cuatro frases cada lunes. También por RSS.</span>
+    <span>Cómo ha ido la semana para la nieve, explicado cada lunes. También por RSS.</span>
     <span class="fletxa-pagina" aria-hidden="true">→</span>
   </a>
 
@@ -1334,13 +1334,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=199" defer></script>
-<script src="origen.js?v=13" defer></script>
+<script src="comu.js?v=200" defer></script>
+<script src="origen.js?v=14" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=37', 'terreny.js?v=4', 'camp.js?v=9', 'xema-mapa.js?v=33',
+window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=38', 'terreny.js?v=4', 'camp.js?v=9', 'xema-mapa.js?v=33',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=3', 'observacio.js?v=24'];
 </script>
 <script>
@@ -2744,7 +2744,7 @@ quanScripts(function () {
     return t;
   }
   var COMP_AMBIT = 'Aquests mapes són de tot el Pirineu català, no només de la zona triada.';
-  var COMP_COLORS = 'Tot el Pirineu: en blau, la neu detectada per Sentinel-2; en ocre, on no hi ha cap imatge clara.';
+  var COMP_COLORS = 'Tot el Pirineu: en blau, la neu detectada per Sentinel-2; on no hi ha cap imatge clara es veu el terreny sense pintar.';
   var COMP_SETM = 'Els mapes setmanals agafen, a cada punt, l\'última observació sense núvols dels 14 dies anteriors i tenen menys detall que les imatges del dia.';
   // Dos mapes setmanals qualssevol (de la mateixa temporada o de dues de diferents), l'esquerra i la dreta triades
   function pintaDuesSetmanes(fa, fb) {
@@ -2832,6 +2832,8 @@ quanScripts(function () {
       im.dataset.tornaGran = '1';
       im.addEventListener('error', function () { if (/_m\.jpg\?/.test(im.src) && im.dataset.pla) { im.src = im.dataset.pla; } });
     });
+    // El lloc es reserva abans que arribin les imatges: si no, la pàgina salta quan es carreguen
+    if (m.limits && !perZona) { var lm = m.limits; document.getElementById('comparador-neu').style.setProperty('--ratio', ((lm[1][1] - lm[0][1]) / (lm[1][0] - lm[0][0])).toFixed(4) + ' / 1'); }
     posaImatgeComp(ia, fa);
     posaImatgeComp(ib, fn);
     ib.onload = function () { if (ib.naturalWidth) { document.getElementById('comparador-neu').style.setProperty('--ratio', ib.naturalWidth + ' / ' + ib.naturalHeight); } };
@@ -2849,7 +2851,6 @@ quanScripts(function () {
         '. Només es comparen dies amb el cel clar. Arrossega la línia per comparar-les.'
       : 'Esquerra: imatge ' + dEl('del', dataLlarga(ant.data)) + '. Dreta: última imatge amb el cel clar, ' + dEl('del', dataLlarga(ara.data)) + despres +
         '; la ' + dEl('del', dataLlarga(m.data)) + (foraImatge(ZONA_TOTA) ? ' no cobreix prou terreny per comparar.' : ' té massa núvols per comparar.') + ' Arrossega la línia per comparar-les.';
-    document.getElementById('comp-explica').appendChild(document.createTextNode(' En ocre, núvols o terreny sense dades.'));
     bloc.hidden = false;
   }
 
@@ -3209,7 +3210,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=33'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=34'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3655,7 +3656,7 @@ quanScripts(function () {
         canvis: function (c, q) {
           return (q ? 'Hi havia ' : 'Hi ha ') + llista(c.map(function (x) { return (x.v === 0 ? 'gairebé la mateixa neu' : x.km + (x.v < 0 ? ' menys' : ' més')) + ' que ' + el(x.data); }), 'i') + '.';
         },
-        passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 hi ha tornat a passar ' + llista(d.map(el), 'i') + ', però els núvols només deixaven veure el ' + llista(p, 'i el') + " de l'àrea: massa poc per fer-ne una xifra nova."; },
+        passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 hi ha tornat a passar ' + llista(d.map(el), 'i') + ', però els núvols només deixaven veure ' + llista(p.map(function (x) { return (/^1(1|\D)/.test(x) ? 'l\'' : 'el ') + x; }), 'i') + " de l'àrea: massa poc per fer-ne una xifra nova."; },
         parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return llista(d.map(function (x, i) { return i ? el(x) : El(x); }), 'i') + ' la passada només cobria la part est, menys de la meitat de l\'àrea: no n\'hi ha prou per fer-ne una xifra nova.'; },
         fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra a la comparació' : 'Les temporades ' + llista(t, 'i') + ' no entren a la comparació') + (t.length === 1 ? ': no té' : ': no tenen') + " imatges clares prou seguides al voltant d'aquesta data."; }
       },
@@ -4078,8 +4079,8 @@ quanScripts(function () {
   } else { resumAra(); }
 });
 </script>
-<script src="timelapse.js?v=11" defer></script>
+<script src="timelapse.js?v=12" defer></script>
 <script src="diari.js?v=16" defer></script>
-<script src="targeta.js?v=25" defer></script>
+<script src="targeta.js?v=27" defer></script>
 </body>
 </html>

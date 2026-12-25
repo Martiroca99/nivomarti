@@ -63,6 +63,13 @@ const REGIONS = [
     { nom: 'Mont Perdut', lat: 42.6759, lon: 0.0346, b: 0 },
     { nom: 'Collarada', lat: 42.7139, lon: -0.4706, b: 0 }
   ] },
+  { carpeta: 'luchon-navarra', nom: 'De Luchon a Navarra', frase: 'La neu al Pirineu de Luchon a Navarra', llocs: [
+    { nom: 'Tot el Pirineu de Luchon a Navarra', lat: 42.9, lon: -0.28, zona: 'De Luchon a Navarra', zm: 8.7, p: 58, b: 0 },
+    { nom: 'Vignemale', lat: 42.7735, lon: -0.1485, b: 180 },
+    { nom: "Pic du Midi d'Ossau", lat: 42.8443, lon: -0.4365, b: 180 },
+    { nom: 'Pic du Midi de Bigorre', lat: 42.9374, lon: 0.141, b: 180 },
+    { nom: 'Orhi', lat: 42.9876, lon: -1.006, b: 180 }
+  ] },
   { carpeta: 'catalunya-nord-arieja', nom: 'Catalunya Nord i Arieja', frase: "La neu a la Catalunya Nord i l'Arieja", llocs: [
     { nom: "Tota la Catalunya Nord i l'Arieja", lat: 42.56, lon: 1.68, zona: 'Catalunya Nord i Arieja', zm: 8.7, p: 58, b: 0 },
     { nom: 'Canigó', lat: 42.519, lon: 2.4564, b: 180 },
@@ -76,10 +83,12 @@ const TOT = { nom: 'Pirineu català', lat: 42.30, lon: 1.50, zm: 8.7, p: 58, b: 
 const zoomVista = (l) => (!MOBIL || !l.zm || l.zm >= 12 ? l.zm : l === TOT ? 8.3 : l.zm - 0.9);
 const TX = {
   es: { 'Ara no es poden comparar dues dates.': 'Ahora no se pueden comparar dos fechas.', 'Tot Andorra': 'Toda Andorra', 'La neu a Andorra': 'La nieve en Andorra', 'Aragó': 'Aragón', 'Tot el Pirineu aragonès': 'Todo el Pirineo aragonés', 'La neu al Pirineu aragonès': 'La nieve en el Pirineo aragonés',
+    'De Luchon a Navarra': 'De Luchon a Navarra', 'Tot el Pirineu de Luchon a Navarra': 'Todo el Pirineo de Luchon a Navarra', 'La neu al Pirineu de Luchon a Navarra': 'La nieve en el Pirineo de Luchon a Navarra',
     'Catalunya Nord i Arieja': 'Cataluña Norte y Ariège', 'Tota la Catalunya Nord i l\'Arieja': 'Toda la Cataluña Norte y el Ariège', 'La neu a la Catalunya Nord i l\'Arieja': 'La nieve en la Cataluña Norte y el Ariège', 'Ves a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
     'Llum de les': 'Luz de las', nit: 'noche', "trenc d'alba": 'amanecer', capvespre: 'atardecer', 'sol baix del matí': 'sol bajo de la mañana', 'sol baix de la tarda': 'sol bajo de la tarde', 'sol de migdia': 'sol de mediodía', 'sol del matí': 'sol de la mañana', 'sol de la tarda': 'sol de la tarde',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'El relieve y la nieve se iluminan con la posición real del sol a esta hora. La nieve es la de la imagen de satélite; la luz, la de ahora.' },
   en: { 'Ara no es poden comparar dues dates.': 'Two dates cannot be compared right now.', 'Tot Andorra': 'All of Andorra', 'La neu a Andorra': 'Snow in Andorra', 'Aragó': 'Aragon', 'Tot el Pirineu aragonès': 'All of the Aragonese Pyrenees', 'La neu al Pirineu aragonès': 'Snow in the Aragonese Pyrenees',
+    'De Luchon a Navarra': 'From Luchon to Navarre', 'Tot el Pirineu de Luchon a Navarra': 'All of the Pyrenees from Luchon to Navarre', 'La neu al Pirineu de Luchon a Navarra': 'Snow in the Pyrenees from Luchon to Navarre',
     'Catalunya Nord i Arieja': 'Northern Catalonia and Ariège', 'Tota la Catalunya Nord i l\'Arieja': 'All of Northern Catalonia and Ariège', 'La neu a la Catalunya Nord i l\'Arieja': 'Snow in Northern Catalonia and Ariège', 'Ves a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
     'Llum de les': 'Light at', nit: 'night', "trenc d'alba": 'dawn', capvespre: 'dusk', 'sol baix del matí': 'low morning sun', 'sol baix de la tarda': 'low afternoon sun', 'sol de migdia': 'midday sun', 'sol del matí': 'morning sun', 'sol de la tarda': 'afternoon sun',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'Relief and snow are lit by the real position of the sun at this time. The snow is from the satellite image; the light is from now.' }
@@ -311,7 +320,7 @@ function suportaWebGL() { try { const c = document.createElement('canvas'); retu
 // Sota l'ortofoto fina, sempre una altra foto: en moure't, la fina triga a arribar i sense res a sota s'hi veia el relleu pelat.
 //   orto-lluny  tot el Pirineu en un sol fitxer de menys de 100 kB (scripts/foto_pirineu.py): un cop baixat, hi és sempre
 //   orto-prop   la mateixa ortofoto fins al zoom 12: poques peces, de 7 km, que gairebé sempre ja hi són
-const FOTO_PIRINEU = [-1.0546875, 42.03297433244139, 3.515625, 43.06888777416962];   // oest, sud, est, nord
+const FOTO_PIRINEU = [-1.40625, 42.03297433244139, 3.515625, 43.32517767999294];   // oest, sud, est, nord
 const IDS_ORTO = ['orto-lluny', 'orto-prop', 'orto'];   // de sota a dalt
 function posaFotoPirineu() {
   if (mapa.getSource('orto-lluny')) { return; }
@@ -701,7 +710,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=33', 'gruix.js?v=33'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=33', 'gruix.js?v=34'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 // Un dia es calcula un sol cop, per a la capa i per a la fitxa d'un punt: el valor que es llegeix és el del píxel que es pinta.
 // Gruix.imatge només en pot fer un alhora (fan cua). El d'ara es refà als 10 minuts; dels altres dies se'n guarden dos
@@ -991,7 +1000,7 @@ async function obreCompara(inici) {
   if (E.capa !== 'cap') { const q = document.querySelector('input[name="n3-capa"][value="cap"]'); q.checked = true; E.capa = 'cap'; aplicaCapa(); }
   let nova = null;
   try {
-    const m = await import('./neu3d-compara.js?v=2');
+    const m = await import('./neu3d-compara.js?v=3');
     await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
     if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
@@ -1019,7 +1028,7 @@ $('n3-cmp').addEventListener('change', (e) => { if (!e.target.checked) { treuCom
 // ---------- L'hivern en moviment i el vol sobre la ruta (neu3d-moviment.js) ----------
 let mou = null, demanantMou = null;
 function moviment() {
-  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=5', import.meta.url).href).then((M) => {
+  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=6', import.meta.url).href).then((M) => {
     mou = M.crea({ E, caixa: document.querySelector('.n3-escena-caixa'), reduit, MOBIL, LANG, ml, nf: nfMou, COL_NEU, mapa: () => mapa, ruta: () => ruta, urlNeu, posaDia, oblida, oblidaNeu, noVist, incompletes, aturaDetall, demanaDetall, demanaPerfil, desaURL, barraActiva, datesRegions,
       dataAny, mes: (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(LOCAL, { month: 'short', timeZone: 'UTC' }).replace(/^(de |d['’])/, '').replace(/\.$/, ''),
       pendents: neuPendent,
@@ -1480,7 +1489,7 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=1';
+const JS_PUNT = './neu3d-punt.js?v=3';
 let punt = null, puntVol = 0;
 async function obrePunt(ll) {
   const torn = ++puntVol;

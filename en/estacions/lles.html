@@ -6,8 +6,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/en.js?v=7c99fe38"></script>
-  <script src="i18n/idioma.js?v=14"></script>
+  <script src="i18n/en.js?v=5e99e651"></script>
+  <script src="i18n/idioma.js?v=15"></script>
   <title>Is there snow at Lles de Cerdanya? Satellite map · Snow in Numbers</title>
   <meta name="description" content="Is there snow at Lles de Cerdanya? The Sentinel-2 snow map around the resort (15 December 2026). Its trails are not on OpenStreetMap, so we give no percentage.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/estacions/lles.html">
@@ -32,13 +32,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>
-  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
-  if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
-  }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/lles.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/lles.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/lles.html">
@@ -606,12 +601,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
-<script src="punt.js?v=37" defer></script>
+<script src="punt.js?v=38" defer></script>
 <script>window.LLOC = {"tipus": "estacio", "id": "lles", "nom": "Lles de Cerdanya", "pct": null, "data": "2026-12-15", "lat": 42.4313, "lon": 1.6683, "caixa": [[42.4193, 1.6523], [42.4433, 1.6843]]};</script>
 <script src="raco.js?v=21" defer></script>
-<script src="llocs.js?v=43" defer></script>
-<script src="targeta.js?v=25" defer></script>
+<script src="llocs.js?v=44" defer></script>
+<script src="targeta.js?v=27" defer></script>
 </body>
 </html>

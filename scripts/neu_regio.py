@@ -53,6 +53,9 @@ REGIONS = {
     # Cap òrbita la veu sencera: a la R051 li falta l'est de Cerdanya-Canigó i a la R008, l'oest del Coserans. Cada zona compta
     # els dies que se'n veu almenys la meitat, com a la resta del web (scripts/serie_s2.py)
     'catalunya-nord-arieja': {'fus': '31', 'tesseles': ('CH', 'DH', 'DG'), 'orbites': None, 'cotes': (1000, 3200), 'mida_tl': 1000, 'px': 1800},
+    # Les mateixes tessel·les i la mateixa òrbita que l'Aragó. La R051 veu senceres totes les zones menys l'extrem oest del País Basc
+    # (en veu el 82-85 %); la R094 no veu ni Luchon ni l'Aura, i no es fa servir perquè el total no depengui de la passada
+    'luchon-navarra': {'fus': '30', 'tesseles': ('XN', 'YN'), 'orbites': ('R051',), 'cotes': (1000, 3400), 'mida_tl': 1000, 'px': 1800},
 }
 TOTA = "Tota l'àrea"                    # mateix nom que a dades/serie.json
 FINESTRA = 14                           # com scripts/timelapse_neu.py: dies enrere on es busca l'última observació clara
@@ -310,12 +313,17 @@ def timelapse(anys, avui, serie):
     web.desa(F_TL, idx)
 
 
-def fons(data, c):
-    """Fons del timelapse: color real d'un dia clar d'estiu, enfosquit fora de la regió i amb les vores de les zones."""
+def fons(dates, c):
+    """Fons del timelapse: color real d'un dia clar d'estiu, enfosquit fora de la regió i amb les vores de les zones.
+    Els altres dies, de qualsevol òrbita, omplen només el tros on la passada del primer no arriba."""
     with open(F_ZONES, encoding='utf-8') as f:
         geoms = [x['geometry'] for x in json.load(f)['features']]
     m = marc_timelapse(3000)
-    rgb = m.mostra(mapes.color_real(bandes_10m(data, c)), {'T': c['T'], 'forma': c['forma']}, Resampling.bilinear)
+    color = mapes.color_real(bandes_10m(dates[0], c))
+    motor.ORBITES = None
+    for data in dates[1:]:
+        color = np.where((color > 0).all(0), color, mapes.color_real(bandes_10m(data, c)))
+    rgb = m.mostra(color, {'T': c['T'], 'forma': c['forma']}, Resampling.bilinear)
     mapes._vel(rgb, ~m.dins(geoms), '0b1424', 0.6)
     mapes._vel(rgb, m.vora(geoms, 2), 'ffffff', 0.6)
     os.makedirs(D_TL, exist_ok=True)
@@ -431,7 +439,7 @@ def main():
     ap.add_argument('--dies', nargs='+', help='dies AAAA-MM-DD')
     ap.add_argument('--cau', help='carpeta on es guarden les capes que no canvien')
     ap.add_argument('--mapes', action='store_true', help="refà els mapes de l'última imatge encara que no sigui nova")
-    ap.add_argument('--fons', metavar='AAAA-MM-DD', help="refà el fons d'estiu del timelapse amb la imatge d'aquest dia")
+    ap.add_argument('--fons', metavar='AAAA-MM-DD', nargs='+', help="refà el fons d'estiu del timelapse amb la imatge d'aquest dia; els altres dies omplen on no arriba")
     ap.add_argument('--refes', action='store_true')
     args = ap.parse_args()
     configura(args.regio)

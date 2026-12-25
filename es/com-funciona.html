@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=dd51778c"></script>
-  <script src="i18n/idioma.js?v=14"></script>
+  <script src="i18n/es.js?v=50cd6f2c"></script>
+  <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
   <meta name="description" content="Cómo se calcula La nieve en cifras: índice NDSI con imágenes Sentinel-2 y Google Earth Engine, cota de nieve por orientación, nubes, fuentes de datos y limitaciones.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -701,7 +701,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Isoterma de 0 °C</td><td>Método estándar</td><td class="ajusta">Gradiente de temperatura con la altitud, 10 estaciones XEMA fijas desde 2002-03</td><td class="ajusta">Invierno a invierno, correlación de 0,96 con la isoterma del reanálisis ERA5. Aún no comparada con sondeos</td></tr>
       <tr><td class="ajusta">Peligro de aludes y espesor de nieve en las estaciones</td><td>Fuente oficial</td><td class="ajusta">ICGC y Meteocat</td><td class="ajusta">La de cada organismo</td></tr>
       <tr><td class="ajusta">Pendientes del planificador</td><td>Método estándar</td><td class="ajusta">Relieve Copernicus de 30 m; 30° como umbral de terreno de aludes (McClung y Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">Un relieve de 30 m suaviza las pendientes: la real puede ser más empinada. Solo indica la pendiente, no el peligro: la referencia es el BPA y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC</td></tr>
-      <tr><td class="ajusta">Grandes nevadas y fusiones desde 2000 (Clima)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Saltos de la superficie nevada MODIS entre días despejados (≤ 7 días) mayores que el ruido (p95 de los cambios sin nieve caída, 49&nbsp;km² en 3 días), con nieve caída o fusión de ERA5-Land; firma oeste/este con la ganancia relativa de cada zona</td><td class="ajusta">XEMA (≥ 1.900&nbsp;m, 2016–2026): el 86&nbsp;% de las nevadas traen ≥ 5&nbsp;cm de nieve nueva (29&nbsp;% por azar), pero solo recoge el 53&nbsp;% de las nevadas de las estaciones. Sentinel-2 confirma 44 de 62 y 13 de 13 fusiones</td></tr>
+      <tr><td class="ajusta">Grandes nevadas y fusiones desde 2000 (Clima)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Saltos de la superficie nevada MODIS entre días despejados (≤ 7 días) mayores que el ruido (p95 de los cambios sin nieve caída, 49&nbsp;km² en 3 días), con nieve caída o fusión de ERA5-Land; firma oeste/este con la ganancia relativa de cada zona</td><td class="ajusta">XEMA (≥ 1.900&nbsp;m, 2016–2026): el 86&nbsp;% de las nevadas traen ≥ 5&nbsp;cm de nieve nueva (29&nbsp;% por azar), pero solo recoge el 53&nbsp;% de las nevadas de las estaciones. Sentinel-2 confirma 43 de 62 y 11 de 11 fusiones</td></tr>
       <tr><td class="ajusta">Rutas clásicas de esquí de montaña</td><td><span class="beta">BETA</span></td><td class="ajusta">Trazado: camino de menor coste sobre el relieve de 30 m entre salida, puntos de paso y cumbre (siguiendo los trazados de esquí de montaña de OpenStreetMap donde los hay). Nieve y terreno de 30° o más con las mismas reglas que el planificador</td><td class="ajusta">El trazado es aproximado, no el de una guía: puede pasar por otro lado del valle distinto del de la ruta real. Hereda la validación del mapa de nieve</td></tr>
       <tr><td class="ajusta">Semanas con nieve en las pistas y en las rutas (páginas de cada estación y ruta)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Fotogramas semanales del timelapse (última observación despejada Sentinel-2 de 14 días, píxeles de ~75 m) sobre las pistas de OpenStreetMap y el trazado aproximado de cada ruta; umbrales del 50 % de pistas y el 90 % de ruta, ventana típica = ≥ 5 de 9 temporadas</td><td class="ajusta">Sin validar aparte: hereda la validación del mapa de nieve, pero no distingue la nieve fabricada ni la pisada, y las pistas estrechas o de bosque quedan mezcladas con el terreno de al lado</td></tr>
       <tr><td class="ajusta">Horas de sol en invierno (capa de los mapas)</td><td>Método estándar</td><td class="ajusta">Posición del sol y sombras del relieve de 30 m, el 21 de diciembre en un día despejado</td><td class="ajusta">Cálculo geométrico: no tiene en cuenta nubes ni niebla</td></tr>
@@ -791,7 +791,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <thead><tr><th>Confianza</th><th>Regla</th><th>Por qué</th></tr></thead>
     <tbody>
       <tr><td><span class="confianca alta">Confianza alta</span></td><td class="ajusta">Imagen de 5 días o menos y al menos el 70 % de la zona visible</td><td class="ajusta">Sentinel-2 pasa cada 5 días (más a menudo en la mitad este del Pirineo catalán, donde se solapan dos órbitas). Entre dos imágenes despejadas separadas 5 días o menos, el % nevado de una zona cambia de mediana 5 puntos (562 parejas)</td></tr>
-      <tr><td><span class="confianca mitjana">Confianza media</span></td><td class="ajusta">Imagen de 6 a 10 días, o entre el 50 y el 70 % de la zona visible</td><td class="ajusta">Entre 6 y 10 días, el cambio casi se duplica: 9 puntos de mediana y 23 en el percentil 80 (580 parejas). Con un 50–70 % visible, la diferencia con MODIS es una vez y media la que hay con imágenes despejadas (7,6 puntos de media y 5,1; 175 casos); con un 70–90 %, casi igual (5,4)</td></tr>
+      <tr><td><span class="confianca mitjana">Confianza media</span></td><td class="ajusta">Imagen de 6 a 10 días, o entre el 50 y el 70 % de la zona visible</td><td class="ajusta">Entre 6 y 10 días, el cambio casi se duplica: 9 puntos de mediana y 23 en el percentil 80 (591 parejas). Con un 50–70 % visible, la diferencia con MODIS es una vez y media la que hay con imágenes despejadas (7,6 puntos de media y 5,1; 175 casos); con un 70–90 %, casi igual (5,4)</td></tr>
       <tr><td><span class="confianca baixa">Confianza baja</span></td><td class="ajusta">Imagen de más de 10 días, o menos de la mitad de la zona visible</td><td class="ajusta">Más allá de dos pasadas sin imagen válida, el cambio supera los 10 puntos. Y cuando se ve menos de la mitad de la zona, la estimación bajo nubes se equivoca el triple: 9 puntos de mediana, frente a 3 a 4 puntos cuando se ve más de la mitad</td></tr>
     </tbody></table></div>
   <p class="peu">Contraste propio con la serie Sentinel-2 de la web (temporadas 2017–2026, sin Earth Engine): <code>qualitat/proves/confianca.py</code>. El error bajo nubes se mide comparando el % nevado de cada día nublado con la interpolación entre los días despejados cercanos (6 días o menos). También se compara con el % nevado MODIS del mismo día, pasado a la escala de Sentinel-2 con los días despejados de cada zona. Los días cuentan en hora de Cataluña, desde el día de la imagen hasta hoy.</p>
@@ -882,7 +882,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>El mapa de nieve es de un solo día, y la ficha de cada punto dice cuántos días hace. Si aquel día el punto estaba bajo una nube, aparece la última vez que el satélite lo vio despejado y si había nieve. Se recuerda píxel a píxel (~72&nbsp;m) durante toda la temporada, con todas las imágenes que se publican en el mapa.</p>
     </details>
     <details class="plec mf"><summary><h3 id="persistencia">Cuántos días seguidos dura la nieve <span class="beta">BETA</span></h3> <span>La racha más larga de semanas con nieve, por altitud y orientación.</span></summary>
-      <p class="peu"><a href="es/com-funciona.html#estat-validacio">Estimación aún no validada. Mira el estado de validación de cada dato.</a></p>
+      <p class="peu"><a href="es/com-funciona.html#estat-validacio">Estimació BETA. Mira l'estat de validació de cada dada.</a></p>
   <p>Para cada píxel y temporada, la racha más larga de semanas seguidas con nieve, con los mapas semanales del timelapse. Aparece en <a href="es/muntanya.html#fusio">«¿Cuándo se fundirá la nieve?»</a>, por zona, altitud y orientación.</p>
   <ul>
     <li><b>Qué corta una racha:</b> dos semanas seguidas o más sin nieve. Una sola semana sin nieve entre dos con nieve no la corta: en las estaciones de la XEMA, en 29 de 56 casos había 5&nbsp;cm o más y era un error de detección. Tampoco un hueco de nubes de dos semanas o menos.</li>
@@ -910,11 +910,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
     </details>
     <details class="plec mf"><summary><h3 id="episodis">Las grandes nevadas y fusiones desde 2000 <span class="beta">BETA</span></h3> <span>Los cambios más bruscos de la superficie nevada, año a año.</span></summary>
-      <p class="peu"><a href="es/com-funciona.html#estat-validacio">Estimación aún no validada. Mira el estado de validación de cada dato.</a></p>
+      <p class="peu"><a href="es/com-funciona.html#estat-validacio">Estimació BETA. Mira l'estat de validació de cada dada.</a></p>
   <p>El catálogo de la <a href="es/clima.html#grans-nevades">página de Clima</a> busca, en la serie diaria de MODIS desde 2000, los saltos bruscos de la superficie nevada del Pirineo catalán, y dice si ha blanqueado más el oeste o el este del Pirineo. Mira dónde ha quedado la nieve, no la situación meteorológica que la ha traído. Desde 2017 cada episodio se comprueba con Sentinel-2.</p>
   <ul>
     <li><b>Superficie:</b> la suma, para las siete zonas, del % nevado MODIS por el área de la zona por encima de los 1.000&nbsp;m. MODIS no ve a través de las nubes: solo se comparan días con al menos el 50&nbsp;% del área despejada, separados como mucho 7 días (el último día despejado de antes con el primero de después). Desde 2026-27 es la superficie de toda el área de la serie corregida con VIIRS, la de la página de Clima; antes, también en 2024-25 y 2025-26, la de MODIS sin corregir.</li>
-    <li><b>Nevada:</b> la superficie crece más que el ruido y el modelo ERA5-Land da al menos 0,5&nbsp;mm de nieve caída algún día en alguna zona. El ruido es el percentil 95 de los cambios en 3 días sin nieve caída (49&nbsp;km², 699 pares de días despejados de noviembre a mayo desde 2000; con 1 a 7 días da entre 30 y 53&nbsp;km²).</li>
+    <li><b>Nevada:</b> la superficie crece más que el ruido y el modelo ERA5-Land da al menos 0,5&nbsp;mm de nieve caída algún día en alguna zona. El ruido es el percentil 95 de los cambios en 3 días sin nieve caída (49&nbsp;km², 699 pares de días despejados de noviembre a mayo desde 2000; con 1 a 7 días da entre 30 y 50&nbsp;km²).</li>
     <li><b>Fusión rápida:</b> la nieve retrocede más que en el 95&nbsp;% de los periodos sin nevada de la misma duración (−304&nbsp;km² en 3 días, −558&nbsp;km² en 7), con fusión en ERA5-Land o la isoterma de 0&nbsp;°C de la XEMA por encima de los 2.500&nbsp;m.</li>
     <li><b>Episodios solapados:</b> se queda el cambio mayor y la ventana se estrecha mientras conserve el 90&nbsp;% del cambio. Las fechas de la nevada son los días con nieve caída de ERA5-Land dentro de la ventana.</li>
     <li><b>Firma:</b> ganancia relativa de cada zona (km² ganados / km² de la zona). Índice dipolo = (oeste − este) / (oeste + este), con oeste = Arán y Ribagorçana y este = Ter-Freser y Perafita, de −1 a +1. «Por el oeste» si es ≥ +1/3 (el oeste gana al menos el doble que el este en proporción), «por el este» si es ≤ −1/3, general si no y al menos 6 de las 7 zonas cambian más que su ruido, y local el resto.</li>
@@ -1171,7 +1171,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Espesor de nieve (InfoGruixNEU) y Boletín de Peligro de Aludes</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
     <li><strong>Estaciones automáticas (XEMA)</strong>: Servei Meteorològic de Catalunya, <a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">datos abiertos de la Generalitat de Catalunya</a>. La fecha de cada lectura aparece junto a la cifra.</li>
     <li><strong>Estaciones de los alrededores</strong>: <a href="https://www.meteo.ad/climatologia" target="_blank" rel="noopener">Servicio Meteorológico Nacional de Andorra</a>; <a href="https://meteo.data.gouv.fr/" target="_blank" rel="noopener">Météo-France</a> (Licence Ouverte 2.0); © AEMET; Confederación Hidrográfica del Ebro (SAIH).</li>
-    <li><strong>Límites de Aragón, la Cataluña Norte, el Ariège y Andorra</strong>: zonas de <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a> (CC0) y © colaboradores de OpenStreetMap, Overture Maps Foundation (ODbL).</li>
+    <li><strong>Límites de Aragón, el Pirineo de Luchon a Navarra, la Cataluña Norte, el Ariège y Andorra</strong>: zonas de <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a> (CC0) y © colaboradores de OpenStreetMap, Overture Maps Foundation (ODbL).</li>
     <li><strong>Embalses</strong>: Agència Catalana de l'Aigua (ACA), datos abiertos.</li>
     <li><strong>Modelo meteorológico</strong>: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0.</li>
     <li><strong>Webcams</strong>: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a>, CC BY-NC-SA 4.0. Panorámicas 360° (Roundshot) de cada estación de esquí y cámaras de TV3 (3Cat): solo enlazadas, sin copiar su imagen.</li>
@@ -1194,7 +1194,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

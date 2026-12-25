@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=dd51778c"></script>
-  <script src="i18n/idioma.js?v=14"></script>
+  <script src="i18n/es.js?v=50cd6f2c"></script>
+  <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
   <meta name="description" content="Gira los valles del Pirineo catalán en 3D y mira dónde hay nieve en cada vertiente, con la última imagen despejada de Sentinel-2 sobre el relieve. Compáralo con las semanas anteriores.">
@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -704,15 +704,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="n3-dates">
     <div class="n3-dates-cap"><h3>Cómo ha cambiado la nieve</h3><label class="n3-tria n3-tria-hivern"><span>Invierno</span> <select id="n3-hivern" translate="no"></select></label><button type="button" class="boto-play" id="n3-play">▶ Míralo en movimiento</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Fechas"></div>
-    <p class="nota-grafic">Cada barra es un día con una imagen clara de Sentinel-2. La altura es la superficie nevada del Pirineo catalán entre 1.000 y 3.200 m, sin contar las otras regiones, la misma cifra que en la portada. Tócala para ver ese día en 3D.</p>
+    <p class="nota-grafic">Cada barra es un día con una imagen despejada de Sentinel-2. La altura es la superficie nevada del Pirineo catalán entre 1.000 y 3.200 m, sin contar las otras regiones, la misma cifra que en la portada. Tócala para ver ese día en 3D.</p>
   </div>
 
   <details class="parametres">
     <summary>Cómo funciona la vista 3D</summary>
     <ul>
       <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. Donde había nubes o la imagen no llega se ve la ortofoto tal cual, y se indica bajo la fecha: ahí no se sabe si hay nieve.</li>
-      <li><b>El invierno en movimiento:</b> solo salen los días con una imagen clara de Sentinel-2 (90 % del terreno visible o más), con una resolución de unos 70 m. Entre dos imágenes no se calcula nada: la fecha da el salto que hubo de verdad. En los inviernos anteriores, si quedaba alguna nube, debajo está la última observación clara de ese lugar, de 14 días antes como mucho. Si una parte no se ve, también se dice bajo la fecha.</li>
-      <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
+      <li><b>El invierno en movimiento:</b> solo salen los días con una imagen despejada de Sentinel-2 (90 % del terreno visible o más), con una resolución de unos 70 m. Entre dos imágenes no se calcula nada: la fecha da el salto que hubo de verdad. En los inviernos anteriores, si quedaba alguna nube, debajo está la última observación despejada de ese lugar, de 14 días antes como mucho. Si una parte no se ve, también se dice bajo la fecha.</li>
+      <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a>, el <a href="es/luchon-navarra/">Pirineo de Luchon a Navarra</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo: la nieve que vale es la capa de Sentinel-2.</li>
       <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse, primero los más altos; si te acercas, aparecen más.</li>
@@ -734,7 +734,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -745,6 +745,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=77" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=79" onerror="n3SensePrograma()"></script>
 </body>
 </html>

@@ -30,13 +30,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>
-  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
-  if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
-  }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/refugis/conangles.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/refugis/conangles.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/refugis/conangles.html">
@@ -603,12 +598,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
-<script src="punt.js?v=37" defer></script>
-<script>window.LLOC = {"tipus": "refugi", "id": "ref-conangles", "nom": "Refugi de Conangles", "pct": 0, "data": "2026-12-15", "lat": 42.6153, "lon": 0.7682, "alt": 1555, "gx": {"alt": 1555, "canvi": {"dia": "Canvi en 24 h", "set": "Canvi en 7 dies", "clar": "sense canvi clar", "poc": "menys de {0} cm: no se sap si puja o baixa", "marge": "8 de cada 10 vegades, entre {0} i {1} cm", "falta": "falten lectures", "mes": "Mesurat a {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " i {0} en 7 dies", "zero": "cap canvi", "compara": "Compara'l amb un altre lloc"}, "p": [[[1590, -10, 0, 0, 6, 41], [1640, 0, 0, 0, 5, 41], [1580, -10, 0, 0, 6, 41], [1640, -10, 0, 0, 5, 41], [1560, -10, 0, 0, 3, 28], [1590, -20, 0, 0, 5, 41], [1710, -10, 0, 0, 6, 55], [1560, 0, 0, 0, 3, 28], [1580, -20, 0, 0, 5, 28], [1670, -20, 0, 0, 5, 41], [1620, 10, 0, 0, 4, 41], [1560, -10, 0, 0, 5, 27], [1630, -20, 0, 0, 5, 41], [1830, -10, 0, 0, 7, 68], [1550, 0, 0, 0, 4, 27], [1590, -20, 0, 0, 5, 41], [1730, -20, 0, 0, 5, 55], [1580, 0, 0, 0, 4, 28], [1550, -20, 0, 0, 5, 27], [1640, -20, 0, 0, 5, 41], [1630, 0, 0, 0, 4, 41], [1550, -10, 0, 0, 4, 27], [1590, -10, 0, 0, 4, 41], [1800, -30, 0, 9, 118, 68], [1550, -10, 0, 0, 4, 27], [1570, 0, 0, 0, 4, 28], [1710, -20, 0, 0, 5, 55], [1600, 0, 0, 0, 4, 41], [1550, 0, 0, 0, 5, 27], [1620, 0, 0, 0, 4, 41], [1600, 0, 0, 0, 4, 41], [1540, -10, 0, 0, 5, 27], [1630, 0, 0, 0, 5, 41], [1550, -20, 0, 0, 5, 27], [1660, 0, 0, 0, 5, 54], [1590, -10, 0, 0, 5, 41]]], "js": ["xema-mapa.js?v=33", "gruix.js?v=33"], "t": {"que": "de mitjana al voltant del refugi (500 m)", "marge": ". En un punt concret, 8 de cada 10 vegades són entre {0} i {1} cm", "gens": "Quasi gens", "com": "estimació, no mesura", "falla": "ara no es pot calcular: falten lectures de les estacions", "quan": ". Lectures de les estacions: {0}", "nova": "Segons les estacions, ha nevat després de la imatge del satèl·lit, que encara no ho veu. "}}};</script>
+<script src="punt.js?v=38" defer></script>
+<script>window.LLOC = {"tipus": "refugi", "id": "ref-conangles", "nom": "Refugi de Conangles", "pct": 0, "data": "2026-12-15", "lat": 42.6153, "lon": 0.7682, "alt": 1555, "gx": {"alt": 1555, "canvi": {"dia": "Canvi en 24 h", "set": "Canvi en 7 dies", "clar": "sense canvi clar", "poc": "menys de {0} cm: no se sap si puja o baixa", "marge": "8 de cada 10 vegades, entre {0} i {1} cm", "falta": "falten lectures", "mes": "Mesurat a {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " i {0} en 7 dies", "zero": "cap canvi", "compara": "Compara'l amb un altre lloc"}, "p": [[[1590, -10, 0, 0, 6, 41], [1640, 0, 0, 0, 5, 41], [1580, -10, 0, 0, 6, 41], [1640, -10, 0, 0, 5, 41], [1560, -10, 0, 0, 3, 28], [1590, -20, 0, 0, 5, 41], [1710, -10, 0, 0, 6, 55], [1560, 0, 0, 0, 3, 28], [1580, -20, 0, 0, 5, 28], [1670, -20, 0, 0, 5, 41], [1620, 10, 0, 0, 4, 41], [1560, -10, 0, 0, 5, 27], [1630, -20, 0, 0, 5, 41], [1830, -10, 0, 0, 7, 68], [1550, 0, 0, 0, 4, 27], [1590, -20, 0, 0, 5, 41], [1730, -20, 0, 0, 5, 55], [1580, 0, 0, 0, 4, 28], [1550, -20, 0, 0, 5, 27], [1640, -20, 0, 0, 5, 41], [1630, 0, 0, 0, 4, 41], [1550, -10, 0, 0, 4, 27], [1590, -10, 0, 0, 4, 41], [1800, -30, 0, 9, 118, 68], [1550, -10, 0, 0, 4, 27], [1570, 0, 0, 0, 4, 28], [1710, -20, 0, 0, 5, 55], [1600, 0, 0, 0, 4, 41], [1550, 0, 0, 0, 5, 27], [1620, 0, 0, 0, 4, 41], [1600, 0, 0, 0, 4, 41], [1540, -10, 0, 0, 5, 27], [1630, 0, 0, 0, 5, 41], [1550, -20, 0, 0, 5, 27], [1660, 0, 0, 0, 5, 54], [1590, -10, 0, 0, 5, 41]]], "js": ["xema-mapa.js?v=33", "gruix.js?v=34"], "t": {"que": "de mitjana al voltant del refugi (500 m)", "marge": ". En un punt concret, 8 de cada 10 vegades són entre {0} i {1} cm", "gens": "Quasi gens", "com": "estimació, no mesura", "falla": "ara no es pot calcular: falten lectures de les estacions", "quan": ". Lectures de les estacions: {0}", "nova": "Segons les estacions, ha nevat després de la imatge del satèl·lit, que encara no ho veu. "}}};</script>
 <script src="raco.js?v=21" defer></script>
-<script src="llocs.js?v=43" defer></script>
-<script src="targeta.js?v=25" defer></script>
+<script src="llocs.js?v=44" defer></script>
+<script src="targeta.js?v=27" defer></script>
 </body>
 </html>

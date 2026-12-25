@@ -6,8 +6,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=dd51778c"></script>
-  <script src="i18n/idioma.js?v=14"></script>
+  <script src="i18n/es.js?v=50cd6f2c"></script>
+  <script src="i18n/idioma.js?v=15"></script>
   <title>¿Hay nieve en el refugio Serra d&#x27;Ensija? Espesor y mapa de nieve</title>
   <meta name="description" content="¿Hay nieve en el refugio Serra d&#x27;Ensija (2.156 m)? Espesor de nieve estimado alrededor del refugio: casi nada (24 de diciembre). 30 % de terreno nevado a la altitud del refugio según el Sentinel-2 el 15 de diciembre de 2026.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/refugis/ensija.html">
@@ -32,13 +32,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>
-  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
-  if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
-  }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/refugis/ensija.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/refugis/ensija.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/refugis/ensija.html">
@@ -605,12 +600,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
-<script src="punt.js?v=37" defer></script>
-<script>window.LLOC = {"tipus": "refugi", "id": "ref-ensija", "nom": "Refugi Serra d'Ensija", "pct": 30, "data": "2026-12-15", "lat": 42.1871, "lon": 1.7486, "alt": 2156, "gx": {"alt": 2156, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[2110, 80, 0, 0, 7, 100], [2070, 100, 0, 0, 6, 100], [2130, 60, 1, 41, 88, 114], [2110, 90, 0, 0, 7, 100], [2150, 50, 1, 39, 70, 114], [2120, 50, 0, 0, 6, 101], [2120, 70, 1, 40, 104, 101], [2170, 50, 1, 38, 71, 114], [2130, 40, 0, 39, 22, 114], [2150, 60, 1, 37, 88, 114], [2220, 30, 0, 36, 41, 127], [2140, 30, 0, 31, 5, 114], [2170, 30, 1, 34, 9, 114], [2240, -20, 0, 25, 10, 141], [2170, 30, 0, 31, 38, 114], [2180, 10, 0, 26, 8, 114], [2200, -70, 0, 9, 72, 127], [2190, 20, 0, 28, 23, 127], [2170, 20, 0, 27, 6, 114], [2170, 10, 0, 33, 7, 114], [2220, -20, 0, 20, 9, 127], [2180, 40, 1, 39, 21, 114], [2180, 10, 0, 29, 6, 114], [2190, -60, 0, 11, 104, 127], [2220, 40, 0, 30, 23, 127], [2180, 20, 1, 37, 6, 114], [2120, -70, 0, 0, 5, 114], [2240, -10, 0, 23, 10, 127], [2200, 30, 1, 37, 6, 114], [2080, -60, 0, 0, 5, 100], [2200, -50, 0, 17, 74, 127], [2220, 10, 0, 34, 9, 127], [2140, -60, 0, 16, 119, 114], [2220, -50, 0, 20, 42, 127], [2100, -60, 0, 15, 120, 113], [2180, -80, 0, 17, 105, 114]]], "js": ["xema-mapa.js?v=33", "gruix.js?v=33"], "t": {"que": "de media alrededor del refugio (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "quan": ". Lecturas de las estaciones: {0}", "nova": "Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve. "}}};</script>
+<script src="punt.js?v=38" defer></script>
+<script>window.LLOC = {"tipus": "refugi", "id": "ref-ensija", "nom": "Refugi Serra d'Ensija", "pct": 30, "data": "2026-12-15", "lat": 42.1871, "lon": 1.7486, "alt": 2156, "gx": {"alt": 2156, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[2110, 80, 0, 0, 7, 100], [2070, 100, 0, 0, 6, 100], [2130, 60, 1, 41, 88, 114], [2110, 90, 0, 0, 7, 100], [2150, 50, 1, 39, 70, 114], [2120, 50, 0, 0, 6, 101], [2120, 70, 1, 40, 104, 101], [2170, 50, 1, 38, 71, 114], [2130, 40, 0, 39, 22, 114], [2150, 60, 1, 37, 88, 114], [2220, 30, 0, 36, 41, 127], [2140, 30, 0, 31, 5, 114], [2170, 30, 1, 34, 9, 114], [2240, -20, 0, 25, 10, 141], [2170, 30, 0, 31, 38, 114], [2180, 10, 0, 26, 8, 114], [2200, -70, 0, 9, 72, 127], [2190, 20, 0, 28, 23, 127], [2170, 20, 0, 27, 6, 114], [2170, 10, 0, 33, 7, 114], [2220, -20, 0, 20, 9, 127], [2180, 40, 1, 39, 21, 114], [2180, 10, 0, 29, 6, 114], [2190, -60, 0, 11, 104, 127], [2220, 40, 0, 30, 23, 127], [2180, 20, 1, 37, 6, 114], [2120, -70, 0, 0, 5, 114], [2240, -10, 0, 23, 10, 127], [2200, 30, 1, 37, 6, 114], [2080, -60, 0, 0, 5, 100], [2200, -50, 0, 17, 74, 127], [2220, 10, 0, 34, 9, 127], [2140, -60, 0, 16, 119, 114], [2220, -50, 0, 20, 42, 127], [2100, -60, 0, 15, 120, 113], [2180, -80, 0, 17, 105, 114]]], "js": ["xema-mapa.js?v=33", "gruix.js?v=34"], "t": {"que": "de media alrededor del refugio (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "quan": ". Lecturas de las estaciones: {0}", "nova": "Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve. "}}};</script>
 <script src="raco.js?v=21" defer></script>
-<script src="llocs.js?v=43" defer></script>
-<script src="targeta.js?v=25" defer></script>
+<script src="llocs.js?v=44" defer></script>
+<script src="targeta.js?v=27" defer></script>
 </body>
 </html>

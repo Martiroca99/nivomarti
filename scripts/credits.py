@@ -114,7 +114,7 @@ def llegeix(p):
 
 def comprova():
     mal = []
-    pags = ['', 'andorra', 'arago', 'catalunya-nord-arieja', 'cims', 'estacions', 'refugis', 'rutes', 'gruix']
+    pags = ['', 'andorra', 'arago', 'luchon-navarra', 'catalunya-nord-arieja', 'cims', 'estacions', 'refugis', 'rutes', 'gruix']
     for l in IDIOMES:
         for p in arxius(*(pags if l == 'ca' else [os.path.join(l, c) if c else l for c in pags])):
             s = llegeix(p)

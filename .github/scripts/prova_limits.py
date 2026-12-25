@@ -19,7 +19,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REGIONS = {'Pirineu català': '', 'Andorra': 'andorra/', 'Aragó': 'arago/', 'Catalunya Nord i Arieja': 'catalunya-nord-arieja/'}
+REGIONS = {'Pirineu català': '', 'Andorra': 'andorra/', 'Aragó': 'arago/', 'Catalunya Nord i Arieja': 'catalunya-nord-arieja/', 'De Luchon a Navarra': 'luchon-navarra/'}
 LAT = 42.6
 MARGE = 2       # m: les coordenades es guarden amb 1 m de precisió; més estret que el doble d'això no és cap forat
 ESCLETXA = 5    # m: un forat més estret que el doble d'això és mig píxel de neu
@@ -27,7 +27,11 @@ BUIT = 700      # m: mitja amplada dels buits que es busquen
 # Llocs del vessant espanyol que han de ser dins de l'Aragó, també quan el buit és obert per un costat i la cerca de forats no el veu.
 # La vall d'Astún, 14 km² al costat de la frontera, en va quedar fora fins al 25-XII-2026. (lat, lon)
 DINS = {'Aragó': {'Astún': (42.812, -.503), 'Candanchú': (42.789, -.527), 'Formigal': (42.774, -.372), 'Panticosa': (42.722, -.283),
-                  'Bujaruelo': (42.705, -.115), 'Cerler': (42.572, .545)}}
+                  'Bujaruelo': (42.705, -.115), 'Cerler': (42.572, .545)},
+        'De Luchon a Navarra': {'Superbagnères': (42.767, .577), 'Port de Balès': (42.872, .518), 'Saint-Lary (Pla d\'Adet)': (42.807, .294),
+                                'Gavarnie': (42.735, -.010), 'La Mongie': (42.910, .180), 'Cauterets (Cirque du Lys)': (42.880, -.150),
+                                'Gourette': (42.955, -.330), 'Artouste': (42.873, -.402), 'Le Somport': (42.797, -.527), 'Iraty': (43.036, -1.036),
+                                'La Pierre-Saint-Martin': (42.977, -.755), 'Larra-Belagua': (42.950, -.800), 'Orhi': (42.985, -1.006)}}
 KX, KY = 111320 * math.cos(math.radians(LAT)), 111130
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La portada per a altres regions (Andorra, Aragó, Catalunya Nord i Arieja): <regió>/index.html es genera a partir d'index.html.
+"""La portada per a altres regions (Andorra, Aragó, De Luchon a Navarra, Catalunya Nord i Arieja): <regió>/index.html es genera a partir d'index.html.
 
 Tot el web és el mateix (codi, estils, mapa i gràfics); només canvien els límits d'anàlisi. Les dades de cada regió tenen el
 mateix format que les de dades/ i són a <regió>/dades/ (scripts/neu_regio.py). Aquí:
@@ -63,11 +63,11 @@ PROCEDENCIA_ZONES = {
 
 # El resultat de comparar el mapa amb el gruix mesurat. Sense dades/validacio.json (l'Aragó), es diu que no s'ha pogut fer
 PROVA_ZONES = {
-    'ca': 'contrastat amb {estacions} punts de mesura de Météo-France: el mapa i el punt coincideixen el {exactitud} % de les vegades i, '
+    'ca': 'contrastat amb {estacions} punts de mesura de Météo-France{menys}: el mapa i el punt coincideixen el {exactitud} % de les vegades i, '
           'quan hi ha {gruix} cm de neu o més, el mapa la veu el {vista} % (<a href="{parelles}" download>{n} comparacions</a>) · ',
-    'es': 'contrastado con {estacions} puntos de medida de Météo-France: el mapa y el punto coinciden el {exactitud} % de las veces y, '
+    'es': 'contrastado con {estacions} puntos de medida de Météo-France{menys}: el mapa y el punto coinciden el {exactitud} % de las veces y, '
           'cuando hay {gruix} cm de nieve o más, el mapa la ve el {vista} % (<a href="{parelles}" download>{n} comparaciones</a>) · ',
-    'en': 'checked against {estacions} Météo-France measuring points: map and point agree {exactitud} % of the time and, '
+    'en': 'checked against {estacions} Météo-France measuring points{menys}: map and point agree {exactitud} % of the time and, '
           'when there are {gruix} cm of snow or more, the map sees it {vista} % of the time (<a href="{parelles}" download>{n} comparisons</a>) · ',
 }
 SENSE_PROVA = {
@@ -88,7 +88,7 @@ def procedencia(carpeta, idioma):
                       parelles=carpeta + '/dades/validacio_parelles.csv', n=format(f['n'], ',').replace(',', ',' if idioma == 'en' else '.'))
     if carpeta == 'andorra':
         return PROCEDENCIA[idioma].format(**xifres)
-    return PROCEDENCIA_ZONES[idioma].format(limits=REGIONS[carpeta]['limits'][idioma], prova=PROVA_ZONES[idioma].format(**xifres) if xifres else SENSE_PROVA[idioma])
+    return PROCEDENCIA_ZONES[idioma].format(limits=REGIONS[carpeta]['limits'][idioma], prova=PROVA_ZONES[idioma].format(menys=REGIONS[carpeta].get('menys', {}).get(idioma, ''), **xifres) if xifres else SENSE_PROVA[idioma])
 
 
 def targeta(id_, href, icona, etiqueta, valor, sota):
@@ -96,9 +96,11 @@ def targeta(id_, href, icona, etiqueta, valor, sota):
             % (id_, href, icona, etiqueta, valor, sota))
 
 
-def enllacos_oficials(allaus, previsio):
-    return '<div class="rd-graella">\n      %s\n      %s\n    </div>' % (
-        targeta('rd-allaus', allaus[0], '⚠️', "Perill d'allaus", *allaus[1:]), targeta('rd-previsio', previsio[0], '🌨', 'Previsió', *previsio[1:]))
+def enllacos_oficials(allaus, previsio, allaus2=None):
+    """Les targetes del primer bloc. allaus2: l'altre butlletí, on la regió és de dos països."""
+    t = [targeta(k, x[0], '⚠️', "Perill d'allaus", *x[1:]) for k, x in (('rd-allaus', allaus), ('rd-allaus2', allaus2)) if x]
+    t.append(targeta('rd-previsio', previsio[0], '🌨', 'Previsió', *previsio[1:]))
+    return '<div class="rd-graella">\n      %s\n    </div>' % '\n      '.join(t)
 
 
 S2_PEU = credits.linia('s2').split(': ', 1)[1]      # «conté dades modificades de Copernicus Sentinel…», com a tot el web
@@ -131,6 +133,22 @@ REGIONS = {
         'fonts': S2_PEU + "; Copernicus WorldDEM-30, ESA WorldCover, zones d'EAWS i OpenStreetMap; mapes de fons, ICGC",
         'limits': {'ca': "les quatre comarques del butlletí d'allaus fins al 2025", 'es': 'las cuatro comarcas del boletín de aludes hasta 2025',
                    'en': 'the four districts of the avalanche bulletin until 2025'},
+    },
+    'luchon-navarra': {
+        'carpeta': 'luchon-navarra', 'nom': 'De Luchon a Navarra', 'a': 'al Pirineu de Luchon a Navarra', 'de': 'del Pirineu de Luchon a Navarra',
+        'el': 'el Pirineu de Luchon a Navarra', 'tot': 'ot el Pirineu de Luchon a Navarra',
+        'titol': 'Hi ha neu al Pirineu de Luchon a Navarra? Superfície nevada, cota i mapa · La neu en xifres',
+        'descripcio': "Superfície nevada, cota de neu i orientació al vessant francès, de Luchon al País Basc (Aura, Bigorra, Aspa i Ossau), i a Navarra, amb cada imatge nova del satèl·lit Sentinel-2.",
+        'cota_min': 1000, 'cota_max': 3400, 'area': 3340,
+        'enllacos': enllacos_oficials(
+            ('https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche', 'Butlletí oficial', 'Météo-France, per al vessant francès'),
+            ('https://meteofrance.com/pyrenees', 'Météo-France', 'Predicció oficial del Pirineu francès'),
+            ('https://www.aemet.es/es/eltiempo/prediccion/montana?p=nav1&amp;w=1', 'AEMET', 'Perill i predicció oficials a Navarra, en castellà')),
+        'allaus': '<a href="https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche" target="_blank" rel="noopener">Butlletí d\'allaus de Météo-France</a> · <a href="https://www.aemet.es/es/eltiempo/prediccion/montana?p=nav1&amp;w=1" target="_blank" rel="noopener">AEMET, Navarra</a>',
+        'fonts': S2_PEU + "; Copernicus WorldDEM-30, ESA WorldCover, zones d'EAWS i OpenStreetMap; gruix als punts, Météo-France; mapes de fons, ICGC",
+        'limits': {'ca': "els massissos del butlletí d'allaus de Météo-France i la zona de Navarra", 'es': 'los macizos del boletín de aludes de Météo-France y la zona de Navarra',
+                   'en': "the massifs of Météo-France's avalanche bulletin and the Navarre zone"},
+        'menys': {'ca': ', cap a Navarra', 'es': ', ninguno en Navarra', 'en': ', none in Navarre'},      # on no hi ha cap punt per contrastar-ho
     },
     'catalunya-nord-arieja': {
         'carpeta': 'catalunya-nord-arieja', 'nom': "Catalunya Nord i Arieja", 'a': "a la Catalunya Nord i l'Arieja", 'de': "de la Catalunya Nord i l'Arieja",
@@ -365,7 +383,7 @@ def genera(html, carpeta):
         guardats.append(m[0])
         return '\x00%d\x00' % (len(guardats) - 1)
     p.h = re.sub(r'<details class="regions".*?</details>|<section class="bloc-main ample.*?</section>|<p class="procedencia">.*?</p>|<a href="\./">La neu al Pirineu català</a>|<nav>.*?</nav>', guarda, p.h, flags=re.S)
-    pirineu = r"\bPirineu(?: català| de Catalunya)?\b(?! aragonès| francès)"
+    pirineu = r"\bPirineu(?: català| de Catalunya)?\b(?! aragonès| francès| de Luchon)"
     canvis = [(r"\b([Tt])ot el " + pirineu, lambda m: m[1] + r['tot']), (r"\bdel " + pirineu, r['de']), (r"\bal " + pirineu, r['a']), (r"(?<!Tot )(?<!tot )\bel " + pirineu, r['el'])]
     if parroquies:
         canvis[:0] = [('del terreny per sobre de 1.000\u00a0m', 'del país'), ('del terreny per sobre de 1.000 m', 'del país')]
@@ -388,6 +406,9 @@ CANVIS = {'andorra': {
 }, 'arago': {
     'es': ((r'\b([Ee]l|[Dd]el|[Aa]l) Pirineo(?: catalán| de Cataluña)?\b(?! aragonés)', r'\1 Pirineo aragonés'), (r'Mapa, cota y espesor de nieve estimado\.', 'Mapa y cota de nieve.')),
     'en': ((r'\b([Tt]he (?:whole )?)(?:Catalan )?Pyrenees\b', r'\1Aragonese Pyrenees'), (r'Snow map, snow line and estimated snow depth\.', 'Snow map and snow line.')),
+}, 'luchon-navarra': {
+    'es': ((r'\b([Ee]l|[Dd]el|[Aa]l) Pirineo(?: catalán| de Cataluña)?\b(?! francés| de Luchon)', r'\1 Pirineo de Luchon a Navarra'), (r'Mapa, cota y espesor de nieve estimado\.', 'Mapa y cota de nieve.')),
+    'en': ((r'\b([Tt]he (?:whole )?)(?:Catalan )?Pyrenees\b(?! from Luchon)', r'\1Pyrenees from Luchon to Navarre'), (r'Snow map, snow line and estimated snow depth\.', 'Snow map and snow line.')),
 }, 'catalunya-nord-arieja': {
     'es': ((r'\b([Tt])odo el Pirineo(?: catalán| de Cataluña)?\b', r'\1oda la Cataluña Norte y el Ariège'), (r'\bdel Pirineo(?: catalán| de Cataluña)?\b', 'de la Cataluña Norte y el Ariège'),
            (r'\bal Pirineo(?: catalán| de Cataluña)?\b', 'a la Cataluña Norte y el Ariège'), (r'\bel Pirineo(?: catalán| de Cataluña)?\b', 'la Cataluña Norte y el Ariège'), (r'Mapa, cota y espesor de nieve estimado\.', 'Mapa y cota de nieve.')),

@@ -16,7 +16,7 @@ PAGINES = os.environ.get('FUM_PAGINES', '').split(',') if os.environ.get('FUM_PA
            'hidrologia.html', 'neu3d.html', 'laboratori.html', 'validacio.html', 'cronica.html', 'com-funciona.html',
            'postals.html', 'premsa.html', 'sobre.html', 'sortida.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'estacions/baqueira.html',
            'rutes/pica-estats-vallferrera.html', 'gruix/bonaigua.html', 'andorra/index.html', 'arago/index.html',
-           'catalunya-nord-arieja/index.html']
+           'luchon-navarra/index.html', 'catalunya-nord-arieja/index.html']
 # FUM_IDIOMA (ca, es o en): només aquell idioma, per repartir la prova en tres màquines
 IDIOMES = {'ca': '', 'es': 'es/', 'en': 'en/'}
 if os.environ.get('FUM_IDIOMA'):

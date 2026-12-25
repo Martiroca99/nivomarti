@@ -25,7 +25,7 @@ DADES = {
     'laboratori.html': ['dades/web/serie_ara.json'], 'neu3d.html': ['dades/actual.json'], 'postals.html': ['dades/postals.json'],
     'validacio.html': ['dades/validacio.json', 'dades/validacio_productes.json'], 'premsa.html': ['dades/informes/index.json'],
     'com-funciona.html': [], 'sobre.html': [],
-    'andorra/': ['andorra/dades/actual.json'], 'arago/': ['arago/dades/actual.json'], 'catalunya-nord-arieja/': ['catalunya-nord-arieja/dades/actual.json'],
+    'andorra/': ['andorra/dades/actual.json'], 'arago/': ['arago/dades/actual.json'], 'luchon-navarra/': ['luchon-navarra/dades/actual.json'], 'catalunya-nord-arieja/': ['catalunya-nord-arieja/dades/actual.json'],
 }
 VOLATILS = {'actualitzat', 'generat', 'calibrat', 'revisat', 'properes', 'passat'}     # canvien cada cop que es torna a calcular, encara que surti el mateix
 

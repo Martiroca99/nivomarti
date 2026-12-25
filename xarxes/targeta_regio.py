@@ -29,6 +29,7 @@ REGIONS = {
     'andorra': ({'ca': 'La neu a Andorra', 'es': 'La nieve en Andorra', 'en': 'Snow in Andorra'},
                 {'ca': 'de neu · {p} % del país', 'es': 'de nieve · {p} % del país', 'en': 'of snow · {p} % of the country'}, 467),
     'arago': ({'ca': 'La neu al Pirineu aragonès', 'es': 'La nieve en el Pirineo aragonés', 'en': 'Snow in the Aragonese Pyrenees'}, PER_SOBRE, 2567),
+    'luchon-navarra': ({'ca': 'La neu de Luchon a Navarra', 'es': 'La nieve de Luchon a Navarra', 'en': 'Snow from Luchon to Navarre'}, PER_SOBRE, 3340),
     'catalunya-nord-arieja': ({'ca': 'La neu a la Catalunya Nord i l\'Arieja', 'es': 'La nieve en la Cataluña Norte y el Ariège', 'en': 'Snow in Northern Catalonia and Ariège'}, PER_SOBRE, 3587),
 }
 REGIO = None                   # la tria main()
@@ -72,6 +73,9 @@ def fons(mapa):
         for poli in ([g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']):
             dm.polygon([px(p) for p in poli[0]], fill=255)
             dm.line([px(p) for p in poli[0]], fill=255, width=5)      # sense escletxes entre zones
+    # On la passada del satèl·lit no arriba la foto és negra: es deixa del color del cel, amb el contorn
+    r, g, b = foto.split()
+    foto.paste((26, 50, 94), mask=ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v < 3 else 0))
     caixa = masc.getbbox()
     foto, masc = foto.crop(caixa), masc.crop(caixa)
     x0, y0, x1, y1 = (e(v) for v in MAPA)

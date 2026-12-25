@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=dd51778c"></script>
-  <script src="i18n/idioma.js?v=14"></script>
+  <script src="i18n/es.js?v=50cd6f2c"></script>
+  <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sobre el proyecto y el autor · La nieve en cifras</title>
   <meta name="description" content="Quién hace La nieve en cifras: Martí Roca Camps, geógrafo. Por qué existe el proyecto, cómo se calcula, de dónde salen los datos y cómo citarlo.">
@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -596,7 +596,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="projecte">El proyecto</h2>
   <p>La nieve en cifras es un proyecto personal y sin ánimo de lucro que quiere poner al alcance de todos, con cifras sencillas, cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo cambia de un año a otro.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Los datos se actualizan solos a partir de imágenes de satélite y datos abiertos: el mapa de nieve, cada día que hay imagen nueva, y el resto, cada semana.</p></details>
+  <details class="plec"><summary>Más detalles</summary><p>Los datos se actualizan solos a partir de imágenes de satélite y datos abiertos: el mapa de nieve, cada día que hay imagen nueva, y el resto, cada día o cada semana.</p></details>
   <div class="xifres premsa-xifres sobre-xifres">
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de nieve en la última imagen Sentinel-2 (<span id="px-data">–</span>)</span></div>
     <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días, Sentinel-2 acierta si hay nieve en el punto de una estación XEMA (validación con <span id="px-est">–</span> estaciones)</span></div>
@@ -624,7 +624,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="es/cronica.html">
         <strong>Crónica semanal</strong>
-        <span>Cómo ha ido la semana para la nieve, explicado en cuatro frases cada lunes. También por RSS.</span>
+        <span>Cómo ha ido la semana para la nieve, explicado cada lunes. También por RSS.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -658,11 +658,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Sentinel-2</strong> (Copernicus, ESA): imágenes de 10–20 m cada 5 días (más a menudo en la mitad este del Pirineo catalán, donde se solapan dos órbitas), procesadas con <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Nubes con Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): superficie nevada diaria a 500 m desde 2000.</li>
     <li><strong>VIIRS</strong> (NASA): superficie nevada de los últimos inviernos y cota de nieve día a día, entre imágenes Sentinel-2.</li>
-    <li><strong>VIIRS</strong> (NASA): superficie nevada de los últimos inviernos y cota de nieve día a día, entre imágenes Sentinel-2.</li>
     <li><strong>Landsat</strong> (USGS / NASA): nieve media de cada invierno de 1984 a 2021 y fotos antiguas.</li>
     <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): agua en la nieve, nieve caída, fusión y temperatura, a unos 9 km.</li>
     <li><strong>XEMA</strong> (Servei Meteorològic de Catalunya, datos abiertos): espesor de nieve, temperatura y viento en las estaciones automáticas.</li>
-    <li><strong>Estaciones de los alrededores</strong>: Servicio Meteorológico Nacional de Andorra, Météo-France, AEMET y Confederación Hidrográfica del Ebro.</li>
     <li><strong>Estaciones de los alrededores</strong>: Servicio Meteorológico Nacional de Andorra, Météo-France, AEMET y Confederación Hidrográfica del Ebro.</li>
     <li><strong>BPA</strong> (Boletín de Peligro de Aludes, ICGC): peligro de aludes por zonas.</li>
     <li><strong>ACA</strong> (Agència Catalana de l'Aigua, datos abiertos): volumen de los embalses.</li>
@@ -711,6 +709,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="dades-web.js?v=2" defer></script>
 <script src="premsa.js?v=20" defer></script>
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

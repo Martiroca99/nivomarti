@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/en.js?v=7c99fe38"></script>
-  <script src="i18n/idioma.js?v=14"></script>
+  <script src="i18n/en.js?v=5e99e651"></script>
+  <script src="i18n/idioma.js?v=15"></script>
 <script>/* Regió: les peticions de «dades/…» van a andorra/dades/ (el relleu és el mateix per a tot Andorra) */
   (function () {
     var R = 'andorra/', baixa = window.fetch, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
@@ -70,7 +70,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=437297f0">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -817,7 +817,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <button type="button" class="boto-gruix" id="boto-gruix" aria-pressed="false" title="Shows on the map how many centimetres of snow there are, from the stations, altitude, aspect and satellite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M7 5h4M7 9h3M7 13h4M7 17h3"/><path d="M13 21h8M13 17.5c1.4-2 2.7-2 4 0s2.6 1.5 4 0"/></svg><span>Snow depth</span><span class="boto-nou" hidden>New</span></button>
     <label>Parish: <select id="sel-zona"></select></label>
     <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
-    <details class="regions" id="regions"><summary>Other regions</summary><div class="regions-menu"><a href="en/">Catalan Pyrenees</a><a href="en/andorra/" aria-current="true">Andorra</a><a href="en/arago/">Aragon</a><a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a></div></details>
+    <details class="regions" id="regions"><summary>Other regions</summary><div class="regions-menu"><a href="en/">Catalan Pyrenees</a><a href="en/andorra/" aria-current="true">Andorra</a><a href="en/arago/">Aragon</a><a href="en/luchon-navarra/">From Luchon to Navarre</a><a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a></div></details>
     <script>(function () {   // es tanca tocant fora o amb Esc
       var d = document.getElementById('regions');
       document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) { d.open = false; } });
@@ -859,7 +859,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="peu-mapa" id="mapa-falta" hidden>Part of it is not visible: clouds or outside the image</span>
       <span class="peu-mapa" id="mapa-regions" hidden></span>
       <span class="peu-mapa" id="mapa-cercles" hidden><span>The numbers are centimetres of snow.</span> <span class="gx-canvi-peu">The numbers are centimetres: how much each station has changed in 24 h.</span> <span id="mapa-rodones">Circles: the depth measured at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
-      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> Sense neu</span> <span class="ll-int"><i class="m-zona"></i> Parròquia</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estació: gruix ara (cm) <span>➤ cap on va el vent (a partir de 5 km/h)</span></span></span></details>
+      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span class="ll-int"><i class="m-zona"></i> Parish</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Station: depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and, to zoom, pinch with two fingers or use + / − (on a phone they appear with the map in full screen). Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
@@ -938,8 +938,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <input type="range" id="tl-lliscador" min="0" max="0" value="0" step="1" aria-label="Week of the season">
       <div class="tl-eix"><span id="tl-ini"></span><span id="tl-fi"></span></div>
     </div>
-    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> Neu</span>
-      <span>Each week shows the latest cloud-free observation of each point over the previous 14 days (Sentinel-2), drawn over the real satellite image of a snow-free summer. The last frame is the latest image, the same one as in the card and in “Then and now”.</span></p>
+    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> Snow</span>
+      <span>Each week shows the latest cloud-free observation of each point over the previous 14 days (Sentinel-2), drawn over the real satellite image of a snow-free summer.</span> <span id="tl-nota-ara">The last frame is the latest image, the same one as in the card and in “Then and now”.</span></p>
   </div>
   </div>
 
@@ -996,13 +996,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=199" defer></script>
-<script src="origen.js?v=13" defer></script>
+<script src="comu.js?v=200" defer></script>
+<script src="origen.js?v=14" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=37', 'terreny.js?v=4', 'xema-mapa.js?v=33',
+window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=38', 'terreny.js?v=4', 'xema-mapa.js?v=33',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -2406,7 +2406,7 @@ quanScripts(function () {
     return t;
   }
   var COMP_AMBIT = 'Aquests mapes són de tot Andorra, no només de la parròquia triada.';
-  var COMP_COLORS = 'Tot Andorra: en blau, la neu detectada per Sentinel-2; en ocre, on no hi ha cap imatge clara.';
+  var COMP_COLORS = 'Tot Andorra: en blau, la neu detectada per Sentinel-2; on no hi ha cap imatge clara es veu el terreny sense pintar.';
   var COMP_SETM = 'Els mapes setmanals agafen, a cada punt, l\'última observació sense núvols dels 14 dies anteriors i tenen menys detall que les imatges del dia.';
   // Dos mapes setmanals qualssevol (de la mateixa temporada o de dues de diferents), l'esquerra i la dreta triades
   function pintaDuesSetmanes(fa, fb) {
@@ -2494,6 +2494,8 @@ quanScripts(function () {
       im.dataset.tornaGran = '1';
       im.addEventListener('error', function () { if (/_m\.jpg\?/.test(im.src) && im.dataset.pla) { im.src = im.dataset.pla; } });
     });
+    // El lloc es reserva abans que arribin les imatges: si no, la pàgina salta quan es carreguen
+    if (m.limits && !perZona) { var lm = m.limits; document.getElementById('comparador-neu').style.setProperty('--ratio', ((lm[1][1] - lm[0][1]) / (lm[1][0] - lm[0][0])).toFixed(4) + ' / 1'); }
     posaImatgeComp(ia, fa);
     posaImatgeComp(ib, fn);
     ib.onload = function () { if (ib.naturalWidth) { document.getElementById('comparador-neu').style.setProperty('--ratio', ib.naturalWidth + ' / ' + ib.naturalHeight); } };
@@ -2511,7 +2513,6 @@ quanScripts(function () {
         '. Només es comparen dies amb el cel clar. Arrossega la línia per comparar-les.'
       : 'Esquerra: imatge ' + dEl('del', dataLlarga(ant.data)) + '. Dreta: última imatge amb el cel clar, ' + dEl('del', dataLlarga(ara.data)) + despres +
         '; la ' + dEl('del', dataLlarga(m.data)) + (foraImatge(ZONA_TOTA) ? ' no cobreix prou terreny per comparar.' : ' té massa núvols per comparar.') + ' Arrossega la línia per comparar-les.';
-    document.getElementById('comp-explica').appendChild(document.createTextNode(' En ocre, núvols o terreny sense dades.'));
     bloc.hidden = false;
   }
 
@@ -2869,7 +2870,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=33'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=34'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3315,7 +3316,7 @@ quanScripts(function () {
         canvis: function (c, q) {
           return (q ? 'Hi havia ' : 'Hi ha ') + llista(c.map(function (x) { return (x.v === 0 ? 'gairebé la mateixa neu' : x.km + (x.v < 0 ? ' menys' : ' més')) + ' que ' + el(x.data); }), 'i') + '.';
         },
-        passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 hi ha tornat a passar ' + llista(d.map(el), 'i') + ', però els núvols només deixaven veure el ' + llista(p, 'i el') + " de l'àrea: massa poc per fer-ne una xifra nova."; },
+        passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 hi ha tornat a passar ' + llista(d.map(el), 'i') + ', però els núvols només deixaven veure ' + llista(p.map(function (x) { return (/^1(1|\D)/.test(x) ? 'l\'' : 'el ') + x; }), 'i') + " de l'àrea: massa poc per fer-ne una xifra nova."; },
         parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return llista(d.map(function (x, i) { return i ? el(x) : El(x); }), 'i') + ' la passada només cobria la part est, menys de la meitat de l\'àrea: no n\'hi ha prou per fer-ne una xifra nova.'; },
         fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra a la comparació' : 'Les temporades ' + llista(t, 'i') + ' no entren a la comparació') + (t.length === 1 ? ': no té' : ': no tenen') + " imatges clares prou seguides al voltant d'aquesta data."; }
       },
@@ -3738,7 +3739,7 @@ quanScripts(function () {
   } else { resumAra(); }
 });
 </script>
-<script src="timelapse.js?v=11" defer></script>
-<script src="targeta.js?v=25" defer></script>
+<script src="timelapse.js?v=12" defer></script>
+<script src="targeta.js?v=27" defer></script>
 </body>
 </html>
