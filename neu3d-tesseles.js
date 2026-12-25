@@ -3,7 +3,7 @@
 //   dem://z/x/y          relleu Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, codificació
 //                        Terrarium; on no n'hi ha, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, espera} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau} · {tipus:'espera', espera}
+// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, espera} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau} · {tipus:'espera', espera} · {tipus:'oblida', clau}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
@@ -466,6 +466,8 @@ self.onmessage = async (e) => {
     return;
   }
   if (d.tipus === 'espera') { ESPERA = d.espera; return; }
+  // Un dia que ja no es mira: fora de la memòria (si es torna a demanar, es torna a llegir de la memòria cau del navegador)
+  if (d.tipus === 'oblida') { ((capes[d.clau] || {}).parts || []).forEach((p) => { delete pecesNeu[p.url]; delete imatges[p.url]; delete pixNeu[p.url]; }); delete capes[d.clau]; return; }
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {

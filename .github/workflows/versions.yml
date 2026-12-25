@@ -115,6 +115,9 @@ jobs:
       # El mapa 3D: relleu correcte a la vora de les dades i cap tessel·la calculada per res
       - name: Relleu i cua del mapa 3D
         run: node .github/scripts/prova_neu3d.js
+      # Només dies amb una imatge clara de veritat, i un vol que no toca a terra ni fa ballar la càmera
+      - name: Mapa 3D en moviment (dies i càmera)
+        run: node .github/scripts/prova_neu3d_moviment.mjs
       # El mapa 3D fa servir versions reduïdes del relleu: han de sortir de les peces originals
       - name: Relleu reduït al dia
         run: |

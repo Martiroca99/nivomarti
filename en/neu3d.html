@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=678bc42f"></script>
+  <script src="i18n/en.js?v=90b33301"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
@@ -71,7 +71,11 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .fa-full-cim .n3-cim-xifra strong{font-size:2.3rem}
 .fa-full-cim a.n3-cim-enl{min-height:46px;font-size:.98rem}
 /* Alt contrast de Windows: l'opció triada i els colors de la llegenda es continuen distingint */
-@media (forced-colors:active){.n3-opcions input:checked+span,.n3-escena-caixa [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}.n3-llegenda i{forced-color-adjust:none}}</style>
+@media (forced-colors:active){.n3-opcions input:checked+span,.n3-escena-caixa [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}.n3-llegenda i{forced-color-adjust:none}}
+  /* Tria d'hivern, al costat del botó que el posa en moviment */
+  .n3-tria-hivern { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; font-size: .9rem; }
+  @media (max-width: 600px) { .n3-tria-hivern { margin-left: 0; } }
+  </style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/neu3d.html#pagina", "url": "https://laneuenxifres.cat/en/neu3d.html", "name": "Snow in 3D", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/neu3d.html#molla"}, "description": "Spin the valleys of the Catalan Pyrenees in 3D and see where the snow is on each slope, with the latest clear Sentinel-2 image draped on the terrain. Compare it with previous weeks.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/neu3d_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/neu3d.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow in 3D", "item": "https://laneuenxifres.cat/en/neu3d.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/neu3d.html">
@@ -612,7 +616,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela visible" id="neu3d">
   <div class="avis" data-avis-dada hidden></div>
   <p class="intro-clima">The snow seen by the Sentinel-2 satellite, draped over the terrain of the whole Pyrenees.</p>
-  <details class="plec"><summary>How to read it</summary><p class="intro-clima">Go wherever you like: drag to move, rotate and tilt with two fingers (or the right mouse button) and zoom in to see every slope. Below you can step through the previous weeks.</p></details>
+  <details class="plec"><summary>How to read it</summary><p class="intro-clima">Go wherever you like: drag to move, rotate and tilt with two fingers (or the right mouse button) and zoom in to see every slope. Below you can see how the snow has changed over the winter.</p></details>
 
   <div class="n3-barra">
     <label class="n3-tria"><span class="v3d-amaga">Place</span><select id="n3-lloc"></select></label>
@@ -661,6 +665,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <h3 role="heading" aria-level="2">Your route in 3D</h3>
       <label class="m-comparteix n3-ruta-puja"><input type="file" id="n3-ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"> 📂 Upload a GPX</label>
       <button type="button" class="m-comparteix" id="n3-ruta-exemple">Try an example (Núria – Puigmal)</button>
+      <button type="button" class="boto-play" id="n3-vola" hidden>▶ Fly over it</button>
       <button type="button" class="m-comparteix" id="n3-ruta-treu" hidden>✕ Remove the route</button>
     </div>
     <p class="nota-grafic" id="n3-ruta-estat" hidden></p>
@@ -675,22 +680,22 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <div class="n3-dates">
-    <div class="n3-dates-cap"><h3>How the snow has changed</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Play the weeks</button></div>
+    <div class="n3-dates-cap"><h3>How the snow has changed</h3><label class="n3-tria n3-tria-hivern"><span>Winter</span> <select id="n3-hivern" translate="no"></select></label><button type="button" class="boto-play" id="n3-play">▶ Watch it in motion</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic">Each bar is the snow-covered area of the Catalan Pyrenees between 1,000 and 3,200 m, not including the other regions: the same as “The season week by week” on the home page. Tap it to see that day in 3D.</p>
+    <p class="nota-grafic">Each bar is a day with a clear Sentinel-2 image. Its height is the snow-covered area of the Catalan Pyrenees between 1,000 and 3,200 m, not including the other regions, the same figure as on the home page. Tap it to see that day in 3D.</p>
   </div>
 
   <details class="parametres">
     <summary>How the 3D view works</summary>
     <ul>
       <li><b>Latest clear image:</b> the same Sentinel-2 snow layer (20 m) as all the other maps, with the same date. Snow edges are rounded at half a pixel so they don't look stepped, without adding detail. Where there were clouds or the image doesn't reach, you see the aerial photo as it is, and a note under the date says so: there we can't tell whether there is snow.</li>
-      <li><b>Previous weeks:</b> the weekly maps from “The season week by week” (home page): for each pixel, the latest cloud-free observation in the previous 14 days, at about 150 m resolution. That's why they look blurrier than the latest image.</li>
+      <li><b>The winter in motion:</b> it only shows days with a clear Sentinel-2 image (90 % of the terrain visible or more), at about 70 m resolution. Nothing is calculated between two images: the date jumps by the real gap. In past winters, where some cloud remained, the map shows the last clear observation of that spot, at most 14 days older. If part of it is not visible, that is also stated below the date.</li>
       <li><b>Other regions:</b> the snow is the same as on the pages for <a href="en/andorra/">Andorra</a>, <a href="en/arago/">Aragon</a> and <a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a>, with the same method and a different cloud mask. If their latest clear image is from another day, it says so above the map.</li>
       <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Snow and terrain are lit with the real position of the sun at the time you look at the map. With the “Terrain” background, colours go from meadow (valleys) to rock (peaks).</li>
       <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image: the snow to trust is the Sentinel-2 layer.</li>
       <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
       <li><b>Webcams:</b> in blue, those of <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), with the live image; in grey, 360° cameras from Roundshot and 3Cat, which have no open licence and open on their own website. Positions are approximate.</li>
-      <li><b>Your route:</b> the GPX is read in your browser and is not sent anywhere. Every 25 m it looks up elevation and slope (GLO-30, ~30 m; steepest slope within ~60 m) and whether there is snow, as in “Plan your outing”. The snow is from the day you have selected.</li>
+      <li><b>Your route:</b> the GPX is read in your browser and is not sent anywhere. Every 25 m it looks up elevation and slope (GLO-30, ~30 m; steepest slope within ~60 m) and whether there is snow, as in “Plan your outing”. The snow is from the day you have selected. The flight follows the route with the snow from the latest image. The depth shown is the one on the “Snow depth” map on the home page: an estimate under test, averaged over 250 m, with the range it falls in 8 times out of 10. It does not tell you whether the route is safe.</li>
       <li><b>Winter sun hours:</b> hours of direct sun on 21 December on a clear day, computed every 5 minutes from the sun’s position and the shadows cast by mountains up to 40 km away. It shows why snow lasts on north-facing slopes. <a href="en/com-funciona.html#terreny">How it is computed</a>.</li>
       <li>The satellite sees whether there is snow, not how much: for depth, see the stations in <a href="en/muntanya.html">In the mountains</a>.</li>
     </ul>
@@ -716,6 +721,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=72" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=74" onerror="n3SensePrograma()"></script>
 </body>
 </html>
