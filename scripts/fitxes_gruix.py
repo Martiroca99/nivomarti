@@ -169,7 +169,7 @@ T = {
             '<b>What we discard.</b> Readings that suddenly depart from those before and after, and days more than 35\u00a0cm and half the depth away from those around them. {x:Up to 2020-21 we discard none that Meteocat has validated. Up to 14 November 2021 the source gives millimetres, which we convert to centimetres.}{a:meteo.ad writes a zero when it loses a reading: those zeros do not count either.}',
             '<b>Gaps.</b> A day without a single good reading is a gap. We neither fill it in nor count it as zero. A winter runs from 1 November to 31 May.',
             '<b>Without snow.</b> The depth the sensor does not exceed on 9 out of 10 days in July and August, when it should read 0: the median of the summers in the period.'],
-        'font': {'x': 'Data: Meteorological Service of Catalonia (XEMA), from the Catalan Government\'s open data portal.', 'a': 'Open data from the Andorran National Meteorological Service.'}, 'of': {'x': 'Station page on meteo.cat', 'a': 'Station page on meteo.ad'},
+        'font': {'x': 'Data: Catalan Meteorological Service (XEMA), from the Catalan Government\'s open data portal.', 'a': 'Open data from the Andorran National Meteorological Service.'}, 'of': {'x': 'Station page on meteo.cat', 'a': 'Station page on meteo.ad'},
         'b_mapa': 'Snow depth map', 'b_mapa_d': 'every station and the estimated depth in the Pyrenees', 'b_3d': 'See it in 3D', 'b_3d_d': 'the terrain and the snow around the station', 'b_of_d': 'the data as published by the weather service',
         'altres': 'Other stations', 'altres_d': 'Midday depth on {0}, or on the last day with data. From highest to lowest.', 'cat': 'Catalonia', 'and': 'Andorra',
         'js': {'sense': 'no snow', 'lect': 'reading at {0}', 'fa': 'over 3 h ago', 'igual': 'no change', 'glacat': 'no data', 'glacat_d': 'anemometer possibly frozen', 'ratxa': 'gust {0} km/h', 'val': 'validated', 'sv': 'not validated',
@@ -463,7 +463,8 @@ def html_pagina(P, l, codi, E, R, tot):
     url = URL + cami(l, CARPETA, idd)
     ks = [xifra(t['ara'], cm(v, l), e(f(t['del'], curta(d, l)))).replace('class="xifra"', 'class="xifra fg-ara" id="fg-ara"', 1)] + \
          [xifra(t[q], '–', '').replace(' ll-ample"', '" id="fg-%s"' % q, 1) for q in ('canvi', 'temp', 'vent')]
-    pan = lambda idb, tit, cos, extra='': '<div class="grafic fg-bloc" id="%s"><h3>%s</h3>%s%s</div>' % (idb, e(tit), extra, cos)
+    font = 'smn' if a else 'xema'
+    pan = lambda idb, tit, cos, fonts=font: '<div class="grafic fg-bloc" id="%s"><h3>%s</h3>%s<p class="g-fonts" data-fonts="%s"></p></div>' % (idb, e(tit), cos, fonts)
     mut = (tot['ultim'] - d).days
     ops = ''.join('<option value="%d">%s</option>' % (r['any'], temp_txt(r['any'])) for r in reversed(R['altres']))
     llegenda = ('<div class="ll-llegenda"><span><i class="ll-q-meva"></i>%s</span>%s%s</div>') % (
@@ -493,7 +494,7 @@ def html_pagina(P, l, codi, E, R, tot):
         CSS, pre(l), e(t['obs']), cami(l, CARPETA, idd), e(t['llista']), e(nom), e(f(t['q'], a_lloc(codi, x['nom'], l))), ''.join(ks), e(frase(R, l, codi)),
         '<p>%s</p>' % e(f(t['mut'], curta(d, l))) if R['ara'] and mut > 2 else '',
         pan('hivern', t['g'] if R['ara'] else f(t['g_un'], temp_txt(R['any'])), graf), pan('records', t['r'], bloc_records(R, l)), pan('dies', t['d'], bloc_dies(R, l, codi)), pan('historial', t['c'], cal),
-        pan('fiabilitat', t['f'], bloc_fiabilitat(codi, a, R, tot['B'][codi], tot['med'], tot['S2'], codi in tot['vent'], l)),
+        pan('fiabilitat', t['f'], bloc_fiabilitat(codi, a, R, tot['B'][codi], tot['med'], tot['S2'], codi in tot['vent'], l), font + (' s2' if codi in tot['S2'] else '')),
         e(t['com']), ''.join('<p>%s</p>' % segons(p, a) for p in t['com_p']), e(t['font'][k]), botons, e(t['altres']), e(f(t['altres_d'], curta(tot['ultim'], l))), grups)
     molles = [(t['obs'], URL + pre(l) + 'index.html#observacio'), (nom, url)]
     jsonld = {'@context': 'https://schema.org', '@graph': [

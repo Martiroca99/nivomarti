@@ -11,37 +11,37 @@
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
     ca: {
-      fTitol: 'Fons de pantalla', fNota: 'Desa la imatge i posa-la de fons des de la galeria del mòbil.', fPeu: 'Neu: Sentinel-2 (Copernicus) · relleu: Copernicus DEM · laneuenxifres.cat',
+      fTitol: 'Fons de pantalla', fNota: 'Desa la imatge i posa-la de fons des de la galeria del mòbil.',
       boto: '📸 Comparteix la imatge', botoC: '📸 Comparteix', botoD: "la neu de l'última imatge clara en una imatge per enviar per WhatsApp o Instagram",
       titol: "Imatge per compartir", prepara: 'Preparant la imatge…', error: "No s'ha pogut fer la imatge.",
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
-      web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu detectada',
+      web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (vist des del sud, alçades exagerades) · en blanc, la neu detectada',
       nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}',
       raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Aquesta temporada',
       gCim: 'amb neu al voltant del cim', gLloc: 'amb neu al voltant del lloc', gPistes: 'de les pistes amb neu',
-      sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu de Sentinel-2', loc: 'ca-ES'
+      sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real (vist des del sud, alçades exagerades) · en blanc, la neu de Sentinel-2', loc: 'ca-ES'
     },
     es: {
-      fTitol: 'Fondo de pantalla', fNota: 'Guarda la imagen y ponla de fondo desde la galería del móvil.', fPeu: 'Nieve: Sentinel-2 (Copernicus) · relieve: Copernicus DEM · laneuenxifres.cat',
+      fTitol: 'Fondo de pantalla', fNota: 'Guarda la imagen y ponla de fondo desde la galería del móvil.',
       boto: '📸 Comparte la imagen', botoC: '📸 Comparte', botoD: 'la nieve de la última imagen despejada en una imagen para enviar por WhatsApp o Instagram',
       titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
-      web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
+      web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
       nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
       raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen despejada de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
       gCim: 'con nieve alrededor de la cima', gLloc: 'con nieve alrededor del lugar', gPistes: 'de las pistas con nieve',
-      sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve de Sentinel-2', loc: 'es-ES'
+      sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve real (visto desde el sur, alturas exageradas) · en blanco, la nieve de Sentinel-2', loc: 'es-ES'
     },
     en: {
-      fTitol: 'Wallpaper', fNota: 'Save the image and set it as your wallpaper from your phone’s gallery.', fPeu: 'Snow: Sentinel-2 (Copernicus) · relief: Copernicus DEM · laneuenxifres.cat',
+      fTitol: 'Wallpaper', fNota: 'Save the image and set it as your wallpaper from your phone’s gallery.',
       boto: '📸 Share the image', botoC: '📸 Share', botoD: "snow from the latest clear image in one picture to send on WhatsApp or Instagram",
       titol: 'Image to share', prepara: 'Preparing the image…', error: 'The image could not be made.',
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
-      web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the detected snow',
+      web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (seen from the south, heights exaggerated) · in white, the detected snow',
       nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}',
       raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sTemp: 'The season', sMeva: 'This season',
       gCim: 'snow-covered around the peak', gLloc: 'snow-covered around the place', gPistes: 'of the pistes with snow',
-      sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the snow seen by Sentinel-2', loc: 'en-GB'
+      sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief (seen from the south, heights exaggerated) · in white, the snow seen by Sentinel-2', loc: 'en-GB'
     }
   }[lang] || null;
   if (!T) { return; }
@@ -372,7 +372,7 @@
     }
     x.textAlign = 'left';
     // xifres a la dreta
-    var rx = M + 360, rw = W - M - rx, ry = py + 64;
+    var rx = M + 360, rw = W - M - rx, ry = py + 54;
     var xs = d.xifres || []; (xs.length > 2 ? [xs[0], xs[xs.length - 1]] : xs).forEach(function (f) {
       x.fillStyle = 'rgba(178,204,236,.95)'; x.font = '600 23px ' + FONT;
       x.fillText(f[0].toUpperCase(), rx, ry);
@@ -388,8 +388,9 @@
       ry += 34;
     });
     // peu: adreça i fonts
-    x.fillStyle = 'rgba(214,230,250,.62)'; x.font = '400 19px ' + FONT;
-    linies(x, T.relleu, W - 2 * M).slice(0, 2).forEach(function (t, n) { x.fillText(t, M, H - 112 + n * 25); });
+    x.fillStyle = 'rgba(214,230,250,.62)'; x.font = '400 17px ' + FONT;
+    var peu = linies(x, T.relleu, W - 2 * M).concat(linies(x, window.credit.text('s2 dem'), W - 2 * M));
+    peu.forEach(function (t, n) { x.fillText(t, M, H - 85 - (peu.length - 1 - n) * 22); });
     var url = decodeURIComponent(d.url.split('#zona=')[0]).replace(/^https?:\/\//, '').replace(/\.html$/, '').replace(/\/$/, '');
     x.font = '700 28px ' + FONT;
     var uw = Math.min(W - 2 * M, x.measureText(url).width + 44);
@@ -542,7 +543,8 @@
     }
     // Peu: fonts i adreça (per sobre de la barra de respostes d'Instagram)
     x.fillStyle = 'rgba(214,230,250,.6)'; x.font = '400 20px ' + FONT;
-    linies(x, T.sRelleu, W - 2 * M).slice(0, 2).forEach(function (t, n) { x.fillText(t, M, 1690 + n * 24); });
+    var peu = linies(x, T.sRelleu, W - 2 * M).concat(linies(x, window.credit.text('s2 dem'), W - 2 * M));
+    peu.forEach(function (t, n) { x.fillText(t, M, 1694 - (peu.length - 1 - n) * 24); });
     var url = 'laneuenxifres.cat';
     x.font = '700 32px ' + FONT;
     var uw = x.measureText(url).width + 52;
@@ -692,7 +694,7 @@
     var M = 96, maxW = Wf - 2 * M, y = Hf - Math.round(Hf * 0.075);
     x.textBaseline = 'alphabetic';
     x.fillStyle = 'rgba(214,230,250,.62)'; x.font = '400 26px ' + FONT;
-    linies(x, T.fPeu, maxW).slice(0, 2).reverse().forEach(function (t) { x.fillText(t, M, y); y -= 34; });
+    linies(x, window.credit.text('s2 dem') + ' · laneuenxifres.cat', maxW).reverse().forEach(function (t) { x.fillText(t, M, y); y -= 34; });
     y -= 22;
     var avui = window.diesDes ? window.diesDes(dataNeu) === 0 : false;
     var q2 = (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));

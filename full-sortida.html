@@ -110,7 +110,7 @@
 <main id="fulls"></main>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="bpa.js?v=2"></script>
+<script src="bpa.js?v=3"></script>
 <script>
   // Icones de línia (les mateixes del web, comu.js), nítides en pantalla i en paper; abans eren emojis de color
   var ICD = {
@@ -151,7 +151,7 @@
       apunts: 'Per omplir abans de sortir', a: ['Grup', 'Sortida a les', 'Hora límit per girar cua', 'Qui sap on som i quan tornem'],
       sos: 'Emergències', sosTel: 'Qualsevol emergència a la muntanya', sosInici: 'Inici', sosCim: 'Punt més alt', sosPeu: 'Coordenades en graus decimals (WGS84). Si truques, digues on ets, què ha passat i quantes persones sou.',
       compte: 'Ajuda per preparar la sortida: diu on hi havia neu a l\'última imatge del satèl·lit, no si és segur anar-hi. No substitueix el butlletí d\'allaus ni el teu criteri a la muntanya.',
-      font: 'Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, Copernicus). Neu: Sentinel-2 (Copernicus). Mapa: © ICGC.',
+      font: /* credits:ca s2 dem icgc-mapa */ 'Fonts: conté dades modificades de Copernicus Sentinel 2017–2026 · relleu Copernicus WorldDEM-30 © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018 · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0 · © OpenMapTiles · © col·laboradors d\'OpenStreetMap (ODbL)',
       cita: 'La neu en xifres · Dades CC BY 4.0', buit: 'No hi ha cap ruta per imprimir. Ves a <a href="muntanya.html#ruta">A la muntanya › Planifica la sortida</a>, puja un GPX o dibuixa la ruta i toca «🖨 Full de sortida A4».',
       or: {} },
     es: { marca: 'La nieve en cifras · Hoja de salida', desa: 'Imprimir o guardar en PDF', carregant: 'Cargando el mapa…', torna: '← Planifica la salida',
@@ -171,7 +171,7 @@
       apunts: 'Para rellenar antes de salir', a: ['Grupo', 'Salida a las', 'Hora límite para dar media vuelta', 'Quién sabe dónde estamos y cuándo volvemos'],
       sos: 'Emergencias', sosTel: 'Cualquier emergencia en la montaña', sosInici: 'Inicio', sosCim: 'Punto más alto', sosPeu: 'Coordenadas en grados decimales (WGS84). Si llamas, di dónde estás, qué ha pasado y cuántas personas sois.',
       compte: 'Ayuda para preparar la salida: dice dónde había nieve en la última imagen del satélite, no si es seguro ir. No sustituye el boletín de aludes ni tu criterio en la montaña.',
-      font: 'Relieve: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, Copernicus). Nieve: Sentinel-2 (Copernicus). Mapa: © ICGC.',
+      font: /* credits:es s2 dem icgc-mapa */ 'Fuentes: contiene datos modificados de Copernicus Sentinel 2017–2026 · relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018 · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0 · © OpenMapTiles · © colaboradores de OpenStreetMap (ODbL)',
       cita: 'La nieve en cifras · Datos CC BY 4.0', buit: 'No hay ninguna ruta para imprimir. Ve a <a href="es/muntanya.html#ruta">En la montaña › Planifica la salida</a>, sube un GPX o dibuja la ruta y toca «🖨 Hoja de salida A4».',
       or: {} },
     en: { marca: 'Snow in Numbers · Trip sheet', desa: 'Print or save as PDF', carregant: 'Loading the map…', torna: '← Plan your outing',
@@ -191,7 +191,7 @@
       apunts: 'Fill in before you go', a: ['Group', 'Start time', 'Turn-around time', 'Who knows where we are and when we are back'],
       sos: 'Emergencies', sosTel: 'Any emergency in the mountains', sosInici: 'Start', sosCim: 'Highest point', sosPeu: 'Coordinates in decimal degrees (WGS84). When you call, say where you are, what happened and how many of you there are.',
       compte: 'An aid to plan your trip: it shows where there was snow in the latest satellite image, not whether it is safe to go. It does not replace the avalanche bulletin or your own judgement in the mountains.',
-      font: 'Terrain: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, Copernicus). Snow: Sentinel-2 (Copernicus). Map: © ICGC.',
+      font: /* credits:en s2 dem icgc-mapa */ 'Sources: contains modified Copernicus Sentinel data 2017–2026 · relief Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0 · © OpenMapTiles · © OpenStreetMap contributors (ODbL)',
       cita: 'Snow in Numbers · Data CC BY 4.0', buit: 'There is no route to print. Go to <a href="en/muntanya.html#ruta">In the mountains › Plan your outing</a>, upload a GPX or draw the route and tap “🖨 A4 trip sheet”.',
       or: { O: 'W', SO: 'SW', NO: 'NW' } }
   }[LG];
@@ -333,7 +333,7 @@
     '<div><h2>' + esc(T.prev) + '</h2><p class="prev-of">' + esc(T.prevOf) + '</p></div>' +
     '<div class="baix apunts"><h2>' + esc(T.apunts) + '</h2><div class="graella">' + T.a.map(function (a) { return '<div class="ll">' + esc(a) + ':</div>'; }).join('') + '</div></div>' +
     '<p class="compte">' + (R.recta ? '<b>' + esc(fw(T.recta, R.recta)) + '</b> ' : '') + esc(T.compte) + '</p>' +
-    '<div class="peu-full"><span>' + esc(T.font) + '</span><span style="white-space:nowrap">' + esc(T.cita) + ' · ' + WEB + '</span></div>' +
+    '<div class="peu-full"><span>' + esc(T.font.replace(/(2017–)\d{4}/, '$1' + new Date().getFullYear())) + '</span><span style="white-space:nowrap">' + esc(T.cita) + ' · ' + WEB + '</span></div>' +
     '</section>';
 
   // Al mòbil, el full A4 sencer es veu reduït a l'amplada de la pantalla (abans calia desplaçar-se de costat).
@@ -390,7 +390,7 @@
     var el = $('mapa');
     mida();
     var m = MAPA = L.map(el, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, zoomSnap: 0, fadeAnimation: false, zoomAnimation: false, inertia: false });
-    var capa = CAPA = L.tileLayer(ICGC, { maxZoom: 18, attribution: '© ICGC' }).addTo(m);
+    var capa = CAPA = L.tileLayer(ICGC, { maxZoom: 18, attribution: esc(T.font.split(' · ').slice(-3).join(' · ')) }).addTo(m);
     LIM = L.latLngBounds(M.map(function (p) { return [p.lat, p.lon]; }));
     encaixa();
     // Neu de l'última imatge: només les peces de 20 m que toca la ruta (mateixa imatge que l'anàlisi)
@@ -486,7 +486,7 @@
     if (!zones.length) { el.innerHTML = '<p class="cap-tram"><b>' + esc(T.bpaFora) + '</b></p>'; encaixaTaula(); ajustaMapa(); return; }
     Promise.all(zones.map(function (n) { return bpaDia(n).catch(function (e) { return { motiu: Bpa.motiu(e) }; }); })).then(function (rs) {
       if (dia !== DIA) { return; }
-      var gMax = 0;
+      var gMax = 0, emes = Bpa.emissio(rs.map(function (r) { return r && r.z; }));      // de quin butlletí surt cada grau
       el.innerHTML = zones.map(function (nom, i) {
         var r = rs[i], z = r && r.z, g = Bpa.grau(z);
         gMax = Math.max(gMax, g);
@@ -494,7 +494,7 @@
         var txt = !r || r.motiu !== undefined ? (r && r.motiu) || T.noBpa : g ? fw(T.grau, g, T.graus[g]) : (z ? T.senseGrau : T.noBpa);
         return '<div class="bpa-z"><span class="grau" style="background:' + (g ? GRAU_COLOR[g] : '#fff') + ';color:' + (g === 5 ? '#fff' : '#1d2330') + '">' + (g || '–') + '</span><span><b>' + esc(nom) + '</b>' +
           (r && r.propi === false ? '<small>' + esc(fw(T.noSurt, dLlarg(DIES[dia]))) + '</small>' : '') + '<small>' + esc(txt) + (probs ? ' · ' + probs : '') + '</small>' + (Bpa.frase(z) ? '<small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
-      }).join('') + (R.foraZona >= 100 ? '<p class="cap-tram">' + esc(fw(T.bpaPart, km(R.foraZona))) + '</p>' : '') + (gMax >= 3 ? '<p class="avis-g3">' + esc(T.g3) + '</p>' : '');
+      }).join('') + (emes ? '<p class="cap-tram" id="bpa-emes">' + esc(emes) + '</p>' : '') + (R.foraZona >= 100 ? '<p class="cap-tram">' + esc(fw(T.bpaPart, km(R.foraZona))) + '</p>' : '') + (gMax >= 3 ? '<p class="avis-g3">' + esc(T.g3) + '</p>' : '');
       encaixaTaula(); ajustaMapa();
     });
   }

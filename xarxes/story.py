@@ -316,7 +316,7 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         estat = t['sobre'] if hab > hi else t['sota'] if hab < lo else t['dins']
         fitxes.append((f'{hab} %', t['hab'], estat))
     if mostra_cota(z) and z.get('cota'):
-        fitxes.append(('≈ ' + num(round(z['cota'] / 50) * 50, ll) + ' m', t['cota'], ''))
+        fitxes.append((num(round(z['cota'] / 50) * 50, ll) + ' m', t['cota'], ''))
     elif inici_neu(z) is not None:
         # Sense cota del 50 %: «on comença la neu» (primera franja amb un 20 % nevat), com la rajola de la portada
         fitxes.append(('≈ ' + num(inici_neu(z), ll) + ' m', t['inici'], ''))

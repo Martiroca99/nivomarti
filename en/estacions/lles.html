@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/en.js?v=fc080436"></script>
+  <script src="i18n/en.js?v=90b33301"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>Is there snow at Lles de Cerdanya? Satellite map · Snow in Numbers</title>
   <meta name="description" content="Is there snow at Lles de Cerdanya? The Sentinel-2 snow map around the resort (15 December 2026). Its trails are not on OpenStreetMap, so we give no percentage.">
@@ -38,7 +38,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/lles.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/lles.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/lles.html">
@@ -585,7 +585,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="ll-sortir"><a href="en/muntanya.html#lles"><i class="ll-ic" aria-hidden="true"></i>Avalanche danger for your day out and where to check the official forecast →</a></p>
   <div class="estat" data-xifres><div class="xifra ll-ample"><span class="etiqueta">Kilometres of trails</span><span class="valor">25 km</span><span class="detall"><a href="https://www.lles.net/" target="_blank" rel="noopener">official website</a></span></div></div>
     <div class="grafics">
-    <div class="grafic"><h3>Seen from space</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Snow</span><span><i class="ln-clapes"></i>Patchy snow</span><span><i class="ln-nuvol"></i>Cloud: not visible</span></p><p class="peu">In blue, snow detected on 15 December.</p></div>
+    <div class="grafic"><h3>Seen from space</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Snow</span><span><i class="ln-clapes"></i>Patchy snow</span><span class="ln-falta" hidden>Part of it is not visible: clouds or outside the image</span></p><p class="peu">In blue, snow detected on 15 December.</p><p class="g-fonts" data-fonts="s2 icgc osm"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0 · © OpenStreetMap contributors (ODbL)</p></div>
   </div>
   <div class="ll-botons"><a class="v3d-obre" href="en/muntanya.html#lles">Full card →<small>snow depth at the nearest station, avalanche danger, webcam and Meteocat forecast</small></a><a class="v3d-obre" href="en/neu3d.html#ll=42.4313,1.6683&amp;zm=13.4&amp;p=62">See it in 3D<small>turn the mountain and see where the snow lies on each slope</small></a></div>
   <details class="fd-com"><summary>How we calculate it</summary><p><b>Resort figures.</b> Altitudes, kilometres and number of runs as published by the resorts, FGC Turisme or Turespaña (2025-26 season). The “Snow by altitude” bands only include the trails mapped in OpenStreetMap, which in some resorts are not all there.</p></details>
@@ -602,16 +602,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/clima.html">Climate and trends</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a>
-  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span>; NASA MODIS and VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France and OpenStreetMap · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
-<script src="punt.js?v=33" defer></script>
+<script src="punt.js?v=37" defer></script>
 <script>window.LLOC = {"tipus": "estacio", "id": "lles", "nom": "Lles de Cerdanya", "pct": null, "data": "2026-12-15", "lat": 42.4313, "lon": 1.6683, "caixa": [[42.4193, 1.6523], [42.4433, 1.6843]]};</script>
-<script src="raco.js?v=19" defer></script>
-<script src="llocs.js?v=39" defer></script>
-<script src="targeta.js?v=24" defer></script>
+<script src="raco.js?v=21" defer></script>
+<script src="llocs.js?v=43" defer></script>
+<script src="targeta.js?v=25" defer></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/en.js?v=fc080436"></script>
+  <script src="i18n/en.js?v=90b33301"></script>
   <script src="i18n/idioma.js?v=14"></script>
 <script>/* Regió: les peticions de «dades/…» van a andorra/dades/ (el relleu és el mateix per a tot Andorra) */
   (function () {
@@ -31,7 +31,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Is there snow in Andorra? Snow cover, snow line and map · Snow in Numbers</title>
-  <meta name="description" content="Snow conditions in Andorra, image from 24 December 2026: 349 km² of snow (74.7 % of the country), 2nd of 10 seasons from most to least snow and 127 % of normal. Snow map, snow line and estimated snow depth.">
+  <meta name="description" content="Snow conditions in Andorra, image from 24 December 2026: 347 km² of snow (74.2 % of the country), 2nd of 10 seasons from most to least snow and 128 % of normal. Snow map, snow line and estimated snow depth.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/andorra/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -70,7 +70,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -269,7 +269,7 @@
   })();
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/andorra/#pagina", "url": "https://laneuenxifres.cat/en/andorra/", "name": "Snow in Andorra in numbers", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/andorra/#molla"}, "description": "Snow conditions in Andorra, image from 24 December 2026: 349 km² of snow (74.7 % of the country), 2nd of 10 seasons from most to least snow and 127 % of normal. Snow map, snow line and estimated snow depth.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/andorra_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/andorra/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow in Andorra in numbers", "item": "https://laneuenxifres.cat/en/andorra/"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/andorra/#pagina", "url": "https://laneuenxifres.cat/en/andorra/", "name": "Snow in Andorra in numbers", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/andorra/#molla"}, "description": "Snow conditions in Andorra, image from 24 December 2026: 347 km² of snow (74.2 % of the country), 2nd of 10 seasons from most to least snow and 128 % of normal. Snow map, snow line and estimated snow depth.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/andorra_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/andorra/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow in Andorra in numbers", "item": "https://laneuenxifres.cat/en/andorra/"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/andorra/">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/andorra/">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/andorra/">
@@ -856,22 +856,23 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
+      <span class="peu-mapa" id="mapa-falta" hidden>Part of it is not visible: clouds or outside the image</span>
       <span class="peu-mapa" id="mapa-regions" hidden></span>
       <span class="peu-mapa" id="mapa-cercles" hidden><span>The numbers are centimetres of snow.</span> <span class="gx-canvi-peu">The numbers are centimetres: how much each station has changed in 24 h.</span> <span id="mapa-rodones">Circles: the depth measured at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
-      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span id="ll-dubte"><i class="m-dubte"></i> Cloud: not visible</span> <span class="ll-int"><i class="m-zona"></i> Parish</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Station: depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span></span></details>
+      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> Sense neu</span> <span class="ll-int"><i class="m-zona"></i> Parròquia</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estació: gruix ara (cm) <span>➤ cap on va el vent (a partir de 5 km/h)</span></span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and, to zoom, pinch with two fingers or use + / − (on a phone they appear with the map in full screen). Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
     <p class="ra-quan" id="ra-quan" translate="no" hidden></p>
     <div class="ra-files">
-    <p class="ra-xifres"><span class="ra-x ra-x-km"><b id="ra-km">349</b> <span>km² of snow</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">2nd of 10</b> <span id="ra-pos-t">seasons, most to least snow</span></span></p>
-    <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">74.7 %</b> <span id="ra-pct-t">of the country</span></span><span class="ra-x"><b id="ra-hab">127 %</b> <span id="ra-hab-t">of normal</span></span></p>
+    <p class="ra-xifres"><span class="ra-x ra-x-km"><b id="ra-km">347</b> <span>km² of snow</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">2nd of 10</b> <span id="ra-pos-t">seasons, most to least snow</span></span></p>
+    <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">74.2 %</b> <span id="ra-pct-t">of the country</span></span><span class="ra-x"><b id="ra-hab">128 %</b> <span id="ra-hab-t">of normal</span></span></p>
     </div>
     <!-- La targeta «Superfície nevada estimada» repetia aquestes xifres: d'aquí només es veuen la «i» i el canvi des de l'última visita (origen.js, app.js).
          La presentació i les proves en llegeixen el text -->
     <div class="ra-repe" data-origen="sup"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
-    <p class="ra-frase" id="ra-frase" translate="no">In the latest clear Sentinel-2 satellite image, from 24 December 2026, there are 349 km² of snow in Andorra: 74.7 % of the country and 127 % of the normal snow-covered area for this date. For this date, it is the 2nd snowiest of 10 seasons.</p>
+    <p class="ra-frase" id="ra-frase" translate="no">In the latest clear Sentinel-2 satellite image, from 24 December 2026, there are 347 km² of snow in Andorra: 74.2 % of the country and 128 % of the normal snow-covered area for this date. For this date, it is the 2nd snowiest of 10 seasons.</p>
   </div>
   <!-- La comparació amb l'habitual, en una barra: el que ja diuen la frase de dalt i les xifres no es repeteix (avanc-t i avanc-s
        queden al codi: els llegeixen «D'on surt aquesta xifra», la presentació i app.js) -->
@@ -937,7 +938,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <input type="range" id="tl-lliscador" min="0" max="0" value="0" step="1" aria-label="Week of the season">
       <div class="tl-eix"><span id="tl-ini"></span><span id="tl-fi"></span></div>
     </div>
-    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> Snow <span><i class="m-dubte"></i> No clear image</span></span>
+    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> Neu</span>
       <span>Each week shows the latest cloud-free observation of each point over the previous 14 days (Sentinel-2), drawn over the real satellite image of a snow-free summer. The last frame is the latest image, the same one as in the card and in “Then and now”.</span></p>
   </div>
   </div>
@@ -949,16 +950,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <label class="sel-compara">Compare with: <select id="sel-compara"><option value="">none</option></select></label></div>
   </div>
   <div class="grafics">
-    <div class="grafic"><div class="cap-grafic"><h3>Estimated snow-covered area (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>What it shows.</b> The snow-covered area of the zone (km²) in each Sentinel-2 image of the season, with the main rises and falls marked on top.</p><p><b>How to read it.</b> Blue bands are rises with snowfall and orange bands are falls with melt: periods between two images in which the snow gained or lost more area than the normal noise between images. The numbers match the list below the chart; tap one to see that day's profile.</p><p><b>Rule (BETA).</b> Consecutive images with at least half of the zone visible are compared. It is a snowfall if the area grows by more than the 90th percentile of the zone's noise (changes between consecutive images with no snowfall or melt) and ERA5-Land shows snowfall (≥ 0.5 mm on some day); it is a melt spell if it drops by the same amount and ERA5-Land shows melt. When the zone has an XEMA station, the measured change in snow depth is added. The snowfall or melt is that of the ERA5-Land model: it does not mean it is the only cause of the change in area, which can also come from wind or from the light in each image.</p><p><b>Keep in mind.</b> Things can happen between two images that are not seen: a snowfall followed by melt cancel out. The band marks the period between images, not the exact day.</p><p><b>Two dates.</b> Place two fingers on the chart (or drag the mouse across it) to see the difference between the two nearest images.</p><p class="ajuda-mes"><a href="en/com-funciona.html#parametres">All parameters →</a></p></div></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div></div>
-    <div class="grafic"><div class="cap-grafic"><h3>Snow line (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>What it shows.</b> The altitude above which more than half of the ground is snow-covered, computed from each Sentinel-2 image of the season.</p><p><b>How to read it.</b> The lower the line, the lower the snow reaches. The N, E, S and W buttons show each aspect: on north-facing slopes the snow line is usually lower than on south-facing ones.</p><p><b>Keep in mind.</b> It only appears when there is enough snow and the curve fits well (R² ≥ 0.7). The line is smoothed slightly to make it easier to read; if the measured value differs, it is shown in the box for each point. The hollow points at the very top are days with no measurable snow line. What happened between two images is not known.</p><p><b>Two dates.</b> Place two fingers on the chart (or drag the mouse across it) to see the difference between the two nearest images.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div><div class="xips" data-xips></div></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>There is no data for this season yet.</span></div></div><p class="nota-cota" id="cota-nota" hidden>Hollow point at the very top: no snow line can be given for that day. It does not mean that snow starts at 3,000 m.</p></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Snow-covered area vs. other seasons</h3><div class="ajuda" id="aj-comp" hidden><p><b>What it shows.</b> This season's snow-covered area (km²), day by day, compared with the other seasons seen by Sentinel-2.</p><p><b>How to read it.</b> The coloured line is this season; the dashed grey one, the average; the grey band goes from the minimum to the maximum on each date. If the coloured line is above the average, there is more snow than usual.</p><p><b>Keep in mind.</b> Sentinel-2 only has seasons since 2017, so “normal” means “normal in recent years”. For the long term, see Climate and trends (MODIS, since 2000).</p><p>If a season goes more than 15 days without a clear image, its line is dotted there: those days do not count towards the mean or the bands.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-habitual">More in the glossary →</a></p></div></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Slide across the seasons to see each one on the chart</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Season to compare"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3>% snow cover by altitude band</h3><div class="ajuda" id="aj-perfil" hidden><p><b>What it shows.</b> For a given day, what percentage of the ground is snow-covered in each 100 m elevation band.</p><p><b>How to read it.</b> Bars grow with altitude. Where a bar passes 50 % is the snow line. The N, E, S and W buttons split the aspects.</p><p><b>Keep in mind.</b> Low bands have a lot of forest, which hides part of the snow. The highest bands have little area, so the % can jump a lot from one day to the next.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-franja">More in the glossary →</a></p></div><label class="sel-dia">Day: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>This season's profile is still being calculated.</span></div></div><p class="nota-grafic">Pick the day from the drop-down or tap a point on the season charts.</p></div>
+    <div class="grafic"><div class="cap-grafic"><h3>Estimated snow-covered area (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>What it shows.</b> The snow-covered area of the zone (km²) in each Sentinel-2 image of the season, with the main rises and falls marked on top.</p><p><b>How to read it.</b> Blue bands are rises with snowfall and orange bands are falls with melt: periods between two images in which the snow gained or lost more area than the normal noise between images. The numbers match the list below the chart; tap one to see that day's profile.</p><p><b>Rule (BETA).</b> Consecutive images with at least half of the zone visible are compared. It is a snowfall if the area grows by more than the 90th percentile of the zone's noise (changes between consecutive images with no snowfall or melt) and ERA5-Land shows snowfall (≥ 0.5 mm on some day); it is a melt spell if it drops by the same amount and ERA5-Land shows melt. When the zone has an XEMA station, the measured change in snow depth is added. The snowfall or melt is that of the ERA5-Land model: it does not mean it is the only cause of the change in area, which can also come from wind or from the light in each image.</p><p><b>Keep in mind.</b> Things can happen between two images that are not seen: a snowfall followed by melt cancel out. The band marks the period between images, not the exact day.</p><p><b>Two dates.</b> Place two fingers on the chart (or drag the mouse across it) to see the difference between the two nearest images.</p><p class="ajuda-mes"><a href="en/com-funciona.html#parametres">All parameters →</a></p></div></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div><p class="g-fonts" data-fonts="s2"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
+    <div class="grafic"><div class="cap-grafic"><h3>Snow line (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>What it shows.</b> The altitude above which more than half of the ground is snow-covered, computed from each Sentinel-2 image of the season.</p><p><b>How to read it.</b> The lower the line, the lower the snow reaches. The N, E, S and W buttons show each aspect: on north-facing slopes the snow line is usually lower than on south-facing ones.</p><p><b>Keep in mind.</b> It only appears when there is enough snow and the curve fits well (R² ≥ 0.7). The line is smoothed slightly to make it easier to read; if the measured value differs, it is shown in the box for each point. The hollow points at the very top are days with no measurable snow line. What happened between two images is not known.</p><p><b>Two dates.</b> Place two fingers on the chart (or drag the mouse across it) to see the difference between the two nearest images.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div><div class="xips" data-xips></div></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>There is no data for this season yet.</span></div></div><p class="nota-cota" id="cota-nota" hidden>Hollow point at the very top: no snow line can be given for that day. It does not mean that snow starts at 3,000 m.</p><p class="g-fonts" data-fonts="s2 dem"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · relief Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018</p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Snow-covered area vs. other seasons</h3><div class="ajuda" id="aj-comp" hidden><p><b>What it shows.</b> This season's snow-covered area (km²), day by day, compared with the other seasons seen by Sentinel-2.</p><p><b>How to read it.</b> The coloured line is this season; the dashed grey one, the average; the grey band goes from the minimum to the maximum on each date. If the coloured line is above the average, there is more snow than usual.</p><p><b>Keep in mind.</b> Sentinel-2 only has seasons since 2017, so “normal” means “normal in recent years”. For the long term, see Climate and trends (MODIS, since 2000).</p><p>If a season goes more than 15 days without a clear image, its line is dotted there: those days do not count towards the mean or the bands.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-habitual">More in the glossary →</a></p></div></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Slide across the seasons to see each one on the chart</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Season to compare"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p><p class="g-fonts" data-fonts="s2"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>% snow cover by altitude band</h3><div class="ajuda" id="aj-perfil" hidden><p><b>What it shows.</b> For a given day, what percentage of the ground is snow-covered in each 100 m elevation band.</p><p><b>How to read it.</b> Bars grow with altitude. Where a bar passes 50 % is the snow line. The N, E, S and W buttons split the aspects.</p><p><b>Keep in mind.</b> Low bands have a lot of forest, which hides part of the snow. The highest bands have little area, so the % can jump a lot from one day to the next.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-franja">More in the glossary →</a></p></div><label class="sel-dia">Day: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>This season's profile is still being calculated.</span></div></div><p class="nota-grafic">Pick the day from the drop-down or tap a point on the season charts.</p><p class="g-fonts" data-fonts="s2 dem"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · relief Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018</p></div>
   </div>
   <!-- Més context (plegat): rànquing, satèl·lit vs. estació i la neu des del 2000 (MODIS) -->
   <details class="mes-context" id="mes-context">
     <summary><b>More season context</b><span>Season ranking</span></summary>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Season ranking</h3><div class="xips" id="rank-xips"><button type="button" class="xip" style="--c: var(--neu)" aria-pressed="true" data-rank="mitjana">Mean</button><button type="button" class="xip" style="--c: var(--neu)" aria-pressed="false" data-rank="maxim">Maximum</button></div></div><ol class="ranking" id="ranking"></ol><p class="nota-grafic" id="rank-nota"></p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Season ranking</h3><div class="xips" id="rank-xips"><button type="button" class="xip" style="--c: var(--neu)" aria-pressed="true" data-rank="mitjana">Mean</button><button type="button" class="xip" style="--c: var(--neu)" aria-pressed="false" data-rank="maxim">Maximum</button></div></div><ol class="ranking" id="ranking"></ol><p class="nota-grafic" id="rank-nota"></p><p class="g-fonts" data-fonts="s2"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
     
   </div>
   
@@ -990,18 +991,18 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/clima.html">Climate and trends</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/cronica.html">Weekly report</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#dades">Data and credits</a> · <a href="en/sobre.html">About</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> ·
   <a href="en/">Snow in the Catalan Pyrenees</a>
-  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 and DEM (ESA), ESA WorldCover and OpenStreetMap; station snow depth, Andorran National Meteorological Service; basemaps, ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span>; Copernicus WorldDEM-30, ESA WorldCover and OpenStreetMap; station snow depth, Andorran National Meteorological Service; basemaps, ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
 
-<script src="comu.js?v=193" defer></script>
-<script src="origen.js?v=10" defer></script>
+<script src="comu.js?v=199" defer></script>
+<script src="origen.js?v=13" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=33', 'terreny.js?v=4', 'xema-mapa.js?v=32',
+window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=37', 'terreny.js?v=4', 'xema-mapa.js?v=33',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -1079,7 +1080,6 @@ quanScripts(function () {
     var z = ((actual || {}).zones || {})[zona], f = ((actual || {}).fora || {})[zona] || 0;
     return !!z && f >= 1 && f >= z.pct_sense_dades / 2;
   }
-  function llegendaFora() { document.getElementById('ll-dubte').lastChild.textContent = ' No es veu: núvol o fora de la imatge'; }
   function estimatsOn(zona) { return foraImatge(zona) ? 'estimats on no arriba la imatge' : 'estimats sota núvols'; }
   // Darrera vista clara d'una zona: la imatge més nova on els núvols no tapaven més de la meitat de la zona
   function vistaClara(zona) {
@@ -1853,15 +1853,16 @@ quanScripts(function () {
     for (var k = tapada ? -1 : meva.length - 1; k >= 0; k--) {
       if (meva[k] != null && mitjana[k].y) {
         var r = Math.round(100 * meva[k] / mitjana[k].y);
-        rPortada = r; kTxt = k;
+        kTxt = k;
         nComp = altres.filter(function (o) { return o.s[k] != null; }).length;   // temporades amb valor aquell dia: les que fan la mitjana
         posPortada = neuS2.posicio(serie.dies, zona, neuS2.compara(meva, altres.map(function (o) { return o.s; })));
         // Franja normal d'aquesta data: terciles de les altres temporades (com els butlletins climàtics), en % de la mitjana
         terciles = tercilsPct(altres.map(function (o) { return o.s[k]; }), mitjana[k].y);
-        var jud = judiciHabitual(r, terciles);
+        var jud = judiciHabitual(r, terciles), poca = mitjana[k].y < neuS2.MIN_MITJANA;   // serie-s2.js: gairebé mai no hi ha neu
+        rPortada = poca ? null : r;
         txt = dEl('El', dataLlarga(isoLocal(dataDe(k)))) + ' hi havia ' + kmFrase(meva[k]) +
-              ' km² de neu, ' + (window.pctPetit(r, meva[k]) ? 'menys de l\'1' : 'un ' + r) + '\u00a0% de la mitjana d\'aquella data (' + nComp + ' de les ' + anys.length + ' temporades ' + rang + ')' +
-              (nComp < 5 ? '.' : jud === 'molt_mes' ? ': molt per sobre del que és habitual.' : jud === 'mes' ? ': per sobre del que és habitual.' : jud === 'molt_menys' ? ': molt per sota del que és habitual.' : jud === 'menys' ? ': per sota del que és habitual.' : ': dins del que és habitual.');
+              ' km² de neu' + (poca ? '. La mitjana d\'aquella data no arriba a ' + neuS2.MIN_MITJANA + '\u00a0km²: és massa petita per donar-ne un percentatge.' : ', ' + (window.pctPetit(r, meva[k]) ? 'menys de l\'1' : 'un ' + r) + '\u00a0% de la mitjana d\'aquella data (' + nComp + ' de les ' + anys.length + ' temporades ' + rang + ')' +
+              (nComp < 5 ? '.' : jud === 'molt_mes' ? ': molt per sobre del que és habitual.' : jud === 'mes' ? ': per sobre del que és habitual.' : jud === 'molt_menys' ? ': molt per sota del que és habitual.' : jud === 'menys' ? ': per sota del que és habitual.' : ': dins del que és habitual.'));
         break;
       }
     }
@@ -1873,7 +1874,7 @@ quanScripts(function () {
       if (!sB || sB[kTxt] == null) { return 'La temporada ' + tB + ' no té cap imatge clara prou propera a aquesta data.'; }
       var vA = meva[kTxt], vB = sB[kTxt];
       return 'El mateix dia de la temporada ' + tB + ' n\'hi havia ' + kmFrase(vB) + '\u00a0km²' +
-        (vA > 0 ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + '\u00a0% ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.');
+        (vA > 0 && !(mitjana[kTxt].y < neuS2.MIN_MITJANA) ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + '\u00a0% ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.');
     };
     if (tempB && mateixDia(tempB, sevaB)) {
       document.getElementById('comp-text').appendChild(document.createTextNode(' ' + mateixDia(tempB, sevaB)));
@@ -2347,7 +2348,7 @@ quanScripts(function () {
     return sel.value;
   }
   // Els mapes setmanals (blau fosc sobre relleu clar) es tornen a pintar amb l'estil de les imatges del dia:
-  // fons fosc, neu en cian clar (el mateix #22d3ee al 55 % sobre blanc) i núvols en groc. Es fa una sola vegada per mapa.
+  // fons fosc i neu en cian clar (el mateix #22d3ee al 55 % sobre blanc). Es fa una sola vegada per mapa.
   var compCache = {};
   // A l'ordinador, els mapes setmanals en HD (2.000 px, fons de 3.000 px) on n'hi ha; al mòbil, els lleugers
   var TL_HD = window.matchMedia('(min-width: 701px)').matches;
@@ -2365,7 +2366,7 @@ quanScripts(function () {
           var q = Math.pow(Math.min(1, Math.max(0, (l - 0.1) / 0.32)), 1.4), r = 22 + 120 * q, g = 30 + 106 * q, b = 48 + 98 * q;   // relleu fosc, com el color real
           if (al > 0.02) {
             if (n[i + 2] > n[i] + 40) { var k = Math.min(1, Math.max(0, (l - 0.2) / 0.22)); r = 80 + 100 * k; g = 190 + 52 * k; b = 220 + 34 * k; }   // neu, cian clar
-            else { r = r * (1 - al) + n[i] * al; g = g * (1 - al) + n[i + 1] * al; b = b * (1 - al) + n[i + 2] * al; }   // sense dades
+            else if (!(n[i] > 150 && n[i + 1] > 120 && n[i + 2] < 140)) { r = r * (1 - al) + n[i] * al; g = g * (1 - al) + n[i + 1] * al; b = b * (1 - al) + n[i + 2] * al; }   // on no hi ha cap imatge clara, només el relleu
           }
           a[i] = r; a[i + 1] = g; a[i + 2] = b; a[i + 3] = 255;
         }
@@ -2654,14 +2655,13 @@ quanScripts(function () {
     document.getElementById('mapa-neu').classList.remove('espera');
     pintaAbansAra(m, zona);
     posaDataMapa(m.data, zona !== ZONA_TOTA ? netejaNom(zona) : '');
+    document.getElementById('mapa-falta').hidden = !(window.partNoVista && window.partNoVista(actual, zona));   // el mapa no hi pinta res: es diu
     if (m.capes && m.limits && window.L) {
       document.getElementById('mapa-int').hidden = false;
       document.getElementById('mapa-enllac').hidden = true;
-      // Llegenda: fora de les zones el fons és gris (mascaraAmbit); el groc de núvol només si aquesta imatge en té
+      // Llegenda: fora de les zones el fons és gris (mascaraAmbit)
       document.getElementById('mapa-fora').parentNode.hidden = false;
       document.getElementById('mapa-fora').textContent = 'Fora de l\'àmbit';
-      document.getElementById('ll-dubte').hidden = !!(actual && actual.visible >= 100);
-      if (foraImatge(ZONA_TOTA)) { llegendaFora(); }
       document.getElementById('mapa-ajuda').hidden = false;
       document.getElementById('mapa-peu-estatic').hidden = true;
       document.getElementById('mapa-neu').classList.add('interactiu');
@@ -2675,7 +2675,6 @@ quanScripts(function () {
     document.getElementById('mapa-enllac').hidden = false;
     document.getElementById('mapa-fora').parentNode.hidden = false;
     document.getElementById('mapa-ajuda').hidden = true;
-    document.getElementById('ll-dubte').hidden = false;
     document.getElementById('mapa-peu-estatic').hidden = false;
     var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.v || m.data);
     var img = document.getElementById('mapa-img');
@@ -2707,19 +2706,18 @@ quanScripts(function () {
     if (window.mapaGran) { window.mapaGran.afegeix(mapaL); } else { window.mapaPortada = mapaL; }   // ⤢ pantalla completa al mòbil (comu.js)
     // Mapes base de l'ICGC (cobertura mundial; a Catalunya, dades pròpies de l'ICGC)
     var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-    var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">Institut Cartogràfic i Geològic de Catalunya</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
     // Pantalles d'alta densitat (mòbil i ordinador): rajoles d'un nivell més de detall (nítides, no ampliades).
     // Primer es pinten les rajoles normals (poques, el mapa surt de seguida) i, quan ja es veuen, les HD a sobre (comu.js fonsNitid)
     var fons = function (url, op) { return window.fonsNitid ? window.fonsNitid(url, op) : L.tileLayer(url, op); };
-    var gris = fons(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
-    var orto = fons(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
+    var gris = fons(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: window.credit('icgc-mapa') });
+    var orto = fons(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: window.credit('icgc-orto') });
     var topo = fons('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
+      attribution: window.credit('osm', 'otm') });
     orto.addTo(mapaL);   // de fons, l'ortofoto: la neu es pinta en blanc a sobre (comu.js colorNeuSegonsFons)
     if (window.fonsRegions) { window.fonsRegions(mapaL, orto); }
-    var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: 'Sentinel-2 © Copernicus' });   // opcional, apagada per defecte
+    var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: window.credit('s2') });   // opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
-    var neu = capaNeu(m, { opacity: 0.9, grup: true, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+    var neu = capaNeu(m, { opacity: 0.9, grup: true, className: 'capa-neu', attribution: window.credit('s2') });
     neu.color('blanc').addTo(mapaL);
     var previa = document.querySelector('#mapa-int .mapa-previa');
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
@@ -2768,7 +2766,7 @@ quanScripts(function () {
         var petit = window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil');
         if (!anomImg) {
           anomImg = L.imageOverlay('dades/neu_punt/' + (petit ? 'anomalia.png' : 'anomalia_hd.png') + '?v=' + encodeURIComponent(ix.signatura), ix.limits,
-            { pane: 'anomalia', opacity: 1, className: 'capa-anom', attribution: 'Neu: Sentinel-2 © Copernicus' });
+            { pane: 'anomalia', opacity: 1, className: 'capa-anom', attribution: window.credit('s2') });
         }
         gAnom.addLayer(anomImg);
         var k = (an.km2 || {})["Tota l'àrea"] || {}, nf0 = function (x) { return Math.round(x).toLocaleString('ca-ES'); };
@@ -2799,7 +2797,7 @@ quanScripts(function () {
     // només surt al planificador de rutes, amb l'avís que no és una valoració del perill (Geoíndex Allaus i BPA de l'ICGC).
     if (window.Terreny) {
       mapaL.createPane('terreny').style.zIndex = 450;   // per sobre de la neu, per sota de les zones i els punts
-      var tSol = Terreny.capaLeaflet('sol', null, { pane: 'terreny', opacity: 0.8, attribution: '<span>Sol: càlcul propi amb Copernicus GLO-30</span>' });
+      var tSol = Terreny.capaLeaflet('sol', null, { pane: 'terreny', opacity: 0.8, attribution: window.credit('dem') });
       ctrlCapes.addOverlay(tSol, 'Hores de sol a l\'hivern');
       // Leaflet desactiva les capes amb minZoom quan el mapa és lluny; aquesta s'ha de poder triar igualment (en triar-la, el mapa s'apropa sol)
       var revisaDesactivades = ctrlCapes._checkDisabledLayers;
@@ -2871,7 +2869,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=29'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=30'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -2974,11 +2972,9 @@ quanScripts(function () {
         window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
           if (!rs.length) { return; }
           rs.forEach(function (r) { limRegions.extend(r.actual.mapa.limits); }); limitaMobil();
-          if (rs.some(function (r) { return r.actual.visible < 100; })) { document.getElementById('ll-dubte').hidden = false; }
-          if (rs.some(function (r) { return Object.keys(r.actual.fora || {}).length; })) { llegendaFora(); }   // una passada que no cobreix tota la regió
-          var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data; }), peu = document.getElementById('mapa-regions');
+          var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data || window.partNoVista(r.actual); }), peu = document.getElementById('mapa-regions');
           peu.hidden = !altres.length;
-          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>'; }).join(' · ') +
+          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>' + (window.partNoVista(r.actual) ? ' (<span>una part no es veu</span>)' : ''); }).join(' · ') +
             '<span id="mapa-foto-dia" hidden> · <span>Foto del satèl·lit, tota del mateix dia:</span> <span>' + dataLlarga(m.data) + '</span></span>';
           diaFoto();
         });
@@ -3393,8 +3389,8 @@ quanScripts(function () {
       fora = anys.filter(function (t) { var s = serieInterpolada(zona, t); return !s || s[ara.k] == null; });   // sense valor per aquesta data: no compten
     }
     // Si per aquesta data la zona sol tenir molt poca neu (mitjana < 5 % de la zona), el % de l'habitual salta molt
-    // d'una imatge a l'altra: es donen els km² en lloc del %
-    var area = areaDe(serie.dies, zona), poca = r != null && area && kmMitj < 0.05 * area;
+    // d'una imatge a l'altra: es donen els km² en lloc del %. També si la mitjana no arriba a 10 km² (serie-s2.js, poca)
+    var area = areaDe(serie.dies, zona), poca = r != null && (ara.poca || area && kmMitj < 0.05 * area);
     return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj, menys: menys, posicio: posicio, nAltres: nAltres, fora: fora, tapada: tapada, darrer: darrer,
              rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
   }
@@ -3743,6 +3739,6 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=11" defer></script>
-<script src="targeta.js?v=24" defer></script>
+<script src="targeta.js?v=25" defer></script>
 </body>
 </html>

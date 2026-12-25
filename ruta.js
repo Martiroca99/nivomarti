@@ -9,7 +9,6 @@
   'use strict';
   function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
   var GRAUS = { 1: ['Feble', '#ccff66'], 2: ['Moderat', '#ffff00'], 3: ['Marcat', '#ff9900'], 4: ['Fort', '#ff0000'], 5: ['Molt fort', '#000000'] };
   var ORIENT = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
@@ -425,8 +424,8 @@
   });
   function creaMapa() {
     mapa = L.map('ruta-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
-    var topo = new TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
-    var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
+    var topo = new TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
+    var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-orto') });
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones || undefined); }   // fora de les zones, el mateix vel gris que a la portada (comu.js)
     // S'obre amb tot l'àmbit a la vista: les 7 zones senceres i una mica de marge (abans un zoom fix que tallava l'Aran i el Ripollès)
     var ambit = zones && zones.features ? L.geoJSON(zones).getBounds() : L.latLngBounds([[42.2, 0.6], [42.95, 3.2]]);
@@ -437,7 +436,7 @@
     mapa.capes = L.control.layers({ 'Topogràfic': topo, 'Ortofoto': orto }, {}, { collapsed: true }).addTo(mapa);
     if (window.RutaCapes) { window.RutaCapes.afegeix(mapa, mapa.capes, { base: '' }); }   // traces GPS, senders, pistes, camins
     if (actual && actual.mapa && actual.mapa.capes && window.capaNeu) {
-      capaNeuMapa = window.capaNeu(actual.mapa, { noms: true, opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+      capaNeuMapa = window.capaNeu(actual.mapa, { noms: true, opacity: 0.55, className: 'capa-neu', attribution: window.credit('s2') });
       mapa.capes.addOverlay(capaNeuMapa, 'Neu detectada (' + dataCurta(actual.mapa.data) + ')');
     }
     capaRuta = L.layerGroup().addTo(mapa);
@@ -675,7 +674,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=29'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=33', 'gruix.js?v=30'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -788,7 +787,7 @@
         return '<div class="ruta-bpa-z"><span class="num" style="background:' + (g ? GRAUS[g][1] : '#cfd6e0') + ';color:' + (g === 5 ? '#fff' : '#111') + '">' + (g || '–') + '</span>' +
           '<span><b>' + esc(nom) + '</b><br><span>' + (g ? 'Perill ' + GRAUS[g][0].toLowerCase() : z ? 'Sense grau' : b && b.motiu ? '<span translate="no">' + esc(b.motiu) + '</span>' : b && b.length ? 'Aquesta zona no surt al butlletí d\'avui' : 'No s\'ha pogut carregar el butlletí') + '</span>' + (probs ? ' · <span>' + probs + '</span>' : '') + (Bpa.frase(z) ? '<br><small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
       }).join('') + (r.foraZona >= 100 ? '<p class="peu ruta-bpa-fora">' + km(r.foraZona) + '\u00a0km de la ruta són fora de les zones d\'allaus que cobreix el web.</p>' : '') +
-        (hiHa ? '<p class="peu">Perill d\'allaus d\'avui a les zones per on passa la ruta, segons el butlletí de l\'ICGC.</p>' : '') + enllac;
+        (hiHa ? '<p class="peu"><span>Perill d\'allaus d\'avui a les zones per on passa la ruta.</span> <span translate="no">' + esc(Bpa.emissio(r.zones.map(function (nom) { return perClau[norm(nom).slice(0, 8)]; }))) + '</span></p>' : '') + enllac;
     });
   }
 

@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="La neu en xifres · Crònica setmanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
     /* Al mòbil, comu.js plega els «Destacats» llargs a tres ratlles i hi afegeix el botó de desplegar: el lloc (tres ratlles
        i el botó) es guarda des del principi i hi cap també un text de quatre ratlles, que no es plega. Així el mapa de sota
@@ -593,7 +593,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="nota-tecnica" id="cr-correccio" translate="no" hidden></div>
     <div class="cr-cos" id="cr-cos"></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>La superfície nevada aquesta temporada (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
-      <p class="peu">Cada punt és una imatge Sentinel-2 sense núvols. El punt ressaltat és la imatge d'aquesta crònica.</p></div>
+      <p class="peu">Cada punt és una imatge Sentinel-2 sense núvols. El punt ressaltat és la imatge d'aquesta crònica.</p><p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
     <div class="cr-nav">
       <button type="button" class="m-comparteix" id="cr-ant" hidden>← Setmana anterior</button>
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Setmana següent →</button>
@@ -623,8 +623,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>⚠️ Puja el perill d'allaus:</b> el butlletí de l'ICGC arriba a grau 3 (marcat) o més, i és més alt que el dia anterior.</li>
     <li><b>📰 Hi ha crònica nova:</b> cada dilluns, quan s'escriu la crònica de la setmana.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Només el teu racó:</b> si tens un racó desat (l'estrella ☆ d'A la muntanya o de la fitxa d'una zona), la campaneta del costat del racó, a la portada, t'avisa només de la seva zona. Ho fa quan Sentinel-2 hi veu neu nova: entre dues imatges seguides amb almenys la meitat de la zona visible, la superfície nevada creix més que el soroll normal entre imatges (percentil 90) i el model Open-Meteo (hores ja passades, no previsió) confirma que hi ha nevat aquells dies (almenys 0,5 cm en algun dia a 2.000 m). <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
-  <p>Són pocs avisos, i de nit, de 22 a 7 h, no se n'envia cap. No avisem de previsions: per saber quan ve una nevada, mira la predicció oficial del Meteocat a <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada avís porta les xifres. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.</p>
+  <p class="av-raco"><b>⭐ Només el teu racó:</b> si tens un racó desat (l'estrella ☆ d'A la muntanya o de la fitxa d'una zona), la campaneta del costat del racó, a la portada, t'avisa quan neva a la seva zona. Ho sap de dues maneres:</p>
+  <ul class="av-tipus">
+    <li><b>Per les estacions del Meteocat:</b> el gruix mesurat ha pujat 10 cm o més en 24 hores, feia fred i una altra estació propera també ho ha notat. Un sensor sol no fa saltar mai cap avís. N'hi ha un per nevada, i un segon si el gruix puja 30 cm més. Segons la zona, són d'uns 5 a uns 30 avisos per hivern.</li>
+    <li><b>Pel satèl·lit:</b> entre dues imatges seguides de Sentinel-2 amb almenys la meitat de la zona visible, la superfície nevada creix més que el soroll normal entre imatges (percentil 90) i el model Open-Meteo (hores ja passades, no previsió) confirma que hi ha nevat aquells dies (almenys 0,5 cm en algun dia a 2.000 m). Si les estacions ja n'han avisat, no hi torna. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></li>
+  </ul>
+  <p>De nit, de 22 a 7 h, no se n'envia cap. No avisem de previsions: per saber quan ve una nevada, mira la predicció oficial del Meteocat a <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada avís porta les xifres. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.</p>
   <h3 class="m-h3">Al mòbil, sense instal·lar res més</h3>
   <p>Tria quins avisos vols i accepta el permís de notificacions: t'arribaran com els de qualsevol altra app, i si en toques un s'obre la pàgina amb el detall.</p>
   <div class="av-panell" id="av-panell" hidden>
@@ -661,16 +665,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer>
   <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="clima.html">Clima i tendències</a> · <a href="muntanya.html">A la muntanya</a> · <a href="com-funciona.html">Com funciona</a>
-  <p class="peu-llicencia">Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
+  <p class="peu-llicencia">Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS i VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France i OpenStreetMap · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <!-- El gràfic és més avall: cronica.js els executa en acostar-s'hi. L'etiqueta hi és perquè sw.js els desi per a fora de línia -->
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=57" defer></script>
-<script src="fitxa-nevada.js?v=3" defer></script>
+<script src="cronica.js?v=58" defer></script>
+<script src="fitxa-nevada.js?v=4" defer></script>
 </body>
 </html>

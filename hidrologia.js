@@ -5,7 +5,6 @@
   function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   // Etiquetes de mes de l'eix X: totes a l'ordinador, una de cada dues als gràfics estrets (mòbil) perquè no es trepitgin
   function etiquetaMes(scale, d) {
@@ -79,7 +78,7 @@
     if (!ult) { return null; }
     var h = neuS2.habitual(dies, zona, neuS2.temporadaDe(dies[dies.length - 1].data));
     var z = ult.zones[zona];
-    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, terc: h ? h.terc : null, pos: h ? h.posicio : null, n: h ? h.vals.length : 0, rang: h ? h.rang : '' };
+    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, poca: !!h && h.poca, terc: h ? h.terc : null, pos: h ? h.posicio : null, n: h ? h.vals.length : 0, rang: h ? h.rang : '' };
   }
   function alta(a, z) {
     var t = E.alta && E.alta.temporades[String(a)], s = t && t.zones[z || E.zona];
@@ -296,7 +295,11 @@
         q = 'Encara no hi ha neu.';
       }
       // 2. Molta o poca neu: superfície nevada de Sentinel-2 vs. les altres temporades (la mateixa xifra que la portada)
-      if (s2 && s2.r != null) {
+      if (s2 && s2.poca) {   // serie-s2.js: gairebé mai no hi ha neu en aquesta data; només els km²
+        $('k-anom-et').textContent = 'Superfície nevada';
+        $('k-anom').innerHTML = kmNeu(s2.km2) + '<span class="unitat">km²</span>';
+        $('k-anom-d').textContent = 'Sentinel-2, ' + diaMes(s2.data);
+      } else if (s2 && s2.r != null) {
         var rT = window.pctPetit(s2.r, s2.km2);   // mai «0 %» si hi ha neu
         $('k-anom').textContent = (rT || s2.r) + '\u00a0%';
         $('k-anom-d').textContent = kmNeu(s2.km2) + '\u00a0km² nevats ' + dEl('el', diaMes(s2.data)) + (s2.n < 5 ? ' · comparats només amb ' + s2.n + ' temporades anteriors de Sentinel-2' : ' · superfície habitual de Sentinel-2, ' + s2.rang);
@@ -523,7 +526,7 @@
     // a les pantalles tàctils sense ratolí, un dit fa scroll de la pàgina i dos dits fan zoom i mouen el mapa
     var tactil = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     var mapa = L.map('c-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, dragging: !tactil });
-    (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     if (window.velFons) { window.velFons(mapa); }   // fons en color amb un vel gris translúcid, perquè la neu ressalti (comu.js)
     Promise.all([json('dades/zones.geojson'), temporada(E.actual)]).then(function (r) {
       E.files = filesConques(r[1]);

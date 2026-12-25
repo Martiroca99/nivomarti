@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fc080436"></script>
+  <script src="i18n/en.js?v=90b33301"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -694,7 +694,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Snow and terrain are lit with the real position of the sun at the time you look at the map. With the “Terrain” background, colours go from meadow (valleys) to rock (peaks).</li>
       <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image: the snow to trust is the Sentinel-2 layer.</li>
       <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
-      <li><b>Webcams:</b> in blue, those of <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), with the live image; in grey, 360° cameras from Roundshot and 3Cat, which have no open licence and open on their own website. Positions are approximate.</li>
+      <li><b>Webcams:</b> in blue, those of <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), with the live image; in grey, 360° cameras from Roundshot and 3Cat, which have no open licence and open on their own website. Positions are approximate.</li>
       <li><b>Your route:</b> the GPX is read in your browser and is not sent anywhere. Every 25 m it looks up elevation and slope (GLO-30, ~30 m; steepest slope within ~60 m) and whether there is snow, as in “Plan your outing”. The snow is from the day you have selected. The flight follows the route with the snow from the latest image. The depth shown is the one on the “Snow depth” map on the home page: an estimate under test, averaged over 250 m, with the range it falls in 8 times out of 10. It does not tell you whether the route is safe.</li>
       <li><b>Winter sun hours:</b> hours of direct sun on 21 December on a clear day, computed every 5 minutes from the sun’s position and the shadows cast by mountains up to 40 km away. It shows why snow lasts on north-facing slopes. <a href="en/com-funciona.html#terreny">How it is computed</a>.</li>
       <li>The satellite sees whether there is snow, not how much: for depth, see the stations in <a href="en/muntanya.html">In the mountains</a>.</li>
@@ -705,12 +705,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
-  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> · Data: Copernicus Sentinel-2, Copernicus DEM GLO-30, EU-DEM, ICGC, OpenStreetMap
-  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span>; NASA MODIS and VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France and OpenStreetMap · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -721,6 +721,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=73" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=74" onerror="n3SensePrograma()"></script>
 </body>
 </html>

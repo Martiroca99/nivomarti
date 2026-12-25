@@ -6,7 +6,6 @@
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var GRAUS = { 1: ['Feble', '#ccff66'], 2: ['Moderat', '#ffff00'], 3: ['Marcat', '#ff9900'], 4: ['Fort', '#ff0000'], 5: ['Molt fort', '#000000'] };
   // 12 colors diferents: amb 11-12 estacions de gruix, els dos últims ja no repeteixen el blau i el taronja dels primers
@@ -41,7 +40,7 @@
   function initAllaus() {
     var avui = Bpa.avui(), falla = '';
     var mapa = L.map('al-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
-    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, vel gris (comu.js)
     if (window.opcioOrto) { window.opcioOrto(mapa, topo); }   // topogràfic o ortofoto (comu.js)
     Promise.all([json('dades/zones.geojson'), json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); }).catch(function (e) { falla = Bpa.motiu(e); return []; })]).then(function (r) {

@@ -11,9 +11,11 @@ al navegador amb el mateix diccionari.
 """
 import functools, json, os, re, sys, hashlib, html as htmlmod
 
+import credits           # el text de cada font de dades sota els gràfics (i18n/credits.json)
 import xifra_portada   # la xifra del dia, escrita a la portada en cada idioma
 import unitats           # número i unitat, sempre a la mateixa línia
 import cronica_portada # última crònica, escrita a cronica.html en cada idioma
+import dates_pagines   # data real de l'últim canvi de cada pàgina (lastmod del sitemap)
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -303,7 +305,8 @@ def genera(idioma, dic, falten):
             src = xifra_portada.neutre(src)   # la xifra del dia no es tradueix: es torna a escriure, sencera, en cada idioma
         if pag == 'cronica.html':
             src = cronica_portada.neutre(src)   # ídem amb l'última crònica
-        nou = tradueix_html(src, tr)
+        src = credits.buida(src)
+        nou = credits.posa(tradueix_html(src, tr), idioma)
         nou = enllacos(nou, pag, idioma, pags)
         nou = re.sub(r'<html lang="ca"', '<html lang="%s"' % idioma, nou, count=1)
         nou = nou.replace('content="ca_ES"', 'content="%s"' % IDIOMES[idioma]['locale'])
@@ -502,15 +505,14 @@ def sitemap():
     p = os.path.join(ARREL, 'sitemap.xml')
     src = open(p, encoding='utf-8').read()
     urls = re.findall(r'<url>.*?</url>', src, re.S)
-    nous = []
+    nous, fets = [], set()
+    urls += ['<url><loc>%s%s</loc><changefreq>daily</changefreq><priority>0.8</priority></url>' % (URL, reg) for reg in REGIONS]     # si ja hi són, no es repeteixen
     for u in urls:
         loc = re.search(r'<loc>(.*?)</loc>', u).group(1)
-        if any(loc.startswith(URL + i + '/') for i in IDIOMES):
+        if loc in fets or any(loc.startswith(URL + i + '/') for i in IDIOMES):
             continue
+        fets.add(loc)
         pag = loc[len(URL):] or 'index.html'
-        if pag.endswith('/'):       # una altra regió (andorra/): només en català, sense versions es/ i en/
-            nous.append('  ' + u)
-            continue
         resta = re.sub(r'<loc>.*?</loc>|<xhtml:link[^>]*/>', '', u)
         resta = re.sub(r'^<url>\s*|\s*</url>$', '', resta.strip()).strip()
         alt = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (i, url_pagina(pag, i)) for i in ['ca'] + list(IDIOMES))
@@ -518,7 +520,7 @@ def sitemap():
             nous.append('  <url><loc>%s</loc>%s%s</url>' % (url_pagina(pag, idi), resta, alt))
     out = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
            + '\n'.join(nous) + '\n</urlset>\n')
-    open(p, 'w', encoding='utf-8').write(out)
+    open(p, 'w', encoding='utf-8').write(dates_pagines.posa(out))
 
 
 VERSIO_DIC = {}

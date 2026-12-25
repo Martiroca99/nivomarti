@@ -89,10 +89,9 @@ const tx = (x) => (TX[LANG] && TX[LANG][x]) || x;
 const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E: 'E', S: 'S', O: 'O' };
 
 const ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-const ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
 const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const ATR_DEM = 'Relleu: Copernicus GLO-30 © DLR, Airbus; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (EU-DEM © Copernicus)';
-const ATR_NEU = 'Neu: Sentinel-2 © Copernicus';
+const ATR_DEM = window.credit('dem', 'terrain');
+const ATR_NEU = window.credit('s2');
 
 // =================== LLUM DE L'HORA ===================
 // El relleu i la neu s'il·luminen amb el sol real del moment en què obres la pàgina (hora de Madrid, al centre del
@@ -149,7 +148,7 @@ function momentDia() {
   if (h < 9) { return mati ? 'sol baix del matí' : 'sol baix de la tarda'; }
   return Math.abs(LLUM.az - 180) < 30 ? 'sol de migdia' : mati ? 'sol del matí' : 'sol de la tarda';
 }
-const ATR_OSM = 'Cims: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+const ATR_OSM = window.credit('osm');
 
 const E = { capa: 'cap', actual: null, regions: [], clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'orto', gira: null };
 
@@ -247,7 +246,7 @@ const urlNeu = (clau) => 'neu://' + clau + '/' + E.mode + versioNeu + (E.mode ==
 
 // =================== CAPES DE RELLEU (ter://tipus/clau/versió/z/x/y) ===================
 // Hores de sol al solstici (terreny.js). El terreny d'allaus no és una capa: només al planificador de rutes, amb avís.
-const ATR_TER = 'Pendent i sol: càlcul propi amb Copernicus GLO-30';
+const ATR_TER = window.credit('dem');
 async function tesselaTerreny(params) {
   const m = params.url.match(/^ter:\/\/([^/]+)\/([^/]+)\/[^/]+\/(\d+)\/(\d+)\/(\d+)/);
   const T = 512, capa = capes[m[2]];
@@ -329,13 +328,13 @@ function estil(limits) {
     sources: {
       dem: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13, attribution: ATR_DEM },
       demo: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
-      'orto-prop': { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, minzoom: 7, maxzoom: 12, attribution: ATR_ICGC },   // abans que la fina: es demana primer
+      'orto-prop': { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, minzoom: 7, maxzoom: 12, attribution: window.credit('icgc-orto') },   // abans que la fina: es demana primer
       // Ortofoto i topogràfic: cada peça de 256 px de l'ICGC es dibuixa a 128 px (un zoom més de detall). El relleu 3D
       // pinta el mapa a 2 píxels per píxel de pantalla; amb peces de 256 la foto quedava a la meitat i es veia tova
-      orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 19, attribution: ATR_ICGC },
-      topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 18, attribution: ATR_ICGC },
+      orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 19, attribution: window.credit('icgc-orto') },
+      topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 18, attribution: window.credit('icgc-mapa') },
       ...Object.fromEntries(Object.keys(FOTOS).map((nom) => [idFoto(nom), { type: 'raster', tiles: ['foto://' + nom + '/{z}/{x}/{y}'], tileSize: 256,
-        minzoom: FOTOS[nom][0], maxzoom: FOTOS[nom][1], attribution: 'Sentinel-2 © Copernicus' }])),
+        minzoom: FOTOS[nom][0], maxzoom: FOTOS[nom][1], attribution: ATR_NEU }])),
       // 512 px per tessel·la de 256: neu nítida a les pantalles d'alta densitat; fins al zoom 15. La forma és sempre la dels píxels
       // de 20 m del satèl·lit: el zoom de més només evita que la vora s'emboiri de prop
       neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 15, bounds: boundsNeu, attribution: ATR_NEU },
@@ -526,7 +525,7 @@ function ajustaHD() {
 }
 function muntaHD() {
   if (mapa.getSource('orto-hd')) { return; }
-  mapa.addSource('orto-hd', { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 64, minzoom: 12, maxzoom: 19, attribution: ATR_ICGC });
+  mapa.addSource('orto-hd', { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 64, minzoom: 12, maxzoom: 19, attribution: window.credit('icgc-orto') });
   mapa.getSource('orto-hd').calculateTileZoom = zoomHD;
   mapa.addLayer({ id: 'orto-hd', type: 'raster', source: 'orto-hd', paint: { 'raster-fade-duration': 0 } }, mapa.getLayer(IDS_FOTO[0]) ? IDS_FOTO[0] : 'topo');
   aplicaLlum();
@@ -686,7 +685,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=32', 'gruix.js?v=29'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=33', 'gruix.js?v=30'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 const codiGruix = () => gx.codi || (gx.codi = GX_JS.reduce((p, u) => p.then(() => new Promise((ok, ko) => {
   const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.append(sc);
@@ -1212,7 +1211,7 @@ pcv.addEventListener('pointerleave', () => { dibuixaPerfil(); posaPunts(null); $
 window.addEventListener('resize', () => dibuixaPerfil());
 
 // ---------- Webcams ----------
-// Projecte 4 Estacions (CC BY-SA): la imatge es mostra aquí. Roundshot i 3Cat no tenen llicència oberta: només enllaç.
+// Projecte 4 Estacions (CC BY-NC-SA 4.0): la imatge es mostra aquí. Roundshot i 3Cat no tenen llicència oberta: només enllaç.
 // Coordenades aproximades: [id, nom, lat, lon, altitud] (les mateixes que «A la muntanya»)
 const CAMS_4E = 'https://app.projecte4estacions.com/snapshots/';
 const WEBCAMS = [

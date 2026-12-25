@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=de36333b"></script>
+  <script src="i18n/es.js?v=1b3d5148"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -771,6 +771,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Fecha de fusión de una franja</td><td class="ajusta">Cuando baja del 50 % nevado en primavera</td><td class="ajusta">En las estaciones XEMA la nieve dura más: 17 días de mediana (67 casos). Validación cruzada: error medio de 20 días; solo el 45 % de las fechas cae dentro de la franja que se muestra</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr><td class="ajusta">Estimación de la temporada</td><td class="ajusta">Se muestra si r ≥ 0,4</td><td class="ajusta">Valor elegido</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Avisos en el móvil</th></tr>
+      <tr><td class="ajusta">Aviso de nieve nueva en tu rincón (estaciones)</td><td class="ajusta">El espesor sube 10 cm o más en 24 horas en una estación de la zona, con 2 °C o menos, sin ningún salto de más de 15 cm entre dos lecturas, y en otra estación a menos de 60 km también sube 3 cm o más. Un aviso cada 48 horas como mucho, salvo que el espesor suba 30 cm más</td><td class="ajusta">Probado con 11 inviernos que no se usaron para elegirlo: de 1.178 avisos, 1.133 los confirma la precipitación medida o ERA5-Land, 41 son dudosos y 4, falsos. De 763 nevadas de 10 cm o más, contadas zona por zona, 14 se quedan sin aviso</td><td><span class="estat-ok">Contraste propio</span></td></tr>
       <tr><td class="ajusta">Aviso de nieve nueva en tu rincón (Sentinel-2)</td><td class="ajusta">Cambio entre imágenes seguidas (≤ 50 % sin datos) ≥ percentil 90 del ruido de la zona, y el modelo Open-Meteo (horas ya pasadas, no previsión) ≥ 0,5 cm de nieve a 2.000 m algún día del intervalo</td><td class="ajusta">La regla de las nevadas del gráfico de superficie, con Open-Meteo en lugar de ERA5-Land (que llega con una semana de retraso). Sin validar aparte</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr><td class="ajusta">Aviso de aludes</td><td class="ajusta">Peligro ≥ 3 (notable)</td><td class="ajusta">Escala europea de peligro de aludes (EAWS), boletín del ICGC</td><td>Fuente oficial</td></tr>
       <tr class="grup"><th colspan="4">En la montaña</th></tr>
@@ -1069,7 +1070,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-superficie">Superficie nevada y % nevado</dt>
     <dd>Parte del terreno cubierta de nieve, en hectáreas (1 ha = 10.000 m²) o en % del área. El % se calcula sobre la parte que el satélite ve sin nubes; la superficie total supone que la parte tapada tiene el mismo % que la parte vista de la misma franja de altitud. Es nieve <i>visible desde arriba</i>: bajo las copas densas del bosque (el 23 % del terreno por encima de 1.000 m) el satélite no puede verla, y los días de mucha nieve el % nevado del bosque sale bastante más bajo que el del terreno abierto de al lado.</dd>
     <dt id="glossari-cota-de-neu">Cota de nieve</dt>
-    <dd>Altitud a partir de la cual más de la mitad del terreno está nevado. Se obtiene ajustando una curva al % nevado de cada <a href="es/com-funciona.html#glossari-franja">franja de altitud</a> y buscando dónde vale el 50 %. No es la cota donde empieza la nieve (puede haber manchas más abajo) ni la cota a la que nieva, que depende de la temperatura del momento. En la web se muestra redondeada a 50 m (≈); los datos descargables la guardan al metro. Frente a las estaciones XEMA acierta el 86 % de los días; cuando falla, la estación está a unos 165 m de la cota (mediana de los errores), y en las estaciones a menudo hay nieve unos 230 m por debajo de la cota, porque marca dónde está nevada la mitad del terreno y no dónde empieza la nieve.</dd>
+    <dd>Altitud a partir de la cual más de la mitad del terreno está nevado. Se obtiene ajustando una curva al % nevado de cada <a href="es/com-funciona.html#glossari-franja">franja de altitud</a> y buscando dónde vale el 50 %. No es la cota donde empieza la nieve (puede haber manchas más abajo) ni la cota a la que nieva, que depende de la temperatura del momento. En la web se muestra redondeada a 50 m; el signo «≈» se reserva para la altitud donde empieza la nieve. Los datos descargables la guardan al metro. Frente a las estaciones XEMA acierta el 86 % de los días; cuando falla, la estación está a unos 165 m de la cota (mediana de los errores), y en las estaciones a menudo hay nieve unos 230 m por debajo de la cota, porque marca dónde está nevada la mitad del terreno y no dónde empieza la nieve.</dd>
     <dt id="glossari-franja">Franja de altitud</dt>
     <dd>Intervalo de 100 m de altitud (por ejemplo, de 1.800 a 1.900 m). El área de estudio se divide en 22 franjas entre 1.000 y 3.200 m.</dd>
     <dt id="glossari-orientacio">Orientación</dt>
@@ -1152,23 +1153,30 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </details>
     <details class="plec mf"><summary><h3 id="dades">Datos y créditos</h3> <span>De dónde vienen las imágenes, las medidas y los mapas.</span></summary>
   <ul>
-    <li><strong>Sentinel-2</strong> (L1C y L2A armonizados): contiene datos modificados de Copernicus Sentinel, ESA.</li>
+    <li><strong>Sentinel-2</strong> (L1C y L2A armonizados): contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span>.</li>
     <li><strong>Cloud Score+</strong> para Sentinel-2: Google.</li>
-    <li><strong>MODIS</strong> (MOD10A1, MYD10A1 y albedo) y <strong>VIIRS</strong> (NDSI Snow Cover): NASA.</li>
-    <li><strong>Landsat 4, 5, 7 y 8</strong> (1984-2021): cortesía del U.S. Geological Survey / NASA.</li>
-    <li><strong>ERA5-Land</strong>: Copernicus Climate Change Service / ECMWF.</li>
-    <li><strong>ESA WorldCover 2021</strong> (v200): © ESA WorldCover project, CC BY 4.0.</li>
+    <li><strong>MODIS</strong> (<a href="https://doi.org/10.5067/MODIS/MOD10A1.061" target="_blank" rel="noopener">MOD10A1</a> y <a href="https://nsidc.org/data/myd10a1" target="_blank" rel="noopener">MYD10A1</a>, versión 6.1, con el albedo): Hall, D. K. y Riggs, G. A. (2021), NASA NSIDC DAAC.</li>
+    <li><strong>VIIRS</strong> (NDSI Snow Cover): Riggs, G. A. y Hall, D. K. (2023), NASA NSIDC DAAC, <a href="https://doi.org/10.5067/UAJGR7WVWDDI" target="_blank" rel="noopener">doi:10.5067/UAJGR7WVWDDI</a>. Imágenes servidas por NASA GIBS: <span lang="en">We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).</span></li>
+    <li><strong>Landsat 4, 5, 7 y 8</strong> (1984-2021): imágenes cortesía del U.S. Geological Survey.</li>
+    <li><strong>ERA5-Land</strong> (<a href="https://doi.org/10.24381/cds.e2161bac" target="_blank" rel="noopener">doi:10.24381/cds.e2161bac</a>): contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span>. Ni la Comisión Europea ni el ECMWF son responsables del uso que se haga de la información o los datos de Copernicus que contiene.</li>
+    <li><strong>ESA WorldCover 2021</strong> (v200): © ESA WorldCover project, contiene datos modificados de Copernicus Sentinel (2021) procesados por el consorcio ESA WorldCover, CC BY 4.0.</li>
+    <li><strong>Ríos y lagos</strong> (Global Surface Water): EC JRC/Google.</li>
     <li><strong>Cobertura arbórea 2016–2017</strong> (Mapas de variables biofísicas del arbolado de Cataluña): ICGC y CREAF, CC BY 4.0.</li>
-    <li><strong>Modelo digital de elevaciones de 5 m</strong>, área de estudio y zonas nivoclimáticas: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
-    <li><strong>Copernicus DEM GLO-30</strong>: © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado bajo COPERNICUS por la Unión Europea y la ESA.</li>
+    <li><strong>Modelo digital de elevaciones de 5 m</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
+    <li><strong>Límites de las zonas nivoclimáticas</strong> y área de estudio: Institut Cartogràfic i Geològic de Catalunya (ICGC), según sus <a href="https://www.icgc.cat/en/ICGC/Public-Information/Transparency/Re-use-information" target="_blank" rel="noopener">condiciones generales de reutilización</a>.</li>
+    <li><strong>Copernicus DEM GLO-30</strong>: <span lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</span> Las organizaciones responsables del programa Copernicus no asumen ninguna responsabilidad por el uso que se haga del Copernicus WorldDEM-30.</li>
+    <li><strong>Otros relieves</strong>: Terrain Tiles en el mapa 3D (<span lang="en">EU-DEM, produced using Copernicus data and information funded by the European Union</span>) y SRTM 90 m versión 4 (Jarvis y otros, 2008, CGIAR-CSI) para separar el terreno de más de 1.000 m en las series de MODIS y ERA5-Land.</li>
     <li>Procesamiento y visor: <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>.</li>
     <li><strong>Espesor de nieve (InfoGruixNEU) y Boletín de Peligro de Aludes</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
-    <li><strong>Estaciones automáticas (XEMA)</strong>: Servei Meteorològic de Catalunya, a través del Portal de Datos Abiertos de la Generalitat de Catalunya.</li>
+    <li><strong>Estaciones automáticas (XEMA)</strong>: Servei Meteorològic de Catalunya, <a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">datos abiertos de la Generalitat de Catalunya</a>. La fecha de cada lectura aparece junto a la cifra.</li>
+    <li><strong>Estaciones de los alrededores</strong>: <a href="https://www.meteo.ad/climatologia" target="_blank" rel="noopener">Servicio Meteorológico Nacional de Andorra</a>; <a href="https://meteo.data.gouv.fr/" target="_blank" rel="noopener">Météo-France</a> (Licence Ouverte 2.0); © AEMET; Confederación Hidrográfica del Ebro (SAIH).</li>
+    <li><strong>Límites de Aragón, la Cataluña Norte, el Ariège y Andorra</strong>: zonas de <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a> (CC0) y © colaboradores de OpenStreetMap, Overture Maps Foundation (ODbL).</li>
     <li><strong>Embalses</strong>: Agència Catalana de l'Aigua (ACA), datos abiertos.</li>
     <li><strong>Modelo meteorológico</strong>: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0.</li>
-    <li><strong>Webcams</strong>: Projecte 4 Estacions, CC BY-SA 4.0. Panorámicas 360° (Roundshot) de cada estación de esquí y cámaras de TV3 (3Cat): solo enlazadas, sin copiar su imagen.</li>
-    <li><strong>Mapa interactivo</strong>: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>; fondo topográfico y ortofoto © ICGC, y © OpenStreetMap y OpenTopoMap (CC BY-SA). Cimas, pistas, caminos y refugios: © OpenStreetMap (ODbL).</li>
-    <li><strong>Gráficos</strong>: <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
+    <li><strong>Webcams</strong>: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a>, CC BY-NC-SA 4.0. Panorámicas 360° (Roundshot) de cada estación de esquí y cámaras de TV3 (3Cat): solo enlazadas, sin copiar su imagen.</li>
+    <li><strong>Mapas de fondo</strong>: topográfico y ortofoto del Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0. Fuera de Cataluña, el topográfico es © OpenMapTiles y © colaboradores de OpenStreetMap (ODbL), y la ortofoto, <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (<span lang="en">contains modified Copernicus Sentinel data</span>) y PNOA, CC BY 4.0 scne.es. También OpenTopoMap (CC BY-SA).</li>
+    <li><strong>Cimas, pistas, caminos y refugios</strong>: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a> (ODbL). En el planificador de rutas, también waymarkedtrails.org (CC BY-SA 3.0) y www.opensnowmap.org (CC BY-SA).</li>
+    <li><strong>Mapas y gráficos</strong>, hechos con <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>, <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre</a> y <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
   </ul>
     </details>
   </div>
@@ -1181,11 +1189,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · Visor hecho con <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>
-  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS y VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France y OpenStreetMap · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
@@ -1198,7 +1206,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 })();
 </script>
 <script src="descarrega.js?v=8" defer></script>
-<script src="bpa.js?v=2" defer></script>
+<script src="bpa.js?v=3" defer></script>
 <script src="transparencia.js?v=3" defer></script>
 </body>
 </html>

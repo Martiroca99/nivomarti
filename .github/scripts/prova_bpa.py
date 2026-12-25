@@ -132,6 +132,7 @@ with sync_playwright() as pw:
     FITXA = ("() => { const v = document.getElementById('k-bpa').textContent.trim(); return v && v !== '…' && (v !== '–' || /bpa/.test(document.getElementById('k-bpa-d').textContent)); }", '.xifra:has(#k-bpa)')
     RUTA = ("() => { const v = document.querySelector('#rt-bpa .valor').textContent.trim(); return v && (v !== '–' || /bpa/.test(document.querySelector('#rt-bpa .detall').textContent)); }", '#rt-bpa')
     PANELL = ("() => { const v = document.querySelector('.k-allaus'), d = document.querySelector('.k-allaus-d'); return v && !/…/.test(v.textContent) && d && d.textContent.trim(); }", '.k-allaus')
+    EMES = 'Butlletí de l\'ICGC emès el 19 de desembre, vàlid fins al 21.'       # el grau, sempre amb la data del butlletí
     te = lambda *t: (lambda v: all(x in v for x in t))
     mira('portada: segon dia, grau 3', obre('index.html', PER_DIA, '2026-12-21', *PORTADA), te('3', 'marcat', 'Aran'))
     mira('portada: butlletí caducat, sense grau', obre('index.html', PER_DIA, '2026-12-23', *PORTADA), lambda v: 'caducar el 21 de desembre' in v and 'marcat' not in v)
@@ -153,7 +154,9 @@ with sync_playwright() as pw:
         p.wait_for_timeout(1500)
         return ' '.join(p.evaluate('() => vist'))
     mira('fitxa: el grau surt directament, sense comptar', obre('muntanya.html', PER_DIA, '2026-12-21', '() => window.Bpa', 'body', fes=compta), '3')
-    mira('ruta: segon dia, grau 3 i la frase oficial', obre('rutes/mauberme-bagergue.html', PER_DIA, '2026-12-21', *RUTA), te('3', 'Marcat', 'per dilluns'))
+    mira('ruta: segon dia, grau 3 i la frase oficial', obre('rutes/mauberme-bagergue.html', PER_DIA, '2026-12-21', *RUTA), te('3', 'Marcat', 'per dilluns', EMES))
+    mira('ruta en castellà: de quin butlletí és', obre('es/rutes/mauberme-bagergue.html', PER_DIA, '2026-12-21', *RUTA), te('Boletín del ICGC emitido el 19 de diciembre, válido hasta el 21.'))
+    mira('ruta en anglès: de quin butlletí és', obre('en/rutes/mauberme-bagergue.html', PER_DIA, '2026-12-21', *RUTA), te('ICGC bulletin issued on 19 December, valid until 21 December.'))
     mira('ruta: butlletí caducat', obre('rutes/mauberme-bagergue.html', PER_DIA, '2026-12-23', *RUTA), te('va caducar el 21 de desembre'))
     mira('panell: segon dia, grau 3', obre('panell.html', PER_DIA, '2026-12-21', *PANELL), te('3', 'arcat'))
     mira('panell: butlletí caducat', obre('panell.html', PER_DIA, '2026-12-23', *PANELL), '–')
@@ -171,7 +174,7 @@ with sync_playwright() as pw:
 
     mira('assistent: diumenge per a demà dilluns, grau 3', obre('muntanya.html#pica-estats', PER_DIA, '2026-12-20', *FITXA, fes=dema), te('3', 'Marcat', 'per dilluns'))
     mira('assistent: demà el butlletí ja no hi arriba', obre('muntanya.html#pica-estats', PER_DIA, '2026-12-21', *FITXA, fes=dema), lambda v: 'grau 3' in v or 'publica' in v.lower() or 'surt' in v.lower())
-    mira('planificador (Núria): grau 4 al Ter-Freser', obre('muntanya.html', PER_HORA, '2026-01-18', '() => window.Bpa && document.getElementById("ruta-exemple")', '#ruta-bpa', fes=planifica), te('4', 'fort', 'a partir de migdia'))
+    mira('planificador (Núria): grau 4 al Ter-Freser', obre('muntanya.html', PER_HORA, '2026-01-18', '() => window.Bpa && document.getElementById("ruta-exemple")', '#ruta-bpa', fes=planifica), te('4', 'fort', 'emès el 18 de gener, vàlid fins al 19.', 'a partir de migdia'))
     mira('planificador: butlletí caducat', obre('muntanya.html', PER_HORA, '2026-01-20', '() => window.Bpa && document.getElementById("ruta-exemple")', '#ruta-bpa', fes=planifica), lambda v: 'va caducar el 19 de gener' in v and 'fort' not in v)
 
     def full(b, dia):
@@ -185,8 +188,8 @@ with sync_playwright() as pw:
             p.wait_for_selector('#bpa .bpa-z', timeout=15000)
             return text(p, '#bpa')
         return obre('offline.html', b, dia, '() => true', 'body', fes=fes)
-    mira('full de sortida: segon dia, grau 3', full(PER_DIA, '2026-12-21'), te('3', 'per dilluns'))
-    mira('full de sortida: butlletí caducat', full(PER_DIA, '2026-12-23'), lambda v: 'va caducar el 21 de desembre' in v and 'arcat' not in v)
+    mira('full de sortida: segon dia, grau 3', full(PER_DIA, '2026-12-21'), te('3', 'per dilluns', EMES))
+    mira('full de sortida: butlletí caducat', full(PER_DIA, '2026-12-23'), lambda v: 'va caducar el 21 de desembre' in v and 'arcat' not in v and 'emès' not in v)
 
     # ---------- 3. sw.js: un avís només pot obrir pàgines nostres ----------
     p = br.new_page()

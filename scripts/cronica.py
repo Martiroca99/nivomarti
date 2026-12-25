@@ -320,7 +320,7 @@ class Dades:
         fins = dia_m.isoformat()
         dies = [d for d in self.serie_tota if d['data'] <= fins and dins_temporada_s2(d['data'])]
         h = serie_s2.habitual(dies, fins, zona_s2, 100)
-        return h and {'dia': h['dia'], 'km2': h['valor'], 'mitjana': h['mitjana'], 'pct': h['pct'], 'terc': h['terc'],
+        return h and {'dia': h['dia'], 'km2': h['valor'], 'mitjana': h['mitjana'], 'pct': h['pct'], 'poca': h['poca'], 'terc': h['terc'],
                       'des_de': min(h['anys']), 'fins_a': max(h['anys']) + 1, 'altres': {a: round(v) for a, v in h['altres'].items()},
                       'altres_km2': list(h['altres'].values())}
 
@@ -588,7 +588,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         if len(h['altres']) >= 5:      # posició entre les temporades que es poden comparar (1a = més neu), com la portada
             h['lloc'], h['de'] = 1 + sum(1 for v in h['altres_km2'] if v > h['km2']), len(h['altres']) + 1
         altres_km2 = dict(zip(h['altres'], h['altres_km2']))      # sense arrodonir, per no arrodonir dues vegades
-        del h['altres_km2']
+        del h['altres_km2'], h['poca']
     h_ant = D.habitual(dilluns - dt.timedelta(days=7))
     if h and h_ant and h_ant['dia'] < h['dia']:
         x['habitual_ant'] = {'dia': h_ant['dia'], 'pct': h_ant['pct']}
@@ -602,7 +602,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         e = {'pct': v['pct_nevat'], 'km2': km2_sencers(v['neu_est_ha'])}
         hz = D.habitual(dilluns, z)
         area_z = v['neu_est_ha'] / v['pct_nevat'] if v['pct_nevat'] else None     # km² de la zona
-        if hz and area_z and 100 * hz['mitjana'] / area_z >= MIN_NORMAL and hz['dia'] == (h or {}).get('dia'):
+        if hz and not hz['poca'] and area_z and 100 * hz['mitjana'] / area_z >= MIN_NORMAL and hz['dia'] == (h or {}).get('dia'):
             e['hab'], e['judici'] = hz['pct'], judici(hz['pct'], hz.get('terc'))
             if len(hz['altres']) < 5:
                 e['n'] = len(hz['altres'])      # poques temporades: la crònica ho diu

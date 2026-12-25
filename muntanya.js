@@ -10,7 +10,6 @@
   var CAMS = 'https://app.projecte4estacions.com/snapshots/';
   var METEO = 'https://api.open-meteo.com/v1/';
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ORIENT = { N: 'nord', E: 'est', S: 'sud', O: 'oest' };
   var ORDRE = ['total', 'N', 'E', 'S', 'O'];
@@ -62,7 +61,7 @@
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nfl(x) { var k = LW.loc, f = (nfl.c || (nfl.c = {}))[k] || (nfl.c[k] = new Intl.NumberFormat(LW.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function dataL(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
-  function cotaText(t) { return /^\d+ m$/.test(t || '') ? '≈\u00a0' + nfl(cota50(parseInt(t, 10))) + '\u00a0m' : (LW.textos[t] || t || '').replace(/(\d) %/g, '$1\u00a0%'); }
+  function cotaText(t) { return /^\d+ m$/.test(t || '') ? nfl(cota50(parseInt(t, 10))) + '\u00a0m' : (LW.textos[t] || t || '').replace(/(\d) %/g, '$1\u00a0%'); }
   function frIdx(p) { return p == null ? 0 : p >= 70 ? 1 : p >= 40 ? 2 : p >= 15 ? 3 : 4; }
   function noTrad() { for (var i = 0; i < arguments.length; i++) { var el = $(arguments[i]); if (el) { el.setAttribute('translate', 'no'); } } }
 
@@ -337,11 +336,11 @@
   // ---------- Mapa per triar ----------
   function capaNeu(m, op) {
     // A vista general una sola imatge; les peces de 20 m només en apropar-s'hi (comu.js)
-    return window.capaNeu(m, { noms: true, opacity: op || 0.85, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+    return window.capaNeu(m, { noms: true, opacity: op || 0.85, className: 'capa-neu', attribution: window.credit('s2') });
   }
   function creaMapaTria() {
     mapaTria = L.map('m-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
-    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapaTria);
+    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapaTria);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, vel gris (comu.js)
     var neuTria = actual.mapa && actual.mapa.capes ? capaNeu(actual.mapa).addTo(mapaTria) : null;
     if (window.opcioOrto) { window.opcioOrto(mapaTria, topo, neuTria); }   // topogràfic o ortofoto (comu.js)
@@ -466,7 +465,7 @@
     var c = ll.sensealt ? null : cotaZona(z.nom, ll.or);
     if (c && c.cota) {
       var dif = Math.round((ll.alt - cota50(c.cota)) / 10) * 10;
-      $('k-cota').textContent = '≈\u00a0' + nf(cota50(c.cota)) + '\u00a0m';
+      $('k-cota').textContent = nf(cota50(c.cota)) + '\u00a0m';
       $('k-cota-d').textContent = (c.or ? fw(LW.vessants, LW.or[c.or]) + ' · ' : '') + fw({ ca: dif >= 0 ? 'el lloc és {0}\u00a0m per sobre' : 'el lloc és {0}\u00a0m per sota', es: dif >= 0 ? 'el lugar está {0}\u00a0m por encima' : 'el lugar está {0}\u00a0m por debajo', en: dif >= 0 ? 'the place is {0}\u00a0m above' : 'the place is {0}\u00a0m below' }[LANG] || '', nfl(Math.abs(dif)));
     } else {
       $('k-cota').textContent = ll.sensealt ? '–' : 'Sense cota';
@@ -508,9 +507,9 @@
   function mapaDelLloc(ll) {
     if (!mapaLloc) {
       mapaLloc = L.map('f-mapa', { scrollWheelZoom: false, zoomControl: true, maxZoom: 16 });
-      var gris = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
-      var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
-      var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
+      var gris = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') });
+      var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-orto') });
+      var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') });
       topo.addTo(mapaLloc);
       if (window.mascaraAmbit) { window.mascaraAmbit(mapaLloc, D.zones); }   // fora de les zones, el fons en gris (comu.js)
       var capes = {};
@@ -598,7 +597,7 @@
           plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
             tooltip: { filter: function (it) { return it.datasetIndex !== 1; },
               callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; },
-                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ≈\u00a0' + nfl(cota50(c.raw.y)) + '\u00a0m'; } } } },
+                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ' + nfl(cota50(c.raw.y)) + '\u00a0m'; } } } },
           scales: { x: { type: 'time', min: ini, max: fi, time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
                     y: { min: TERRA, max: SOSTRE, afterBuildTicks: function (ax) { ax.ticks = [1000, 1500, 2000, 2500, 3000].map(function (v) { return { value: v }; }); }, ticks: { color: s.c, callback: function (v) { return nfl(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
       };
@@ -703,7 +702,7 @@
     $('f-cam').innerHTML = '<a class="webcam" href="' + CAMS + best[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener" title="Obre la imatge a mida completa">' +
       '<img alt="' + esc(best[1]) + '" src="' + CAMS + best[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.innerHTML=\'<p class=&quot;carregant error&quot;>La webcam no respon ara mateix.</p>\'">' +
       '<div class="peu-cam"><b>' + esc(best[1]) + '</b><span>' + nf(best[4]) + '\u00a0m · a ' + nf(best.km) + '\u00a0km del lloc</span></div></a>' +
-      '<p class="peu">Imatge del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), s\'actualitza cada pocs minuts.</p>';
+      '<p class="peu"><span>La imatge s\'actualitza cada pocs minuts.</span> ' + window.credit('p4e') + '</p>';
   }
 
   // Refugis a prop (dades/refugis.json, d'OpenStreetMap amb scripts/refugis_osm.py): els 3 més propers en 25 km,
@@ -842,8 +841,8 @@
   function carregaSerie() { serieP = serieP || dadesNeu.serie().then(function (d) { D.serie = d; return d; }); return serieP; }
   Promise.all([json('dades/actual.json'), json('dades/zones.geojson')]).then(function (r) {
     actual = r[0]; D.zones = r[1];
-    // Si la imatge no té cap núvol a l'àmbit, la llegenda no l'anuncia (com a la portada)
-    if (actual.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
+    // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res), com a la portada
+    if (window.partNoVista && window.partNoVista(actual)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
     $('m-data-sat').textContent = dataCat(actual.data);
     return carregaPixels();
   }).then(function () {

@@ -35,7 +35,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/muntanya.html#pagina", "url": "https://laneuenxifres.cat/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://laneuenxifres.cat/muntanya.html"}]}]}</script>
@@ -598,7 +598,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
-  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Neu a cada lloc:</span><span><i class="ln-punt ln-p70"></i><span>70 % o més</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menys del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">Al mapa:</span><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Neu a cada lloc:</span><span><i class="ln-punt ln-p70"></i><span>70 % o més</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menys del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">Al mapa:</span><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span class="ln-falta" hidden>Una part no es veu: núvols o fora de la imatge</span></p>
   <details class="plec"><summary>Com llegir-ho</summary>
   <p class="peu">El color de cada punt és el % de terreny nevat a l'última imatge Sentinel-2 (<span id="m-data-sat">–</span>): la mitjana entre la neu que es veu en un radi de 500 m del lloc i la de la seva franja d'altitud i orientació a tota la zona. Fora de l'àmbit, només la de la franja. Toca on vulguis del mapa per fer la fitxa d'aquell punt exacte.</p>
   </details>
@@ -644,22 +644,22 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="grafics">
     <div class="grafic"><h3>El lloc, vist pel satèl·lit</h3><div class="m-mapa-lloc" id="f-mapa"></div>
-      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
+      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span class="ln-falta" hidden>Una part no es veu: núvols o fora de la imatge</span></p>
       <p class="peu">En blau, la neu detectada el <span id="f-data-mapa">–</span>. El cercle marca el radi de 500 m: la xifra del lloc és la mitjana entre la neu d'aquest cercle i la de la seva franja d'altitud i orientació a la zona (fora de l'àmbit, només la de la franja). El que tapen els núvols no compta; si en tapen més de la meitat, només val la franja.</p>
-      <button type="button" class="v3d-obre" id="f-3d">⛰ Mira el lloc en 3D <small>gira la vall i mira on queda la neu a cada vessant</small></button></div>
+      <button type="button" class="v3d-obre" id="f-3d">⛰ Mira el lloc en 3D <small>gira la vall i mira on queda la neu a cada vessant</small></button><p class="g-fonts" data-fonts="s2 icgc"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevat per altitud a la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
-      <p class="peu">La barra ressaltada és la franja d'altitud del lloc o, si no hi ha dades, la més propera per sota que en té.</p></div>
+      <p class="peu">La barra ressaltada és la franja d'altitud del lloc o, si no hi ha dades, la més propera per sota que en té.</p><p class="g-fonts" data-fonts="s2 icgc"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p></div>
     <div class="grafic ample"><h3 id="f-cota-t">La cota de neu aquesta temporada vs. l'altitud del lloc</h3><p class="peu f-cota-zona" id="f-cota-z" style="margin:-4px 0 6px"></p><p class="f-cota-frase" id="f-cota-f" style="margin:0 0 8px;font-weight:600;font-size:.92rem" hidden></p><div class="lloc"><canvas id="g-cota"></canvas></div>
-      <p class="peu" id="f-cota-peu">Quan la línia de la cota és per sota de la línia discontínua, el lloc queda dins la neu.</p></div>
+      <p class="peu" id="f-cota-peu">Quan la línia de la cota és per sota de la línia discontínua, el lloc queda dins la neu.</p><p class="g-fonts" data-fonts="s2 icgc"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p></div>
   </div>
 
   <div class="grafics">
-    <div class="grafic"><h3>Webcam més propera</h3><div id="f-cam" class="m-cam"><p class="carregant">Carregant…</p></div></div>
-    <div class="grafic"><h3 id="f-bpa-t">Allaus a la zona</h3><div id="f-bpa" class="m-bpa"><p class="carregant">Carregant…</p></div></div>
+    <div class="grafic" data-fonts-dins><h3>Webcam més propera</h3><div id="f-cam" class="m-cam"><p class="carregant">Carregant…</p></div></div>
+    <div class="grafic"><h3 id="f-bpa-t">Allaus a la zona</h3><div id="f-bpa" class="m-bpa"><p class="carregant">Carregant…</p></div><p class="g-fonts" data-fonts="icgc-info"><a href="com-funciona.html#dades">Fonts</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
     <div class="grafic ample"><h3>Refugis a prop</h3><div id="f-refugis" class="m-refugis"><p class="carregant">Carregant…</p></div>
       <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Distància en línia recta. Refugis d'<a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> que tenen web o predicció del <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a>. La neu és la del satèl·lit en un radi de 500 m, a la mateixa imatge que la resta de la fitxa. Abans de pujar-hi, confirma que el refugi és obert.</p>
-  </details></div>
+  </details><p class="g-fonts" data-fonts="osm s2"><a href="com-funciona.html#dades">Fonts</a>: © col·laboradors d'OpenStreetMap (ODbL) · conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
   </div>
 </section>
 
@@ -702,13 +702,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <div id="ruta-gruix" class="ruta-gruix" hidden><h4>Gruix de neu estimat <a class="beta" href="com-funciona.html#gruix-estimat" title="Estimació amb un error gran, no una mesura. Mira com es calcula.">BETA</a></h4>
           <p id="ruta-gruix-t" aria-live="polite"></p>
           <div class="lloc" hidden><canvas id="ruta-gruix-g" role="img" aria-label="Gruix de neu estimat al llarg de la ruta, amb el marge d'error"></canvas></div>
-          <div class="ruta-llegenda" hidden><span><i style="background:#2560cc"></i>Gruix estimat</span><span><i class="mg"></i>On cauen 8 de cada 10 casos</span></div></div></div>
-      <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div></div>
-      <div class="grafic"><h3>Perill d'allaus a la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div></div>
+          <div class="ruta-llegenda" hidden><span><i style="background:#2560cc"></i>Gruix estimat</span><span><i class="mg"></i>On cauen 8 de cada 10 casos</span></div></div><p class="g-fonts" data-fonts="dem s2"><a href="com-funciona.html#dades">Fonts</a>: relleu Copernicus WorldDEM-30 © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018 · conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+      <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div><p class="g-fonts" data-fonts="dem s2"><a href="com-funciona.html#dades">Fonts</a>: relleu Copernicus WorldDEM-30 © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018 · conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+      <div class="grafic"><h3>Perill d'allaus a la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div><p class="g-fonts" data-fonts="icgc-info"><a href="com-funciona.html#dades">Fonts</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
     </div>
   </div>
   <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="peu">Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, proporcionat sota COPERNICUS per la Unió Europea i l'ESA). Neu: Sentinel-2 (Copernicus). Perill d'allaus: BPA (ICGC). Pendents: groc 30–35°, taronja 35–40°, vermell 40–45°, lila més de 45°. És una ajuda per preparar la sortida: no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
+  <p class="peu">Pendents: groc 30–35°, taronja 35–40°, vermell 40–45°, lila més de 45°. És una ajuda per preparar la sortida: no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
   </details>
 </section>
 
@@ -731,10 +731,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec" id="parcs"><summary>La neu als parcs naturals</summary>
   <p class="intro-clima">Quanta neu hi ha a cada parc a l'última imatge clara i com va respecte a les altres temporades a la mateixa data.</p>
   <div id="parcs-taula"><p class="carregant">Carregant…</p></div>
-  <p class="peu">Neu: Sentinel-2 (Copernicus). Límits: ICGC. <a href="com-funciona.html#parcs">Com es calcula</a> · <a href="dades/csv/ca/neu_parcs_naturals.csv" download>Baixa la sèrie setmanal des del 2017 (CSV)</a></p>
+  <p class="peu">Per saber-ne més: <a href="com-funciona.html#parcs">Com es calcula</a> · <a href="dades/csv/ca/neu_parcs_naturals.csv" download>Baixa la sèrie setmanal des del 2017 (CSV)</a></p>
+  <p class="g-fonts" data-fonts="s2 icgc"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p>
   </details>
   <details class="plec m-ranquing-plec"><summary data-img="data" data-img-sense="Els llocs amb més neu" data-img-avui="Els llocs amb més neu avui">Els llocs amb més neu</summary>
-  <p class="intro-clima">Els llocs amb més neu (% de terreny nevat) segons l'última imatge del satèl·lit. Toca'n un per veure'n la fitxa.</p>
+  <p class="intro-clima">Els llocs amb més neu (% de terreny nevat) segons l'última imatge del satèl·lit. A les estacions d'esquí compta el terreny del voltant, no les pistes: per això la xifra pot ser diferent de la de la llista d'estacions. Toca'n un per veure'n la fitxa.</p>
   <div class="m-ranquing" id="r-llista"><p class="carregant">Carregant…</p></div>
   <p class="m-mes"><button type="button" class="m-comparteix" id="r-mes" hidden>Mostra'ls tots</button></p>
   </details>
@@ -756,10 +757,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="m-mes-avis">🔔 Vols saber quan puja el perill d'allaus? <a href="cronica.html#avisos">Avisa'm al mòbil →</a></p>
   <div class="grafics">
     <div class="grafic"><h3>Perill d'allaus per zona</h3><div class="m-mapa-lloc" id="al-mapa"></div>
-      <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Feble</span><span><i style="background:#ffff00"></i>2 Moderat</span><span><i style="background:#ff9900"></i>3 Marcat</span><span><i style="background:#ff0000"></i>4 Fort</span><span><i style="background:#000"></i>5 Molt fort</span><span><i style="background:#cfd6e0"></i>Sense grau</span></div></div>
-    <div class="grafic"><h3 id="al-zona-t">Toca una zona del mapa</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Carregant el butlletí…</p></div></div>
+      <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Feble</span><span><i style="background:#ffff00"></i>2 Moderat</span><span><i style="background:#ff9900"></i>3 Marcat</span><span><i style="background:#ff0000"></i>4 Fort</span><span><i style="background:#000"></i>5 Molt fort</span><span><i style="background:#cfd6e0"></i>Sense grau</span></div><p class="g-fonts" data-fonts="icgc-info"><a href="com-funciona.html#dades">Fonts</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
+    <div class="grafic"><h3 id="al-zona-t">Toca una zona del mapa</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Carregant el butlletí…</p></div><p class="g-fonts" data-fonts="icgc-info"><a href="com-funciona.html#dades">Fonts</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
     <div class="grafic ample"><h3>Gruix de neu als últims 10 dies (estacions XEMA ≥ 1.800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
-      <p class="peu">Dades obertes de la XEMA (Meteocat), cada 30 minuts. Toca la llegenda per amagar o mostrar estacions.</p></div>
+      <p class="peu">Dades obertes de la XEMA (Meteocat), cada 30 minuts. Toca la llegenda per amagar o mostrar estacions.</p><p class="g-fonts" data-fonts="xema"><a href="com-funciona.html#dades">Fonts</a>: Servei Meteorològic de Catalunya (XEMA)</p></div>
   </div>
 </section>
 
@@ -790,10 +791,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><h3>Quant terreny hi ha a cada altitud</h3><div class="sim-hipso" id="sim-hipso" role="img" aria-label="Superfície de la zona per franja d'altitud, amb la part nevada en blau"></div>
       <details class="plec"><summary>Com llegir-ho</summary>
   <p class="peu">Cada barra és la superfície de la zona en una franja de 100 m d'altitud; la part blava és la que quedaria nevada amb la cota triada. Com més terreny hi ha just per sota de la cota, més superfície guanya cada metre que baixa la neu.</p>
-  </details></div>
+  </details><p class="g-fonts" data-fonts="dem"><a href="com-funciona.html#dades">Fonts</a>: relleu Copernicus WorldDEM-30 © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018</p></div>
   </div>
   <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="peu">Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, proporcionat sota COPERNICUS per la Unió Europea i l'ESA). Obaga = vessants orientats entre el nord-oest i el nord-est; solana = entre el sud-est i el sud-oest; els terrenys plans i els vessants est i oest fan servir la cota triada.</p>
+  <p class="peu">Obaga = vessants orientats entre el nord-oest i el nord-est; solana = entre el sud-est i el sud-oest; els terrenys plans i els vessants est i oest fan servir la cota triada.</p>
   </details>
 </section>
 
@@ -812,7 +813,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><h3>Data típica de la fi de la neu per altitud</h3><div class="lloc fu-lloc"><canvas id="fu-graf"></canvas></div>
       <details class="plec"><summary>Com llegir-ho</summary>
   <p class="peu">Cada línia és una orientació: com més amunt, més tard es fon la neu, i a les obagues (nord) aguanta més que a les solanes (sud). L'ombra és l'interval habitual de l'orientació triada, i el punt gros és la franja triada.</p>
-  </details></div>
+  </details><p class="g-fonts" data-fonts="s2 icgc"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0</p></div>
   </div>
   <h3 class="m-h3" id="fu-dies-t">Quants dies seguits dura la neu</h3>
   <p class="fu-frase fu-dies-frase" id="fu-dies"></p>
@@ -848,40 +849,40 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </div>
 
 <section class="bloc-main">
-  <details class="plec"><summary>Fonts i detalls</summary><p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA i zones d'allaus del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-SA); altituds dels punts tocats d'Open-Meteo (només el relleu; la previsió és la del Meteocat); superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.</p></details>
+  <details class="plec"><summary>Fonts i detalls</summary><p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA i zones d'allaus del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA 4.0); altituds dels punts tocats d'Open-Meteo (només el relleu; la previsió és la del Meteocat); superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.</p></details>
   <p class="peu m-credits">Aquesta pàgina no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
 </section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="clima.html">Clima i tendències</a> · <a href="hidrologia.html">Hidrologia nival</a> · <a href="com-funciona.html">Com funciona</a>
-  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
+  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS i VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France i OpenStreetMap · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=33" defer></script>
+<script src="punt.js?v=37" defer></script>
 <script src="terreny.js?v=4" defer></script>
-<script src="raco.js?v=19" defer></script>
+<script src="raco.js?v=21" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="bpa.js?v=2" defer></script>
-<script src="muntanya.js?v=93" defer></script>
-<script src="muntanya-seccions.js?v=40" defer></script>
-<script src="simulador.js?v=14" defer></script>
+<script src="bpa.js?v=3" defer></script>
+<script src="muntanya.js?v=97" defer></script>
+<script src="muntanya-seccions.js?v=41" defer></script>
+<script src="simulador.js?v=16" defer></script>
 <script src="ruta-analisi.js?v=3" defer></script>
 <script src="ruta-traca.js?v=7" defer></script>
 <script src="ruta-desti.js?v=10" defer></script>
-<script src="ruta-capes.js?v=4" defer></script>
-<script src="ruta.js?v=61" defer></script>
+<script src="ruta-capes.js?v=5" defer></script>
+<script src="ruta.js?v=63" defer></script>
 <script src="fusio.js?v=12" defer></script>
 <script src="parcs.js?v=2" defer></script>
-<script src="sortida.js?v=23" defer></script>
+<script src="sortida.js?v=27" defer></script>
 <script src="assistent.js?v=13" defer></script>
-<script src="camp.js?v=8" defer></script>
-<script src="targeta.js?v=24" defer></script>
+<script src="camp.js?v=9" defer></script>
+<script src="targeta.js?v=25" defer></script>
 </body>
 </html>

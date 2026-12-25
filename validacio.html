@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
@@ -667,23 +667,23 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Per altitud de l'estació</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
       <p class="nota-grafic">Exactitud i kappa de Sentinel-2 per franja d'altitud.</p>
-      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>La majoria d'aquestes omissions són lectures de pocs centímetres amb el píxel clarament sense neu: pot ser herba sota el sensor o neu que ja s'havia fos al voltant.</span> <span id="n-alt-r2"></span></p></div>
+      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>La majoria d'aquestes omissions són lectures de pocs centímetres amb el píxel clarament sense neu: pot ser herba sota el sensor o neu que ja s'havia fos al voltant.</span> <span id="n-alt-r2"></span></p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Per mes</h3>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
-      <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 i MODIS segons el mes. Per a Sentinel-2, els mesos més difícils són de desembre a febrer: el sol és baix, les obagues queden a l'ombra tot el dia i el vent reparteix la neu nova.</p></div>
+      <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 i MODIS segons el mes. Per a Sentinel-2, els mesos més difícils són de desembre a febrer: el sol és baix, les obagues queden a l'ombra tot el dia i el vent reparteix la neu nova.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 i MYD10A1, NSIDC DAAC)</p></div>
     <div class="grafic"><h3>Segons el gruix de neu</h3>
       <div class="lloc"><canvas id="g-gruix"></canvas></div>
-      <p class="nota-grafic">% d'encerts de Sentinel-2 segons el gruix mesurat a l'estació. Els errors es concentren en la neu de pocs centímetres.</p></div>
+      <p class="nota-grafic">% d'encerts de Sentinel-2 segons el gruix mesurat a l'estació. Els errors es concentren en la neu de pocs centímetres.</p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Sensibilitat al llindar de gruix</h3>
       <div class="lloc"><canvas id="g-llindar"></canvas></div>
-      <p class="nota-grafic">Kappa segons quants centímetres calen per dir que hi ha neu a terra. Entre 1 i 5 cm gairebé no canvia; a partir de 10 cm baixa, perquè el satèl·lit també veu la neu més prima.</p></div>
+      <p class="nota-grafic">Kappa segons quants centímetres calen per dir que hi ha neu a terra. Entre 1 i 5 cm gairebé no canvia; a partir de 10 cm baixa, perquè el satèl·lit també veu la neu més prima.</p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Sensibilitat al llindar d'NDSI</h3><div class="ajuda" id="aj-ndsi" hidden><p><b>Què mostra.</b> Com canviaria l'acord amb les estacions (kappa, detecció i falsa alarma) si la regla de neu fes servir un altre llindar d'NDSI.</p><p><b>Com llegir-lo.</b> Si la kappa és alta i plana a prop de 0,5 (el valor del web), el llindar és ben triat i el resultat no hi depèn gaire. Abaixar-lo detecta més neu però dona més falses alarmes.</p><p><b>Compte.</b> Només varia la regla general; les regles d'ombra i de neu barrejada amb roca queden igual.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-ndsi">Més al glossari →</a></p></div>
       <div class="lloc"><canvas id="g-ndsi"></canvas></div>
       <p class="nota-grafic">Com canviaria l'acord amb les estacions si la regla de neu fes servir un altre llindar d'NDSI (només la regla general, NDSI i infraroig proper). El web fa servir 0,5.</p>
-      <p class="nota-grafic" id="n-ndsi-extra"></p></div>
+      <p class="nota-grafic" id="n-ndsi-extra"></p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Per temporada</h3>
       <div class="lloc"><canvas id="g-temp"></canvas></div>
-      <p class="nota-grafic">Kappa de Sentinel-2 i MODIS a cada temporada. La temporada en curs té poques parelles.</p></div>
+      <p class="nota-grafic">Kappa de Sentinel-2 i MODIS a cada temporada. La temporada en curs té poques parelles.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 i MYD10A1, NSIDC DAAC)</p></div>
   </div>
 
   <h3>D'on venen els errors</h3>
@@ -787,11 +787,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/validacio.json" data-camp="generat">
   <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a>
-  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
+  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS i VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France i OpenStreetMap · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="validacio.js?v=37" defer></script>

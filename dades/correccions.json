@@ -6,6 +6,64 @@
    "data": "2026-12-25",
    "tipus": "error",
    "titol": {
+    "ca": "Altitud de tres cims del vessant francès",
+    "es": "Altitud de tres cimas de la vertiente francesa",
+    "en": "Altitude of three peaks on the French side"
+   },
+   "abans": {
+    "ca": "Roc Mercadal, 1.242 m; Puig d'en Vidal, 2.392 m; Pic de la Coume d'Agnel, 2.249 m.",
+    "es": "Roc Mercadal, 1.242 m; Puig d'en Vidal, 2.392 m; Pic de la Coume d'Agnel, 2.249 m.",
+    "en": "Roc Mercadal, 1,242 m; Puig d'en Vidal, 2,392 m; Pic de la Coume d'Agnel, 2,249 m."
+   },
+   "ara": {
+    "ca": "Roc Mercadal, 1.742 m. Els altres dos no surten fins que en tinguem una altitud fiable.",
+    "es": "Roc Mercadal, 1.742 m. Las otras dos no aparecen hasta que tengamos una altitud fiable.",
+    "en": "Roc Mercadal, 1,742 m. The other two are not shown until we have a reliable altitude."
+   },
+   "motiu": {
+    "ca": "L'altitud d'OpenStreetMap no pot ser: no encaixa amb el relleu.",
+    "es": "La altitud de OpenStreetMap no puede ser: no encaja con el relieve.",
+    "en": "The OpenStreetMap altitude cannot be right: it does not match the terrain."
+   },
+   "abast": {
+    "ca": "Els noms dels cims al mapa 3D. No canvia cap xifra de neu.",
+    "es": "Los nombres de las cimas en el mapa 3D. No cambia ninguna cifra de nieve.",
+    "en": "The peak names on the 3D map. No snow figure changes."
+   }
+  },
+  {
+   "data": "2026-12-25",
+   "tipus": "metode",
+   "titol": {
+    "ca": "% de l'habitual amb molt poca neu",
+    "es": "% de lo habitual con muy poca nieve",
+    "en": "% of usual with very little snow"
+   },
+   "abans": {
+    "ca": "Es donava sempre que hi havia prou temporades per comparar.",
+    "es": "Se daba siempre que había suficientes temporadas para comparar.",
+    "en": "It was given whenever there were enough seasons to compare."
+   },
+   "ara": {
+    "ca": "Si la mitjana d'aquella data és de menys de 10 km², només es donen els km².",
+    "es": "Si la media de esa fecha es de menos de 10 km², solo se dan los km².",
+    "en": "If the average for that date is under 10 km², only the km² are given."
+   },
+   "motiu": {
+    "ca": "Amb una mitjana tan petita, un o dos km² de diferència feien canviar molt el percentatge.",
+    "es": "Con una media tan pequeña, uno o dos km² de diferencia hacían cambiar mucho el porcentaje.",
+    "en": "With such a small average, a difference of one or two km² changed the percentage a lot."
+   },
+   "abast": {
+    "ca": "Les zones petites o baixes, com Andorra la Vella, i les dates de principi i final de temporada.",
+    "es": "Las zonas pequeñas o bajas, como Andorra la Vella, y las fechas de principio y final de temporada.",
+    "en": "Small or low zones, such as Andorra la Vella, and dates at the start and end of the season."
+   }
+  },
+  {
+   "data": "2026-12-25",
+   "tipus": "error",
+   "titol": {
     "ca": "Grans nevades d'aquesta temporada, amb massa km²",
     "es": "Grandes nevadas de esta temporada, con demasiados km²",
     "en": "This season's large snowfalls, with too many km²"

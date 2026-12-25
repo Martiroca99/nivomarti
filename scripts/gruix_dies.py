@@ -31,6 +31,7 @@ from gruix_sensors import treu_no_neu  # noqa: E402
 VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json'      # estacions-veines.yml
 SORTIDA = os.path.join(ARREL, 'dades', 'gruix', 'dies')
 PRIMERA, DIES_REFES = 2021, 6      # cada matí es refan els últims dies: el Meteocat encara hi pot corregir lectures
+DIES_BUITS = 30                    # i s'omplen els dies sense lectura de l'últim mes: a vegades arriben més de 6 dies tard
 c24.MESOS = (11, 12, 1, 2, 3, 4, 5)
 c24.HORA = 12
 
@@ -165,19 +166,23 @@ def al_dia():
     n = max([len(e['g']) for e in vell['est'].values()] or [0])
     des = min(pd.Timestamp(avui) - pd.Timedelta(days=DIES_REFES), ini + pd.Timedelta(days=n))
     des = max(des, ini)
-    H = recents(est, (des - pd.Timedelta(days=5)).date(), avui)
+    lim = max(ini, pd.Timestamp(avui) - pd.Timedelta(days=DIES_BUITS))
+    buits = [ini + pd.Timedelta(days=i) for e in vell['est'].values() for i, g in enumerate(e['g']) if g is None]
+    des_buits = min([d for d in buits if lim <= d < des] or [des])
+    H = recents(est, (des_buits - pd.Timedelta(days=5)).date(), avui)
     H = H[H.index < pd.Timestamp(avui)]
     nous = series(H)
     out = []
     for k, x in zip('gpc', nous):
         v = pd.DataFrame({c: pd.Series(e[k], pd.date_range(ini, periods=len(e[k])), dtype=float) for c, e in vell['est'].items()})
-        x = x[x.index >= des]
+        x = x[x.index >= des_buits]
         dies = pd.date_range(ini, pd.Timestamp(avui) - pd.Timedelta(days=1))
         v = v.reindex(dies) if len(v) else pd.DataFrame(index=dies)
         for c in x:
             s = x[c].dropna()             # una lectura que ja hi era no es perd si avui la font no respon
             if c not in v:
                 v[c] = np.nan
+            s = s[(s.index >= des) | v[c].reindex(s.index).isna()]      # abans dels últims dies, només els buits
             v.loc[s.index, c] = s
         out.append(v)
     if out[0].iloc[-1].notna().sum() < 12:

@@ -1,11 +1,13 @@
 name: Avisos al mòbil (ntfy)
 
-# Comprova si hi ha una nevada a la vista, si puja el perill d'allaus o si hi ha crònica nova,
-# i ho publica als canals de ntfy neu-en-xifres-ca / -es / -en. Sense Earth Engine.
+# Comprova si ha nevat (gruix mesurat a les estacions), si puja el perill d'allaus o si hi ha crònica nova,
+# i ho publica als canals de ntfy neu-en-xifres-ca / -es / -en i als de cada zona. Sense Earth Engine.
+# Si GitHub se salta un horari, l'engega el rellotge (rellotge.yml): si canvien les hores, cal canviar-les també allà.
 on:
   schedule:
     - cron: '17 6 * * *'       # cada dia a les 06:17 UTC (07:17 a Catalunya a l'hivern; el BPA surt cap a les 7)
-    - cron: '17 16 * * *'      # i a les 16:17 UTC, per a la previsió de la tarda
+    - cron: '17 11 * * *'      # les 11:17 i les 16:17 UTC, per a la neu que ha caigut al matí i a la tarda
+    - cron: '17 16 * * *'
   workflow_run:
     workflows: ['Actualitza el mantell nival']   # crònica nova després de l'actualització setmanal
     types: [completed]

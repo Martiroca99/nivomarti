@@ -1,0 +1,438 @@
+{
+ "fet": "2026-12-24",
+ "regla": {
+  "min_cm": 10,
+  "t_max": 2,
+  "salt": 15,
+  "veina_cm": 3,
+  "veina_km": 60,
+  "espera_h": 48,
+  "mes_cm": 30
+ },
+ "zones": {
+  "triats": {
+   "hiverns": 3,
+   "avisos": 320,
+   "bons": 309,
+   "dubtosos": 11,
+   "falsos": 0,
+   "per_atzar_pct": 35,
+   "nevades": 218,
+   "perdudes": 2
+  },
+  "reserva": {
+   "hiverns": 11,
+   "avisos": 1178,
+   "bons": 1133,
+   "dubtosos": 41,
+   "falsos": 4,
+   "per_atzar_pct": 31,
+   "nevades": 763,
+   "perdudes": 14
+  },
+  "actual": {
+   "hiverns": 1,
+   "avisos": 16,
+   "bons": 15,
+   "dubtosos": 1,
+   "falsos": 0,
+   "per_atzar_pct": 27,
+   "nevades": 12,
+   "perdudes": 1
+  }
+ },
+ "tot_el_pirineu": {
+  "triats": {
+   "hiverns": 3,
+   "avisos": 63,
+   "bons": 63,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 52
+  },
+  "reserva": {
+   "hiverns": 11,
+   "avisos": 238,
+   "bons": 238,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 48
+  },
+  "actual": {
+   "hiverns": 1,
+   "avisos": 5,
+   "bons": 5,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 44
+  }
+ },
+ "per_zona": {
+  "Aran - Franja Nord de la Pallaresa": {
+   "hiverns": 15,
+   "avisos": 404,
+   "bons": 384,
+   "dubtosos": 19,
+   "falsos": 1,
+   "per_atzar_pct": 45,
+   "nevades": 239,
+   "perdudes": 2,
+   "avisos_per_hivern": [
+    44,
+    37,
+    31,
+    24,
+    23,
+    38,
+    28,
+    20,
+    25,
+    28,
+    19,
+    27,
+    23,
+    33,
+    4
+   ]
+  },
+  "Ribagorçana - Vall Fosca": {
+   "hiverns": 15,
+   "avisos": 311,
+   "bons": 290,
+   "dubtosos": 18,
+   "falsos": 3,
+   "per_atzar_pct": 42,
+   "nevades": 178,
+   "perdudes": 3,
+   "avisos_per_hivern": [
+    33,
+    30,
+    21,
+    22,
+    19,
+    29,
+    17,
+    18,
+    19,
+    23,
+    10,
+    21,
+    19,
+    26,
+    4
+   ]
+  },
+  "Pallaresa": {
+   "hiverns": 15,
+   "avisos": 330,
+   "bons": 317,
+   "dubtosos": 13,
+   "falsos": 0,
+   "per_atzar_pct": 42,
+   "nevades": 220,
+   "perdudes": 1,
+   "avisos_per_hivern": [
+    38,
+    31,
+    25,
+    20,
+    18,
+    34,
+    21,
+    15,
+    20,
+    22,
+    12,
+    25,
+    19,
+    27,
+    3
+   ]
+  },
+  "Perafita - Puigpedrós": {
+   "hiverns": 15,
+   "avisos": 142,
+   "bons": 142,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 28,
+   "nevades": 105,
+   "perdudes": 1,
+   "avisos_per_hivern": [
+    17,
+    13,
+    9,
+    8,
+    10,
+    16,
+    9,
+    11,
+    8,
+    9,
+    3,
+    7,
+    6,
+    15,
+    1
+   ]
+  },
+  "Vessant Nord del Cadí - Moixeró": {
+   "hiverns": 15,
+   "avisos": 106,
+   "bons": 106,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 21,
+   "nevades": 87,
+   "perdudes": 1,
+   "avisos_per_hivern": [
+    11,
+    10,
+    2,
+    4,
+    10,
+    14,
+    7,
+    8,
+    4,
+    6,
+    3,
+    9,
+    6,
+    11,
+    1
+   ]
+  },
+  "Ter - Freser": {
+   "hiverns": 15,
+   "avisos": 145,
+   "bons": 142,
+   "dubtosos": 3,
+   "falsos": 0,
+   "per_atzar_pct": 26,
+   "nevades": 108,
+   "perdudes": 8,
+   "avisos_per_hivern": [
+    17,
+    11,
+    10,
+    7,
+    13,
+    16,
+    9,
+    11,
+    6,
+    8,
+    6,
+    7,
+    8,
+    15,
+    1
+   ]
+  },
+  "Prepirineu": {
+   "hiverns": 15,
+   "avisos": 76,
+   "bons": 76,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 21,
+   "nevades": 56,
+   "perdudes": 1,
+   "avisos_per_hivern": [
+    7,
+    6,
+    0,
+    3,
+    4,
+    14,
+    6,
+    5,
+    5,
+    5,
+    3,
+    5,
+    5,
+    6,
+    2
+   ]
+  },
+  "Tota l'àrea": {
+   "hiverns": 15,
+   "avisos": 306,
+   "bons": 306,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 49,
+   "avisos_per_hivern": [
+    34,
+    30,
+    23,
+    17,
+    19,
+    35,
+    16,
+    17,
+    18,
+    21,
+    8,
+    20,
+    15,
+    28,
+    5
+   ]
+  }
+ },
+ "per_hivern": {
+  "2012-13": {
+   "hiverns": 1,
+   "avisos": 167,
+   "bons": 161,
+   "dubtosos": 5,
+   "falsos": 1,
+   "per_atzar_pct": 38,
+   "nevades": 99,
+   "perdudes": 0
+  },
+  "2013-14": {
+   "hiverns": 1,
+   "avisos": 138,
+   "bons": 131,
+   "dubtosos": 6,
+   "falsos": 1,
+   "per_atzar_pct": 36,
+   "nevades": 81,
+   "perdudes": 0
+  },
+  "2014-15": {
+   "hiverns": 1,
+   "avisos": 98,
+   "bons": 92,
+   "dubtosos": 4,
+   "falsos": 2,
+   "per_atzar_pct": 31,
+   "nevades": 63,
+   "perdudes": 4
+  },
+  "2015-16": {
+   "hiverns": 1,
+   "avisos": 88,
+   "bons": 86,
+   "dubtosos": 2,
+   "falsos": 0,
+   "per_atzar_pct": 28,
+   "nevades": 70,
+   "perdudes": 1
+  },
+  "2016-17": {
+   "hiverns": 1,
+   "avisos": 97,
+   "bons": 92,
+   "dubtosos": 5,
+   "falsos": 0,
+   "per_atzar_pct": 27,
+   "nevades": 71,
+   "perdudes": 1
+  },
+  "2017-18": {
+   "hiverns": 1,
+   "avisos": 161,
+   "bons": 155,
+   "dubtosos": 6,
+   "falsos": 0,
+   "per_atzar_pct": 40,
+   "nevades": 101,
+   "perdudes": 1
+  },
+  "2018-19": {
+   "hiverns": 1,
+   "avisos": 97,
+   "bons": 95,
+   "dubtosos": 2,
+   "falsos": 0,
+   "per_atzar_pct": 27,
+   "nevades": 59,
+   "perdudes": 0
+  },
+  "2019-20": {
+   "hiverns": 1,
+   "avisos": 88,
+   "bons": 88,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 33,
+   "nevades": 60,
+   "perdudes": 3
+  },
+  "2020-21": {
+   "hiverns": 1,
+   "avisos": 87,
+   "bons": 84,
+   "dubtosos": 3,
+   "falsos": 0,
+   "per_atzar_pct": 29,
+   "nevades": 59,
+   "perdudes": 0
+  },
+  "2021-22": {
+   "hiverns": 1,
+   "avisos": 101,
+   "bons": 94,
+   "dubtosos": 7,
+   "falsos": 0,
+   "per_atzar_pct": 28,
+   "nevades": 64,
+   "perdudes": 2
+  },
+  "2022-23": {
+   "hiverns": 1,
+   "avisos": 56,
+   "bons": 55,
+   "dubtosos": 1,
+   "falsos": 0,
+   "per_atzar_pct": 28,
+   "nevades": 36,
+   "perdudes": 2
+  },
+  "2023-24": {
+   "hiverns": 1,
+   "avisos": 101,
+   "bons": 98,
+   "dubtosos": 3,
+   "falsos": 0,
+   "per_atzar_pct": 31,
+   "nevades": 66,
+   "perdudes": 0
+  },
+  "2024-25": {
+   "hiverns": 1,
+   "avisos": 86,
+   "bons": 78,
+   "dubtosos": 8,
+   "falsos": 0,
+   "per_atzar_pct": 36,
+   "nevades": 60,
+   "perdudes": 1
+  },
+  "2025-26": {
+   "hiverns": 1,
+   "avisos": 133,
+   "bons": 133,
+   "dubtosos": 0,
+   "falsos": 0,
+   "per_atzar_pct": 37,
+   "nevades": 92,
+   "perdudes": 1
+  },
+  "2026-27": {
+   "hiverns": 1,
+   "avisos": 16,
+   "bons": 15,
+   "dubtosos": 1,
+   "falsos": 0,
+   "per_atzar_pct": 27,
+   "nevades": 12,
+   "perdudes": 1
+  }
+ }
+}

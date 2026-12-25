@@ -98,7 +98,8 @@ def dates_disponibles(des, fins, totes=False):
 
 
 def fraccio_sense_nuvol(data, c):
-    """Fracció de la regió amb imatge i sense núvol segons SCL: decideix si cal baixar les bandes."""
+    """Fracció de la regió amb imatge i sense núvol segur (classe 9 de l'SCL): decideix si cal baixar les bandes. Les altres classes
+    de núvol poden ser un vel transparent, i això només ho diuen les bandes (motor.es_nuvol)."""
     dins, vist = c['zona'] > 0, np.zeros(c['forma'], bool)
     for t in motor.TESSELES:
         for _, u in motor.escenes_l2a(data, t):
@@ -109,7 +110,7 @@ def fraccio_sense_nuvol(data, c):
                     raise
                 raise motor.SenseImatge("sense el mapa de núvols de l'arxiu") from e
             if scl is not None:
-                vist[r0:r1, q0:q1] |= (scl > 0) & ~motor.es_nuvol(scl)
+                vist[r0:r1, q0:q1] |= (scl > 0) & (scl != 9)
     return float(vist[dins].mean())
 
 
@@ -300,7 +301,7 @@ def timelapse(anys, avui, serie):
                     os.remove(os.path.join(carpeta, f))
         if os.path.exists(os.path.join(D_TL, 'imatges.json')):
             os.remove(os.path.join(D_TL, 'imatges.json'))
-    idx.update({'v': empremta(json.dumps([lim, web.VERSIO_MASCARA]).encode()), 'm': web.VERSIO_MASCARA, 'finestra': FINESTRA, 'mida': [ample // 2, alt // 2], 'mida_hd': [ample, alt], 'limits': lim,
+    idx.update({'v': empremta(json.dumps([lim, web.VERSIO_MASCARA, motor.NUVOL_VERD]).encode()), 'm': web.VERSIO_MASCARA, 'finestra': FINESTRA, 'mida': [ample // 2, alt // 2], 'mida_hd': [ample, alt], 'limits': lim,
                 'fons': 'dades/timelapse/fons.jpg', 'fons_hd': 'dades/timelapse/fons_hd.jpg'})
     zona, _ = neu_punt.rasteritza_zones(web.llegeix(F_ZONES, None), lim, (ample, alt))
     area = neu_punt.area_fila_km2(lim, (ample, alt))[:, None]
@@ -339,7 +340,7 @@ def desa_avui(actual, dies):
     from targeta import mostra_cota
     dies = [d for d in dies if serie_s2.dins_temporada(d['data'])]
     h = serie_s2.habitual(dies, actual['data'], TOTA)
-    web.desa(F_AVUI, {'data': actual['data'], 'actualitzat': actual['actualitzat'], 'habitual': h['pct'] if h else None, 'zones': {
+    web.desa(F_AVUI, {'data': actual['data'], 'actualitzat': actual['actualitzat'], 'habitual': h['pct'] if h and not h['poca'] else None, 'zones': {
         n: {'km2': serie_s2.km2(z['neu_est_ha']), 'pct_nevat': z['pct_nevat'], 'cota': z['cota'] if mostra_cota(z) else None,
             'visible': actual['visible'] if n == TOTA else round(100 - z['pct_sense_dades']),
             'posicio': serie_s2.posicio(dies, actual['data'], n)} for n, z in actual['zones'].items()}})

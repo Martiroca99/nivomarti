@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=de36333b"></script>
+  <script src="i18n/es.js?v=1b3d5148"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <title>¿Hay nieve en Aransa? Mapa del satélite · La nieve en cifras</title>
   <meta name="description" content="¿Hay nieve en Aransa? El mapa de nieve del Sentinel-2 alrededor de la estación (15 de diciembre de 2026). OpenStreetMap solo tiene una pequeña parte de los circuitos y no damos ningún porcentaje.">
@@ -38,7 +38,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=8fea0aa9">
+  <link rel="stylesheet" href="estil.min.css?v=437297f0">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/aransa.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/aransa.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/aransa.html">
@@ -585,7 +585,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="ll-sortir"><a href="es/muntanya.html#aransa"><i class="ll-ic" aria-hidden="true"></i>Peligro de aludes para tu día de salida y dónde mirar la previsión oficial →</a></p>
   <div class="estat" data-xifres><div class="xifra ll-ample"><span class="etiqueta">Kilómetros de circuitos</span><span class="valor">31 km</span><span class="detall"><a href="https://www.aransaesqui.cat/" target="_blank" rel="noopener">web oficial</a></span></div></div>
     <div class="grafics">
-    <div class="grafic"><h3>Visto por el satélite</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Nieve</span><span><i class="ln-clapes"></i>Manchas de nieve</span><span><i class="ln-nuvol"></i>Nube: no se ve</span></p><p class="peu">En azul, la nieve detectada el 15 de diciembre.</p></div>
+    <div class="grafic"><h3>Visto por el satélite</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Nieve</span><span><i class="ln-clapes"></i>Manchas de nieve</span><span class="ln-falta" hidden>Una parte no se ve: nubes o fuera de la imagen</span></p><p class="peu">En azul, la nieve detectada el 15 de diciembre.</p><p class="g-fonts" data-fonts="s2 icgc osm"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0 · © colaboradores de OpenStreetMap (ODbL)</p></div>
   </div>
   <div class="ll-botons"><a class="v3d-obre" href="es/muntanya.html#aransa">Ficha completa →<small>espesor de nieve en la estación más cercana, peligro de aludes, webcam y previsión del Meteocat</small></a><a class="v3d-obre" href="es/neu3d.html#ll=42.4226,1.6362&amp;zm=13.4&amp;p=62">Míralo en 3D<small>gira la montaña y mira dónde queda la nieve en cada vertiente</small></a></div>
   <details class="fd-com"><summary>Cómo lo calculamos</summary><p><b>Los datos de la estación.</b> Cotas, kilómetros y número de pistas publicados por las estaciones, FGC Turisme o Turespaña (temporada 2025-26). Las franjas de «Nieve por altitud» solo incluyen las pistas dibujadas en OpenStreetMap, que en algunas estaciones no están todas.</p></details>
@@ -602,16 +602,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/hidrologia.html">Hidrología nival</a> · <a href="es/com-funciona.html">Cómo funciona</a>
-  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span>; NASA MODIS y VIIRS, Landsat (USGS), ERA5-Land (Copernicus C3S), Meteocat, ICGC, Météo-France y OpenStreetMap · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=193"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
-<script src="punt.js?v=33" defer></script>
+<script src="punt.js?v=37" defer></script>
 <script>window.LLOC = {"tipus": "estacio", "id": "aransa", "nom": "Aransa", "pct": null, "data": "2026-12-15", "lat": 42.4226, "lon": 1.6362, "caixa": [[42.4106, 1.6202], [42.4346, 1.6522]]};</script>
-<script src="raco.js?v=19" defer></script>
-<script src="llocs.js?v=39" defer></script>
-<script src="targeta.js?v=24" defer></script>
+<script src="raco.js?v=21" defer></script>
+<script src="llocs.js?v=43" defer></script>
+<script src="targeta.js?v=25" defer></script>
 </body>
 </html>
