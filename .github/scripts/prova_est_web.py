@@ -234,6 +234,7 @@ def main():
             ok(tit == {'ca': "L'est del Pirineu guanya neu", 'es': 'El este del Pirineo gana nieve', 'en': 'Eastern Pyrenees gain snow'}[l], l + ': el titular parla de l\'est', tit)
             ok(str(VELL.day) in t and re.search(r'\b%d (dies|días|days)' % (NOU + dt.timedelta(days=2) - VELL).days, t), l + ': la frase diu de quin dia és la resta i quants dies fa', t)
             ok(text(pg, '[data-avis-dada]') == '', l + ': sense franja groga: la frase ja diu l\'antiguitat', text(pg, '[data-avis-dada]'))
+            pg.p.wait_for_function("() => document.querySelector('#avanc-clima.amb-barra')")      # la barra arriba amb la comparació de temporades, després de les xifres
             b0 = barra(pg, l + ' (tot)')
             for z in (TER, ALTRA, tot, TER, ALTRA, TER):          # de pressa, sense esperar
                 tria(z)
