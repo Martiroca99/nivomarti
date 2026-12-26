@@ -3,6 +3,8 @@
 // els punts de sortida més lògics (primer la ruta clàssica, si n'hi ha). Qui fa servir el mòdul
 // rep els dos punts a onTria(inici, desti) i hi calcula la ruta (encaminador, ruta-encaminador.js).
 //
+// El destí pot ser un cim o també un refugi, un coll, un poble… (els mateixos llocs que les sortides; els cims, primer).
+//
 // Dades (es carreguen només quan s'obre un camp):
 //   dades/rutes/sortides_osm.json  punts de sortida d'OSM (aparcaments, estacions, colls, pobles…)
 //   dades/refugis.json              refugis (OSM)
@@ -30,6 +32,8 @@
     aparcament: 'Aparcament', tren: 'Estació de tren', esqui: 'Estació d\'esquí', bus: 'Parada d\'autobús', coll: 'Coll', poble: 'Poble',
     paratge: 'Paratge', lloc: 'Lloc', inici: 'Inici de ruta clàssica', refugi: 'Refugi', cim: 'Cim', gps: 'La teva posició'
   };
+  // Mots que diuen quina mena de lloc és, encara que el nom d'OSM no els porti («aparcament espot»)
+  var MOTS = { aparcament: ['aparcament', 'parking', 'parquing'], tren: ['estacio', 'tren'], esqui: ['estacio', 'esqui'], bus: ['parada', 'autobus'], refugi: ['refugi'], coll: ['coll'], poble: ['poble'] };
   var IC = {
     cim: '<path d="M3 19 10 7l4 6 2-3 5 9z"/><path d="m8.2 10 1.8 1.6L11.6 10"/>',
     refugi: '<path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
@@ -99,15 +103,18 @@
     for (var i = 0; i < qs.length; i++) {
       var millor = 0;
       for (var j = 0; j < item.toks.length && millor < 4; j++) { var e = encaix(qs[i], item.toks[j]); if (e > millor) { millor = e; } }
+      if (!millor && qs[i].length >= 4 && (MOTS[item.tipus] || []).some(function (t) { return t.indexOf(qs[i]) === 0; })) { millor = 1; }
+      if (!millor && qs.length > 1 && MOTS.aparcament.indexOf(qs[i]) >= 0) { continue; }   // «espot aparcament»: si el lloc no és un aparcament, també val
       if (!millor) { return 0; }
       s += millor;
     }
     if (item.claus.some(function (c) { return c.indexOf(frase) === 0; })) { s += 3; }
+    if (item.clau === frase) { s += 1; }   // «espot»: el poble abans que l'estació d'esquí
     return s + item.boost;
   }
 
   // =================== DADES ===================
-  var D = { base: '', prom: {}, sortides: null, cims: null, rutes: null };
+  var D = { base: '', prom: {}, sortides: null, cims: null, destins: null, rutes: null };
   function json(u) { return fetch(D.base + u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   function una(clau, u) { return D.prom[clau] || (D.prom[clau] = json(u).catch(function (e) { delete D.prom[clau]; throw e; })); }
   function item(o) {
@@ -213,6 +220,21 @@
     });
   }
 
+  // Destins: els cims i, darrere, els llocs de les sortides (refugis, colls, pobles…). Són còpies: un lloc que és l'inici d'una
+  // ruta clàssica no n'és el final. Un aparcament només hi surt si no hi ha res més amb el mateix nom a la vora.
+  function carregaDestins() {
+    if (D.destins) { return Promise.resolve(D.destins); }
+    return Promise.all([carregaCims(), carregaSortides().catch(function () { return null; })]).then(function (r) {
+      if (!r[1]) { return r[0]; }   // sense els llocs, es pot continuar buscant cims
+      if (D.destins) { return D.destins; }
+      var ESP = { refugi: 1, coll: 0.5 };
+      D.destins = r[0].concat(r[1].map(function (s) {
+        return item({ nom: s.nom, lat: s.lat, lon: s.lon, alt: s.alt, tipus: s.tipus === 'inici' ? 'lloc' : s.tipus, acces: s.acces, id: s.id, alies: s.alies, boost: ESP[s.tipus] || (s.tipus === 'aparcament' ? -0.5 : 0) });
+      }));
+      return D.destins;
+    });
+  }
+
   // Altitud d'un punt que no la porta (relleu Copernicus GLO-30, com ruta.js)
   var REL = { idx: null, peces: {} };
   function altRelleu(lat, lon) {
@@ -259,7 +281,8 @@
     });
   }
   function propostes(cim) {
-    return Promise.all([carregaSortides(), carregaRutes()]).then(function (r) {
+    var alt = cim.alt != null ? null : altRelleu(cim.lat, cim.lon).then(function (a) { if (a != null) { cim.alt = a; } });
+    return Promise.all([carregaSortides(), carregaRutes(), alt]).then(function (r) {
       var sortides = r[0], rutes = r[1];
       var classiques = (cim.rutes || []).map(function (id) { for (var i = 0; i < rutes.length; i++) { if (rutes[i].id === id) { return rutes[i]; } } return null; })
         .filter(Boolean);   // en l'ordre de rutes.json (Puigmal: primer des de Núria)
@@ -267,12 +290,12 @@
         var d = dist(s, cim);
         if (d > RADI_MAX || d < 150) { return false; }
         if (classiques.some(function (ru) { return dist(ru.ini, s) < 400; })) { return false; }   // ja hi és com a ruta clàssica
-        return s.alt == null || s.alt < cim.alt;
+        return s.alt == null || cim.alt == null || s.alt < cim.alt;
       });
       var senseAlt = cands.filter(function (s) { return s.alt == null; }).slice(0, 4);
       return Promise.all(senseAlt.map(function (s) { return altRelleu(s.lat, s.lon).then(function (a) { if (a != null) { s.alt = a; } }); })).then(function () {
-        var l = cands.filter(function (s) { return s.alt == null || s.alt < cim.alt; }).map(function (s) {
-          var dr = dist(s, cim) * FACTOR_RECTA, dz = s.alt == null ? null : cim.alt - s.alt;
+        var l = cands.filter(function (s) { return s.alt == null || cim.alt == null || s.alt < cim.alt; }).map(function (s) {
+          var dr = dist(s, cim) * FACTOR_RECTA, dz = s.alt == null || cim.alt == null ? null : cim.alt - s.alt;
           return { p: s, dist: dr, puja: dz, t: tempsDin(dr, dz == null ? 0 : dz) + (dz == null ? 1 : 0) };
         });
         // Els 12 més ràpids en línia recta es tornen a mirar amb el perfil del relleu sobre la recta: un aparcament alt
@@ -309,7 +332,7 @@
     cont.innerHTML =
       '<div class="rd-camps">' +
       camp('inici', 'Punt de sortida', 'Aparcament, poble, refugi, coll…', 'punt') +
-      camp('desti', 'Cim o destí', 'Puigmal, Pica d\'Estats, Montardo…', 'cim') +
+      camp('desti', 'Cim o destí', 'Puigmal, Montardo, refugi de la Restanca…', 'cim') +
       '</div>' +
       '<button type="button" class="rd-gps" id="rd' + n + '-gps">' + svg('gps') + '<span>Comença on soc</span></button>' +
       '<div class="rd-propostes" id="rd' + n + '-prop" hidden></div>' +
@@ -337,7 +360,7 @@
     ['inici', 'desti'].forEach(function (qui) {
       var inp = el(qui), llista = el(qui + '-llista'), esb = inp.parentNode.querySelector('.rd-esborra');
       var C = camps[qui] = { qui: qui, inp: inp, llista: llista, esb: esb, res: [], actiu: -1, obert: false, gen: 0 };
-      function carrega() { return qui === 'desti' ? carregaCims() : carregaSortides(); }
+      function carrega() { return qui === 'desti' ? carregaDestins() : carregaSortides(); }
       inp.addEventListener('focus', function () {
         carrega().then(function () { if (document.activeElement === inp) { busca(C); } }, function () { mostraAvis('No s\'han pogut carregar els llocs. Torna-ho a provar.'); });
         if (window.innerWidth < 700 && inp.getBoundingClientRect().top > window.innerHeight * 0.35) {
@@ -399,7 +422,7 @@
       var qs = tokens(q), frase = norm(q);
       if (qs.length > 1) { var sense = qs.filter(function (t) { return !STOP[t]; }); if (sense.length) { qs = sense; } }
       if (!qs.length) { return Promise.resolve(qui === 'desti' ? perDefecteCims() : perDefecteSortides()); }
-      var font = qui === 'desti' ? D.cims : D.sortides;
+      var font = qui === 'desti' ? D.destins || D.cims : D.sortides;
       var l = [];
       for (var i = 0; i < font.length; i++) { var s = puntua(font[i], qs, frase); if (s) { l.push([s, font[i]]); } }
       l.sort(function (a, b) { return b[0] - a[0] || (b[1].alt || 0) - (a[1].alt || 0); });
@@ -445,7 +468,7 @@
     function pintaLlista(C, q) {
       var res = C.res;
       if (!res.length) {
-        C.llista.innerHTML = '<li class="rd-buit" role="presentation">' + (q ? 'Cap lloc coincideix. Prova amb una altra paraula.' : 'Escriu el nom d\'un lloc.') + '</li>';
+        C.llista.innerHTML = '<li class="rd-buit" role="presentation">' + (q ? 'Cap lloc coincideix. Prova amb una altra paraula o marca\'l al mapa amb «Dibuixa la ruta».' : 'Escriu el nom d\'un lloc.') + '</li>';
       } else {
         C.llista.innerHTML = res.map(function (r, i) {
           var ic = r.ruta ? 'ruta' : (r.p.tipus === 'inici' ? 'ruta' : r.p.tipus);
@@ -555,7 +578,18 @@
     }
     gpsBt.addEventListener('click', gps);
 
+    // Destí posat des de fora (la fitxa d'un lloc): si és a la llista, el mateix punt (amb la seva ruta clàssica, si en té)
+    function posaDesti(ll) {
+      return carregaDestins().catch(function () { return []; }).then(function (l) {
+        var millor = null, dm = 200;
+        l.forEach(function (c) { var d = dist(c, ll), igual = c.clau === norm(ll.nom); if (d < dm && (igual || (c.tipus === ll.tipus && d < 60))) { dm = igual ? d / 10 : d; millor = c; } });
+        if (sel.inici) { esborra(camps.inici); }
+        tria(camps.desti, { p: millor || item({ nom: ll.nom, lat: ll.lat, lon: ll.lon, alt: ll.alt, tipus: ll.tipus || 'lloc' }) }, false);
+      });
+    }
+
     return {
+      posaDesti: posaDesti,
       inici: function () { return sel.inici ? copia(sel.inici.punt, sel.inici.ruta) : null; },
       desti: function () { return sel.desti ? copia(sel.desti.punt) : null; },
       neteja: function () { esborra(camps.inici); esborra(camps.desti); mostraAvis(''); }

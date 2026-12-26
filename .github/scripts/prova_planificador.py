@@ -9,10 +9,15 @@ Errors trobats el 26-12-2026 que no han de tornar:
   - amb poca cobertura, l'enllaç d'una ruta compartida obria el mapa sense el botó de pantalla completa i s'enduia el dit;
   - al full, l'eix del perfil no començava a 0 i els trams de 30° sortien a ratlles;
   - al full en castellà i anglès, el nom d'una ruta dibuixada i els problemes d'allaus sortien en català;
+  - amb poca cobertura, el que es tocava abans que arribés ruta.js o el relleu (dibuixar, l'exemple, una traça) no feia res;
+  - el destí només trobava cims (ni refugis, ni colls, ni pobles) i des d'una fitxa no es podia anar al planificador;
+  - dibuixant amb el mapa a tota la pantalla no es veia la distància ni es podia desfer o analitzar, i en tancar-lo la pàgina saltava;
+  - una traça pujada només donava el temps amb esquís, i el full no portava el temps;
+  - les carreteres locals del topogràfic de l'ICGC es veien en verd fosforit;
   - la rosa de neu d'una zona de l'est deia la data i les xifres de la imatge vella, i l'avís de dada antiga no canviava de lloc.
 Les fonts externes es tallen: només es prova el que és nostre.
 
-python3 .github/scripts/prova_planificador.py   (cal: pip install playwright && playwright install chromium)
+python3 .github/scripts/prova_planificador.py [cas…]   (cal: pip install playwright && playwright install chromium)
 """
 import concurrent.futures
 import functools
@@ -96,11 +101,23 @@ def ruta(p, base, cap):
         pg.wait_for_function(falta, timeout=15000)
     except Exception:
         cap('en moure el mapa, els pendents no arriben a la part nova')
+    # El temps es pot demanar a peu, i el full porta el mateix
+    esqui = pg.locator('#ruta-temps').inner_text()
+    pg.locator('#ruta-temps-d .ruta-act').click()
+    peu, det = pg.locator('#ruta-temps').inner_text(), pg.locator('#ruta-temps-d').inner_text()
+    if not det.startswith('A peu') or 'esquís' not in det:
+        cap('el temps no canvia a peu (%s, %s): %s' % (esqui, peu, det))
     with pg.context.expect_page(timeout=15000) as nova:
         pg.locator('#ruta-full').click()
     f = nova.value
-    f.wait_for_function("() => window.Chart && document.querySelector('canvas') && Chart.getChart(document.querySelector('canvas'))", timeout=20000)
-    g = f.evaluate("() => { const c = Chart.getChart(document.querySelector('canvas')); return [c.scales.x.min, c.data.datasets.length, !!JSON.parse(localStorage.getItem('full-sortida')).pend]; }")
+    f.wait_for_function("() => window.Chart && document.querySelector('.perfil canvas') && Chart.getChart(document.querySelector('.perfil canvas'))", timeout=20000)
+    g = f.evaluate("() => { const c = Chart.getChart(document.querySelector('.perfil canvas')); return [c.scales.x.min, c.data.datasets.length, !!JSON.parse(localStorage.getItem('full-sortida')).pend]; }")
+    t = f.locator('.xifres').inner_text()
+    if peu not in t or 'a peu' not in t:
+        cap('el full no porta el temps a peu (%s): %s' % (peu, t[:200]))
+    files = f.evaluate("() => new Set([...document.querySelectorAll('.xifra')].map((e) => Math.round(e.getBoundingClientRect().top))).size")
+    if files != 1:
+        cap('les xifres del full ocupen %d files' % files)
     if g != [0, 1, True]:
         cap('full de sortida: eix des de %s, %s sèries, capa de pendents %s (han de ser 0, 1 i sí)' % tuple(g))
     bpa = [{'nom_zona': 'Ter-Freser', 'grau_perill_primari': '1', 'databutlleti': '2026-12-26', 'datavalidesabutlleti': '2026-12-28',
@@ -181,6 +198,117 @@ def dates(p, base, cap):
     b.close()
 
 
+def desti(p, base, cap):
+    """Ordinador: destins que no són cims, i de la fitxa d'un cim al planificador."""
+    b, pg = obre(p, base, 1280, 900, cap)
+    pg.goto(base + 'muntanya.html#ruta')
+    camp = pg.locator('#ruta-desti [data-camp=desti] input')
+    camp.click()
+    op = pg.locator('#ruta-desti [data-camp=desti] [role=option]')
+    for text, nom, tipus in (('refugi de la restanca', 'Refugi de la Restanca', 'Refugi'), ('port de la bonaigua', 'Port de la Bonaigua', ''), ('queralbs', 'Queralbs', ''),
+                             ('espot', 'Espot', 'Poble'), ('queralbs parking', 'Queralbs', ''), ('puigmal', 'Puigmal', 'Cim')):
+        camp.fill(text)
+        try:
+            pg.wait_for_function("([n, t]) => { const o = document.querySelector('#ruta-desti [data-camp=desti] [role=option]'); return o && o.querySelector('.rd-nom').textContent === n && o.textContent.includes(t); }",
+                                 arg=[nom, tipus], timeout=15000)
+        except Exception:
+            cap('el destí «%s» no troba «%s»: %s' % (text, nom, op.first.inner_text() if op.count() else 'cap resultat'))
+    camp.fill('')
+    pg.evaluate("() => MuntanyaAPI.mostra(MuntanyaAPI.llocs.find((x) => x.nom === 'Puigmal'))")
+    a = pg.locator('#f-ruta a')
+    a.wait_for(timeout=15000)
+    a.click()
+    pg.wait_for_selector('.rd-prop', timeout=20000)
+    pg.wait_for_timeout(3500)   # la fitxa es torna a col·locar sola durant 3 s: no s'ha d'endur la pàgina amunt
+    nom, dalt = pg.evaluate("() => [document.querySelector('#ruta-desti [data-camp=desti] input').value, document.querySelector('#ruta-desti').getBoundingClientRect().top]")
+    if nom != 'Puigmal' or abs(dalt) > 400:
+        cap('de la fitxa al planificador: destí «%s», i el cercador queda a %d px de dalt' % (nom, dalt))
+    b.close()
+
+
+def lent(p, base, cap):
+    """Mòbil amb poca cobertura: el que es toca abans d'hora es fa quan es pot."""
+    b, pg = obre(p, base, 390, 844, cap)
+    for accio in ('dibuixa', 'traca', 'traca-relleu'):
+        aturat = []
+        peca = '**/ruta.js*' if accio != 'traca-relleu' else '**/dades/relleu/index.json*'
+        pg.context.route(peca, lambda r: aturat.append(r))
+        pg.goto(base + 'muntanya.html', wait_until='commit')
+        pg.wait_for_selector('#ruta-dibuix-barra', state='attached', timeout=30000)
+        if accio == 'traca-relleu':
+            pg.wait_for_function("() => window.planificaFins", timeout=30000)
+        if accio == 'dibuixa':
+            pg.locator('#ruta-dibuixa').click()
+        else:
+            pg.locator('#ruta-fitxer').set_input_files(os.path.join(ARREL, 'dades', 'relleu', 'exemple-nuria-puigmal.gpx'))
+        for _ in range(100):   # fins que la pàgina demana la peça aturada
+            if aturat:
+                break
+            pg.wait_for_timeout(100)
+        if pg.locator('#ruta-rebut').is_hidden():
+            cap('amb poca cobertura, «%s» no diu que s\'ha rebut' % accio)
+        pg.context.unroute(peca)
+        for r in aturat:
+            r.continue_()
+        fet = "() => document.querySelector('#ruta-dibuixa').getAttribute('aria-pressed') === 'true'" if accio == 'dibuixa' else "() => !document.querySelector('#ruta-res').hidden"
+        try:
+            pg.wait_for_function(fet, timeout=20000)
+            pg.wait_for_function("() => document.querySelector('#ruta-rebut').hidden", timeout=5000)
+        except Exception:
+            cap('amb poca cobertura, «%s» tocat abans d\'hora no fa res' % accio)
+    b.close()
+
+
+def gran(p, base, cap):
+    """Mòbil: dibuixar amb el mapa a tota la pantalla, i les carreteres del topogràfic."""
+    b, pg = obre(p, base, 390, 844, cap)
+    pg.goto(base + 'muntanya.html#ruta')
+    pg.locator('#ruta-dibuixa').click()
+    pg.wait_for_selector('#ruta-mapa.rt-dibuixant.mg-pot', timeout=30000)
+    pg.wait_for_timeout(1500)
+    y0 = pg.evaluate('() => scrollY')
+    pg.locator('#ruta-mapa .mg-obre').click()
+    pg.wait_for_selector('#ruta-mapa.mapa-gran .mg-tanca')
+    pg.wait_for_timeout(500)
+    pg.locator('#ruta-mapa .mg-tanca').click()
+    pg.wait_for_timeout(1500)
+    y1 = pg.evaluate('() => scrollY')
+    if abs(y1 - y0) > 5:
+        cap('en tancar el mapa gran, la pàgina salta de %d a %d px' % (y0, y1))
+    pg.locator('#ruta-mapa .mg-obre').click()
+    pg.wait_for_timeout(800)
+    for x, y in ((150, 395), (190, 430), (190, 480)):
+        pg.touchscreen.tap(x, y)
+        pg.wait_for_timeout(500)
+    pg.locator('.rt-tira-d').click()
+    pg.wait_for_function("() => /km.*\\+[\\d.]+/.test(document.querySelector('.rt-tira-t').textContent)", timeout=20000)
+    r = pg.locator('.rt-tira').bounding_box()
+    if r['height'] > 60:
+        cap('la tira per dibuixar fa %d px d\'alt: tapa massa mapa' % r['height'])
+    n = pg.evaluate('() => RutaTraca.estat().punts')
+    if n != 2:
+        cap('desfés, al mapa gran, deixa %d punts (n\'han de quedar 2)' % n)
+    pg.locator('.rt-tira-a').click()
+    pg.wait_for_selector('#ruta-res:not([hidden])', timeout=30000)
+    pg.wait_for_timeout(1500)
+    obert, dalt = pg.evaluate("() => [mapaGran.obert(), document.querySelector('#ruta-mapa').getBoundingClientRect().top]")
+    if obert or not -50 < dalt < 420:
+        cap('després d\'analitzar des del mapa gran, el resultat no es veu (mapa gran obert: %s, mapa a %d px)' % (obert, dalt))
+    # Una rajola de prop amb una carretera del verd de l'ICGC: ha de quedar pintada d'ocre, ni verda ni esborrada
+    verds, ocres = pg.evaluate("""() => new Promise((fet) => {
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+      x.fillStyle = '#e8f0e8'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#19ff00'; x.lineWidth = 6; x.beginPath(); x.moveTo(0, 20); x.lineTo(256, 200); x.stroke();
+      const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9999'; document.body.appendChild(d);
+      const l = new TopoNet(c.toDataURL(), { maxZoom: 18 });
+      l.on('load', () => { const t = d.querySelector('canvas.topo-net'); let v = 0, o = 0;
+        if (t) { const p = t.getContext('2d').getImageData(0, 0, t.width, t.height).data; for (let i = 0; i < p.length; i += 4) { if (p[i + 1] - Math.max(p[i], p[i + 2]) > 40) { v++; } if (p[i] - p[i + 2] > 80) { o++; } } }
+        fet([t ? v : -1, o]); });
+      l.addTo(L.map(d, { center: [42.4, 1.7], zoom: 14 })); })""")
+    if verds or ocres < 500:
+        cap('carreteres del topogràfic: %d píxels verds i %d d\'ocre' % (verds, ocres))
+    b.close()
+
+
 def main():
     srv = Servidor(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -196,7 +324,7 @@ def main():
         return cas.__name__, errors
     mal = 0
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
-        for nom, errors in ex.map(fes, (ruta, cerca, compartida, dates)):
+        for nom, errors in ex.map(fes, [c for c in (ruta, gran, desti, lent, cerca, compartida, dates) if len(sys.argv) < 2 or c.__name__ in sys.argv[1:]]):
             print(('ERROR ' if errors else 'ok    ') + nom)
             for e in errors:
                 print('      ' + e)

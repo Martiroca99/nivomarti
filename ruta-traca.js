@@ -86,7 +86,7 @@
   // S.p: punts de control [[lat, lon]]; S.m: mode de cada tram ('cami' | 'recte'), un menys que punts; S.a: activitat
   var S = { p: [], m: [], a: 'esqui' }, modeNou = 'cami';
   var desfer = [], refer = [];
-  var mapa = null, O = {}, actiu = false, grup = null, UI = null, sel = -1, menu = null, tMenu = 0, carregat = false;
+  var mapa = null, O = {}, actiu = false, grup = null, UI = null, TIRA = null, sel = -1, menu = null, tMenu = 0, carregat = false;
   var marcadors = [], trams = [], arrossega = null;
   var cache = {}, nCache = 0, demanat = {}, perId = {}, seqId = 0, worker = null, workerMort = false, avisos = [];
   var tArr = 0, desn = { puja: null, baixa: null, clau: '' }, tDesn = 0, nDesn = 0, rafPendent = 0, analitzaQuanAcabi = false, nomRuta = null;
@@ -537,6 +537,24 @@
     return { cont: cont, bCami: bCami, bRecte: bRecte, bEsqui: bEsqui, bPeu: bPeu, bDesf: bDesf, bRef: bRef, bInv: bInv, bCer: bCer, bEsb: bEsb, bEnl: bEnl, bAn: bAn,
       dist: xif.querySelector('.rt-dist'), puja: xif.querySelector('.rt-puja b'), baixa: xif.querySelector('.rt-baixa b'), ajuda: ajuda, viu: viu };
   }
+  // El mateix, en una tira prima, quan es dibuixa amb el mapa a tota la pantalla (mòbil): sense això no es veia la distància ni es podia desfer
+  function creaTira() {
+    var c = mapa.getContainer(), t = el('div', 'rt-tira');
+    t.innerHTML = '<span class="rt-tira-t"></span>';
+    var d = el('button', 'rt-tira-d'), a = el('button', 'rt-tira-a');
+    d.type = a.type = 'button'; d.innerHTML = IC.desfes; d.setAttribute('aria-label', 'Desfés'); a.textContent = 'Analitza';
+    t.appendChild(d); t.appendChild(a); c.appendChild(t);
+    L.DomEvent.disableClickPropagation(t); L.DomEvent.disableScrollPropagation(t);
+    d.addEventListener('click', fesDesfer);
+    a.addEventListener('click', function () { if (window.mapaGran) { window.mapaGran.tanca(analitza); } else { analitza(); } });
+    return { t: t.firstChild, d: d, a: a };
+  }
+  function pintaTira(n, ajuda) {
+    if (!TIRA) { return; }
+    TIRA.d.hidden = !n; TIRA.d.disabled = !desfer.length;
+    TIRA.a.hidden = n < 2; TIRA.a.disabled = analitzaQuanAcabi;
+    TIRA.t.textContent = n < 2 || pendents() ? ajuda : km(distancia()) + '\u00a0km' + (desn.puja == null ? '' : ' · +' + nf(Math.round(desn.puja / 10) * 10) + '\u00a0m');
+  }
   function premut(b, si) { b.setAttribute('aria-pressed', si ? 'true' : 'false'); }
   function barra() {
     if (!UI) { return; }
@@ -557,6 +575,7 @@
     else { t = tactil.matches ? 'Arrossega els punts per moure\'ls; el petit d\'un tram n\'afegeix un. Toca\'ls per a més opcions.' : 'Arrossega els punts per moure\'ls o la línia per afegir-hi un punt. Clica un punt o un tram per a més opcions.'; }
     if (pend) { t = (pend === 1 ? 'Calculant 1 tram per camins…' : 'Calculant ' + pend + ' trams per camins…'); }
     else if (avisos.length) { t = avisos[avisos.length - 1]; }
+    pintaTira(n, t);
     if (tactil.matches && !pend && n < 2) { t += ' Mou el mapa amb dos dits.'; }
     if (UI.ajuda.textContent !== t) { UI.ajuda.textContent = t; }
     UI.cont.classList.toggle('rt-calculant', !!pend);
@@ -588,7 +607,7 @@
 
   // ---------- API ----------
   function activa(m, opcions) {
-    if (mapa && mapa !== m) { desactiva(); grup = null; marcadors = []; trams = []; }
+    if (mapa && mapa !== m) { desactiva(); grup = null; TIRA = null; marcadors = []; trams = []; }
     mapa = m; O = opcions || O || {};
     if (!carregat) {
       carregat = true;
@@ -600,6 +619,7 @@
     if (!grup) { grup = L.featureGroup(); }
     grup.addTo(mapa);
     if (O.barra) { UI = creaBarra(O.barra); O.barra.hidden = false; }
+    if (!TIRA) { TIRA = creaTira(); }
     mapa.getContainer().classList.add('rt-dibuixant');
     mapa._rtDblZoom = mapa.doubleClickZoom && mapa.doubleClickZoom.enabled();
     if (mapa._rtDblZoom) { mapa.doubleClickZoom.disable(); }

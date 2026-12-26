@@ -2119,7 +2119,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 @media (max-width: 600px) { .ll-barra { grid-template-columns: 7.6em 1fr 3.6em; gap: 8px; font-size: .8rem; } }
 .ll-eix { font-size: 13px; }
 @media (max-width: 600px) { .ll-altres { grid-template-columns: repeat(auto-fill, minmax(min(max(8.2rem, 34%), 100%), 1fr)); } .ll-altres a { font-size: .84rem; padding: 6px 8px; } }
-#f-pagina a { color: var(--neu); font-weight: 600; text-decoration: none; } #f-pagina a:hover { text-decoration: underline; }
+:is(#f-pagina, #f-ruta) a { color: var(--neu); font-weight: 600; text-decoration: none; } :is(#f-pagina, #f-ruta) a:hover { text-decoration: underline; }
 .ll-altres a { align-items: center; }
 .av-natiu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0 1.1rem; }
 .av-boto { font-size: .95rem; padding: 7px 14px; }
@@ -4274,6 +4274,18 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 .rt-x-d { gap: var(--esp-3); color: var(--suau); }
 .rt-puja, .rt-baixa { display: inline-flex; align-items: center; gap: 2px; }
 .rt-x-d .ic-linia { width: 16px; height: 16px; }
+.ruta-act { display: inline-block; margin-top: 4px; padding: 6px 0; border: 0; background: none; color: var(--neu); font: inherit; font-weight: 600; cursor: pointer; }
+.ruta-act:hover { text-decoration: underline; }
+/* Dibuixar amb el mapa a tota la pantalla: una sola tira prima a dalt (la barra d'eines queda a la pàgina, sota el mapa) */
+.rt-tira { display: none; }
+.mapa-gran.rt-dibuixant > .rt-tira { position: absolute; z-index: 1000; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 520px; padding: 4px 4px 4px 12px; border: 1px solid var(--targeta-vora); border-radius: 12px; background: var(--targeta-b); color: var(--text); font-size: .84rem; line-height: 1.25; box-shadow: 0 2px 10px rgba(0, 0, 0, .2); cursor: default; }
+.rt-tira .rt-tira-t { flex: 1 1 0; min-width: 0; font-variant-numeric: tabular-nums; }
+.rt-tira button { display: inline-grid; place-items: center; flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.rt-tira .rt-tira-d { padding: 0; }
+.rt-tira .rt-tira-a { background: var(--neu); color: #fff; }
+.rt-tira button:disabled { opacity: .45; }
+.rt-tira button[hidden] { display: none; }
 .rt-ajuda { margin: 0; min-height: 1.5em; color: var(--suau); line-height: 1.45; }
 .rt-calculant .rt-ajuda { color: var(--text); }
 .rt-viu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
