@@ -300,7 +300,8 @@ export function crea(ctx) {
     }
     const km = (i) => nf(i * PAS / 1000, 1), r5 = (x) => Math.round(x / 5) * 5;
     function xifres() {
-      const i = Math.round(V.s), p = m[i], g = V.gx && V.gx.s[i];
+      const i = Math.round(V.s), p = m[i], g = V.gx && V.gx.s[i], tram = Math.round(i / 10);
+      if (tram !== V.tram) { V.tram = tram; ctx.dataDe(p); }   // la data de la imatge del lloc on passa, cada 250 m
       hAlt.textContent = p.alt == null ? '–' : nf(Math.round(p.alt / 10) * 10) + '\u00a0m'; hKm.textContent = posa(T.de, km(V.s), km(n - 1));
       let t, mg = '';
       if (V.gko) { t = '–'; mg = T.gko; } else if (!V.gx) { t = '–'; mg = T.calc; } else if (V.gx.fora[i]) { t = '–'; mg = T.fora; } else if (g == null) { t = '–'; mg = T.sensedada; } else if (g < 1) { t = T.sense; } else {

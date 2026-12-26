@@ -35,9 +35,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+  <link rel="modulepreload" href="vendor/maplibre/maplibre-gl.mjs?v=6.22.0">
+  <link rel="preload" as="fetch" href="dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/relleu/index.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/web/serie_ara.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/timelapse/index.json" crossorigin>
+  <link rel="preload" as="fetch" href="andorra/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="arago/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="luchon-navarra/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="catalunya-nord-arieja/dades/actual.json" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
   <link rel="stylesheet" href="estil.min.css?v=13c82826">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <style>/* Brúixola: agulla sencera amb la punta vermella al nord. La de MapLibre, invertida i aixafada per la inclinació, semblava una fletxa cap amunt */
+.n3-escena-caixa .maplibregl-ctrl-group .maplibregl-ctrl-compass .maplibregl-ctrl-icon{filter:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 3.5 18.6 14.5H10.4z' fill='%23ff6b5e'/%3E%3Cpath d='M14.5 25.5 10.4 14.5H18.6z' fill='%23fff'/%3E%3C/svg%3E")}
+@media(max-width:700px){
+/* El text dels botons N E S O també al mòbil: sols, no deien què fan */
+.n3-escena-caixa .n3-controls{align-items:flex-end}.n3-escena-caixa .n3-controls .v3d-mira{flex-wrap:wrap;row-gap:.15rem;max-width:15rem;min-width:0}.n3-escena-caixa .n3-gira{flex:none;white-space:nowrap}
+.n3-escena-caixa .n3-controls .v3d-mira>span{display:block;width:100%;font-size:.74rem;line-height:1.2;white-space:nowrap}
+/* «Carregant…» al mig del mapa quedava sota la barra de l'app: només es veia un quadre fosc */
+.n3-escena-caixa>.v3d-carrega{justify-content:flex-start;padding-top:5.5rem}}
+@media(max-width:360px){.n3-escena-caixa .n3-controls{gap:.25rem}.n3-escena-caixa .n3-controls .v3d-mira{column-gap:.25rem;min-width:140px}}
+</style>
   <style>/* El gruix mesurat a les estacions (neu3d-estacions.js) */
 .n3-est-llegenda[hidden]{display:none}
 .n3-est-llegenda{width:100%;align-items:center}
@@ -758,6 +777,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=91" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=92" onerror="n3SensePrograma()"></script>
 </body>
 </html>
