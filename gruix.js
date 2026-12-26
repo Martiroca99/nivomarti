@@ -96,6 +96,9 @@
     var a = V.apres;
     return [a.z * (Math.min(z / 1000 + (p == null ? a.salt * nord : 0), a.cap) - 2), a.lat * (lat - 42.5), p == null ? 0 : a.pat * (p - 1), a.tpi * t[0], a.tpi * t[1], a.tpi * t[2]];
   }
+  // Sensors que en aquests mesos mesuren l'herba que creix, no la neu: als dies passats ja no hi són (HERBA, scripts/gruix_sensors.py)
+  var HERBA = { CG: [5], DP: [5] };
+  function esHerba(codi, dia) { return (HERBA[codi] || []).indexOf(Number(dia.slice(5, 7))) >= 0; }
   function rampa(pend) { return Math.max(0, Math.min(1, (pend - 10) / 15)); }
   function donants(V, val, sense, mena) {
     return Object.keys(val).filter(function (c) {
@@ -194,7 +197,7 @@
     }
     return function (o) { return mitjanaPunts(aj, o.p, o.lat, o.lon, function (i) { return q < 0 || !o.v || o.v[q].charAt(i) === '1' ? null : G; }); };
   }
-  var nucli = { model24: model24, canvi: canvi, margeCanvi: margeCanvi, xifraCanvi: xifraCanvi, gruixDia: gruixDia, ajusta: ajusta, regional: regional, ajusta6: ajusta6, guany6: guany6, guanys: guanys, punt6: punt6, interval6: interval6, rampa: rampa, llegeixPatro: llegeixPatro, rodo5: rodo5, fora5: fora5 };
+  var nucli = { HERBA: HERBA, esHerba: esHerba, model24: model24, canvi: canvi, margeCanvi: margeCanvi, xifraCanvi: xifraCanvi, gruixDia: gruixDia, ajusta: ajusta, regional: regional, ajusta6: ajusta6, guany6: guany6, guanys: guanys, punt6: punt6, interval6: interval6, rampa: rampa, llegeixPatro: llegeixPatro, rodo5: rodo5, fora5: fora5 };
   if (typeof module !== 'undefined' && module.exports) { module.exports = nucli; return; }
 
   // =================== DADES ===================
@@ -351,7 +354,7 @@
     var X = window.XemaMapa, avui = new Date().toISOString().slice(0, 10);
     return Promise.all([X.carrega(data, 1000), X.carregaAndorra(data).catch(function () { return []; }), X.carregaVeines().catch(function () { return []; }),
       historia(temporada(avui)).catch(function () { return null; }), json(V6)]).then(function (r) {
-      var est = r[0].concat(r[1]).filter(function (e) { return !e.senseDades && !e.vell; }), V = r[4], l = {}, imatge = {};
+      var est = r[0].concat(r[1]).filter(function (e) { return !e.senseDades && !e.vell && !esHerba(e.codi, avui); }), V = r[4], l = {}, imatge = {};
       est.forEach(function (e) { if (V.est[e.codi]) { l[e.codi] = e.gruix; imatge[e.codi] = e.dImg; } });
       // Météo-France publica un cop al dia. Al mapa, algunes hi surten amb un altre codi: es busquen per la posició
       r[2].forEach(function (e) {
