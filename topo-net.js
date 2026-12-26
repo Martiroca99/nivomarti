@@ -1,10 +1,11 @@
-// Mapa topogràfic de l'ICGC per als mapes de «A la muntanya» (tria del lloc, planificador, allaus i simulador).
+// Mapa topogràfic de l'ICGC per als mapes de «A la muntanya» (tria del lloc, planificador, allaus i simulador), la sortida desada i el full A4.
 //   new TopoNet(url, opcions)   com L.tileLayer
 (function () {
   'use strict';
   // Topogràfic de l'ICGC sense el verd fosforit dels senders quan el mapa és lluny (rajoles de nivell ≤ 12): embruta la vista
-  // general. Els píxels d'aquest verd (#19ff00 i les seves vores) s'omplen amb el color dels veïns. De prop (≥ 13) les rajoles
-  // de l'ICGC ja no el porten i es fan servir tal qual. L'ICGC serveix les rajoles amb CORS, així que es poden llegir al canvas.
+  // general. Els píxels d'aquest verd (#19ff00 i les seves vores) s'omplen amb el color dels veïns. De prop (≥ 13) són carreteres
+  // locals, que serveixen per saber fins on s'arriba amb cotxe: no es treuen, es pinten de l'ocre de les altres carreteres (des
+  // del desembre del 2026 les rajoles de l'ICGC també les porten en verd). L'ICGC serveix les rajoles amb CORS: es poden llegir.
   var VERD_FINS = 12;
   function treuVerd(cx, w, h) {
     var d = cx.getImageData(0, 0, w, h), p = d.data, n = w * h, m = new Uint8Array(n), llista = [], i, k;
@@ -37,25 +38,47 @@
     }
     cx.putImageData(d, 0, 0);
   }
+  // El color de cada píxel és una barreja del verd i del que hi ha a sota: es treu la part de verd i s'hi posa la mateixa d'ocre,
+  // i així les vores suaus de la línia i els textos que la creuen queden iguals
+  var VERD = [25, 255, 0], OCRE = [226, 178, 92];
+  function tornaOcre(cx, w, h) {
+    var d = cx.getImageData(0, 0, w, h), p = d.data, n = w * h, m = new Uint8Array(n), llista = [], i, k;
+    function part(q) { return (p[q + 1] - Math.max(p[q], p[q + 2])) / 230; }
+    for (i = 0, k = 0; i < n; i++, k += 4) {
+      if (p[k + 1] > 120 && p[k + 1] - p[k] > 90 && p[k + 1] - p[k + 2] > 90) { m[i] = 1; llista.push(i); }
+    }
+    if (!llista.length) { return; }
+    for (var v = 0; v < 2; v++) {   // la vora suau: fins a dos píxels al voltant
+      llista.slice().forEach(function (i) {
+        [-1, 1, -w, w].forEach(function (o) { var j = i + o; if (j >= 0 && j < n && !m[j] && part(j * 4) > 0.1) { m[j] = 1; llista.push(j); } });
+      });
+    }
+    llista.forEach(function (i) {
+      var q = i * 4, a = Math.min(1, part(q));
+      for (var c = 0; c < 3; c++) { p[q + c] = p[q + c] + a * (OCRE[c] - VERD[c]); }
+    });
+    cx.putImageData(d, 0, 0);
+  }
   // Una sola capa: les rajoles del topogràfic ja són de 512 px i no en calen d'un nivell més (vegeu fonsNitid a comu.js)
   window.TopoNet = L.TileLayer.extend({
     initialize: function (url, op) { L.TileLayer.prototype.initialize.call(this, url, op); if (window.senseRatlles) { window.senseRatlles(this); } },   // comu.js: cap ratlla entre rajoles
     createTile: function (coords, fet) {
-      if (this._getZoomForUrl() > VERD_FINS || !window.HTMLCanvasElement) {
-        return L.TileLayer.prototype.createTile.call(this, coords, fet);
-      }
-      var c = document.createElement('canvas'), im = new Image();
+      var c = document.createElement('canvas'), im = new Image(), neteja = this._getZoomForUrl() > VERD_FINS ? tornaOcre : treuVerd, url = this.getTileUrl(coords);
       c.className = 'topo-net';
       im.crossOrigin = 'anonymous';
       im.onload = function () {
         c.width = im.naturalWidth; c.height = im.naturalHeight;
         var cx = c.getContext('2d', { willReadFrequently: true });
         cx.drawImage(im, 0, 0);
-        try { treuVerd(cx, c.width, c.height); } catch (e) { /* sense permís de lectura: la rajola queda tal qual */ }
+        try { neteja(cx, c.width, c.height); } catch (e) { /* sense permís de lectura: la rajola queda tal qual */ }
         fet(null, c);
       };
-      im.onerror = function (e) { fet(e, c); };
-      im.src = this.getTileUrl(coords);
+      // Sense xarxa, una rajola desada sense CORS no es pot obrir amb crossOrigin: es torna a demanar com una imatge normal
+      im.onerror = function () {
+        im.onerror = function (e) { fet(e, c); };
+        im.removeAttribute('crossorigin'); im.src = url;
+      };
+      im.src = url;
       return c;
     }
   });

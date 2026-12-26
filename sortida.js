@@ -367,7 +367,7 @@
   function pintaMapa(e) {
     if (!V.mapa) {
       V.mapa = L.map('s-mapa', { zoomSnap: 0.5, minZoom: ZMIN - 1, maxZoom: 17 });
-      L.tileLayer(TOPO, { maxNativeZoom: ZMAX, maxZoom: 17, attribution: window.credit('icgc-mapa') }).addTo(V.mapa);
+      new (window.TopoNet || L.TileLayer)(TOPO, { maxNativeZoom: ZMAX, maxZoom: 17, attribution: window.credit('icgc-mapa') }).addTo(V.mapa);
       L.control.scale({ imperial: false }).addTo(V.mapa);
       if (window.Punt) { window.Punt.activa(V.mapa, { fitxa: false }); }
     }
