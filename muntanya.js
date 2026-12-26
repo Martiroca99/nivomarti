@@ -57,7 +57,7 @@
         peu: 'The blue band, or a point below the dashed line, marks the days when the snow line is below {0}: at that altitude more than half the ground is snow-covered.', peuSense: ' The triangles at the top are days with no snow line: snow did not cover half the ground, or only in some altitude bands.' } }
   };
   var LW = W[LANG] || W.ca;
-  function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
+  function fw(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nfl(x) { var k = LW.loc, f = (nfl.c || (nfl.c = {}))[k] || (nfl.c[k] = new Intl.NumberFormat(LW.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function dataL(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }); }

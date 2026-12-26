@@ -213,6 +213,15 @@ def f(t, *a):
     return t
 
 
+MES_DE = r"(?=(?:de (?:gener|febrer|març|maig|juny|juliol|setembre|novembre|desembre)|d(?:'|&#x27;)(?:abril|agost|octubre))\b|[ \u00a0]?%)"
+
+
+def elisio(t):
+    """«la imatge de l'1 de gener» i «l'11 %», no «del 1 de gener» ni «el 11 %», a la pàgina catalana ja feta."""
+    return re.sub(r"\b([Dd]e|[Aa]|[Ee])l (11?)([ \u00a0]?)" + MES_DE,
+                  lambda m: {'e': "l'", 'E': "L'"}.get(m[1], m[1] + " l'") + m[2] + m[3], t)
+
+
 def fa(t, *a):
     """Com f(), amb l'article dels cims de nom femení (la Pica d'Estats, la Tosa d'Alp)."""
     s = f(t, *a)
@@ -384,11 +393,11 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=48" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=49" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
-    return fonts_dades.posa(('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
+    pag = fonts_dades.posa(('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
             '<html lang="%s">\n%s\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '  <base href="%s">\n  %s<title>%s</title>\n  <meta name="description" content="%s">\n  <link rel="canonical" href="%s">\n'
             '  <meta property="og:type" content="website">\n  <meta property="og:locale" content="%s">\n  <meta property="og:site_name" content="%s">\n'
@@ -404,6 +413,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
         P['cap'], '' if cim or scripts is not None else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
         cua if scripts is None else scripts), l)
+    return elisio(pag) if l == 'ca' else pag
 
 
 # =============================== VISTA DES DEL CIM ===============================
@@ -1713,7 +1723,7 @@ TH = {
            'll_ruta': 'Cada casella és una setmana, de novembre a maig, pintada amb la part de la ruta que el satèl·lit veu amb neu. Compten (a la dreta) les setmanes amb almenys el 90\u00a0% de la ruta nevada, en blau fosc.',
            'aria_est': 'Setmanes amb almenys la meitat de les pistes nevades, per temporada: {0}.', 'aria_ruta': 'Setmanes amb almenys el 90\u00a0% de la ruta nevada, per temporada: {0}.',
            'nota_ruta': 'És la continuïtat de la neu vista pel satèl·lit, no l\'estat de la neu ni el perill d\'allaus: consulta el {0} i el {1} de l\'ICGC.',
-           'bpa': 'BPA', 'geo': 'Geoíndex Allaus',
+           'bpa': 'BPA', 'geo': 'Geoíndex d\'allaus',
            'nordic': 'Circuits de nòrdic sovint dins el bosc: sota els arbres el satèl·lit no veu bé la neu, i aquí poden sortir menys setmanes amb neu de les que hi ha hagut.',
            'bosc_ruta': 'Un {0}\u00a0% del traçat és bosc dens: poden sortir menys setmanes amb neu de les que hi ha hagut.',
            'mes': 'Més detalls',
@@ -1738,7 +1748,7 @@ TH = {
            'll_ruta': 'Cada casilla es una semana, de noviembre a mayo, pintada con la parte de la ruta que el satélite ve con nieve. Cuentan (a la derecha) las semanas con al menos el 90\u00a0% de la ruta nevada, en azul oscuro.',
            'aria_est': 'Semanas con al menos la mitad de las pistas nevadas, por temporada: {0}.', 'aria_ruta': 'Semanas con al menos el 90\u00a0% de la ruta nevada, por temporada: {0}.',
            'nota_ruta': 'Es la continuidad de la nieve vista por el satélite, no el estado de la nieve ni el peligro de aludes: consulta el {0} y el {1} del ICGC.',
-           'bpa': 'BPA', 'geo': 'Geoíndex Aludes',
+           'bpa': 'BPA', 'geo': 'Geoíndex de aludes',
            'nordic': 'Circuitos de nórdico a menudo dentro del bosque: bajo los árboles el satélite no ve bien la nieve, y aquí pueden salir menos semanas con nieve de las que ha habido.',
            'bosc_ruta': 'Un {0}\u00a0% del trazado es bosque denso: pueden salir menos semanas con nieve de las que ha habido.',
            'mes': 'Más detalles',

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=af02f491"></script>
+  <script src="i18n/es.js?v=d7baa8a5"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hidrología nival: agua de la nieve por cuencas · La nieve en cifras</title>
@@ -667,7 +667,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <details class="plec plec-mobil" id="c-taula-plec"><summary>Todas las cifras, zona por zona</summary>
   <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
-    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones de Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media del mismo día desde 2000 (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Máximo temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
+    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones del Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media del mismo día desde 2000 (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Máximo temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
     <tbody></tbody></table></div>
   </details>
   <script>(function(){var d=document.getElementById('c-taula-plec'),m=window.matchMedia('(min-width:701px)');function f(){if(m.matches){d.open=true;}}f();if(m.addEventListener){m.addEventListener('change',f);}})();</script>
@@ -722,7 +722,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <thead><tr><th>Fuente</th><th>Para qué sirve aquí</th><th>Detalle</th><th>Desde</th><th>Fiabilidad</th></tr></thead>
     <tbody>
       <tr><td>Superficie nevada<br><small>Sentinel-2</small></td><td>Si hay mucha o poca nieve respecto a las otras temporadas</td><td>30 m, cada imagen sin demasiadas nubes</td><td>2017-18</td><td>Acierta el 87 % de los días en 18 estaciones (<a href="es/validacio.html">validación</a>)</td></tr>
-      <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones de Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021-22</td><td>En las estaciones, el error de la media diaria es ≈ <span id="h-err-md" translate="no">−18 % / +27 %</span> (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 52 % de su volumen total y el 87 % por km² (medianas)</td></tr>
+      <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones del Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021-22</td><td>En las estaciones, el error de la media diaria es ≈ <span id="h-err-md" translate="no">−18 % / +27 %</span> (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 52 % de su volumen total y el 87 % por km² (medianas)</td></tr>
       <tr><td><span class="t-blau">Modelo ERA5-Land</span><br><small>Copernicus / ECMWF</small></td><td>Comparar el agua de ahora con la de los inviernos desde 2000; ritmo de nevadas y fusión</td><td>9 km, diario, unos 5 días de retraso</td><td>2000-01</td><td>Se queda corto de volumen. Sirve para comparar años, aunque algún invierno no concuerda con la mejor estimación (2024-25)</td></tr>
       <tr><td>Embalses<br><small>ACA, datos abiertos</small></td><td>Comparar la nieve con el agua embalsada</td><td>Diario</td><td>–</td><td>Dato oficial</td></tr>
     </tbody></table></div>
@@ -751,13 +751,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=214"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=4" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="hidrologia.js?v=59" defer></script>
+<script src="hidrologia.js?v=60" defer></script>
 </body>
 </html>

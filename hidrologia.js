@@ -35,7 +35,7 @@
   // La conclusió, damunt de cada gràfic: una frase per <span>, perquè el traductor (es/en) les tradueixi senceres
   function conclusio(id, frases) {
     var p = $(id); p.textContent = '';
-    frases.filter(Boolean).forEach(function (t, i) { if (i) { p.appendChild(document.createTextNode(' ')); } var sp = document.createElement('span'); sp.textContent = t; p.appendChild(sp); });
+    frases.filter(Boolean).forEach(function (t, i) { if (i) { p.appendChild(document.createTextNode(' ')); } var sp = document.createElement('span'); sp.textContent = (window.elsDies || String)(t); p.appendChild(sp); });
   }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
@@ -632,11 +632,11 @@
     var fus = anys.map(function (a, i) { var d = ind[i]; return d.complet && d.data_swe_max && d.fi_neu_swe ? [diaTemp(a, d.data_swe_max), diaTemp(a, d.fi_neu_swe)] : null; });
     function etDiaTemp(n) { var d = new Date(2001, 9, 1 + n); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
     graf('g-fusio', {
-      type: 'bar', data: { labels: anys.map(nomTemp), datasets: [{ label: 'Del màxim a la primera baixada del 10\u00a0% del màxim', data: fus, backgroundColor: fosc() ? '#f97316' : '#ea580c', borderRadius: 3, borderSkipped: false }] },
+      type: 'bar', data: { labels: anys.map(nomTemp), datasets: [{ label: 'Del màxim fins que en queda menys del 10\u00a0%', data: fus, backgroundColor: fosc() ? '#f97316' : '#ea580c', borderRadius: 3, borderSkipped: false }] },
       options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { display: false },
           // La temporada en curs encara no té barra: tocar-la donava un error
-          tooltip: { filter: function (x) { return !!x.raw; }, callbacks: { label: function (x) { var d = ind[x.dataIndex]; return ['Pic: ' + dataCat(d.data_swe_max), 'Primera baixada del 10\u00a0% del màxim: ' + dataCat(d.fi_neu_swe), (x.raw[1] - x.raw[0]) + ' dies de fusió' + (d.fusio_mm_dia != null ? ' · ' + nf(d.fusio_mm_dia, 1) + '\u00a0mm/dia' : '')]; } } } },
+          tooltip: { filter: function (x) { return !!x.raw; }, callbacks: { label: function (x) { var d = ind[x.dataIndex]; return ['Pic: ' + dataCat(d.data_swe_max), 'Primer dia amb menys del 10\u00a0% del màxim: ' + dataCat(d.fi_neu_swe), (x.raw[1] - x.raw[0]) + ' dies de fusió' + (d.fusio_mm_dia != null ? ' · ' + nf(d.fusio_mm_dia, 1) + '\u00a0mm/dia' : '')]; } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } },
                   y: { min: 30, max: 300, reverse: true, ticks: { color: s.c, callback: function (v) { return etDiaTemp(v); } }, grid: { color: s.gr },
                     // Marques el dia 1 de cada mes (abans cada 30 dies: «30 des.», «29 gen.»...)
@@ -721,8 +721,8 @@
     // La resposta a la pregunta del títol, amb el mateix criteri que cada fila (ple a partir del 95 %)
     function plens(v) { return CAPACITATS.filter(function (c) { return v >= 0.95 * c[1]; }).length; }
     var p0 = plens(hm3), p1 = maxAnt ? plens(maxAnt) : 0, nE = CAPACITATS.length;
-    conclusio('f-comp', [p0 ? 'La neu d\'ara ompliria ' + p0 + ' d\'aquests ' + nE + ' embassaments, cadascun per separat.' : 'La neu d\'ara no n\'ompliria cap.',
-      p1 === nE ? 'El màxim de la temporada passada els hauria omplert tots ' + nE + ', cadascun per separat.' : p1 ? 'El màxim de la temporada passada n\'hauria omplert ' + p1 + ' de ' + nE + ', cadascun per separat.' : '']);
+    conclusio('f-comp', [p0 ? 'La neu d\'ara ompliria ' + p0 + ' d\'aquests ' + nE + ' embassaments' + (p0 > 1 ? ', cadascun per separat.' : '.') : 'La neu d\'ara no n\'ompliria cap.',
+      p1 === nE ? 'El màxim de la temporada passada els hauria omplert tots ' + nE + ', cadascun per separat.' : p1 ? 'El màxim de la temporada passada n\'hauria omplert ' + p1 + (nE === 11 ? ' d\'' : ' de ') + nE + (p1 > 1 ? ', cadascun per separat.' : '.') : '']);
     // fmtV: la mateixa xifra arrodonida que la targeta de dalt
     $('w-comp').innerHTML = '<div class="m-comp-fila m-comp-neu"><span>❄ Neu d\'ara</span><span class="m-barra"><i style="width:' + (100 * hm3 / max) + '%"></i></span><b>' + fmtV(hm3) + '\u00a0hm³</b></div>' +
       (maxAnt ? '<div class="m-comp-fila m-comp-neu2"><span>❄ Màxim de la temporada passada</span><span class="m-barra"><i style="width:' + (100 * maxAnt / max) + '%"></i></span><b>' + fmtV(maxAnt) + '\u00a0hm³</b></div>' : '') +

@@ -208,7 +208,7 @@
     $('a-setm-frase').textContent = ara && ara.p != null ? 'La setmana ' + elDia('del', dia(ara.d)) + ', el ' + ara.p + '\u00a0% de les temporades tenien més d\'un quart de la zona nevat.' : '';
     $('a-setmanes').innerHTML = setm.map(function (s, k) {
       var p = s.p == null ? 0 : s.p;
-      return '<div class="m-setm' + (k === kAvui ? ' avui' : '') + '" title="Setmana del ' + s.d.getDate() + ' ' + MESOS[s.d.getMonth()] + ': ' + (s.p == null ? 'sense dades' : s.p + '\u00a0% de les temporades') + '" role="img">' +
+      return '<div class="m-setm' + (k === kAvui ? ' avui' : '') + '" title="Setmana ' + elDia('del', s.d.getDate() + ' ' + MESOS[s.d.getMonth()]) + ': ' + (s.p == null ? 'sense dades' : s.p + '\u00a0% de les temporades') + '" role="img">' +
         '<i style="height:' + Math.max(2, p) + '%;background:' + colorNeu(Math.max(6, p) * 0.55, f) + '"></i>' +
         etiquetaMes(s.d) + '</div>';
     }).join('');
