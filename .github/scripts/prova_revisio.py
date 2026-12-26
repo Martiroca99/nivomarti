@@ -282,6 +282,12 @@ def mapa_regions(br, base):
                 p.wait_for_timeout(200)
                 plenes, linies = p.evaluate(TITULAR)
                 ok(all(q > .8 for q in plenes), '%s: el titular queda amb forats: %s' % (on, ' / '.join(linies)))
+                # I a qualsevol altra amplada de mòbil: quan la frase hi cap just, el navegador la pot partir per una altra paraula
+                for ample in range(325, 431, 15) if r == 'arago' else ():
+                    p.set_viewport_size({'width': ample, 'height': mida[1]})
+                    p.evaluate("window.dispatchEvent(new Event('resize'))")
+                    plenes, linies = p.evaluate(TITULAR)
+                    ok(all(q > .8 for q in plenes), '%s, a %d px: el titular queda amb forats: %s' % (on, ample, ' / '.join(linies)))
             p.close()
 
 
