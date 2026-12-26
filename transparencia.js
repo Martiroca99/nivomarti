@@ -13,7 +13,7 @@
     ca: { dada: 'Dada', estat: 'Estat', ultima: 'Última dada', cada: 'Quan toca',
       ok: 'Al dia', tard: 'Va tard', falla: 'No respon', fora: 'Fora de temporada', sense: 'Sense butlletí vigent',
       totOk: 'Totes les dades s\'han actualitzat quan tocava.', tardN: 'Van tard: {0}.', fallaN: 'Ara no responen: {0}.',
-      imatge: 'L\'última imatge clara de Sentinel-2 és {0}.', nuvols: 'El satèl·lit hi ha tornat a passar {0}, però els núvols no deixaven veure prou terreny: no és una fallada.',
+      imatge: 'L\'última imatge clara de Sentinel-2 és {0}.', est: 'A l\'est n\'hi ha una de més nova, {0}.', estDe: 'a l\'est, {0}', nuvols: 'El satèl·lit hi ha tornat a passar {0}, però els núvols no deixaven veure prou terreny: no és una fallada.',
       mirat: 'mirat {0}', imatgeDe: 'imatge {0}', lectura: 'lectura {0}', finsA: 'vàlid fins {0}', setmana: 'setmana {0}', el: 'el {0}', els: 'el {0}', i: ' i el ',
       dia: 'cada dia', set: 'cada setmana', mes: 'cada mes', dir: 'cada mitja hora', bpa: 'cada dia, a l\'hivern',
       n: { neu: 'Superfície i cota de neu (Sentinel-2)', viirs: 'Imatge de cada dia (VIIRS)', llocs: 'Cims, estacions i rutes', clima: 'Clima i tendències (MODIS i ERA5-Land)', aigua: 'Aigua a la neu', time: 'Mapes setmanals (timelapse)', cronica: 'Crònica setmanal', informe: 'Informe mensual', valida: 'Validació amb estacions', xema: 'Gruix a les estacions (Meteocat)', bpa: 'Perill d\'allaus (ICGC)' },
@@ -22,7 +22,7 @@
     es: { dada: 'Dato', estat: 'Estado', ultima: 'Último dato', cada: 'Cuándo toca',
       ok: 'Al día', tard: 'Va tarde', falla: 'No responde', fora: 'Fuera de temporada', sense: 'Sin boletín vigente',
       totOk: 'Todos los datos se han actualizado cuando tocaba.', tardN: 'Van tarde: {0}.', fallaN: 'Ahora no responden: {0}.',
-      imatge: 'La última imagen despejada de Sentinel-2 es {0}.', nuvols: 'El satélite ha vuelto a pasar {0}, pero las nubes no dejaban ver suficiente terreno: no es un fallo.',
+      imatge: 'La última imagen despejada de Sentinel-2 es {0}.', est: 'En el este hay una más reciente, {0}.', estDe: 'en el este, {0}', nuvols: 'El satélite ha vuelto a pasar {0}, pero las nubes no dejaban ver suficiente terreno: no es un fallo.',
       mirat: 'comprobado {0}', imatgeDe: 'imagen {0}', lectura: 'lectura {0}', finsA: 'válido hasta {0}', setmana: 'semana {0}', el: 'el {0}', els: 'el {0}', i: ' y el ',
       dia: 'cada día', set: 'cada semana', mes: 'cada mes', dir: 'cada media hora', bpa: 'cada día, en invierno',
       n: { neu: 'Superficie y cota de nieve (Sentinel-2)', viirs: 'Imagen de cada día (VIIRS)', llocs: 'Cimas, estaciones y rutas', clima: 'Clima y tendencias (MODIS y ERA5-Land)', aigua: 'Agua en la nieve', time: 'Mapas semanales (timelapse)', cronica: 'Crónica semanal', informe: 'Informe mensual', valida: 'Validación con estaciones', xema: 'Espesor en las estaciones (Meteocat)', bpa: 'Peligro de aludes (ICGC)' },
@@ -31,7 +31,7 @@
     en: { dada: 'Data', estat: 'Status', ultima: 'Latest data', cada: 'Expected',
       ok: 'Up to date', tard: 'Late', falla: 'Not responding', fora: 'Out of season', sense: 'No valid bulletin',
       totOk: 'All data were updated on schedule.', tardN: 'Running late: {0}.', fallaN: 'Not responding right now: {0}.',
-      imatge: 'The latest clear Sentinel-2 image is {0}.', nuvols: 'The satellite passed over again {0}, but clouds hid too much of the ground: this is not a failure.',
+      imatge: 'The latest clear Sentinel-2 image is {0}.', est: 'In the east there is a newer one, {0}.', estDe: 'in the east, {0}', nuvols: 'The satellite passed over again {0}, but clouds hid too much of the ground: this is not a failure.',
       mirat: 'checked {0}', imatgeDe: 'image {0}', lectura: 'reading {0}', finsA: 'valid until {0}', setmana: 'week {0}', el: 'from {0}', els: 'on {0}', i: ' and ',
       dia: 'daily', set: 'weekly', mes: 'monthly', dir: 'every half hour', bpa: 'daily, in winter',
       n: { neu: 'Snow cover and snow line (Sentinel-2)', viirs: 'Daily image (VIIRS)', llocs: 'Peaks, resorts and routes', clima: 'Climate and trends (MODIS and ERA5-Land)', aigua: 'Water in the snow', time: 'Weekly maps (time-lapse)', cronica: 'Weekly report', informe: 'Monthly report', valida: 'Validation against stations', xema: 'Snow depth at stations (Meteocat)', bpa: 'Avalanche danger (ICGC)' },
@@ -62,6 +62,10 @@
   function foraTemporada() { var md = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(5); return md > '06-07' && md < '11-15'; }
   function estat(v, max, deTemporada) { var x = ms(v); return x == null ? 'falla' : Date.now() - x <= max ? 'ok' : deTemporada && foraTemporada() ? 'fora' : 'tard'; }
 
+  // Les zones de l'est poden tenir una imatge més nova que la de tot el Pirineu (scripts/est.py): es diuen les dues dates
+  function mesNova(a) { return a.est && a.est.data > a.data ? a.est.data : null; }
+  function imatges(a) { var e = mesNova(a); return f(T.imatgeDe, del(a.data)) + (e ? ' (' + f(T.estDe, del(e)) + ')' : ''); }
+
   // ---------- Estat de les dades ----------
   // Cada fila: [clau, quan toca, promesa de {e: estat, t: text de l'última dada, ...}]. Els marges sumen un temps raonable de
   // retard: 36 h per a les diàries, 9 dies per a les setmanals i 40 per a les mensuals.
@@ -71,10 +75,10 @@
       ['neu', T.dia, Promise.all([json(d + 'actual.json'), json(d + 'passades_s2.json').catch(function () { return {}; })]).then(function (r) {
         var a = r[0], parcials = a.parcials || [];
         var tapades = Object.keys(r[1]).filter(function (k) { return k > a.data && !r[1][k].pendent && r[1][k].visible != null && r[1][k].visible < 0.5 && parcials.indexOf(k) < 0; }).sort();
-        return { e: estat(a.actualitzat, 36 * H), t: f(T.imatgeDe, del(a.data)) + ' · ' + f(T.mirat, quan(a.actualitzat)), imatge: a.data, tapades: tapades };
+        return { e: estat(a.actualitzat, 36 * H), t: imatges(a) + ' · ' + f(T.mirat, quan(a.actualitzat)), imatge: a.data, est: mesNova(a), tapades: tapades };
       })],
       ['viirs', T.dia, json(d + 'modis_diari.json').then(function (a) { var u = a.dies[a.dies.length - 1]; return { e: estat(a.actualitzat, 36 * H, true), t: f(T.imatgeDe, del(u.data)) + ' · ' + f(T.mirat, quan(a.actualitzat)) }; })],
-      ['llocs', T.dia, json(d + 'llocs.json').then(function (a) { return { e: estat(a.generat, 36 * H, true), t: f(T.imatgeDe, del(a.data)) + ' · ' + f(T.mirat, quan(a.generat)) }; })],
+      ['llocs', T.dia, json(d + 'llocs.json').then(function (a) { return { e: estat(a.generat, 36 * H, true), t: imatges(a) + ' · ' + f(T.mirat, quan(a.generat)) }; })],
       ['xema', T.dir, (function () {
         var des = new Date(Date.now() - 2 * D).toISOString().slice(0, 19);
         return json('https://analisi.transparenciacatalunya.cat/resource/nzvn-apee.json?$select=' + encodeURIComponent('max(data_lectura) as d') + '&$where=' + encodeURIComponent("codi_variable='38' AND data_lectura >= '" + des + "'"), 20000)
@@ -117,6 +121,7 @@
       var n = res.neu;
       if (n.imatge) {
         t.push(f(T.imatge, LANG === 'en' ? del(n.imatge) : 'la ' + del(n.imatge)));
+        if (n.est) { t.push(f(T.est, del(n.est))); }
         if (n.tapades.length && n.e === 'ok') { t.push(f(T.nuvols, n.tapades.slice(-3).map(article).join(LANG === 'en' ? ' and ' : LANG === 'es' ? ' y ' : ' i '))); }
       }
       frase.textContent = t.join(' ');
