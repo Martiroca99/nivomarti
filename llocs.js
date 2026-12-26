@@ -105,7 +105,7 @@
   if (gx && L0 && L0.gx) {
     var vaGruix = function () {
       var t = L0.gx.t, val = gx.querySelector('.valor'), det = gx.querySelector('.detall');
-      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt); }).then(function (r) {
+      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.gx.data || L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt); }).then(function (r) {
         var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), dalt = r.grups[r.grups.length - 1];
         var tot = v[v.length - 1] === 0 && v[0] === 0;
         val.textContent = tot ? t.gens : '≈\u00a0' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + '\u00a0cm';
@@ -361,10 +361,10 @@
     };
     fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
       // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res)
-      if (window.partNoVista && window.partNoVista(a)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
+      if (window.partNoVista && window.partNoVista(window.vistaZona(a, L0.zona), window.vistaZona(a, L0.zona) === a ? null : L0.zona)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
       if (a.mapa && a.mapa.capes && window.capaNeu) {
         // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
-        var neu = window.capaNeu(a.mapa, { noms: true, opacity: 0.62, className: 'capa-neu', attribution: window.credit('s2') }).addTo(mapa);
+        var neu = window.capaNeu(window.mapaDeZona(a, L0.zona), { noms: true, opacity: 0.62, className: 'capa-neu', attribution: window.credit('s2') }).addTo(mapa);
         if (window.colorNeuSegonsFons && orto) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
       }
     }).catch(function () {});

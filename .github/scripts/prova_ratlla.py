@@ -21,7 +21,7 @@ import llocs_historia as lh  # noqa: E402
 mal = []
 rutes = llocs.llegeix('dades', 'rutes', 'rutes.json')['rutes']
 zones, actual = llocs.Zones(), llocs.llegeix('dades', 'actual.json')
-data = actual['mapa']['data']
+vista = llocs.Vista(actual)
 
 
 # ---------- la neu d'avui i el porteig
@@ -30,9 +30,11 @@ class SenseGruix:
         return None
 
 
-fora = llocs.neu_de_fora(data)
-ara = llocs.calcula_rutes(llocs.Neu20(actual['mapa']), zones, SenseGruix(), data)
+fora = llocs.neu_de_fora({r['id']: vista.dia(*{m[6] for m in r['mostres'] if m[6]}) for r in rutes}.get)
+ara = llocs.calcula_rutes(llocs.Neu20(vista.mapa), zones, SenseGruix(), vista)
 desat = llocs.llegeix('dades', 'llocs.json')
+for i, c in desat.get('est', {}).get('rutes', {}).items():
+    desat['rutes'][i].update(c)
 n = 0
 for r in rutes:
     capa = fora.get(r['id'])
@@ -41,7 +43,7 @@ for r in rutes:
     vora = [i for i, m in enumerate(r['mostres']) if zones.de(m[1], m[2])['dins'] and capa.pixel(m[1], m[2])
             and llocs.toca_limit(m[1], m[2], zones, 30) and capa.estat(m[1], m[2]) in ('neu', 'clapes')]
     n += len(vora)
-    for nom, estat in (('codi', ara[r['id']]['estat']), ('publicat', desat['rutes'][r['id']]['estat'] if desat['data'] == data else None)):
+    for nom, estat in (('codi', ara[r['id']]['estat']), ('publicat', desat['rutes'][r['id']]['estat'] if desat['rutes'][r['id']].get('data', desat['data']) == ara[r['id']].get('data', vista.data) else None)):
         if estat and any(estat[i] == 's' for i in vora):
             mal.append('%s (%s): a la ratlla surt «sense neu» on la imatge hi veu neu, als metres %s' % (r['id'], nom, [r['mostres'][i][0] for i in vora if estat[i] == 's'][:5]))
 

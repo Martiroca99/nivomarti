@@ -24,7 +24,7 @@
       senseAlt: 'No s\'ha pogut obtenir l\'altitud d\'aquest punt, i sense altitud no se\'n pot calcular la neu ni la cota.', reintenta: 'Torna-ho a provar', puntEst: 'Xifra del terreny del voltant del punt de l\'estació, no de les pistes. ',
       franja: 'A la zona, el {0}\u00a0% del terreny entre {1} i {2}\u00a0m{3} està nevat', orientat: ' orientat a {0}', local: 'en un radi de 500\u00a0m del punt el satèl·lit hi veu un {0}\u00a0% de neu', localTapat: 'en un radi de 500\u00a0m del punt no se sap: els núvols en tapaven el {0}\u00a0%',
       totTapat: 'Els núvols tapaven el {0}\u00a0% de l\'entorn d\'aquest lloc i el terreny de la mateixa altitud i orientació de la zona: no es pot dir si hi ha neu',
-      localI: ', i ', localHi: 'Hi ha neu: ', dubte: ' a la part visible (els núvols en tapaven el {0}\u00a0%)', imatge: '. Imatge Sentinel-2 del {0}', vessants: 'Vessants {0}', vessantsMin: 'vessants {0}',
+      localI: ', i ', localHi: 'Hi ha neu: ', dubte: ' a la part visible (els núvols en tapaven el {0}\u00a0%)', imatge: '. Imatge Sentinel-2 del {0}', dates: 'del {0}; a les zones de l\'est, del {1}', vessants: 'Vessants {0}', vessantsMin: 'vessants {0}',
       punt: 'Punt {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevat no arriba al 50 %', 'no es pot ajustar una cota fiable': 'només passa del 50\u00a0% en algunes franges: no es pot calcular una cota fiable', 'dades insuficients': 'dades insuficients' },
       fr: ['Aquest punt queda fora de la zona que analitzem.', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.', 'Només clapes als racons obacs i a les canals.', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'],
       cota: { titol: 'Cota de neu i {0} ({1}\u00a0m)', linia: 'Cota de neu', sense: 'Sense cota calculable', baix: 'Neu per sota de 1.000\u00a0m', del: { cim: 'del cim', lloc: 'del lloc' },
@@ -36,7 +36,7 @@
       senseAlt: 'No se ha podido obtener la altitud de este punto, y sin altitud no se puede calcular su nieve ni la cota.', reintenta: 'Vuelve a intentarlo', puntEst: 'Cifra del terreno alrededor del punto de la estación, no de las pistas. ',
       franja: 'En la zona, el {0}\u00a0% del terreno entre {1} y {2}\u00a0m{3} está nevado', orientat: ' orientado al {0}', local: 'en un radio de 500\u00a0m del punto el satélite ve un {0}\u00a0% de nieve', localTapat: 'en un radio de 500\u00a0m del punto no se sabe: las nubes tapaban el {0}\u00a0%',
       totTapat: 'Las nubes tapaban el {0}\u00a0% del entorno de este lugar y el terreno de la misma altitud y orientación de la zona: no se puede decir si hay nieve',
-      localI: ', y ', localHi: 'Hay nieve: ', dubte: ' en la parte visible (las nubes tapaban el {0}\u00a0%)', imatge: '. Imagen Sentinel-2 del {0}', vessants: 'Vertientes {0}', vessantsMin: 'vertientes {0}',
+      localI: ', y ', localHi: 'Hay nieve: ', dubte: ' en la parte visible (las nubes tapaban el {0}\u00a0%)', imatge: '. Imagen Sentinel-2 del {0}', dates: 'del {0}; en las zonas del este, del {1}', vessants: 'Vertientes {0}', vessantsMin: 'vertientes {0}',
       punt: 'Punto {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevado no llega al 50\u00a0%', 'no es pot ajustar una cota fiable': 'solo pasa del 50\u00a0% en algunas franjas: no se puede calcular una cota fiable', 'dades insuficients': 'datos insuficientes' },
       fr: ['Este punto queda fuera de la zona que analizamos.', 'La mayor parte del terreno de esta altitud y orientación está nevado.', 'Hay nieve, pero no es continua: cuenta con tramos de roca o hierba.', 'Solo manchas en los rincones umbríos y en las canales.', 'A esta altitud y orientación el terreno está prácticamente pelado.'],
       cota: { titol: 'Cota de nieve y {0} ({1}\u00a0m)', linia: 'Cota de nieve', sense: 'Sin cota calculable', baix: 'Nieve por debajo de 1.000\u00a0m', del: { cim: 'de la cima', lloc: 'del lugar' },
@@ -48,7 +48,7 @@
       senseAlt: 'The altitude of this point could not be obtained, and without it neither its snow nor the snow line can be worked out.', reintenta: 'Try again', puntEst: 'Figure for the ground around the resort\'s point, not for the pistes. ',
       franja: 'In this zone, {0}\u00a0% of the ground between {1} and {2}\u00a0m{3} is snow-covered', orientat: ' facing {0}', local: 'within 500\u00a0m of the point the satellite sees {0}\u00a0% snow', localTapat: 'within 500\u00a0m of the point it is unknown: clouds hid {0}\u00a0% of it',
       totTapat: 'Clouds hid {0}\u00a0% of the surroundings of this place and the ground at the same altitude and aspect in the zone, so we cannot tell whether there is snow',
-      localI: ', and ', localHi: 'There is snow: ', dubte: ' in the visible part (clouds hid {0}\u00a0%)', imatge: '. Sentinel-2 image from {0}', vessants: 'Slopes facing {0}', vessantsMin: '{0}-facing slopes',
+      localI: ', and ', localHi: 'There is snow: ', dubte: ' in the visible part (clouds hid {0}\u00a0%)', imatge: '. Sentinel-2 image from {0}', dates: '{0}; in the eastern zones, {1}', vessants: 'Slopes facing {0}', vessantsMin: '{0}-facing slopes',
       punt: 'Point {0}', textos: { 'el % nevat no arriba al 50 %': 'less than 50\u00a0% is snow-covered', 'no es pot ajustar una cota fiable': 'only some bands exceed 50\u00a0%: no reliable snow line can be computed', 'dades insuficients': 'not enough data' },
       fr: ['This point is outside the area we analyse.', 'Most of the ground at this altitude and aspect is snow-covered.', 'There is snow, but it is patchy: expect stretches of rock or grass.', 'Only patches in shady corners and gullies.', 'At this altitude and aspect the ground is practically bare.'],
       cota: { titol: 'Snow line and {0} ({1}\u00a0m)', linia: 'Snow line', sense: 'No snow line computable', baix: 'Snow below 1,000\u00a0m', del: { cim: 'the summit', lloc: 'this place' },
@@ -176,6 +176,9 @@
   var D = {};             // dades del web: actual, serie, zones
   var mapaTria, mapaLloc, capaMarques, grafPerfil, grafCota, pixels;
   var actual = null, filtre = '';
+  // mapaNeu: la capa de neu, amb les zones de l'est d'una imatge més nova si n'hi ha (actual.est, comu.js vistaZona); actual.zones, també
+  var mapaNeu = null;
+  function diaDe(zona) { var e = actual.est; return e && (e.zones || {})[zona] ? e.data : actual.data; }
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -238,7 +241,7 @@
 
   // ---------- Neu al voltant del punt, llegida de la capa del mapa (píxels blaus) ----------
   function carregaPixels() {
-    var m = actual.mapa; if (!m || !m.capes) { return Promise.resolve(null); }
+    var m = mapaNeu; if (!m || !m.capes) { return Promise.resolve(null); }
     var src = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data);
     // La capa fa 3000 × 1720 píxels: descodificar-la i llegir-ne els 20 MB de píxels costava ~200 ms del fil principal al
     // mòbil lent, just quan s'havia de pintar la fitxa. Es fa en un treballador (mateixos píxels); si no es pot, com abans.
@@ -261,7 +264,7 @@
     return ambImatge(src);
   }
   function ambImatge(src) {
-    var m = actual.mapa;
+    var m = mapaNeu;
     return new Promise(function (ok) {
       var im = new Image();
       im.onload = function () {
@@ -342,9 +345,9 @@
     mapaTria = L.map('m-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
     var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapaTria);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, vel gris (comu.js)
-    var neuTria = actual.mapa && actual.mapa.capes ? capaNeu(actual.mapa).addTo(mapaTria) : null;
+    var neuTria = mapaNeu && mapaNeu.capes ? capaNeu(mapaNeu).addTo(mapaTria) : null;
     if (window.opcioOrto) { window.opcioOrto(mapaTria, topo, neuTria); }   // topogràfic o ortofoto (comu.js)
-    mapaTria.fitBounds(actual.mapa ? actual.mapa.limits : [[42.1, 0.64], [42.86, 2.41]]);
+    mapaTria.fitBounds(mapaNeu ? mapaNeu.limits : [[42.1, 0.64], [42.86, 2.41]]);
     capaMarques = L.layerGroup().addTo(mapaTria);
     mapaTria.on('click', function (e) {
       // Amb el dit, un toc a tocar d'una marca (24 px) obre la marca i no un punt lliure del costat
@@ -434,7 +437,7 @@
     history.replaceState(null, '', ll.id ? '#' + ll.id : '#punt=' + ll.lat.toFixed(4) + ',' + ll.lon.toFixed(4));
     try { localStorage.setItem('muntanya', location.hash); } catch (e) {}
     // El meu racó (raco.js): l'estrella de la fitxa; si aquest lloc ja és el racó, se'n desa la xifra d'avui per a la portada
-    racoAra = { t: 'lloc', id: ll.id || null, hash: ll.id ? null : location.hash, tipus: ll.tipus, nom: $('f-nom').textContent, pct: av.pct, data: actual.data, zona: z.dins ? z.nom : null, lat: ll.lat, lon: ll.lon, alt: ll.sensealt ? null : ll.alt };
+    racoAra = { t: 'lloc', id: ll.id || null, hash: ll.id ? null : location.hash, tipus: ll.tipus, nom: $('f-nom').textContent, pct: av.pct, data: diaDe(z.nom), zona: z.dins ? z.nom : null, lat: ll.lat, lon: ll.lon, alt: ll.sensealt ? null : ll.alt };
     if (window.Raco) { window.Raco.actualitza(racoAra); if (!pintaRaco) { pintaRaco = window.Raco.boto($('f-raco'), function () { return racoAra; }); } else { pintaRaco(); } }
 
     // Lluny de les zones (Andorra, Aragó, França): sense xifra pròpia, tampoc no s'hi ensenya la cota, els gràfics ni la confiança de la zona del costat
@@ -449,7 +452,7 @@
     if (av.franja != null) { exp += fw(LW.franja, Math.round(av.franja), nfl(fb), nfl(fb + 100), ll.or ? fw(LW.orientat, LW.or[ll.or]) : ''); }
     if (av.local) { exp += (av.franja != null ? LW.localI : LW.localHi) + fw(LW.local, Math.round(av.local.neu)) + (av.local.dubte > 10 ? fw(LW.dubte, Math.round(av.local.dubte)) : ''); }
     if (av.tapat) { exp = av.franja != null ? exp + LW.localI + fw(LW.localTapat, Math.round(av.tapat)) : fw(LW.totTapat, Math.round(av.tapat)); }
-    $('f-explica').textContent = ll.sensealt ? LW.senseAlt + ' ' : lluny ? LW.fr[0] : exp + fw(LW.imatge, LANG === 'ca' ? dataCat(actual.data) : dataL(actual.data));
+    $('f-explica').textContent = ll.sensealt ? LW.senseAlt + ' ' : lluny ? LW.fr[0] : exp + fw(LW.imatge, LANG === 'ca' ? dataCat(diaDe(z.nom)) : dataL(diaDe(z.nom)));
     if (ll.sensealt) {
       var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'm-comparteix'; bt.textContent = LW.reintenta;
       bt.addEventListener('click', function () { triaPunt(ll.lat, ll.lon); }); $('f-explica').appendChild(bt);
@@ -460,7 +463,7 @@
     $('f-confianca').hidden = av.pct == null;
     if (window.confianca) {
       var za = (actual.zones || {})[z.dins ? z.nom : "Tota l'àrea"];
-      window.confianca(actual.data, za && za.pct_sense_dades != null ? 100 - za.pct_sense_dades : actual.visible, !z.dins).pinta($('f-confianca'));
+      window.confianca(z.dins ? diaDe(z.nom) : actual.data, za && za.pct_sense_dades != null ? 100 - za.pct_sense_dades : actual.visible, !z.dins).pinta($('f-confianca'));
     }
 
     // Cota
@@ -505,6 +508,7 @@
   var actualLloc = null, aturaRealinea = function () {};   // en reobrir l'últim lloc la pàgina es queda a dalt
   window.llocMuntanya = function () { return actualLloc; };
   window.actualMuntanya = function () { return actual; };
+  window.mapaMuntanya = function () { return actual && window.mapaDeZona(actual, actualLloc && actualLloc.av && actualLloc.av.zona && actualLloc.av.zona.nom); };   // per desar el lloc (sortida.js)
 
   function mapaDelLloc(ll) {
     if (!mapaLloc) {
@@ -516,15 +520,17 @@
       if (window.mascaraAmbit) { window.mascaraAmbit(mapaLloc, D.zones); }   // fora de les zones, el fons en gris (comu.js)
       var capes = {};
       // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms (a 0,85 el blau ho tapava tot)
-      if (actual.mapa && actual.mapa.capes) { capes['Neu detectada'] = capaNeu(actual.mapa, 0.62).addTo(mapaLloc); }
+      if (mapaNeu && mapaNeu.capes) { capes['Neu detectada'] = capaNeu(mapaNeu, 0.62).addTo(mapaLloc); }
       L.control.layers({ 'Topogràfic (ICGC)': topo, 'Topogràfic gris (ICGC)': gris, 'Ortofoto (ICGC)': orto }, capes, { collapsed: true }).addTo(mapaLloc);
       mapaLloc.capaLloc = L.layerGroup().addTo(mapaLloc);
       if (window.Punt) { window.Punt.activa(mapaLloc); }
       $('f-3d').addEventListener('click', function () {
         var l = actualLloc; if (l && window.Punt) { window.Punt.obre3d(l.lat, l.lon, { nom: l.tipus === 'punt' ? '' : l.nom }); }
       });
-      $('f-data-mapa').textContent = actual.mapa ? dataLlarga(actual.mapa.data) : '–';   // «7 de desembre»: sense abreviatura, la frase ja acaba amb punt
     }
+    var zMapa = ll.av && ll.av.zona && ll.av.zona.nom, falta = document.querySelector('#fitxa .llegenda-neu .ln-falta');
+    if (falta) { falta.hidden = !(window.partNoVista && window.partNoVista(actual, zMapa)); }       // la del lloc: només si falta a la seva zona
+    $('f-data-mapa').textContent = actual.mapa ? dataLlarga(diaDe(ll.av && ll.av.zona && ll.av.zona.nom)) : '–';   // «7 de desembre»: sense abreviatura, la frase ja acaba amb punt
     mapaLloc.capaLloc.clearLayers();
     L.circle([ll.lat, ll.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapaLloc.capaLloc);
     L.circleMarker([ll.lat, ll.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#f97316', fillOpacity: 1 }).addTo(mapaLloc.capaLloc);
@@ -767,7 +773,7 @@
       : fw({ ca: 'A les pistes hi ha neu al {0}\u00a0% · pàgina de l\'estació →', es: 'En las pistas hay nieve en el {0}\u00a0% · página de la estación →', en: 'Snow on {0}\u00a0% of the pistes · resort page →' }[LANG], c.pct == null ? '–' : nfl(c.pct));
     a.setAttribute('translate', 'no');
   }
-  var llP = json('dades/llocs.json').then(function (d) { LL = d; pintaLlocs(); if (actualLloc) { paginaLloc(actualLloc); } }).catch(function () {});
+  var llP = json('dades/llocs.json').then(function (d) { LL = window.llocsVista(d); pintaLlocs(); if (actualLloc) { paginaLloc(actualLloc); } }).catch(function () {});
 
   // ---------- Rànquing ----------
   function ranquing() {
@@ -840,12 +846,19 @@
 
   // ---------- Arrencada ----------
   var serieP = null;
-  function carregaSerie() { serieP = serieP || dadesNeu.serie().then(function (d) { D.serie = d; return d; }); return serieP; }
+  function carregaSerie() { serieP = serieP || dadesNeu.serie().then(function (d) {
+    var e = actual.est;   // la temporada d'una zona de l'est arriba fins a la seva imatge
+    return (D.serie = e ? Object.assign({}, d, { dies: d.dies.concat({ data: e.data, zones: e.zones }) }) : d);
+  }); return serieP; }
   Promise.all([json('dades/actual.json'), json('dades/zones.geojson')]).then(function (r) {
     actual = r[0]; D.zones = r[1];
+    var est = actual.est;
+    mapaNeu = est && est.mapa || actual.mapa;
+    if (est) { actual = Object.assign({}, actual, { zones: Object.assign({}, actual.zones, est.zones) }); }
     // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res), com a la portada
-    if (window.partNoVista && window.partNoVista(actual)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
-    $('m-data-sat').textContent = dataCat(actual.data);
+    if (window.partNoVista && (window.partNoVista(actual) || est && Object.keys(est.zones).some(function (z) { return window.partNoVista(actual, z); }))) { document.querySelector('.m-llegenda .ln-falta').hidden = false; }
+    $('m-data-sat').textContent = est ? fw(LW.dates, dataLlarga(actual.data), dataLlarga(est.data)) : dataCat(actual.data);
+    if (est) { noTrad('m-data-sat'); }
     return carregaPixels();
   }).then(function () {
     LLOCS.forEach(function (x) { x.av = avalua(x); });

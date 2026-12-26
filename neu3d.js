@@ -1410,7 +1410,7 @@ const MESOS_L = { es: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', '
 const dataL = (iso) => { const p = String(iso).slice(0, 10).split('-'), d = Number(p[2]), m = Number(p[1]) - 1; return MESOS_L[LANG] ? d + ' ' + MESOS_L[LANG][m] : dataCat(iso); };
 const nfL = (x) => Number(x).toLocaleString(LANG === 'en' ? 'en-GB' : LANG === 'es' ? 'es-ES' : 'ca-ES', { maximumFractionDigits: 0, useGrouping: Math.abs(x) >= 1000 || LANG !== 'es' });
 let llocsCims = null, popCim = null, tocCim = 0;
-const carregaLlocs = () => { if (!llocsCims) { llocsCims = json('dades/llocs.json').catch(() => null); } return llocsCims; };
+const carregaLlocs = () => { if (!llocsCims) { llocsCims = json('dades/llocs.json').then(window.llocsVista).catch(() => null); } return llocsCims; };
 // La pàgina del cim que és aquest punt (les coordenades de dades/llocs.json són els cims d'OpenStreetMap)
 function fitxaDe(d, lat, lon) {
   if (!d || !d.cims) { return null; }
@@ -1448,7 +1448,7 @@ async function obreCim(f) {
   // Mateixa data que la resta de xifres d'avui: la de la pàgina del cim si en té, si no la de la capa d'avui
   // (els cims d'una altra regió, la de la seva imatge)
   const and = !L && await regioDe(lat, lon); if (toc !== tocCim) { return; }
-  const data = L && d.data ? d.data : and ? and.data : E.avuiData;
+  const data = L && d.data ? L.data || d.data : and ? and.data : E.avuiData;
   let estat = L ? (L.cim || null) : 'pendent';
   const el = document.createElement('div'); el.className = 'n3-cim';
   let gruix = null;
