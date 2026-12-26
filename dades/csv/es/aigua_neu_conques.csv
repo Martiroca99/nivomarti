@@ -23,7 +23,7 @@
 #   ref_gruix_cm: espesor medio en las estaciones XEMA de referencia (cm)
 #   n_estacions: estaciones de referencia con dato
 # Notas: Estimación BETA, no validada; ver https://laneuenxifres.cat/es/hidrologia.html.
-# Notas: NO USAR swe, gruix_cm ni ref_gruix_cm anteriores al 15-11-2021: el espesor de las estaciones está en mm y se leyó en cm. neu_km2, vist y era5 son correctos.
+# Notas: Antes del 15-11-2021 la serie está incompleta: el espesor se corrigió (mm a cm) el 22-12-2026, pero faltan muchas semanas, a menudo las de más nieve. Que falte una semana no significa que no hubiera nieve. No calcules máximos ni medias de temporada.
 # Celda vacía = sin dato.
 data,temporada,zona_id,zona,area_km2,neu_km2,vist,qualitat,swe_mm,swe_hm3,gruix_cm,era5_swe_mm,era5_swe_hm3,ref_gruix_cm,n_estacions
 2016-10-15,2016,tot,Tota l'àrea,3741.5,141.0,0.453,C,0.2,0.8,5.7,0.1,0.35,6.0,3

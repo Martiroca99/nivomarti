@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=58763750"></script>
+  <script src="i18n/es.js?v=a65ac929"></script>
   <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -949,7 +949,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li>Sentinel-2 pasa cada 5 días (más a menudo en la mitad este del Pirineo catalán, donde se solapan dos órbitas), pero muchos días están cubiertos de nubes: solo se usan los días con al menos la mitad del área visible, y entre dos imágenes los gráficos unen los puntos.</li>
     <li>El «% de lo habitual» se calcula siempre con Sentinel-2 y las temporadas desde 2017, y es el mismo en toda la web (portada, ficha de cada zona, Clima y tendencias, crónica y tarjeta para compartir). MODIS, con menos detalle pero con temporadas desde 2000, solo sirve para situar la temporada entre las demás, sin dar un porcentaje propio.</li>
     <li>El satélite ve si hay nieve, no cuánta: el espesor de nieve de esta web sale de las estaciones, y entre estaciones solo es una estimación.</li>
-    <li>La cota del 50 % solo se da cuando hay suficiente nieve (≥ 2 % de la superficie) y el ajuste es bueno (R² ≥ 0,7). Si ninguna franja llega al 50 %, se muestra la cota donde empieza la nieve (primera franja con un 20 % nevado).</li>
+    <li>La cota del 50 % solo se da cuando hay suficiente nieve (≥ 2 % de la superficie) y el ajuste es bueno (R² ≥ 0,7). Si ninguna franja llega al 50 %, se muestra la cota donde empieza la nieve (primera franja con un 20 % nevado). Si más de la mitad de la nieve está por debajo de esa cota, no se da ninguna: solo hay nieve a rodales.</li>
   </ul>
     </details>
   </div>
@@ -981,7 +981,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><button type="button" class="boto-csv" data-csv="diari" data-select="csv-temporada">Nieve diaria</button>
       <select id="csv-temporada" aria-label="Temporada"><option value="totes">Todas las temporadas</option></select>
       <span>% nevado (MODIS), albedo, agua en la nieve, nieve caída y fusión (ERA5-Land) e isoterma de 0 °C (XEMA), día a día.</span> <span><b>Atención:</b> desde 2024-25, de noviembre a febrero el % nevado sale de VIIRS, porque MODIS veía nieve falsa en las vertientes umbrías. La serie sin corregir está en <code>clima/viirs/AAAA.json</code>.</span></li>
-    <li><button type="button" class="boto-csv" data-csv="swe">Agua en la nieve por cuenca</button> <span>Estimación semanal de alta resolución desde 2016 (Sentinel-2 + XEMA), con ERA5-Land para comparar. No uses los datos anteriores al 15 de noviembre de 2021: el espesor de las estaciones está en milímetros y se leyó en centímetros. Esas temporadas no salen en la web.</span></li>
+    <li><button type="button" class="boto-csv" data-csv="swe">Agua en la nieve por cuenca</button> <span>Estimación semanal de alta resolución desde 2016 (Sentinel-2 + XEMA), con ERA5-Land para comparar. Antes del 15 de noviembre de 2021 la serie está incompleta: el espesor se corrigió (de milímetros a centímetros) el 22 de diciembre de 2026, pero faltan muchas semanas, a menudo las de más nieve. Que falte una semana no significa que no hubiera nieve. No calcules con ellos máximos ni medias de temporada.</span></li>
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Parejas satélite-estación</a> <span>Todas las comparaciones de la <a href="es/validacio.html">validación</a> con el espesor de nieve de la XEMA.</span> <span>El espesor está siempre en centímetros; hasta el 22 de diciembre de 2026, el anterior al 15 de noviembre de 2021 salía en milímetros.</span></li>
   </ul>
   <p class="nota-grafic">Los valores de la temporada en curso son provisionales.</p>

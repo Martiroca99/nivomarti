@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=2b9f9bb3"></script>
+  <script src="i18n/en.js?v=9f2ec221"></script>
   <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -949,7 +949,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li>Sentinel-2 passes every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap), but many days are cloudy: only days with at least half of the area visible are used, and between two images the charts join the points.</li>
     <li>The “% of normal” is always calculated with Sentinel-2 and the seasons since 2017, and it is the same across the whole site (home page, zone card, Climate and trends, report and share card). MODIS, less detailed but with seasons since 2000, only places the season among the others, without a percentage of its own.</li>
     <li>The satellite sees whether there is snow, not how much: the snow depth on this site comes from the stations, and between stations it is only an estimate.</li>
-    <li>The 50 % snow line is only given when there is enough snow (≥ 2 % of the area) and the fit is good (R² ≥ 0.7). If no band reaches 50 %, the altitude where snow starts is shown instead (first band with 20 % snow cover).</li>
+    <li>The 50 % snow line is only given when there is enough snow (≥ 2 % of the area) and the fit is good (R² ≥ 0.7). If no band reaches 50 %, the altitude where snow starts is shown instead (first band with 20 % snow cover). If more than half of the snow lies below that altitude, none is given: there are only patches.</li>
   </ul>
     </details>
   </div>
@@ -981,7 +981,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><button type="button" class="boto-csv" data-csv="diari" data-select="csv-temporada">Daily snow</button>
       <select id="csv-temporada" aria-label="Season"><option value="totes">All seasons</option></select>
       <span>% snow-covered (MODIS), albedo, snow water, snowfall and melt (ERA5-Land) and 0 °C isotherm (XEMA), day by day.</span> <span><b>Note:</b> since 2024-25, from November to February the snow-covered % comes from VIIRS, because MODIS was seeing false snow on shaded slopes. The uncorrected series is in <code>clima/viirs/AAAA.json</code>.</span></li>
-    <li><button type="button" class="boto-csv" data-csv="swe">Snow water by basin</button> <span>Weekly high-resolution estimate since 2016 (Sentinel-2 + XEMA), with ERA5-Land for comparison. Do not use the data from before 15 November 2021: station snow depth there is in millimetres and was read as centimetres. Those seasons are not shown on the site.</span></li>
+    <li><button type="button" class="boto-csv" data-csv="swe">Snow water by basin</button> <span>Weekly high-resolution estimate since 2016 (Sentinel-2 + XEMA), with ERA5-Land for comparison. Before 15 November 2021 the series is incomplete: snow depth was corrected (millimetres to centimetres) on 22 December 2026, but many weeks are missing, often the snowiest ones. A missing week does not mean there was no snow. Do not compute season maxima or means from it.</span></li>
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Satellite-station pairs</a> <span>All the <a href="en/validacio.html">validation</a> comparisons against XEMA snow depth.</span> <span>Snow depth is always in centimetres; until 22 December 2026, values from before 15 November 2021 were in millimetres.</span></li>
   </ul>
   <p class="nota-grafic">Values for the current season are provisional.</p>
