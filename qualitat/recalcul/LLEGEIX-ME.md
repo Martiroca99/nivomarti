@@ -112,7 +112,7 @@ núvol i no es publica. Amb menys del 45 % del bosc dens a la vista no es jutja:
 | Andorra | 480 -> 466 | 14 | 0,28-0,74 | 0,23 (26-I-2026, nevada) |
 | Aragó | 237 -> 232 | 5 | 0,34-0,68 | 0,16 (8-II-2025, nevada) |
 | Catalunya Nord i Arieja | 370 -> 369 | 1 | 0,51 | 0,21 (15-I-2021, amb vel) |
-| Luchon a Navarra | 204 -> 202 | 2 | 0,44-0,54 | @@M@@ |
+| Luchon a Navarra | 204 -> 202 | 2 | 0,44-0,54 | 0,16 (25-I-2023, amb vel) |
 
 Primer es van mirar tots els dies amb la imatge L2A a 160 m (a la Catalunya Nord i a Luchon-Navarra, bona part només si passaven del 40 % nevat),
 i els de mediana més alta, amb la imatge L1C a 20 m, que és la que fa servir la regla.
