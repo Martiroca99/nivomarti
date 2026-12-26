@@ -3,6 +3,7 @@
 sobre un vel fosc) i, quan es va treure del web, encara quedava dins de les imatges ja fetes. Ús: python3 .github/scripts/prova_sense_ocre.py"""
 import glob
 import os
+import re
 import sys
 
 import numpy as np
@@ -32,5 +33,9 @@ for f in fitxers:
     if q > MAX:
         errors += 1
         print('ERROR: %s té un %.1f %% d\'ocre' % (os.path.basename(f), 100 * q))
+for f in ('full-zona.js', 'index.html', 'panell.html', 'comu.js'):      # i cap text no parla d'un color que ja no hi és
+    if re.search(r"\ben ocre\b|\bin ochre\b", open(os.path.join(ARREL, f), encoding='utf-8').read(), re.I):
+        errors += 1
+        print('ERROR: %s encara parla de l\'ocre' % f)
 print('%d mapes, %d errors' % (len(fitxers), errors))
 sys.exit(1 if errors else 0)
