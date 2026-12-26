@@ -215,7 +215,7 @@
   function fila(it, mq, i, agrupat) {
     var p = pctDe(it);
     var dia = p == null ? '' : diaDe(it);
-    var pill = p == null ? '' : '<span class="cr-pct" title="' + esc(T.nevat + (dia ? ', ' + dia : '')) + '"><span class="cr-px"><i style="--p:' + Math.max(0, Math.min(100, p)) + '%"></i>' + nf(p) + ' % ' + T.curt + '</span>' +
+    var pill = p == null ? '' : '<span class="cr-pct" title="' + esc(T.nevat + (dia ? ', ' + dia : '')) + '"><span class="cr-px"><i style="--p:' + Math.max(0, Math.min(100, p)) + '%"></i>' + nf(p) + '\u00a0% ' + T.curt + '</span>' +
       (dia ? '<span class="cr-dia">' + dia + '</span>' : '') + '</span>';
     return '<a class="cr-r" role="option" id="cr-o' + i + '" aria-selected="false" href="' + esc(it.href) + '" data-u="' + esc(it.u) + '">' +
       '<span class="cr-ic cr-' + it.t + '">' + SVG(IC[it.t] || IC.pagina) + '</span>' +
