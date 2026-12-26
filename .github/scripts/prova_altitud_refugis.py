@@ -9,12 +9,18 @@ from pathlib import Path
 
 ARREL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ARREL / 'scripts'))
-from refugis_osm import ALT_CORREGIDA  # noqa: E402
+from refugis_osm import ALT_CORREGIDA as PER_OSM, NOM_CORREGIT  # noqa: E402
+
+ALT_CORREGIDA = {NOM_CORREGIT.get(k, k): v for k, v in PER_OSM.items()}      # refugis.json ja porta el nom corregit
 
 osm = {(r[1], r[2]): r for r in json.loads((ARREL / 'dades/refugis.json').read_text(encoding='utf-8'))['refugis']}
 js = (ARREL / 'muntanya.js').read_text(encoding='utf-8')
 llocs = re.findall(r"\['ref-([\w-]+)', .*?, 'refugi', ([\d.]+), ([\d.]+), (\d+),", js)
 mal, iguals, fetes = [], 0, set()
+# Els noms corregits (Bassa d'Oles, Cortals de l'Ingla...) són els mateixos a la llista i a refugis.json, i el d'OSM no hi torna
+for vell, bo in NOM_CORREGIT.items():
+    if not any(r[0] == bo for r in osm.values()) or bo not in js.replace("\\'", "'") or any(r[0] == vell for r in osm.values()):
+        mal.append('%s: ha de dir «%s» a muntanya.js i a refugis.json' % (vell, bo))
 for idl, lat, lon, alt in llocs:
     r = osm.get((float(lat), float(lon)))
     if r and r[0] in ALT_CORREGIDA:

@@ -53,6 +53,7 @@ T = {
         'g_temp_peu_est': '% del terreny nevat a la zona, ponderat amb l\'altitud i l\'orientació de cada punt de les pistes, a cada imatge Sentinel-2. Ombra fosca: terç central de les {0}; ombra clara: de la temporada amb menys neu a la que més; línies fines: cada temporada; línia discontínua: la mitjana.',
         'g_aquesta': 'aquesta temporada', 'g_mitjana': 'mitjana', 'g_terc': 'el més habitual', 'g_rang': 'de la que menys a la que més', 'g_any': 'cada temporada',
         'pos': 'En aquesta data, és la {0} temporada amb més neu de les {1} que es poden comparar des del {2}.', 'pos_1': 'En aquesta data, és la temporada amb més neu de les {1} que es poden comparar des del {2}.',
+        'pos_m': 'En aquesta data, és la {0} temporada amb menys neu de les {1} que es poden comparar des del {2}.', 'pos_0': 'En aquesta data hi ha tan poca neu com en {0} de les altres {1} temporades que es poden comparar des del {2}.',
         'pos_n': 'En aquesta data, és la temporada amb menys neu de les {1} que es poden comparar des del {2}.', 'pos_ext': ' {5}, {4}\u00a0%; les altres, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
         'tip_any': 'temporada {0}', 'tip_rang': ' · altres anys {0}–{1}\u00a0%',
         'g_alt': 'Neu per altitud a les pistes', 'g_alt_peu': 'Part de les pistes amb neu a cada franja de 200\u00a0m (imatge del {0}).', 'g_alt_poques': 'poques dades',
@@ -109,6 +110,7 @@ T = {
         'g_temp_peu_est': '% del terreno nevado en la zona, ponderado con la altitud y la orientación de cada punto de las pistas, en cada imagen Sentinel-2. Sombra oscura: tercio central de las {0}; sombra clara: de la temporada con menos nieve a la que más; líneas finas: cada temporada; línea discontinua: la media.',
         'g_aquesta': 'esta temporada', 'g_mitjana': 'media', 'g_terc': 'lo más habitual', 'g_rang': 'de la que menos a la que más', 'g_any': 'cada temporada',
         'pos': 'En esta fecha, es la {0} temporada con más nieve de las {1} que se pueden comparar desde {2}.', 'pos_1': 'En esta fecha, es la temporada con más nieve de las {1} que se pueden comparar desde {2}.',
+        'pos_m': 'En esta fecha, es la {0} temporada con menos nieve de las {1} que se pueden comparar desde {2}.', 'pos_0': 'En esta fecha hay tan poca nieve como en {0} de las otras {1} temporadas que se pueden comparar desde {2}.',
         'pos_n': 'En esta fecha, es la temporada con menos nieve de las {1} que se pueden comparar desde {2}.', 'pos_ext': ' {5}, {4}\u00a0%; las demás, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
         'tip_any': 'temporada {0}', 'tip_rang': ' · otros años {0}–{1}\u00a0%',
         'g_alt': 'Nieve por altitud en las pistas', 'g_alt_peu': 'Parte de las pistas con nieve en cada franja de 200\u00a0m (imagen del {0}).', 'g_alt_poques': 'pocos datos',
@@ -165,6 +167,7 @@ T = {
         'g_temp_peu_est': '% of snow-covered ground in the zone, weighted by the altitude and aspect of each point of the pistes, at each Sentinel-2 image. Dark shading: middle third of the {0}; light shading: from the least to the snowiest season; thin lines: each season; dashed line: the mean.',
         'g_aquesta': 'this season', 'g_mitjana': 'mean', 'g_terc': 'most usual', 'g_rang': 'from least to most snow', 'g_any': 'each season',
         'pos': 'On this date, it is the {0} snowiest of the {1} seasons since {2} that can be compared.', 'pos_1': 'On this date, it is the snowiest of the {1} seasons since {2} that can be compared.',
+        'pos_m': 'On this date, it is the {0} least snowy of the {1} seasons since {2} that can be compared.', 'pos_0': 'On this date there is as little snow as in {0} of the other {1} seasons since {2} that can be compared.',
         'pos_n': 'On this date, it is the least snowy of the {1} seasons since {2} that can be compared.', 'pos_ext': ' {5}, {4}\u00a0%; the others range from {3}\u00a0% ({2}) to {1}\u00a0% ({0}).',
         'tip_any': '{0} season', 'tip_rang': ' · other years {0}–{1}\u00a0%',
         'g_alt': 'Snow by altitude on the pistes', 'g_alt_peu': 'Share of the pistes with snow in each 200\u00a0m band (image of {0}).', 'g_alt_poques': 'little data',
@@ -215,7 +218,7 @@ def fa(t, *a):
     s = f(t, *a)
     for nom in ('Pica ', 'Tosa '):
         s = s.replace(' al ' + nom, ' a la ' + nom).replace(' el ' + nom, ' la ' + nom)
-    return s
+    return s.replace(') (', ', ')      # «Vulturó (Cadí) (2.648 m)»: un sol parèntesi
 
 
 def de_nom(t, nom, l):
@@ -381,7 +384,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=47" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=48" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
@@ -424,6 +427,28 @@ TV = {
 }
 
 
+NOM_CURT = 20      # lletres que hi caben a la banda del cel (VISTA_CSS)
+VISTA_CSS = '<style>.ll-vista .lv-marc{--lv-banda:134px}</style>'
+GENERIC_CIM = re.compile(r"^(?:Pic|Puig|Tuc|Tuca|Tossal|Tossa|Cap|Cim|Pointe|Roc|Turó) (?:(?:de la|de les|de|dels|del|deth|dera|des|du) |(?:de l|d)['’])(?=\S)")
+MOT_FLUIX = {'de', 'del', 'dels', 'la', 'les', 'el', 'els', 'des', 'deth', 'dera', 'du', 'i', 'o', 'era', 'eth', 'en'}
+
+
+def etiqueta_cim(nom):
+    """L'etiqueta d'un cim a la vista: si no hi cap, sense el genèric («Pic de la Serrera» → «Serrera») i, si encara és llarg,
+    tallat entre mots. El nom sencer és al títol de l'etiqueta. Abans quedaven «Pic de la Ser…», que no deien quin cim era."""
+    if len(nom) <= NOM_CURT:
+        return nom
+    curt = GENERIC_CIM.sub('', re.sub(r' \([^)]*\)$', '', nom))
+    curt = curt[0].upper() + curt[1:]
+    if len(curt) <= NOM_CURT:
+        return curt
+    mots = curt.split(' ')
+    while len(mots) > 1 and (len(' '.join(mots)) > NOM_CURT - 1 or mots[-1].lower() in MOT_FLUIX):
+        mots.pop()
+    tros = ' '.join(mots)
+    return (tros if len(tros) < NOM_CURT else tros[:NOM_CURT - 1]) + '…'
+
+
 def vista_cim(r, l, idd, c):
     """La panoràmica des del cim, si scripts/panorama.py n'ha fet les imatges. Les imatges es carreguen en apropar-s'hi (llocs.js)."""
     base = os.path.join(ARREL, 'dades', 'panorama', idd)
@@ -441,7 +466,7 @@ def vista_cim(r, l, idd, c):
             continue
         km_ = ('%.1f' % n['km']).replace('.', ',' if l != 'en' else '.') if n['km'] < 10 else str(int(round(n['km'])))
         tit = '%s · %s\u00a0m · %s' % (n['n'], nf(n['a'], l), f(t['km'], km_))
-        nom = n['n'] if len(n['n']) <= 14 else n['n'][:13].rstrip() + '…'      # més llarg, la banda del mòbil (86 px) el tallava
+        nom = etiqueta_cim(n['n'])
         txt = '<span class="lv-t"><b>%s</b><i>%s</i></span>' % (e(nom), nf(n['a'], l))
         st = 'left:%.3f%%;--y:%.2f' % (n['x'], n['y'])
         if n.get('f') and n['f'] in r['cims']:
@@ -452,7 +477,7 @@ def vista_cim(r, l, idd, c):
                     for i, x in enumerate(t['rumbs'])) + '<span class="lv-rumb lv-card" style="left:100%">N</span>'
     v = r['data']
     return ('<figure class="ll-vista" id="vista" data-pano="dades/panorama/%s" data-v="%s" data-inici="%s">'
-            '<h3>%s</h3>'
+            '<h3>%s</h3>' + VISTA_CSS +
             '<div class="lv-marc" tabindex="0" role="group" aria-label="%s"><div class="lv-tira" style="width:calc(var(--lv-h) * %d / %d)">'
             '<img class="lv-terra" alt="" width="%d" height="%d" decoding="async"><img class="lv-blanc" alt="" width="%d" height="%d" decoding="async">'
             '<i class="lv-nuvol"></i>%s<div class="lv-rumbs">%s</div></div></div>'
@@ -747,9 +772,14 @@ def frase_posicio(h, l, data):
         return ''
     t = T[l]
     n = h['n'] + 1
-    k = 'pos_1' if h['posicio'] == 1 else 'pos_n' if h['posicio'] == n else 'pos'
     nom = lambda a: '%d-%02d' % (int(a), (int(a) + 1) % 100)
-    txt = f(t[k], ordinal(h['posicio'], l), n, h['des_de']) + f(t['pos_ext'], nom(h['max'][1]), nf(h['max'][0], l), nom(h['min'][1]), nf(h['min'][0], l), nf(h['avui'], l), data_el(data, l, True))
+    if h.get('iguals') and h['avui'] < h['mitjana'] and h['avui'] == h['min'][0]:      # empatada a baix de tot (0 % com altres anys): cap lloc no seria cert
+        txt = f(t['pos_0'], h['iguals'], h['n'], h['des_de'])
+    elif 3 * h['posicio'] > 2 * n and h['posicio'] < n:      # al terç de baix es compta des de baix: «la 2a amb menys neu», no «la 7a amb més neu de les 8»
+        txt = f(t['pos_m'], ordinal(n + 1 - h['posicio'], l), n, h['des_de'])
+    else:
+        txt = f(t['pos_1' if h['posicio'] == 1 else 'pos_n' if h['posicio'] == n else 'pos'], ordinal(h['posicio'], l), n, h['des_de'])
+    txt += f(t['pos_ext'], nom(h['max'][1]), nf(h['max'][0], l), nom(h['min'][1]), nf(h['min'][0], l), nf(h['avui'], l), data_el(data, l, True))
     return '<p class="ll-posicio">%s</p>' % e(txt)
 
 
@@ -922,11 +952,11 @@ def jsonld_breadcrumb(l, carpeta, nom, url):
 # la imatge és loading=lazy dins d'un element amagat). CSS en línia: la pàgina es fa cada dia i no depèn d'estil.css?v=.
 FOTO_T = {
     'ca': {'font': 'Imatge Sentinel-2 en color real', 'del': 'del', 'vella': 'les xifres són del {0}',
-           'expl': 'de terreny nevat entre {0} i {1}\u00a0m ({2})', 'local': ' i al voltant del cim', 'mes': 'Totes les dades', 'alt': 'Imatge Sentinel-2 en color real de {0}, {1}'},
+           'expl': 'de terreny nevat entre {0} i {1}\u00a0m ({2})', 'local': ' i al voltant del cim', 'mes': 'Totes les dades', 'alt': 'Imatge Sentinel-2 en color real: {0}, {1}'},
     'es': {'font': 'Imagen Sentinel-2 en color real', 'del': 'del', 'vella': 'las cifras son del {0}',
-           'expl': 'de terreno nevado entre {0} y {1}\u00a0m ({2})', 'local': ' y alrededor de la cima', 'mes': 'Todos los datos', 'alt': 'Imagen Sentinel-2 en color real de {0}, {1}'},
+           'expl': 'de terreno nevado entre {0} y {1}\u00a0m ({2})', 'local': ' y alrededor de la cima', 'mes': 'Todos los datos', 'alt': 'Imagen Sentinel-2 en color real: {0}, {1}'},
     'en': {'font': 'Sentinel-2 true-colour image', 'del': 'of', 'vella': 'the figures are from {0}',
-           'expl': 'snow-covered ground between {0} and {1}\u00a0m ({2})', 'local': ' and around the summit', 'mes': 'All the data', 'alt': 'Sentinel-2 true-colour image of {0}, {1}'},
+           'expl': 'snow-covered ground between {0} and {1}\u00a0m ({2})', 'local': ' and around the summit', 'mes': 'All the data', 'alt': 'Sentinel-2 true-colour image: {0}, {1}'},
 }
 
 FOTO_CSS = ('<style>header .ll-foto,header .ll-heroi{display:none}'
@@ -1313,7 +1343,7 @@ TR = {
         'rutes': "Rutes d'esquí de muntanya", 'title': 'Neu a la ruta {0}', 'h2': 'Hi ha neu a la ruta {0}?',
         'desc': "Hi ha neu a la ruta {0}? {P} del recorregut nevat segons el Sentinel-2 el {1}, i on es calcen els esquís.",
         'sub': "Esquí de muntanya · {0} → {1}\u00a0m · {2}", 'tec': "Neu sobre el traçat segons l'última imatge clara del satèl·lit Sentinel-2 · es revisa cada dia",
-        'fr': ['Ruta amb neu de cap a peus', 'Neu a bona part de la ruta', 'Poca neu a la ruta', 'Ruta gairebé sense neu'],
+        'fr_gairebe': 'Neu a la major part de la ruta', 'fr': ['Ruta amb neu de cap a peus', 'Neu a bona part de la ruta', 'Poca neu a la ruta', 'Ruta gairebé sense neu'],
         'expl': "Part del recorregut amb neu (neu = 1, clapes = ½; els trams sota núvols no compten), segons la imatge Sentinel-2 del {0}.",
         'calca0': 'T\'hi calçaries els esquís a la sortida mateix: la neu hi és continuada.', 'calca': 'T\'hi calçaries els esquís cap als {0}\u00a0m, a {1}\u00a0km de la sortida: d\'allà en amunt la neu és continuada.',
         'calca_talls': 'T\'hi calçaries els esquís cap als {0}\u00a0m, a {1}\u00a0km de la sortida, però més amunt torna a haver-hi trams sense neu ({2}\u00a0% del que queda de ruta).',
@@ -1348,7 +1378,7 @@ TR = {
         'rutes': 'Rutas de esquí de montaña', 'title': 'Nieve en la ruta {0}', 'h2': '¿Hay nieve en la ruta {0}?',
         'desc': '¿Hay nieve en la ruta {0}? {P} del recorrido nevado según el Sentinel-2 el {1}, y dónde se calzan los esquís.',
         'sub': 'Esquí de montaña · {0} → {1}\u00a0m · {2}', 'tec': 'Nieve sobre el trazado según la última imagen despejada del satélite Sentinel-2 · se revisa cada día',
-        'fr': ['Ruta con nieve de arriba abajo', 'Nieve en buena parte de la ruta', 'Poca nieve en la ruta', 'Ruta casi sin nieve'],
+        'fr_gairebe': 'Nieve en la mayor parte de la ruta', 'fr': ['Ruta con nieve de arriba abajo', 'Nieve en buena parte de la ruta', 'Poca nieve en la ruta', 'Ruta casi sin nieve'],
         'expl': 'Parte del recorrido con nieve (nieve = 1, manchas = ½; los tramos bajo nubes no cuentan), según la imagen Sentinel-2 del {0}.',
         'calca0': 'Te calzarías los esquís en la misma salida: allí la nieve es continua.', 'calca': 'Te calzarías los esquís hacia los {0}\u00a0m, a {1}\u00a0km de la salida: de allí hacia arriba la nieve es continua.',
         'calca_talls': 'Te calzarías los esquís hacia los {0}\u00a0m, a {1}\u00a0km de la salida, pero más arriba vuelve a haber tramos sin nieve ({2}\u00a0% de lo que queda de ruta).',
@@ -1383,7 +1413,7 @@ TR = {
         'rutes': 'Ski touring routes', 'title': 'Snow on the {0} route', 'h2': 'Is there snow for {0}?',
         'desc': 'Is there snow to ski tour {0}? {P} of the route snow-covered on Sentinel-2 on {1}, and where to put skis on.',
         'sub': 'Ski touring · {0} → {1}\u00a0m · {2}', 'tec': "Snow along the track from the latest clear Sentinel-2 satellite image · checked every day",
-        'fr': ['Snow from bottom to top', 'Snow on a good part of the route', 'Little snow on the route', 'Hardly any snow on the route'],
+        'fr_gairebe': 'Snow on most of the route', 'fr': ['Snow from bottom to top', 'Snow on a good part of the route', 'Little snow on the route', 'Hardly any snow on the route'],
         'expl': 'Share of the route with snow (snow = 1, patches = ½; stretches under clouds do not count), from the Sentinel-2 image of {0}.',
         'calca0': 'You would put your skis on right at the start: the snow is continuous there.', 'calca': 'You would put your skis on at about {0}\u00a0m, {1}\u00a0km from the start: from there up the snow is continuous.',
         'calca_talls': 'You would put your skis on at about {0}\u00a0m, {1}\u00a0km from the start, but higher up there are snow-free stretches again ({2}\u00a0% of the rest of the route).',
@@ -1547,6 +1577,7 @@ NOTA_RUTA = {
 }
 
 
+RUTA_SENCERA = 95      # %: a partir d'aquí, «de cap a peus» (els píxels de la vora d'un camí o d'un bosc poden no comptar)
 CALCA_FI = 400     # m: si la neu continuada només és al final de la ruta, no es diu que t'hi calçaries els esquís
 
 
@@ -1586,8 +1617,9 @@ def pagina_ruta(P, r, l, idd, c, rt):
     z = zona_nom(c['zona'], l) if c['zona'] else '–'
     zs = c.get('zones') or ([c['zona']] if c['zona'] else [])      # totes les zones del BPA per on passa, com el planificador (ruta.js)
     pct = c['pct']
-    fr = t['fr'][classe(pct)] if pct is not None else '–'
     cal = c['calca']
+    # «De cap a peus» només si ho és: amb un 75 % o amb trams pelats per sobre d'on es calcen els esquís, la frase del costat ho desmentia
+    fr = '–' if pct is None else t['fr_gairebe'] if classe(pct) == 0 and (pct < RUTA_SENCERA or te_talls(cal)) else t['fr'][classe(pct)]
     talls = '_talls' if te_talls(cal) else ''
     dist = rt['mostres'][-1][0]
     if cal and cal['d'] > 100 and dist - cal['d'] < CALCA_FI:
