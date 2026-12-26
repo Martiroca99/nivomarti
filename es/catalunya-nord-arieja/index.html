@@ -3567,8 +3567,8 @@ quanScripts(function () {
     var dies = !araVista ? [] : serie.dies.filter(function (d) { return d.data < actual.data && diaUtil(d, zona); });
     var canvis = [], ms = function (d) { return new Date(d + 'T12:00:00').getTime(); }, ara = ms(actual.data);
     function dif(d) {
-      var v = km - d.zones[zona].neu_est_ha / 100;
-      canvis.push({ v: Math.abs(v) < 0.5 ? 0 : v, km: num(Math.abs(v)) + '\u00a0km²', data: L.data(d.data) });
+      var v = Math.round(km) - Math.round(d.zones[zona].neu_est_ha / 100);   // entre les xifres tal com s'escriuen, com a grafics-diu.js
+      canvis.push({ v: v, km: num(Math.abs(v)) + '\u00a0km²', data: L.data(d.data) });
     }
     if (dies.length) { dif(dies[dies.length - 1]); }
     var fa30 = null;
