@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=db4812cd">
+  <link rel="stylesheet" href="estil.min.css?v=25c3cfda">
   <link rel="stylesheet" href="dades.css?v=35">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -632,6 +632,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ol class="passos-simples revela">
     <li><strong>El satèl·lit fa la foto</strong><span>Els satèl·lits europeus Sentinel-2 fotografien cada punt de la Terra cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), amb un detall de 10 a 20 metres. Veuen la llum visible i també l'infraroig, que l'ull humà no veu.</span></li>
     <li id="est">Una de les dues òrbites només cobreix l'est. Quan la seva imatge és més nova que l'última de tot el Pirineu català, les zones que hi surten senceres i es veuen almenys a mitges (Perafita - Puigpedrós, el vessant nord del Cadí, Ter - Freser i Prepirineu) en porten la xifra i la data. El total i les altres zones es queden amb l'última imatge sencera. Aquestes xifres surten del nostre càlcul a partir de la imatge original, el mateix que fem servir a Andorra i a les altres regions, i no de Google Earth Engine: en dies clars les dues maneres difereixen de 0,4 punts de mitjana, i com a màxim de 3,8 en una zona sola. De novembre a gener, amb el sol baix, aquesta òrbita pot veure neu falsa als boscos obacs del Cadí: si hi surt neu en més del 3 % del terreny per sota de 1.600 m, el vessant nord del Cadí es queda amb la imatge d'abans.</li>
+    <li id="altres-regions-neu">A les altres regions, on el terreny quedava tapat per un núvol o fora de la imatge, el mapa hi pinta la neu de l'última imatge que sí que el va veure, de 14 dies abans com a molt. En tocar el punt es diu de quin dia és. Només s'hi afegeix neu: si aquella imatge no n'hi veia, es continua dient que no es veu, perquè després hi pot haver nevat. No canvia cap xifra. A l'Aragó, a més, una zona pot portar la xifra i la data d'una imatge més nova que la del total, amb la mateixa regla que les zones de l'est. Hi fem servir les dues òrbites que hi passen: els tres dies d'hivern del 2021 al 2026 que les hem pogut comparar alhora, la Jacetània i l'Alt Gàllego diferien en menys d'un punt. No es fa servir cap zona amb un vel de núvols alts, que es pot confondre amb la neu.</li>
     <li><strong>Es treuen els núvols</strong><span>Els núvols s'assemblen molt a la neu, i les seves ombres l'amaguen. Un model de Google (Cloud Score+) marca quins píxels són clars i quins no, i els tapats no es compten. Només es fan servir els dies amb almenys la meitat de l'àrea visible.</span></li>
     <li><strong>Es busca la neu</strong><span>La neu és molt brillant en llum visible però molt fosca a l'infraroig d'ona curta. Comparant les dues bandes (l'índex NDSI) es pot saber, píxel a píxel, si hi ha neu.</span></li>
     <li><strong>Es reparteix per altituds</strong><span>Amb un model del terreny de 5 m (mostrejat a 30 m per a les xifres diàries), el territori es divideix en franges de 100 m d'altitud, per zona nivoclimàtica, per orientació (N, E, S, O) i en bosc o terreny obert. Per a cada franja es calcula quin % està nevat.</span></li>
@@ -1024,6 +1025,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>perfil</code></dt><dd><code>franges</code> són les franges de 100 m; <code>total</code>, <code>N</code>, <code>E</code>, <code>S</code> i <code>O</code> donen el % nevat de cada franja.</dd>
     <dt><code>posicio</code></dt><dd>Lloc de la temporada entre les que es poden comparar el mateix dia: <code>lloc</code> (1, la que té més neu) i <code>de</code> (quantes n'hi ha). Val <code>null</code> si no es pot dir.</dd>
     <dt><code>habitual</code> (només a <code>avui.json</code>)</dt><dd>Superfície nevada de tota l'àrea com a % de la mitjana de les altres temporades Sentinel-2 (des del 2017) el mateix dia.</dd>
+    <dt><code>est</code></dt><dd>Només hi és si les zones de l'est tenen una imatge més nova que la de tota l'àrea: la seva <code>data</code> i les xifres d'aquelles zones. La resta del fitxer va tota amb la imatge sencera.</dd>
     <dt><code>m</code>, <code>versio</code></dt><dd>Versió del càlcul. Quan canvia, es recalcula tota la sèrie.</dd>
     <dt><code>swe_mm</code>, <code>hm3</code>, <code>gruix_cm</code></dt><dd>Aigua a la neu en mm (litres per m²), el volum d'aigua en hm³ i el gruix mitjà estimat allà on hi ha neu, en cm. <code>era5_mm</code> i <code>era5_hm3</code> són el mateix segons ERA5-Land, per comparar. <code>vist</code> és la fracció de la conca vista (0–1), i <code>ref_cm</code> el gruix mitjà a les estacions XEMA de referència.</dd>
     <dt>ERA5-Land i XEMA</dt><dd>A <code>clima/temporada_AAAA.json</code>: <code>swe</code>, <code>neu</code> (neu caiguda) i <code>fusio</code> en mm d'aigua, <code>t</code> en °C, <code>isoterma</code> en metres.</dd>
@@ -1196,7 +1198,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=206"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=210"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
@@ -1210,6 +1212,6 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
 </script>
 <script src="descarrega.js?v=8" defer></script>
 <script src="bpa.js?v=3" defer></script>
-<script src="transparencia.js?v=3" defer></script>
+<script src="transparencia.js?v=4" defer></script>
 </body>
 </html>

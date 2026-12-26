@@ -1,12 +1,15 @@
 name: Noms dels cims (OpenStreetMap)
 
 # Baixa una sola vegada els noms i altituds dels cims d'OpenStreetMap per a la vista 3D
-# (dades/cims.json). Els cims no canvien: només cal tornar-lo a executar a mà si es vol refrescar.
+# (dades/cims.json i, amb «regions», dades/cims_regions.json). Els cims no canvien: només s'executa a mà (Run workflow),
+# mai en canviar el programa, perquè la llista nova s'ha de mirar i passar per prova_cims.py abans de publicar-la.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]     # a una branca, engega'l a mà (Run workflow): si no, també correria en portar-hi main
-    paths: ['scripts/cims_osm.py']
+    inputs:
+      regions:
+        description: 'Només els de les altres regions (dades/cims_regions.json)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,12 +24,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Baixa els cims
-        run: python scripts/cims_osm.py | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          REGIONS: ${{ inputs.regions && '--regions' || '' }}
+        run: python scripts/cims_osm.py $REGIONS | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Desa
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dades/cims.json
+          git add dades/cims*.json
           if git diff --cached --quiet; then echo "Res a canviar"; exit 0; fi
           git commit -q -m "Noms dels cims (OpenStreetMap)"
           # Si un altre workflow ha escrit al repositori mentrestant, s'hi posa a sobre i es torna a provar

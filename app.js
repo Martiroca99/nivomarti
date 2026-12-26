@@ -131,17 +131,19 @@
     } });
   });
 
-  // Cims, estacions, refugis i rutes: lliscar canvia de lloc, en el mateix ordre que les llistes «Altres…» de la pàgina
-  // (scripts/llocs_pagines.py: cims d'alt a baix; estacions i rutes per nom). La pàgina es mou una mica amb el dit.
+  // Cims, estacions, refugis i rutes: lliscar canvia de lloc, en el mateix ordre que les llistes d'A la muntanya
+  // (scripts/llocs_pagines.py, clau_nom: cims d'alt a baix; la resta, pel nom propi: «Refugi d'Amitges» a la A). La pàgina es mou una mica amb el dit.
   var L0 = window.LLOC;
   if (L0 && L0.id && /^(cim|estacio|refugi|ruta)$/.test(L0.tipus)) {
     var CLAUS = { cim: 'cims', estacio: 'estacions', refugi: 'refugis', ruta: 'rutes' }, clau = CLAUS[L0.tipus], idL = String(L0.id).replace(/^ref-/, ''), ordre = null;
     var main = document.querySelector('main') || document.body, pista = null;
+    var PREFIX = { refugis: /^(?:Refugi (?:forestal )?|Masia )(?:de les |de la |de l'|dels |del |dera |de |d')?/, rutes: /^(?:La |(?:Pic|Tuc) (?:de la |de |deth ))/ };
+    var propi = function (nom) { return String(nom).replace(PREFIX[clau] || '', ''); };
     var llista = fetch('dades/llocs.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) {
       var c = d[clau] || {};
       var ks = Object.keys(c).sort(function (a, b) {
         if (clau === 'cims') { var x = Number(c[b].alt || 0) - Number(c[a].alt || 0); if (x) { return x; } }
-        return String(c[a].nom).localeCompare(String(c[b].nom), 'ca');
+        return propi(c[a].nom).localeCompare(propi(c[b].nom), 'ca');
       });
       // Els noms com a la pàgina (traduïts a es/en): de la llista «Altres…», si hi és
       var noms = {};
