@@ -57,6 +57,15 @@ def posa(html, l='ca'):
     return LINIA.sub(lambda m: m[1] + linia(m[2], l) + m[4], html)
 
 
+def anys(h, carpeta, torna=False):
+    """La sèrie d'Andorra comença el novembre del 2016, un any abans que les altres: els seus crèdits ho han de dir (com fa comu.js).
+    torna: el text de tot el web, que és el de credits.json i el del diccionari."""
+    if carpeta != 'andorra':
+        return h
+    vell, nou = (2016, 2017) if torna else (2017, 2016)
+    return re.sub(r'(Copernicus Sentinel(?: data)? )%d–' % vell, r'\g<1>%d–' % nou, h)
+
+
 def buida(html):
     """Sense els textos: idiomes.py no els ha de buscar al diccionari."""
     return LINIA.sub(lambda m: m[1] + m[4], html)
@@ -118,7 +127,8 @@ def comprova():
     for l in IDIOMES:
         for p in arxius(*(pags if l == 'ca' else [os.path.join(l, c) if c else l for c in pags])):
             s = llegeix(p)
-            if posa(s, l) != s:
+            c = os.path.basename(os.path.dirname(p))
+            if anys(posa(anys(s, c, torna=True), l), c) != s:
                 mal.append('%s: les fonts d\'algun gràfic no són les de i18n/credits.json' % p)
             for k in {k for m in LINIA.finditer(s) for k in claus(m[2])} - set(FONTS):
                 mal.append('%s: font desconeguda «%s»' % (p, k))

@@ -393,6 +393,8 @@ def mapa_neu(c, data, fitxer, zona=None):
         ambit = ee.FeatureCollection([ee.Feature(zones.toList(zones.size()).get(zona - 1))])
         regio = ambit.geometry().bounds().buffer(1500).bounds()
     dins = ee.Image(0).paint(ambit, 1)
+    if zona is None:      # a fora no se'n dona cap dada: la neu hi queda del seu color (en cian, el tall entre escenes hi feia una ratlla recta)
+        neu_vis, clapes_vis = neu_vis.updateMask(dins), clapes_vis.updateMask(dins)
     # Només dins de l'àmbit: a fora no se'n dona cap dada, i un rectangle de núvol sobre cel clar enganya
     dubte_vis = no_vist(col).updateMask(dins).selfMask().visualize(palette=[COLOR_DUBTE], opacity=0.5)
     fora = dins.eq(0).selfMask().visualize(palette=['0b1424'], opacity=0.6)

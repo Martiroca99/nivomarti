@@ -408,23 +408,26 @@ async function neuEn(capa, lat, lon) {
 // On la passada no arriba, les peces porten (200, 170, 120): amb la regla general seria un núvol, i les pàgines antigues ho
 // llegeixen així. Marge per l'alfa, que pot canviar ±1 el color desat
 const esPassada = (r, g, b) => r > 180 && g > 150 && g < 185 && b >= 105 && b < 135;
+// Terreny que no es va veure i que el mapa pinta amb la neu d'una imatge anterior (scripts/omple.py): el número d'aquella imatge, o -1
+const dePle = (r, g, b) => (r >= 33 && r <= 81 && b > 210 && b < 222 && g > 74 && g < 90 ? Math.round((r - 36) / 6) : -1);
 async function neuEnPeca(p, lat, lon) {
   const q = await pixelsNeu(p.url);
   const l = p.limits, x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * q.w;
   const y = (mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * q.h;
-  let neu = 0, clapes = 0, nuvol = 0, passada = 0, tot = 0;
+  let neu = 0, clapes = 0, nuvol = 0, passada = 0, tot = 0, ple = -1;
   for (let j = -1; j <= 1; j++) {
     for (let i = -1; i <= 1; i++) {
       const X = Math.floor(x) + i, Y = Math.floor(y) + j; if (X < 0 || Y < 0 || X >= q.w || Y >= q.h) { continue; }
       const k = (Y * q.w + X) * 4, r = q.d[k], g = q.d[k + 1], b = q.d[k + 2], a = q.d[k + 3];
       tot++;
-      if (a > 40) { if (b > r + 40) { if (r < 100) { neu++; } else { clapes++; } } else if (r > 150 && g > 120 && b < 140) { nuvol++; if (esPassada(r, g, b)) { passada++; } } }
+      const o = dePle(r, g, b); if (o >= 0 && a > 40) { nuvol++; if (g > 82) { passada++; } if (!i && !j) { ple = o; } }
+      else if (a > 40) { if (b > r + 40) { if (r < 100) { neu++; } else { clapes++; } } else if (r > 150 && g > 120 && b < 140) { nuvol++; if (esPassada(r, g, b)) { passada++; } } }
     }
   }
   if (!tot) { return null; }
   if (neu / tot >= 0.45) { return 'neu'; }
   if ((neu + clapes) / tot >= 0.3) { return 'clapes'; }
-  if (nuvol / tot >= 0.45) { return passada * 2 >= nuvol ? 'passada' : 'nuvol'; }
+  if (nuvol / tot >= 0.45) { return (passada * 2 >= nuvol ? 'passada' : 'nuvol') + (ple >= 0 ? '+' + ple : ''); }
   return 'sense';
 }
 async function perfil(punts, clau) {
@@ -453,7 +456,8 @@ async function perfil(punts, clau) {
       const Xc = Math.floor(gx(p.lon)), Yc = Math.floor(gy(p.lat));
       for (let j = -2; j <= 2; j++) { for (let i = -2; i <= 2; i++) { if (i * i + j * j > 5) { continue; } const s = pend(Xc + i, Yc + j, p.lat); if (s != null && (pm == null || s > pm)) { pm = s; } } }
     }
-    out.push({ alt: a, pmax: pm, neu: await neuEn(capa, p.lat, p.lon) });
+    const q = String(await neuEn(capa, p.lat, p.lon) || '').split('+');   // «nuvol+1»: no es veu, i la neu que s'hi pinta és de la imatge 1
+    out.push({ alt: a, pmax: pm, neu: q[0] || null, ...(q[1] ? { ple: Number(q[1]) } : null) });
   }
   return out;
 }

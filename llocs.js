@@ -74,56 +74,62 @@
   // ---------- Gruix estimat ara (gruix.js, la mateixa regla que el mapa «Gruix de neu» de la portada) ----------
   // La pàgina ja porta escrit el de l'últim migdia desat, amb la data (scripts/llocs_pagines.py); si el d'ara no es pot calcular, es queda aquell.
   // Es demana quan la xifra s'acosta a la pantalla. És una estimació amb un error gran: sempre amb el marge al costat.
+  // Al costat, el que mesura l'estació alta més propera, que és una lectura i no un càlcul.
   var gx = document.getElementById('ll-gruix');
-  // Canvi en 24 h i en 7 dies: el número només surt quan és prou gran per saber si puja o baixa (gruix.js «canvis»). A sota, el que
-  // ha mesurat l'estació alta més propera, que és una mesura i no una estimació.
-  function canviGruix(c, t) {
-    function el(nom, classe, text) { var x = document.createElement(nom); if (classe) { x.className = classe; } if (text) { x.textContent = text; } return x; }
-    function omple(s, l) { return s.replace(/\{(\d)\}/g, function (m, i) { return l[i]; }); }
-    function signe(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
-    function mesurat(v) { return v ? signe(v) + '\u00a0cm' : t.zero; }
-    var caixa = el('div', 'll-canvi');
-    ['dia', 'set'].forEach(function (q) {
-      var x = c[q], d = el('div');
-      d.appendChild(el('span', 'll-canvi-et', t[q]));
-      d.appendChild(el('b', x && x.v ? (x.v > 0 ? 'puja' : 'baixa') : '', !x ? '–' : x.v ? '≈\u00a0' + signe(x.v) + '\u00a0cm' : t.clar));
-      d.appendChild(el('small', '', !x ? t.falta : x.v ? omple(t.marge, [signe(x.p10), signe(x.p90)]) : omple(t.poc, [x.llindar])));
-      caixa.appendChild(d);
-    });
-    var m = c.mes, l = document.documentElement.lang, peu = el('p');
-    if (m) {
-      var alt = Math.round(m.alt).toString().replace(/(\d)(?=\d{3}$)/, '$1' + (l === 'en' ? ',' : '.'));
-      peu.textContent = omple(t.mes, [m.nom, alt, Math.max(1, Math.round(m.km)), mesurat(m.dia)]) + (m.set == null ? '' : omple(t.mes7, [mesurat(m.set)])) + '. ';
-    }
-    if (L0.tipus === 'cim') {   // els refugis no són al laboratori
-      var a = el('a', '', t.compara); a.href = (l === 'ca' ? '' : l + '/') + 'laboratori.html#m=z&la=' + L0.id;
-      peu.appendChild(a);
-    }
-    if (peu.childNodes.length) { caixa.appendChild(peu); }
-    return caixa;
-  }
   if (gx && L0 && L0.gx) {
-    var vaGruix = function () {
-      var t = L0.gx.t, val = gx.querySelector('.valor'), det = gx.querySelector('.detall');
-      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.gx.data || L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt); }).then(function (r) {
-        var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), dalt = r.grups[r.grups.length - 1];
-        var tot = v[v.length - 1] === 0 && v[0] === 0;
-        val.textContent = tot ? t.gens : '≈\u00a0' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + '\u00a0cm';
-        // De quan són les lectures: la pàgina ja escrita en diu el dia, i la xifra d'ara també l'ha de dir
-        var quan = new Date(r.t).toLocaleString({ ca: 'ca', es: 'es', en: 'en-GB' }[document.documentElement.lang] || 'ca', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-        det.textContent = t.que + t.marge.replace('{0}', dalt.p10).replace('{1}', dalt.p90) + (t.quan && isFinite(r.t) ? t.quan.replace('{0}', quan) : '') + ' ';
-        var a = document.createElement('a');
-        a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
-        det.appendChild(a);
-        // La imatge no hi veia neu i ara surt gruix: al model només pot ser neu caiguda després. Cal dir-ho, o les dues xifres semblen contradir-se.
-        if (t.nova && L0.pct != null && L0.pct < 5 && v[v.length - 1] >= 10) { det.appendChild(document.createTextNode('. ' + t.nova.trim())); }
-        if (r.canvi && L0.gx.canvi) { gx.appendChild(canviGruix(r.canvi, L0.gx.canvi)); }
-      }).catch(function () { if (!gx.dataset.dia) { det.textContent = t.falla; } });
+    var LG = document.documentElement.lang, LOC = { ca: 'ca', es: 'es', en: 'en-GB' }[LG] || 'ca';
+    var omple = function (s, l) { return s.replace(/\{(\d)\}/g, function (m, i) { return l[i]; }); };
+    var signe = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); };
+    var milers = function (v) { return Math.round(v).toString().replace(/(\d)(?=\d{3}$)/, '$1' + (LG === 'en' ? ',' : '.')); };
+    var quan = function (t) {
+      var d = new Date(t), z = 'Europe/Madrid';
+      return isFinite(t) ? d.toLocaleDateString(LOC, { timeZone: z, day: 'numeric', month: 'long' }) + ', ' + d.toLocaleTimeString(LOC, { timeZone: z, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '';
     };
-    if ('IntersectionObserver' in window) {
+    var files = function (el, textos) {      // cada dada, en una línia
+      el.textContent = '';
+      textos.forEach(function (x) { if (x) { var s = document.createElement('span'); s.textContent = x; el.appendChild(s); } });
+    };
+    var mesurat = function (c, m, t) {
+      var et = c.querySelector('.etiqueta'), b = document.createElement('b'), parts = t.a_est.split('{0}'), u = window.XemaMapa.fitxa(m.codi);
+      var nom = document.createElement(u ? 'a' : 'span'); nom.textContent = LG === 'ca' ? m.nom.charAt(0).toUpperCase() + m.nom.slice(1) : m.nom.replace(/^el /, '').replace(/^./, function (x) { return x.toUpperCase(); });
+      if (u) { nom.href = u; }
+      b.textContent = t.mes; et.textContent = '';
+      et.append(b, ' ' + parts[0], nom, parts[1]);
+      c.querySelector('.valor').textContent = m.g < 1 ? t.sense : m.g + '\u00a0cm';
+      var canvi = [m.dia, m.set].map(function (v, i) { return v == null ? '' : omple(t.dies[i], [v ? signe(Math.round(v)) + '\u00a0cm' : t.zero]); }).filter(Boolean).join(' · ');
+      files(c.querySelector('.detall'), [omple(t.lloc, [milers(m.alt), Math.max(1, Math.round(m.km))]), quan(m.t), canvi]);
+      c.hidden = false;
+    };
+    var vaGruix = function () {
+      var t = L0.gx.t, est = gx.querySelectorAll('.gx-e'), tc = L0.gx.canvi;
+      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.gx.data || L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt); }).then(function (r) {
+        var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), txt = v.map(function (x) { return x ? '≈\u00a0' + x + '\u00a0cm' : t.gens; }), ara = quan(r.t);
+        [].forEach.call(est, function (c, i) {
+          c.querySelector('.valor').textContent = txt[i];
+          files(c.querySelector('.detall'), [omple(t.marge, [r.grups[i].p10, r.grups[i].p90]), ara]);
+        });
+        if (r.mes) { mesurat(gx.querySelector('.gx-m'), r.mes, t); }
+        // La foto del cim (mòbil) porta la mateixa xifra
+        var h = document.querySelector('.lh-gx');
+        if (h) { h.querySelector('b').textContent = txt[txt.length - 1]; h.querySelector('i').textContent = ara; h.hidden = false; }
+        // La imatge no hi veia neu i ara surt gruix: al model només pot ser neu caiguda després. Cal dir-ho, o les dues xifres semblen contradir-se.
+        gx.querySelector('.gx-nova').textContent = t.nova && L0.pct != null && L0.pct < 5 && v[v.length - 1] >= 10 ? t.nova : '';
+        // Canvi en 24 h i en 7 dies: el número només surt quan és prou gran per saber si puja o baixa (gruix.js «canvis»)
+        [].forEach.call(gx.querySelectorAll('[data-canvi]'), function (c) {
+          var x = r.canvi && r.canvi[c.dataset.canvi];
+          c.querySelector('.valor').textContent = !x ? '–' : x.v ? '≈\u00a0' + signe(x.v) + '\u00a0cm' : tc.clar;
+          c.querySelector('.detall').textContent = !x ? tc.falta : x.v ? omple(tc.marge, [signe(x.p10), signe(x.p90)]) : omple(tc.poc, [x.llindar]);
+        });
+      }).catch(function () {
+        [].forEach.call(gx.querySelectorAll('[data-canvi]'), function (c) { c.hidden = true; });
+        if (!gx.dataset.dia) { [].forEach.call(est, function (c) { c.querySelector('.detall').textContent = t.falla; }); }
+      });
+    };
+    quanFoto(function () {      // al mòbil, primer la foto del cim
+      if (!('IntersectionObserver' in window)) { vaGruix(); return; }
       var ioGx = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { ioGx.disconnect(); vaGruix(); } }, { rootMargin: '300px' });
       ioGx.observe(gx);
-    } else { vaGruix(); }
+    });
   }
 
   // ---------- Gràfic de la temporada: zoom i etiqueta de cada punt ----------
