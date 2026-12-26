@@ -59,9 +59,9 @@ class Silenci(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
 
-def obre(p, base, w, h, cap):
+def obre(p, base, w, h, cap, moviment='reduce'):
     b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-    c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700, reduced_motion='reduce',
+    c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700, reduced_motion=moviment,
                       locale='ca-ES', timezone_id='Europe/Madrid', service_workers='block')
     c.route('**/*', lambda r: r.continue_() if r.request.url.startswith((base, 'data:', 'blob:')) else r.abort())
     c.route('**/dades/actual.json*', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(ACTUAL)))
@@ -290,20 +290,28 @@ def lent(p, base, cap):
 
 def gran(p, base, cap):
     """Mòbil: dibuixar amb el mapa a tota la pantalla, i les carreteres del topogràfic."""
-    b, pg = obre(p, base, 390, 844, cap)
-    pg.goto(base + 'muntanya.html#ruta')
-    pg.locator('#ruta-dibuixa').click()
-    pg.wait_for_selector('#ruta-mapa.rt-dibuixant.mg-pot', timeout=30000)
-    pg.wait_for_timeout(1500)
-    y0 = pg.evaluate('() => scrollY')
-    pg.locator('#ruta-mapa .mg-obre').click()
-    pg.wait_for_selector('#ruta-mapa.mapa-gran .mg-tanca')
-    pg.wait_for_timeout(500)
-    pg.locator('#ruta-mapa .mg-tanca').click()
-    pg.wait_for_timeout(1500)
-    y1 = pg.evaluate('() => scrollY')
-    if abs(y1 - y0) > 5:
-        cap('en tancar el mapa gran, la pàgina salta de %d a %d px' % (y0, y1))
+    b, pg = obre(p, base, 390, 844, cap, 'no-preference')   # amb el desplaçament suau que té tothom: amb «reduir moviment» el salt no es veu
+    # En tancar-lo, amb el botó o amb una acció (Analitza, o triar un lloc del mapa), la pàgina ha de ser on era. Cada cas, amb la
+    # pàgina acabada de carregar: el navegador només se'n va cap a #ruta el primer cop que es torna enrere
+    for acc in (True, False):
+        pg.goto('about:blank')
+        pg.goto(base + 'muntanya.html#ruta')
+        pg.locator('#ruta-dibuixa').click()
+        pg.wait_for_selector('#ruta-mapa.rt-dibuixant.mg-pot', timeout=30000)
+        pg.wait_for_timeout(1500)
+        y0 = pg.evaluate('() => scrollY')
+        pg.locator('#ruta-mapa .mg-obre').click()
+        pg.wait_for_selector('#ruta-mapa.mapa-gran .mg-tanca')
+        pg.wait_for_timeout(500)
+        if acc:
+            pg.evaluate('() => { mapaGran.tanca(() => { window.FET = 1; }); }')
+            pg.wait_for_function('() => window.FET', timeout=5000)
+        else:
+            pg.locator('#ruta-mapa .mg-tanca').click()
+        pg.wait_for_timeout(1500)
+        y1 = pg.evaluate('() => scrollY')
+        if abs(y1 - y0) > 5:
+            cap('en tancar el mapa gran%s, la pàgina salta de %d a %d px' % (' amb una acció' if acc else '', y0, y1))
     pg.locator('#ruta-mapa .mg-obre').click()
     pg.wait_for_timeout(800)
     for x, y in ((150, 395), (190, 430), (190, 480)):
