@@ -119,10 +119,11 @@ class Pagina:
 
 
 def edat(br, B, ok):
+    UNA = {'dades/actual.json': json.dumps(ACTUAL)}     # amb dues dates al mapa, l'avís és el de la més nova (prova_est_web.py)
     for ruta, sel in (('index.html', '#estat .avis[data-avis-dada]'), ('muntanya.html', '#tria .avis[data-avis-dada]'), ('hidrologia.html', '#reserva .avis[data-avis-dada]'),
                       ('clima.html', '#context .avis[data-avis-dada]'), ('cims/pica-estats.html', '.ll-pag > .avis')):
         for ara, vol in ((FA30, 'de fa %d dies' % N if VELLA else 'Fora de temporada'), (ESTIU, 'Fora de temporada'), (FA3, '')):
-            pg = Pagina(br, B, ruta, ara)
+            pg = Pagina(br, B, ruta, ara, dades=UNA)
             if vol:
                 t = pg.text(sel, conte=vol)
                 ok(vol in t and DATA_CA in t, '%s, %s: avís d\'edat' % (ruta, ara.date()), t)
@@ -132,7 +133,7 @@ def edat(br, B, ok):
                 ok(t == '', '%s: dada recent, sense avís' % ruta, t)
             pg.p.close(); pg.ctx.close()
     for idi, vol in (('es', 'de hace %d días' % N if VELLA else 'Fuera de temporada'), ('en', '%d days ago' % N if VELLA else 'Out of season')):
-        pg = Pagina(br, B, idi + '/index.html', FA30)
+        pg = Pagina(br, B, idi + '/index.html', FA30, dades=UNA)
         t = pg.text('#estat .avis[data-avis-dada]', conte=vol)
         ok(vol in t, 'portada %s: avís d\'edat' % idi, t)
         pg.ctx.close()
