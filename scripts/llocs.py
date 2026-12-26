@@ -21,6 +21,7 @@ Mètode (documentat a la pàgina, BETA):
 """
 import datetime as dt, html, json, math, os, re, sys
 from PIL import Image
+from serie_s2 import judici
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -448,9 +449,7 @@ class Habitual:
         if mitj < 10:
             jud = 'poca_base'      # habitualment gairebé sense neu: un % de l'habitual no té sentit
         else:
-            pc = 100 * v_avui / mitj
-            lo, hi = (100 * terc[0] / mitj, 100 * terc[1] / mitj) if terc and terc[0] else (85, 115)
-            jud = 'molt_menys' if pc <= 50 else 'molt_mes' if pc >= 150 else 'menys' if pc < lo else 'mes' if pc > hi else 'normal'
+            jud = judici(100 * v_avui / mitj, [100 * t / mitj for t in terc] if terc else None)
         # Posició d'aquesta temporada entre totes (1 = la que té més neu en aquesta data)
         posicio = 1 + sum(1 for v in vals if v > v_avui)
         iguals = sum(1 for v in vals if round(v) == round(v_avui))      # amb la mateixa xifra que hi posem: dir-ne «la 4a» enganyaria
