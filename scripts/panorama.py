@@ -32,6 +32,8 @@ from PIL import Image, ImageDraw
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIDA = os.path.join(ARREL, 'dades', 'panorama')
+sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+import llocs  # noqa: E402
 
 AMPLE, ALT = 4800, 520          # píxels de la imatge final (360° d'amplada)
 SS = 2                          # supermostreig per suavitzar les vores
@@ -509,14 +511,16 @@ def mascara(idd, parts, lat0, lon0):
 
 def diari():
     a = json.load(open(ruta('dades', 'actual.json'), encoding='utf-8'))
-    mapa = a['mapa']
-    parts = capes_neu(mapa)
+    vista = llocs.Vista(a)
+    # Un cim de les zones de l'est, amb el mapa que té aquelles zones de la imatge més nova; els altres, tot de la mateixa data
+    parts = capes_neu(vista.base)
+    parts_est = capes_neu(vista.mapa) if vista.est else parts
     fx = fitxes()
-    idx = {'data': a.get('data') or mapa.get('data'), 'cims': {}}
+    idx = {'data': a.get('data') or vista.data, 'cims': {}}
     for idd, c in fx.items():
         if not os.path.exists(os.path.join(SORTIDA, idd + '_k.png')):
             continue
-        im, frac = mascara(idd, parts, c['lat'], c['lon'])
+        im, frac = mascara(idd, parts_est if c.get('zona') in vista.est else parts, c['lat'], c['lon'])
         im.save(os.path.join(SORTIDA, idd + '_m.webp'), lossless=True, method=6)
         # la vista s'obre cap on hi ha més neu avui (si n'hi ha prou), si no cap on hi ha més terreny amb dada
         A = np.asarray(im)[: im.size[1] // 2, :, 3].astype(np.float64)

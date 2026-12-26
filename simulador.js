@@ -131,13 +131,18 @@
     mapa.on('click', clicMapa);
   }
 
+  // La imatge que toca a la zona triada: les de l'est en poden tenir una de més nova (actual.est, comu.js vistaZona)
+  function vista() { return window.vistaZona(actual, S.zona); }
   function capaRealOnOff() {
-    if (S.real && !capaReal && actual && actual.mapa) {
-      capaReal = window.capaNeu(actual.mapa, { opacity: 0.85, className: 'capa-neu', attribution: window.credit('s2') });
+    var m = actual && window.mapaDeZona(actual, S.zona);
+    if (capaReal && capaReal.deMapa !== m) { mapa.removeLayer(capaReal); capaReal = null; }
+    if (S.real && !capaReal && m) {
+      capaReal = window.capaNeu(m, { opacity: 0.85, className: 'capa-neu', attribution: window.credit('s2') });
+      capaReal.deMapa = m;
     }
     if (capaReal) { if (S.real) { capaReal.addTo(mapa); } else { mapa.removeLayer(capaReal); } }
     document.querySelector('.sim-ll-real').hidden = !S.real;
-    if (actual && actual.mapa) { $('sim-data-real').textContent = dataCat(actual.mapa.data || actual.data); }
+    if (m) { $('sim-data-real').textContent = dataCat(m.data || actual.data); }
     $('sim-mapa').classList.toggle('amb-real', S.real);
   }
 
@@ -197,16 +202,17 @@
     $('sim-km-d').textContent = 'per sobre de ' + nf(S.cota) + '\u00a0m' + (S.dif ? ' (obagues ' + nf(S.cota - S.dif) + '\u00a0m, solanes ' + nf(S.cota + S.dif) + '\u00a0m)' : '');
     $('sim-pct').innerHTML = nf(pct, pct < 10 ? 1 : 0) + '<span class="unitat"> %</span>';
     $('sim-pct-d').textContent = 'de ' + km2(s.tot) + '\u00a0km² ' + (S.zona === TOT ? 'de tot el Pirineu català' : 'de la zona');
-    var o = actual && actual.zones && actual.zones[S.zona];
+    var a = vista(), o = a && a.zones && a.zones[S.zona];
+    if (capaReal && capaReal.deMapa !== window.mapaDeZona(actual, S.zona)) { capaRealOnOff(); }
     if (o && o.neu_obs_ha != null) {
       $('sim-obs').innerHTML = km2(o.neu_obs_ha) + '<span class="unitat"> km²</span>';
-      $('sim-obs-d').textContent = 'nevats ' + dEl('el', dataCat(actual.data)) + (o.cota ? ', cota ' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
+      $('sim-obs-d').textContent = 'nevats ' + dEl('el', dataCat(a.data)) + (o.cota ? ', cota ' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
     } else {
       $('sim-obs').textContent = '–'; $('sim-obs-d').textContent = '';
     }
     var b = $('sim-avui');
     b.disabled = !(o && o.cota);
-    b.title = o && o.cota ? 'Posa la cota que va veure el satèl·lit ' + dEl('el', dataCat(actual.data)) : actual ? dEl('El', dataCat(actual.data)) + ' la neu no cobria prou terreny per calcular-ne la cota' : '';
+    b.title = o && o.cota ? 'Posa la cota que va veure el satèl·lit ' + dEl('el', dataCat(a.data)) : a ? dEl('El', dataCat(a.data)) + ' la neu no cobria prou terreny per calcular-ne la cota' : '';
     hipso();
   }
 
@@ -263,7 +269,7 @@
   }
 
   function cotaAvui() {
-    var o = actual && actual.zones && actual.zones[S.zona];
+    var a = vista(), o = a && a.zones && a.zones[S.zona];
     if (!o || !o.cota) { return; }
     aturaAnim();
     var or = o.orient || {}, n = or.N && or.N.cota, e = or.E && or.E.cota, w2 = or.O && or.O.cota;

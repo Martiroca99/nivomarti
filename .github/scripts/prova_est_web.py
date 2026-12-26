@@ -6,11 +6,11 @@ xifra i la data noves a la resposta, la fitxa, el peu del mapa i el full; canvia
 
 Ús:  python .github/scripts/prova_est_web.py     (cal playwright)
 """
-import datetime as dt, functools, http.server, json, os, sys, threading
+import datetime as dt, functools, http.server, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from prova_estats import ACTUAL, ARREL, AVUI, CHROMIUM, TER, Pagina, Silenci, migdia  # noqa: E402
+from prova_estats import ACTUAL, ARREL, AVUI, CHROMIUM, TER, Pagina, Silenci, llegeix, migdia  # noqa: E402
 
 VELL = dt.date.fromisoformat(ACTUAL['data'])
 NOU = VELL + dt.timedelta(days=9)
@@ -78,6 +78,29 @@ def main():
             pg.p.wait_for_selector('.full.fz')
             t = text(pg, '.full')
             ok('77 km²' in t and str(NOU.day) in text(pg, '.dates') and 'undefined' not in t and 'NaN' not in t, l + ': el full de la zona diu el mateix', t[:300])
+            pg.ctx.close()
+        # «A la muntanya»: cada lloc amb la imatge de la seva zona i la seva data (window.llocsVista, comu.js)
+        ll = llegeix('dades/llocs.json')
+        ll.pop('est', None)
+        ll['data'] = str(VELL)
+        ll['est'] = {'data': str(NOU), 'cims': {'puigmal': {'pct': 77, 'data': str(NOU)}}, 'estacions': {}, 'refugis': {}, 'rutes': {}}
+        dd = {'dades/actual.json': a, 'dades/llocs.json': json.dumps(ll)}
+        for l in ('ca', 'es', 'en'):
+            pg = Pagina(br, B, ('' if l == 'ca' else l + '/') + 'muntanya.html', ara, dades=dd)
+            errors = []
+            pg.p.on('pageerror', lambda e: errors.append(str(e)))
+            pg.p.wait_for_function("() => /\\d/.test((document.getElementById('m-data-sat') || {}).textContent || '')")
+            t = text(pg, '#m-data-sat')
+            ok(str(VELL.day) in t and str(NOU.day) in t, l + ': «A la muntanya» diu les dues dates', t)
+            v = pg.p.evaluate('() => fetch("dades/llocs.json").then((r) => r.json()).then((d) => { const n = window.llocsVista(d); return [n.cims.puigmal.pct, n.cims.puigmal.data, n.cims["pica-estats"].pct === d.cims["pica-estats"].pct, n.cims["pica-estats"].data || null, d.cims.puigmal.pct === 77]; })')
+            ok(v[:2] == [77, str(NOU)] and v[2] and v[3] is None, l + ': els llocs de l\'est porten la xifra i la data noves; els altres, no', v)
+            for lloc, dia, no in (('puigmal', NOU, VELL), ('pica-estats', VELL, NOU), ('puigmal', NOU, VELL)):       # d'un a l'altre: no es barregen
+                pg.p.evaluate('(h) => { location.hash = h; }', lloc)
+                pg.p.wait_for_function("(n) => document.getElementById('f-nom').textContent.includes(n) && /\\d/.test(document.getElementById('f-data-mapa').textContent)", arg='Puigmal' if lloc == 'puigmal' else 'Pica')
+                pg.p.wait_for_timeout(1500)
+                t = text(pg, '#f-data-mapa')
+                ok(re.search(r'\b%d\b' % dia.day, t) and not re.search(r'\b%d\b' % no.day, t), l + ': la fitxa de ' + lloc + ', amb la data de la seva imatge', t)
+            ok(not errors, l + ': «A la muntanya» sense errors de JavaScript', errors)
             pg.ctx.close()
         pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(ACTUAL)})
         pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent")

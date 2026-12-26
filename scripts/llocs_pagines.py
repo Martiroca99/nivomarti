@@ -70,7 +70,7 @@ T = {
         'alpi': 'alpí', 'nordic': 'nòrdic',
         'altres_cims': 'Altres cims', 'altres_est': "Estacions d'esquí", 'mapa_tot': 'Mapa de tots els llocs →',
         'llegir': 'Com llegir-ho',
-        'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el {0} ni el {1} de l\'ICGC, ni el teu criteri a la muntanya.', 'peu_bpa': 'butlletí de perill d\'allaus', 'peu_geo': 'Geoíndex d\'allaus',
+        'peu_dates': 'Les xifres d\'aquestes llistes són de la imatge {0}; a les zones de l\'est, de la {1}, més recent.', 'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el {0} ni el {1} de l\'ICGC, ni el teu criteri a la muntanya.', 'peu_bpa': 'butlletí de perill d\'allaus', 'peu_geo': 'Geoíndex d\'allaus',
         'pct_neu': 'neu',
         'tip': '{0}: {1}\u00a0% nevat · habitual {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% nevat',
         'zoom_tot': '⤢ Tota la temporada', 'zoom_apropa': '⤡ Apropa a les dades',
@@ -126,7 +126,7 @@ T = {
         'alpi': 'alpino', 'nordic': 'nórdico',
         'altres_cims': 'Otras cumbres', 'altres_est': 'Estaciones de esquí', 'mapa_tot': 'Mapa de todos los lugares →',
         'llegir': 'Cómo leerlo',
-        'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al {0} ni al {1} del ICGC, ni a tu criterio en la montaña.', 'peu_bpa': 'boletín de peligro de aludes', 'peu_geo': 'Geoíndex de aludes',
+        'peu_dates': 'Las cifras de estas listas son de la imagen {0}; en las zonas del este, de la {1}, más reciente.', 'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al {0} ni al {1} del ICGC, ni a tu criterio en la montaña.', 'peu_bpa': 'boletín de peligro de aludes', 'peu_geo': 'Geoíndex de aludes',
         'pct_neu': 'nieve',
         'tip': '{0}: {1}\u00a0% nevado · habitual {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% nevado',
         'zoom_tot': '⤢ Toda la temporada', 'zoom_apropa': '⤡ Acercar a los datos',
@@ -182,7 +182,7 @@ T = {
         'alpi': 'alpine', 'nordic': 'cross-country',
         'altres_cims': 'Other peaks', 'altres_est': 'Ski resorts', 'mapa_tot': 'Map of all places →',
         'llegir': 'How to read it',
-        'peu': 'Data updated every day with the latest cloud-free Sentinel-2 image. This page does not replace the ICGC {0} or {1}, or your own judgement in the mountains.', 'peu_bpa': 'avalanche danger bulletin', 'peu_geo': 'avalanche Geoíndex',
+        'peu_dates': 'The figures in these lists are from the {0} image; in the eastern zones, from the {1} one, more recent.', 'peu': 'Data updated every day with the latest cloud-free Sentinel-2 image. This page does not replace the ICGC {0} or {1}, or your own judgement in the mountains.', 'peu_bpa': 'avalanche danger bulletin', 'peu_geo': 'avalanche Geoíndex',
         'pct_neu': 'snow',
         'tip': '{0}: {1}\u00a0% snow-covered · normal {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% snow-covered',
         'zoom_tot': '⤢ Whole season', 'zoom_apropa': '⤡ Zoom to data',
@@ -359,7 +359,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=44" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=45" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
@@ -387,17 +387,17 @@ TV = {
     'ca': {'h': 'Vista des del cim', 'pista': 'Llisca per girar 360°', 'esq': 'Gira a l\'esquerra', 'dre': 'Gira a la dreta',
            'aria': 'Panoràmica de 360° des del cim de {0} amb la neu de la imatge Sentinel-2 del {1}',
            'neu': 'Neu', 'nuvol': 'Núvol: no es veu', 'fora': "Fora de l'àmbit: sense dades de neu",
-           'peu': 'El relleu tal com es veu des de dalt, calculat amb el model del terreny Copernicus GLO-30 (i AWS Terrain Tiles més enllà), amb la curvatura de la Terra i l\'alçada exagerada 2 vegades. La neu és la de la imatge Sentinel-2 del {0}, la mateixa del mapa.',
+           'peu': 'El relleu tal com es veu des de dalt, calculat amb el model del terreny Copernicus GLO-30 (i AWS Terrain Tiles més enllà), amb la curvatura de la Terra i l\'alçada exagerada 2 vegades. La neu és la de la imatge Sentinel-2 del {0}, la mateixa del mapa.', 'peu_est': ' La de les zones de més a l\'oest, on aquesta imatge no arriba, és del {0}.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'km': 'a {0}\u00a0km'},
     'es': {'h': 'Vista desde la cima', 'pista': 'Desliza para girar 360°', 'esq': 'Gira a la izquierda', 'dre': 'Gira a la derecha',
            'aria': 'Panorámica de 360° desde la cima de {0} con la nieve de la imagen Sentinel-2 del {1}',
            'neu': 'Nieve', 'nuvol': 'Nube: no se ve', 'fora': 'Fuera del ámbito: sin datos de nieve',
-           'peu': 'El relieve tal como se ve desde arriba, calculado con el modelo del terreno Copernicus GLO-30 (y AWS Terrain Tiles más allá), con la curvatura de la Tierra y la altura exagerada 2 veces. La nieve es la de la imagen Sentinel-2 del {0}, la misma del mapa.',
+           'peu': 'El relieve tal como se ve desde arriba, calculado con el modelo del terreno Copernicus GLO-30 (y AWS Terrain Tiles más allá), con la curvatura de la Tierra y la altura exagerada 2 veces. La nieve es la de la imagen Sentinel-2 del {0}, la misma del mapa.', 'peu_est': ' La de las zonas más al oeste, adonde esta imagen no llega, es del {0}.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'km': 'a {0}\u00a0km'},
     'en': {'h': 'View from the summit', 'pista': 'Swipe to turn 360°', 'esq': 'Turn left', 'dre': 'Turn right',
            'aria': '360° panorama from the summit of {0} with the snow of the Sentinel-2 image of {1}',
            'neu': 'Snow', 'nuvol': 'Cloud: not visible', 'fora': 'Outside the study area: no snow data',
-           'peu': 'The relief as seen from the top, computed from the Copernicus GLO-30 terrain model (and AWS Terrain Tiles beyond), with the Earth\'s curvature and heights exaggerated 2 times. The snow is from the Sentinel-2 image of {0}, the same as the map.',
+           'peu': 'The relief as seen from the top, computed from the Copernicus GLO-30 terrain model (and AWS Terrain Tiles beyond), with the Earth\'s curvature and heights exaggerated 2 times. The snow is from the Sentinel-2 image of {0}, the same as the map.', 'peu_est': ' In the zones further west, which this image does not reach, it is from {0}.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 'km': '{0}\u00a0km away'},
 }
 
@@ -440,7 +440,7 @@ def vista_cim(r, l, idd, c):
             '<figcaption class="peu">%s</figcaption><p class="g-fonts" data-fonts="s2 dem terrain osm"></p></figure>\n') % (
         idd, v, P['inici'], e(t['h']), e(f(t['aria'], c['nom'], data_llarga(v, l))), P['w'], P['h'],
         P['w'], P['h'], P['w'], P['h'], ''.join(noms), rumbs, e(t['esq']), e(t['pista']), e(t['dre']),
-        e(t['neu']), e(t['nuvol']), e(t['fora']), e(f(t['peu'], data_llarga(v, l))))
+        e(t['neu']), e(t['nuvol']), e(t['fora']), e(f(t['peu'], data_llarga(v, l)) + (f(t['peu_est'], data_llarga(r['data_tot'], l)) if r.get('data_tot') else '')))
 
 
 # =============================== PECES ===============================
@@ -544,7 +544,7 @@ def xifra_gruix(c, l, tipus):
         val = e(t['gens'] if v == [0] else '≈ %s cm' % ' → '.join(map(str, v)))
         det = '%s<a href="%scom-funciona.html#gruix-estimat">(%s)</a>' % (
             e(t[tipus] + f(t['marge' if tipus in ('cim', 'refugi') else 'marge2'], dalt['p10'], dalt['p90']) + f(t['dia'], data_curta(c['_gd']['dia'], l))), pre(l), e(t['com']))
-        if tipus == 'refugi' and c['pct'] is not None and c['pct'] < 5 and v[-1] >= 10:     # la mateixa regla que llocs.js
+        if tipus == 'refugi' and not c.get('data') and c['pct'] is not None and c['pct'] < 5 and v[-1] >= 10:     # la mateixa regla que llocs.js
             det += '. ' + e(t['nova'].strip())
     return '<div class="xifra ll-ample" id="ll-gruix"%s><span class="etiqueta">%s</span><span class="valor">%s</span><span class="detall">%s</span></div>' % (
         ' data-dia="%s"' % c['_gd']['dia'] if c.get('_gd') else '', e(t['et']), val, det)
@@ -559,15 +559,18 @@ def text_gruix(c, l, clau, si_no):
     return t[clau].replace('{G}', g).replace('{D}', data_curta(c['_gd']['dia'], l))
 
 
-def dades_gruix(c, l, tipus):
+def dades_gruix(r, c, l, tipus):
+    zona = {'zona': c['zona']} if r.get('data_tot') else {}       # llocs.js: de quina zona ha de mirar la imatge
     if not c.get('_gx'):
-        return {}
+        return zona
     src = open(os.path.join(ARREL, 'index.html'), encoding='utf-8').read()
     t = TGX[l]
     canvi = {'alt': c['alt'], 'canvi': t['canvi']} if tipus in ('cim', 'refugi') else {}      # el canvi en 24 h i en 7 dies, als llocs d'un sol punt
-    return {'gx': {**canvi, 'p': c['_gx'], 'js': [re.search(x + r'\.js\?v=\d+', src).group(0) for x in ('xema-mapa', 'gruix')],
+    if r.get('data_tot'):       # la fitxa és d'una imatge de l'est: el gruix surt de la de tota l'àrea, com el mapa de gruix (llocs.py)
+        canvi['data'] = r['data_tot']
+    return {**zona, 'gx': {**canvi, 'p': c['_gx'], 'js': [re.search(x + r'\.js\?v=\d+', src).group(0) for x in ('xema-mapa', 'gruix')],
                    't': {'que': t[tipus], 'marge': t['marge' if tipus in ('cim', 'refugi') else 'marge2'], 'gens': t['gens'], 'com': t['com'], 'falla': t['falla'], 'quan': t['quan'],
-                         **({'nova': t['nova']} if tipus == 'refugi' else {})}}}
+                         **({'nova': t['nova']} if tipus == 'refugi' and not r.get('data_tot') else {})}}}
 
 
 def inici_temporada(data):
@@ -758,11 +761,14 @@ def postal_peca(r, l, lat, lon, nom):
 GEOINDEX = {'ca': 'https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus', 'es': 'https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes', 'en': 'https://www.icgc.cat/en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches'}
 
 
-def peu_allaus(l):
-    """Peu de les fitxes: les fonts oficials d'allaus (BPA i Geoíndex de l'ICGC), enllaçades."""
+def peu_allaus(l, r):
+    """Peu de les fitxes: les fonts oficials d'allaus (BPA i Geoíndex de l'ICGC), enllaçades. I, si n'hi ha dues, les dates de les llistes."""
     t = T[l]
+    nova = next((c['data'] for k in ('cims', 'estacions', 'refugis', 'rutes') for c in (r.get(k) or {}).values() if c.get('data')), None)
+    del_dia = lambda d: ('del ' if l != 'en' else '') + data_curta(d, l) if not (l == 'ca' and int(d[8:]) in (1, 11)) else "de l'" + data_curta(d, l)
+    dates = e(f(t['peu_dates'], del_dia(r.get('data_tot') or r['data']), del_dia(nova))) + ' ' if nova else ''
     a = '<a href="%s" target="_blank" rel="noopener">%s</a>'
-    return f(e(t['peu']), a % ('https://bpa.icgc.cat/?lg=' + l, e(t['peu_bpa'])), a % (GEOINDEX[l], e(t['peu_geo'])))
+    return dates + f(e(t['peu']), a % ('https://bpa.icgc.cat/?lg=' + l, e(t['peu_bpa'])), a % (GEOINDEX[l], e(t['peu_geo'])))
 
 
 def anys_txt(h, l):
@@ -969,7 +975,7 @@ def pagina_cim(P, r, l, idd, c):
         molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']) + vista_cim(r, l, idd, c),
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon'], botons_rutes(r, l, idd)), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
-        e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), peu_allaus(l), pre(l), e(t['mapa_tot']))
+        e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), peu_allaus(l, r), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'cims', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Mountain', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon'], 'elevation': c['alt']},
@@ -980,7 +986,7 @@ def pagina_cim(P, r, l, idd, c):
     html = pagina(P, l, 'cims', idd, fa(text_gruix(c, l, 'title_cim', t['title_cim']), c['nom'], nf(c['alt'], l)),
                   fa(text_gruix(c, l, 'desc_cim', t['desc_cim'] if c['cota_or'] else t['desc_cim'].replace(t['desc_treu'], '')), c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
                   c['nom'], f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
-                  dict({'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']}, **dades_gruix(c, l, 'cim')))
+                  dict({'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']}, **dades_gruix(r, c, l, 'cim')))
     heroi = foto_cim(r, l, idd, c, pct, fr, a0, a1, cara)
     if heroi:
         html = html.replace('<header>', '<header class="cap-foto">', 1).replace('</header>', heroi + '</header>', 1)
@@ -1064,7 +1070,7 @@ def pagina_refugi(P, r, l, idd, c):
         molla(l, 'refugis', nom), e(f(t['q'], lloc)), beta(l), veredicte(pct, fr, [expl]), sortir(l, 'ref-' + idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], nom),
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
         botons(l, 'ref-' + idd, c['lat'], c['lon'], extra), e(T[l]['com']), ''.join('<p>%s</p>' % x for x in com),
-        e(t['altres_ref']), links_llista(r, l, 'refugis', idd), peu_allaus(l), pre(l), e(t['mapa_tot']))
+        e(t['altres_ref']), links_llista(r, l, 'refugis', idd), peu_allaus(l, r), pre(l), e(t['mapa_tot']))
     url, titol = URL + cami(l, 'refugis', idd), f(t['title'], lloc)
     qui = {'@type': 'LodgingBusiness', 'name': nom, 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon'], 'elevation': c['alt']}}
     if c.get('web'):
@@ -1074,7 +1080,7 @@ def pagina_refugi(P, r, l, idd, c):
          'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
         jsonld_breadcrumb(l, 'refugis', nom, url)]}
     return pagina(P, l, 'refugis', idd, titol, f(text_gruix(c, l, 'desc_refugi', t['desc']), lloc, nf(c['alt'], l), data_llarga(data, l)), nom, f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
-                  dict({'tipus': 'refugi', 'id': 'ref-' + idd, 'nom': nom, 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'alt': c['alt']}, **dades_gruix(c, l, 'refugi')))
+                  dict({'tipus': 'refugi', 'id': 'ref-' + idd, 'nom': nom, 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'alt': c['alt']}, **dades_gruix(r, c, l, 'refugi')))
 
 
 # =============================== ESTACIÓ ===============================
@@ -1202,7 +1208,7 @@ def pagina_est(P, r, l, idd, c):
         e(t['g_mapa']), llegenda_neu(l), e(f(sp['mapa'] if sp else t['g_mapa_peu_est'], data_curta(data, l))),
         grafs,
         bloc_historia(r, l, 'estacio', idd, c['mena']), botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % x for x in com),
-        e(t['altres_est']), links_llista(r, l, 'estacions', idd), e(t['altres_cims']), links_llista(r, l, 'cims', None), peu_allaus(l), pre(l), e(t['mapa_tot']))
+        e(t['altres_est']), links_llista(r, l, 'estacions', idd), e(t['altres_cims']), links_llista(r, l, 'cims', None), peu_allaus(l, r), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'estacions', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'SkiResort', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon']},
@@ -1212,7 +1218,7 @@ def pagina_est(P, r, l, idd, c):
         jsonld_breadcrumb(l, 'estacions', c['nom'], url)]}
     return pagina(P, l, 'estacions', idd, de_nom(titol, c['nom'], l), de_nom(desc, c['nom'], l).replace('{1}', data_llarga(data, l)),
                   c['nom'], sub, t['tec'], cos, ld,
-                  dict({'tipus': 'estacio', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']}, **dades_gruix(c, l, 'estacio')))
+                  dict({'tipus': 'estacio', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']}, **dades_gruix(r, c, l, 'estacio')))
 
 
 # =============================== RUTES D'ESQUÍ DE MUNTANYA ===============================
@@ -1538,7 +1544,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))), bloc_historia(r, l, 'ruta', idd),
         '  <p class="rt-avis">%s</p>\n' % NOTA_RUTA[idd][l] if idd in NOTA_RUTA else '', avis, postal_peca(r, l, lat_c, lon_c, cim_nom), ''.join(bot),
         e(tc['com']), ''.join('<p>%s</p>' % x for x in t['com']),
-        e(t['altres']), altres, peu_allaus(l), pre(l), e(tc['mapa_tot']))
+        e(t['altres']), altres, peu_allaus(l, r), pre(l), e(tc['mapa_tot']))
     url = URL + cami(l, 'rutes', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'TouristTrip', 'name': nom, 'url': url, 'touristType': {'ca': 'Esquí de muntanya', 'es': 'Esquí de montaña', 'en': 'Ski touring'}[l],
@@ -1552,7 +1558,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
     dades = {'tipus': 'ruta', 'id': idd, 'nom': nom, 'pct': pct, 'data': data, 'lat': lat_c, 'lon': lon_c,
              'caixa': [[min(la_), min(lo_)], [max(la_), max(lo_)]],
              'm': [[m[1], m[2]] for m in ms], 'e': c['estat'], 'a': [round(m[3]) for m in ms], 'p': [round(m[4]) for m in ms], 'pas': [m[0] for m in ms],
-             'calca': c['calca'], 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa'], **dades_gruix(c, l, 'ruta')}
+             'calca': c['calca'], 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa'], **dades_gruix(r, c, l, 'ruta')}
     return pagina(P, l, 'rutes', idd, f(t['title'], nom), f(text_gruix(c, l, 'desc_ruta', t['desc']), nom, data_llarga(data, l)), nom,
                   f(t['sub'], nf(c['alt_ini'], l), nf(c['cim_alt'], l), z), t['tec'], cos, ld, dades)
 
@@ -1773,6 +1779,11 @@ def bloc_historia(r, l, tipus, idd, mena=None):
 
 
 # =============================== ESCRIU ===============================
+def r_de(r, c):
+    """r amb la data de la imatge del lloc: la de tota l'àrea o, a les zones de l'est, la d'una passada més nova (llocs.py, Vista)."""
+    return dict(r, data=c['data'], data_tot=r['data']) if c.get('data') else r
+
+
 def escriu(r, pistes=None):
     r['_postal'] = postal_de_avui(r)
     try:
@@ -1802,7 +1813,7 @@ def escriu(r, pistes=None):
             os.makedirs(d, exist_ok=True)
             vells = {x for x in os.listdir(d) if x.endswith('.html')}
             for idd, c in r.get(carpeta, {}).items():
-                open(os.path.join(d, idd + '.html'), 'w', encoding='utf-8').write(fn(P, r, l, idd, c))
+                open(os.path.join(d, idd + '.html'), 'w', encoding='utf-8').write(fn(P, r_de(r, c), l, idd, c))
                 vells.discard(idd + '.html')
             for v in vells:      # un lloc que ja no surt (p. ex. sense dades) no deixa una pàgina vella
                 os.remove(os.path.join(d, v))
@@ -1811,7 +1822,7 @@ def escriu(r, pistes=None):
             os.makedirs(d, exist_ok=True)
             vells = {x for x in os.listdir(d) if x.endswith('.html')}
             for idd, c in r['rutes'].items():
-                open(os.path.join(d, idd + '.html'), 'w', encoding='utf-8').write(pagina_ruta(P, r, l, idd, c, traces[idd]))
+                open(os.path.join(d, idd + '.html'), 'w', encoding='utf-8').write(pagina_ruta(P, r_de(r, c), l, idd, c, traces[idd]))
                 vells.discard(idd + '.html')
             for v in vells:
                 os.remove(os.path.join(d, v))

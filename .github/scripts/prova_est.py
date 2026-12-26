@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 import sys
 
 ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -69,6 +70,22 @@ if e:
         dif = ((x != y).any(-1) & ((x[..., 3] > 0) | (y[..., 3] > 0)))
         cal(dif.any(), 'el mapa no ha canviat')
         cal(not (dif & ~m).any(), 'el mapa canvia fora de les zones noves: %d píxels' % (dif & ~m).sum())
+
+# 3. Llocs (scripts/llocs.py): els fitxers públics, amb la imatge de tota l'àrea; a «est», només llocs de les zones noves, i la pàgina
+# de cada un diu la mateixa xifra i la mateixa data. Si l'est s'acaba de calcular, les pàgines encara són d'abans: no es mira.
+ll = json.load(open(os.path.join(ARREL, 'dades', 'llocs.json'), encoding='utf-8'))
+le = ll.get('est')
+if e and le and le['data'] == e['data'] and ll['data'] == actual['data']:
+    for k in ('cims', 'estacions', 'refugis', 'rutes'):
+        cal(not any(c.get('data') for c in ll[k].values()), k + ': el nivell principal ha de ser tot de la mateixa imatge')
+        for i, c in le[k].items():
+            b = ll[k][i]
+            zz = b.get('zones') or [b['zona']]
+            cal(all(z in e['zones'] for z in zz), '%s/%s: no és tot a les zones noves' % (k, i))
+            pag = open(os.path.join(ARREL, k, i + '.html'), encoding='utf-8').read()
+            cal(c['data'] == e['data'] and '%d de desembre' % int(e['data'][8:]) in pag if e['data'][5:7] == '12' else True, '%s/%s: la pàgina no diu la data' % (k, i))
+            pct = c.get('pct', b.get('pct'))
+            cal(pct is None or re.search(r'\b%d(\s|&nbsp;|<[^>]*>)*%%' % pct, pag), '%s/%s: la pàgina no diu %s %%' % (k, i, pct))
 if mal:
     print('MALAMENT:\n- ' + '\n- '.join(mal))
     sys.exit(1)

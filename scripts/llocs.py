@@ -381,10 +381,13 @@ def temporada(d):
 
 
 class Habitual:
-    def __init__(self):
+    def __init__(self, vista=None):
         p = llegeix('dades', 'perfils.json')
         self.ordre = p['ordre']
-        self.dies = sorted(p['dies'].items())
+        dies = p['dies']
+        if vista and vista.est and vista.data_est not in dies:      # la temporada de les zones de l'est arriba fins a la seva imatge
+            dies = {**dies, vista.data_est: vista.perfils()}
+        self.dies = sorted(dies.items())
 
     def serie(self, zona, mostres):
         """mostres: [(franja, orientació o None, pes)] -> [(data, % nevat ponderat)] a cada imatge."""
@@ -537,14 +540,38 @@ def assigna_pistes(estacions, osm, zones):
     return out
 
 
-def calcula():
-    actual = llegeix('dades', 'actual.json')
-    mapa = actual['mapa']
-    data = dt.date.fromisoformat(mapa['data'])
-    zones, rel, hab = Zones(), Relleu(), Habitual()
-    neu, gen, gx = Neu20(mapa), NeuGeneral(mapa), Gruix(mapa)
+class Vista:
+    """actual.json tal com l'ha de llegir cada lloc. Si una imatge més nova només cobreix l'est (actual['est'], scripts/est.py), els
+    llocs d'aquelles zones en porten la neu, el perfil i la data; els altres, els de la imatge de tota l'àrea. La mateixa regla que
+    window.vistaZona (comu.js). El mapa de «est» és el sencer amb els píxels d'aquelles zones canviats."""
+
+    def __init__(self, actual):
+        est = actual.get('est') or {}
+        self.base, self.data = actual['mapa'], actual['mapa']['data']
+        self.est, self.data_est = est.get('zones') or {}, est.get('data')
+        self.mapa = est['mapa'] if self.est else self.base
+        self.zones = {**actual['zones'], **self.est}
+
+    def dia(self, *zones):
+        """La data de la imatge d'un lloc o d'una ruta: la de l'est només si totes les zones per on passa en són."""
+        return self.data_est if zones and all(z in self.est for z in zones) else self.data
+
+    def perfils(self):
+        """{zona: files} de les zones de l'est, com un dia de dades/perfils.json (% enters: total, N, E, S, O)."""
+        return {z: [[None if v is None else js_round(v) for v in p[o]] for o in ('total', 'N', 'E', 'S', 'O')]
+                for z, p in ((z, r.get('perfil')) for z, r in self.est.items()) if p}
+
+
+def calcula(actual=None):
+    actual = actual or llegeix('dades', 'actual.json')
+    vista = Vista(actual)
+    mapa = vista.mapa
+    zones, rel, hab = Zones(), Relleu(), Habitual(vista)
+    # El gruix es queda amb la imatge de tota l'àrea, com el mapa de gruix de la portada (gruix.js): el que ha nevat després ja hi
+    # surt amb les lectures de les estacions des d'aquella data
+    neu, gen, gx = Neu20(mapa), NeuGeneral(mapa), Gruix(vista.base)
     L = llocs()
-    res = {'data': mapa['data'], 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}, 'refugis': {}}
+    res = {'data': vista.data, 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}, 'refugis': {}}
     bosc, webs = Bosc(), llegeix('dades', 'refugis.json')['refugis']
 
     for ll in [x for x in L if x['tipus'] in ('cim', 'refugi')]:      # els refugis, amb la mateixa regla que els cims
@@ -553,11 +580,13 @@ def calcula():
         if not z or (not z['dins'] and z['km'] > 1.5):     # cims de la ratlla (Pica d'Estats...): la zona tocant
             print('Fora de les zones:', ll['nom'], file=sys.stderr)
             continue
-        perf = actual['zones'].get(z['nom'], {}).get('perfil')
+        dia = vista.dia(z['nom'])
+        data = dt.date.fromisoformat(dia)
+        perf = vista.zones.get(z['nom'], {}).get('perfil')
         i = franja(ll['alt'])
         fila = (perf.get(ll['or']) or perf['total']) if perf else None
         pct, k, pf, loc, tapat = valor_cim(fila, i, gen.local(ll['lat'], ll['lon'], 500) if z['dins'] else None)
-        zon = actual['zones'][z['nom']]
+        zon = vista.zones[z['nom']]
         orz = zon.get('orient', {}).get(ll['or'], {})
         serie = hab.serie(z['nom'], [(i, ll['or'], 1)])
         c = {'nom': ll['nom'], 'alt': ll['alt'], 'lat': round(lat, 5), 'lon': round(lon, 5), 'or': ll['or'], 'zona': z['nom'],
@@ -567,6 +596,8 @@ def calcula():
              'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data)}
         if tapat:       # només hi és si passa
             c['tapat'] = js_round(tapat)
+        if dia != vista.data:       # només si és d'una altra imatge que la de tota l'àrea (res['data'])
+            c['data'] = dia
         c['_gx'] = gx.voltant(lat, lon)
         if ll['tipus'] == 'cim':
             res['cims'][ll['id']] = c
@@ -583,6 +614,8 @@ def calcula():
     for e in ests:
         ps, mena = assig[e['id']]
         mostres = mostres_pistes(ps, neu, rel, zones)
+        if vista.dia(*{m['zona'] for m in mostres}) == vista.data and any(m['zona'] in vista.est for m in mostres):
+            mostres = mostres_pistes(ps, Neu20(vista.base), rel, zones)      # pistes en dues zones amb dates diferents: tot de la mateixa imatge
         km_osm = sum(km(a, b, c, d) for _, _, l in ps for (a, b), (c, d) in zip(l, l[1:]))
         if km_osm < SENSE_PISTES.get(e['id'], 0) / 2:
             z = zones.de(e['lat'], e['lon'])
@@ -602,6 +635,8 @@ def calcula():
         for m in mostres:
             zc[m['zona']] = zc.get(m['zona'], 0) + 1
         zona = max(zc, key=zc.get)
+        dia = vista.dia(*zc)
+        data = dt.date.fromisoformat(dia)
         # Habitual: la sèrie de perfils ponderada amb les franges i orientacions dels punts de les pistes
         pes = {}
         for m in mostres:
@@ -637,7 +672,9 @@ def calcula():
             'n_pistes': len(noms), 'orient': {k: round(100 * v / sum(ors.values())) for k, v in ors.items()} if ors else {},
             'bandes': bandes, 'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data),
             'contorn': contorn(mostres), '_gx': gx.baix_dalt([(m['alt'], m['lat'], m['lon']) for m in mostres])}
-    res['rutes'] = calcula_rutes(neu, zones, gx, mapa['data'])
+        if dia != vista.data:
+            res['estacions'][e['id']]['data'] = dia
+    res['rutes'] = calcula_rutes(neu, zones, gx, vista)
     # Un sol valor per cim: si la ruta acaba en un cim amb pàgina, l'altitud és la de la pàgina del cim
     # (rutes.json la treu de l'OSM i a vegades difereix 1 m: Puigmal 2909/2910, Puigpedrós, Maubèrme)
     for rid, rr in res['rutes'].items():
@@ -650,12 +687,13 @@ def calcula():
 VORA_M = 30          # abast de la finestra de 3 x 3 píxels de 20 m (el mateix valor que a ruta.js)
 
 
-def neu_de_fora(data):
-    """{id de ruta: capa} de la neu dels trossos que surten de les zones (scripts/neu_rutes.py). Buit si és d'un altre dia que el mapa."""
+def neu_de_fora(dia_de):
+    """{id de ruta: capa} de la neu dels trossos que surten de les zones (scripts/neu_rutes.py). dia_de(id): la data de la imatge de la
+    ruta; un tros d'un altre dia no hi surt."""
     if not os.path.exists(ruta('dades', 'rutes', 'neu_fora.json')):
         return {}
     d = llegeix('dades', 'rutes', 'neu_fora.json')
-    return {p['ruta']: Neu20({'capes': {'neu_parts': [p]}}) for p in d['peces']} if d['data'] == data else {}
+    return {p['ruta']: Neu20({'capes': {'neu_parts': [p]}}) for b in (d, d.get('est')) if b for p in b['peces'] if b['data'] == dia_de(p['ruta'])}
 
 
 def porteig(ms, cl, calca):
@@ -670,16 +708,20 @@ def porteig(ms, cl, calca):
             'dalt': 25 * cl[calca:].count('sense'), 'tapat': 25 * sum(k in ('nuvol', 'fora') for k in cl[:calca])}
 
 
-def calcula_rutes(neu, zones, gx, data=None):
+def calcula_rutes(neu_vista, zones, gx, vista):
     """Rutes clàssiques d'esquí de muntanya (dades/rutes/rutes.json, scripts/rutes_traca.py): la neu d'avui a cada mostra
     de 25 m, amb les mateixes regles que el planificador de muntanya.html#ruta (ruta.js): estat de 3 x 3 píxels de 20 m,
     terreny de 30° o més a ~60 m, i «neu continuada» des del primer punt on almenys el 70 % dels 400 m següents és neu."""
     p = ruta('dades', 'rutes', 'rutes.json')
     if not os.path.exists(p):
         return {}
-    out, capes_fora = {}, neu_de_fora(data)
-    for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
-        ms = r['mostres']
+    rutes = llegeix('dades', 'rutes', 'rutes.json')['rutes']
+    # Una ruta que també passa per una zona sense la imatge nova es queda sencera amb la de tota l'àrea: mai dues dates en un traçat
+    dies = {r['id']: vista.dia(*{m[6] for m in r['mostres'] if m[6]}) for r in rutes}
+    neu_base = Neu20(vista.base) if vista.est else neu_vista
+    out, capes_fora = {}, neu_de_fora(dies.get)
+    for r in rutes:
+        ms, neu = r['mostres'], neu_vista if dies[r['id']] != vista.data else neu_base
         cl, n_apart = [], 0
         for d, lat, lon, alt, pm, om, zona in ms:
             # Com el planificador (ruta.js): fora de les zones el mapa de neu és buit, i un píxel buit no vol dir «sense neu».
@@ -725,6 +767,8 @@ def calcula_rutes(neu, zones, gx, data=None):
             'dret_pct': js_round(100 * len(dret_neu) / len(dret_vis)) if dret_vis and len(dret_vis) >= 0.3 * len(dret) else None,
             '_gx': gx.baix_dalt([(m[3], m[1], m[2]) for m in ms if m[6]]),
             'estat': ''.join({'neu': 'n', 'clapes': 'c', 'sense': 's', 'nuvol': 'v', 'fora': 'f'}[k] for k in cl)}
+        if dies[r['id']] != vista.data:
+            out[r['id']]['data'] = dies[r['id']]
     return out
 
 
@@ -794,9 +838,39 @@ def lleuger(r):
     return q
 
 
+GRUPS = ('cims', 'estacions', 'refugis', 'rutes')
+
+
+def amb_est(tot, r):
+    """El llocs.json publicat: tots els llocs amb la imatge de tota l'àrea (tot) i, a 'est', el que canvia als que en porten una de més
+    nova (r), amb la seva data. Qui no coneix 'est' (l'app d'Android, la crònica, les targetes d'Instagram) continua llegint una sola
+    data; les pàgines hi posen 'est' a sobre amb window.llocsVista (comu.js)."""
+    est = {}
+    for k in GRUPS:
+        for i, c in r[k].items():
+            if c.get('data'):
+                v = tot[k][i]
+                d = {q: c.get(q) for q in {**v, **c} if c.get(q) != v.get(q)}
+                if c.get('corba') and v.get('corba') and 'corba' in d:
+                    d['corba'] = {q: x for q, x in c['corba'].items() if x != v['corba'].get(q)}
+                est.setdefault(k, {})[i] = d
+    return {**tot, 'est': {'data': next(c['data'] for k in est for c in est[k].values()), **est}} if est else tot
+
+
 if __name__ == '__main__':
     r = calcula()
-    json.dump(lleuger(r), open(ruta('dades', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    actual = llegeix('dades', 'actual.json')
+    if actual.pop('est', None):
+        tot = calcula(actual)
+        for k in ('estacions', 'rutes'):       # núvols a la imatge nova: val més la xifra d'abans, amb la seva data (ruta.js, igual)
+            for i, c in r[k].items():
+                if c.get('data') and c['pct'] is None and tot[k][i]['pct'] is not None:
+                    r[k][i] = tot[k][i]
+        public = amb_est(lleuger(tot), lleuger(r))
+    else:
+        public = lleuger(r)
+    # De les pàgines, cada una amb la imatge de la seva zona; el JSON, vegeu amb_est
+    json.dump(public, open(ruta('dades', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(gruix_llocs(r), open(ruta('dades', 'gruix', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     from llocs_pagines import escriu
     escriu(r)

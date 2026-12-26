@@ -99,6 +99,12 @@ jobs:
             python scripts/est.py --local
             git add dades/est dades/actual.json 2>/dev/null || git add -A dades
             git diff --cached --quiet && exit 0
+            # Les pàgines dels llocs de l'est, amb la mateixa imatge que el mapa. Si algun pas falla, el mapa es publica igual
+            # i les pàgines es refan a l'actualització diària (actualitza.yml), que fa els mateixos passos
+            for s in panorama neu_rutes parcs llocs cerca; do
+              timeout 420 python "scripts/$s.py" || echo "::warning::$s.py ha fallat: les pàgines de l'est es refaran a l'actualització diària"
+            done
+            git add dades cims estacions refugis rutes es/cims es/estacions es/refugis es/rutes en/cims en/estacions en/refugis en/rutes sitemap.xml muntanya.html
             git commit -q -m "Zones de l'est amb la imatge parcial ($(date -u +%F))"
             git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 10
