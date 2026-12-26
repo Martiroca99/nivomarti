@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-25T23:17:51Z",
- "signatura": "335b8421dcb81929",
+ "generat": "2026-12-26T01:02:49Z",
+ "signatura": "3187a91b4951459e",
  "limits": [
   [
    42.67418,
@@ -95,8 +95,8 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 149612,
-  "poques_dades": 6790,
+  "amb_mediana": 148383,
+  "poques_dades": 6923,
   "ambit": 160292
  },
  "anomalia": {

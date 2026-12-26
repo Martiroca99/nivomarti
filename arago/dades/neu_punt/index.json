@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-25T14:29:14Z",
- "signatura": "fb9861163464e830",
+ "generat": "2026-12-26T00:51:19Z",
+ "signatura": "bcb4235388bc6f94",
  "limits": [
   [
    42.3822,
@@ -95,8 +95,8 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 153179,
-  "poques_dades": 2,
+  "amb_mediana": 151707,
+  "poques_dades": 4,
   "ambit": 154580
  },
  "anomalia": {
@@ -117,47 +117,47 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 444.9,
+    "falta": 409.9,
     "poc_habitual": 1.5,
-    "com_sempre": 658.6,
+    "com_sempre": 657.6,
     "no_vist": 0.0,
-    "habitual": 1020.7,
+    "habitual": 978.4,
     "neu_avui": 673.6,
     "ambit": 2724.5
    },
    "Jacetània": {
-    "falta": 76.6,
+    "falta": 75.5,
     "poc_habitual": 0.3,
     "com_sempre": 156.5,
     "no_vist": 0.0,
-    "habitual": 185.2,
+    "habitual": 183.4,
     "neu_avui": 164.7,
     "ambit": 450.0
    },
    "Alt Gàllego": {
-    "falta": 80.4,
+    "falta": 61.7,
     "poc_habitual": 0.2,
-    "com_sempre": 155.8,
+    "com_sempre": 155.7,
     "no_vist": 0.0,
-    "habitual": 222.4,
+    "habitual": 199.7,
     "neu_avui": 157.9,
     "ambit": 414.4
    },
    "Sobrarb": {
-    "falta": 154.9,
+    "falta": 142.5,
     "poc_habitual": 0.8,
-    "com_sempre": 210.4,
+    "com_sempre": 209.6,
     "no_vist": 0.0,
-    "habitual": 349.3,
+    "habitual": 334.4,
     "neu_avui": 214.6,
     "ambit": 1022.0
    },
    "Ribagorça": {
-    "falta": 133.0,
+    "falta": 130.2,
     "poc_habitual": 0.3,
     "com_sempre": 135.9,
     "no_vist": 0.0,
-    "habitual": 263.9,
+    "habitual": 261.0,
     "neu_avui": 136.4,
     "ambit": 838.2
    }
