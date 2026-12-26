@@ -227,7 +227,8 @@ with sync_playwright() as pw:
             p.evaluate("() => document.getElementById('ruta-trams').scrollIntoView()")
             p.wait_for_timeout(1500)
             enllacos = p.evaluate("() => [...document.querySelectorAll('#ruta-bpa a')].map(a => a.textContent + '=' + a.href).join(' ')")
-            plec = p.evaluate("() => [...document.querySelectorAll('#ruta-trams p.peu, .ruta-bpa-fora')].map(e => e.className + ' ' + (e.nextElementSibling && e.nextElementSibling.className) + ' ' + e.textContent).join(' | ')")
+            # Només la classe del mateix paràgraf: el del costat (la data del butlletí) sí que es pot plegar si no hi cap
+            plec = p.evaluate("() => [...document.querySelectorAll('#ruta-trams p.peu, .ruta-bpa-fora')].map(e => e.className + ' ' + e.textContent).join(' | ')")
             return p.locator('#ruta-bpa').text_content() + ' ## ' + enllacos + ' ## ' + plec
         return fes
     AEMET = 'https://www.aemet.es/es/eltiempo/prediccion/montana/boletin_peligro_aludes'
@@ -237,7 +238,7 @@ with sync_playwright() as pw:
         r = obre(idi + 'muntanya.html', PER_HORA, '2026-01-18', ENTRADA, '#ruta-bpa', fes=importa(*recta(ULLDETER, FRANCA)))
         mira('planificador (%s): ruta que passa a França' % (idi or 'ca'), r, te(frase, 'AEMET', AEMET, 'meteofrance.com'))
         mira('planificador (%s): el límit del relleu i l\'avís de fora de zona no queden plegats' % (idi or 'ca'), r.split(' ## ')[-1],
-             lambda v: re.search('una allau pot venir|un alud puede venir|an avalanche can come', v) and 'pl-tallat' not in v and 'pl-mes' not in v)
+             lambda v: re.search('una allau pot venir|un alud puede venir|an avalanche can come', v) and 'pl-tallat' not in v)
     mira('planificador: ruta tota a França', obre('muntanya.html', PER_HORA, '2026-01-18', ENTRADA, '#ruta-bpa', fes=importa(*recta((42.4700, 2.2450), (42.4900, 2.2500)))),
          lambda v: 'queda fora de les zones del butlletí' in v and AEMET in v and 'fort' not in v)
     mira('fitxa: lloc de l\'Aragó, sense grau i amb la font d\'allà', obre('muntanya.html#punt=42.6320,0.6500', PER_DIA, '2026-12-21', FITXA[0].replace('/bpa/', '/BPA/'), '#f-bpa',
