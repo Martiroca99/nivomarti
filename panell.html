@@ -276,6 +276,16 @@
     }
     return null;
   }
+  // Si més de la meitat de la neu de la zona és per sota d'aquesta altitud, no és «on comença la neu»: només n'hi ha a clapes (null).
+  // pf.ha: hectàrees de terreny de cada franja (scripts/franges_ha.py). La mateixa regla a index.html, panell.html, butlleti.html,
+  // scripts/franges_ha.py (inici) i xarxes/story.py; prova_inici_neu.py comprova que diuen el mateix
+  function iniciZona(pf) {
+    var c = pf ? iniciNeu(pf.total, pf.franges) : null;
+    if (c == null || !pf.ha) { return c; }
+    var sota = 0, tot = 0;
+    pf.total.forEach(function (v, i) { var n = (v || 0) * (pf.ha[i] || 0); tot += n; if (Number(pf.franges[i].split('-')[0]) < c) { sota += n; } });
+    return sota > tot / 2 ? null : c;
+  }
   // Cota d'una zona com a la fitxa de zona de la portada: 50 % si és fiable; si no, «≈ on comença la neu»
   // Neu fins a baix de tot (la mateixa regla que index.html neuFinsABaix): la cota queda per sota de 1.000 m
   function neuFinsABaix(z, pf) {
@@ -284,7 +294,7 @@
   }
   function cotes(z) {
     var pf = z.perfil, fr = pf && pf.franges, out = { tot: '–', or: {} }, perInici = false, baix = false;
-    var c50 = fiable(z) && z.cota != null ? z.cota : null, ci = pf ? iniciNeu(pf.total, fr) : null;
+    var c50 = fiable(z) && z.cota != null ? z.cota : null, ci = pf ? iniciZona(pf) : null;
     var fmt = function (c) { return c > COTA_TOP ? '> ' + nf(COTA_TOP) : nf(Math.round(c / 50) * 50); };   // arrodonida a 50 m
     if (z.pct_nevat == null || z.pct_nevat < MIN_PCT_COTA) { out.tot = '<small>' + T.poca + '</small>'; out.sense = true; }
     else if (c50 != null) { out.tot = fmt(c50); }

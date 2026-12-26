@@ -247,11 +247,16 @@
   }
   // Mapes setmanals per a un dia passat: l'últim fins aquell dia. Si no n'hi ha cap de 20 dies o menys, no es retalla (vella)
   var indexs = {};
+  // Si qui demana la imatge ja pinta un mapa d'aquell dia (op.foto, neu3d.js), és aquell: el gruix i la neu que es veu han de sortir
+  // de la mateixa foto. De l'altre territori, el mapa setmanal més proper, com neu3d.js (setmanaRegio)
   function triaFoto(carpeta, d) {   // {data, vella, url, l}
+    var P = op.foto && op.dia === d ? op.foto : null;
     indexs[carpeta] = indexs[carpeta] || json(carpeta + 'timelapse/index.json').catch(function (e) { delete indexs[carpeta]; throw e; });
     return indexs[carpeta].then(function (j) {
-      var f = (j.temporades[temporada(d)] || []).filter(function (x) { return x.f && !x.amaga && x.d <= d; }).pop();
-      return !f || dies(f.d, d) > 20 ? { data: d, vella: true } : { data: f.d, l: j.limits, petita: f.f.replace(/^dades\//, carpeta), url: (op.petit || !f.hd ? f.f : f.hd).replace(/^dades\//, carpeta), gran: (f.hd || f.f).replace(/^dades\//, carpeta) };
+      if (P && P.url && carpeta === './dades/') { return { data: d, l: j.limits, petita: P.url, url: P.url, gran: P.url }; }
+      var totes = (j.temporades[temporada(d)] || []).filter(function (x) { return x.f && !x.amaga; }), lluny = function (x) { return Math.abs(dies(P.fins, x.d)); };
+      var f = P ? totes.filter(function (x) { return lluny(x) <= 7; }).sort(function (a, b) { return lluny(a) - lluny(b); })[0] : totes.filter(function (x) { return x.d <= d; }).pop();
+      return !f || dies(f.d, d) > 20 ? { data: d, vella: true } : { data: f.d > d ? d : f.d, l: j.limits, petita: f.f.replace(/^dades\//, carpeta), url: (op.petit || !f.hd ? f.f : f.hd).replace(/^dades\//, carpeta), gran: (f.hd || f.f).replace(/^dades\//, carpeta) };
     });
   }
   function imatgesDe(d) {

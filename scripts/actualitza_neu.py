@@ -33,6 +33,7 @@ import urllib.request
 import ee
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import franges_ha  # noqa: E402
 from portada import fes_portada  # noqa: E402
 import postal  # noqa: E402
 
@@ -1109,6 +1110,7 @@ def main():
     limit = (avui - dt.timedelta(days=DIES_REGISTRE)).isoformat()
     desa(F_PASSADES, {k: passades_s2[k] for k in sorted(passades_s2) if k >= limit})
     if actual:
+        franges_ha.posa(actual['zones'])      # hectàrees per franja, per a «On comença la neu»
         desa(F_ACTUAL, actual)
     print('Fet: %d dies nous. Total a la sèrie: %d.' % (nous, len(registres)))
 

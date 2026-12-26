@@ -719,7 +719,9 @@ let gxCua = Promise.resolve();
 function calculaGruix(clau) {
   if (clau > new Date(Date.now() - 864e5).toISOString().slice(0, 10)) { clau = 'avui'; }   // un mapa d'avui mateix: el gruix d'ara
   const ja = gxDies.get(clau); if (ja && (clau !== 'avui' || Date.now() - ja.t < 6e5)) { return ja.p; }
-  const p = gxCua.then(codiGruix).then(() => window.Gruix.imatge({ mapa: E.actual.mapa, petit: MOBIL, dia: clau === 'avui' ? null : clau }));
+  // El dia triat a la barra pinta la seva imatge o el mapa de la seva setmana (diesHivern): el gruix es retalla amb aquell mateix mapa
+  const q = clau === 'avui' ? null : E.dates.find((x) => x.d === clau && !x.ara), foto = q && { fins: q.setmana || q.d, url: q.setmana ? null : q.url };
+  const p = gxCua.then(codiGruix).then(() => window.Gruix.imatge({ mapa: E.actual.mapa, petit: MOBIL, dia: clau === 'avui' ? null : clau, foto }));
   gxCua = p.catch(() => {}); gxDies.delete(clau); gxDies.set(clau, { t: Date.now(), p });
   p.catch(() => { if ((gxDies.get(clau) || {}).p === p) { gxDies.delete(clau); } });
   const vells = [...gxDies.keys()].filter((k) => k !== 'avui'); if (vells.length > 2) { gxDies.delete(vells[0]); }
