@@ -59,6 +59,17 @@ def main():
             ok(sep in text(pg, '#ra-km') and '77' in t and str(NOU.day) in t, l + ': el total no canvia i la frase diu què té l\'est i de quin dia', (text(pg, '#ra-km'), t))
             ok(str(VELL.day) in text(pg, '#mapa-data') and str(NOU.day) in text(pg, '#mapa-est') and str(VELL.day) in text(pg, '#mapa-est'), l + ': el peu del mapa diu les dues dates', text(pg, '#mapa-est'))
             ok(str(VELL.day) in text(pg, '[data-avis-dada]'), l + ': l\'avís de dada vella és del total', text(pg, '[data-avis-dada]'))
+            tit = pg.p.evaluate("() => (document.querySelector('#resposta-curta .rc-v') || {}).textContent || ''")
+            ok(str(VELL.day) in tit, l + ': el titular diu de quin dia és', tit)
+            # El dia de cada imatge, escrit sobre el mapa (mapa-dies.js): els dos, el vell en groc, i cap a sobre d'un número o d'un botó
+            pg.p.evaluate("() => document.getElementById('mapa-neu').scrollIntoView({ block: 'center' })")
+            pg.p.wait_for_selector('.md-dia', state='attached')
+            pg.p.wait_for_timeout(1500)
+            d = pg.p.evaluate('''() => { const R = (e) => e.getBoundingClientRect(), ds = [...document.querySelectorAll('.md-dia')];
+              const nosa = [...document.querySelectorAll('#mapa-int .xm-marca, #mapa-int .leaflet-control')].map(R).filter((r) => r.width);
+              return { t: ds.map((e) => e.textContent), vells: ds.filter((e) => e.classList.contains('md-vell')).map((e) => e.textContent),
+                topa: ds.some((e) => { const a = R(e); return nosa.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0); }) }; }''')
+            ok(any(re.search(r'\b%d\b' % NOU.day, x) for x in d['t']) and any(re.search(r'(\b|\D)%d\b' % VELL.day, x) for x in d['t']) and not d['topa'], l + ': el mapa porta escrits els dos dies, sense tapar res', d)
             for z in (TER, ALTRA, tot, TER, ALTRA, TER):          # de pressa, sense esperar
                 tria(z)
             pg.p.wait_for_timeout(1200)
@@ -105,7 +116,7 @@ def main():
         pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(ACTUAL)})
         pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent")
         pg.p.wait_for_timeout(800)
-        ok(text(pg, '#mapa-est') == '' and "L'est té" not in text(pg, '#resposta-curta'), 'sense imatge parcial nova, la portada és la de sempre')
+        ok(text(pg, '#mapa-est') == '' and "A l'est" not in text(pg, '#resposta-curta'), 'sense imatge parcial nova, la portada és la de sempre')
         pg.ctx.close()
         br.close()
     print('%d de %d proves bé.' % (sum(res), len(res)))
