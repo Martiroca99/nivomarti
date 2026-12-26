@@ -70,7 +70,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=4fb21000">
+  <link rel="stylesheet" href="estil.min.css?v=fa952039">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu de Luchon a Navarra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -2896,7 +2896,7 @@ quanScripts(function () {
         var s = mapaL.hasLayer(tSol), html = '';
         if (s) {
           html += '<b>Hores de sol el 21 de desembre</b><div class="terreny-lleg">' + Terreny.llegenda('sol') + '</div>' +
-            '<p>Sol directe en un dia serè, amb les ombres de les muntanyes. A les obagues la neu aguanta més.</p>';
+            '<p class="terreny-nota">Sol directe en un dia serè, amb les ombres de les muntanyes. A les obagues la neu aguanta més.</p>';
           if (mapaL.getZoom() < Terreny.ZMIN) { html += '<p class="terreny-apropa">Apropa\'t al mapa per veure-la.</p>'; }
           html += '<a class="terreny-mes" href="es/com-funciona.html#terreny">Com es calcula</a>';
         }
