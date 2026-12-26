@@ -824,6 +824,16 @@ a.rd-k::after{top: 6px;right: 9px;color: var(--suau);font-size: 1rem;line-height
 .ruta-llegenda{display: flex;flex-wrap: wrap;gap: 6px 14px;margin-top: 8px;font-size: .82rem;color: var(--suau)}
 .ruta-llegenda i{display: inline-block;width: 14px;height: 4px;border-radius: 2px;margin-right: 5px;vertical-align: middle}
 .ruta-llegenda i.fr{height: 10px;background: rgba(225,29,72,.3)}
+.ruta-llegenda i.q{width: 11px;height: 11px}
+.ruta-ll-mapa{margin: 8px 0 14px}
+.ruta-ll-pend{display: inline-flex;flex-wrap: wrap;gap: 6px 10px}
+#ruta-res .ruta-llegenda [hidden],#ruta-exemple[hidden]{display: none}
+@media (max-width: 370px){#ruta-res .estat{grid-template-columns: repeat(2,minmax(0,1fr))}#ruta-res .estat .xifra{padding-inline: 12px}#ruta-res .estat .xifra .valor{font-size: 5.8vw}}
+@media (max-width: 430px){#s-xifres .estat{grid-template-columns: repeat(2,minmax(0,1fr))}#s-xifres .estat .xifra{padding-inline: 12px}#s-xifres .estat .xifra .valor{font-size: 5.8vw}}
+.ruta-num{display: grid;place-items: center}
+.ruta-num span{display: grid;place-items: center;width: 20px;height: 20px;border-radius: 50%;border: 2px solid #fff;background: #b45309;color: #fff;font: 700 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow: 0 1px 4px rgba(0,0,0,.35);box-sizing: border-box}
+.ruta-num.amb-neu span{background: #e11d48}
+.ruta-num.nd span{background: #64748b}
 .ruta-gruix{margin-top: 18px}
 .ruta-gruix h4{margin: 0 0 6px;font-size: 1rem}
 .grafic .ruta-gruix p{margin: 0 0 8px;font-size: .9rem;color: var(--suau)}
