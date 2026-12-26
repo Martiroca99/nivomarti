@@ -1211,7 +1211,9 @@ html.v3d-obert,html.v3d-obert body{overflow: hidden}
 .n3-sobre{position: absolute;top: 0;left: 0;right: 0;padding: .7rem .9rem;background: linear-gradient(rgba(8,17,32,.85),rgba(8,17,32,0));pointer-events: none}
 .n3-titol{font-size: 1.05rem}
 .n3-titol span{color: #9cb3cf;font-size: .9rem;margin-left: .3rem}
-.n3-data{font-size: .88rem;color: #c7d6e8;margin-top: 2px}
+.n3-data{font-size: .88rem;color: #c7d6e8;margin: 2px 3.2rem 0 0}
+.n3-data-r{display: block}
+.n3-data-r b{color: #e6eef8}
 .n3-sobre{padding-bottom: 1.6rem;background: linear-gradient(rgba(8,17,32,.88),rgba(8,17,32,.55) 55%,rgba(8,17,32,0))}
 .n3-titol,.n3-data{text-shadow: 0 1px 3px rgba(4,10,20,.85),0 0 10px rgba(4,10,20,.55)}
 .n3-data.passat b{color: #ffd43b}
@@ -1250,7 +1252,8 @@ html.v3d-obert,html.v3d-obert body{overflow: hidden}
 .n3-escena-caixa:fullscreen{height: 100%;border-radius: 0}
 .n3-fons{display: inline-flex;flex-wrap: wrap;align-items: center;gap: .3rem .9rem}
 .n3-fons > span{color: var(--suau)}
-@media (max-width: 700px){.n3-escena-caixa{height: min(150vw,76vh)}.n3-escena-caixa .maplibregl-ctrl-top-right{top: 3.3rem}.n3-escena-caixa .maplibregl-ctrl-bottom-right{bottom: 3.6rem}.n3-controls{flex-wrap: nowrap;padding: .5rem .6rem}.n3-controls .v3d-mira > span{display: none}.n3-controls .v3d-mira button{min-width: 36px}}
+@media (max-width: 700px){.n3-escena-caixa{height: min(150vw,76vh)}.n3-data{margin-right: 0}.n3-escena-caixa .maplibregl-ctrl-top-right{top: 3.3rem}.n3-escena-caixa:not(.amb-mou,.n3-cmp-on) .maplibregl-ctrl-top-right{top: calc(var(--n3-text,2.6rem) + .5rem)}.n3-escena-caixa .maplibregl-ctrl-bottom-right{bottom: 3.6rem}.n3-controls{flex-wrap: nowrap;padding: .5rem .6rem}.n3-controls .v3d-mira > span{display: none}.n3-controls .v3d-mira button{min-width: 36px}}
+@media (max-width: 360px){.n3-controls{gap: .4rem}.n3-controls .v3d-mira{flex-wrap: nowrap}.n3-controls .v3d-mira button{min-width: 32px;padding-left: 0;padding-right: 0}.n3-gira{padding: 0 .55rem;white-space: nowrap}}
 @media (max-width: 600px){.novetat{left: auto;right: 10px;max-width: calc(100vw - 20px);padding: 6px 6px 6px 10px;gap: 8px;border-radius: 999px}.novetat-vull{display: none}header .tecnic{display: none}header{padding-bottom: 104px}header .muntanyes{height: 116px}}
 .rd-escolta{background: none;font-family: inherit;cursor: pointer}
 .ep-llista{display: flex;flex-wrap: wrap;align-items: center;gap: 6px;margin: 8px 0 4px;font-size: .78rem;text-align: left;hyphens: manual}
@@ -2216,7 +2219,7 @@ header .cims-sk span.sota-astre{opacity: .42;text-shadow: 0 0 3px rgba(8,22,46,.
 @supports (-webkit-touch-callout: none){@media (pointer: coarse){:is(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit])){font-size: max(16px,1em)}}}
 html.app-mobil .n3-escena-caixa{--n3-lliure: calc(100vh - var(--cm-h) - var(--ba-h));--n3-lliure: calc(100svh - var(--cm-h) - var(--ba-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));height: min(150vw,max(calc(var(--n3-lliure) - 96px),min(300px,calc(var(--n3-lliure) - 24px))));min-height: 0}
 html.app-mobil .n3-escena-caixa .maplibregl-ctrl-group button{width: 38px;height: 38px}
-@media (max-height: 500px) and (hover: none) and (pointer: coarse){html:not(.app-mobil) .n3-escena-caixa{height: calc(100vh - 48px);height: calc(100svh - 48px);min-height: 240px}.n3-escena-caixa .maplibregl-ctrl-top-right{top: 0}html.app-mobil .n3-escena-caixa .maplibregl-ctrl-group button{width: 34px;height: 34px}.n3-escena-caixa .maplibregl-ctrl-bottom-right{bottom: 3.2rem}}
+@media (max-height: 500px) and (hover: none) and (pointer: coarse){html:not(.app-mobil) .n3-escena-caixa{height: calc(100vh - 48px);height: calc(100svh - 48px);min-height: 240px}.n3-escena-caixa .maplibregl-ctrl-top-right{top: 0}.n3-data{margin-right: 3.2rem}html.app-mobil .n3-escena-caixa .maplibregl-ctrl-group button{width: 34px;height: 34px}.n3-escena-caixa .maplibregl-ctrl-bottom-right{bottom: 3.2rem}}
 .n3-escena-caixa.maplibregl-pseudo-fullscreen{border-radius: 0}
 html:has(.maplibregl-pseudo-fullscreen),html:has(.maplibregl-pseudo-fullscreen) body{overflow: hidden}
 .n3-cam-full{display: flex;flex-direction: column;gap: 8px;padding-top: 2px;text-align: left;font-size: .95rem}
