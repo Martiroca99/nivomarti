@@ -1,5 +1,5 @@
 ﻿# Indicadors de neu per temporada i zona, des del 2000
-# Font: NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA
+# Font: NASA MODIS (MOD10A1/MYD10A1) i, des del 2024-25, de novembre a febrer, VIIRS (NOAA-20 i Suomi NPP), Copernicus ERA5-Land, Meteocat XEMA
 # Dades actualitzades: 2026-12-24T06:37Z
 # Versió del mètode (metode_versio): 2.0
 # Àrea de cada zona (km², terreny per sobre dels 1.000 m): tot 3.716,3 · aran 857,3 · ribagorcana 483,7 · pallaresa 1.044,6 · perafita 266,2 · cadi 129,3 · ter 431,4 · prepirineu 503,8
@@ -29,6 +29,7 @@
 #   isoterma_hivern_m: isoterma de 0 °C mitjana desembre-març (m, XEMA; només tota l'àrea)
 # Notes: Els valors de la temporada en curs són provisionals.
 # Notes: MODIS: un píxel de 500 m és neu si NDSI ≥ 0,4; dies amb menys del 50 % clar, interpolats.
+# Notes: Des del 2024-25, de novembre a febrer, la superfície nevada surt de VIIRS i no de MODIS. La sèrie sense corregir és a https://laneuenxifres.cat/dades/clima/viirs/AAAA.json.
 # Cel·la buida = sense dada.
 temporada,zona_id,zona,completa,dies_neu,dies_50,sup_max_km2,data_sup_max,inici,fusio,vel_fusio_km2_dia,albedo_primavera_pct,swe_max_mm,data_swe_max,swe_max_hm3,fi_neu_swe,fusio_mm_dia,neu_caiguda_mm,t_hivern_c,isoterma_hivern_m
 2000,tot,Tota l'àrea,1,80,49,2739,2000-12-27,2000-11-29,2001-03-29,17.1,55.4,112,2001-03-03,416,2001-03-28,4.0,308,-1.01,

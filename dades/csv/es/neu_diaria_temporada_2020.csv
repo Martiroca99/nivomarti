@@ -1,5 +1,5 @@
 ﻿# Nieve diaria por zona, temporada 2020-21: superficie nevada, albedo, agua en la nieve e isoterma
-# Fuente: NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA
+# Fuente: NASA MODIS (MOD10A1/MYD10A1) y, desde 2024-25, de noviembre a febrero, VIIRS (NOAA-20 y Suomi NPP), Copernicus ERA5-Land, Meteocat XEMA
 # Datos actualizados: 2026-12-08T08:13Z
 # Versión del método (metode_versio): 2.0
 # Versión del cálculo (cambia cuando se recalcula la serie): 1
@@ -25,6 +25,7 @@
 #   isoterma_0_m: isoterma de 0 °C (m, estaciones XEMA; igual para todas las zonas)
 # Notas: Días posteriores a la última actualización vacíos. Temporada en curso: provisional.
 # Notas: MODIS: un píxel de 500 m es nieve si NDSI ≥ 0,4; los días con menos del 50 % despejado en la zona se interpolan.
+# Notas: Desde 2024-25, de noviembre a febrero, la superficie nevada sale de VIIRS y no de MODIS. La serie sin corregir está en https://laneuenxifres.cat/dades/clima/viirs/AAAA.json.
 # Celda vacía = sin dato.
 data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct,neu_O_pct,albedo_pct,swe_mm,neu_caiguda_mm,fusio_mm,isoterma_0_m
 2020-10-01,2020,tot,Tota l'àrea,25,0.6,16.1,0.4,0.7,0.8,56.9,0,0,0.2,3310

@@ -1,5 +1,5 @@
 ﻿# Neu diària per zona, temporada 2002-03: superfície nevada, albedo, aigua a la neu i isoterma
-# Font: NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA
+# Font: NASA MODIS (MOD10A1/MYD10A1) i, des del 2024-25, de novembre a febrer, VIIRS (NOAA-20 i Suomi NPP), Copernicus ERA5-Land, Meteocat XEMA
 # Dades actualitzades: 2026-12-08T08:29Z
 # Versió del mètode (metode_versio): 2.0
 # Versió del càlcul (canvia quan es recalcula la sèrie): 1
@@ -25,6 +25,7 @@
 #   isoterma_0_m: isoterma de 0 °C (m, estacions XEMA; igual per a totes les zones)
 # Notes: Dies posteriors a l'última actualització buits. Temporada en curs: provisional.
 # Notes: MODIS: un píxel de 500 m és neu si NDSI ≥ 0,4; els dies amb menys del 50 % clar a la zona s'interpolen.
+# Notes: Des del 2024-25, de novembre a febrer, la superfície nevada surt de VIIRS i no de MODIS. La sèrie sense corregir és a https://laneuenxifres.cat/dades/clima/viirs/AAAA.json.
 # Cel·la buida = sense dada.
 data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct,neu_O_pct,albedo_pct,swe_mm,neu_caiguda_mm,fusio_mm,isoterma_0_m
 2002-10-01,2002,tot,Tota l'àrea,68,1.2,1.3,1.5,0.9,0.8,48.5,0,0,0.0,3612
