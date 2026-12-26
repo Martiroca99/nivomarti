@@ -126,6 +126,9 @@ jobs:
         run: |
           python3 .github/scripts/prova_css_has.py --prova
           python3 .github/scripts/prova_css_has.py
+      # La conclusió de sobre de cada gràfic de la portada: tots els casos, en els tres idiomes, i xifres que quadren
+      - name: Frases dels gràfics de la portada
+        run: node .github/scripts/prova_grafics_diu.js
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js

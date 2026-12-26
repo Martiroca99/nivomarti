@@ -139,12 +139,16 @@ def main():
               for (const i of [2, 5, 3, 6, 4]) { s.selectedIndex = i; s.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, ms)); }
               return s.value; }""", espera)
             p.wait_for_timeout(2500)
-            km2 = {i: p.evaluate("i => { const e = document.getElementById(i); return e && e.textContent; }", i) for i in ('e-sup', 'ra-km')}
+            # La frase de sobre del gràfic de superfície (grafics-diu.js) també: la primera xifra en negreta
+            km2 = {i: p.evaluate("i => { const e = document.querySelector('#' + i); return e && e.textContent; }", i) for i in ('e-sup', 'ra-km', 'diu-sup b')}
             bo = zones[triada]['neu_est_ha'] / 100
             for i, t in km2.items():
                 x = re.search(r'\d[\d.]*', t or '')
                 if not x or abs(float(x.group().replace('.', '')) - bo) > 0.51:
                     problemes.append(f'canvis cada {espera} ms, {triada}: #{i} diu «{t}» i són {bo:.1f} km²')
+            cota = p.evaluate("[/^Cota/.test(document.getElementById('e-cota-et').textContent) && document.getElementById('e-cota').textContent, (document.querySelector('#diu-cota b') || {}).textContent, document.getElementById('diu-perfil').textContent]")
+            if cota[0] and re.match(r'\d', cota[0]) and (cota[1] != cota[0] or cota[0] not in cota[2]):
+                problemes.append(f'canvis cada {espera} ms, {triada}: la targeta dona una cota de {cota[0]}, el gràfic diu «{cota[1]}» i el perfil «{cota[2]}»')
             ctx.close()
         ctx = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
         ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); } catch (e) {}")
