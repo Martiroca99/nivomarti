@@ -4540,5 +4540,15 @@
  "nord del Cadí": "northern Cadí",
  "Gruix mesurat": "Measured depth",
  "<b>Gruix mesurat:</b> el satèl·lit veu si hi ha neu, no quanta. Els números són el gruix que mesura cada estació, en centímetres, i són els mateixos que al mapa de la portada. Els rodons són estacions en directe del Meteocat i d'Andorra; els quadrats, punts amb una lectura al dia (ICGC, Météo-France, AEMET i refugis de l'Aragó). Si tries un dia passat, hi surt el gruix del migdia d'aquell dia, des del novembre del 2021. Mentre compares dues dates, no hi surten.": "<b>Measured depth:</b> the satellite sees whether there is snow, not how much. The numbers are the depth measured by each station, in centimetres, and they are the same as on the home page map. Round ones are live stations from Meteocat and Andorra; square ones are points with one reading a day (ICGC, Météo-France, AEMET and mountain huts in Aragon). If you pick a past day, you get the midday depth for that day, since November 2021. They are hidden while you compare two dates.",
- "Dates per regió": "Dates by region"
+ "Dates per regió": "Dates by region",
+ "Zones amb menys de la meitat visible:": "Zones less than half visible:",
+ "a l'est,": "in the east,",
+ "Tota la regió": "Whole region",
+ "<b>Què mostra.</b> La superfície nevada (km²) amb cada imatge Sentinel-2 de la temporada.": "<b>What it shows.</b> The snow-covered area (km²) in each Sentinel-2 image of the season.",
+ "<b>Com llegir-lo.</b> Cada punt és una imatge: toca'n un per veure el perfil per altituds d'aquell dia. La línia només uneix els punts.": "<b>How to read it.</b> Each dot is one image: tap one to see that day's profile by altitude. The line only joins the dots.",
+ "<b>Compte.</b> Entre dues imatges poden passar coses que no es veuen: una nevada i una fusió seguides es compensen.": "<b>Caution.</b> Things can happen between two images without being seen: a snowfall followed by melting cancels out.",
+ "<b>Compte.</b> Aquí només hi ha temporades des del 2016, així que «habitual» vol dir «habitual en els últims anys».": "<b>Caution.</b> There are only seasons since 2016 here, so “usual” means “usual in recent years”.",
+ "<b>Compte.</b> Aquí només hi ha temporades des del 2017, així que «habitual» vol dir «habitual en els últims anys».": "<b>Caution.</b> There are only seasons since 2017 here, so “usual” means “usual in recent years”.",
+ "Butlletí oficial del vessant francès, en francès": "Official bulletin for the French side, in French",
+ "Butlletí i predicció oficials de Navarra, en castellà": "Official bulletin and forecast for Navarre, in Spanish"
 }
