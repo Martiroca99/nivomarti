@@ -127,8 +127,9 @@ def un(pw, base, cas):
         p.wait_for_function('!MAPA._animatingZoom')
         p.wait_for_timeout(450)
         vist.add(round(mira('en acabar'), 2))
-        # Suavitzada mentre un píxel de neu no ocupa dos píxels de la pantalla; neta de més a prop
-        for ample, mode in p.evaluate("[...document.querySelectorAll('img.capa-neu')].filter((i) => i.naturalWidth).map((i) => [i.getBoundingClientRect().width * devicePixelRatio / i.naturalWidth, getComputedStyle(i).imageRendering])"):
+        # Suavitzada mentre un píxel de neu no ocupa dos píxels de la pantalla; neta de més a prop. Només les que són a la vista: les de
+        # les altres regions, quan en surten, no es canvien fins que hi tornen
+        for ample, mode in p.evaluate("[...document.querySelectorAll('img.capa-neu')].filter((i) => { const a = i.getBoundingClientRect(), b = MAPA.getContainer().getBoundingClientRect(); return i.naturalWidth && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom; }).map((i) => [i.getBoundingClientRect().width * devicePixelRatio / i.naturalWidth, getComputedStyle(i).imageRendering])"):
             if (ample < 1.95 and mode != 'auto') or (ample > 2.05 and mode == 'auto'):
                 mals.append('un píxel de neu fa %.1f píxels de la pantalla i es pinta amb «%s»' % (ample, mode))
     buits, relleus = p.evaluate('[BUITS, RELLEUS]')

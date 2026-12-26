@@ -85,16 +85,32 @@ function panell(min) {
       await pg.goto(BASE + t.p, { waitUntil: 'load', timeout: 45000 });
       await pg.waitForTimeout(1200);
       await pg.evaluate(async () => {
-        document.querySelectorAll('details').forEach((d) => { d.open = true; });
+        // El menú «Altres regions» flota damunt del mapa: es mira a part, obert, perquè no tapi els botons de sota
+        document.querySelectorAll('details:not(#regions)').forEach((d) => { d.open = true; });
         for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 70)); }
         scrollTo({ top: 0, behavior: 'instant' });
       });
       await pg.waitForTimeout(1200);
       mal = mal.concat(await pg.evaluate(t.panell ? panell : petits, t.panell ? MIN : [MIN, ETIQUETES]));
       if (!t.senseAxe) {
+        // Es mesura amb la pàgina quieta: en una màquina carregada, la secció activa (aria-current) o una transició de color
+        // encara podien canviar mentre axe llegia, i barrejava el text d'un estat amb el fons de l'altre
+        await pg.evaluate(() => new Promise((fet) => {
+          const inici = performance.now(); let canvi = inici;
+          const mo = new MutationObserver(() => { canvi = performance.now(); });
+          mo.observe(document, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'aria-selected'] });
+          (function mira() {
+            const ara = performance.now(), mou = document.getAnimations().some((x) => x instanceof CSSTransition && x.playState === 'running');
+            if (mou) { canvi = ara; }
+            if (ara - canvi > 500 || ara - inici > 8000) { mo.disconnect(); fet(); } else { setTimeout(() => requestAnimationFrame(mira), 50); }
+          })();
+        }));
         await pg.evaluate(AXE);
-        mal = mal.concat(await pg.evaluate(async (regles) => (await axe.run(document, { runOnly: regles, resultTypes: ['violations'] })).violations.map((v) =>
-          v.id + ' (' + v.nodes.length + '): ' + v.nodes[0].target.join(' ') + ' — ' + ((v.nodes[0].any[0] || v.nodes[0].all[0] || v.nodes[0].none[0] || {}).message || v.help).slice(0, 200)), REGLES));
+        mal = mal.concat(await pg.evaluate(async (regles) => {
+          const mira = async (on) => (await axe.run(on, { runOnly: regles, resultTypes: ['violations'] })).violations, menu = document.getElementById('regions'), v = await mira(document);
+          if (menu) { menu.open = true; await new Promise((r) => setTimeout(r, 600)); v.push(...await mira(menu)); }
+          return v; }, REGLES).then((vs) => vs.map((v) =>
+          v.id + ' (' + v.nodes.length + '): ' + v.nodes[0].target.join(' ') + ' — ' + ((v.nodes[0].any[0] || v.nodes[0].all[0] || v.nodes[0].none[0] || {}).message || v.help).slice(0, 200))));
       }
     } catch (e) { mal.push('no s\'ha pogut provar: ' + String(e.message || e).split('\n')[0].slice(0, 160)); }
     await ctx.close();

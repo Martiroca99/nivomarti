@@ -72,7 +72,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=9d31c02e">
+  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -336,7 +336,10 @@
         if (!m || !m.capes) { return; }
         var v = '?v=' + encodeURIComponent(m.v || m.data);
         if (m.capes.neu_blanc) {   // capa blanca ja feta (scripts/neu_blanca.py): es precarrega com a imatge
-          var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high'; l.href = m.capes.neu_blanc + v; document.head.appendChild(l);
+          // La reduïda n'hi ha prou per veure-ho tot, menys en una tauleta o un ordinador de pantalla densa (comu.js capaNeu)
+          var petita = m.capes.neu_lluny && m.capes.lluny_px >= 1000 && !(window.devicePixelRatio >= 1.5 && window.matchMedia('(min-width: 701px) and (min-height: 500px)').matches);
+          window.neuSencera = !petita;
+          var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high'; l.href = (petita ? m.capes.neu_lluny : m.capes.neu_blanc) + v; document.head.appendChild(l);
           // Vista prèvia: la mateixa capa, encaixada com la deixarà el mapa, mentre es carrega Leaflet (creaMapa la treu)
           var previa = window.posaPrevia = function () {
             var c = document.getElementById('mapa-int'); if (!c) { return; }   // encara no s'ha llegit: ho crida el script de just després del mapa
@@ -1138,14 +1141,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=214" defer></script>
+<script src="comu.js?v=217" defer></script>
 <script src="origen.js?v=17" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['serie-s2.js?v=4', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=36',
-  'vendor/chart.umd.js', 'grafics.js?v=17', 'grafics-diu.js?v=4', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
+  'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=4', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
 quanScripts(function () {
@@ -1449,7 +1452,7 @@ quanScripts(function () {
       };
       if (window.CompGran) { obre(); return; }
       if (!compGranJs) {
-        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=5'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
+        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=6'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
       }
       compGranJs.then(obre, function () {});
     });
@@ -2868,6 +2871,8 @@ quanScripts(function () {
   }
 
   // Mapa de neu: interactiu (Leaflet) si hi ha capes georeferenciades; si no, la imatge estàtica de la zona
+  // Fitxa de la zona a sobre del mapa: només si hi cap. El mòbil girat (app) fa més de 700 px d'ample, però el mapa hi és baix
+  function pantallaAmpla() { return window.matchMedia('(min-width: 701px)').matches && !document.documentElement.classList.contains('app-mobil'); }
   var mapaL = null, capaZones = null, zonesGeo = null;
   function pintaMapa(zona) {
     var m = actual.mapa;
@@ -2958,7 +2963,7 @@ quanScripts(function () {
     if (window.fonsRegions) { window.fonsRegions(mapaL, orto); }
     var rgb = window.fotoDia(mapaL, { attribution: window.credit('s2') });   // la foto del satèl·lit: opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
-    var neu = capaNeu(sencer().est && sencer().est.mapa || m, { opacity: 0.9, grup: true, className: 'capa-neu', attribution: window.credit('s2') });
+    var neu = capaNeu(sencer().est && sencer().est.mapa || m, { opacity: 0.9, grup: true, sencera: window.neuSencera, className: 'capa-neu', attribution: window.credit('s2') });
     neu.color('blanc').addTo(mapaL);
     var previa = document.querySelector('#mapa-int .mapa-previa');
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
@@ -3235,9 +3240,11 @@ quanScripts(function () {
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
       limRegions.extend(L.geoJSON(gj).getBounds()); limitaMobil();   // de seguida, sense esperar la seva neu
-      // La neu de les altres regions, quan el mapa ja té la d\'Andorra. Si la seva imatge és d'un altre dia, es diu al peu
-      var posaNeu = function () {
-        window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
+      // La neu de les altres regions, quan el mapa ja té la d\'Andorra. Si la seva imatge és d'un altre dia, es diu al peu:
+      // les dades (12 kB comprimides) es demanen ja, perquè el peu no creixi quan la pàgina ja es llegeix; les imatges esperen que estigui lliure
+      if (window.neuRegions && gj.features.some(function (f) { return f.properties.neu; })) {
+        var lliure = new Promise(function (fet) { if (window.requestIdleCallback) { requestIdleCallback(fet, { timeout: 2500 }); } else { setTimeout(fet, 800); } });
+        window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu', quan: lliure }).then(function (rs) {
           if (!rs.length) { return; }
           rs.forEach(function (r) { limRegions.extend(r.actual.mapa.limits); }); limitaMobil();
           var L = RESUM_TXT[(document.documentElement.lang || 'ca').slice(0, 2)] || RESUM_TXT.ca;
@@ -3246,8 +3253,7 @@ quanScripts(function () {
           peu.hidden = !altres.length;
           peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, ' + dataRegio(r.actual) + (window.partNoVista(r.actual) ? ' (<span>una part no es veu</span>)' : r.actual.est && !diesDeZones(r.actual.est) ? ' (<span>a l\'est,</span> <span>' + dataLlarga(r.actual.est.data) + '</span>)' : ''); }).join(' · ');
         });
-      };
-      if (window.neuRegions && gj.features.some(function (f) { return f.properties.neu; })) { if (window.requestIdleCallback) { requestIdleCallback(posaNeu, { timeout: 2500 }); } else { setTimeout(posaNeu, 800); } }
+      }
       L.geoJSON(gj, { style: { className: 'regio-contorn' }, onEachFeature: function (f, capa) {
         var r = f.properties, cap = window.I18N ? I18N.idioma + '/' + r.href.replace('./', '') : r.href;   // a es/ i en/, la regió en el mateix idioma
         // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi tota la regió (o que el mapa sigui lluny: n'hi ha que no hi caben)
@@ -3285,7 +3291,7 @@ quanScripts(function () {
           capa.on('mouseover', function () { if (contornsDibuixats) { capa.setStyle({ weight: 3.4, opacity: 1 }); } var el = capa.getElement(); if (el) { el.classList.add('zona-sobre'); } });
           capa.on('mouseout', function () { if (contornsDibuixats) { capaZones.resetStyle(capa); } var el = capa.getElement(); if (el) { el.classList.remove('zona-sobre'); } });
           capa.on('click', function () {
-            if (!window.matchMedia('(min-width: 701px)').matches && window.Punt) { return; }   // al mòbil, primer la fitxa del punt
+            if (!pantallaAmpla() && window.Punt) { return; }   // al mòbil, primer la fitxa del punt
             var sel = document.getElementById('sel-zona');
             // A l'ordinador, el primer clic en una zona obre la seva fitxa (i el mapa s'hi apropa) sense la fitxa del punt;
             // un cop oberta, cada clic dins la mateixa zona mostra la fitxa del punt tocat
@@ -3295,7 +3301,7 @@ quanScripts(function () {
         }
       }).addTo(mapaL);
       // Al mòbil, les zones (invisibles per dins) no han de tapar els punts de les observacions de camp: van al fons de la capa vectorial
-      if (!window.matchMedia('(min-width: 701px)').matches) { capaZones.bringToBack(); }
+      if (!pantallaAmpla()) { capaZones.bringToBack(); }
       enfocaZona(document.getElementById('sel-zona').value);
       // Els contorns de les zones es dibuixen un darrere l'altre quan el mapa s'ha quedat quiet
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { contornsDibuixats = true; }
@@ -3349,7 +3355,7 @@ quanScripts(function () {
     var capa = null;
     if (capaZones && zona !== ZONA_TOTA) { capaZones.eachLayer(function (l) { if (l.feature.properties.nom === zona) { capa = l; } }); }
     // Amb la fitxa oberta a pantalla ampla, la zona es centra a la part del mapa que queda lliure
-    var ample = fitxaOberta === zona && window.matchMedia('(min-width: 701px)').matches;
+    var ample = fitxaOberta === zona && pantallaAmpla();
     var clau = zona + '|' + ample + '|' + !!capa;
     if (clau === enfocada) { return; }
     var primer = enfocada === null; enfocada = clau;
@@ -3870,7 +3876,7 @@ quanScripts(function () {
     if (window.Gruix) { window.Gruix.zona(); }   // la mitjana del gruix és la de la zona triada
     // al mòbil la fitxa va sota el mapa: s'hi baixa una mica perquè es vegi
     var fz = document.getElementById('fitxa-zona');
-    if (!fz.hidden && !window.matchMedia('(min-width: 701px)').matches) { fz.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if (!fz.hidden && !pantallaAmpla()) { fz.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   }
   function tancaFitxa() {
     fitxaOberta = null;

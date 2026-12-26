@@ -447,6 +447,7 @@
     // S'obre amb tot l'àmbit a la vista: les 7 zones senceres i una mica de marge (abans un zoom fix que tallava l'Aran i el Ripollès)
     var ambit = zones && zones.features ? L.geoJSON(zones).getBounds() : L.latLngBounds([[42.2, 0.6], [42.95, 3.2]]);
     mapa.fitBounds(ambit, { padding: [14, 14] });
+    if (window.mapaGran) { window.mapaGran.encaixa(mapa, ambit); }
     if (zones && zones.features) {   // contorn de les zones, com a la portada
       L.geoJSON(zones, { interactive: false, className: 'zona-contorn', style: { color: '#c2410c', weight: 1.6, opacity: 0.85, fill: false } }).addTo(mapa);
     }
