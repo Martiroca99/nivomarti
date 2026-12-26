@@ -738,7 +738,7 @@
         return { lat: p.lat, lon: p.lon, alt: p.neu === 'fora' ? null : p.alt, neu: veia[i] === 'nuvol' ? null : veia[i] === 'sense' ? 0 : 1 };
       }));
     }).then(function (x) {
-      r.gx = x; x.s = suavitza(x.g); x.nova = !x.vella && r.m.some(function (p, i) { return veia[i] === 'sense' && x.g[i] >= 1; });
+      r.gx = x; x.veia = veia.map(function (v, i) { return v === 'sense' && r.m[i].neu === 'sense' ? 'sense' : 'neu'; }); x.s = suavitza(x.g); x.nova = !x.vella && r.m.some(function (p, i) { return veia[i] === 'sense' && x.g[i] >= 1; });
       if (ruta === r) { dibuixaGruix(r); }
     }).catch(function (e) {
       if (window.console) { console.warn('gruix de la ruta', e); }
@@ -773,7 +773,7 @@
       options: {
         maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: false }, tooltip: { filter: function (it) { return it.datasetIndex === 0; },
-          callbacks: { title: function (it) { return it.length ? 'Km ' + nf(it[0].parsed.x, 2) : ''; }, label: function (it) { return 'Gruix estimat: ' + (it.parsed.y < 1 ? 'sense neu' : n5(it.parsed.y) + '\u00a0cm'); } } } },
+          callbacks: { title: function (it) { return it.length ? 'Km ' + nf(it[0].parsed.x, 2) : ''; }, label: function (it) { return 'Gruix estimat: ' + (it.parsed.y < 1 ? (x.veia[it.dataIndex] === 'sense' ? 'sense neu' : 'menys de 5\u00a0cm') : n5(it.parsed.y) + '\u00a0cm'); } } } },
         scales: {
           x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c, callback: function (v) { return nf(v, v % 1 ? 1 : 0); } }, grid: { color: gr } },
           y: { min: 0, max: Math.max(20, Math.ceil(maxY / pas) * pas), title: { display: true, text: 'cm', color: c }, ticks: { color: c, stepSize: pas }, grid: { color: gr }, afterFit: eixIgual }
