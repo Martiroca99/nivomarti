@@ -1603,6 +1603,7 @@ html.anima-barres .omple:not(.vista) .franja{opacity: 0}
 .mapa-neu.espera figcaption b{visibility: hidden}
 @media (prefers-reduced-motion: reduce){.mapa-neu.espera .mapa-int{animation: none}}
 .mapa-neu.espera .mapa-int:has(.mapa-previa){background: #2f3a33;animation: none}
+.mapa-int:not(.leaflet-container):has(.mapa-previa){background: #2f3a33}
 .mapa-int{position: relative}
 .mapa-int .mapa-previa{position: absolute;inset: 12px;width: calc(100% - 24px);height: calc(100% - 24px);object-fit: contain;pointer-events: none;z-index: 500;transition: opacity .4s}
 .mapa-int .mapa-previa.fora{opacity: 0}

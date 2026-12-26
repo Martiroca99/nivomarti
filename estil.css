@@ -2421,6 +2421,8 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .mapa-neu.espera .mapa-int { animation: none; } }
 /* Vista prèvia de la capa de neu (blanca) mentre es carrega el mapa: fons fosc com l'ortofoto perquè la neu es vegi */
 .mapa-neu.espera .mapa-int:has(.mapa-previa) { background: #2f3a33; animation: none; }
+/* Entre que arriben les dades i es crea el mapa, el fons es queda fosc: si no, feia un parpelleig gris clar darrere la neu */
+.mapa-int:not(.leaflet-container):has(.mapa-previa) { background: #2f3a33; }
 .mapa-int { position: relative; }
 .mapa-int .mapa-previa { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; pointer-events: none; z-index: 500; transition: opacity .4s; }
 .mapa-int .mapa-previa.fora { opacity: 0; }

@@ -8,6 +8,7 @@ portada arribaven tard i empenyien el mapa cap avall. Amb tocs de veritat a la b
   - que la portada no es pinta sense la seva capçalera;
   - que la pestanya tocada es marca al moment, sense esperar la pàgina;
   - que, a partir de la segona visita, el que surt a dalt no mou el que ja es veia;
+  - que el fons del mapa de la portada no parpelleja de fosc a clar mentre s'obre;
   - que, en baixar fins al final i tornar a dalt, la fila de seccions de la capçalera ensenya la secció marcada.
 
 python3 .github/scripts/prova_canvi_pagina.py   (cal: pip install playwright && playwright install chromium)
@@ -28,6 +29,8 @@ SALT_MAX = 0.02
 GANXO = """try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}
 window.SALTS = [];
 new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) { SALTS.push([e.value, e.sources.map((s) => s.node && s.node.nodeType === 1 ? s.node.tagName + '.' + (s.node.id || s.node.className) : '?').join(' ')]); } })).observe({ type: 'layout-shift', buffered: true });
+window.CLAR = 0;   // fotogrames amb la imatge prèvia de la neu i el fons del mapa clar
+(function mira() { const m = document.querySelector('#mapa-int'); if (m && m.querySelector('.mapa-previa') && Number(getComputedStyle(m).backgroundColor.match(/\\d+/)[0]) > 150) { CLAR++; } requestAnimationFrame(mira); })();
 addEventListener('pagereveal', (e) => {
   window.REVELA = { dalt: !!document.getElementById('dalt-llest'), vt: !!e.viewTransition };
   if (!e.viewTransition) { return; }
@@ -109,6 +112,8 @@ def main():
                             errors.append('%s: la pàgina vella es barreja amb la nova (%s)' % (on, r))
                         if desti == 'index.html' and not r['dalt']:
                             errors.append(on + ': la portada es pinta abans de tenir-ne la part de dalt')
+                    if desti == 'index.html' and p.evaluate('window.CLAR'):
+                        errors.append(on + ': el fons del mapa parpelleja de fosc a clar')
                     noms = p.evaluate(NOMS)
                     if noms:
                         errors.append('%s: peces que es pinten per damunt del contingut durant el canvi: %s' % (on, noms[:3]))
