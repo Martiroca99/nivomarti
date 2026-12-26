@@ -30,7 +30,7 @@ def ok(be, nom, detall=''):
 def cas():
     a = json.loads(json.dumps(ACTUAL))
     z = json.loads(json.dumps(a['zones'][TER]))
-    z.update(neu_est_ha=7700, pct_nevat=17.7, pct_sense_dades=1.0)
+    z.update(neu_est_ha=7700, neu_obs_ha=7650, pct_nevat=17.7, pct_sense_dades=1.0)
     a['parcials'] = sorted(set(a.get('parcials') or []) | {str(NOU)})
     a['est'] = {'data': str(NOU), 'zones': {TER: z}, 'mapa': {'data': str(NOU), 'v': str(NOU) + '-prova', 'limits': a['mapa']['limits'], 'capes': a['mapa']['capes']}}
     return a
@@ -190,7 +190,7 @@ def main():
             pg = Pagina(br, B, pre + 'index.html', ara, dades={'dades/actual.json': a})
             errors = []
             pg.p.on('pageerror', lambda e: errors.append(str(e)))
-            pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent && !document.querySelector('#mapa-est').hidden")
+            pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent && document.querySelector('#mapa-data [translate=no]')")
 
             def tria(zona):
                 pg.p.evaluate("(z) => { const s = document.getElementById('sel-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", zona)
@@ -198,8 +198,12 @@ def main():
             sep = km_tot if l == 'en' else km_tot.replace(',', '.') if len(km_tot) > 5 else km_tot.replace(',', '')
             t = text(pg, '#resposta-curta')
             ok(sep in text(pg, '#ra-km') and '77' in t and str(NOU.day) in t, l + ': el total no canvia i la frase diu què té l\'est i de quin dia', (text(pg, '#ra-km'), t))
-            ok(str(VELL.day) in text(pg, '#mapa-data') and str(NOU.day) in text(pg, '#mapa-est') and str(VELL.day) in text(pg, '#mapa-est'), l + ': el peu del mapa diu les dues dates', text(pg, '#mapa-est'))
-            ok(str(VELL.day) in text(pg, '[data-avis-dada]'), l + ': l\'avís de dada vella és del total', text(pg, '[data-avis-dada]'))
+            ok(dies_a(text(pg, '#mapa-data')) == [VELL, NOU], l + ': el peu del mapa diu les dues dates', text(pg, '#mapa-data'))
+            # El titular parla del que el mapa mostra a l'est; el judici del total, que és del dia vell, no hi surt
+            tit = text(pg, '#resposta-curta .rc-v')
+            ok(tit == {'ca': "L'est del Pirineu guanya neu", 'es': 'El este del Pirineo gana nieve', 'en': 'Eastern Pyrenees gain snow'}[l], l + ': el titular parla de l\'est', tit)
+            ok(str(VELL.day) in t and re.search(r'\b%d (dies|días|days)' % (NOU + dt.timedelta(days=2) - VELL).days, t), l + ': la frase diu de quin dia és la resta i quants dies fa', t)
+            ok(text(pg, '[data-avis-dada]') == '', l + ': sense franja groga: la frase ja diu l\'antiguitat', text(pg, '[data-avis-dada]'))
             for z in (TER, ALTRA, tot, TER, ALTRA, TER):          # de pressa, sense esperar
                 tria(z)
             pg.p.wait_for_timeout(1200)
@@ -249,8 +253,23 @@ def main():
         pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(ACTUAL)})
         pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent")
         pg.p.wait_for_timeout(800)
-        ok(text(pg, '#mapa-est') == '' and "L'est té" not in text(pg, '#resposta-curta'), 'sense imatge parcial nova, la portada és la de sempre')
+        ok(dies_a(text(pg, '#mapa-data')) == [VELL] and "L'est" not in text(pg, '#resposta-curta'), 'sense imatge parcial nova, la portada és la de sempre')
         pg.ctx.close()
+        # El titular de l'est quan hi ha menys neu, quan és gairebé la mateixa, quan el núvol no deixa saber-ho i quan la imatge nova també és vella
+        for nom, z0, z1, dies, vol, avis in (
+                ('menys neu', {'neu_est_ha': 9000, 'neu_obs_ha': 9000}, {'neu_est_ha': 5000, 'neu_obs_ha': 5000}, 2, "L'est del Pirineu perd neu", False),
+                ('la mateixa neu', {'neu_est_ha': 9000, 'neu_obs_ha': 9000}, {'neu_est_ha': 9300, 'neu_obs_ha': 9300}, 2, "93 km² de neu a l'est del Pirineu", False),
+                ('massa part estimada', {'neu_est_ha': 5000, 'neu_obs_ha': 5000}, {'neu_est_ha': 9000, 'neu_obs_ha': 4000}, 2, "90 km² de neu a l'est del Pirineu", False),
+                ('imatge nova de fa 12 dies', {}, {}, 12, "L'est del Pirineu guanya neu", True)):
+            x = cas()
+            x['zones'][TER].update(z0)
+            x['est']['zones'][TER].update(z1)
+            pg = Pagina(br, B, 'index.html', migdia(NOU + dt.timedelta(days=dies)), dades={'dades/actual.json': json.dumps(x)})
+            pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#resposta-curta .rc-v')")
+            pg.p.wait_for_timeout(500)
+            tit, av = text(pg, '#resposta-curta .rc-v').replace('\u00a0', ' '), text(pg, '[data-avis-dada]')
+            ok(tit == vol and bool(av) == avis and (not avis or dies_a(av) == [NOU]), 'el titular amb ' + nom, (tit, av))
+            pg.ctx.close()
         br.close()
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
