@@ -7,7 +7,8 @@ portada arribaven tard i empenyien el mapa cap avall. Amb tocs de veritat a la b
   - que la pàgina vella no es barreja amb la nova;
   - que la portada no es pinta sense la seva capçalera;
   - que la pestanya tocada es marca al moment, sense esperar la pàgina;
-  - que, a partir de la segona visita, el que surt a dalt no mou el que ja es veia.
+  - que, a partir de la segona visita, el que surt a dalt no mou el que ja es veia;
+  - que, en baixar fins al final i tornar a dalt, la fila de seccions de la capçalera ensenya la secció marcada.
 
 python3 .github/scripts/prova_canvi_pagina.py   (cal: pip install playwright && playwright install chromium)
 """
@@ -44,6 +45,15 @@ NOMS = """() => { const mal = [];
     if (n && n !== 'none' && !(el === document.documentElement && !ps) && !el.closest('header, .barra-app, .cap-mini')) { mal.push(n + ' a ' + el.tagName + '.' + (el.id || el.className) + ps); }
   }));
   return mal; }"""
+
+
+# Baixa i torna a pujar a poc a poc, com amb el dit
+BAIXA_I_PUJA = """async () => { const fi = document.documentElement.scrollHeight, n = 110, t = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 1; i <= n; i++) { scrollTo({ top: fi * i / n, behavior: 'instant' }); await t(25); } await t(900);
+  for (let i = n; i >= 0; i--) { scrollTo({ top: fi * i / n, behavior: 'instant' }); await t(25); } await t(1500); }"""
+SECCIO_VISTA = """() => { const f = document.querySelector('header nav .seccions'), a = f.querySelector('[aria-current]'), b = f.getBoundingClientRect();
+  if (!a) { return 'cap secció marcada'; } const r = a.getBoundingClientRect();
+  return r.left >= b.left - 1 && r.right <= b.right + 1 ? '' : a.textContent.trim() + ' queda fora de la vista (fila desplaçada ' + Math.round(f.scrollLeft) + ' px)'; }"""
 
 
 class Silenci(http.server.SimpleHTTPRequestHandler):
@@ -106,6 +116,14 @@ def main():
                     total = sum(s[0] for s in salts)
                     if volta == 2 and total > SALT_MAX:
                         errors.append('%s: el contingut salta en carregar (%.3f): %s' % (on, total, salts[:3]))
+            if not idioma:
+                for pagina in ('clima.html', 'hidrologia.html'):
+                    p.goto(base + pagina, wait_until='load')
+                    p.wait_for_timeout(1500)
+                    p.evaluate(BAIXA_I_PUJA)
+                    mal = p.evaluate(SECCIO_VISTA)
+                    if mal:
+                        errors.append('%s, tornant a dalt: %s' % (pagina, mal))
             ctx.close()
         nav.close()
     srv.shutdown()

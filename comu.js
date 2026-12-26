@@ -3622,7 +3622,7 @@ document.addEventListener('click', function (e) {
   var fila = document.querySelector('.salt-font .fila'); if (!fila) { return; }
   var enllacos = [].slice.call(document.querySelectorAll('.salt-font .fila a[href*="#"], header nav .seccions a[href*="#"]'));
   var ids = [].map.call(fila.querySelectorAll('a[href*="#"]'), function (a) { return a.hash.slice(1); });
-  var pendent = false;
+  var pendent = false, ultima = null;
   function marca() {
     pendent = false;
     var cur = null, primer = null, darrer = null, salt = null, lim = window.innerHeight * 0.45;
@@ -3636,10 +3636,13 @@ document.addEventListener('click', function (e) {
       if (Math.abs(y - dalt) < 8) { salt = id; }   // s'hi acaba de saltar: és aquesta, encara que la següent també es vegi
     });
     cur = salt || (final ? darrer : cur || primer); if (!cur) { return; }
+    // La fila es mou quan canvia la secció, encara que l'altre observador ja hagi marcat l'enllaç: si no, en tornar a dalt
+    // la de la capçalera es quedava desplaçada i la primera secció no es veia
+    var canvia = cur !== ultima; ultima = cur;
     enllacos.forEach(function (a) {
-      var si = a.hash === '#' + cur;
-      if (si && a.getAttribute('aria-current') !== 'location') {
-        a.setAttribute('aria-current', 'location');
+      var si = a.hash === '#' + cur, posat = a.getAttribute('aria-current') === 'location';
+      if (si && (canvia || !posat)) {
+        if (!posat) { a.setAttribute('aria-current', 'location'); }
         // Només es desplaça la fila si l'enllaç no s'hi veu sencer (si no, a la capçalera amagava «En aquesta pàgina:» tallat a l'esquerra)
         var f = a.parentNode; if (f && f.scrollWidth > f.clientWidth) {
           var rf = f.getBoundingClientRect(), ra = a.getBoundingClientRect();
