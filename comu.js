@@ -637,6 +637,7 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
     "smn": ["https://www.meteo.ad/climatologia", "", "Servei Meteorològic Nacional d'Andorra", "Servicio Meteorológico Nacional de Andorra", "Andorran National Meteorological Service"],
     "aemet": ["https://www.aemet.es/es/nota_legal", "", "© AEMET"],
     "che": ["https://www.saihebro.com/", "", "Confederació Hidrogràfica de l'Ebre (SAIH)", "Confederación Hidrográfica del Ebro (SAIH)", "Ebro Hydrographic Confederation (SAIH)"],
+    "fam": ["https://www.alberguesyrefugios.com/datosmeteo", "", "Federació Aragonesa de Muntanyisme (alberguesyrefugios.com)", "Federación Aragonesa de Montañismo (alberguesyrefugios.com)", "Aragonese Mountaineering Federation (alberguesyrefugios.com)"],
     "aca": ["https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr", "", "Agència Catalana de l'Aigua", "Agència Catalana de l'Aigua", "Catalan Water Agency"],
     "p4e": ["https://app.projecte4estacions.com/", "", "© Projecte 4 Estacions, CC BY-NC-SA 4.0"],
     "otm": ["https://opentopomap.org/", "", "OpenTopoMap (CC BY-SA)"],
