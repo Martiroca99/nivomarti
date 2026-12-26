@@ -382,6 +382,8 @@ def genera(html, carpeta):
         p.canvia("(per sobre de ' + num(1000) + '\\u00a0m) ", "' + '", 2)
     p.patro(r'\b3100\b', str(c1), html.count('3100'))
     p.canvia('3.100', '%d.%03d' % divmod(c1, 1000), None)
+    # El sostre del gràfic de la cota, on van els dies sense cota, ha de cabre a l'eix
+    p.canvia('y: { min: cotaMin, max: 3200, ticks: { stepSize: 200 }', 'y: { min: cotaMin, max: %d, ticks: { stepSize: 200 }' % ((c1 // 200 + 1) * 200))
     if c0 != 1000:
         p.canvia('m(1000)', 'm(%d)' % c0, None)      # «< 800 m»: neu fins a l'altitud més baixa que s'analitza
         p.canvia('Math.max(1000, Math.min(', 'Math.max(%d, Math.min(' % c0)

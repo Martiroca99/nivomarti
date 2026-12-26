@@ -387,6 +387,11 @@ window.elDia = function (article, data) {
   var ap = { el: 'l\'', del: 'de l\'', al: 'a l\'', El: 'L\'' }[article];
   return ap && document.documentElement.lang === 'ca' && /^11?(?!\d)/.test(data) ? ap + data : article + ' ' + data;
 };
+// El mateix per a una frase ja feta («Imatge del {0}»): «del 1 de gener» → «de l'1 de gener», «al 11 %» → «a l'11 %». «el 1.200» i «el 1r» no canvien.
+window.elsDies = function (t) {
+  return document.documentElement.lang !== 'ca' ? t : String(t).replace(/(^|[^\wÀ-ÿ])([Dd]e|[Aa]|[Ee])l ((?:<b>)?)(11?)(?![.,]?\d|[\wÀ-ÿ])/g, function (m, p, a, b, n) {
+    return p + (a === 'E' ? 'L\'' : a === 'e' ? 'l\'' : a + ' l\'') + b + n; });
+};
 window.diesDes = function (dataISO) {
   var avui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   return Math.max(0, Math.round((Date.parse(avui + 'T00:00:00Z') - Date.parse(dataISO + 'T00:00:00Z')) / 86400000));
@@ -1260,6 +1265,7 @@ window.gruixAra = function (s) {
     var dt = new Date(s); if (isNaN(dt)) { return; }
     var lang = document.documentElement.lang || 'ca';
     el.textContent = dt.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+    var ab = el.previousSibling; if (ab && ab.nodeType === 3 && window.elDia('el', el.textContent).charAt(0) === 'l') { ab.nodeValue = ab.nodeValue.replace(/ el $/, ' l\''); }   // «Dades revisades l'1 de gener»
     el.setAttribute('datetime', dt.toISOString());
     el.title = dt.toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' });
     // La data porta a l'estat de totes les dades (què s'ha actualitzat i què no), amb el prefix d'idioma
@@ -3497,7 +3503,7 @@ document.addEventListener('click', function (e) {
   var IC_OBRE = '<svg ' + SVG + '><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
   var IC_TANCA = '<svg ' + SVG + '><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var IC_SOC = '<svg ' + SVG + '><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
-  var obert = null, scrollY0 = 0, pares = [], gps = null, despres = null;
+  var obert = null, scrollY0 = 0, pares = [], gps = null, despres = null, tornant = false;
 
   function avisa(m, text, ms) {
     var c = m.getContainer(), a = c.querySelector('.mg-avis');
@@ -3519,14 +3525,14 @@ document.addEventListener('click', function (e) {
   }
 
   // Part del mapa que els controls deixen lliure: [esquerra, dalt, dreta, baix], en píxels des de cada vora.
-  // Dret, els botons de baix treuen alçada; girat, són dues columnes i treuen amplada. A dalt hi pot haver la tira del gruix (.gx-tira)
+  // Dret, els botons de baix treuen alçada; girat, són dues columnes i treuen amplada. A dalt hi pot haver la tira del gruix (.gx-tira) o la de dibuixar una ruta (.rt-tira)
   function marges(m) {
     var c = m.getContainer(), M = [10, 10, 10, 10];
     if (!c.classList.contains('mapa-gran')) { return [0, 0, 0, 0]; }   // abans de mesurar res: es crida a cada moviment del mapa
     var q = c.getBoundingClientRect();
-    [].forEach.call(c.querySelectorAll('.gx-tira, .mg-tanca, .leaflet-top .leaflet-control'), function (e) {
+    [].forEach.call(c.querySelectorAll('.gx-tira, .rt-tira, .mg-tanca, .leaflet-top .leaflet-control'), function (e) {
       var r = e.getBoundingClientRect(); if (!r.width || !r.height || e.classList.contains('leaflet-control-layers-expanded')) { return; }
-      if (e.classList.contains('gx-tira')) { M[1] = Math.max(M[1], r.bottom - q.top + 10); }
+      if (/\b(gx|rt)-tira\b/.test(e.className)) { M[1] = Math.max(M[1], r.bottom - q.top + 10); }
       else if (q.height >= q.width) { M[3] = Math.max(M[3], q.bottom - r.top + 10); }
       else if (r.left - q.left < q.width / 2) { M[0] = Math.max(M[0], r.right - q.left + 8); }
       else { M[2] = Math.max(M[2], q.right - r.left + 8); }
@@ -3564,12 +3570,16 @@ document.addEventListener('click', function (e) {
     m.invalidateSize({ animate: false }); if (enquadra) { enquadra(); } else { m.setView(centre, zoom, { animate: false }); }
     window.scrollTo(0, scrollY0);
     var b = c.querySelector('.mg-obre'); if (b) { b.focus({ preventScroll: true }); }
-    if (!desHistorial && history.state && history.state.mg) { despres = typeof fet === 'function' ? fet : null; history.back(); }
+    if (!desHistorial && history.state && history.state.mg) { despres = typeof fet === 'function' ? fet : null; tornant = !despres; history.back(); }
     else if (typeof fet === 'function') { fet(); }
   }
+  // Amb una adreça que porta #secció, en tornar enrere el navegador comença a desplaçar la pàgina fins a la secció (a poc a poc:
+  // scroll-behavior: smooth) i el mapa que es mirava quedava fora de la vista: es torna de cop on era
+  function aLloc() { window.scrollTo({ top: scrollY0, left: 0, behavior: 'instant' }); }
   window.addEventListener('popstate', function () {
-    if (despres) { var f = despres; despres = null; window.scrollTo(0, scrollY0); f(); return; }
-    if (obert && !(history.state && history.state.mg) && !(history.state && history.state.fa)) { tanca(true); }
+    if (despres) { var f = despres; despres = null; aLloc(); f(); return; }
+    if (tornant) { tornant = false; aLloc(); requestAnimationFrame(aLloc); return; }
+    if (obert && !(history.state && history.state.mg) && !(history.state && history.state.fa)) { tanca(true); aLloc(); requestAnimationFrame(aLloc); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && obert && !document.documentElement.classList.contains('fa-obert')) { tanca(); }
@@ -4273,7 +4283,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=8'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=9'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

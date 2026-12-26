@@ -453,7 +453,7 @@
         else { throw err('No reconec aquest XML: ha de ser GPX, KML o TCX.'); }
       }
       else if (/^BZh/.test(s) || (b.length > 262 && utf8(b.subarray(257, 262)) === 'ustar')) { throw err('Aquest fitxer està comprimit (bzip2 o tar): descomprimeix-lo i obre el GPX de dins.'); }
-      else if (/^https?:\/\//i.test(s)) { throw err('Això és un enllaç, no un fitxer. Enganxa\'l a la casella d\'enllaços per veure com baixar-ne el GPX.'); }
+      else if (/^https?:\/\//i.test(s)) { throw err('Això és un enllaç, no un fitxer. Obre\'l, baixa\'n el GPX i puja\'l aquí.'); }
       else { throw err('No reconec el format del fitxer. Accepto GPX, KML, KMZ, TCX, FIT i GeoJSON.'); }
       // Una baixada interrompuda no té l'etiqueta de tancament: es llegeix el que hi ha, però s'avisa
       if (arrel) { g.tallat = !new RegExp('</(?:[\\w-]+:)?' + arrel.n + '\\s*>', 'i').test(s.slice(-2000)); }
@@ -578,7 +578,7 @@
       var n1 = l.length, tol = DP_M;
       l = douglasPeucker(l, tol);
       while (l.length > MAX_PUNTS) { tol *= 2; l = douglasPeucker(l, tol); }
-      avisos.push('Traça simplificada de ' + n1.toLocaleString('ca-ES') + ' a ' + l.length.toLocaleString('ca-ES') + ' punts (Douglas–Peucker, ' + tol + ' m).');
+      avisos.push('Traça amb molts punts (' + n1.toLocaleString('ca-ES') + '): s\'ha simplificat sense moure-la més de ' + tol + '\u00a0m.');
     }
     if (l.every(function (p) { return p.ele == null || p.ele === 0; })) { l.forEach(function (p) { delete p.ele; }); }
     var bo = function (x) { x = String(x || '').replace(/\s+/g, ' ').trim(); return x && !GENERIC.test(x) ? x : ''; };

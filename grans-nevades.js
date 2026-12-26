@@ -32,7 +32,7 @@
       era: 'Neu caiguda segons ERA5-Land: {0}\u00a0mm d\'aigua de mitjana a tota l\'àrea', fusmm: 'Fusió segons ERA5-Land: {0}\u00a0mm d\'aigua', iso: 'isoterma de 0\u00a0°C (XEMA) cap als {0}\u00a0m', isomax: 'isoterma de 0\u00a0°C (XEMA) fins als {0}\u00a0m',
       dos: 'MODIS i VIIRS', obs: 'MODIS: dia clar del {0} comparat amb el del {1}.', s2si: 'Confirmada per Sentinel-2 a 20\u00a0m: {0}\u00a0km² entre el {1} i el {2}.', s2no: 'Sentinel-2 no ho confirma ({0}\u00a0km² entre el {1} i el {2}): pot ser soroll de MODIS o neu que s\'ha fos de seguida.',
       s2na: 'Sense imatges Sentinel-2 clares prou a prop per comprovar-ho.', s2pre: 'Abans del 2017 no hi ha Sentinel-2: només MODIS.', tanca: 'Tanca la fitxa',
-      tit: 'Des del 2000, MODIS ha vist {0} grans nevades i {1} fusions ràpides al Pirineu català. La més gran: {2}, +{3}\u00a0km². {4}', ultima: 'L\'última: {0} ({1}).',
+      tit: 'Des del 2000, MODIS ha vist {0} grans nevades i {1} fusions ràpides al Pirineu català. La més gran: {2}, +{3}\u00a0km². {4}', ultima: 'L\'última: {0} ({1}).', ultimano: 'L\'última: {0} ({1}); Sentinel-2 no la confirma.',
       error: 'No s\'ha pogut carregar el catàleg de nevades.', tots: 'Tot el Pirineu català', tipus: 'Tipus d\'episodi', curs: '{0} (en curs)',
       val: 'Validació amb les estacions de neu de la XEMA (≥\u00a0{0}\u00a0m, {1}–{2}): el {3}\u00a0% de les {4} nevades del catàleg van deixar ≥\u00a0{5}\u00a0cm de neu nova en alguna estació de les zones afectades; en 3 dies qualssevol sense episodi, això passa el {6}\u00a0% de les vegades. A l\'inrevés, el catàleg recull el {7}\u00a0% de les nevades de ≥\u00a0{8}\u00a0cm de les estacions: les que cauen sobre neu vella no fan créixer la superfície nevada i no hi surten. Per això és BETA.',
       regpeu: 'Des del 2000, el {2}\u00a0% dels km² guanyats són de nevades generals; el {0}\u00a0%, de nevades per l\'oest; el {1}\u00a0%, per l\'est, i el {3}\u00a0%, locals.',
@@ -47,7 +47,7 @@
       era: 'Nieve caída según ERA5-Land: {0}\u00a0mm de agua de media en toda el área', fusmm: 'Fusión según ERA5-Land: {0}\u00a0mm de agua', iso: 'isoterma de 0\u00a0°C (XEMA) hacia los {0}\u00a0m', isomax: 'isoterma de 0\u00a0°C (XEMA) hasta los {0}\u00a0m',
       dos: 'MODIS y VIIRS', obs: 'MODIS: día despejado del {0} comparado con el del {1}.', s2si: 'Confirmada por Sentinel-2 a 20\u00a0m: {0}\u00a0km² entre el {1} y el {2}.', s2no: 'Sentinel-2 no lo confirma ({0}\u00a0km² entre el {1} y el {2}): puede ser ruido de MODIS o nieve que se ha fundido enseguida.',
       s2na: 'Sin imágenes Sentinel-2 despejadas lo bastante cerca para comprobarlo.', s2pre: 'Antes de 2017 no hay Sentinel-2: solo MODIS.', tanca: 'Cierra la ficha',
-      tit: 'Desde 2000, MODIS ha visto {0} grandes nevadas y {1} fusiones rápidas en el Pirineo catalán. La mayor: {2}, +{3}\u00a0km². {4}', ultima: 'La última: {0} ({1}).',
+      tit: 'Desde 2000, MODIS ha visto {0} grandes nevadas y {1} fusiones rápidas en el Pirineo catalán. La mayor: {2}, +{3}\u00a0km². {4}', ultima: 'La última: {0} ({1}).', ultimano: 'La última: {0} ({1}); Sentinel-2 no la confirma.',
       error: 'No se ha podido cargar el catálogo de nevadas.', tots: 'Todo el Pirineo catalán', tipus: 'Tipo de episodio', curs: '{0} (en curso)',
       val: 'Validación con las estaciones de nieve de la XEMA (≥\u00a0{0}\u00a0m, {1}–{2}): el {3}\u00a0% de las {4} nevadas del catálogo dejaron ≥\u00a0{5}\u00a0cm de nieve nueva en alguna estación de las zonas afectadas; en 3 días cualesquiera sin episodio, eso ocurre el {6}\u00a0% de las veces. A la inversa, el catálogo recoge el {7}\u00a0% de las nevadas de ≥\u00a0{8}\u00a0cm de las estaciones: las que caen sobre nieve vieja no hacen crecer la superficie nevada y no salen. Por eso es BETA.',
       regpeu: 'Desde 2000, el {2}\u00a0% de los km² ganados son de nevadas generales; el {0}\u00a0%, de nevadas por el oeste; el {1}\u00a0%, por el este, y el {3}\u00a0%, locales.',
@@ -62,7 +62,7 @@
       era: 'Snowfall according to ERA5-Land: {0}\u00a0mm of water on average over the whole area', fusmm: 'Melt according to ERA5-Land: {0}\u00a0mm of water', iso: '0\u00a0°C isotherm (XEMA) around {0}\u00a0m', isomax: '0\u00a0°C isotherm (XEMA) up to {0}\u00a0m',
       dos: 'MODIS and VIIRS', obs: 'MODIS: clear day of {0} compared with {1}.', s2si: 'Confirmed by Sentinel-2 at 20\u00a0m: {0}\u00a0km² between {1} and {2}.', s2no: 'Sentinel-2 does not confirm it ({0}\u00a0km² between {1} and {2}): it may be MODIS noise or snow that melted straight away.',
       s2na: 'No clear Sentinel-2 images close enough to check it.', s2pre: 'Before 2017 there is no Sentinel-2: MODIS only.', tanca: 'Close the card',
-      tit: 'Since 2000, MODIS has seen {0} major snowfalls and {1} rapid melts in the Catalan Pyrenees. The largest: {2}, +{3}\u00a0km². {4}', ultima: 'The latest: {0} ({1}).',
+      tit: 'Since 2000, MODIS has seen {0} major snowfalls and {1} rapid melts in the Catalan Pyrenees. The largest: {2}, +{3}\u00a0km². {4}', ultima: 'The latest: {0} ({1}).', ultimano: 'The latest: {0} ({1}); Sentinel-2 does not confirm it.',
       error: 'The snowfall catalogue could not be loaded.', tots: 'All the Catalan Pyrenees', tipus: 'Type of episode', curs: '{0} (in progress)',
       val: 'Validation with the XEMA snow stations (≥\u00a0{0}\u00a0m, {1}–{2}): {3}\u00a0% of the {4} snowfalls in the catalogue brought ≥\u00a0{5}\u00a0cm of new snow to at least one station in the affected zones; in random 3-day periods without an episode, this happens {6}\u00a0% of the time. The other way round, the catalogue picks up {7}\u00a0% of the station snowfalls of ≥\u00a0{8}\u00a0cm: those falling on old snow do not make the snow-covered area grow and do not appear. That is why it is BETA.',
       regpeu: 'Since 2000, {2}\u00a0% of the km² gained came from widespread snowfalls, {0}\u00a0% from snowfalls in the west, {1}\u00a0% in the east and {3}\u00a0% local.',
@@ -73,7 +73,7 @@
   // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
   var COL = { atlantica: ['#1f6feb', '#5aa2ff'], mediterrania: ['#089b81', '#1fd6a8'], general: ['#3529e0', '#6468d6'], local: ['#89a5d2', '#b5c1e3'], fusio: ['#d5710b', '#f3bd16'] };
   function $(id) { return document.getElementById(id); }
-  function f() { var a = arguments, t = a[0]; for (var i = 1; i < a.length; i++) { t = t.split('{' + (i - 1) + '}').join(a[i]); } return t; }
+  function f() { var a = arguments, t = a[0]; for (var i = 1; i < a.length; i++) { t = t.split('{' + (i - 1) + '}').join(a[i]); } return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function col(c) { return COL[c][fosc() ? 1 : 0]; }
@@ -81,6 +81,8 @@
   function colText(c) { return c === 'general' || (c === 'atlantica' && !fosc()) ? '#fff' : '#0b1a33'; }
   function nf(x, d) { return Number(x).toLocaleString(LOC, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
   function dt(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  // «de l'11 de des.» i «l'1 de febr.»: davant de l'1 i de l'11, l'article s'apostrofa (només en català)
+  function apostrofa(t) { return LANG !== 'ca' ? t : t.replace(/(^|\s)(d?el) (11?) (?=de )/g, function (m, e, a, d) { return e + (a === 'del' ? 'de l\'' : 'l\'') + d + ' '; }); }
   function dia(iso, any) { return dt(iso).toLocaleDateString(LOC, any ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
   function rang(n) {
     if (LANG === 'en') { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'); }
@@ -253,7 +255,7 @@
       (afect.length ? '<p class="gn-s2">' + esc(f(L.zones, afect.join(', '))) + '</p>' : '') +
       (meteo.length ? '<p class="gn-s2">' + esc(meteo.join(' · ')) + '.</p>' : '') +
       // Des del 2026-27 la sèrie és la corregida amb VIIRS (scripts/episodis.py, CORREGIDA_DES)
-      '<p class="gn-s2">' + esc((f(L.obs, dia(e.abans), dia(e.despres)) + ' ' + s2).replace(/\.\./g, '.').replace(/MODIS/g, e.temporada >= 2026 ? L.dos : 'MODIS')) + '</p>';
+      '<p class="gn-s2">' + esc(apostrofa(f(L.obs, dia(e.abans), dia(e.despres)) + ' ' + s2).replace(/\.\./g, '.').replace(/MODIS/g, e.temporada >= 2026 ? L.dos : 'MODIS')) + '</p>';
     el.setAttribute('translate', 'no');
     el.hidden = false;
     el.querySelector('.gn-x').addEventListener('click', function () { el.hidden = true; triat = null; pinta(); });
@@ -267,7 +269,7 @@
     var ult = D.episodis[D.episodis.length - 1];
     var p = $('gn-titular');
     p.textContent = f(L.tit, nf(D.n.nevades), nf(D.n.fusions), interval(top.inici, top.fi), nf(top.km2),
-      f(L.ultima, ((ult.tipus === 'fusio' ? L.fus : L.nevada) + ' ' + interval(ult.inici, ult.fi)).replace(/^(\S+) /, function (m) { return m.toLowerCase(); }), (ult.tipus === 'fusio' ? '−' : '+') + nf(ult.km2) + '\u00a0km²'));
+      f(ult.confirmat === 'no' ? L.ultimano : L.ultima, ((ult.tipus === 'fusio' ? L.fus : L.nevada) + ' ' + interval(ult.inici, ult.fi)).replace(/^(\S+) /, function (m) { return m.toLowerCase(); }), (ult.tipus === 'fusio' ? '−' : '+') + nf(ult.km2) + '\u00a0km²'));
     p.setAttribute('translate', 'no');
     var v = D.validacio, ne = v && v.nevades_estacions;
     if (v && v.nevades && ne) {

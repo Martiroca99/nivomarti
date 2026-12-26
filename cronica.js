@@ -710,7 +710,7 @@
       provaXarxa: 'Couldn\'t send the test: the alert service doesn\'t accept messages from the website. Alerts themselves may still arrive.',
       provaServ: 'Couldn\'t send the test. Please try again later.' }
   }[LANG];
-  function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
+  function fw(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   var fetNatiu = false;
   // Fa servir avisos-web.js: el mateix permís i la mateixa subscripció que la campaneta del racó (raco.js)
   function natiu(temaNatiu) {

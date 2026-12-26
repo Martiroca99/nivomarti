@@ -69,6 +69,16 @@ def prova(regio):
         exigeix('id="ra-km">' + regions.xifra_portada.textos(avui, idi)['km'] in trad, "%s/%s no porta la xifra de les dades" % (idi, regio))
     exigeix(regions.xifra_portada.textos(avui, 'ca')['km'] + ' km² de neu' in nova, "la xifra de la pàgina no és la de les dades")
     exigeix(all((ARREL / 'img/og' / (regio + x + '.jpg')).exists() for x in ('', '_es', '_en')), 'falta la targeta per compartir: python xarxes/targeta_regio.py ' + regio)
+    # Els dies sense cota es dibuixen al sostre del gràfic: ha de cabre a l'eix (a l'Aragó i a Luchon quedava a 3.400 m amb l'eix fins a 3.200)
+    sostre, eix = re.search(r'sense: y === (\d+)', nova), re.search(r'min: cotaMin, max: (\d+), ticks: \{ stepSize: 200 \}', nova)
+    exigeix(sostre and eix and int(sostre[1]) < int(eix[1]) <= int(sostre[1]) + 200, "gràfic de la cota: el sostre (%s) no cap a l'eix (%s)" % (sostre and sostre[1], eix and eix[1]))
+    # Frases que només surten amb una zona que té una imatge més nova que la regió: la captura de la pàgina sencera no les veu
+    tot = 'T' + regions.REGIONS[regio]['tot']
+    if actual.get('est'):
+        for idi in regions.idiomes.IDIOMES:
+            dicc = {k.replace('\u00a0', ' ') for k in json.loads((ARREL / 'i18n' / (idi + '.json')).read_text(encoding='utf-8'))}
+            for frase in ("Imatge de t%s" % tot[1:], "La imatge més nova d'aquesta zona, del 24 des. 2026, no és de t%s i no es pot comparar aquí." % tot[1:]):
+                exigeix(frase in dicc, 'i18n/%s.json: falta «%s»' % (idi, frase))
     # Allaus: al globus d'un punt hi ha d'anar el butlletí oficial de la regió, mai les fonts de l'ICGC (només cobreixen Catalunya)
     allaus = regions.REGIONS[regio]['allaus']
     exigeix('window.regioAllaus = ' + json.dumps(allaus.split('" ')[0])[:-1] in nova and 'icgc' not in allaus, "la pàgina no porta l'enllaç al butlletí d'allaus de la regió")

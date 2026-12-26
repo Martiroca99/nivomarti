@@ -29,7 +29,7 @@
   if (!T || !cont) { return; }
 
   var llista = [];
-  function fmt(s) { var a = arguments; return s.replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
+  function fmt(s) { var a = arguments; s = s.replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); return window.elsDies ? window.elsDies(s) : s; }   // «de l'1 de gener», no «del 1» (comu.js)
   function dia(d, llarg) {
     return new Date(d + 'T12:00:00').toLocaleDateString(LOC, llarg ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' });
   }

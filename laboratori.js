@@ -39,6 +39,7 @@
     'Van junts només en part: quan un puja, l\'altre puja sovint, però no sempre (r = {0}, {1} temporades acabades).': ['Van juntos solo en parte: cuando uno sube, el otro sube a menudo, pero no siempre (r = {0}, {1} temporadas terminadas).', 'They go together only in part: when one rises, the other often does, but not always (r = {0}, {1} finished seasons).'],
     'Van al revés només en part: quan un puja, l\'altre baixa sovint, però no sempre (r = {0}, {1} temporades acabades).': ['Van al revés solo en parte: cuando uno sube, el otro baja a menudo, pero no siempre (r = {0}, {1} temporadas terminadas).', 'They go opposite ways only in part: when one rises, the other often falls, but not always (r = {0}, {1} finished seasons).'],
     'No hi ha cap relació clara entre tots dos (r = {0}, {1} temporades acabades).': ['No hay ninguna relación clara entre los dos (r = {0}, {1} temporadas terminadas).', 'There is no clear relationship between the two (r = {0}, {1} finished seasons).'],
+    'Totes dues xifres surten del mateix model, ERA5-Land: la relació diu com es comporta el model, i cap mesura no la confirma.': ['Las dos cifras salen del mismo modelo, ERA5-Land: la relación dice cómo se comporta el modelo, y ninguna medida la confirma.', 'Both figures come from the same model, ERA5-Land: the relationship shows how the model behaves, and no measurement confirms it.'],
     'Relació no vol dir causa.': ['Relación no significa causa.', 'Correlation is not causation.'],
     '{0}: sense dades a prop d\'aquesta data.': ['{0}: sin datos cerca de esta fecha.', '{0}: no data near this date.'],
     'La temporada a cada zona': ['La temporada en cada zona', 'The season in each zone'],
@@ -126,6 +127,7 @@
     '{0} (diferència {1})': ['{0} (diferencia {1})', '{0} (difference {1})'],
     'fins al {0}': ['hasta el {0}', 'up to {0}'],
     'Fins al {0}, la temporada {1} s\'assembla més a {2}': ['Hasta el {0}, la temporada {1} se parece más a {2}', 'Up to {0}, the {1} season looks most like {2}'],
+    'Fins al {0}, cap temporada no s\'assembla gaire a la {1}. La més propera és la {2}': ['Hasta el {0}, ninguna temporada se parece mucho a la {1}. La más cercana es la {2}', 'Up to {0}, no season looks much like {1}. The closest is {2}'],
     ', després a {0}': [', después a {0}', ', then {0}'],
     ' i {0}': [' y {0}', ' and {0}'],
     'No hi ha cap altra temporada amb prou dies per comparar.': ['No hay ninguna otra temporada con suficientes días para comparar.', 'No other season has enough days to compare.'],
@@ -178,7 +180,7 @@
   };
   function F(k) {
     var a = Array.prototype.slice.call(arguments, 1), t = FR[k] && IDI !== 'ca' ? FR[k][IDI === 'es' ? 0 : 1] : k;
-    return t.replace(/\{(\d)\}/g, function (x, i) { return a[i]; });
+    t = t.replace(/\{(\d)\}/g, function (x, i) { return a[i]; }); return window.elsDies ? window.elsDies(t) : t;   // «de l'1 de gener», no «del 1» (comu.js)
   }
   // Text d'una nota: cada frase en un <span> perquè el traductor les trobi senceres
   // Noms fixos (variables i indicadors) traduïts abans de combinar-los amb valors
@@ -834,6 +836,7 @@
         F(R < 0.4 ? 'No hi ha cap relació clara entre tots dos (r = {0}, {1} temporades acabades).' : R >= 0.7 ? (r > 0 ? 'Van junts: quan un puja, l\'altre també sol pujar (r = {0}, {1} temporades acabades).' : 'Van al revés: quan un puja, l\'altre sol baixar (r = {0}, {1} temporades acabades).') :
           r > 0 ? 'Van junts només en part: quan un puja, l\'altre puja sovint, però no sempre (r = {0}, {1} temporades acabades).' : 'Van al revés només en part: quan un puja, l\'altre baixa sovint, però no sempre (r = {0}, {1} temporades acabades).', num(r, 2), acabades.length);
       if (!mateix && R >= 0.4) { txt.push(F('Relació no vol dir causa.')); }
+      if (!mateix && R >= 0.4 && X.f === 'era5' && Y.f === 'era5') { txt.push(F('Totes dues xifres surten del mateix model, ERA5-Land: la relació diu com es comporta el model, i cap mesura no la confirma.')); }
     } else if (acabades.length > 1) {
       var oy = acabades.slice().sort(function (p, q) { return q.y - p.y; }), dalt = oy[0], baix = oy[oy.length - 1];
       var iguals = function (f) { return acabades.filter(function (g) { return fmtInd(Y, g.y) === fmtInd(Y, f.y); }).map(function (g) { return nomTemp(g.a); }).join(', '); };
@@ -914,9 +917,11 @@
       dibuixa('g-lab-p', { type: 'line', data: { datasets: ds }, options: o, plugins: [liniaVertical] });
       var dataFi = R.d(E.pa, L);
       var bS = function (a) { return '<b>' + nomTemp(a) + '</b>'; };
-      $('p-veredicte').innerHTML = rank.length ? '<span>' + F('Fins al {0}, la temporada {1} s\'assembla més a {2}', esc(dataLlarga(dataFi)), bS(E.pa), bS(rank[0].a)) +
-        (rank[1] ? F(', després a {0}', nomTemp(rank[1].a)) + (rank[2] ? F(' i {0}', nomTemp(rank[2].a)) : '') : '') + '.</span>' : '<span>' + F('No hi ha cap altra temporada amb prou dies per comparar.') + '</span>';
       var vT = T.slice(0, L + 1).filter(function (y) { return y != null; }), mT = vT.reduce(function (p, q) { return p + q; }, 0) / vT.length;
+      // Si la més propera ja se'n separa més de la meitat del valor mitjà, no es pot dir que s'hi assembli
+      var lluny = rank.length && mT > 0 && rank[0].d > 0.5 * mT;
+      $('p-veredicte').innerHTML = lluny ? '<span>' + F('Fins al {0}, cap temporada no s\'assembla gaire a la {1}. La més propera és la {2}', esc(dataLlarga(dataFi)), bS(E.pa), bS(rank[0].a)) + '.</span>' : rank.length ? '<span>' + F('Fins al {0}, la temporada {1} s\'assembla més a {2}', esc(dataLlarga(dataFi)), bS(E.pa), bS(rank[0].a)) +
+        (rank[1] ? F(', després a {0}', nomTemp(rank[1].a)) + (rank[2] ? F(' i {0}', nomTemp(rank[2].a)) : '') : '') + '.</span>' : '<span>' + F('No hi ha cap altra temporada amb prou dies per comparar.') + '</span>';
       if (rank.length && mT > 0) { $('p-veredicte').innerHTML += ' <span class="lab-mida">' + F('La diferència mitjana amb {0} és de {1}, un {2}\u00a0% del valor mitjà de {3} en aquests dies.', nomTemp(rank[0].a), num(rank[0].d, R.dec) + ' ' + uD, num(100 * rank[0].d / mT), nomTemp(E.pa)) + '</span>'; }
       var mx = rank.length ? rank[rank.length - 1].d : 1;
       $('p-llista').innerHTML = rank.map(function (r, k) {
@@ -1135,7 +1140,7 @@
   var gruixCodi = null;
   function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
     if (!gruixCodi) {
-      gruixCodi = ['xema-mapa.js?v=36', 'gruix.js?v=37'].reduce(function (p, src) {
+      gruixCodi = ['xema-mapa.js?v=36', 'gruix.js?v=38'].reduce(function (p, src) {
         return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
       }, Promise.resolve());
       gruixCodi.catch(function () { gruixCodi = null; });

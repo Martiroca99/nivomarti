@@ -18,10 +18,20 @@ es(d('sup', { enCurs: true, data: '2027-01-11', km: 60, ant: { data: '2027-01-01
   "L'11 de gener hi havia *60 km²* de neu, gairebé la mateixa que l'1 de gener. És el màxim de la temporada fins ara.");
 es(d('sup', { enCurs: true, data: '2026-11-01', km: 0, ant: null, max: { data: '2026-11-01', km: 0 } }), "L'1 de novembre *no hi havia neu*.");
 es(d('sup', { enCurs: false, temp: '2023-24', data: '2024-05-09', km: 740, max: { data: '2024-03-05', km: 2079 } }), 'Temporada 2023-24: el màxim va ser de *2.079 km²*, el 5 de març de 2024.');
+es(d('sup', { enCurs: true, data: '2026-11-08', km: 0, ant: { data: '2026-11-01', km: 0 }, max: { data: '2026-11-01', km: 0 } }).split('.')[0], "El 8 de novembre *no hi havia neu*, ni tampoc l'1 de novembre");
+es(d('comp', { nom: '', a: { data: '2026-11-01', km: 0 }, b: { data: '2026-11-08', km: 0 } }), "L'1 de novembre no hi havia neu, ni tampoc el 8 de novembre.");
+es(d('comp', { nom: '', a: { data: '2026-11-01', km: 0 }, b: { data: '2026-11-08', km: 0 } }, 'en'), 'On 1 November there was no snow, nor on 8 November.');
+es(d('sup', { enCurs: true, data: '2026-11-08', km: 0.4, ant: null, max: { data: '2026-11-08', km: 0.4 } }, 'en'), 'On 8 November there was *less than 1 km²* of snow. This is the season maximum so far.');
+es(d('perfil', { data: '2027-02-08', max: { pct: 100, a: 2000, b: 2100 }, inici: 1000, meitat: 1500 }), "El 8 de febrer hi havia neu *des dels 1.000 m*, l'altitud més baixa que s'analitza, i, a partir dels *1.500 m*, cobria més de la meitat del terreny.");
 // Qui resti les dues xifres escrites ha de trobar la diferència escrita (46,6 − 8,2 són 38,4, però 47 − 8 són 39)
 es(d('comp', { nom: 'Prepirineu', a: { data: '2026-12-07', km: 46.6 }, b: { data: '2026-12-15', km: 8.2 } }), 'Prepirineu. El 7 de desembre hi havia 47 km² de neu; el 15 de desembre, 8 km²: *39 km² menys*.');
 es(d('comp', { nom: '', any: true, a: { data: '2023-12-10', km: 900 }, b: { data: '2026-12-15', km: 532 } }, 'en'), 'On 10 December 2023 there were 900 km² of snow; on 15 December 2026, 532 km²: *368 km² less*.');
 es(d('comp', { nom: '', a: { data: '2026-12-07', km: 11 }, b: { data: '2026-12-15', km: 0.56 } }), "El 7 de desembre hi havia 11 km² de neu; el 15 de desembre, menys d'1 km²: *10 km² menys*.");
+// Una zona que gairebé no es veia: la xifra és una estimació, i ni es compara ni és cap rècord (Coserans, 24-12-2026: «És el màxim de la temporada» amb el 81 % tapat)
+const cec = { enCurs: true, data: '2026-12-24', km: 677.3, cec: 80.9, ant: { data: '2026-12-15', km: 138 }, max: { data: '2026-12-24', km: 677.3 } };
+es(d('sup', cec), 'El 24 de desembre no es veia el *81 %* de la zona: els *677 km²* de neu són una estimació i no es comparen amb els altres dies.');
+es(d('cota', { enCurs: true, data: '2026-12-24', cota: 1500, cec: 80.9 }), 'El 24 de desembre no es veia el *81 %* de la zona: la cota de neu, *1.500 m*, és només la del terreny que es veia.');
+es(d('cota', { enCurs: true, data: '2026-12-24', motiu: 'clapes', cec: 80.9 }), 'El 24 de desembre no es veia el *81 %* de la zona: amb el terreny que es veia no es pot dir cap cota de neu.');
 const ult = { data: '2026-12-07', cota: 2300 };
 es(d('cota', { enCurs: true, data: '2026-12-24', cota: 1950 }), 'El 24 de desembre, la neu cobria més de la meitat del terreny a partir dels *1.950 m*.');
 es(d('cota', { enCurs: true, data: '2026-12-15', motiu: 'clapes', ultima: ult }), "El 15 de desembre *no hi havia cota de neu*: la neu només cobria la meitat del terreny en algunes altituds. L'última que es va poder mesurar: 2.300 m, el 7 de desembre.");
@@ -42,7 +52,7 @@ es(d('perfil', { data: '2027-02-08', max: { pct: 100, a: 2000, b: 2100 }, inici:
 es(d('est', { data: '2026-12-15', est: 'Bonaigua', pct: 71, cm: 14 }), "El 15 de desembre, a l'altitud de l'estació Bonaigua, el satèl·lit veia neu al *71 %* del terreny i l'estació en mesurava *14 cm*.");
 es(d('est', { data: '2026-05-31', any: true, est: 'Núria', pct: 0, cm: 0 }), "El 31 de maig de 2026, a l'altitud de l'estació Núria, el satèl·lit *no veia neu* i l'estació en mesurava *0 cm*.");
 // Cap cas no deixa forats ni barreja idiomes
-const casos = { sup: [sup], cota: ['gairebe', 'mai', 'clapes'].map((m) => ({ enCurs: true, data: '2026-12-15', motiu: m, ultima: ult })).concat([clapes, { enCurs: true, data: '2026-12-15', baix: true }, { enCurs: false, temp: '2024-25', min: { data: '2025-03-15', baix: true } }]),
+const casos = { sup: [sup, cec], cota: ['gairebe', 'mai', 'clapes'].map((m) => ({ enCurs: true, data: '2026-12-15', motiu: m, ultima: ult })).concat([clapes, { enCurs: true, data: '2026-12-24', cota: 1500, cec: 80.9 }, { enCurs: true, data: '2026-12-24', motiu: 'mai', cec: 80.9 }, { enCurs: true, data: '2026-12-15', baix: true }, { enCurs: false, temp: '2024-25', min: { data: '2025-03-15', baix: true } }]),
   perfil: [1000, 2100, null].flatMap((i) => [null, 1000, 2100, 2600].map((m) => ({ data: '2026-12-15', max: mx, inici: i, meitat: m, n: 1900, s: 2300 }))), est: [{ data: '2026-12-15', est: 'Boí', pct: 0, cm: 3 }, { data: '2026-12-15', est: 'Boí', pct: 46, cm: 9 }] };
 for (const l of ['ca', 'es', 'en']) {
   for (const q in casos) { casos[q].forEach((o) => { const t = d(q, o, l); assert(!/undefined|null|NaN|  /.test(t) && t.split('*').length % 2 === 1 && /\.$/.test(t), t); if (l !== 'ca') { assert(!/ (neu|amb|dels|cobria|desembre)\b/.test(t), t); } fets++; }); }

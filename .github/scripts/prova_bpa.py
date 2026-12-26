@@ -144,6 +144,10 @@ with sync_playwright() as pw:
     mira('portada: segon dia, grau 3', obre('index.html', PER_DIA, '2026-12-21', *PORTADA), te('3', 'marcat', 'Aran'))
     mira('portada: butlletí caducat, sense grau', obre('index.html', PER_DIA, '2026-12-23', *PORTADA), lambda v: 'caducar el 21 de desembre' in v and 'marcat' not in v)
     mira('portada en anglès: caducat', obre('en/index.html', PER_DIA, '2026-12-23', *PORTADA), te('expired on 21 December'))
+    mira('portada: una sola zona sense dades, en singular', obre('index.html', SIMPLE[:-1], '2026-01-11', *PORTADA), te("falten dades d'1 zona"))
+    mira('portada en castellà: una zona sense dades', obre('es/index.html', SIMPLE[:-1], '2026-01-11', *PORTADA), te('faltan datos de 1 zona'))
+    mira('portada en anglès: una zona sense dades', obre('en/index.html', SIMPLE[:-1], '2026-01-11', *PORTADA), te('no data for 1 zone'))
+    mira('portada: la resta de zones, sense grau', obre('index.html', PER_DIA, '2026-12-21', *PORTADA), te('la resta, sense grau'))
     mira('portada: grau 4 a partir de migdia', obre('index.html', PER_HORA, '2026-01-18', *PORTADA), te('4', 'fort'))
     mira('fitxa: 3 per sobre de 2.400 m, amb la frase oficial', obre('muntanya.html#pica-estats', PER_ALTITUD, '2026-02-08', *FITXA),
          te('3', 'Marcat', 'per damunt dels 2.000 m'))

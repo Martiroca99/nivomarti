@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es-cronica.js?v=a82fb7f5"></script>
+  <script src="i18n/es-cronica.js?v=3d718eb3"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.min.css?v=b6ad39fc">
+  <link rel="stylesheet" href="estil.min.css?v=d01c009d">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
     /* El «Destacat» va sota el mapa i sempre sencer (comu.js no el plega). Fins que arriba el text se'n guarda el lloc, i el que
        hi ha a sota gairebé no es mou */
@@ -630,7 +630,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>⚠️ Sube el peligro de aludes:</b> el boletín del ICGC llega a grado 3 (notable) o más, y es más alto que el día anterior.</li>
     <li><b>📰 Hay crónica nueva:</b> cada lunes, cuando se escribe la crónica de la semana.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de A la montaña o de la ficha de una zona), la campanita que hay junto al rincón, en la portada, te avisa cuando nieva en su zona. Lo sabe de dos maneras:</p>
+  <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de En la montaña o de la ficha de una zona), la campanita que hay junto al rincón, en la portada, te avisa cuando nieva en su zona. Lo sabe de dos maneras:</p>
   <ul class="av-tipus">
     <li><b>Por las estaciones del Meteocat:</b> el espesor medido ha subido 10 cm o más en 24 horas, hacía frío y otra estación cercana también lo ha notado. Un sensor solo nunca hace saltar un aviso. Hay uno por nevada, y un segundo si el espesor sube 30 cm más. Según la zona, son de unos 5 a unos 30 avisos por invierno.</li>
     <li><b>Por el satélite:</b> entre dos imágenes seguidas de Sentinel-2 con al menos la mitad de la zona visible, la superficie nevada crece más que el ruido normal entre imágenes (percentil 90) y el modelo Open-Meteo (horas ya pasadas, no previsión) confirma que ha nevado esos días (al menos 0,5 cm algún día a 2.000 m). Si las estaciones ya han avisado, no se repite. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></li>
@@ -676,12 +676,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=215"></script><i id="comu-llest" hidden></i>
 <!-- El gràfic és més avall: cronica.js els executa en acostar-s'hi. L'etiqueta hi és perquè sw.js els desi per a fora de línia -->
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=18"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=61" defer></script>
-<script src="fitxa-nevada.js?v=5" defer></script>
+<script src="cronica.js?v=62" defer></script>
+<script src="fitxa-nevada.js?v=6" defer></script>
 </body>
 </html>
