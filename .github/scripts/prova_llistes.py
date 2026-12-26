@@ -16,7 +16,7 @@ from pathlib import Path
 
 ARREL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ARREL / 'scripts'))
-from llocs_pagines import PREFIX_REFUGI, PREFIX_RUTA, clau_nom, km_entre  # noqa: E402
+from llocs_pagines import PREFIX_REFUGI, PREFIX_RUTA, clau_nom, elisio, km_entre  # noqa: E402
 
 mal = []
 llegeix = lambda p: (ARREL / p).read_text(encoding='utf-8')
@@ -72,6 +72,11 @@ for f in sorted((ARREL / 'rutes').glob('*.html')):
         alt = '{:,}'.format(d['calca']['alt']).replace(',', '.')
         if d['calca']['alt'] % 10 or p.count(alt + ' m') + p.count(alt + '\u00a0m') < 2:
             mal.append('%s: on es calcen els esquís (%s m) no és igual a la frase, al perfil i al mapa, o no va al 10 més proper' % (on, alt))
+
+for dit, vol in (('Imatge del 1 de gener de 2027', "Imatge de l'1 de gener de 2027"), ('El 11 d&#x27;abril', "L'11 d&#x27;abril"), ('al 11 %', "a l'11 %"),
+                 ('del 21 de maig, el 11 refugis', 'del 21 de maig, el 11 refugis')):
+    if elisio(dit) != vol:
+        mal.append('elisio(): «%s» surt com a «%s»' % (dit, elisio(dit)))
 
 js = llegeix('llocs.js')
 if not re.search(r"polyline\(L0\.m, \{ color: '#fff', weight: 8, opacity: 1", js):

@@ -85,6 +85,7 @@
     if (actual) { return Promise.resolve(actual); }
     return fetch('dades/actual.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (a) { actual = a; return a; });
   }
+  function dies11(t) { return window.elsDies ? window.elsDies(t) : t; }      // «de l'1 de gener», no «del 1» (comu.js)
   function dataLlarga(iso) {
     if (!iso) { return '–'; }
     var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
@@ -124,12 +125,12 @@
     img.src = f.replace(/\.jpg$/, '_m.jpg') + v;
     img.srcset = f.replace(/\.jpg$/, '_m.jpg') + v + ' 1200w, ' + f + v + ' 2400w';
     img.sizes = '(max-width: 700px) 100vw, 560px';
-    img.alt = T.imgAlt.replace('{d}', dataLlarga(m.data || a.data));
+    img.alt = dies11(T.imgAlt.replace('{d}', dataLlarga(m.data || a.data)));
     img.decoding = 'async';
     img.onerror = function () { fig.hidden = true; };
     fig.appendChild(img);
     var cap = el('figcaption');
-    cap.appendChild(el('b', null, T.img.replace('{d}', dataLlarga(m.data || a.data))));
+    cap.appendChild(el('b', null, dies11(T.img.replace('{d}', dataLlarga(m.data || a.data)))));
     cap.appendChild(el('span', null, T.peu));
     fig.appendChild(cap);
     return fig;
@@ -155,7 +156,7 @@
     if (clau !== 'habitual' && clau !== 'gruix') { fila(dl, T.zona, zonaTriada()); }
     if (s2 && a) {
       fila(dl, T.data, dataLlarga(a.data));
-      if (!a.base && a.mapa && a.mapa.data && a.mapa.data !== a.data) { fila(dl, '', T.antiga.replace('{a}', dataLlarga(a.data)).replace('{b}', dataLlarga(a.mapa.data))); }
+      if (!a.base && a.mapa && a.mapa.data && a.mapa.data !== a.data) { fila(dl, '', dies11(T.antiga.replace('{a}', dataLlarga(a.data)).replace('{b}', dataLlarga(a.mapa.data)))); }
       if (clau === 'data' || clau === 'sup') { fila(dl, T.vis, parts('e-vis')); }
     }
     if (clau === 'gruix') { fila(dl, T.estacio, [txt('g-alt'), txt('g-info')].filter(Boolean).join(' · ')); }

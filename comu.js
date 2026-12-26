@@ -387,6 +387,11 @@ window.elDia = function (article, data) {
   var ap = { el: 'l\'', del: 'de l\'', al: 'a l\'', El: 'L\'' }[article];
   return ap && document.documentElement.lang === 'ca' && /^11?(?!\d)/.test(data) ? ap + data : article + ' ' + data;
 };
+// El mateix per a una frase ja feta («Imatge del {0}»): «del 1 de gener» → «de l'1 de gener», «al 11 %» → «a l'11 %». «el 1.200» i «el 1r» no canvien.
+window.elsDies = function (t) {
+  return document.documentElement.lang !== 'ca' ? t : String(t).replace(/(^|[^\wÀ-ÿ])([Dd]e|[Aa]|[Ee])l ((?:<b>)?)(11?)(?![.,]?\d|[\wÀ-ÿ])/g, function (m, p, a, b, n) {
+    return p + (a === 'E' ? 'L\'' : a === 'e' ? 'l\'' : a + ' l\'') + b + n; });
+};
 window.diesDes = function (dataISO) {
   var avui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   return Math.max(0, Math.round((Date.parse(avui + 'T00:00:00Z') - Date.parse(dataISO + 'T00:00:00Z')) / 86400000));
@@ -1260,6 +1265,7 @@ window.gruixAra = function (s) {
     var dt = new Date(s); if (isNaN(dt)) { return; }
     var lang = document.documentElement.lang || 'ca';
     el.textContent = dt.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+    var ab = el.previousSibling; if (ab && ab.nodeType === 3 && window.elDia('el', el.textContent).charAt(0) === 'l') { ab.nodeValue = ab.nodeValue.replace(/ el $/, ' l\''); }   // «Dades revisades l'1 de gener»
     el.setAttribute('datetime', dt.toISOString());
     el.title = dt.toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' });
     // La data porta a l'estat de totes les dades (què s'ha actualitzat i què no), amb el prefix d'idioma
@@ -4227,7 +4233,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=8'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=9'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

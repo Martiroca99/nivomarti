@@ -30,7 +30,7 @@ const TXT = {
     nota: '<b>Izquierda, {A}:</b> {x} de nieve en el Pirineo catalán. <b>Derecha, {B}:</b> {y}.', notaSense: '<b>Izquierda:</b> {A}. <b>Derecha:</b> {B}.',
     setm: 'Son mapas semanales de Sentinel-2: en cada punto está la última observación sin nubes de los 14 días anteriores, con menos detalle que la imagen de la última pasada. Dicen dónde había nieve, no cuánta ni cómo estaba. Mientras mueves el mapa solo se ve la fecha de la derecha.',
     novist: 'Una parte no se ve, por nubes o porque la imagen no llega: ahí sale el fondo tal como es, y no se sabe si había nieve.' },
-  en: { a: 'Date on the left', b: 'Date on the right', linia: 'Line between the two dates', valor: '{x}% of the map shows the date on the left',
+  en: { a: 'Date on the left', b: 'Date on the right', linia: 'Line between the two dates', valor: '{x}\u00a0% of the map shows the date on the left',
     temp: 'Season', aquesta: 'This season', altres: 'Same days, other years', ultima: 'latest', carrega: 'Loading the snow…', ko: 'The snow for this date could not be loaded.',
     nota: '<b>Left, {A}:</b> {x} of snow in the Catalan Pyrenees. <b>Right, {B}:</b> {y}.', notaSense: '<b>Left:</b> {A}. <b>Right:</b> {B}.',
     setm: 'These are weekly Sentinel-2 maps: each point shows the last cloud-free observation of the previous 14 days, in less detail than the image of the latest pass. They show where there was snow, not how much or what it was like. While you move the map, only the date on the right is shown.',

@@ -18,6 +18,11 @@ es(d('sup', { enCurs: true, data: '2027-01-11', km: 60, ant: { data: '2027-01-01
   "L'11 de gener hi havia *60 km²* de neu, gairebé la mateixa que l'1 de gener. És el màxim de la temporada fins ara.");
 es(d('sup', { enCurs: true, data: '2026-11-01', km: 0, ant: null, max: { data: '2026-11-01', km: 0 } }), "L'1 de novembre *no hi havia neu*.");
 es(d('sup', { enCurs: false, temp: '2023-24', data: '2024-05-09', km: 740, max: { data: '2024-03-05', km: 2079 } }), 'Temporada 2023-24: el màxim va ser de *2.079 km²*, el 5 de març de 2024.');
+es(d('sup', { enCurs: true, data: '2026-11-08', km: 0, ant: { data: '2026-11-01', km: 0 }, max: { data: '2026-11-01', km: 0 } }).split('.')[0], "El 8 de novembre *no hi havia neu*, ni tampoc l'1 de novembre");
+es(d('comp', { nom: '', a: { data: '2026-11-01', km: 0 }, b: { data: '2026-11-08', km: 0 } }), "L'1 de novembre no hi havia neu, ni tampoc el 8 de novembre.");
+es(d('comp', { nom: '', a: { data: '2026-11-01', km: 0 }, b: { data: '2026-11-08', km: 0 } }, 'en'), 'On 1 November there was no snow, nor on 8 November.');
+es(d('sup', { enCurs: true, data: '2026-11-08', km: 0.4, ant: null, max: { data: '2026-11-08', km: 0.4 } }, 'en'), 'On 8 November there was *less than 1 km²* of snow. This is the season maximum so far.');
+es(d('perfil', { data: '2027-02-08', max: { pct: 100, a: 2000, b: 2100 }, inici: 1000, meitat: 1500 }), "El 8 de febrer hi havia neu *des dels 1.000 m*, l'altitud més baixa que s'analitza, i, a partir dels *1.500 m*, cobria més de la meitat del terreny.");
 // Qui resti les dues xifres escrites ha de trobar la diferència escrita (46,6 − 8,2 són 38,4, però 47 − 8 són 39)
 es(d('comp', { nom: 'Prepirineu', a: { data: '2026-12-07', km: 46.6 }, b: { data: '2026-12-15', km: 8.2 } }), 'Prepirineu. El 7 de desembre hi havia 47 km² de neu; el 15 de desembre, 8 km²: *39 km² menys*.');
 es(d('comp', { nom: '', any: true, a: { data: '2023-12-10', km: 900 }, b: { data: '2026-12-15', km: 532 } }, 'en'), 'On 10 December 2023 there were 900 km² of snow; on 15 December 2026, 532 km²: *368 km² less*.');

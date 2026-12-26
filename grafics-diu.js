@@ -26,7 +26,7 @@
       sup: function (o, n, e, k) {
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': el màxim va ser de *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
         var t = maj(e(o.data)) + (o.km > 0 ? ' hi havia *' + k(o.km) + '* de neu' : ' *no hi havia neu*');
-        if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', gairebé la mateixa que ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' menys' : ' més') + '* que ' + e(o.ant.data); }
+        if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? (o.km > 0 ? ', gairebé la mateixa que ' : ', ni tampoc ') + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' menys' : ' més') + '* que ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' És el màxim de la temporada fins ara.' : '') : ' El màxim de la temporada, fins ara: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
       },
       cota: function (o, n, e) {
@@ -42,14 +42,14 @@
         if (o.meitat != null && o.meitat <= 1000) { return d + ' la neu cobria més de la meitat del terreny *a totes les altituds*.'; }
         if (o.meitat != null && o.inici != null && o.meitat <= o.inici) { return d + ' la neu cobria més de la meitat del terreny a partir dels *' + n(o.meitat) + NB + 'm*.'; }
         if (o.meitat != null && o.inici == null) { return d + ' només hi havia clapes de neu, excepte a partir dels *' + n(o.meitat) + NB + 'm*, on cobria més de la meitat del terreny.'; }
-        var com = o.inici == null ? 'només hi havia clapes de neu' : o.inici <= 1000 ? 'hi havia neu *des dels 1.000' + NB + "m*, l'altitud més baixa que s'analitza" : 'la neu començava cap als *' + n(o.inici) + NB + 'm*';
+        var com = o.inici == null ? 'només hi havia clapes de neu' : o.inici <= 1000 ? 'hi havia neu *des dels 1.000' + NB + "m*, l'altitud més baixa que s'analitza" + (o.meitat != null ? ',' : '') : 'la neu començava cap als *' + n(o.inici) + NB + 'm*';
         return d + ' ' + com + (o.meitat != null ? ' i, a partir dels *' + n(o.meitat) + NB + 'm*, cobria més de la meitat del terreny.' : '. On més n\'hi havia era a ' + n(o.max.a) + '–' + n(o.max.b) + NB + 'm: ' + n(o.max.pct) + NB + '% del terreny.') +
           (o.n != null && o.s != null && o.n !== o.s ? ' A les obagues (nord) començava a ' + n(o.n) + NB + 'm; a les solanes (sud), a ' + n(o.s) + NB + 'm.' : '');
       },
       est: function (o, n, e) { return maj(e(o.data, o.any)) + ", a l'altitud de l'estació " + o.est + (o.pct < 0.5 ? ', el satèl·lit *no veia neu*' : ', el satèl·lit veia neu al *' + n(o.pct) + NB + '%* del terreny') + " i l'estació en mesurava *" + n(o.cm) + NB + 'cm*.'; },
       comp: function (o, n, e, k) {
         var v = dif(o.b.km, o.a.km);
-        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + ' hi havia ' + k(o.a.km) + ' de neu; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'gairebé la mateixa' : k(Math.abs(v)) + (v < 0 ? ' menys' : ' més')) + '*.';
+        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' no hi havia neu, ni tampoc ' + e(o.b.data, o.any) + '.' : ' hi havia ' + k(o.a.km) + ' de neu; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'gairebé la mateixa' : k(Math.abs(v)) + (v < 0 ? ' menys' : ' més')) + '*.');
       }
     },
     es: {
@@ -57,7 +57,7 @@
       sup: function (o, n, e, k) {
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': el máximo fue de *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
         var t = maj(e(o.data)) + (o.km > 0 ? ' había *' + k(o.km) + '* de nieve' : ' *no había nieve*');
-        if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', casi la misma que ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' menos' : ' más') + '* que ' + e(o.ant.data); }
+        if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? (o.km > 0 ? ', casi la misma que ' : ', ni tampoco ') + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' menos' : ' más') + '* que ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' Es el máximo de la temporada hasta ahora.' : '') : ' El máximo de la temporada, hasta ahora: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
       },
       cota: function (o, n, e) {
@@ -73,26 +73,26 @@
         if (o.meitat != null && o.meitat <= 1000) { return d + ' la nieve cubría más de la mitad del terreno *a todas las altitudes*.'; }
         if (o.meitat != null && o.inici != null && o.meitat <= o.inici) { return d + ' la nieve cubría más de la mitad del terreno a partir de los *' + n(o.meitat) + NB + 'm*.'; }
         if (o.meitat != null && o.inici == null) { return d + ' solo había manchas de nieve, salvo a partir de los *' + n(o.meitat) + NB + 'm*, donde cubría más de la mitad del terreno.'; }
-        var com = o.inici == null ? 'solo había manchas de nieve' : o.inici <= 1000 ? 'había nieve *desde los 1.000' + NB + 'm*, la altitud más baja que se analiza' : 'la nieve empezaba hacia los *' + n(o.inici) + NB + 'm*';
+        var com = o.inici == null ? 'solo había manchas de nieve' : o.inici <= 1000 ? 'había nieve *desde los 1.000' + NB + 'm*, la altitud más baja que se analiza' + (o.meitat != null ? ',' : '') : 'la nieve empezaba hacia los *' + n(o.inici) + NB + 'm*';
         return d + ' ' + com + (o.meitat != null ? ' y, a partir de los *' + n(o.meitat) + NB + 'm*, cubría más de la mitad del terreno.' : '. Donde más había era a ' + n(o.max.a) + '–' + n(o.max.b) + NB + 'm: ' + n(o.max.pct) + NB + '% del terreno.') +
           (o.n != null && o.s != null && o.n !== o.s ? ' En las umbrías (norte) empezaba a ' + n(o.n) + NB + 'm; en las solanas (sur), a ' + n(o.s) + NB + 'm.' : '');
       },
       est: function (o, n, e) { return maj(e(o.data, o.any)) + ', a la altitud de la estación ' + o.est + (o.pct < 0.5 ? ', el satélite *no veía nieve*' : ', el satélite veía nieve en el *' + n(o.pct) + NB + '%* del terreno') + ' y la estación medía *' + n(o.cm) + NB + 'cm*.'; },
       comp: function (o, n, e, k) {
         var v = dif(o.b.km, o.a.km);
-        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + ' había ' + k(o.a.km) + ' de nieve; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'casi la misma' : k(Math.abs(v)) + (v < 0 ? ' menos' : ' más')) + '*.';
+        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' no había nieve, ni tampoco ' + e(o.b.data, o.any) + '.' : ' había ' + k(o.a.km) + ' de nieve; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'casi la misma' : k(Math.abs(v)) + (v < 0 ? ' menos' : ' más')) + '*.');
       }
     },
     en: {
       km: function (k, n) { return k > 0 && k < 1 ? 'less than 1' + NB + 'km²' : n(k) + NB + 'km²'; },
       sup: function (o, n, e, k) {
-        if (!o.enCurs) { return 'Season ' + o.temp + ': the maximum was *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
-        var t = maj(e(o.data)) + (o.km > 0 ? ' there were *' + k(o.km) + '* of snow' : ' *there was no snow*');
-        if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', almost the same as ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' less' : ' more') + '* than ' + e(o.ant.data); }
+        if (!o.enCurs) { return o.temp + ' season: the maximum was *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
+        var t = maj(e(o.data)) + (o.km > 0 ? (o.km < 1 ? ' there was *' : ' there were *') + k(o.km) + '* of snow' : ' *there was no snow*');
+        if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? (o.km > 0 ? ', almost the same as ' : ', nor ') + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' less' : ' more') + '* than ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' This is the season maximum so far.' : '') : ' Season maximum so far: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
       },
       cota: function (o, n, e) {
-        if (!o.enCurs) { return 'Season ' + o.temp + ': the lowest snow line was ' + (o.min.baix ? 'at *' + n(1000) + NB + 'm or below*' : 'around *' + n(o.min.cota) + NB + 'm*') + ', ' + e(o.min.data, true) + '.'; }
+        if (!o.enCurs) { return o.temp + ' season: the lowest snow line was ' + (o.min.baix ? 'at *' + n(1000) + NB + 'm or below*' : 'around *' + n(o.min.cota) + NB + 'm*') + ', ' + e(o.min.data, true) + '.'; }
         var alt = function (c) { return c.baix ? n(1000) + NB + 'm or below' : n(c.cota) + NB + 'm'; };
         if (!o.motiu) { return maj(e(o.data)) + (o.baix ? ', snow covered more than half of the terrain *from ' + n(1000) + NB + 'm upwards*.' : ', snow covered more than half of the terrain above *' + n(o.cota) + NB + 'm*.'); }
         return maj(e(o.data)) + ' *there was no snow line*: ' + { gairebe: 'there was almost no snow', mai: 'snow did not cover half of the terrain at any altitude', clapes: 'snow covered half of the terrain only at some altitudes' }[o.motiu] + '.' +
@@ -104,14 +104,14 @@
         if (o.meitat != null && o.meitat <= 1000) { return d + ' snow covered more than half of the terrain *at every altitude*.'; }
         if (o.meitat != null && o.inici != null && o.meitat <= o.inici) { return d + ' snow covered more than half of the terrain above *' + n(o.meitat) + NB + 'm*.'; }
         if (o.meitat != null && o.inici == null) { return d + ' there were only patches of snow, except above *' + n(o.meitat) + NB + 'm*, where it covered more than half of the terrain.'; }
-        var com = o.inici == null ? 'there were only patches of snow' : o.inici <= 1000 ? 'there was snow *from ' + n(1000) + NB + 'm*, the lowest altitude analysed' : 'snow started at around *' + n(o.inici) + NB + 'm*';
+        var com = o.inici == null ? 'there were only patches of snow' : o.inici <= 1000 ? 'there was snow *from ' + n(1000) + NB + 'm*, the lowest altitude analysed' + (o.meitat != null ? ',' : '') : 'snow started at around *' + n(o.inici) + NB + 'm*';
         return d + ' ' + com + (o.meitat != null ? ' and, from *' + n(o.meitat) + NB + 'm* upwards, it covered more than half of the terrain.' : '. There was most at ' + n(o.max.a) + '–' + n(o.max.b) + NB + 'm: ' + n(o.max.pct) + NB + '% of the terrain.') +
           (o.n != null && o.s != null && o.n !== o.s ? ' On north-facing slopes it started at ' + n(o.n) + NB + 'm; on south-facing slopes, at ' + n(o.s) + NB + 'm.' : '');
       },
       est: function (o, n, e) { return maj(e(o.data, o.any)) + ', at the altitude of the ' + o.est + ' station, the satellite saw ' + (o.pct < 0.5 ? '*no snow*' : 'snow on *' + n(o.pct) + NB + '%* of the terrain') + ' and the station measured *' + n(o.cm) + NB + 'cm*.'; },
       comp: function (o, n, e, k) {
         var v = dif(o.b.km, o.a.km);
-        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + ' there were ' + k(o.a.km) + ' of snow; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'almost the same' : k(Math.abs(v)) + (v < 0 ? ' less' : ' more')) + '*.';
+        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' there was no snow, nor ' + e(o.b.data, o.any) + '.' : (o.a.km > 0 && o.a.km < 1 ? ' there was ' : ' there were ') + k(o.a.km) + ' of snow; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'almost the same' : k(Math.abs(v)) + (v < 0 ? ' less' : ' more')) + '*.');
       }
     }
   };

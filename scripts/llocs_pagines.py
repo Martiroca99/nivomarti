@@ -210,6 +210,15 @@ def f(t, *a):
     return t
 
 
+MES_DE = r"(?=(?:de (?:gener|febrer|març|maig|juny|juliol|setembre|novembre|desembre)|d(?:'|&#x27;)(?:abril|agost|octubre))\b|[ \u00a0]?%)"
+
+
+def elisio(t):
+    """«la imatge de l'1 de gener» i «l'11 %», no «del 1 de gener» ni «el 11 %», a la pàgina catalana ja feta."""
+    return re.sub(r"\b([Dd]e|[Aa]|[Ee])l (11?)([ \u00a0]?)" + MES_DE,
+                  lambda m: {'e': "l'", 'E': "L'"}.get(m[1], m[1] + " l'") + m[2] + m[3], t)
+
+
 def fa(t, *a):
     """Com f(), amb l'article dels cims de nom femení (la Pica d'Estats, la Tosa d'Alp)."""
     s = f(t, *a)
@@ -381,11 +390,11 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=47" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=48" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
-    return fonts_dades.posa(('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
+    pag = fonts_dades.posa(('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
             '<html lang="%s">\n%s\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '  <base href="%s">\n  %s<title>%s</title>\n  <meta name="description" content="%s">\n  <link rel="canonical" href="%s">\n'
             '  <meta property="og:type" content="website">\n  <meta property="og:locale" content="%s">\n  <meta property="og:site_name" content="%s">\n'
@@ -401,6 +410,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
         P['cap'], '' if cim or scripts is not None else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
         cua if scripts is None else scripts), l)
+    return elisio(pag) if l == 'ca' else pag
 
 
 # =============================== VISTA DES DEL CIM ===============================

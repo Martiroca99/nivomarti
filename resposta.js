@@ -87,7 +87,7 @@
         nota: 'Depth runs from the lowest to the highest value at automatic stations at {0}\u00a0m or above (XEMA, Meteocat).', fora: [' {0} lies outside the seven zones and only counts towards the total.', ' {0} lie outside the seven zones and only count towards the total.'], notaEst: ' The image from {1} only covered the east: the total above is still from {0}.', de: function (d) { return d; } },
       escolta: '🔊', atura: '■', escoltaT: 'Listen', aturaT: 'Stop', veu: 'en-GB', record: 'How it is decided →',
       nadal: 'On Christmas Day since 2000, snow has covered on average <b>{0}\u00a0%</b> of the Catalan Pyrenees (MODIS satellite, climate context). The whitest Christmas was {1} ({2}\u00a0%); the least snowy, {3} ({4}\u00a0%).', clima: 'Climate and trends →',
-      desde: 'Since the {0} image, snow depth at the high-mountain automatic stations {1}', puja: 'has risen at <b>{0} of {1}</b> stations (up to <b>+{2}\u00a0cm</b> at {3})', baixa2: 'has dropped at {0} of {1} stations (down to −{2}\u00a0cm at {3})', igual: 'has held steady (changes under 5\u00a0cm at the {0} stations with data)', xema: 'Meteocat, XEMA',
+      desde: 'Since the {0} image, snow depth at the high-mountain automatic stations {1}', puja: 'has risen at <b>{0} of {1}</b> stations (by up to <b>{2}\u00a0cm</b> at {3})', baixa2: 'has dropped at {0} of {1} stations (by up to {2}\u00a0cm at {3})', igual: 'has held steady (changes under 5\u00a0cm at the {0} stations with data)', xema: 'Meteocat, XEMA',
       loc: 'en-GB', mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       i: ' and ', obagues: 'at around <b>{0}\u00a0m</b> on north-facing slopes', eo: 'around {0}\u00a0m on east and west slopes',
       capZ: 'There is hardly any snow in the zone right now.', cap: 'There is hardly any snow in the Catalan Pyrenees right now.', baix: 'Snow covers more than half the ground from {0}\u00a0m up, the lowest elevation analysed.', clapes: 'The snow is patchy: no snow line can be given.', comenca: 'The snow line (where more than half the ground is snow-covered) is {0}.', comencaTot: 'The snow line (where more than half the ground is snow-covered) is at around <b>{0}\u00a0m</b>.',
@@ -112,7 +112,7 @@
       nadalCurt: 'At Christmas since 2000, snow has covered on average <b>{0}&nbsp;%</b> of the Catalan Pyrenees (MODIS, context). Most: {1} ({2}&nbsp;%); least: {3} ({4}&nbsp;%).' }
   };
   var L = T[LANG] || T.ca;
-  function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
+  function f(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
 
   function $(id) { return document.getElementById(id); }
   // Mes abreujat: en català, les mateixes abreviatures que la resta del web (comu.js MESOS_CURTS: «febr.», «març», «maig»)

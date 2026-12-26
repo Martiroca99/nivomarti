@@ -722,7 +722,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=37'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=38'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 // Un dia es calcula un sol cop, per a la capa i per a la fitxa d'un punt: el valor que es llegeix és el del píxel que es pinta.
 // Gruix.imatge només en pot fer un alhora (fan cua). El d'ara es refà als 10 minuts; dels altres dies se'n guarden dos
@@ -773,7 +773,7 @@ function llegendaGruix(nota) {
   el.innerHTML = r ? '<span>cm</span>' + r.classes.map((c) => '<span><i style="background:' + c[1] + '"></i>' + c[0] + '</span>').join('') : '';
   const beta = ' <a class="beta" href="com-funciona.html#gruix-estimat" title="Estimació amb un error gran, no una mesura. Mira com es calcula.">BETA</a> ';
   nota.innerHTML = '<b>Gruix de neu estimat</b>' + beta + (gx.falla ? '<span>' + (E.clau < '2021-11-01' ? t('D\'un dia passat, només es calcula des del novembre del 2021.') : 'Ara no es pot calcular: falten lectures de les estacions.') + '</span>' : !bo ? '<span>S\'està calculant…</span>'
-    : (E.clau === 'avui' ? '<span>Amb les lectures d\'ara de les estacions.</span>' : '<span>Gruix del migdia del ' + dataCat(E.clau) + ' ' + E.clau.slice(0, 4) + '.</span>') +
+    : (E.clau === 'avui' ? '<span>Amb les lectures d\'ara de les estacions.</span>' : '<span>Gruix del migdia ' + (window.elDia ? window.elDia('del', dataCat(E.clau)) : 'del ' + dataCat(E.clau)) + ' ' + E.clau.slice(0, 4) + '.</span>') +
       ' <span>En un punt, l\'error mitjà és d\'uns ' + nf(r.error) + '\u00a0cm.</span> <span>No diu res del perill d\'allaus.</span>');
 }
 function refesNeu() {
@@ -1056,7 +1056,7 @@ async function obreCompara(inici) {
   if (E.capa !== 'cap') { const q = document.querySelector('input[name="n3-capa"][value="cap"]'); q.checked = true; E.capa = 'cap'; aplicaCapa(); }
   let nova = null;
   try {
-    const m = await import('./neu3d-compara.js?v=3');
+    const m = await import('./neu3d-compara.js?v=4');
     await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
     if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
@@ -1483,7 +1483,7 @@ function htmlCim(c, L, estat, data, and, gruix, vist) {
   if (files.length) { h += '<dl class="n3-cim-files">' + files.map((f) => '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>').join('') + '</dl>'; }
   if (gruix && gruix.fila.nota) { h += '<small class="n3-cim-data">' + gruix.fila.nota + '</small>'; }
   if (data) { h += '<small class="n3-cim-data">' + (window.quanImatge && !window.quanImatge(data).avui ? CT.ult + ' · ' : '') + CT.img + dataL(data) + '</small>'; }
-  if (vist) { h += '<small class="n3-cim-data">' + CT.vist.replace('{d}', dataL(vist)) + '</small>'; }
+  if (vist) { h += '<small class="n3-cim-data">' + (window.elsDies || String)(CT.vist.replace('{d}', dataL(vist))) + '</small>'; }
   if (gruix) { h += gruix.peu; }
   h += L
     ? '<a class="n3-cim-enl boto" href="' + CT.pagina + L.id + '.html">' + CT.fitxa + ' →</a>'
@@ -1548,7 +1548,7 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=7';
+const JS_PUNT = './neu3d-punt.js?v=8';
 const tancaFitxes = () => { tocCim++; if (popCim) { popCim.remove(); popCim = null; } if (popCam) { popCam.remove(); popCam = null; } };
 let punt = null, puntVol = 0;
 async function obrePunt(ll) {
@@ -1584,7 +1584,7 @@ function activaTocPunt() {
 let estacions = null;
 async function activaEstacions() {
   try {
-    const m = await import('./neu3d-estacions.js?v=2');
+    const m = await import('./neu3d-estacions.js?v=3');
     estacions = m.creaEstacions({ ml, mapa, E, LANG, MOBIL, reduit, json, codiXema, dataL, nfL, escH, ambFull, desaURL, caixella: $('n3-est'), llegenda: $('n3-est-llegenda'),
       tanca: () => { tancaFitxes(); if (punt) { punt.tanca(); } }, amagat: () => !!compara, tot: () => { vola(TOT, tx('Pirineu català')); const cx = document.querySelector('.n3-escena-caixa'), mini = document.querySelector('.cap-mini'); if (cx.getBoundingClientRect().top < 0) { window.scrollBy({ top: cx.getBoundingClientRect().top - (mini ? mini.getBoundingClientRect().height : 0) - 8, behavior: reduit ? 'auto' : 'smooth' }); } } });
     estacions.posaDia();

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=cdf4644c"></script>
+  <script src="i18n/es.js?v=8805f069"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hidrología nival: agua de la nieve por cuencas · La nieve en cifras</title>
@@ -607,7 +607,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <summary>Cómo leer esta página</summary>
     <ul>
       <li><b>Agua de la nieve (<abbr title="Snow Water Equivalent">SWE</abbr>).</b> El agua que saldría si se fundiera toda la nieve de golpe. Se da en hm³ (1 hm³ = mil millones de litros) o en mm de lámina de agua (1 mm = 1 litro por m²).</li>
-      <li><b>Dos preguntas, dos fuentes.</b> <i>¿Hay mucha o poca nieve?</i> La superficie nevada del satélite Sentinel-2, comparada con la media de las otras temporadas en la misma fecha: es la misma cifra que en la portada y está validada con las estaciones de nieve. En cuatro zonas del este puede ser de un día más reciente que la de todo el Pirineo catalán (<a href="es/com-funciona.html#est">por qué</a>). <i>¿Cuánta agua guarda?</i> La <span class="t-lila">mejor estimación</span>: dónde hay nieve lo dice Sentinel-2 y qué espesor tiene, las estaciones automáticas de Meteocat. Es semanal y empieza en 2021. El modelo <span class="t-blau">ERA5-Land</span> (desde 2000) está más abajo, solo como contexto.</li>
+      <li><b>Dos preguntas, dos fuentes.</b> <i>¿Hay mucha o poca nieve?</i> La superficie nevada del satélite Sentinel-2, comparada con la media de las otras temporadas en la misma fecha: es la misma cifra que en la portada y está validada con las estaciones de nieve. En cuatro zonas del este puede ser de un día más reciente que la de todo el Pirineo catalán (<a href="es/com-funciona.html#est">por qué</a>). <i>¿Cuánta agua guarda?</i> La <span class="t-lila">mejor estimación</span>: dónde hay nieve lo dice Sentinel-2 y qué espesor tiene, las estaciones automáticas del Meteocat. Es semanal y empieza en 2021. El modelo <span class="t-blau">ERA5-Land</span> (desde 2000) está más abajo, solo como contexto.</li>
       <li><b>Qué precisión tiene el agua.</b> Poca: es una estimación BETA. El espesor sale de una docena de estaciones en lugares llanos y se aplica a todo el territorio. Comparado con los partes de nieve de la Confederación Hidrográfica del Ebro (programa ERHIN), sigue bien cómo sube y baja la nieve, pero el volumen no coincide (<a href="es/validacio.html#productes">comparación</a>). Por eso solo damos el orden de magnitud. Sirve para ver cómo evoluciona la temporada, no para hacer un balance hídrico.</li>
       <li><b>Qué no sale.</b> Esta página es solo del Pirineo catalán: en Andorra, Aragón y las otras regiones damos la superficie nevada, pero no el agua. Y el espesor que usa no es el del mapa <a href="es/#gruix">Espesor de nieve</a> de la portada, que es un cálculo más nuevo: lo hemos probado para calcular agua en cuatro sensores y no hemos podido demostrar que sea mejor.</li>
     </ul>
@@ -661,7 +661,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <details class="plec plec-mobil" id="c-taula-plec"><summary>Todas las cifras, zona por zona</summary>
   <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
-    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones de Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media del mismo día desde 2000 (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Máximo temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
+    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones del Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media del mismo día desde 2000 (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Máximo temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
     <tbody></tbody></table></div>
   </details>
   <script>(function(){var d=document.getElementById('c-taula-plec'),m=window.matchMedia('(min-width:701px)');function f(){if(m.matches){d.open=true;}}f();if(m.addEventListener){m.addEventListener('change',f);}})();</script>
@@ -709,7 +709,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <thead><tr><th>Fuente</th><th>Para qué sirve aquí</th><th>Detalle</th><th>Desde</th><th>Fiabilidad</th></tr></thead>
     <tbody>
       <tr><td>Superficie nevada<br><small>Sentinel-2</small></td><td>Si hay mucha o poca nieve respecto a las otras temporadas</td><td>30 m, cada imagen sin demasiadas nubes</td><td>2017-18</td><td>Acierta el 87 % de los días en 18 estaciones (<a href="es/validacio.html">validación</a>)</td></tr>
-      <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones de Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021-22</td><td>En las estaciones, el error de la media diaria es ≈ <span id="h-err-md" translate="no">−18 % / +27 %</span> (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 52 % de su volumen total y el 87 % por km² (medianas)</td></tr>
+      <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones del Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021-22</td><td>En las estaciones, el error de la media diaria es ≈ <span id="h-err-md" translate="no">−18 % / +27 %</span> (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 52 % de su volumen total y el 87 % por km² (medianas)</td></tr>
       <tr><td><span class="t-blau">Modelo ERA5-Land</span><br><small>Copernicus / ECMWF</small></td><td>Comparar el agua de ahora con la de los inviernos desde 2000; ritmo de nevadas y fusión</td><td>9 km, diario, unos 5 días de retraso</td><td>2000-01</td><td>Se queda corto de volumen; válido como índice relativo</td></tr>
       <tr><td>Embalses<br><small>ACA, datos abiertos</small></td><td>Comparar la nieve con el agua embalsada</td><td>Diario</td><td>–</td><td>Dato oficial</td></tr>
     </tbody></table></div>
@@ -738,13 +738,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=212"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=4" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="hidrologia.js?v=58" defer></script>
+<script src="hidrologia.js?v=59" defer></script>
 </body>
 </html>

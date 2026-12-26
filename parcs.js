@@ -27,7 +27,7 @@
       m: '{0}–{1}\u00a0m', sobre: 'above {0}\u00a0m', imatge: 'Sentinel-2 image of {0}, the same one as the home page map.', imatgeVella: 'Sentinel-2 image of {0}; the home page map is already from {1}.', est: 'Image of {0}, more recent', error: 'Could not load the park data.' }
   };
   var L = T[LANG] || T.ca;
-  function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[+k + 1]; }); }
+  function f(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, k) { return a[+k + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function n(x, d) { return Number(x).toLocaleString(L.loc, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function km2(x) { return x < 10 ? n(x, 1) : n(x); }

@@ -56,7 +56,7 @@
       fitxaCap: 'When does it melt? At its altitude, in most winters snow never covers half the ground: it comes and goes with each snowfall.', fitxaMes: 'More details →', graf: 'End of snow (typical date)', alt: 'Altitude', any: 'Season', mai: 'no snowpack', viu: 'still snowy in May', fran: 'Selected band', dies: 'At {0}, {1}, in {2}, snow usually lasts about <b>{3} days in a row</b>{4} (from {5} in the shortest winter to {6} in the longest).', diesPocs: 'At {0}, {1}, in {2}, snow <b>comes and goes</b>: in a typical winter it lasts no more than two weeks in a row (up to {6} days in the longest winter).', diesMes: ' or more', diesNo: 'There is not enough open ground at this altitude to work out how many days in a row snow lasts.', diesCap: 'Days in a row with snow in a typical winter', altMes: 'above {0}\u00a0m', beta: 'Estimate not yet validated. See the validation status of each figure.' }
   };
   var L = T[LANG] || T.ca;
-  function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
+  function f(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   function $(id) { return document.getElementById(id); }
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nf(x) { var k = L.loc, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat(L.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
