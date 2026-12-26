@@ -19,8 +19,8 @@ import sys
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import franges_ha  # noqa: E402
 from targeta import ZONA, font, num, del_dia, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
+import franges_ha  # noqa: E402  (de scripts/: el camí l'afegeix targeta.py, que ha d'anar abans)
 from serie_s2 import km2  # noqa: E402
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
