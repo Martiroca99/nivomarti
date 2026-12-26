@@ -114,25 +114,25 @@
     ['ref-ventosa', 'Refugi Ventosa i Calvell', 'refugi', 42.6053, 0.8774, 2213, 'O'],
     ['ref-estany-llong', "Refugi d'Estany Llong", 'refugi', 42.5726, 0.9424, 1984, 'N'],
     ['ref-jm-blanc', 'Refugi Josep Maria Blanc', 'refugi', 42.5457, 1.0441, 2320, 'E'],
-    ['ref-certascan', 'Refugi de Certascan', 'refugi', 42.7039, 1.3065, 2240, 'S'],
+    ['ref-certascan', 'Refugi de Certascan', 'refugi', 42.7039, 1.3065, 2232, 'S'],
     ['ref-vallferrera', 'Refugi de Vallferrera', 'refugi', 42.6251, 1.3879, 1902, 'O'],
-    ['ref-malniu', 'Refugi de Malniu', 'refugi', 42.4644, 1.7860, 2138, 'S'],
+    ['ref-malniu', 'Refugi de Malniu', 'refugi', 42.4644, 1.7860, 2127, 'S'],
     ['ref-estasen', 'Refugi Lluís Estasen', 'refugi', 42.2453, 1.7162, 1673, 'N'],
     ['ref-rasos', 'Refugi de Rasos de Peguera', 'refugi', 42.1367, 1.7628, 1752, 'O'],
     ['ref-ulldeter', "Refugi d'Ulldeter", 'refugi', 42.4197, 2.2577, 2236, 'E'],
     ['ref-coma-vaca', 'Refugi de Coma de Vaca', 'refugi', 42.3854, 2.2190, 1991, 'S'],
     // Els altres refugis de dades/refugis.json dins les zones; orientació: la més repetida en 250 m (relleu de 30 m)
     ['ref-cal-tendre', 'Cal Tendre Sidró', 'refugi', 42.4040, 1.7661, 1585, 'E'],
-    ['ref-basseta', 'La Basseta', 'refugi', 42.4177, 1.2873, 1720, 'E'],
+    ['ref-basseta', 'Refugi de la Basseta', 'refugi', 42.4177, 1.2873, 1720, 'E'],
     ['ref-bordes-de-graus', 'Masia Bordes de Graus', 'refugi', 42.6706, 1.2351, 1335, 'E'],
     ['ref-montgarri', 'Refugi Amics de Montgarri', 'refugi', 42.7594, 0.9944, 1648, 'S'],
     ['ref-bages', 'Refugi Bages', 'refugi', 42.1705, 1.5645, 1768, 'E'],
-    ['ref-bassa-olles', "Refugi Bassa d'Olles Era Piusa", 'refugi', 42.7149, 0.7739, 1599, 'E'],
+    ['ref-bassa-olles', "Refugi Bassa d'Oles Era Piusa", 'refugi', 42.7149, 0.7739, 1599, 'E'],
     ['ref-colomina', 'Refugi Colomina', 'refugi', 42.5195, 1.0013, 2425, 'O'],
     ['ref-corral-blanc', 'Refugi Corral Blanc', 'refugi', 42.3376, 2.1112, 1815, 'S'],
     ['ref-estaon', "Refugi d'Estaon", 'refugi', 42.5880, 1.2105, 1260, 'S'],
     ['ref-conangles', 'Refugi de Conangles', 'refugi', 42.6153, 0.7682, 1555, 'O'],
-    ['ref-cortals-ingla', "Refugi de Cortals de l'Ingla", 'refugi', 42.3096, 1.7905, 1601, 'O'],
+    ['ref-cortals-ingla', "Refugi dels Cortals de l'Ingla", 'refugi', 42.3096, 1.7905, 1601, 'O'],
     ['ref-arp', "Refugi de l'Arp", 'refugi', 42.2126, 1.5228, 1937, 'O'],
     ['ref-feixa', 'Refugi de la Feixa', 'refugi', 42.4639, 1.8153, 2160, 'E'],
     ['ref-pleta-prat', 'Refugi de la Pleta del Prat', 'refugi', 42.6779, 1.2187, 1722, 'E'],
@@ -150,7 +150,7 @@
     ['ref-niu-aliga', "Refugi Niu de l'Àliga", 'refugi', 42.3195, 1.8933, 2519, 'O'],
     ['ref-prat-aguilo', "Refugi Prat d'Aguiló", 'refugi', 42.2972, 1.7141, 1998, 'N'],
     ['ref-sant-jordi', 'Refugi Sant Jordi', 'refugi', 42.2941, 1.8049, 1565, 'S'],
-    ['ref-ensija', "Refugi Serra d'Ensija", 'refugi', 42.1871, 1.7486, 2156, 'N']
+    ['ref-ensija', "Refugi Serra d'Ensija", 'refugi', 42.1871, 1.7486, 2166, 'N']
   ].map(function (l) { return { id: l[0], nom: l[1], tipus: l[2], lat: l[3], lon: l[4], alt: l[5], or: l[6] }; });
 
   // Webcams del Projecte 4 Estacions amb coordenades aproximades: [id, nom, lat, lon, altitud]

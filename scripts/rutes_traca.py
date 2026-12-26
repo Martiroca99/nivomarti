@@ -53,7 +53,7 @@ RUTES = [
     ['comaloforno-cavallers', 'Comaloforno des de Cavallers', 'Pic de Comaloforno', ['Presa de Cavallers', 42.5853, 0.8547], [[None, 42.58489, 0.85707, 'camins'], ['Estany de Malavesina', 42.60378, 0.83784, 'nom'],
         [None, 42.60491, 0.83767], [None, 42.59236, 0.82669, 'camins+']], 'comaloforno'],
     ['mauberme-bagergue', 'Maubèrme des de Bagergue', 'Pic de Maubermé', ['Bagergue', 42.7290, 0.9150], [['Còth de Maubèrme', 42.78496, 0.91827, 'camins']], 'mauberme'],
-    ['vaciver-beret', 'Tuc de Vacivèr des del Pla de Beret', 'Tuc de Vacivèr', ['Pla de Beret', 42.7112, 0.9472], [], None],
+    ['vaciver-beret', 'Tuc de Bacivèr des del Pla de Beret', 'Tuc de Bacivèr', ['Pla de Beret', 42.7112, 0.9472], [], None],
     ['pic-dona-vallter', 'Pic de la Dona des de Vallter', 'Pic de la Dona', ['Vallter 2000', 42.4265, 2.2651], [['Portella de Mentet', 42.4329, 2.2736]], None],
     ['cap-verd-gosol', 'Cap del Verd des de Gósol', 'Cap del Verd', ['Gósol', 42.23651, 1.66055], [['Coll de Mola', 42.2297, 1.6260], ['Clot de Prat Salvatge', 42.2120, 1.6185]], None],
     ['montsent-sallente', 'Montsent de Pallars des de Sallente', 'Montsent', ['Pantà de Sallente', 42.50031, 0.99355], [['Pigolo', 42.50142, 1.00107], ['Tossalet de la Coma', 42.4964, 1.0228], ['Collada de Coma Plana', 42.4954, 1.0228]], None],

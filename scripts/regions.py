@@ -359,7 +359,6 @@ def genera(html, carpeta):
         p.patro(r"      var gAndorra = [^\n]*\n", '')
         p.canvia('llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra);', 'llXema.hidden = true;')
         p.canvia('[gXema, gAndorra].forEach', '[].forEach')
-    p.canvia("'Tot el Pirineu català: '", "'T%s: '" % r['tot'])
     p.patro(r", 'bpa\.js\?v=\d+', 'observacio\.js\?v=\d+'", '')
     p.patro(r'<script src="diari\.js\?v=\d+" defer></script>\n', '')
 
@@ -370,6 +369,7 @@ def genera(html, carpeta):
         p.canvia("'\\u00a0% de ' + num(AREA_TOTA_KM2) + '\\u00a0km² per sobre de ' + num(1000) + '\\u00a0m'", "'\\u00a0% del país'")
         p.canvia("'\\u00a0% de la zona')", "'\\u00a0% de la parròquia')")
         p.canvia("la zona més nevada, amb el ' + p + ' del terreny cobert.", "la parròquia més nevada, amb el ' + p + ' del terreny cobert.")
+        p.canvia("'A la zona triada '", "'A la parròquia triada '")
         p.canvia('no només de la zona triada.', 'no només de la parròquia triada.')
         p.canvia("pctNevat(z) + '\\u00a0% de la zona';", "pctNevat(z) + '\\u00a0% de la parròquia';")
         p.canvia('Tots els gràfics de la zona ↓', 'Tots els gràfics de la parròquia ↓')
@@ -382,6 +382,8 @@ def genera(html, carpeta):
         p.canvia("(per sobre de ' + num(1000) + '\\u00a0m) ", "' + '", 2)
     p.patro(r'\b3100\b', str(c1), html.count('3100'))
     p.canvia('3.100', '%d.%03d' % divmod(c1, 1000), None)
+    # El sostre del gràfic de la cota, on van els dies sense cota, ha de cabre a l'eix
+    p.canvia('y: { min: cotaMin, max: 3200, ticks: { stepSize: 200 }', 'y: { min: cotaMin, max: %d, ticks: { stepSize: 200 }' % ((c1 // 200 + 1) * 200))
     if c0 != 1000:
         p.canvia('m(1000)', 'm(%d)' % c0, None)      # «< 800 m»: neu fins a l'altitud més baixa que s'analitza
         p.canvia('Math.max(1000, Math.min(', 'Math.max(%d, Math.min(' % c0)
