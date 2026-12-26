@@ -92,7 +92,7 @@
   // ---------- Portada: la línia del racó a «Avui al Pirineu» ----------
   var llocsP = null;
   function carregaLlocs() {
-    if (!llocsP) { llocsP = fetch('dades/llocs.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(); } return r.json(); }); }
+    if (!llocsP) { llocsP = fetch('dades/llocs.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(); } return r.json(); }).then(window.llocsVista); }
     return llocsP;
   }
   // % nevat d'una zona: si hi ha neu però no arriba al 0,1 %, «< 0,1» (comu.js pctPetit, la mateixa regla que la fitxa de zona)
@@ -138,6 +138,7 @@
     }).catch(function () {
       // Punts (o sense llocs.json): la xifra calculada a A la muntanya, si és de la imatge d'avui
       actualP().then(function (act) {
+        act = vista(act, r.zona);
         if (r.pct != null && r.data === act.data) { v.textContent = nf(r.pct) + '\u00a0%'; s.textContent = T.nevat; }
         else { v.textContent = ''; s.textContent = fw(T.nova, dataC(act.data)) + ' · ' + T.obre; }
       }).catch(function () { v.textContent = ''; s.textContent = T.obre; });
@@ -207,7 +208,7 @@
     }
     var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
     if (!k || !r.id) { pintaGraf(a, null); return; }
-    carregaLlocs().then(function (ll) { var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')]; pintaGraf(a, c ? grafLloc(c, ll.data || act.data) : null); })
+    carregaLlocs().then(function (ll) { var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')]; pintaGraf(a, c ? grafLloc(c, c.data || ll.data || act.data) : null); })
       .catch(function () { pintaGraf(a, null); });
   }
 
@@ -258,6 +259,7 @@
       }
       var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
       var propi = function () {
+        if (r.zona) { act = vista(act, r.zona); zs = act.zones || {}; d.dataImg = act.data; }
         // Punts: la xifra d'A la muntanya si és de la mateixa imatge; si no, la de la seva zona
         var m = /^#punt=(-?[\d.]+),(-?[\d.]+)/.exec(r.hash || ''), lat = r.lat != null ? r.lat : m ? +m[1] : null, lon = r.lon != null ? r.lon : m ? +m[2] : null;
         var bo = r.pct != null && r.data === act.data;
@@ -270,10 +272,12 @@
       };
       if (!k || !r.id) { return propi(); }
       return fresca('dades/llocs.json', carregaLlocs).then(function (ll) {
+        ll = window.llocsVista(ll);
         var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')];
         if (!c || c.pct == null) { return propi(); }
         d.gran = nf(c.pct) + '\u00a0%'; d.pct = c.pct; d.granD = k === 'estacions' ? T.pistes : T.nevat;
-        d.dataImg = ll.data || act.data;
+        zs = vista(act, c.zona).zones || zs;
+        d.dataImg = c.data || ll.data || act.data;
         var alt = k !== 'estacions' ? nf(c.alt) + '\u00a0m' : (c.alt_min && c.alt_max ? nf(c.alt_min) + '–' + nf(c.alt_max) + '\u00a0m' : '');
         d.sub = [alt, c.zona ? nomZona(c.zona) : ''].filter(Boolean).join(' · ');
         if (c.zona) { ambZona(c.zona, true); }

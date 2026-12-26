@@ -101,6 +101,7 @@
     var json = function (u) { return fetch(ARREL + u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); };
     // El % d'avui no ha de frenar el cercador: si arriba més tard, es pinta quan arriba
     json('dades/llocs.json').then(function (d) {
+      d = window.llocsVista ? window.llocsVista(d) : d;
       pct = { cim: d.cims || {}, estacio: d.estacions || {}, refugi: d.refugis || {}, ruta: d.rutes || {}, data: d.data };
       if (ui && ui.obert) { pinta(); }
     }).catch(function () {});

@@ -16,6 +16,8 @@ MÈTODE
   2. km² = píxels amb neu x la mida real del píxel (Web Mercator corregit per la latitud). Les clapes no hi compten, com a la portada.
      Si hi ha núvols, cada franja de 100 m fa servir el % nevat de la part vista de la franja; si no es veu més de la
      meitat del parc no es dona cap xifra (el mateix límit que les zones, MAX_TAPAT = 50).
+     Si les zones de l'est porten una imatge més nova (actual['est'], scripts/est.py), els parcs que hi són sencers tenen també la
+     xifra d'aquell dia a «est», amb el mateix càlcul; la resta de camps són sempre de la imatge de tota l'àrea.
   3. Comparació: quantes temporades anteriors tenien més, menys o semblant neu al parc a la mateixa data. Els
      mapes setmanals recullen l'última observació clara de 14 dies, i la xifra d'ara és d'un sol dia: la comparació és
      orientativa. Una temporada compta com a «semblant» si la diferència és de 2 km² o menys, o del 10 % o menys de la
@@ -105,7 +107,11 @@ def main():
     n_f = 23
     suma = [np.zeros((3, n_f)) for _ in parcs]
     neu_zones = 0.0
-    for p in parts:
+    est = act.get('est') or {}
+    noms = [f['properties']['nom'] for f in zones['features']]
+    n_est = [noms.index(n) + 1 for n in est.get('zones', {})]
+    suma_est, sencer = [np.zeros((3, n_f)) for _ in parcs], [bool(est) for _ in parcs]
+    for k, p in enumerate(parts):
         ruta = os.path.join(ARREL, p['fitxer'])
         W, H = Image.open(ruta).size
         cl = classes_capa(ruta)
@@ -119,6 +125,9 @@ def main():
             m = dins(f['geometry'], p['limits'], (W, H)) & ok
             if m.any():
                 suma[i] += np.stack(per_franja(cl, area, fr, m, n_f))
+                sencer[i] = sencer[i] and bool(np.isin(z[m], n_est).all())
+                if sencer[i]:
+                    suma_est[i] += np.stack(per_franja(classes_capa(os.path.join(ARREL, est['mapa']['capes']['neu_parts'][k]['fitxer'])), area, fr, m, n_f))
     oficial = act['zones'][np_.TOT]['neu_obs_ha'] / 100
     dif = abs(neu_zones - oficial)
     if dif > max(3.0, oficial * CONTROL_MAX):
@@ -152,17 +161,19 @@ def main():
                 fila.append(None if e is None else round(float(e.sum()), 1))
             setmanes.append(clau + [fila])
 
-    dd = np_.dia_temporada(data, t_ara)
-    triats = {}
-    for r in setmanes:
-        t = np_.temporada_de(r[0])
-        k = abs(np_.dia_temporada(r[0], t) - dd)
-        if t < t_ara and k <= DIES and (t not in triats or k < triats[t][0]):
-            triats[t] = (k, r)
+    def tria(data):
+        """{temporada: (dies de diferència, mapa setmanal)} de les altres temporades, a la mateixa data."""
+        dd = np_.dia_temporada(data, t_ara)
+        triats = {}
+        for r in setmanes:
+            t = np_.temporada_de(r[0])
+            k = abs(np_.dia_temporada(r[0], t) - dd)
+            if t < t_ara and k <= DIES and (t not in triats or k < triats[t][0]):
+                triats[t] = (k, r)
+        return triats
 
-    out = []
-    for i, f in enumerate(parcs):
-        neu, vist, tot = suma[i]
+    def resum(i, f, suma_parc, triats):
+        neu, vist, tot = suma_parc
         e = estima(neu, vist, tot)
         r = {'id': f['properties']['id'], 'nom': f['properties']['nom'], 'km2': f['properties']['km2'],
              'km2_ambit': round(float(tot.sum()), 1), 'pct_ambit': min(100, round(float(tot.sum()) / f['properties']['km2'] * 100)),
@@ -183,6 +194,15 @@ def main():
                 r['mes'] = sum(v > km2 + tol for v in hist.values())
                 r['menys'] = sum(v < km2 - tol for v in hist.values())
                 r['semblants'] = len(hist) - r['mes'] - r['menys']
+        return r
+
+    triats, out = tria(data), []
+    for i, f in enumerate(parcs):
+        r = resum(i, f, suma[i], triats)
+        if sencer[i]:
+            nou = resum(i, f, suma_est[i], tria(est['data']))
+            if nou.get('neu_km2') is not None:       # si els núvols el tapen, val més la xifra d'abans, amb la seva data
+                r['est'] = {'data': est['data'], **{k: nou.get(k) for k in {**r, **nou} if nou.get(k) != r.get(k)}}
         out.append(r)
     res = {'versio': VERSIO, 'data': data, 'm': act.get('m'), 'parcs': out,
            'dates_altres': {str(t): v[1][0] for t, v in sorted(triats.items())},
