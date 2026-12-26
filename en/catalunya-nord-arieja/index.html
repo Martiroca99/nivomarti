@@ -2778,7 +2778,7 @@ quanScripts(function () {
     document.getElementById('mapa-neu').classList.remove('espera');
     pintaAbansAra(m, zona);
     posaDataMapa(actual.base ? actual.data : m.data, zona !== ZONA_TOTA ? netejaNom(zona) : '');
-    pintaPeuEst(m, zona);
+    if (zona === ZONA_TOTA) { pintaPeuEst(m); }   // una zona té una sola data, la seva: ja l'ha posada posaDataMapa
     // On no es veu el terreny, el mapa no hi pinta res o, a les altres regions, la neu vista un altre dia (scripts/parcials_regio.py): es diu, i quines zones són les que queden gairebé buides
     var falta = document.getElementById('mapa-falta'), quines = document.getElementById('mapa-falta-zones'), tapades = zona !== ZONA_TOTA ? [] : Object.keys(actual.zones).filter(function (k) { return k !== ZONA_TOTA && actual.zones[k].pct_sense_dades > 50; });
     var capesNeu = (sencer().est && sencer().est.mapa || m).capes, omplert = !!capesNeu && (capesNeu.omple || []).length > 0;
@@ -2817,9 +2817,9 @@ quanScripts(function () {
   // Les zones de l'est de la Catalunya Nord i l\'Arieja són totes de la mateixa imatge. A les altres regions, cadascuna diu el seu dia
   function diesDeZones(e) { return !!e && Object.keys(e.zones).some(function (k) { return e.zones[k].data; }); }
   // Dues dates al mateix mapa: el títol del peu les diu totes dues
-  function pintaPeuEst(m, zona) {
+  function pintaPeuEst(m) {
     var e = sencer().est, L = RESUM_TXT[(document.documentElement.lang || 'ca').slice(0, 2)] || RESUM_TXT.ca, s = document.createElement('span'), d = document.getElementById('mapa-data');
-    if (!e || actual.base || diesDeZones(e) && zona !== ZONA_TOTA) { return; }
+    if (!e) { return; }
     s.setAttribute('translate', 'no'); s.textContent = diesDeZones(e) ? L.rang(m.data, e.data) + L.segonsZona : L.dosDies(e.data, m.data);
     d.textContent = ''; d.appendChild(s);
   }

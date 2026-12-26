@@ -1,6 +1,6 @@
 ﻿# Snow-covered area and snow line by zone and aspect (Sentinel-2), every image since 2017
 # Source: Copernicus Sentinel-2 (ESA) processed with Google Earth Engine; NDSI ≥ 0.5 (0.4 in forest), 30 m pixel
-# Data updated: 2026-12-26T05:44Z
+# Data updated: 2026-12-26T12:52Z
 # Method version (metode_versio): 2.0-ndsi0.5
 # Processing version (changes when the series is recomputed): 5
 # Area of each zone (km², terrain above 1,000 m): tot 3,746 · aran 865 · ribagorcana 487 · pallaresa 1,046 · perafita 270 · cadi 133 · ter 434 · prepirineu 509

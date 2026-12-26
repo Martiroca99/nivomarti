@@ -216,7 +216,7 @@ def main():
             tria(ALTRA)
             pg.p.wait_for_timeout(1200)
             v = str(AVUI['zones'][ALTRA]['km2'])
-            ok(v in text(pg, '#ra-km') and str(VELL.day) in text(pg, '#mapa-data'), l + ': una altra zona es queda amb la imatge sencera', (text(pg, '#ra-km'), text(pg, '#mapa-data')))
+            ok(v in text(pg, '#ra-km') and dies_a(text(pg, '#mapa-data')) == [VELL] and ALTRA in text(pg, '#mapa-data'), l + ': una altra zona es queda amb la imatge sencera', (text(pg, '#ra-km'), text(pg, '#mapa-data')))
             ok(not errors, l + ': sense errors de JavaScript', errors)
             pg.ctx.close()
             zones(br, B, l, ara, cas())
