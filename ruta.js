@@ -440,6 +440,7 @@
 
   function creaMapa() {
     mapa = L.map('ruta-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
+    if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // creat abans de DOMContentLoaded, comu.js no el veu: al mòbil quedava sense ⤢ i es movia amb un dit
     var topo = new window.TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-orto') });
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones || undefined); }   // fora de les zones, el mateix vel gris que a la portada (comu.js)

@@ -6,6 +6,7 @@ Errors trobats el 26-12-2026 que no han de tornar:
   - els trams del mapa no portaven el número de la llista;
   - «vall de n» no trobava Núria;
   - a 320 px, la segona columna de xifres sortia de la targeta;
+  - amb poca cobertura, l'enllaç d'una ruta compartida obria el mapa sense el botó de pantalla completa i s'enduia el dit;
   - al full, l'eix del perfil no començava a 0 i els trams de 30° sortien a ratlles;
   - la rosa de neu d'una zona de l'est deia la data i les xifres de la imatge vella, i l'avís de dada antiga no canviava de lloc.
 Les fonts externes es tallen: només es prova el que és nostre.
@@ -19,6 +20,7 @@ import json
 import os
 import sys
 import threading
+import time
 
 from playwright.sync_api import sync_playwright
 
@@ -42,6 +44,11 @@ class Servidor(http.server.ThreadingHTTPServer):
 class Silenci(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
+
+    def do_GET(self):   # l'últim script arriba tard, com amb poca cobertura: el mapa de la ruta es crea abans de DOMContentLoaded
+        if self.path.startswith('/assistent.js'):
+            time.sleep(3)
+        super().do_GET()
 
 
 def obre(p, base, w, h, cap):
@@ -120,6 +127,17 @@ def cerca(p, base, cap):
     b.close()
 
 
+def compartida(p, base, cap):
+    """Mòbil: l'enllaç d'una ruta compartida crea el mapa abans que la resta de la pàgina."""
+    b, pg = obre(p, base, 390, 844, cap)
+    pg.goto(base + 'muntanya.html' + TRACA)
+    pg.wait_for_selector('#ruta-mapa .leaflet-control-layers', state='attached', timeout=30000)
+    pg.wait_for_timeout(500)
+    if not pg.evaluate("() => document.querySelector('#ruta-mapa').matches('.mg-pot') && !!document.querySelector('#ruta-mapa .mg-obre')"):
+        cap('el mapa no té el botó de pantalla completa i es mou amb un dit')
+    b.close()
+
+
 def dates(p, base, cap):
     """Cada zona, amb la data de la seva imatge."""
     b, pg = obre(p, base, 1280, 900, cap)
@@ -159,8 +177,8 @@ def main():
             errors.append('no s\'ha pogut provar: ' + str(e)[:300])
         return cas.__name__, errors
     mal = 0
-    with concurrent.futures.ThreadPoolExecutor(3) as ex:
-        for nom, errors in ex.map(fes, (ruta, cerca, dates)):
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:
+        for nom, errors in ex.map(fes, (ruta, cerca, compartida, dates)):
             print(('ERROR ' if errors else 'ok    ') + nom)
             for e in errors:
                 print('      ' + e)
