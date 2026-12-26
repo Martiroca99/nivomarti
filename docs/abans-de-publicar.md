@@ -37,5 +37,6 @@ cap dels de la taula, però no veuen els errors nous: per això hi ha la llista.
 | Porteig massa llarg i històries massa curtes a la ratlla de França | `prova_ratlla.py` |
 | Sense la foto de l'ICGC, tot Catalunya semblava nevat | `prova_estats.py` |
 | «La zona més nevada», amb una altra zona tapada pels núvols | `prova_estats.py` |
+| La neu ballava i feia pampallugues en fer zoom al mapa (26 de desembre) | `prova_zoom_neu.py` |
 
 Totes són a `.github/scripts/` i corren abans de cada publicació ([publicacio.md](publicacio.md)).
