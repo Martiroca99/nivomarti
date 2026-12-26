@@ -2775,7 +2775,7 @@ quanScripts(function () {
     document.getElementById('mapa-neu').classList.remove('espera');
     pintaAbansAra(m, zona);
     posaDataMapa(actual.base ? actual.data : m.data, zona !== ZONA_TOTA ? netejaNom(zona) : '');
-    pintaPeuEst(m);
+    if (zona === ZONA_TOTA) { pintaPeuEst(m); }   // una zona té una sola data, la seva: ja l'ha posada posaDataMapa
     // On no es veu el terreny, el mapa no hi pinta res: es diu, i quines zones són les que queden gairebé buides
     var falta = document.getElementById('mapa-falta'), quines = document.getElementById('mapa-falta-zones'), tapades = zona !== ZONA_TOTA ? [] : Object.keys(actual.zones).filter(function (k) { return k !== ZONA_TOTA && actual.zones[k].pct_sense_dades > 50; });
     falta.hidden = !(window.partNoVista && window.partNoVista(actual, zona));
@@ -2812,7 +2812,7 @@ quanScripts(function () {
   // Dues dates al mateix mapa: el títol del peu les diu totes dues
   function pintaPeuEst(m) {
     var e = sencer().est, L = RESUM_TXT[(document.documentElement.lang || 'ca').slice(0, 2)] || RESUM_TXT.ca, s = document.createElement('span'), d = document.getElementById('mapa-data');
-    if (!e || actual.base) { return; }
+    if (!e) { return; }
     s.setAttribute('translate', 'no'); s.textContent = L.dosDies(e.data, m.data);
     d.textContent = ''; d.appendChild(s);
   }
