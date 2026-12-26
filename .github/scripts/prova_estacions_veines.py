@@ -76,6 +76,24 @@ try:
 except ValueError:
     pass
 
+def taula(clau, dies, gruix):
+    f = lambda et, v, t: '<tr>\n<%s class="x">%s</%s>' % (t, et, t) + ''.join(f'<{t} class="text-center">\n {x} </{t}>' for x in v) + '</tr>'   # noqa: E731
+    return f'<div id="collapse{clau}" class="collapse"><table class="table"><thead>{f("", dies, "th")}</thead><tbody>{f("Temp. max ºC", dies, "td")}{f("Espesores cm.", gruix, "td")}</tbody></table></div>'
+
+
+dies = ['23/12/2026', '22/12/2026', '21/12/2026']
+pagina = taula('goriz', dies, ['', '19', '0']) + taula('angelorus', dies, ['-30', '20', '-']) + taula('rabadaynavarro', dies, [1, 2, 3]) + taula('estos', dies, [5, 6])
+r = V.refugis(pagina.encode())
+assert [(e['codi'], e['font'], e['manual'], e['gruix']) for e in r] == [      # buit, text i negatiu no són 0; columnes que no quadren, fora
+    ('fam-goriz', 'fam', True, [[ts(21, 9), 0], [ts(22, 9), 19]]), ('fam-angelorus', 'fam', True, [[ts(22, 9), 20]])], r
+try:
+    V.refugis(b'<html>manteniment</html>')
+    raise SystemExit("una pàgina sense taules no s'ha de prendre com una llista buida")
+except ValueError:
+    pass
+assert V.toca_refugis(ara, 0) and V.toca_refugis(ara, ts(22, 11)) and not V.toca_refugis(ara, ts(22, 13))     # ara són les 10 h de Madrid
+assert V.toca_refugis(ara + timedelta(hours=4), ts(22, 13)) and not V.toca_refugis(ara + timedelta(hours=9), ts(23, 12))
+
 niv = 'lat;lon;geo_id_wmo;Altitude;name;validity_time;ht_neige\n' + '\n'.join((
     '42.674167;1.791333;07972;1997;AX SAQUET;2026-12-22T10:10:00Z;0.75', '42.535167;2.021;07980;2144;FONT-ROMEU-GALINERA;2026-04-11T08:00:00Z;1.73',
     '42.778833;1.300833;07971;1384;Guzet;2026-12-22T07:32:00Z;0.34', '45.0255;6.288667;7915;2420;La Grave;2026-12-22T08:58:00Z;0.8',

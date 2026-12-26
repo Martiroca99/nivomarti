@@ -14,11 +14,15 @@ python3 scripts/estacions_veines.py sortida.json     (dependència: pillow, per 
   sense clau se'ls salta. Dades provisionals; l'avís legal en permet la reproducció citant l'origen. Només dona l'última
   lectura: les anteriors surten del fitxer que ja teníem desat. El 23-12-2026 el seu servidor no acceptava connexions des de
   GitHub, ni amb la clau: per això es prova un sol cop, i els punts sortiran sols el dia que les accepti.
+- Refugis de l'Aragó (Federació Aragonesa de Muntanyisme, alberguesyrefugios.com): el gruix que cada refugi apunta al matí. Només
+  se'n llegeix el gruix i el dia, un sol cop al dia, i se'n cita la font. No tenen llicència oberta: no han d'entrar al gruix estimat ni a cap descàrrega.
+  Per treure'ls tots de cop del mapa: REFUGIS = False.
 El robot (.github/workflows/estacions-veines.yml) ho desa a la branca «veines-ara». Si una font falla, es conserven les
 seves lectures anteriors mentre no caduquin.
 """
 import csv
 import gzip
+import html
 import io
 import json
 import os
@@ -53,6 +57,22 @@ TELENIVOMETRES = {
     'N010': ('Airoto', 2380, 42.7032, 1.0255),
     'N011': ('Aixeus', 2400, 42.6100, 1.3676),
     'N015': ('La Besurta', 1930, 42.6767, 0.6542),
+}
+REFUGIS = True                             # False: es treuen tots del mapa, també els ja desats
+REFUGIS_URL = 'https://www.alberguesyrefugios.com/'
+REFUGIS_HORA = 13                          # hora de Madrid: al matí els refugis encara hi van entrant les dades
+# Clau de la taula de cada refugi: pàgina, nom, altitud i lloc (© col·laboradors d'OpenStreetMap, ODbL)
+REFUGIS_LLOCS = {
+    'angelorus': ('angelorus', 'Refugi Ángel Orús', 2150, 42.6274, 0.4574),
+    'goriz': ('goriz', 'Refugi de Góriz', 2200, 42.6633, 0.0150),
+    'larenclusa': ('larenclusa', 'Refugi de la Renclusa', 2140, 42.6693, 0.6508),
+    'ibonesdebachimaña': ('ibonesdebachimana', 'Refugi de Bachimaña', 2200, 42.7800, -0.2276),
+    'casadepiedra': ('casadepiedra', 'Refugi Casa de Piedra', 1636, 42.7627, -0.2335),
+    'estos': ('estos', "Refugi d'Estós", 1890, 42.6755, 0.4852),
+    'lizara': ('lizara', 'Refugi de Lizara', 1540, 42.7641, -0.6341),
+    'pineta': ('pineta', 'Refugi de Pineta', 1240, 42.6662, 0.1037),
+    'respomuso': ('respomuso', 'Refugi de Respomuso', 2200, 42.8170, -0.2877),
+    'capdellauset': ('capdellauset', 'Refugi Cap de Llauset', 2425, 42.5963, 0.6832),
 }
 AUTOMATIQUES = {
     '09': {'09024004': 'Aston', '09285400': "Port d'Aula"},
@@ -135,6 +155,39 @@ def saih(dades):
     return llista
 
 
+def refugis(dades):
+    """Gruix (fila «Espesores») dels últims dies de cada refugi. La data és la del matí que es mesura, cap a les 10 h.
+    Una casella buida, un text o un valor negatiu no són cap lectura."""
+    llista, taules = [], 0
+    for tros in re.split(r'<div id="collapse', dades.decode('utf-8', 'replace'))[1:]:
+        clau, taula = tros.split('"', 1)[0], re.search(r'<table.*?</table>', tros, re.S)
+        if clau not in REFUGIS_LLOCS or not taula:
+            continue
+        files = [[html.unescape(re.sub(r'<[^>]+>', '', c)).strip() for c in re.findall(r'<t[hd]\b[^>]*>(.*?)</t[hd]>', f, re.S)]
+                 for f in re.findall(r'<tr\b.*?</tr>', taula[0], re.S)]
+        gruix = [f for f in files if f and f[0].startswith('Espesores') and f[0].rstrip('.').endswith('cm')]
+        if len(gruix) != 1 or len(gruix[0]) != len(files[0]):
+            continue
+        taules += 1
+        lectures = [[int(datetime.strptime(d, '%d/%m/%Y').replace(hour=10, tzinfo=MADRID).timestamp()), round(float(g.replace(',', '.')))]
+                    for d, g in zip(files[0][1:], gruix[0][1:]) if re.fullmatch(r'\d+([.,]\d+)?', g)]
+        pagina, nom, alt, lat, lon = REFUGIS_LLOCS[clau]
+        if lectures:
+            llista.append(dict(estacio('fam-' + pagina, nom, alt, lat, lon, 'fam', True, sorted(lectures)), web=REFUGIS_URL + pagina + '/'))
+    if not taules:
+        raise ValueError('la pàgina no té les taules de sempre')
+    return llista
+
+
+def toca_refugis(ara, llegit):
+    """Una sola petició al dia, la primera vegada que el robot passa després de REFUGIS_HORA (encara que falli)."""
+    m = ara.astimezone(MADRID)
+    des = m.replace(hour=REFUGIS_HORA, minute=0, second=0, microsecond=0)
+    if des > m:
+        des -= timedelta(days=1)
+    return llegit < des.timestamp()
+
+
 def data_saih(text):
     for f in ('%d/%m/%Y %H:%M', '%d/%m/%Y %H:%M:%S', '%Y-%m-%d %H:%M:%S', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M'):
         try:
@@ -211,14 +264,22 @@ def ajunta(anteriors, noves, ara):
 def main(sortida):
     ara = datetime.now(timezone.utc)
     try:
-        anteriors = json.loads(baixa(ANTERIOR)[0])['estacions']
+        desat = json.loads(baixa(ANTERIOR)[0])
+        anteriors, llegit = desat['estacions'], desat.get('refugis', 0)
     except (OSError, ValueError, KeyError):
-        anteriors = []
+        anteriors, llegit = [], 0
     fonts = {
         'ICGC': lambda: icgc(ara),
         'Météo-France, manuals': lambda: [e for a in sorted({ara.year, (ara - timedelta(days=DIES)).year})
                                           for e in manuals(baixa(FRANCA + f'OBS/NIVOSE/nivo_{a}.csv.gz')[0], ara)],
     }
+    if not REFUGIS:
+        anteriors = [e for e in anteriors if e['font'] != 'fam']
+    elif toca_refugis(ara, llegit):
+        llegit = int(ara.timestamp())
+        fonts["Refugis de l'Aragó"] = lambda: refugis(baixa(REFUGIS_URL + 'datosmeteo', 1)[0])
+    else:
+        print("Refugis de l'Aragó: ja s'han llegit avui")
     clau = os.environ.get('AEMET_API_KEY', '').strip()
     if clau:
         fonts['AEMET'] = lambda: aemet(baixa_aemet(clau))
@@ -258,7 +319,7 @@ def main(sortida):
     for e in llista:
         t, g = e['gruix'][-1]
         print(f"{e['font']:5}{e['nom']:32}{e['alt']:5} m {g:4} cm  {datetime.fromtimestamp(t, MADRID):%d/%m %H:%M}  {e['codi']} {e['lat']} {e['lon']}  {len(e['gruix'])} lectures, de {min(g for _, g in e['gruix'])} a {max(g for _, g in e['gruix'])} cm")
-    Path(sortida).write_text(json.dumps({'quan': int(ara.timestamp()), 'estacions': llista}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    Path(sortida).write_text(json.dumps({'quan': int(ara.timestamp()), 'refugis': llegit, 'estacions': llista}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

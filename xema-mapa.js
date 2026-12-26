@@ -10,7 +10,7 @@
 // - Res es demana fins que la capa és al mapa, i el mapa ja es crea només quan s'hi arriba.
 // - Andorra (capaAndorra): els mateixos punts amb les estacions del Servei Meteorològic Nacional d'Andorra. El navegador no
 //   pot llegir meteo.ad directament: les llegeix scripts/estacions_andorra.py i en desa un JSON a la branca «andorra-ara».
-// - Punts amb una lectura al dia (capaVeines): Pastuïra (ICGC), Météo-France, AEMET i Confederació de l'Ebre. Els llegeix
+// - Punts amb una lectura al dia (capaVeines): Pastuïra (ICGC), Météo-France, AEMET, Confederació de l'Ebre i refugis de l'Aragó. Els llegeix
 //   scripts/estacions_veines.py (branca «veines-ara»). Són quadrats perquè no són lectures d'ara. Les de Météo-France entren al càlcul del
 //   gruix estimat (gruix.js); les altres, no.
 (function () {
@@ -192,7 +192,7 @@
       return d.estacions.map(function (e) {
         var s = e.gruix.map(function (p) { return { x: p[0] * 1000, y: p[1] }; }), u = s[s.length - 1];
         if (!u || ara - u.x > VEINES_MASSA_VELL_H * 3600000) { return null; }
-        var est = { codi: e.codi, nom: e.nom, alt: e.alt, lat: e.lat, lon: e.lon, veina: e.font, manual: e.manual,
+        var est = { codi: e.codi, nom: e.nom, alt: e.alt, lat: e.lat, lon: e.lon, veina: e.font, manual: e.manual, web: e.web,
           gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VEINES_VELL_H * 3600000 };
         canvis(est, s, u, null);
         return est;
@@ -266,10 +266,11 @@
     if (e.d24 != null) { h += fila('Canvi en 24\u00a0h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + '\u00a0cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
     if (e.veina) {
       var dv = new Date(e.t);
-      return h + '<p class="xm-peu"><span>Lectura del ' + dv.getDate() + ' ' + MESOS[dv.getMonth()] + ' a les ' + hora(dv) + '</span> · <span>' + fa(Date.now() - e.t) + '</span><br>' +
+      return h + '<p class="xm-peu"><span>Lectura del ' + dv.getDate() + ' ' + MESOS[dv.getMonth()] + (e.veina === 'fam' ? '' : ' a les ' + hora(dv)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span><br>' +
         (e.manual ? '<span>Mesura feta a mà.</span>' : '<span>Estació automàtica.</span>') + ' <span>' + (e.veina === 'aemet' || e.veina === 'che' ? 'Les dades arriben unes quantes vegades al dia.' : 'Les dades arriben un cop al dia.') + '</span><br>' +
         (e.veina === 'icgc' ? '<span>Xifra llegida del gràfic que publica l\'ICGC.</span><br>' : '') +
-        window.credit(e.veina === 'icgc' ? 'icgc-info' : e.veina) + '.' + (e.veina === 'icgc' ? '' : ' <span>Dades sense validar.</span>') + '</p></div>';
+        window.credit(e.veina === 'icgc' ? 'icgc-info' : e.veina) + '.' + (e.veina === 'icgc' ? '' : ' <span>Dades sense validar.</span>') + '</p>' +
+        (e.web && /^https:\/\//.test(e.web) ? '<a class="xm-mes xm-fitxa" href="' + esc(e.web) + '" target="_blank" rel="noopener">Web del refugi</a>' : '') + '</div>';
     }
     if (e.dImg != null && dataImatge) {
       var d = new Date(dataImatge + 'T12:00:00');
