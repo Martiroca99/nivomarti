@@ -189,6 +189,7 @@ let ESPERA = 0;
 const ambLimit = (p) => (ESPERA ? Promise.race([p, new Promise((ok) => setTimeout(ok, ESPERA))]) : p);
 async function texturaOrto(z, x, y, T) {
   if (!ORTO || z < 13 || z > 18) { return null; }
+  if (ESPERA < 0) { return undefined; }   // el mapa s'està obrint: el gra ni es demana, que passaria davant del relleu i de la neu
   const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
   const h = T >> 1, Z = z + 1;
   const ims = await ambLimit(Promise.all([0, 1, 2, 3].map((k) => {
@@ -231,6 +232,9 @@ async function tesselaNeu(url) {
     const my0 = Math.PI * (1 - 2 * y / n), my1 = Math.PI * (1 - 2 * (y + 1) / n);
     // De lluny (cada píxel de pantalla cobreix més d'un píxel de dades), el navegador ja en fa la mitjana bé.
     // De prop, mostreig HD (campsHD).
+    // Tot el que cal, demanat alhora: les peces de neu i el relleu de la llum s'esperaven l'una a l'altra, i a cada espera la xarxa s'aturava
+    capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z >= 12 ? classesPeca : bitmap)(p.url).catch(() => {}); } });
+    if (mode === 'real' && z >= 9) { const k = Math.max(0, z - 13); demImatge(z - k, x >> k, y >> k).catch(() => {}); }
     let hd = null;
     if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T); }
     let res = !!hd; if (hd) { faltaNeu = hd.falta; }

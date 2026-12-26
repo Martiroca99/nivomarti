@@ -30,6 +30,44 @@ const obrers = [];
 class Worker { constructor() { this.rebuts = []; obrers.push(this); } postMessage(m) { this.rebuts.push(m); } }
 const q3 = vm.createContext({ Worker, URL, DOMException, Map, Array, Promise, navigator: { hardwareConcurrency: 8 }, MOBIL: false, avisos: [], E: { clau: 'avui' }, compara: null, avisRelleu() { q3.avisos.push('relleu'); }, setTimeout() {}, clearTimeout() {} });
 vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\navisNeu = () => avisos.push("neu"); globalThis.demana = demanaTessela;', q3);
+// Mentre el mapa s'obre, les peces es demanen alhora (esperen la xarxa); un cop obert, poques, perquè en moure's el que ja no es veu no faci nosa
+assert.strictEqual(vm.runInContext('alaVegada', q3), 24); vm.runInContext('alaVegada = 8', q3);
+assert(/obert = true;[\s\S]{0,120}alaVegada = 8;/.test(s), 'en obrir-se el mapa, vuit peces alhora per treballador');
+
+// Obertura: MapLibre i les dades, demanades des de l'HTML (si no, esperaven que es llegís neu3d.js), amb la mateixa adreça que fa servir el codi;
+// si no, es baixarien dos cops. I el gra de l'ortofoto, ni demanar-lo fins al primer repòs: passava davant del relleu i de la neu
+['neu3d.html', 'es/neu3d.html', 'en/neu3d.html'].forEach((f) => { const h = llegeix(f), ml = /from '\.\/(vendor\/maplibre\/maplibre-gl\.mjs\?v=[\d.]+)'/.exec(s);
+  assert(ml && h.includes('<link rel="modulepreload" href="' + ml[1] + '">'), f + ': modulepreload de MapLibre amb la versió de neu3d.js');
+  const l = [...h.matchAll(/<link rel="preload" as="fetch" href="([^"]+)" crossorigin>/g)].map((x) => x[1]); assert(l.length >= 5, f + ': dades per endavant');
+  l.forEach((x) => { assert(fs.existsSync(x), x); assert(s.includes("json('" + x + "')") || (/^[a-z-]+\/dades\/actual\.json$/.test(x) && s.includes("carpeta: '" + x.split('/')[0] + "'")), f + ': ' + x + ' es baixa i ningú no el fa servir'); }); });
+assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return undefined; \}/.test(llegeix('neu3d-tesseles.js')), 'el gra de l\'ortofoto no es demana mentre el mapa s\'obre');
+
+// ---------- Rètols i números: mai sota els textos ni els botons ----------
+// El 26-12-2026 els números de gruix, les webcams i els noms es veien per darrere de la data, de les dades del vol i de la brúixola
+{ const a = s.indexOf('const SOBRE_MAPA = '), b = s.indexOf('// ---------- Fluïdesa'); assert(a > 0 && b > a, 'no trobo zonesLliures a neu3d.js');
+  const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
+  ['placeCollisionBox(e,t,n,r,i,a,o,s,c,l,u,d,f=0,p=!0){', 'isOffscreen(e,t,n,r){return n<100||', '{box:[y,b,x,S],placeable:!0,', 'this.pauseablePlacement.commit(', 'setStale(){this.stale=!0}', 'return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;'].forEach((x) => {
+    assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira zonesLliures i rotulsSencers a neu3d.js'); });
+  const rect = (left, top, right, bottom) => ({ left, top, right, bottom, width: right - left, height: bottom - top });
+  const text = { closest: () => true, r: rect(20, 20, 150, 60) }, boto = { closest: () => null, r: rect(300, 100, 340, 140), getBoundingClientRect() { return this.r; } }, amagat = { closest: () => null, getBoundingClientRect: () => rect(0, 0, 0, 0) };
+  let el = [text, boto, amagat], vell = 0, temps = null;
+  class Index { placeCollisionBox(c, mode) { return { box: c.map((v) => v + 100), placeable: c[0] !== 77 || mode === 'always', offscreen: false, occluded: false }; } }
+  class Obs { observe() {} }
+  const escena = { querySelectorAll: () => el }, sobre = { offsetHeight: 100 };
+  const c = vm.createContext({ Math, Object, caixa: { getBoundingClientRect: () => rect(0, 0, 390, 600) }, ResizeObserver: Obs, MutationObserver: Obs, setTimeout: (f) => { temps = f; return 1; },
+    document: { createRange: () => ({ selectNodeContents(e) { this.e = e; }, getBoundingClientRect() { return this.e.r; } }), querySelector: (q) => (q === '.n3-sobre' ? sobre : escena), querySelectorAll: () => [] },
+    mapa: { style: { placement: { collisionIndex: new Index(), setStale() { vell++; } } }, triggerRepaint() {} } });
+  vm.runInContext(s.slice(a, b) + '\nzonesLliures(); globalThis.rs = rotulsSencers;', c);
+  const cap = (i, ...q) => i.placeCollisionBox(q, 'never').placeable, i1 = new Index();
+  assert.deepStrictEqual([cap(i1, 100, 45, 140, 65), cap(i1, 290, 110, 320, 130), cap(i1, 200, 200, 260, 220)], [false, false, true]);   // sota el text, sota el botó, al mapa
+  assert.deepStrictEqual([cap(i1, -10, 200, 60, 220), cap(i1, 350, 200, 398, 220), cap(i1, 350, 200, 392, 220), cap(i1, 200, 20, 240, 38), cap(i1, 200, 45, 240, 65)], [false, false, true, false, true]);   // tallats per les vores; a la vora només hi arriba l'aire del rètol (el Pico de Barrosa desapareixia sencer); al tros fosc de dalt; just a sota
+  assert.strictEqual(i1.placeCollisionBox([77, 200, 99, 220], 'cooperative').placeable, true, 'una webcam pot anar a sobre d\'un nom');
+  assert.strictEqual(i1.placeCollisionBox([100, 45, 140, 65], 'cooperative').placeable, false, 'però no sota el text');
+  el = []; assert.strictEqual(cap(i1, 100, 45, 140, 65), false); assert.strictEqual(cap(new Index(), 100, 45, 140, 65), true);   // els rectangles es miren un cop per col·locació
+  temps(); const v = vell; vm.runInContext('0', c); assert.strictEqual(v, 1, 'si canvia el que hi ha a sobre, es torna a col·locar');
+  const codis = [], gl = { shaderSource: (o, t) => codis.push(t) }; c.rs(gl); gl.shaderSource(0, 'a;return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;}'); gl.shaderSource(0, 'res');
+  assert.deepStrictEqual([/smoothstep\(0\.3,0\.5,/.test(codis[0]), codis[1]], [true, 'res']);
+  assert(/'icon-overlap': 'cooperative', 'icon-ignore-placement': true/.test(s), 'les webcams, amb «cooperative»: amb «always», MapLibre no escolta zonesLliures'); }
 
 // ---------- Dates del rètol ----------
 // Una línia per dia: el 26-12-2026 anaven totes seguides, passaven per sota de la brúixola i no se sabia de quin dia era cada regió
