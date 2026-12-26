@@ -77,7 +77,8 @@ def altres_pagines(br, B, ara, a):
         ok('77 km²' in t and dies_a(t) == [NOU] and dies_a(z) == [VELL], l + ': el panell diu quines zones tenen una imatge més nova', (t, z[:200]))
         pg.ctx.close()
         pg = obre(pre + 'com-funciona.html#estat-dades')
-        pg.p.wait_for_function("() => ['neu', 'llocs'].every((k) => { const f = document.querySelector('[data-font=\"' + k + '\"]'); return f && /\\d/.test(f.textContent); })", timeout=60000)
+        # La tercera cel·la porta «…» fins que arriba la dada (el nom de la fila ja té una xifra: «Sentinel-2»)
+        pg.p.wait_for_function("() => ['neu', 'llocs'].every((k) => { const c = document.querySelectorAll('[data-font=\"' + k + '\"] td')[2]; return c && /\\d/.test(c.textContent); })", timeout=60000)
         for k in ('neu', 'llocs'):
             t, fins = '', time.time() + 15      # «Sentinel-2» ja porta una xifra: l'espera de dalt no vol dir que la fila tingui les dades
             while dies_a(t)[:2] != [VELL, NOU] and time.time() < fins:
