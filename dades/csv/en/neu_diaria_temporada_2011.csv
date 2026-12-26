@@ -1,5 +1,5 @@
 ﻿# Daily snow by zone, 2011-12 season: snow-covered area, albedo, snow water and isotherm
-# Source: NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA
+# Source: NASA MODIS (MOD10A1/MYD10A1) and, since 2024-25, from November to February, VIIRS (NOAA-20 and Suomi NPP), Copernicus ERA5-Land, Meteocat XEMA
 # Data updated: 2026-12-08T08:22Z
 # Method version (metode_versio): 2.0
 # Processing version (changes when the series is recomputed): 1
@@ -25,6 +25,7 @@
 #   isoterma_0_m: 0 °C isotherm (m, XEMA stations; same for all zones)
 # Notes: Days after the last update are empty. Ongoing season: provisional.
 # Notes: MODIS: a 500 m pixel is snow if NDSI ≥ 0.4; days less than 50 % clear in the zone are interpolated.
+# Notes: Since 2024-25, from November to February, snow-covered area comes from VIIRS, not MODIS. The uncorrected series is at https://laneuenxifres.cat/dades/clima/viirs/YYYY.json.
 # Empty cell = no data.
 data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct,neu_O_pct,albedo_pct,swe_mm,neu_caiguda_mm,fusio_mm,isoterma_0_m
 2011-10-01,2011,tot,Tota l'àrea,100,0.0,0.1,0.0,0.0,0.0,28.2,0,0,0.0,4681
