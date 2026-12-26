@@ -30,6 +30,7 @@ try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-av
 
 # Distància en píxels de cada imatge de neu i de les rajoles al seu lloc exacte; i quines imatges de neu hi ha
 MIRA = """window.MIRA = () => {
+  if (MAPA._animatingZoom) { return null; }   // a mitja animació la posició la porta el navegador: es torna a mirar quan acaba
   const m = MAPA, z = m._zoom, p = m._mapPane.getBoundingClientRect(), o = m._pixelOrigin;
   const on = (ll) => { const q = m.project(L.latLng(ll), z).subtract(o); return [p.left + q.x, p.top + q.y]; };
   const r = { z, neu: 0, fons: 0, n: 0, t: 0 };
@@ -53,7 +54,9 @@ window.BUITS = []; window.RELLEUS = 0;
 new MutationObserver((ms) => {
   const regio = (s) => (s.match(/([a-z-]+)\\/dades\\//) || [])[1] || '', tretes = ms.flatMap((m) => [...m.removedNodes]).filter((n) => n.tagName === 'IMG' && /capa-neu/.test(n.className) && !n.isConnected);
   tretes.forEach((n) => {
-    let pintada = false; RELLEUS++;
+    // Una imatge que ja no és a la vista pot marxar sense relleu
+    let vista = false; MAPA.eachLayer((l) => { if (l instanceof L.ImageOverlay && l._image && regio(l._image.src) === regio(n.src) && MAPA.getBounds().intersects(l._bounds)) { vista = true; } });
+    let pintada = !vista; RELLEUS++;
     MAPA.eachLayer((l) => { if (l instanceof L.ImageOverlay && l._image && l.pintada && regio(l._image.src) === regio(n.src)) { pintada = true; } });
     if (!pintada) { BUITS.push(n.src.split('/').slice(-3).join('/').split('?')[0]); }
   });
@@ -96,7 +99,7 @@ def un(pw, base, cas):
     cdp, z0, vist = ctx.new_cdp_session(p), None, set()
 
     def mira(quan):
-        m = p.evaluate('MIRA()')
+        m = p.wait_for_function('MIRA()').json_value()
         if not m['n'] or not m['t']:
             mals.append('%s, zoom %.2f: no hi ha %s' % (quan, m['z'], 'neu' if not m['n'] else 'mapa de fons'))
         for k in pitjor:
@@ -115,9 +118,11 @@ def un(pw, base, cas):
                 vist.add(round(mira('durant el pessic'), 2))
             dits('touchEnd')
         else:
-            for _ in range(3):
-                p.mouse.wheel(0, -120 if b > a else 120)
-                p.wait_for_timeout(60)
+            # Una osca cada vegada i sempre al mig del mapa: amb la màquina carregada, si s'ajunten, el mapa marxa lluny de la neu
+            x, y, z = p.evaluate("(() => { const r = MAPA.getContainer().getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, MAPA.getZoom()]; })()")
+            p.mouse.move(x, y)
+            p.mouse.wheel(0, -120 if b > a else 120)
+            p.wait_for_function('(z) => MAPA.getZoom() !== z && !MAPA._animatingZoom', arg=z)
         p.wait_for_timeout(500)
         p.wait_for_function('!MAPA._animatingZoom')
         p.wait_for_timeout(450)
