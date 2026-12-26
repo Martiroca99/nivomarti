@@ -1,7 +1,8 @@
 name: Noms dels cims (OpenStreetMap)
 
 # Baixa una sola vegada els noms i altituds dels cims d'OpenStreetMap per a la vista 3D
-# (dades/cims.json). Els cims no canvien: només cal tornar-lo a executar a mà si es vol refrescar.
+# (dades/cims.json i, amb «regions», dades/cims_regions.json). Els cims no canvien: només s'executa a mà (Run workflow),
+# mai en canviar el programa, perquè la llista nova s'ha de mirar i passar per prova_cims.py abans de publicar-la.
 on:
   workflow_dispatch:
     inputs:
@@ -9,9 +10,6 @@ on:
         description: 'Només els de les altres regions (dades/cims_regions.json)'
         type: boolean
         default: false
-  push:
-    branches: [main]     # a una branca, engega'l a mà (Run workflow): si no, també correria en portar-hi main
-    paths: ['scripts/cims_osm.py']
 
 permissions:
   contents: write
