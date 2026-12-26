@@ -35,7 +35,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=13c82826">
+  <link rel="stylesheet" href="estil.min.css?v=9d31c02e">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/muntanya.html#pagina", "url": "https://laneuenxifres.cat/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://laneuenxifres.cat/muntanya.html"}]}]}</script>
@@ -626,6 +626,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="m-explica" id="f-confianca"></p>
       <p class="m-explica m-fusio" id="f-fusio" hidden></p>
       <p class="m-explica" id="f-pagina" hidden><a href="#"></a></p>
+      <p class="m-explica" id="f-ruta" hidden><a href="#ruta">Planifica la ruta fins aquí&nbsp;→</a></p>
     </div>
   </div>
 
@@ -681,6 +682,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,.kmz,.tcx,.fit,.geojson,.json,.gz,.zip,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz"><span class="ic" aria-hidden="true">📂</span><b>Puja una traça</b><span>GPX, KML, FIT… de Strava, Wikiloc, Komoot o el teu GPS</span></label>
     <button type="button" class="m-comparteix" id="ruta-exemple">Prova amb un exemple (Núria – Puigmal)</button>
   </div>
+  <p class="ruta-estat" id="ruta-rebut" role="status" hidden>Rebut. Es farà tan bon punt s'acabi de carregar el mapa…</p>
+  <script>/* Amb poca cobertura, els botons es veuen abans que arribi ruta.js: el que s'hi toca es guarda i ho fa ell (controls) */
+    (function () { var e = document.querySelector('.ruta-entrada'); function rep(ev) { var b = ev.target.closest('button'); if (window.rutaToc === false || (ev.type === 'click' && !b)) { return; } if (b) { window.rutaToc = b.id; } document.getElementById('ruta-rebut').hidden = false; } e.addEventListener('click', rep); e.addEventListener('change', rep); })();</script>
   <div class="ruta-dibuix-barra" id="ruta-dibuix-barra" hidden></div>
   <p class="carregant" id="ruta-carrega">Carregant el relleu…</p>
   <p class="ruta-estat" id="ruta-estat" hidden></p>
@@ -861,7 +865,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=212"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
@@ -871,18 +875,18 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="raco.js?v=23" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=3" defer></script>
-<script src="topo-net.js?v=1" defer></script>
-<script src="muntanya.js?v=102" defer></script>
+<script src="topo-net.js?v=2" defer></script>
+<script src="muntanya.js?v=103" defer></script>
 <script src="muntanya-seccions.js?v=43" defer></script>
 <script src="simulador.js?v=18" defer></script>
 <script src="ruta-analisi.js?v=4" defer></script>
-<script src="ruta-traca.js?v=8" defer></script>
-<script src="ruta-desti.js?v=12" defer></script>
+<script src="ruta-traca.js?v=9" defer></script>
+<script src="ruta-desti.js?v=13" defer></script>
 <script src="ruta-capes.js?v=5" defer></script>
-<script src="ruta.js?v=75" defer></script>
+<script src="ruta.js?v=76" defer></script>
 <script src="fusio.js?v=12" defer></script>
 <script src="parcs.js?v=3" defer></script>
-<script src="sortida.js?v=30" defer></script>
+<script src="sortida.js?v=31" defer></script>
 <script src="assistent.js?v=13" defer></script>
 <script src="camp.js?v=9" defer></script>
 <script src="targeta.js?v=31" defer></script>

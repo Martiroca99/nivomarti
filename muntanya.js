@@ -511,7 +511,7 @@
     // si l'usuari no ha tocat res, s'hi torna a portar perquè s'aturi just al títol
     var mogut = false, atura = function () { mogut = true; };
     aturaRealinea = atura;
-    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
+    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
     // Al mòbil la fitxa s'atura sota la capçalera plegada (scroll-padding-top), no a dalt de tot: si no, quedava tapada
     var dalt = document.documentElement.classList.contains('app-mobil') ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;
     [700, 1600, 3000].forEach(function (ms) {
@@ -773,7 +773,13 @@
       if (c.pct != null) { a.style.setProperty('--p', c.pct + '%'); a.style.setProperty('--c', colorLl(c.pct)); }   // barra fina de la llista
     });
   }
+  // De la fitxa al planificador, amb aquest lloc com a destí (ruta.js)
+  $('f-ruta').querySelector('a').addEventListener('click', function (e) {
+    if (!actualLloc || !window.planificaFins) { return; }
+    e.preventDefault(); window.planificaFins(actualLloc);
+  });
   function paginaLloc(ll) {
+    $('f-ruta').hidden = ll.tipus !== 'cim' && ll.tipus !== 'refugi';
     var el = $('f-pagina'), k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[ll.tipus], idp = String(ll.id).replace(/^ref-/, '');
     var c = LL && LL[k] && LL[k][idp];
     el.hidden = !c;
