@@ -21,7 +21,7 @@ const TXT = {
     nova: 'The depth includes snow that fell after the image.',
     avis: 'The flight does not tell you whether the route is safe. Before you go, check the {bpa} and the {geo}.', bpa: 'avalanche bulletin', geo: 'ICGC avalanche Geoíndex' }
 };
-const URL_BPA = 'https://bpa.icgc.cat/', URL_GEO = 'https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus';
+const URL_BPA = 'https://bpa.icgc.cat/', URL_GEO = window.URL_GEOINDEX;
 const ICONES = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>',
   pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z"/></svg>',

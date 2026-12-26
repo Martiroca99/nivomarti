@@ -1035,7 +1035,7 @@ $('n3-cmp').addEventListener('change', (e) => { if (!e.target.checked) { treuCom
 // ---------- L'hivern en moviment i el vol sobre la ruta (neu3d-moviment.js) ----------
 let mou = null, demanantMou = null;
 function moviment() {
-  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=6', import.meta.url).href).then((M) => {
+  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=7', import.meta.url).href).then((M) => {
     mou = M.crea({ E, caixa: document.querySelector('.n3-escena-caixa'), reduit, MOBIL, LANG, ml, nf: nfMou, COL_NEU, mapa: () => mapa, ruta: () => ruta, urlNeu, posaDia, oblida, oblidaNeu, noVist, incompletes, aturaDetall, demanaDetall, demanaPerfil, desaURL, barraActiva, datesRegions,
       dataAny, mes: (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(LOCAL, { month: 'short', timeZone: 'UTC' }).replace(/^(de |d['’])/, '').replace(/\.$/, ''),
       pendents: neuPendent,
@@ -1496,7 +1496,7 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=4';
+const JS_PUNT = './neu3d-punt.js?v=5';
 let punt = null, puntVol = 0;
 async function obrePunt(ll) {
   const torn = ++puntVol;

@@ -367,6 +367,12 @@ if (!window.requestIdleCallback) {
   }
 })();
 
+// El Geoíndex d'allaus de l'ICGC, en la llengua de la pàgina (les mateixes adreces que GEOINDEX a scripts/llocs_pagines.py)
+window.URL_GEOINDEX = 'https://www.icgc.cat/' + ({
+  es: 'es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes',
+  en: 'en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches'
+}[(document.documentElement.lang || 'ca').slice(0, 2)] || 'ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus');
+
 // 4b. Confiança de les xifres d'avui (la mateixa regla a tot el web; el widget.html en té una còpia).
 //    Mira dues coses de la imatge Sentinel-2 d'on surt la xifra:
 //      - quants dies fa (compten en hora de Catalunya),
@@ -3590,7 +3596,7 @@ document.addEventListener('click', function (e) {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var MES = { ca: 'Més detalls', es: 'Más detalles', en: 'More details' }[lang] || 'Més detalls';
   // Avisos i límits que s'han de llegir sencers (no substitueix el butlletí, el satèl·lit no distingeix la neu artificial…)
-  var AVIS = /no substitueix|no sustituye|does not replace|no distingeix|no distingue|cannot tell|orientatiu|orientativ|for guidance/i;
+  var AVIS = /no substitueix|no sustituye|does not replace|no distingeix|no distingue|cannot tell|orientatiu|orientativ|for guidance|una allau pot venir|un alud puede venir|an avalanche can come|fora de les zones del butlletí|fuera de las zonas del boletín|outside the ICGC bulletin/i;
   var arrel = document.documentElement;
   function llarg(el) { var lh = parseFloat(getComputedStyle(el).lineHeight) || 22; return el.scrollHeight > lh * 3.6; }
   // Es fa en tres passades (filtra; treu el tall i mesura tot de cop; aplica): mesurar element per element obligava

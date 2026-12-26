@@ -94,7 +94,12 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   for (const x of ['.renderToTexture=new ', '_renderableTiles', '_stacks.length-1', '_prevRenderedToTexture', 'prepareForRender(', '.bindFramebuffer.set(null)']) {
     assert(lib.includes(x), 'MapLibre ja no té «' + x + '»: la cortina del mapa 3D (posaRetall, neu3d-compara.js) s\'ha de revisar');
   }
-  const modul = (f, noms) => vm.runInNewContext(llegeix(f).replace(/^export /gm, '') + '\n({ ' + noms + ' })', { console });
+  // L'adreça del Geoíndex, tal com la dona comu.js en cada llengua
+  let LANG_PAG = 'ca';
+  const geoindex = () => { const w = {}; vm.runInNewContext(llegeix('comu.js').match(/window\.URL_GEOINDEX = [\s\S]*?\);\n/)[0], { window: w, document: { documentElement: { lang: LANG_PAG } } }); return w.URL_GEOINDEX; };
+  for (const [l, fi] of [['ca', '/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus'], ['es', '/Geoindex-Aludes'], ['en', '/Geoindex-Avalanches']]) { LANG_PAG = l; assert(geoindex().endsWith(fi), l + ': Geoíndex en la llengua de la pàgina'); }
+  LANG_PAG = 'ca';
+  const modul = (f, noms) => vm.runInNewContext(llegeix(f).replace(/^export /gm, '') + '\n({ ' + noms + ' })', { console, window: { URL_GEOINDEX: geoindex() } });
   const { posaRetall } = modul('neu3d-compara.js', 'posaRetall');
   {
     const fets = [], gl = { SCISSOR_TEST: 1, actiu: false, enable() { gl.actiu = true; }, disable() { gl.actiu = false; }, scissor(...a) { gl.caixa = a; } };

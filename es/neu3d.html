@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=a65ac929"></script>
+  <script src="i18n/es.js?v=4b12ccc5"></script>
   <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -697,7 +697,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <canvas class="n3-ruta-perfil" id="n3-ruta-perfil" role="img" aria-label="Perfil de altitud de la ruta, pintado según la nieve"></canvas>
       <p class="n3-ruta-punt" id="n3-ruta-punt" aria-live="polite"></p>
       <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Nieve</span><span><i style="background:#93c5fd"></i>Manchas de nieve</span><span><i style="background:#b08560"></i>Sin nieve</span><span><i style="background:#f4d561"></i>Nube: no se ve</span><span><i style="background:#8a94a6"></i>Fuera del ámbito</span><span><i class="fr"></i>Pendiente de 30° o más</span></div>
-      <p class="nota-grafic">En el mapa, la ruta es naranja, y roja donde pasa por terreno de 30° o más (a menos de 60 m), que es donde se desencadenan la mayoría de los aludes. Para los tramos uno a uno y el peligro de aludes de cada zona, usa <a href="es/muntanya.html#ruta">Planifica la salida</a>. El color solo indica la pendiente, no el peligro: que un tramo no esté marcado no quiere decir que sea seguro. Consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes (BPA)</a> y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>.</p>
+      <p class="nota-grafic">En el mapa, la ruta es naranja, y roja donde pasa por terreno de 30° o más (a menos de 60 m), que es donde se desencadenan la mayoría de los aludes. Para los tramos uno a uno y el peligro de aludes de cada zona, usa <a href="es/muntanya.html#ruta">Planifica la salida</a>. El color solo indica la pendiente, no el peligro: que un tramo no esté marcado no quiere decir que sea seguro. Consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes (BPA)</a> y el <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>.</p>
     </div>
   </div>
 
@@ -716,7 +716,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo: la nieve que vale es la capa de Sentinel-2.</li>
       <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse, primero los más altos; si te acercas, aparecen más.</li>
-      <li><b>Toca cualquier punto:</b> sale la altitud, hacia dónde mira la ladera, si el satélite ve nieve y el espesor estimado con su margen, con los mismos valores que los mapas de la portada y de «En la montaña». No dice nada del peligro de aludes: para eso están el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes</a> y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex Allaus</a> del ICGC.</li>
+      <li><b>Toca cualquier punto:</b> sale la altitud, hacia dónde mira la ladera, si el satélite ve nieve y el espesor estimado con su margen, con los mismos valores que los mapas de la portada y de «En la montaña». No dice nada del peligro de aludes: para eso están el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes</a> y el <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex Allaus</a> del ICGC.</li>
       <li><b>Compara dos fechas:</b> la línea separa dos fechas, y puedes arrastrarla mientras giras el mapa. Las dos son mapas semanales, de noviembre a mayo desde 2017, para que la comparación sea entre iguales: por eso la última fecha se ve con menos detalle que en el mapa normal.</li>
       <li><b>Webcams:</b> en azul, las del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), con la imagen en directo; en gris, cámaras 360° de Roundshot y de 3Cat, que no tienen licencia abierta y se abren en su web. La posición es aproximada.</li>
       <li><b>Tu ruta:</b> el GPX se lee en tu navegador y no se envía a ningún sitio. Cada 25 m se mira la altitud y la pendiente (GLO-30, ~30 m; pendiente máxima en ~60 m alrededor) y si hay nieve, igual que en «Planifica la salida». La nieve es la del día que tengas elegido. El vuelo sigue la ruta con la nieve de la última imagen. El espesor que aparece es el del mapa «Espesor de nieve» de la portada: una estimación en pruebas, en medias de 250 m, con el margen en el que cae 8 de cada 10 veces. No dice si la ruta es segura.</li>
@@ -734,7 +734,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=204"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=205"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -745,6 +745,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=84" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=85" onerror="n3SensePrograma()"></script>
 </body>
 </html>
