@@ -90,6 +90,15 @@ def dllarga(d, amb_any=True):
     return '%d %s' % (int(d[8:10]), MES_DE[int(d[5:7]) - 1]) + (' de %s' % d[:4] if amb_any else '')
 
 
+def llista_dates(dates):
+    """«15 i 24 de desembre de 2026»: el mes i l'any només es repeteixen quan canvien."""
+    ds, parts = sorted(set(dates)), []
+    for i, d in enumerate(ds):
+        seg = ds[i + 1] if i + 1 < len(ds) else ''
+        parts.append(str(int(d[8:10])) if d[:7] == seg[:7] else dllarga(d, d[:4] != seg[:4]))
+    return ' i '.join([', '.join(parts[:-1]), parts[-1]] if parts[1:] else parts)
+
+
 def epoca(d):
     """«Mitjans de desembre», «Principis d'abril», «Finals de gener»… per a la data AAAA-MM-DD."""
     dia, m = int(d[8:10]), MES_DE[int(d[5:7]) - 1]
