@@ -79,6 +79,23 @@ def main():
             t = text(pg, '.full')
             ok('77 km²' in t and str(NOU.day) in text(pg, '.dates') and 'undefined' not in t and 'NaN' not in t, l + ': el full de la zona diu el mateix', t[:300])
             pg.ctx.close()
+        # Hidrologia: la zona porta la xifra i la data de la seva imatge i l'avís de dada vella la segueix
+        for l in ('ca', 'es', 'en'):
+            pg = Pagina(br, B, ('' if l == 'ca' else l + '/') + 'hidrologia.html', ara, dades={'dades/actual.json': a})
+            errors = []
+            pg.p.on('pageerror', lambda e: errors.append(str(e)))
+            pg.p.wait_for_function("() => /\\d/.test((document.getElementById('k-anom') || {}).textContent || '')")
+            for z in (TER, ALTRA, TER, ALTRA, TER):
+                pg.p.evaluate("(z) => { const s = document.getElementById('h-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", z)
+            pg.p.wait_for_timeout(1200)
+            ok('77' in text(pg, '#k-anom') and str(NOU.day) in text(pg, '#k-anom-d') and text(pg, '[data-avis-dada]') == '',
+               l + ': Hidrologia diu la xifra i la data noves de la zona', [text(pg, s) for s in ('#k-anom', '#k-anom-d', '[data-avis-dada]')])
+            pg.p.evaluate("(z) => { const s = document.getElementById('h-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", ALTRA)
+            pg.p.wait_for_timeout(1200)
+            ok(str(AVUI['zones'][ALTRA]['km2']) in text(pg, '#k-anom') and str(VELL.day) in text(pg, '#k-anom-d') and str(VELL.day) in text(pg, '[data-avis-dada]'),
+               l + ': Hidrologia, una altra zona es queda amb la imatge sencera i el seu avís', [text(pg, s) for s in ('#k-anom', '#k-anom-d', '[data-avis-dada]')])
+            ok(not errors, l + ': Hidrologia sense errors de JavaScript', errors)
+            pg.ctx.close()
         # «A la muntanya»: cada lloc amb la imatge de la seva zona i la seva data (window.llocsVista, comu.js)
         ll = llegeix('dades/llocs.json')
         ll.pop('est', None)
