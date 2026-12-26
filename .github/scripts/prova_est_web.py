@@ -113,6 +113,36 @@ def zones_casos(br, B, ara, a):
     ok('%' not in f[ALTRA]['pct'] and 'km' not in f[ALTRA]['km'], 'zona tapada: «No es veu», sense xifra', f[ALTRA])
 
 
+BARRA = '''() => { const t = (s) => { const e = document.querySelector(s); return e && e.offsetParent ? e.textContent.replace(/[\\s\\u00a0]+/g, ' ').trim() : ''; },
+  p = (x) => { const m = /(\\d+)[ \\u00a0]%/.exec(x); return m ? Number(m[1]) : null; };
+  return { surt: !!t('.avanc-emb'), frase: p(document.getElementById('avanc-s').textContent), dalt: p(t('#ra-hab')),
+    fons: [...document.querySelectorAll('#mapa-neu path.zona-contorn')].filter((e) => Number(e.getAttribute('fill-opacity')) > 0).length }; }'''
+
+
+def solana(br, B, ara, a):
+    """La línia de solana i obaga només surt si és de la mateixa imatge que les cotes de sobre."""
+    a = json.loads(json.dumps(a))
+    a['est']['zones'][TER].update(cota=2150, cota_text='2150 m', r2=0.99)
+    ind = llegeix('dades/clima/indicadors.json')
+    for dia, surt in ((VELL, False), (NOU, True)):
+        ind['solana'][TER] = {'n': 100, 'mediana': 210, 'ultima': {'data': str(dia), 'valor': 280}}
+        pg = Pagina(br, B, 'index.html?zona=' + TER, ara, dades={'dades/actual.json': json.dumps(a), 'dades/clima/indicadors.json': json.dumps(ind)})
+        pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent")
+        pg.p.evaluate("(z) => { const s = document.getElementById('sel-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById('e-orient').scrollIntoView(); }", TER)
+        pg.p.wait_for_timeout(1500)
+        t = pg.p.evaluate("() => { const e = document.getElementById('e-solana'); return e.hidden ? '' : e.textContent; }")
+        ok(('280' in t) == surt and bool(t) == surt, 'solana i obaga d\'una imatge ' + ('de la mateixa data: surt' if surt else 'més antiga: no surt'), t)
+        pg.ctx.close()
+
+
+def barra(pg, nom):
+    """La barra «Comparat amb l'habitual» diu el % de dalt o no surt. Cap zona amb color de fons."""
+    b = pg.p.evaluate(BARRA)
+    ok(b['frase'] == b['dalt'] if b['surt'] else b['dalt'] is None, nom + ': la barra de l\'habitual, amb la mateixa xifra que a dalt', b)
+    ok(b['fons'] == 0, nom + ': la zona triada no tenyeix la neu del mapa', b)
+    return b
+
+
 def dies_a(t):
     """Quins dels dos dies (VELL, NOU) diu un text: «15 des.», «15 de desembre», «15 Dec»."""
     return [d for d in (VELL, NOU) if re.search(r'(?<![\d.,])%d (de )?[a-zç]{3}' % d.day, t, re.I)]
@@ -204,12 +234,15 @@ def main():
             ok(tit == {'ca': "L'est del Pirineu guanya neu", 'es': 'El este del Pirineo gana nieve', 'en': 'Eastern Pyrenees gain snow'}[l], l + ': el titular parla de l\'est', tit)
             ok(str(VELL.day) in t and re.search(r'\b%d (dies|días|days)' % (NOU + dt.timedelta(days=2) - VELL).days, t), l + ': la frase diu de quin dia és la resta i quants dies fa', t)
             ok(text(pg, '[data-avis-dada]') == '', l + ': sense franja groga: la frase ja diu l\'antiguitat', text(pg, '[data-avis-dada]'))
+            pg.p.wait_for_function("() => document.querySelector('#avanc-clima.amb-barra')")      # la barra arriba amb la comparació de temporades, després de les xifres
+            b0 = barra(pg, l + ' (tot)')
             for z in (TER, ALTRA, tot, TER, ALTRA, TER):          # de pressa, sense esperar
                 tria(z)
             pg.p.wait_for_timeout(1200)
             ok(text(pg, '#ra-km') == '77' and str(NOU.day) in text(pg, '#mapa-data') and str(NOU.day) in text(pg, '#e-data'), l + ': la zona porta la xifra i la data noves',
                [text(pg, s) for s in ('#ra-km', '#mapa-data', '#e-data')])
             ok(text(pg, '[data-avis-dada]') == '', l + ': cap avís de dada vella amb la zona nova', text(pg, '[data-avis-dada]'))
+            barra(pg, l + ' (' + TER + ')')
             pg.p.evaluate('(z) => window.obreZona(z)', TER)
             f = text(pg, '#fitxa-zona')
             ok('77 km²' in f and str(NOU.day) in text(pg, '#fz-data') and '· %d ' % VELL.day not in f, l + ': la fitxa de la zona, una sola data', f[:300])
@@ -217,6 +250,13 @@ def main():
             pg.p.wait_for_timeout(1200)
             v = str(AVUI['zones'][ALTRA]['km2'])
             ok(v in text(pg, '#ra-km') and dies_a(text(pg, '#mapa-data')) == [VELL] and ALTRA in text(pg, '#mapa-data'), l + ': una altra zona es queda amb la imatge sencera', (text(pg, '#ra-km'), text(pg, '#mapa-data')))
+            barra(pg, l + ' (' + ALTRA + ')')
+            tit = text(pg, '#resposta-curta .rc-v')
+            ok(not re.search(r': [A-ZÀ-Ú]', tit), l + ': després dels dos punts del titular, minúscula', tit)
+            tria(tot)
+            pg.p.wait_for_timeout(1200)
+            b = barra(pg, l + ' (tornar a tot)')
+            ok(b == b0, l + ': en tornar a tota l\'àrea, la barra torna a la seva xifra', (b0, b))
             ok(not errors, l + ': sense errors de JavaScript', errors)
             pg.ctx.close()
             zones(br, B, l, ara, cas())
@@ -226,6 +266,7 @@ def main():
             ok('77 km²' in t and str(NOU.day) in text(pg, '.dates') and 'undefined' not in t and 'NaN' not in t, l + ': el full de la zona diu el mateix', t[:300])
             pg.ctx.close()
         zones_casos(br, B, ara, cas())
+        solana(br, B, ara, cas())
         # Hidrologia: la zona porta la xifra i la data de la seva imatge i l'avís de dada vella la segueix
         for l in ('ca', 'es', 'en'):
             pg = Pagina(br, B, ('' if l == 'ca' else l + '/') + 'hidrologia.html', ara, dades={'dades/actual.json': a})
