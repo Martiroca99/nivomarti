@@ -47,7 +47,7 @@
       if (!ix.length) { throw new Error('buit'); }
       posa('informes', ix.map(function (i) {
         var mes = new Date(i.mes + '-15T12:00:00').toLocaleDateString(loc, { month: 'long', year: 'numeric' });
-        var sota = INF.km.replace('{0}', num(i.km2)).replace('{1}', diaMes(i.imatge)) + (i.revisat ? ' · ' + INF.rev.replace('{0}', diaMes(i.revisat)) : '');
+        var sota = (window.elsDies || String)(INF.km.replace('{0}', num(i.km2)).replace('{1}', diaMes(i.imatge)) + (i.revisat ? ' · ' + INF.rev.replace('{0}', diaMes(i.revisat)) : ''));
         return '<li translate="no"><strong>' + mes.charAt(0).toUpperCase() + mes.slice(1) + '<small>' + sota + '</small></strong>' +
           [lang].concat(['ca', 'es', 'en'].filter(function (l) { return l !== lang; })).map(function (l) {
             return '<a href="informes/neu-pirineu-' + i.mes + '_' + l + '.pdf?v=' + (i.revisat || i.publicat) + '" type="application/pdf" lang="' + l + '">PDF · ' + NOMS[l] + '</a>';

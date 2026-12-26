@@ -319,7 +319,7 @@
       var el = lloc.parentNode.querySelector('.canvi-xifra');
       if (!el) { el = document.createElement('span'); el.setAttribute('translate', 'no'); lloc.parentNode.insertBefore(el, abans || lloc.nextSibling); }
       el.className = 'canvi-xifra ' + (dif > 0 ? 'puja' : 'baixa');
-      el.innerHTML = FLETXA + '<span><b>' + signe(dif) + '\u00a0' + unitat + '</b> ' + X.des + ' <span class="cx-d">(' + X.img.replace('{0}', dataCurta(dAnt)) + ')</span></span>';
+      el.innerHTML = FLETXA + '<span><b>' + signe(dif) + '\u00a0' + unitat + '</b> ' + X.des + ' <span class="cx-d">(' + (window.elsDies || String)(X.img.replace('{0}', dataCurta(dAnt))) + ')</span></span>';
       return el;
     }
     function pinta(m) {

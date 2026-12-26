@@ -226,13 +226,14 @@ def compon(capa, noves, plens, cami):
     return p
 
 
-def blanques(capes):
+def blanques(capes, limits):
     """Les versions blanques de la capa (scripts/neu_blanca.py), a la carpeta de la regió."""
     import neu_blanca
     neu_blanca.ARREL = nr.REGIO
     b = neu_blanca.blanca(capes['neu'])
     if b:
         capes['neu_blanc'] = b
+        capes.update(neu_blanca.lluny(b, limits))
     for q in capes['neu_parts']:
         b = neu_blanca.blanca(q['fitxer'])
         if b:
@@ -306,7 +307,7 @@ def calcula(regio, c, actual, dates, estat):
         compon(general, noves, plens, os.path.join(nr.REGIO, capes['neu']))
         for q, p in zip(capes['neu_parts'], parts):
             compon(p, noves, plens, os.path.join(nr.REGIO, q['fitxer']))
-        blanques(capes)
+        blanques(capes, mapa['limits'])
         h = hashlib.md5()
         for f in sorted(os.listdir(D_EST)):
             with open(os.path.join(D_EST, f), 'rb') as g:
@@ -323,7 +324,7 @@ def calcula(regio, c, actual, dates, estat):
     sol = np.where(np.isin(c['zona'], [noms.index(n) + 1 for n in zones]), 0, plens).astype('uint8') if zones else plens
     for k in [general] + parts:
         compon(k, None, sol, os.path.join(nr.REGIO, k.rel))
-    blanques(mapa['capes'])
+    blanques(mapa['capes'], mapa['limits'])
     return zones, omplen, est
 
 

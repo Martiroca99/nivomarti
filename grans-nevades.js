@@ -73,7 +73,7 @@
   // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
   var COL = { atlantica: ['#1f6feb', '#5aa2ff'], mediterrania: ['#089b81', '#1fd6a8'], general: ['#3529e0', '#6468d6'], local: ['#89a5d2', '#b5c1e3'], fusio: ['#d5710b', '#f3bd16'] };
   function $(id) { return document.getElementById(id); }
-  function f() { var a = arguments, t = a[0]; for (var i = 1; i < a.length; i++) { t = t.split('{' + (i - 1) + '}').join(a[i]); } return t; }
+  function f() { var a = arguments, t = a[0]; for (var i = 1; i < a.length; i++) { t = t.split('{' + (i - 1) + '}').join(a[i]); } return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function col(c) { return COL[c][fosc() ? 1 : 0]; }
@@ -225,11 +225,11 @@
       p.textContent = f(L.regpeu, nf(100 * tot.atlantica / s), nf(100 * tot.mediterrania / s), nf(100 * tot.general / s), nf(100 * tot.local / s));
       p.setAttribute('translate', 'no');
     }
+    $('gn-reg-peu').classList.remove('gn-espera');
   }
 
-  function fitxa(e, desplaca) {
-    triat = e;
-    var el = $('gn-fitxa'), nev = e.tipus === 'nevada', c = classe(e), n = nev ? D.n.nevades : D.n.fusions;
+  function htmlFitxa(e, n) {
+    var nev = e.tipus === 'nevada';
     var r = e.rang === 1 ? (nev ? L.rang1n : L.rang1f) : f(nev ? L.rangn : L.rangf, rang(e.rang));
     var rt = e.rang_temporada === 1 ? f(L.temp1, nomTemp(e.temporada)) : f(L.temp, rang(e.rang_temporada), nomTemp(e.temporada));
     var zs = ZN.map(function (z, i) { var v = (e.zones_pct || {})[z]; return { n: ZC[LANG][i] || ZC.ca[i], v: v == null ? 0 : (nev ? v : -v) }; });
@@ -242,8 +242,7 @@
     var s2 = e.confirmat === 'sí' ? f(L.s2si, (e.s2_km2 > 0 ? '+' : '−') + nf(Math.abs(e.s2_km2)), dia(e.s2_abans), dia(e.s2_despres))
       : e.confirmat === 'no' ? f(L.s2no, (e.s2_km2 > 0 ? '+' : e.s2_km2 < 0 ? '−' : '') + nf(Math.abs(e.s2_km2)), dia(e.s2_abans), dia(e.s2_despres))
       : e.despres < '2017-11-07' ? L.s2pre : L.s2na;
-    el.style.setProperty('--c', col(c));
-    el.innerHTML = '<button type="button" class="gn-x" aria-label="' + esc(L.tanca) + '">×</button>' +
+    return '<button type="button" class="gn-x" aria-label="' + esc(L.tanca) + '">×</button>' +
       '<h4>' + esc((nev ? L.nevada : L.fus) + ' · ' + interval(e.inici, e.fi)) + '</h4>' +
       '<p><b>' + esc(f(nev ? L.guany : L.perdua, nf(e.km2), nf(e.km2_abans), nf(e.km2_despres))) + '</b></p>' +
       '<p class="gn-rang">' + esc(r) + ' (' + esc(nf(e.rang)) + '/' + esc(nf(n)) + ') · ' + esc(rt) + '</p>' +
@@ -256,8 +255,14 @@
       (meteo.length ? '<p class="gn-s2">' + esc(meteo.join(' · ')) + '.</p>' : '') +
       // Des del 2026-27 la sèrie és la corregida amb VIIRS (scripts/episodis.py, CORREGIDA_DES)
       '<p class="gn-s2">' + esc(apostrofa(f(L.obs, dia(e.abans), dia(e.despres)) + ' ' + s2).replace(/\.\./g, '.').replace(/MODIS/g, e.temporada >= 2026 ? L.dos : 'MODIS')) + '</p>';
+  }
+  function fitxa(e, desplaca) {
+    triat = e;
+    var el = $('gn-fitxa');
+    el.style.setProperty('--c', col(classe(e)));
+    el.innerHTML = htmlFitxa(e, e.tipus === 'nevada' ? D.n.nevades : D.n.fusions);
     el.setAttribute('translate', 'no');
-    el.hidden = false;
+    el.hidden = false; el.classList.remove('gn-espera');
     el.querySelector('.gn-x').addEventListener('click', function () { el.hidden = true; triat = null; pinta(); });
     pinta();
     if (desplaca && el.getBoundingClientRect().top > window.innerHeight - 80) { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
@@ -270,7 +275,7 @@
     var p = $('gn-titular');
     p.textContent = f(L.tit, nf(D.n.nevades), nf(D.n.fusions), interval(top.inici, top.fi), nf(top.km2),
       f(ult.confirmat === 'no' ? L.ultimano : L.ultima, ((ult.tipus === 'fusio' ? L.fus : L.nevada) + ' ' + interval(ult.inici, ult.fi)).replace(/^(\S+) /, function (m) { return m.toLowerCase(); }), (ult.tipus === 'fusio' ? '−' : '+') + nf(ult.km2) + '\u00a0km²'));
-    p.setAttribute('translate', 'no');
+    p.setAttribute('translate', 'no'); p.style.minHeight = '';
     var v = D.validacio, ne = v && v.nevades_estacions;
     if (v && v.nevades && ne) {
       var q = $('gn-validacio'), r5 = ne[v.gruix_cm + '_cm'] || {};
@@ -280,6 +285,11 @@
   }
 
   function engega() {
+    // El titular passa de la presentació a la conclusió, que pot fer una ratlla més: se'n mesura l'alçada amb un text igual de llarg
+    var tt = $('gn-titular'), abans = tt.innerHTML;
+    tt.textContent = f(L.tit, 287, 77, interval('2026-02-14', '2026-02-20'), '2.222', f(L.ultimano, L.nevada.toLowerCase() + ' ' + interval('2026-12-05', '2026-12-11'), '+223\u00a0km²'));
+    var alt = tt.offsetHeight;
+    tt.innerHTML = abans; tt.style.minHeight = alt + 'px';
     fetch('dades/episodis.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) {
       D = d;
       D.anys = Object.keys(d.temporades).map(Number).sort(function (a, b) { return a - b; });
@@ -289,19 +299,35 @@
         // Cada peça en una tasca pròpia: juntes aturaven el desplaçament 0,7 s en un mòbil modest
         triat = d.episodis[d.episodis.length - 1];   // l'últim episodi, obert
         (window.perPassos ? window.perPassos() : function (l) { l.forEach(function (p) { p(); }); })(
-          [function () { xips(); titular(); fitxa(triat, false); }, grafic, grafRegim]);
+          [function () { xipsColor(); titular(); fitxa(triat, false); }, grafic, grafRegim]);
         if (window.MutationObserver) {
           new MutationObserver(function () { if (graf) { xipsColor(); grafic(); grafRegim(); if (triat) { fitxa(triat, false); } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
         }
       };
       espera();
     }).catch(function () {
-      var el = $('gn-fitxa'); el.hidden = false;
+      $('gn-xips').innerHTML = $('gn-reg-peu').textContent = '';   // sense dades no hi ha res per filtrar ni cap conclusió
+      $('gn-reg-peu').classList.remove('gn-espera'); $('gn-titular').style.minHeight = '';
+      var el = $('gn-fitxa'); el.innerHTML = ''; el.hidden = false; el.classList.remove('gn-espera');
       if (window.avisError) { window.avisError(el, L.error); } else { el.textContent = L.error; }
     });
   }
   function xipsColor() { Array.prototype.forEach.call(document.querySelectorAll('#gn-xips [data-c]'), function (b) { var c = b.getAttribute('data-c'); b.style.setProperty('--c', col(c)); b.style.setProperty('--ct', colText(c)); }); }
 
+  // Mentre no arriben les dades es guarda el lloc del que s'hi escriurà: si no, la fitxa de l'últim episodi empenyia tota la
+  // resta de la pàgina avall. S'omple amb un episodi fictici INVISIBLE (visibility: hidden, tampoc no el llegeix cap lector de
+  // pantalla), amb els mateixos textos: així l'alçada surt bé amb la lletra de cada aparell. Una alçada fixa fallava fins a 96 px
+  function guardaLloc() {
+    var el = $('gn-fitxa'), p = $('gn-reg-peu'), pct = {};
+    ZN.forEach(function (z) { pct[z] = 8.8; });
+    el.innerHTML = htmlFitxa({ tipus: 'nevada', classe: 'atlantica', temporada: 2026, inici: '2026-12-05', fi: '2026-12-11', abans: '2026-12-04', despres: '2026-12-11',
+      km2: 223, km2_abans: 706, km2_despres: 929, zones: [ZN[0], ZN[2], ZN[5], ZN[3]], zones_pct: pct, neu_mm: 5.9, isoterma: 2230, confirmat: 'no', s2_abans: '2026-11-30', s2_despres: '2026-12-15', s2_km2: -353, rang: 175, rang_temporada: 2 }, 287);
+    p.textContent = f(L.regpeu, 28, 18, 48, 6);
+    [el, p].forEach(function (x) { x.classList.add('gn-espera'); x.setAttribute('translate', 'no'); });
+    el.hidden = false;
+    xips();
+  }
+  guardaLloc();
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); engega(); } }, { rootMargin: '1500px 0px' });
     io.observe(sec);

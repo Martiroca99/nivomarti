@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=4603d48a"></script>
+  <script src="i18n/en.js?v=0ea7883d"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -33,12 +33,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=9d31c02e">
+  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
-  <link rel="stylesheet" href="dades.css?v=36">
+  <link rel="stylesheet" href="dades.css?v=38">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/validacio.html#pagina", "url": "https://laneuenxifres.cat/en/validacio.html", "name": "Validation", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/validacio.html#molla"}, "description": "Validation of satellite-detected snow (Sentinel-2 and MODIS) against snow depth measured at XEMA weather stations: accuracy, kappa, F1, errors and limitations.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/validacio_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Validation", "item": "https://laneuenxifres.cat/en/validacio.html"}]}]}</script>
@@ -596,8 +596,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="xifres revela" aria-label="Main results" data-xifres>
     <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">correct: satellite and station say the same</span></div>
     <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">kappa: 0 is agreement by chance and 1, perfect agreement</span></div>
-    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">detection: of the days with snow at the station, how many the satellite sees it</span></div>
-    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">false alarms: of the days the satellite says snow, how many the station has none</span></div>
+    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">detection: share of the days with snow at the station on which the satellite sees it</span></div>
+    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">false alarms: share of the days the satellite says snow on which the station has none</span></div>
   </div>
 
   <h2 id="metode">How it was done</h2>
@@ -803,9 +803,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=214"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=218"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=17" defer></script>
+<script src="grafics.js?v=18" defer></script>
 <script src="validacio.js?v=39" defer></script>
 </body>
 </html>

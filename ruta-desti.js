@@ -363,7 +363,7 @@
       function carrega() { return qui === 'desti' ? carregaDestins() : carregaSortides(); }
       inp.addEventListener('focus', function () {
         carrega().then(function () { if (document.activeElement === inp) { busca(C); } }, function () { mostraAvis('No s\'han pogut carregar els llocs. Torna-ho a provar.'); });
-        if (window.innerWidth < 700 && inp.getBoundingClientRect().top > window.innerHeight * 0.35) {
+        if ((window.innerWidth < 700 || document.documentElement.classList.contains('app-mobil')) && inp.getBoundingClientRect().top > window.innerHeight * 0.35) {
           setTimeout(function () { inp.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250);   // que el teclat no tapi la llista
         }
       });

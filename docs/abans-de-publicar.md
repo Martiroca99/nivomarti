@@ -39,5 +39,6 @@ cap dels de la taula, però no veuen els errors nous: per això hi ha la llista.
 | «La zona més nevada», amb una altra zona tapada pels núvols | `prova_estats.py` |
 | La neu ballava i feia pampallugues en fer zoom al mapa (26 de desembre) | `prova_zoom_neu.py` |
 | En canviar de pestanya al mòbil, la pàgina es veia esborrada mig segon i el contingut feia un salt (26 de desembre) | `prova_canvi_pagina.py` |
+| «A la muntanya» baixava dues capes de neu, la portada les pintava sis vegades més grans del que es veu i Clima saltava en arribar les dades (26 de desembre) | `prova_carrega_neta.py` |
 
 Totes són a `.github/scripts/` i corren abans de cada publicació ([publicacio.md](publicacio.md)).

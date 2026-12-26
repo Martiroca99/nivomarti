@@ -40,7 +40,7 @@
   }[LANG] || null;
   if (!T) { return; }
   var H = 3600000, D = 24 * H;
-  function f(t, v) { return t.replace('{0}', v); }
+  function f(t, v) { t = t.replace('{0}', v); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   function el(tag, cl, t) { var e = document.createElement(tag); if (cl) { e.className = cl; } if (t != null) { e.textContent = t; } return e; }
   function json(u, ms) {
     var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, ms || 15000);

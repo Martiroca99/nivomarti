@@ -223,7 +223,7 @@ def recta_hiverns(X):
                 min=mn - marge, max=mx_ + marge, punts=punts)
 
 
-def esc_tanca(X, titol, sub, beats=5):
+def esc_tanca(X, titol, sub, beats=3):
     """Tancament, amb els límits de les zones: l'última foto si és neta; si no, el mapa Sentinel-2 mentre encara val, o el relleu."""
     d = X.ultima_foto
     if X.foto_neta(d) and d != X.D.img:
@@ -299,8 +299,10 @@ def h_nevada(X):
     la, lb = veines(L, a), veines(L, b)
     d, h = X.hora()
     fotos = [dies_enrere(X.ultima_foto, k) for k in range(dies, -1, -1)]
-    s = [esc('estacions', 6, bloc(xifra=[0, a['dif'], 'cm', '+'], sub='de gruix %s, a %s, en %s dies' % (lloc, alt, nombre(dies)), nota=nota_xema(X, dies)), cam_est(a), codis=[e['codi'] for e in la]),
-         esc_pelicula(X, fotos, I.variant(X.D, 'Així ho ha vist el satèl·lit', "%s dies, des de l'espai" % nombre(dies).capitalize(), 'Dia a dia, des del satèl·lit'))]
+    c = cam_est(a)
+    s = [esc('estacions', 4, bloc(I.variant(X.D, 'On ha pujat més la neu?', 'On ha crescut més el gruix de neu?', 'Quina estació ha guanyat més neu?'),
+                                  nota='Mira com canvia el gruix en %s dies.\nEstacions del Meteocat' % nombre(dies)), deriva(c), c, codis=[e['codi'] for e in la], pregunta=1),
+         esc('estacions', 5, bloc(xifra=[0, a['dif'], 'cm', '+'], sub='de gruix %s, a %s, en %s dies' % (lloc, alt, nombre(dies)), nota=nota_xema(X, dies)), c, codis=[e['codi'] for e in la])]
     lb_, altb = on(b)
     if B:
         t = bloc(xifra=[0, b['dif'], 'cm', '+'] if b['dif'] > 0 else [0, b['dif'], 'cm'], sub='%s, a %s:\ngairebé la mateixa altitud' % (lb_, altb), nota='De %d a %d cm, segons el sensor del Meteocat' % (b['abans'], b['ara']))
@@ -308,10 +310,13 @@ def h_nevada(X):
     else:
         t = bloc(xifra=[0, b['dif'], 'cm', '+'], sub='%s, a %s:\nel segon canvi més gran' % (lb_, altb), nota='De %d a %d cm, segons el sensor del Meteocat' % (b['abans'], b['ara']))
         frase = 'És on més ha pujat. El segon canvi més gran és %s (%s): %d cm.' % (lb_, altb, b['dif'])
-    s += [esc('estacions', 6, t, cam_est(b), codis=[e['codi'] for e in lb]), tanca(X)]
+    s += [esc('estacions', 5, t, cam_est(b), codis=[e['codi'] for e in lb])]
+    if any(X.foto_neta(f) for f in fotos[-3:]):       # si l'episodi acaba tapat, les fotos només ensenyen núvols
+        s.append(esc_pelicula(X, fotos, I.variant(X.D, 'Així ho ha vist el satèl·lit', "%s dies, des de l'espai" % nombre(dies).capitalize(), 'Dia a dia, des del satèl·lit')))
+    s.append(tanca(X))
     peu = ['El gruix de neu ha pujat %d cm %s (%s) en %s dies.' % (a['dif'], lloc, alt, nombre(dies)), frase,
            "És el canvi del gruix que mesura el sensor, no tota la neu que ha caigut: la neu nova s'assenta i el vent la mou.",
-           "Com l'has trobada, si hi has anat aquests dies?", font_xema(X) + ' ' + FONT_FOTO]
+           "Com l'has trobada, si hi has anat aquests dies?", font_xema(X) + (' ' + FONT_FOTO if any('dies' in e or 'dia' in e for e in s) else '')]
     return punts, 'nevada', s, la + lb, dies, peu, ('gruix', '#catalunya')
 
 
@@ -616,7 +621,7 @@ def candidates(X):
 
 def projecte(X, h, desti):
     _, clau, escenes, est, dies, peu, etq = h
-    t, falta = 0, max(0, 27 - sum(e['beats'] for e in escenes))      # 27 pulsacions = 21 segons
+    t, falta = 0, max(0, 19 - sum(e['beats'] for e in escenes))      # 19 pulsacions = 15 segons: de mitjana se'n miren 7 o 8
     for i in range(int(falta + .99)):
         escenes[i % (len(escenes) - 1)]['beats'] += 1
     for e in escenes:
@@ -655,7 +660,7 @@ def projecte(X, h, desti):
     pagina = open(os.path.join(mon.ARREL, 'xarxes', 'hf', 'escenes.html'), encoding='utf-8').read()
     open(os.path.join(desti, 'index.html'), 'w', encoding='utf-8').write(pagina.replace('<!-- DADES: les posa xarxes/hf/historia.py -->', '<script src="dades.js"></script>'))
     open(os.path.join(desti, 'dades.js'), 'w', encoding='utf-8').write('window.DADES=' + json.dumps(dades, ensure_ascii=False))
-    r = dict(nom=clau, clau=clau, imatge=X.D.img, portada_ms=round(min(1.95, escenes[0]['final'] * P - .5) * 1000) if escenes[0]['tipus'] != 'pelicula' else 400, durada=durada, musica=10 + X.D.n % 97, fotos=dfotos, text=text,
+    r = dict(nom=clau, clau=clau, imatge=X.D.img, portada_ms=round((min(1.95, escenes[0]['final'] * P - .5) if escenes[0]['tipus'] != 'pelicula' and 'pregunta' not in escenes[0] else escenes[0]['final'] * P - .5) * 1000), durada=durada, musica=10 + X.D.n % 97, fotos=dfotos, text=text,
              codis=[e['codis'][0] for e in escenes if e['tipus'] == 'estacions'],
              zona=next((e['zona'] for e in escenes if e.get('zona', '*') != '*'), None))
     if dades['s2']:

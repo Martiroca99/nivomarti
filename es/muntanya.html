@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=79dc6994"></script>
+  <script src="i18n/es.js?v=2368632e"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dónde hay nieve en el Pirineo: cumbres, rutas y estaciones</title>
@@ -34,12 +34,13 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
-  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
+  // La capa de neu del mapa (la mateixa que tria muntanya.js) es demana de seguida: quan el mapa es crea, ja hi és. Amb prioritat
+  // baixa, perquè no prengui la connexió als estils: amb la normal, la pàgina sortia 0,4 s més tard en un mòbil lent
   if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
+    var m = a.est && a.est.mapa || a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.fetchPriority = 'low'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=9d31c02e">
+  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/muntanya.html#pagina", "url": "https://laneuenxifres.cat/es/muntanya.html", "name": "En la montaña", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/muntanya.html#molla"}, "description": "Elige una cima, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes y webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "En la montaña", "item": "https://laneuenxifres.cat/es/muntanya.html"}]}]}</script>
@@ -694,7 +695,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="ruta-estat" id="ruta-estat" hidden></p>
   <div class="ruta-mapa" id="ruta-mapa"></div>
   <div id="ruta-res" hidden>
-    <div class="ruta-llegenda ruta-ll-mapa"><span><i style="background:#1d4ed8"></i>Nieve</span><span data-ll="clapes"><i style="background:#93c5fd"></i>Manchas de nieve</span><span><i style="background:#b08560"></i>Sin nieve</span><span data-ll="nuvol"><i style="background:#f4d561"></i>Nube: no se ve</span><span data-ll="fora"><i style="background:#8a94a6"></i>Fuera del ámbito</span><span class="ruta-ll-pend"><span>Pendiente</span><span><i class="q" style="background:#eac81e"></i>30–35°</span><span><i class="q" style="background:#f58c14"></i>35–40°</span><span><i class="q" style="background:#e12828"></i>40–45°</span><span><i class="q" style="background:#8c3cc8"></i>45° o més</span></span></div>
+    <div class="ruta-llegenda ruta-ll-mapa"><span><i style="background:#1d4ed8"></i>Nieve</span><span data-ll="clapes"><i style="background:#93c5fd"></i>Manchas de nieve</span><span><i style="background:#b08560"></i>Sin nieve</span><span data-ll="nuvol"><i style="background:#f4d561"></i>Nube: no se ve</span><span data-ll="fora"><i style="background:#8a94a6"></i>Fuera del ámbito</span><span class="ruta-ll-pend"><span>Pendiente</span><span><i class="q" style="background:#eac81e"></i>30–35°</span><span><i class="q" style="background:#f58c14"></i>35–40°</span><span><i class="q" style="background:#e12828"></i>40–45°</span><span><i class="q" style="background:#8c3cc8"></i>45° o más</span></span></div>
     <h3 class="m-h3" id="ruta-nom"></h3>
     <div class="estat">
       <div class="xifra"><span class="etiqueta">Distancia</span><span class="valor" id="ruta-dist">–</span><span class="detall" id="ruta-dist-d"></span></div>
@@ -869,28 +870,28 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=214"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=218"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=17" defer></script>
+<script src="grafics.js?v=18" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="punt.js?v=42" defer></script>
 <script src="terreny.js?v=4" defer></script>
-<script src="raco.js?v=23" defer></script>
+<script src="raco.js?v=24" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=3" defer></script>
 <script src="topo-net.js?v=2" defer></script>
-<script src="muntanya.js?v=104" defer></script>
+<script src="muntanya.js?v=106" defer></script>
 <script src="muntanya-seccions.js?v=43" defer></script>
 <script src="simulador.js?v=18" defer></script>
 <script src="ruta-analisi.js?v=4" defer></script>
 <script src="ruta-traca.js?v=9" defer></script>
-<script src="ruta-desti.js?v=13" defer></script>
+<script src="ruta-desti.js?v=14" defer></script>
 <script src="ruta-capes.js?v=5" defer></script>
-<script src="ruta.js?v=77" defer></script>
-<script src="fusio.js?v=12" defer></script>
-<script src="parcs.js?v=3" defer></script>
-<script src="sortida.js?v=31" defer></script>
+<script src="ruta.js?v=79" defer></script>
+<script src="fusio.js?v=13" defer></script>
+<script src="parcs.js?v=4" defer></script>
+<script src="sortida.js?v=32" defer></script>
 <script src="assistent.js?v=13" defer></script>
 <script src="camp.js?v=9" defer></script>
 <script src="targeta.js?v=31" defer></script>
