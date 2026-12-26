@@ -144,7 +144,7 @@
     @media (min-width: 1000px) { .dues-fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
     .dues-fonts > .resposta-dia { margin: 0; }
     .bloc-sat, .zones-avui { min-width: 0; padding: var(--esp-4); border-radius: var(--radi); background: var(--panell); --neu: var(--neu-panell); --neu-text: var(--neu-panell); }
-    .bloc-sat > h3, .zones-avui > h3 { margin: 0; font-size: 1.4rem; line-height: 1.15; }
+    .bloc-sat > h3, .zones-avui h3 { margin: 0; font-size: 1.4rem; line-height: 1.15; }
     .bloc-sat .xifra { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; }
     .bloc-sat .xifra .detall { display: block; margin-top: 2px; font-size: .85rem; color: var(--suau); }
     .bs-data > .etiqueta { display: inline; font-size: .95rem; color: var(--text); }
@@ -194,6 +194,11 @@
     /* Zona per zona */
     .zones-avui { margin: 0 0 var(--esp-3); }
     .zones-avui[hidden] { display: none; }
+    .zones-avui summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; position: relative; padding-right: 28px; list-style: none; cursor: pointer; }
+    .zones-avui summary::-webkit-details-marker { display: none; }
+    .zones-avui summary::after { content: ''; position: absolute; right: 6px; top: 9px; width: 8px; height: 8px; border: solid var(--neu-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .zones-avui [open] > summary::after { top: 13px; transform: rotate(225deg); }
+    .za-que { font-size: .85rem; color: var(--suau); }
     .za-taula { width: 100%; margin-top: var(--esp-2); border-collapse: collapse; font-size: .95rem; }
     .za-taula td { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .za-taula td b { white-space: nowrap; }
