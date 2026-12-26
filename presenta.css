@@ -85,7 +85,7 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 .pr-orients.orients b { font-size: 1.6em; margin-top: .1em; }
 
 /* 4. Respecte a l'habitual: el mateix color (dèficit en ambre, per sobre en blau verdós) que el requadre de la portada */
-.pr-hab { color: #fff; }
+.pr-hab { color: #fff; background: linear-gradient(135deg, #0b2a55, #164f9e 55%, #1f6feb); }
 .pr-hab.deficit { background: linear-gradient(135deg, #5a2f04, #a8590a 55%, #d18a12); }
 .pr-hab.superavit { background: linear-gradient(135deg, #0b3d4f, #0f7c8a 55%, #19a88f); }
 .pr-hab .pr-kicker { color: rgba(255, 255, 255, .8); }
