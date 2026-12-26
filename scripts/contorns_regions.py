@@ -22,7 +22,7 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUNTS = {
     'andorra': ((42.652, 1.575), (42.60, 1.29)),
     'arago': ((42.62, 0.02), (42.26, 0.80)),
-    'luchon-navarra': ((42.95, -0.10), (42.70, 0.78)),
+    'luchon-navarra': ((42.95, -0.10), (42.42, 0.88)),       # prou al sud perquè el botó no tapi les estacions de Luchon i de l'Aura
     'catalunya-nord-arieja': ((42.75, 1.75), (42.36, 1.2)),
 }
 

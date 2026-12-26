@@ -2999,13 +2999,13 @@ quanScripts(function () {
         a.href = cap; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase; if (r.punta) { a.style.setProperty('--punta', r.punta); }   // el nom accessible és el text que es veu
         a.addEventListener('mouseenter', sobre(true)); a.addEventListener('mouseleave', sobre(false));
         L.DomEvent.disableClickPropagation(a);
-        var boto = L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(mapaL);
+        var boto = L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(mapaL);
         // Si amb aquesta mida de mapa el lloc cau fora, o tan a la vora que el botó es tallaria o toparia amb els de dalt, el botó entra el que cal
         var mida = mapaL.getSize(), ample = a.offsetWidth, lloc = mapaL.latLngToContainerPoint(r.punt);
         if (ample && mida.x > ample + 20) {
           var part = ample * (parseFloat(getComputedStyle(a).getPropertyValue('--punta')) || 50) / 100;
           var dins = L.point(Math.max(part + 8, Math.min(mida.x - (ample - part) - 8, lloc.x)), Math.max(a.offsetHeight + 68, Math.min(mida.y - 34, lloc.y)));
-          if (!dins.equals(lloc)) { boto.setLatLng(mapaL.containerPointToLatLng(dins)); }
+          if (!dins.equals(lloc)) { r.punt = mapaL.containerPointToLatLng(dins); boto.setLatLng(r.punt); }
         }
       } }).addTo(mapaL).bringToBack();
       L.geoJSON(gj.linies || [], { interactive: false, style: function (f) { return { className: 'regio-linia' + (f.properties.retol ? '' : ' destaca') }; } }).addTo(mapaL);

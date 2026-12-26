@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import threading
+import time
 
 from playwright.sync_api import sync_playwright
 
@@ -234,6 +235,38 @@ def regions(br, base):
     p.close()
 
 
+# Una estació de cada racó on el botó «Pirineu català» podria caure, amb dades d'ara: (regió, nom, latitud, longitud)
+VEINES = [('luchon-navarra', n, a, o) for n, a, o in (('Le Mourtis', 42.911, .766), ('Superbagnères', 42.7705, .5763), ('Loudervielle', 42.802, .443), ('Val Louron', 42.7912, .388), ('Nistos', 42.94, .45), ('La Mongie', 42.909, .172))] \
+    + [('catalunya-nord-arieja', n, a, o) for n, a, o in (('Guzet', 42.787, 1.30), ('Ax · Saquet', 42.6742, 1.7913))] + [('', 'Cerler', 42.55, .55), ('', "Port Ainé", 42.42, 1.21)]
+
+
+def boto_catala(br, base):
+    """Al mapa d'una regió, el botó «Pirineu català» es llegeix sencer i no tapa cap estació de la regió (26-XII-2026: a la de
+    Luchon a Navarra, els números de cinc estacions li quedaven a sobre)."""
+    ara = int(time.time())
+    cos = json.dumps({'quan': ara, 'estacions': [{'codi': 'mf%d' % i, 'nom': n, 'alt': 1700, 'lat': a, 'lon': o, 'font': 'mf', 'manual': True, 'gruix': [[ara - 7200, 50]]} for i, (_, n, a, o) in enumerate(VEINES)]})
+    for r in ('luchon-navarra', 'catalunya-nord-arieja'):
+        for mida in ((320, 640), (390, 844), (1440, 900)):
+            p = pagina(br, base, r + '/index.html', mida, {'**/veines-ara/estacions.json*': lambda x: x.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=cos)})
+            p.evaluate("document.getElementById('mapa-neu').scrollIntoView({block: 'center'})")
+            try:
+                p.wait_for_function("document.querySelector('#mapa-int .regio-nom a') && [...document.querySelectorAll('#mapa-int .leaflet-marker-icon')].some(e => /^50/.test(e.textContent.trim()))", timeout=30000)
+            except Exception:
+                problemes.append('%s %d px: no surten el botó «Pirineu català» i les estacions' % (r, mida[0]))
+                p.close()
+                continue
+            p.wait_for_timeout(1200)
+            sobre, tapades = p.evaluate("""() => {
+              const a = document.querySelector('#mapa-int .regio-nom a'), b = a.getBoundingClientRect();
+              const mig = [.06, .2, .35, .5, .65, .8, .94].every(x => a.contains(document.elementFromPoint(b.left + b.width * x, b.top + b.height / 2)));
+              return [mig, [...document.querySelectorAll('#mapa-int .leaflet-marker-icon:not(.regio-nom)')].filter(e => { const q = e.getBoundingClientRect(), x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2;
+                return q.width && x > b.left - 6 && x < b.right + 6 && y > b.top - 6 && y < b.bottom + 6; }).map(e => e.title || e.getAttribute('aria-label') || e.textContent)]; }""")
+            ok(sobre, '%s %d px: el botó «Pirineu català» queda tapat' % (r, mida[0]))
+            dins = [t for t in tapades if any(q == r and n in t for q, n, _, _ in VEINES)]
+            ok(not dins, '%s %d px: el botó «Pirineu català» tapa %s' % (r, mida[0], ', '.join(dins)))
+            p.close()
+
+
 def hidrologia(br, base):
     p = pagina(br, base, 'hidrologia.html', canvis={'**/dades/zones.geojson*': lambda r: r.abort()})
     p.evaluate("document.getElementById('c-mapa').scrollIntoView()")
@@ -280,7 +313,7 @@ def main():
     base = 'http://127.0.0.1:%d/' % srv.server_port
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-        proves = (planificador, regions, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
+        proves = (planificador, regions, boto_catala, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
         for prova in [f for f in proves if not sys.argv[1:] or f.__name__ in sys.argv[1:]]:
             try:
                 prova(br, base)
