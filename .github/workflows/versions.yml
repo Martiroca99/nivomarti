@@ -104,6 +104,9 @@ jobs:
         run: python3 .github/scripts/prova_inici_neu.py
       - name: Altitud dels refugis
         run: python3 .github/scripts/prova_altitud_refugis.py
+      # Les fitxes de refugis i rutes: llistes de més a prop a més lluny, la mateixa xifra a tot arreu, i el traçat visible sobre la neu
+      - name: Llistes de refugis i rutes
+        run: python3 .github/scripts/prova_llistes.py
       # <regió>/index.html surt d'index.html: si es canvia un text o un bloc que el generador busca, s'ha de veure aquí
       - name: Andorra (dades i pàgina generada)
         run: python3 .github/scripts/prova_regions.py
