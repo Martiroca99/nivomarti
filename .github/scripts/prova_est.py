@@ -44,7 +44,7 @@ if e:
     for n, z in e['zones'].items():
         cal(z['pct_sense_dades'] <= est.MAX_TAPAT and z.get('perfil'), n + ': massa tapada o sense perfil')
     c, b = e['mapa']['capes'], actual['mapa']['capes']
-    noms = [c['neu'], c.get('neu_blanc')] + [p[k] for p in c['neu_parts'] for k in ('fitxer', 'blanc') if p.get(k)]
+    noms = [c['neu'], c.get('neu_blanc'), c.get('neu_lluny')] + [p[k] for p in c['neu_parts'] for k in ('fitxer', 'blanc') if p.get(k)]
     for f in filter(None, noms):
         cal(os.path.exists(os.path.join(ARREL, f)), 'falta ' + f)
     cal(e['mapa']['limits'] == actual['mapa']['limits'] and len(c['neu_parts']) == len(b['neu_parts']), 'límits o trossos diferents del mapa sencer')

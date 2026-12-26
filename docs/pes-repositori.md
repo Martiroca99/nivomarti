@@ -35,3 +35,6 @@ Abans d'afegir-n'hi una, cal comprovar que cap pàgina ni servei no en baixa res
 
 La foto del satèl·lit dels mapes (`img/foto-dia/`, `scripts/foto_dia.py`) fa 3,7 MB. Quan una zona té una imatge nova, només
 canvien les rajoles que la toquen. No s'ha de refer a mà si cap imatge no ha canviat.
+
+La neu reduïda que els mapes pinten de lluny (`mapa_neu_capa_lluny.webp`, `lluny()` a `scripts/neu_blanca.py`) fa entre 12 i 55 kB
+per regió, i se'n fa una de nova cada cop que canvia la capa de neu.
