@@ -60,6 +60,16 @@ ALT_CORREGIDA = {
     'Refugi del Cap del Rec': (1986, 1957),
     'Refugi de les Comes de Rubió': (1980, 1956),
     "Refugi Niu de l'Àliga": (2537, 2519),
+    'Refugi de Malniu': (2138, 2127),               # aquest i els dos de sota, amb la cota impresa al mapa 1:5.000 i el relleu de 30 m
+    "Refugi Serra d'Ensija": (2156, 2166),
+    'Refugi de Certascan': (2240, 2232),
+}
+
+# Noms d'OSM que no són els del Nomenclàtor de l'ICGC (comprovats el 26 de desembre del 2026). {nom d'OSM: el bo}
+NOM_CORREGIT = {
+    "Refugi Bassa d'Olles Era Piusa": "Refugi Bassa d'Oles Era Piusa",
+    "Refugi de Cortals de l'Ingla": "Refugi dels Cortals de l'Ingla",
+    'la Basseta': 'Refugi de la Basseta',
 }
 
 
@@ -113,7 +123,7 @@ def main():
             continue
         if slug:
             usats.add(slug)
-        refugis.append([nom, round(lat, 4), round(lon, 4), alt, WEB_CORREGIT.get(w, w), slug])
+        refugis.append([NOM_CORREGIT.get(nom, nom), round(lat, 4), round(lon, 4), alt, WEB_CORREGIT.get(w, w), slug])
     refugis.sort(key=lambda r: pla(r[0]))
     out = os.path.join(ARREL, 'dades', 'refugis.json')
     json.dump({'font': '© OpenStreetMap contributors (ODbL); predicció: Servei Meteorològic de Catalunya',

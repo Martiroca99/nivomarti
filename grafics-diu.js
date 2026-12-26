@@ -33,7 +33,7 @@
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': la cota més baixa va ser ' + (o.min.baix ? 'de *1.000' + NB + 'm o menys*' : 'cap als *' + n(o.min.cota) + NB + 'm*') + ', ' + e(o.min.data, true) + '.'; }
         var alt = function (c) { return c.baix ? '1.000' + NB + 'm o menys' : n(c.cota) + NB + 'm'; };
         if (!o.motiu) { return maj(e(o.data)) + (o.baix ? ', la neu cobria més de la meitat del terreny *ja des dels 1.000' + NB + 'm*.' : ', la neu cobria més de la meitat del terreny a partir dels *' + n(o.cota) + NB + 'm*.'); }
-        return maj(e(o.data)) + ' *no hi havia cota de neu*: ' + { gairebe: 'gairebé no hi havia neu', mai: 'la neu no cobria la meitat del terreny a cap altitud', clapes: 'la neu només cobria la meitat del terreny en algunes altituds' }[o.motiu] + '.' +
+        return maj(e(o.data)) + (o.fins ? ' *no hi havia una cota de neu clara*: la neu no cobria més de la meitat del terreny fins als ' + n(o.fins) + NB + 'm' : ' *no hi havia cota de neu*: ' + { gairebe: 'gairebé no hi havia neu', mai: 'la neu no cobria la meitat del terreny a cap altitud', clapes: 'la neu només cobria la meitat del terreny en algunes altituds' }[o.motiu]) + '.' +
           (o.ultima ? " L'última que es va poder mesurar: " + alt(o.ultima) + ', ' + e(o.ultima.data) + '.' : '');
       },
       perfil: function (o, n, e) {
@@ -64,7 +64,7 @@
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': la cota más baja estuvo ' + (o.min.baix ? 'a *1.000' + NB + 'm o menos*' : 'hacia los *' + n(o.min.cota) + NB + 'm*') + ', ' + e(o.min.data, true) + '.'; }
         var alt = function (c) { return c.baix ? '1.000' + NB + 'm o menos' : n(c.cota) + NB + 'm'; };
         if (!o.motiu) { return maj(e(o.data)) + (o.baix ? ', la nieve cubría más de la mitad del terreno *ya desde los 1.000' + NB + 'm*.' : ', la nieve cubría más de la mitad del terreno a partir de los *' + n(o.cota) + NB + 'm*.'); }
-        return maj(e(o.data)) + ' *no había cota de nieve*: ' + { gairebe: 'casi no había nieve', mai: 'la nieve no cubría la mitad del terreno a ninguna altitud', clapes: 'la nieve solo cubría la mitad del terreno en algunas altitudes' }[o.motiu] + '.' +
+        return maj(e(o.data)) + (o.fins ? ' *no había una cota de nieve clara*: la nieve no cubría más de la mitad del terreno hasta los ' + n(o.fins) + NB + 'm' : ' *no había cota de nieve*: ' + { gairebe: 'casi no había nieve', mai: 'la nieve no cubría la mitad del terreno a ninguna altitud', clapes: 'la nieve solo cubría la mitad del terreno en algunas altitudes' }[o.motiu]) + '.' +
           (o.ultima ? ' La última que se pudo medir: ' + alt(o.ultima) + ', ' + e(o.ultima.data) + '.' : '');
       },
       perfil: function (o, n, e) {
@@ -95,7 +95,7 @@
         if (!o.enCurs) { return 'Season ' + o.temp + ': the lowest snow line was ' + (o.min.baix ? 'at *' + n(1000) + NB + 'm or below*' : 'around *' + n(o.min.cota) + NB + 'm*') + ', ' + e(o.min.data, true) + '.'; }
         var alt = function (c) { return c.baix ? n(1000) + NB + 'm or below' : n(c.cota) + NB + 'm'; };
         if (!o.motiu) { return maj(e(o.data)) + (o.baix ? ', snow covered more than half of the terrain *from ' + n(1000) + NB + 'm upwards*.' : ', snow covered more than half of the terrain above *' + n(o.cota) + NB + 'm*.'); }
-        return maj(e(o.data)) + ' *there was no snow line*: ' + { gairebe: 'there was almost no snow', mai: 'snow did not cover half of the terrain at any altitude', clapes: 'snow covered half of the terrain only at some altitudes' }[o.motiu] + '.' +
+        return maj(e(o.data)) + (o.fins ? ' *there was no clear snow line*: snow did not cover more than half of the terrain below ' + n(o.fins) + NB + 'm' : ' *there was no snow line*: ' + { gairebe: 'there was almost no snow', mai: 'snow did not cover half of the terrain at any altitude', clapes: 'snow covered half of the terrain only at some altitudes' }[o.motiu]) + '.' +
           (o.ultima ? ' The last one that could be measured: ' + alt(o.ultima) + ', ' + e(o.ultima.data) + '.' : '');
       },
       perfil: function (o, n, e) {
