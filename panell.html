@@ -164,7 +164,9 @@
         '<b>Allaus</b>: el grau més alt de cada zona al BPA vigent de l\'ICGC (bpa.icgc.cat), que mana sempre; zones d\'allaus al Geoíndex de l\'ICGC. <b>Previsió</b>: la del Meteocat (meteomuntanya.cat); aquí no en fem.',
         '<b>Aigua</b> <span class="beta">BETA</span>: Sentinel-2 + gruix XEMA, estimació setmanal no validada en volum; només l\'ordre de magnitud.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Dades CC BY 4.0.', error: 'No s\'han pogut carregar les dades del panell.',
+      nouEst: '<b>Imatge més nova a l\'est, del {0}:</b>', nouEstT: 'A la taula, totes les zones porten la mateixa imatge que el total.',
       edat: { vella: '<b>Dada {0}, de fa {1} dies.</b> És l\'última imatge clara que tenim. Des d\'aleshores la neu pot haver canviat molt.',
+        vellaTot: '<b>Dada {0}, de fa {1} dies.</b> És l\'última imatge clara de tot el Pirineu. Des d\'aleshores la neu pot haver canviat molt.',
         fora: '<b>Fora de temporada.</b> El seguiment diari va de l\'1 de novembre a l\'1 de juny. Les xifres del satèl·lit són {0}, no d\'avui.' } },
     es: { fonts: /* credits:es s2 xema icgc-info */ 'Fuentes: contiene datos modificados de Copernicus Sentinel 2017–2026 · Servei Meteorològic de Catalunya (XEMA) · Institut Cartogràfic i Geològic de Catalunya (ICGC)', marca: 'La nieve en cifras', sub: 'Panel técnico · Pirineo de Cataluña', imatge: 'Imagen Sentinel-2 del {0}', fet: 'Generado el {0}, {1}\u00a0h (hora peninsular)', desa: 'Guardar en PDF', torna: '← La nieve en cifras',
       posD: 'de más a menos nieve', k: { sup: 'Superficie nevada', pos: 'Posición entre temporadas', hab: 'Respecto a lo habitual', cota: 'Cota de nieve (50\u00a0%)', inici: 'Dónde empieza la nieve (20\u00a0%)', allaus: 'Peligro de aludes hoy', prev: 'Nieve nueva, 72\u00a0h', xema: 'Espesor máximo XEMA', aigua: 'Agua en la nieve' },
@@ -186,7 +188,9 @@
         '<b>Aludes</b>: el grado más alto de cada zona en el BPA vigente del ICGC (bpa.icgc.cat), que manda siempre; zonas de aludes en el Geoíndex del ICGC. <b>Previsión</b>: la del Meteocat (meteomuntanya.cat); aquí no la hacemos.',
         '<b>Agua</b> <span class="beta">BETA</span>: Sentinel-2 + espesor XEMA, estimación semanal no validada en volumen; solo el orden de magnitud.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Datos CC BY 4.0.', error: 'No se han podido cargar los datos del panel.',
+      nouEst: '<b>Imagen más reciente en el este, del {0}:</b>', nouEstT: 'En la tabla, todas las zonas llevan la misma imagen que el total.',
       edat: { vella: '<b>Dato del {0}, de hace {1} días.</b> Es la última imagen despejada que tenemos. Desde entonces la nieve puede haber cambiado mucho.',
+        vellaTot: '<b>Dato del {0}, de hace {1} días.</b> Es la última imagen despejada de todo el Pirineo. Desde entonces la nieve puede haber cambiado mucho.',
         fora: '<b>Fuera de temporada.</b> El seguimiento diario va del 1 de noviembre al 1 de junio. Las cifras del satélite son del {0}, no de hoy.' } },
     en: { fonts: /* credits:en s2 xema icgc-info */ 'Sources: contains modified Copernicus Sentinel data 2017–2026 · Catalan Meteorological Service (XEMA) · Institut Cartogràfic i Geològic de Catalunya (ICGC)', marca: 'Snow in Numbers', sub: 'Technical panel · Catalan Pyrenees', imatge: 'Sentinel-2 image from {0}', fet: 'Generated on {0}, {1} (Catalan time)', desa: 'Save as PDF', torna: '← Snow in Numbers',
       posD: 'most to least snow', k: { sup: 'Snow-covered area', pos: 'Rank among seasons', hab: 'Compared with normal', cota: 'Snow line (50\u00a0%)', inici: 'Where snow starts (20\u00a0%)', allaus: 'Avalanche danger', prev: 'New snow, 72\u00a0h', xema: 'Max XEMA snow depth', aigua: 'Water in the snow' },
@@ -208,7 +212,9 @@
         '<b>Avalanches</b>: the highest level for each zone in the current ICGC bulletin (bpa.icgc.cat), which always prevails; avalanche zones in the ICGC Geoíndex. <b>Forecast</b>: use Meteocat\'s (meteomuntanya.cat); we do not make one.',
         '<b>Water</b> <span class="beta">BETA</span>: Sentinel-2 + XEMA depth, weekly estimate not validated in volume; order of magnitude only.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Data CC BY 4.0.', error: 'The panel data could not be loaded.',
+      nouEst: '<b>Newer image in the east, from {0}:</b>', nouEstT: 'In the table, every zone uses the same image as the total.',
       edat: { vella: '<b>Data from {0}, {1} days ago.</b> This is the latest clear image we have. The snow may have changed a lot since then.',
+        vellaTot: '<b>Data from {0}, {1} days ago.</b> This is the latest clear image of the whole Pyrenees. The snow may have changed a lot since then.',
         fora: '<b>Out of season.</b> Daily monitoring runs from 1 November to 1 June. The satellite figures are from {0}, not from today.' } }
   }[L];
 
@@ -322,10 +328,10 @@
     return h && !h.poca && { r: h.r, km: h.valor, jud: neuS2.judici(h.r, h.terc), rang: h.rang, n: h.vals.length };
   }
   // Dada de més de 10 dies: la mateixa regla i els mateixos textos que comu.js (window.estatDada i avisDada). Si canvia allà, canvia aquí.
-  function edat(im, dies) {
+  function edat(im, dies, nouEst) {
     if (dies <= CONF.diesMitjana) { return ''; }
     var md = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(5);
-    var t = T.edat[md > '06-01' && md < '11-01' ? 'fora' : 'vella'];
+    var t = T.edat[md > '06-01' && md < '11-01' ? 'fora' : nouEst ? 'vellaTot' : 'vella'];
     var d = dt(im, true), del = L === 'ca' ? (/^(1|11) /.test(d) ? 'de l\'' : 'del ') + d : d;
     return '<p class="edat" role="status">' + fw(t, del, dies) + '</p>';
   }
@@ -527,12 +533,19 @@
       ['N', 'E', 'S', 'O'].map(function (o) { return '<th>' + T.or[o] + '</th>'; }).join('') + '<th class="sep">' + T.c.allaus + '</th><th class="sep">' + T.c.est + '</th><th>' + T.c.gmax + '</th><th class="sep">' + T.c.hm3 + '</th></tr></thead><tbody role="rowgroup">' +
       fila(TOT, null) + ZONES.map(function (z, k) { return fila(z[0], k); }).join('') + '</tbody></table>';
 
+    // Zones de l'est amb una imatge més nova (act.est): a la taula totes van amb la imatge del total; la xifra nova, a sota, amb el seu dia
+    var nou = act.est && act.est.zones && act.est.data > im ? ZONES.map(function (z, k) {
+      var q = act.est.zones[z[0]];
+      return q && q.neu_est_ha != null ? '<a class="full-z" title="' + T.fullZ + '" href="?zona=' + SLUGS[k] + '&amp;idioma=' + L + '">' + curt(k) + '</a> ' + kmNeu(q.neu_est_ha / 100) + '\u00a0km² (' + pctNevat(q) + '\u00a0%)' : '';
+    }).filter(Boolean).join(' · ') : '';
+    if (nou) { taula += '<p class="peu nou-est">' + fw(T.nouEst, dt(act.est.data)) + ' ' + nou + '. ' + T.nouEstT + '</p>'; }
+
     var mapa = act.mapa && act.mapa.capes && act.mapa.data === im ? '<div class="mapa-neu"><img src="' + act.mapa.capes.neu + '?v=' + encodeURIComponent(im) + '" alt="">' + zonesSvg(geo, act.mapa.limits) + '</div>' : '';
     var ara = new Date();
     var fet = fw(T.fet, ara.toLocaleDateString(LOCD, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }), ara.toLocaleTimeString(LOCD, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }));
     var cT = conf[TOT];
     $('fulls').innerHTML = '<section class="full">' +
-      '<div class="cap"><h1 class="marca">' + T.marca + '<small>' + T.sub + '</small></h1><div class="dates"><b>' + fw(T.imatge, dt(im, true)) + '</b> <span class="conf ' + cT.nivell + '">' + T.c.conf + ' ' + T.conf[cT.nivell] + '</span><br>' + fet + '</div></div>' + edat(im, cT.dies) +
+      '<div class="cap"><h1 class="marca">' + T.marca + '<small>' + T.sub + '</small></h1><div class="dates"><b>' + fw(T.imatge, dt(im, true)) + '</b> <span class="conf ' + cT.nivell + '">' + T.c.conf + ' ' + T.conf[cT.nivell] + '</span><br>' + fet + '</div></div>' + edat(im, cT.dies, nou) +
       '<div class="xifres">' + xifres + '</div>' + taula +
       '<div class="baix-sota"><div><h2>' + T.mapa + '</h2>' + mapa + '<p class="peu">' + T.mapaPeu + '</p><h2 class="h-notes" style="margin-top:5px">' + T.notes + '</h2><div class="notes">' + T.notesTxt.slice(0, 2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' +
         '<div><h2>' + T.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + T.estPeu + '</p>' + '<div class="notes" style="margin-top:4px">' + T.notesTxt.slice(2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' + '</div>' +
