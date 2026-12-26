@@ -250,15 +250,15 @@
         if (nomesAhir) { return; }
         dades.seques = {};
         // Les zones de l'est, des de la seva imatge. Amb una de fa menys de 36 hores no es diu res
-        var est = a.est && a.est.zones, iniE = est && new Date(a.est.data + 'T11:00:00Z').getTime();
-        dades.estNova = !!est && Date.now() - iniE < 1.5 * 86400000;
+        var zEst = a.est && a.est.zones, iniE = zEst && new Date(a.est.data + 'T11:00:00Z').getTime();
+        dades.estNova = !!zEst && Date.now() - iniE < 1.5 * 86400000;
         est.forEach(function (e) {
           var s = netejaGruix(per[e.codi_estacio] || []);
           if (s.length < 4 || s[0].x - ini.getTime() > 12 * 3600000 || Date.now() - s[s.length - 1].x > 12 * 3600000) { return; }
           var p0 = s[0].y, p1 = s[s.length - 1].y;
           var zE = zonaDe(gj, Number(e.latitud), Number(e.longitud));
           if (p0 < 1 && p1 < 1) { dades.seques[zE] = true; return; }   // sense neu ni abans ni ara: no compta a la mediana, però l'estació funciona
-          var pE = est && est[zE] ? s.filter(function (q) { return q.x >= iniE; })[0] : null;
+          var pE = zEst && zEst[zE] ? s.filter(function (q) { return q.x >= iniE; })[0] : null;
           canvis.push({ nom: nomEstacio(e), d: Math.round(p1 - p0), dEst: pE && pE.x - iniE < 12 * 3600000 ? Math.round(p1 - pE.y) : null, zona: zE });
         });
         dades.canvis = canvis; pintaDesDe();
