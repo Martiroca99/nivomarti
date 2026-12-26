@@ -840,11 +840,11 @@ def jsonld_breadcrumb(l, carpeta, nom, url):
 # amb la xifra a baix. Només al mode app del mòbil en vertical (a l'ordinador la capçalera no canvia i la foto no es baixa:
 # la imatge és loading=lazy dins d'un element amagat). CSS en línia: la pàgina es fa cada dia i no depèn d'estil.css?v=.
 FOTO_T = {
-    'ca': {'font': 'Imatge Sentinel-2 en color real', 'del': 'del', 'vella': "l'última sense núvols al cim; xifres del {0}",
+    'ca': {'font': 'Imatge Sentinel-2 en color real', 'del': 'del', 'vella': 'les xifres són del {0}',
            'expl': 'de terreny nevat entre {0} i {1}\u00a0m ({2})', 'local': ' i al voltant del cim', 'mes': 'Totes les dades', 'alt': 'Imatge Sentinel-2 en color real de {0}, {1}'},
-    'es': {'font': 'Imagen Sentinel-2 en color real', 'del': 'del', 'vella': 'la última sin nubes en la cima; cifras del {0}',
+    'es': {'font': 'Imagen Sentinel-2 en color real', 'del': 'del', 'vella': 'las cifras son del {0}',
            'expl': 'de terreno nevado entre {0} y {1}\u00a0m ({2})', 'local': ' y alrededor de la cima', 'mes': 'Todos los datos', 'alt': 'Imagen Sentinel-2 en color real de {0}, {1}'},
-    'en': {'font': 'Sentinel-2 true-colour image', 'del': 'of', 'vella': 'the latest cloud-free one at the summit; figures from {0}',
+    'en': {'font': 'Sentinel-2 true-colour image', 'del': 'of', 'vella': 'the figures are from {0}',
            'expl': 'snow-covered ground between {0} and {1}\u00a0m ({2})', 'local': ' and around the summit', 'mes': 'All the data', 'alt': 'Sentinel-2 true-colour image of {0}, {1}'},
 }
 
