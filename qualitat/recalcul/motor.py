@@ -138,11 +138,12 @@ def capes_fixes(cau=None):
 
 
 # ---------------------------------------------------------------- imatges
-def escenes_l2a(data, tessela):
+def escenes_l2a(data, tessela, fus=None):
     a, m, d = data.split('-')
-    prefix = 'sentinel-s2-l2a-cogs/%s/T/%s/%s/%d/' % (FUS, tessela, a, int(m))
+    fus = fus or FUS
+    prefix = 'sentinel-s2-l2a-cogs/%s/T/%s/%s/%d/' % (fus, tessela, a, int(m))
     xml = baixa(AWS + '?list-type=2&delimiter=/&prefix=' + urllib.parse.quote(prefix)).decode()
-    ids = sorted(set(re.findall(r'/(S2[A-Z]_%sT%s_%s%s%s_\d+_L2A)/' % (FUS, tessela, a, m, d), xml)))
+    ids = sorted(set(re.findall(r'/(S2[A-Z]_%sT%s_%s%s%s_\d+_L2A)/' % (fus, tessela, a, m, d), xml)))
     return [(i[2], AWS + prefix + i + '/') for i in ids]
 
 
@@ -171,12 +172,12 @@ def primera_versio(carpetes):
     return [(safe, v) for (p, v), trossos in out.items() if v == primera[p] for _, safe in sorted(trossos)]
 
 
-def escenes_l1c(data, tessela):
+def escenes_l1c(data, tessela, fus=None):
     """Satèl·lit, bandes de cada escena i el valor que cal restar als números (1000 des de la versió 04.00).
     Un satèl·lit hi surt més d'una vegada si la seva passada està repartida en trossos: qui ho llegeix els ha d'ajuntar."""
-    dia, r = data.replace('-', ''), []
+    dia, r, fus = data.replace('-', ''), [], fus or FUS
     for sat in 'ABCD':
-        p = 'tiles/%s/T/%s/S2%s_MSIL1C_%sT' % (FUS, tessela, sat, dia)
+        p = 'tiles/%s/T/%s/S2%s_MSIL1C_%sT' % (fus, tessela, sat, dia)
         carpetes = [x for x in llista_gcs(prefix=p, delimiter='/')[0] if not ORBITES or x.split('_')[4] in ORBITES]
         for safe, versio in primera_versio(carpetes):
             for g in llista_gcs(prefix=safe + 'GRANULE/', delimiter='/')[0]:

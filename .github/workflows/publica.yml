@@ -19,6 +19,7 @@ on:
       - "Informe mensual en PDF"
       - "Neu diària MODIS"
       - "Neu d'Andorra"
+      - "Foto del satèl·lit"
       - "Observacions de camp"
       - "Pistes d'esquí (OpenStreetMap)"
       - "Qualitat dels productes"

@@ -60,6 +60,11 @@ jobs:
         run: |
           pip install -q -c requirements.txt pillow numpy
           python3 .github/scripts/prova_est.py
+      # La foto de Sentinel-2 dels mapes (scripts/foto_dia.py): totes les zones, sense negre ni vores rectes
+      - name: Foto del satèl·lit dels mapes
+        run: |
+          pip install -q -c requirements.txt pillow numpy rasterio scipy
+          python3 .github/scripts/prova_foto_dia.py --dades
       # Si dos vessants empaten, el text d'una ruta no pot canviar a l'atzar
       - name: Vessants drets de les rutes
         run: |
