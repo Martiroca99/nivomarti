@@ -5,12 +5,20 @@ dades/cims.json: [[nom, lat, lon, altitud_o_null], ...], ordenat per altitud, no
 relleu de 30 m (dades/relleu, on la vista 3D pot dibuixar). Nom: l'oficial de l'etiqueta name (en la
 llengua del lloc: català, aranès o castellà a l'Aragó); name:ca només si no n'hi ha. Les dades són
 © OpenStreetMap contributors (ODbL). S'executa a mà (workflow cims.yml); els cims no canvien.
+
+  python scripts/cims_osm.py --regions    # els de les altres regions (Aragó, de Luchon a Navarra, Catalunya Nord i Arieja)
+
+va a dades/cims_regions.json, amb el mateix format: només el llegeix el mapa 3D. No s'afegeixen a cims.json perquè el
+planificador de rutes, les fitxes i el cercador en treuen els llocs del Pirineu català. Només els d'altitud coneguda i de
+COTA_REGIONS m en amunt (els altres el mapa no els pinta), i sense els que ja són a cims.json.
 """
 import json, os, re, sys, time, urllib.parse, urllib.request
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAIXA = (42.05, 0.55, 42.95, 2.50)   # sud, oest, nord, est (una mica més gran que el mapa de neu)
-CONSULTA = '[out:json][timeout:120];node["natural"="peak"]["name"](%s,%s,%s,%s);out body;' % CAIXA
+CAIXA_REGIONS = (42.30, -1.45, 43.25, 2.80)
+COTA_REGIONS = 1200                  # com cimsGeo de neu3d.js
+CONSULTA = '[out:json][timeout:120];node["natural"="peak"]["name"](%s,%s,%s,%s);out body;'
 SERVIDORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 
 
@@ -33,8 +41,8 @@ def altitud(t):
     return int(m.group(1)) if m else None
 
 
-def baixa():
-    dades = urllib.parse.urlencode({'data': CONSULTA}).encode()
+def baixa(caixa=CAIXA):
+    dades = urllib.parse.urlencode({'data': CONSULTA % caixa}).encode()
     for intent in range(3):
         for s in SERVIDORS:
             try:
@@ -46,8 +54,8 @@ def baixa():
     raise SystemExit('Overpass no respon')
 
 
-def dins_relleu():
-    idx = json.load(open(os.path.join(ARREL, 'dades', 'relleu', 'index.json'), encoding='utf-8'))
+def dins_relleu(carpeta=''):
+    idx = json.load(open(os.path.join(ARREL, 'dades', 'relleu', carpeta, 'index.json'), encoding='utf-8'))
     peces, P = set(idx['peces']), idx['peca']
 
     def dins(lat, lon):
@@ -57,9 +65,7 @@ def dins_relleu():
     return dins
 
 
-def main():
-    els = baixa()['elements']
-    dins = dins_relleu()
+def tria(els, dins):
     cims, vist = [], set()
     for e in els:
         t = e.get('tags', {})
@@ -71,13 +77,25 @@ def main():
             continue
         vist.add(clau)
         cims.append([nom, round(e['lat'], 4), round(e['lon'], 4), corregeix(nom, altitud(t))])
-    cims.sort(key=lambda c: -(c[3] or 0))
-    out = os.path.join(ARREL, 'dades', 'cims.json')
-    json.dump({'font': '© OpenStreetMap contributors (ODbL)', 'cims': cims}, open(out, 'w', encoding='utf-8'),
-              ensure_ascii=False, separators=(',', ':'))
-    print(len(cims), 'cims;', sum(1 for c in cims if c[3]), 'amb altitud')
+    return sorted(cims, key=lambda c: -(c[3] or 0))
+
+
+def desa(nom, cims):
+    with open(os.path.join(ARREL, 'dades', nom), 'w', encoding='utf-8') as f:
+        json.dump({'font': '© OpenStreetMap contributors (ODbL)', 'cims': cims}, f, ensure_ascii=False, separators=(',', ':'))
+    print(nom + ':', len(cims), 'cims;', sum(1 for c in cims if c[3]), 'amb altitud')
+
+
+def main():
+    if '--regions' not in sys.argv:
+        desa('cims.json', tria(baixa()['elements'], dins_relleu()))
+        return
+    with open(os.path.join(ARREL, 'dades', 'cims.json'), encoding='utf-8') as f:
+        catalans = {(round(c[1], 3), round(c[2], 3)) for c in json.load(f)['cims']}
+    peces = [dins_relleu('regions'), dins_relleu('oest')]
+    cims = tria(baixa(CAIXA_REGIONS)['elements'], lambda la, lo: any(d(la, lo) for d in peces))
+    desa('cims_regions.json', [c for c in cims if (c[3] or 0) >= COTA_REGIONS and (round(c[1], 3), round(c[2], 3)) not in catalans])
 
 
 if __name__ == '__main__':
     main()
-
