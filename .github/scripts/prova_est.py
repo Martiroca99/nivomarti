@@ -86,6 +86,9 @@ if e and le and le['data'] == e['data'] and ll['data'] == actual['data']:
             cal(c['data'] == e['data'] and '%d de desembre' % int(e['data'][8:]) in pag if e['data'][5:7] == '12' else True, '%s/%s: la pàgina no diu la data' % (k, i))
             pct = c.get('pct', b.get('pct'))
             cal(pct is None or re.search(r'\b%d(\s|&nbsp;|<[^>]*>)*%%' % pct, pag), '%s/%s: la pàgina no diu %s %%' % (k, i, pct))
+    # La foto de cada cim (scripts/foto_cims.py) no pot ser més nova que la imatge de les seves xifres
+    for i, g in json.load(open(os.path.join(ARREL, 'dades', 'cims_foto.json'), encoding='utf-8')).items():
+        cal(i not in ll['cims'] or not g.get('data') or g['data'] <= (le['cims'].get(i) or {}).get('data', ll['data']), i + ': la foto és més nova que les xifres')
 if mal:
     print('MALAMENT:\n- ' + '\n- '.join(mal))
     sys.exit(1)
