@@ -283,6 +283,22 @@ def mapa_regions(br, base):
             p.close()
 
 
+def punt_vei(br, base):
+    """Un punt tocat en una altra regió porta la data de la imatge d'allà (la de l'est, si la zona en té una de més nova) i la font
+    d'allaus del seu territori, no la de la pàgina."""
+    p = pagina(br, base, 'catalunya-nord-arieja/index.html', (390, 844))
+    p.evaluate("document.getElementById('mapa-neu').scrollIntoView({block: 'center'})")
+    p.wait_for_function('window.regionsNeu && window.Punt', timeout=30000)
+    cat = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
+    est = cat.get('est') or {}
+    for lloc, lat, lon, zona, font in (('Puigmal', 42.36, 2.13, 'Ter - Freser', 'icgc'), ('nord d\'Andorra', 42.60, 1.50, None, 'meteo.ad')):
+        data, html = p.evaluate('([a, o]) => Punt.info(a, o).then(q => [q.data, Punt.html(q)])', [lat, lon])
+        vol = json.load(open(os.path.join(ARREL, 'andorra', 'dades', 'actual.json'), encoding='utf-8'))['mapa']['data'] if not zona else est['data'] if zona in est.get('zones', {}) else cat['mapa']['data']
+        ok(data == vol, 'punt a %s des de la Catalunya Nord: diu la imatge del %s i és la del %s' % (lloc, data, vol))
+        ok(font in html and 'meteofrance' not in html, 'punt a %s des de la Catalunya Nord: no porta la font d\'allaus d\'allà' % lloc)
+    p.close()
+
+
 def hidrologia(br, base):
     p = pagina(br, base, 'hidrologia.html', canvis={'**/dades/zones.geojson*': lambda r: r.abort()})
     p.evaluate("document.getElementById('c-mapa').scrollIntoView()")
@@ -329,7 +345,7 @@ def main():
     base = 'http://127.0.0.1:%d/' % srv.server_port
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-        proves = (planificador, regions, mapa_regions, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
+        proves = (planificador, regions, mapa_regions, punt_vei, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
         for prova in [f for f in proves if not sys.argv[1:] or f.__name__ in sys.argv[1:]]:
             try:
                 prova(br, base)
