@@ -592,8 +592,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="xifres revela" aria-label="Resultats principals" data-xifres>
     <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">d'encert: el satèl·lit i l'estació diuen el mateix</span></div>
     <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">de kappa: 0 és encertar per atzar i 1, l'acord perfecte</span></div>
-    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">de detecció: dies amb neu a l'estació en què el satèl·lit la veu</span></div>
-    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">de falsa alarma: dies que el satèl·lit diu neu i l'estació no en té</span></div>
+    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">de detecció: dels dies amb neu a l'estació, en quants la veu el satèl·lit</span></div>
+    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">de falsa alarma: dels dies que el satèl·lit diu neu, en quants l'estació no en té</span></div>
   </div>
 
   <h2 id="metode">Com s'ha fet</h2>
@@ -664,23 +664,29 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="grafics duo">
     <div class="grafic"><h3>Per altitud de l'estació</h3>
+      <p class="ind-titular" id="f-alt"></p>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
       <p class="nota-grafic">Exactitud i kappa de Sentinel-2 per franja d'altitud.</p>
       <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>La majoria d'aquestes omissions són lectures de pocs centímetres amb el píxel clarament sense neu: pot ser herba sota el sensor o neu que ja s'havia fos al voltant.</span> <span id="n-alt-r2"></span></p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Per mes</h3>
+      <p class="ind-titular" id="f-mes"></p>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
-      <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 i MODIS segons el mes. Per a Sentinel-2, els mesos més difícils són de desembre a febrer: el sol és baix, les obagues queden a l'ombra tot el dia i el vent reparteix la neu nova.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 i MYD10A1, NSIDC DAAC)</p></div>
+      <p class="nota-grafic" id="n-mes">Exactitud segons el mes. A l'hivern el sol és baix, les obagues queden a l'ombra tot el dia i el vent reparteix la neu nova; al maig la neu ja és prima i a clapes. Alguns mesos MODIS surt per sobre, però compta altres dies: els mateixos dies, en conjunt, Sentinel-2 encerta més.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 i MYD10A1, NSIDC DAAC)</p></div>
     <div class="grafic"><h3>Segons el gruix de neu</h3>
+      <p class="ind-titular" id="f-gruix"></p>
       <div class="lloc"><canvas id="g-gruix"></canvas></div>
-      <p class="nota-grafic">% d'encerts de Sentinel-2 segons el gruix mesurat a l'estació. Els errors es concentren en la neu de pocs centímetres.</p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
+      <p class="nota-grafic">% d'encerts de Sentinel-2 segons el gruix mesurat a l'estació. Quan l'estació no té neu, els errors són falses alarmes; quan en té, omissions.</p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Sensibilitat al llindar de gruix</h3>
+      <p class="ind-titular" id="f-llindar"></p>
       <div class="lloc"><canvas id="g-llindar"></canvas></div>
-      <p class="nota-grafic">Kappa segons quants centímetres calen per dir que hi ha neu a terra. Entre 1 i 5 cm gairebé no canvia; a partir de 10 cm baixa, perquè el satèl·lit també veu la neu més prima.</p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
+      <p class="nota-grafic">Kappa segons quants centímetres calen per dir que hi ha neu a terra. Amb llindars de 10 cm o més baixa, perquè el satèl·lit també veu la neu més prima.</p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Sensibilitat al llindar d'NDSI</h3><div class="ajuda" id="aj-ndsi" hidden><p><b>Què mostra.</b> Com canviaria l'acord amb les estacions (kappa, detecció i falsa alarma) si la regla de neu fes servir un altre llindar d'NDSI.</p><p><b>Com llegir-lo.</b> Si la kappa és alta i plana a prop de 0,5 (el valor del web), el llindar és ben triat i el resultat no hi depèn gaire. Abaixar-lo detecta més neu però dona més falses alarmes.</p><p><b>Compte.</b> Només varia la regla general; les regles d'ombra i de neu barrejada amb roca queden igual.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-ndsi">Més al glossari →</a></p></div>
+      <p class="ind-titular" id="f-ndsi"></p>
       <div class="lloc"><canvas id="g-ndsi"></canvas></div>
       <p class="nota-grafic">Com canviaria l'acord amb les estacions si la regla de neu fes servir un altre llindar d'NDSI (només la regla general, NDSI i infraroig proper). El web fa servir 0,5.</p>
       <p class="nota-grafic" id="n-ndsi-extra"></p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Per temporada</h3>
+      <p class="ind-titular" id="f-temp"></p>
       <div class="lloc"><canvas id="g-temp"></canvas></div>
       <p class="nota-grafic">Kappa de Sentinel-2 i MODIS a cada temporada. La temporada en curs té poques parelles.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 i MYD10A1, NSIDC DAAC)</p></div>
   </div>
@@ -796,6 +802,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=214"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=38" defer></script>
+<script src="validacio.js?v=39" defer></script>
 </body>
 </html>

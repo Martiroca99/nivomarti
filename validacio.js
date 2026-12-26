@@ -11,6 +11,12 @@
   // Un formatador per a cada nombre de decimals (crear-lo a cada xifra costava desenes de ms al mòbil lent; mateix resultat)
   function num(x, d) { if (x == null || isNaN(x)) { return '–'; } d = d || 0; var f = (num.c || (num.c = {}))[d] || (num.c[d] = new Intl.NumberFormat('ca-ES', { maximumFractionDigits: d, minimumFractionDigits: d })); return f.format(Number(x)); }
   function pct(x, d) { return x == null ? '–' : num(100 * x, d == null ? 1 : d) + '\u00a0%'; }
+  // La conclusió, damunt de cada gràfic: una frase per <span>, perquè el traductor (es/en) les tradueixi senceres
+  function conclusio(id, frases) {
+    var p = $(id); p.textContent = '';
+    frases.filter(Boolean).forEach(function (t, i) { if (i) { p.appendChild(document.createTextNode(' ')); } var sp = document.createElement('span'); sp.textContent = t; p.appendChild(sp); });
+  }
+  function extrems(claus, f) { var o = claus.slice().sort(function (a, b) { return f(a) - f(b); }); return { min: o[0], max: o[o.length - 1] }; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function colors() {
     var f = fosc();
@@ -109,7 +115,10 @@
 
   // ---------- gràfics
   function grafAltitud(d) {
-    var c = colors(), cl = Object.keys(d.s2.per_altitud);
+    var c = colors(), cl = Object.keys(d.s2.per_altitud), A = d.s2.per_altitud;
+    var ex = extrems(cl, function (k) { return A[k].exactitud; }), ka = extrems(cl, function (k) { return A[k].kappa; });
+    conclusio('f-alt', ['Sentinel-2 encerta entre el ' + pct(A[ex.min].exactitud, 0) + ' i el ' + pct(A[ex.max].exactitud, 0) + ' dels dies a totes les altituds.',
+      ka.min === cl[0] ? 'Per sota dels ' + num(+cl[0].split(/[- ]/)[1]) + '\u00a0m, però, l\'acord és més feble (kappa ' + num(A[ka.min].kappa, 2) + ').' : '']);
     dibuixa('g-alt', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: 'Exactitud', data: cl.map(function (k) { return 100 * d.s2.per_altitud[k].exactitud; }), backgroundColor: c.s2, yAxisID: 'y' },
       { label: 'Kappa', data: cl.map(function (k) { return d.s2.per_altitud[k].kappa; }), backgroundColor: c.modis, yAxisID: 'y2' }
@@ -119,6 +128,8 @@
   function grafMes(d) {
     var c = colors(), mesos = ORDRE_MESOS.filter(function (m) { return d.s2.per_mes[m] || d.modis.per_mes[m]; });
     function val(o, m) { return o[m] && o[m].n >= 20 ? 100 * o[m].exactitud : null; }
+    var ms = mesos.filter(function (m) { return val(d.s2.per_mes, m) != null; }), em = extrems(ms, function (m) { return val(d.s2.per_mes, m); });
+    conclusio('f-mes', ['Segons el mes, Sentinel-2 encerta entre el ' + pct(d.s2.per_mes[em.min].exactitud, 0) + ' i el ' + pct(d.s2.per_mes[em.max].exactitud, 0) + ' dels dies.', 'El mes amb menys encerts:', MESOS[em.min]]);
     dibuixa('g-mes', { type: 'line', data: { labels: mesos.map(function (m) { return MESOS[m]; }), datasets: [
       { label: 'Sentinel-2', data: mesos.map(function (m) { return val(d.s2.per_mes, m); }), borderColor: c.s2, backgroundColor: c.s2, tension: .3 },
       { label: 'MODIS', data: mesos.map(function (m) { return val(d.modis.per_mes, m); }), borderColor: c.modis, backgroundColor: c.modis, tension: .3 }
@@ -126,6 +137,8 @@
   }
   function grafGruix(d) {
     var c = colors(), cl = CLASSES.filter(function (k) { return d.s2.per_gruix[k]; });
+    var G = d.s2.per_gruix, g1 = G['30-100 cm'], g2 = G['>= 100 cm'], g0 = G['2-10 cm'];
+    if (g0 && g1 && g2) { conclusio('f-gruix', ['Amb 30\u00a0cm de neu o més, Sentinel-2 encerta el ' + pct((g1.encerts + g2.encerts) / (g1.n + g2.n), 0) + ' dels dies; amb menys de 10\u00a0cm, el ' + pct(g0.fraccio, 0) + '.']); }
     dibuixa('g-gruix', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: '% d\'encerts', data: cl.map(function (k) { return 100 * d.s2.per_gruix[k].fraccio; }), backgroundColor: c.s2 }
     ] }, options: opcions({ plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: function (it) { return 'Parelles: ' + num(d.s2.per_gruix[cl[it[0].dataIndex]].n); } } } },
@@ -134,6 +147,9 @@
   function grafLlindar(d) {
     var c = colors(), s = d.sensibilitat_gruix, l = s.map(function (x) { return num(x.llindar_cm, x.llindar_cm < 1 ? 1 : 0) + '\u00a0cm'; });
     var triat = s.map(function (x) { return x.llindar_cm === d.parametres.llindar_cm ? 6 : 2; });
+    var tr = s.filter(function (x) { return x.llindar_cm === d.parametres.llindar_cm; })[0], k0 = tr && tr.s2.kappa, km = Math.max.apply(null, s.map(function (x) { return x.s2.kappa; }));
+    conclusio('f-llindar', !tr ? [] : [k0 === km ? 'L\'acord amb les estacions és màxim amb ' + num(tr.llindar_cm) + '\u00a0cm, el llindar que fem servir (kappa ' + num(k0, 2) + ').' :
+      'Amb ' + num(tr.llindar_cm) + '\u00a0cm, el llindar que fem servir, la kappa és ' + num(k0, 2) + '; el màxim és ' + num(km, 2) + '.']);
     dibuixa('g-llindar', { type: 'line', data: { labels: l, datasets: [
       { label: 'Sentinel-2', data: s.map(function (x) { return x.s2.kappa; }), borderColor: c.s2, backgroundColor: c.s2, pointRadius: triat },
       { label: 'MODIS', data: s.map(function (x) { return x.modis.kappa; }), borderColor: c.modis, backgroundColor: c.modis, pointRadius: triat }
@@ -144,6 +160,9 @@
     var maxK = Math.max.apply(null, s.map(function (x) { return x.kappa || 0; }));
     var n = $('n-ndsi-extra');
     if (n) { n.textContent = d.s2.global.kappa > maxK ? 'La regla completa del web (que també compta la neu a l\'ombra i la barrejada amb roca) dona més acord que la regla general sola, amb qualsevol llindar.' : ''; }
+    var pla = s.filter(function (x) { return x.ndsi > 0.29 && x.ndsi < 0.51; }).map(function (x) { return x.kappa; }), p0 = Math.min.apply(null, pla), p1 = Math.max.apply(null, pla);
+    conclusio('f-ndsi', [p1 - p0 < 0.03 ? 'Entre 0,3 i 0,5, el llindar gairebé no canvia l\'acord amb les estacions: kappa de ' + num(p0, 2) + ' a ' + num(p1, 2) + '.' :
+      'Entre 0,3 i 0,5, la kappa va de ' + num(p0, 2) + ' a ' + num(p1, 2) + ': el llindar triat compta.']);
     dibuixa('g-ndsi', { type: 'line', data: { labels: s.map(function (x) { return num(x.ndsi, 2); }), datasets: [
       { label: 'Kappa', data: s.map(function (x) { return x.kappa; }), borderColor: c.s2, backgroundColor: c.s2,
         pointRadius: s.map(function (x) { return Math.abs(x.ndsi - 0.5) < 1e-6 ? 6 : 2; }) },
@@ -153,6 +172,13 @@
   }
   function grafTemporada(d) {
     var c = colors(), t = Object.keys(d.s2.per_temporada).sort();
+    // Només les temporades acabades (fins al juny): la que està en curs té poques parelles
+    var fetes = t.filter(function (k) { return new Date() >= new Date(+k.slice(0, 4) + 1, 6, 1); }), P = d.s2.per_temporada;
+    if (fetes.length) {
+      var et = extrems(fetes, function (k) { return P[k].kappa; }), M = d.modis.per_temporada, em = extrems(fetes.filter(function (k) { return M[k]; }), function (k) { return M[k].kappa; });
+      conclusio('f-temp', ['La kappa de Sentinel-2 va de ' + num(P[et.min].kappa, 2) + ' (' + et.min + ') a ' + num(P[et.max].kappa, 2) + ' (' + et.max + ').',
+        em.min === et.min ? 'El ' + et.min + ' també és la pitjor temporada de MODIS.' : '']);
+    }
     dibuixa('g-temp', { type: 'bar', data: { labels: t, datasets: [
       { label: 'Sentinel-2', data: t.map(function (k) { return d.s2.per_temporada[k].kappa; }), backgroundColor: c.s2 },
       { label: 'MODIS', data: t.map(function (k) { return d.modis.per_temporada[k] ? d.modis.per_temporada[k].kappa : null; }), backgroundColor: c.modis }
@@ -383,7 +409,7 @@
         'Validada. És una cota regional (on la meitat del terreny és nevat): a les estacions, en llocs plans on la neu s\'acumula, la neu arriba uns ' + num(Math.abs(fi.neu_50pct_m)) + '\u00a0m més avall.');
     }
     if (rb && fi) {
-      fila('Cota de neu: ajust mínim (R² ≥\u00a00,7)', num(rb.mal_classificades_mediana_m) + '\u00a0m',
+      fila('Cota de neu: ajust mínim (R² ≥\u00a00,7)', 'Sense prova suficient',
         num(rb.n) + ' parelles amb R² inferior a 0,7: quan l\'estació no coincideix, és a ' + num(rb.mal_classificades_mediana_m) + '\u00a0m de la cota, davant de ' + num(fi.mal_classificades_mediana_m) + '\u00a0m quan l\'ajust és bo.',
         'Massa poques parelles per provar el llindar (' + (Math.round(rb.n * (100 - rb.encert) / 100) === 1 ? 'un sol error' : Math.round(rb.n * (100 - rb.encert) / 100) + ' errors') + '): es manté per prudència, perquè una corba mal ajustada no diu bé on és la cota.');
     }
