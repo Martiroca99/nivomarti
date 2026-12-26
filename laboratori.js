@@ -28,6 +28,9 @@
     'Canvi en 24\u00a0h': ['Cambio en 24\u00a0h', 'Change in 24\u00a0h'],
     'Canvi en 7 dies': ['Cambio en 7 días', 'Change in 7 days'],
     'Cota de neu a la zona': ['Cota de nieve en la zona', 'Snow line in the zone'],
+    'Cota de neu a la zona · {0}': ['Cota de nieve en la zona · {0}', 'Snow line in the zone · {0}'],
+    'Són de dies diferents. Amb la mateixa imatge ({0}), {1} tenia un {2}\u00a0% nevat i {3}, un {4}\u00a0%.': ['Son de días distintos. Con la misma imagen ({0}), {1} tenía un {2}\u00a0% nevado y {3}, un {4}\u00a0%.', 'They are from different days. In the same image ({0}), {1} was {2}\u00a0% snow-covered and {3}, {4}\u00a0%.'],
+    'Les dues xifres són de dies diferents: no les comparem.': ['Las dos cifras son de días distintos: no las comparamos.', 'The two figures are from different days, so they are not compared.'],
     'Mesurat a {0}, en 7 dies': ['Medido en {0}, en 7 días', 'Measured at {0}, in 7 days'],
     'de gruix estimat ara, 500\u00a0m al voltant del cim ({0}\u00a0m)': ['de espesor estimado ahora, 500\u00a0m alrededor de la cumbre ({0}\u00a0m)', 'estimated depth now, within 500\u00a0m of the summit ({0}\u00a0m)'],
     'de gruix estimat ara a la part alta de les pistes (uns {0}\u00a0m)': ['de espesor estimado ahora en la parte alta de las pistas (unos {0}\u00a0m)', 'estimated depth now on the upper pistes (about {0}\u00a0m)'],
@@ -308,7 +311,15 @@
   function FORAT(c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; }
   // ---------- Sentinel-2 interpolat dia a dia des de l'1 de novembre (serie-s2.js, el mateix càlcul que la portada)
   function tempTxt(a) { return a + '-' + (a + 1); }
-  function interpS2(zona, a, camp) { return neuS2.interpola(D.serie.dies, zona, tempTxt(a), camp === 'km2' ? null : function (q) { return q.pct_nevat; }); }
+  // Les zones de l'est poden tenir una imatge més nova que la de tot el Pirineu (actual.est, scripts/est.py). diesDe: la sèrie fins a
+  // l'última imatge d'aquella zona, la mateixa que ensenya la portada. Tot el que diu «última imatge» ha de sortir d'aquí
+  var diesZ = {};
+  function diesDe(z) {
+    if (!diesZ[z]) { var d = D.serie.dies, n = d.length; while (n > 1 && !d[n - 1].zones[z]) { n--; } diesZ[z] = n === d.length ? d : d.slice(0, n); }
+    return diesZ[z];
+  }
+  function ultimDe(z) { var d = diesDe(z); return d[d.length - 1]; }
+  function interpS2(zona, a, camp) { return neuS2.interpola(diesDe(zona), zona, tempTxt(a), camp === 'km2' ? null : function (q) { return q.pct_nevat; }); }
   function tempsS2() { var t = []; D.serie.dies.forEach(function (d) { var a = tempS2(d.data); if (t.indexOf(a) < 0) { t.push(a); } }); return t.sort(); }
   function actualS2() { return tempS2(D.serie.dies[D.serie.dies.length - 1].data); }
   function dataGrid(a, i) { return sumaDies(a + '-11-01', i * PAS_COMP); }
@@ -828,7 +839,8 @@
   var FRANGES_G = [[2500, 9000], [2000, 2500], [1500, 2000], [1000, 1500]];
   var FR200 = [1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800, 3000];
   function franges200(d, z) {
-    var p = D.perfils && D.perfils.dies[d], q = p && perZona(p, z);
+    var p = D.perfils && D.perfils.dies[d], q = p && perZona(p, z), e = D.est && D.est.data === d && D.est.zones[z];
+    if (!q && e && e.perfil && e.perfil.total) { q = [e.perfil.total]; }   // la imatge de l'est encara no és a perfils.json
     return FR200.map(function (a, j) { if (!q) { return null; } var v = [q[0][2 * j], q[0][2 * j + 1]].filter(function (x) { return x != null; }); return v.length ? v.reduce(function (s_, x) { return s_ + x; }, 0) / v.length : null; });
   }
   function barresH(id, etiq, sèries, u, max) {
@@ -1027,7 +1039,7 @@
   var gruixCodi = null;
   function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
     if (!gruixCodi) {
-      gruixCodi = ['xema-mapa.js?v=34', 'gruix.js?v=35'].reduce(function (p, src) {
+      gruixCodi = ['xema-mapa.js?v=36', 'gruix.js?v=35'].reduce(function (p, src) {
         return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
       }, Promise.resolve());
       gruixCodi.catch(function () { gruixCodi = null; });
@@ -1037,15 +1049,15 @@
   function signe(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v)); }
   function gruixTxt(g) { return g < 5 ? F('quasi gens') : '≈\u00a0' + num(Math.round(g / 5) * 5) + '\u00a0cm'; }
   function pintaLlocs() {
-    var tornZ = ++torn.z, c = colors(), dU = D.serie.dies[D.serie.dies.length - 1], buit = $('z-buit'), buitT = $('z-buit-t');
+    var tornZ = ++torn.z, c = colors(), buit = $('z-buit'), buitT = $('z-buit-t');
     if (!L.llocs[E.la]) { E.la = 'pica-estats'; }
     if (!L.llocs[E.lb] || E.lb === E.la) { E.lb = parella(E.la); }
     $('z-a').value = E.la; $('z-b').value = E.lb;
     desaAdreca();
     exportZ = null;
     var ids = [E.la, E.lb], ll = ids.map(function (id, i) {
-      var o = L.llocs[id], z = netejaNom(o.zona), q = dU.zones[z];
-      return { id: id, o: o, nom: o.nom, z: z, q: q, col: c.pal[i], cota: cotaS2(q, 't') };
+      var o = L.llocs[id], z = netejaNom(o.zona), dU = ultimDe(z), q = dU.zones[z];
+      return { id: id, o: o, nom: o.nom, z: z, q: q, d: dU.data, col: c.pal[i], cota: cotaS2(q, 't') };
     });
     function fitxa(x, i, r) {
       var g = r && r.grups[0], canvi = function (k) {
@@ -1053,7 +1065,7 @@
         return !v ? '–' : v.v ? '≈\u00a0' + signe(v.v) + '\u00a0cm' : F('sense canvi clar');
       }, mes = r && r.canvi && r.canvi.mes;
       var files = [[F('Marge en un punt'), g ? F('de {0} a {1}\u00a0cm', num(g.p10), num(g.p90)) : '–'], [F('Canvi en 24\u00a0h'), canvi('dia')], [F('Canvi en 7 dies'), canvi('set')],
-        [F('Cota de neu a la zona'), x.cota != null ? cotaTxt(x.cota) : senseCota(x.q || {})]];
+        [F('Cota de neu a la zona · {0}', mesDia(x.d)), x.cota != null ? cotaTxt(x.cota) : senseCota(x.q || {})]];
       if (mes && mes.set != null) { files.push([F('Mesurat a {0}, en 7 dies', mes.nom), (mes.set ? signe(mes.set) : '0') + '\u00a0cm']); }
       return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b translate="no">' + esc(x.nom) + '</b></div>' +
         '<div class="lab-zona-gran' + (g && g.g < 5 ? ' lab-zona-text' : '') + '">' + (g ? esc(gruixTxt(g.g)) : '–') + '</div><div class="lab-zona-sub">' +
@@ -1076,7 +1088,7 @@
     }
     // Cota: la de la zona, com a la portada. Si tots dos llocs són a la mateixa zona, una sola línia
     var zz = ll.filter(function (x, i) { return !i || x.z !== ll[0].z; });
-    Promise.all(zz.map(function (x) { return dadesCorba({ v: 's2_cota', z: zones.indexOf(x.z), o: 't', e: null, a: tempDe(dU.data) }); })).then(function (cs) {
+    Promise.all(zz.map(function (x) { return dadesCorba({ v: 's2_cota', z: zones.indexOf(x.z), o: 't', e: null, a: tempDe(x.d) }); })).then(function (cs) {
       if (tornZ !== torn.z) { return; }
       $('z-franges-t').hidden = $('g-lab-zf').parentNode.hidden = !cs.some(function (p) { return p.length; });
       dibuixa('g-lab-zf', { type: 'line', data: { datasets: zz.map(function (x, i) { return { label: nomZ(x.z), data: cs[i].filter(function (p) { return p.x >= ref; }), borderColor: x.col, backgroundColor: x.col, pointRadius: 3, borderWidth: 2, spanGaps: true, cubicInterpolationMode: 'default', tension: 0 }; }) }, options: opcions('m', 0) });
@@ -1112,7 +1124,7 @@
   // % de l'habitual per a l'última data (el mateix càlcul que la portada: km² interpolats vs. mitjana de les altres temporades)
   function pctHabitual(z) {
     // Només si l'últim dia amb valor es pot comparar. Franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
-    var h = neuS2.habitual(D.serie.dies, z, tempTxt(actualS2()));
+    var h = neuS2.habitual(diesDe(z), z, tempTxt(actualS2()));
     return h && h.darrer ? { r: h.poca ? null : h.r, terc: h.terc || [85, 115], pos: h.posicio, n: h.vals.length } : null;
   }
   function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
@@ -1136,10 +1148,10 @@
     var tornZ = ++torn.z;
     $('z-a').value = E.za; $('z-b').value = E.zb;
     desaAdreca();
-    var c = colors(), ult = D.serie.dies[D.serie.dies.length - 1], dU = ult.data, estret = window.innerWidth < 600;
+    var c = colors(), estret = window.innerWidth < 600;
     var zz = [E.za, E.zb].map(function (k, i) {
-      var z = zones[k], q = ult.zones[z] || null;
-      return { z: z, nom: nomZ(z), q: q, col: c.pal[i], hab: pctHabitual(z), cota: cotaS2(q, 't'), cN: cotaS2(q, 'N'), cS: cotaS2(q, 'S') };
+      var z = zones[k], u = ultimDe(z), q = u.zones[z] || null;
+      return { z: z, nom: nomZ(z), q: q, d: u.data, col: c.pal[i], hab: pctHabitual(z), cota: cotaS2(q, 't'), cN: cotaS2(q, 'N'), cS: cotaS2(q, 'S') };
     });
     // fitxes
     $('z-fitxes').innerHTML = zz.map(function (x, i) {
@@ -1152,20 +1164,27 @@
         [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)]
       ];
       return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b>' + esc(x.nom) + '</b></div>' +
-        '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : esc(window.pctPetit(q.pct_nevat, q.neu_est_ha, 0.1) || num(q.pct_nevat, 1))) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(dU))) + '</div>' +
+        '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : esc(window.pctPetit(q.pct_nevat, q.neu_est_ha, 0.1) || num(q.pct_nevat, 1))) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(x.d))) + '</div>' +
         '<dl>' + files.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
         (x.hab != null && x.hab.r != null ? '<div class="lab-zona-hab">' + esc(judici(x.hab)) + '</div>' : '') + '</div>';
     }).join('');
     // veredicte en una frase
-    var A = zz[0], B = zz[1], fr = [];
-    if (A.q && B.q && A.q.pct_nevat != null && B.q.pct_nevat != null) {
+    // dU: el dia de les dues xifres. Si una zona té una imatge més nova que l'altra, l'últim dia amb totes dues a la mateixa imatge:
+    // de dies diferents no es comparen
+    var A = zz[0], B = zz[1], fr = [], dU = A.d < B.d ? A.d : B.d, dN = A.d < B.d ? B.d : A.d;
+    var pN = function (q) { return window.pctPetit(q.pct_nevat, q.neu_est_ha, 0.1) || num(q.pct_nevat, 1); };
+    if (dN !== dU) {
+      var dia = D.serie.dies.filter(function (d) { return d.data === dU; })[0], qA = dia.zones[A.z], qB = dia.zones[B.z];
+      var bones = [qA, qB].every(function (q) { return q && q.pct_nevat != null && !(q.pct_sense_dades > 50); });
+      fr.push(bones ? F('Són de dies diferents. Amb la mateixa imatge ({0}), {1} tenia un {2}\u00a0% nevat i {3}, un {4}\u00a0%.', dataLlarga(dU), A.nom, pN(qA), B.nom, pN(qB))
+        : F('Les dues xifres són de dies diferents: no les comparem.'));
+    } else if (A.q && B.q && A.q.pct_nevat != null && B.q.pct_nevat != null) {
       // Amb més de la meitat d'una zona sense veure, la xifra és sobretot estimada: no es comparen (la mateixa regla que la portada)
       var tapades = [A, B].filter(function (x) { return x.q.pct_sense_dades > 50; });
       if (tapades.length) {
         tapades.forEach(function (x) { fr.push(F('{0}: en aquesta imatge no es veia més de la meitat de la zona {1}. Per això no comparem les dues xifres.', dataLlarga(dU), x.nom)); });
       } else {
-        var pN = function (x) { return window.pctPetit(x.q.pct_nevat, x.q.neu_est_ha, 0.1) || num(x.q.pct_nevat, 1); };
-        fr.push(F('{0}: {1} té un {2}\u00a0% del terreny nevat i {3}, un {4}\u00a0%.', dataLlarga(dU), A.nom, pN(A), B.nom, pN(B)));
+        fr.push(F('{0}: {1} té un {2}\u00a0% del terreny nevat i {3}, un {4}\u00a0%.', dataLlarga(dU), A.nom, pN(A.q), B.nom, pN(B.q)));
         if (A.hab != null && B.hab != null && A.hab.r != null && B.hab.r != null) {
           var pocs = [A, B].filter(function (x) { return window.pctPetit(x.hab.r, x.q.neu_est_ha); }), altra = pocs[0] === A ? B : A;
           fr.push(pocs.length === 2 ? F('Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1\u00a0%.')
@@ -1194,7 +1213,7 @@
       var o = opcionsBase();
       o.scales.x = eixCalendari(d0.getTime(), max);
       o.scales.y = eixY(F('% de la zona nevat'), false, c); o.scales.y.min = 0;
-      o.plugins.liniaVertical = { x: xRef(dU), text: F('Última imatge') };
+      o.plugins.liniaVertical = { x: xRef(dN), text: F('Última imatge') };
       o.plugins.tooltip = { callbacks: {
         title: function (it) { var r = it.length && it[0].raw; return r && r.d ? dataLlarga(r.d) : it.length ? mesDia(it[0].parsed.x) : ''; },
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y, 1) + '\u00a0%'; } } };
@@ -1206,6 +1225,7 @@
     carregaPerfils().then(function () {
       if (tornZ !== torn.z) { return; }
       var dies = Object.keys(D.perfils.dies).filter(function (d) { return d <= dU; }).sort(), dP = dies[dies.length - 1];
+      if (D.est && D.est.data === dU && zz.every(function (x) { return (D.est.zones[x.z] || {}).perfil; })) { dP = dU; }
       $('g-lab-zf').parentNode.hidden = !dP; $('z-franges-t').hidden = !dP;
       if (!dP) { return; }
       $('z-franges-t').textContent = F('Terreny nevat per altitud · {0}', dataLlarga(dP));
@@ -1317,9 +1337,13 @@
   }
 
   Promise.all([dadesNeu.resum(), dadesNeu.serie(),
-    carrega('dades/swe_alta.json').catch(function () { return null; }), carrega('dades/validacio.json').catch(function () { return null; })]).then(function (r) {
+    carrega('dades/swe_alta.json').catch(function () { return null; }), carrega('dades/validacio.json').catch(function () { return null; }),
+    carrega('dades/actual.json').catch(function () { return null; })]).then(function (r) {
     D.resum = r[0]; D.serie = r[1]; D.alta = r[2] && r[2].temporades && Object.keys(r[2].temporades).length ? r[2] : null; D.valid = r[3];
     zones = (D.serie.zones || D.resum.zones).map(netejaNom);
+    // La imatge de l'est, només amb les seves zones: en el total no hi compta (com a la portada)
+    var est = r[4] && r[4].est, uS = D.serie.dies[D.serie.dies.length - 1];
+    if (est && est.zones && uS && est.data > uS.data) { D.est = { data: est.data, zones: est.zones }; D.serie.dies.push(D.est); }
     D.serie.dies.forEach(function (d) { var n = {}; Object.keys(d.zones).forEach(function (k) { n[netejaNom(k)] = d.zones[k]; }); d.zones = n; });
     var opZ = zones.map(function (z, k) { return '<option value="' + k + '">' + esc(nomVisible(z)) + '</option>'; }).join('');
     $('t-zona').innerHTML = opZ; $('p-zona').innerHTML = opZ; $('g-zona').innerHTML = opZ;

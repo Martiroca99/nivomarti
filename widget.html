@@ -91,7 +91,10 @@
     var n = (vis != null && vis < 50) || dies > 10 ? 'baixa' : (vis != null && vis < 70) || dies > 5 ? 'mitjana' : 'alta';
     return '<span class="conf ' + n + '" title="' + fw(T.confT, dies) + '">' + T.conf[n] + '</span>';
   }
+  // Una zona de l'est pot tenir una imatge més nova que la de tot el Pirineu (avui.json, est): la seva xifra i la seva data, com a la portada
+  function deLaZona(a) { var e = a.est; return e && e.data > a.data && e.zones && e.zones[zona] && e.zones[zona].km2 != null ? { data: e.data, zones: e.zones } : a; }
   function pinta(a, desada) {
+    a = deLaZona(a);
     var z = a.zones[zona];
     var data = new Date(a.data + 'T12:00:00').toLocaleDateString(T.loc, { day: 'numeric', month: 'short', year: 'numeric' });
     // L'ordre de tot el web: km², posició entre temporades (avui.json, posicio) i, després, el % de l'habitual

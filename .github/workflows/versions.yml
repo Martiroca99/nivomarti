@@ -65,6 +65,9 @@ jobs:
         run: |
           pip install -q -c requirements.txt pillow numpy rasterio scipy
           python3 .github/scripts/prova_foto_dia.py --dades
+      # A les altres regions, les zones amb una imatge més nova i la neu que es pinta sota els núvols (scripts/parcials_regio.py)
+      - name: Neu més recent de cada tros de les regions
+        run: python3 .github/scripts/prova_parcials.py
       # Si dos vessants empaten, el text d'una ruta no pot canviar a l'atzar
       - name: Vessants drets de les rutes
         run: |
