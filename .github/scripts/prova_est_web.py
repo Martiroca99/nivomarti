@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Les zones de l'est amb una imatge més nova (actual.est, scripts/est.py), tal com es veuen a les pàgines.
+
+Amb un cas fabricat (el Ter-Freser, 9 dies més nou): el total i les altres zones es queden igual i amb la seva data; la zona porta la
+xifra i la data noves a la resposta, la fitxa, el peu del mapa i el full; canviant de pressa no es barregen; sense «est», res de nou.
+
+Ús:  python .github/scripts/prova_est_web.py     (cal playwright)
+"""
+import datetime as dt, functools, http.server, json, os, sys, threading
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prova_estats import ACTUAL, ARREL, AVUI, CHROMIUM, TER, Pagina, Silenci, migdia  # noqa: E402
+
+VELL = dt.date.fromisoformat(ACTUAL['data'])
+NOU = VELL + dt.timedelta(days=9)
+ALTRA = 'Pallaresa'
+res = []
+
+
+def ok(be, nom, detall=''):
+    res.append(bool(be))
+    print(('  bé   ' if be else '  MAL  ') + nom + ('' if be else ' · «%s»' % str(detall)[:400]), flush=True)
+
+
+def cas():
+    a = json.loads(json.dumps(ACTUAL))
+    z = json.loads(json.dumps(a['zones'][TER]))
+    z.update(neu_est_ha=7700, pct_nevat=17.7, pct_sense_dades=1.0)
+    a['parcials'] = sorted(set(a.get('parcials') or []) | {str(NOU)})
+    a['est'] = {'data': str(NOU), 'zones': {TER: z}, 'mapa': {'data': str(NOU), 'v': str(NOU) + '-prova', 'limits': a['mapa']['limits'], 'capes': a['mapa']['capes']}}
+    return a
+
+
+def text(pg, sel):
+    return ' '.join((pg.p.evaluate('(s) => { const e = document.querySelector(s); return e && !e.hidden ? e.textContent : ""; }', sel) or '').split())
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    B = 'http://127.0.0.1:%d/' % srv.server_port
+    ara, a = migdia(NOU + dt.timedelta(days=2)), json.dumps(cas())
+    km_tot = '{:,}'.format(AVUI['zones']["Tota l'àrea"]['km2'])
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(**({'executable_path': CHROMIUM} if os.path.exists(CHROMIUM) else {}))
+        for l in ('ca', 'es', 'en'):
+            pre = '' if l == 'ca' else l + '/'
+            pg = Pagina(br, B, pre + 'index.html', ara, dades={'dades/actual.json': a})
+            errors = []
+            pg.p.on('pageerror', lambda e: errors.append(str(e)))
+            pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent && !document.querySelector('#mapa-est').hidden")
+
+            def tria(zona):
+                pg.p.evaluate("(z) => { const s = document.getElementById('sel-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", zona)
+            tot = "Tota l'àrea"
+            sep = km_tot if l == 'en' else km_tot.replace(',', '.') if len(km_tot) > 5 else km_tot.replace(',', '')
+            t = text(pg, '#resposta-curta')
+            ok(sep in text(pg, '#ra-km') and '77' in t and str(NOU.day) in t, l + ': el total no canvia i la frase diu què té l\'est i de quin dia', (text(pg, '#ra-km'), t))
+            ok(str(VELL.day) in text(pg, '#mapa-data') and str(NOU.day) in text(pg, '#mapa-est') and str(VELL.day) in text(pg, '#mapa-est'), l + ': el peu del mapa diu les dues dates', text(pg, '#mapa-est'))
+            ok(str(VELL.day) in text(pg, '[data-avis-dada]'), l + ': l\'avís de dada vella és del total', text(pg, '[data-avis-dada]'))
+            for z in (TER, ALTRA, tot, TER, ALTRA, TER):          # de pressa, sense esperar
+                tria(z)
+            pg.p.wait_for_timeout(1200)
+            ok(text(pg, '#ra-km') == '77' and str(NOU.day) in text(pg, '#mapa-data') and str(NOU.day) in text(pg, '#e-data'), l + ': la zona porta la xifra i la data noves',
+               [text(pg, s) for s in ('#ra-km', '#mapa-data', '#e-data')])
+            ok(text(pg, '[data-avis-dada]') == '', l + ': cap avís de dada vella amb la zona nova', text(pg, '[data-avis-dada]'))
+            pg.p.evaluate('(z) => window.obreZona(z)', TER)
+            f = text(pg, '#fitxa-zona')
+            ok('77 km²' in f and str(NOU.day) in text(pg, '#fz-data') and '· %d ' % VELL.day not in f, l + ': la fitxa de la zona, una sola data', f[:300])
+            tria(ALTRA)
+            pg.p.wait_for_timeout(1200)
+            v = str(AVUI['zones'][ALTRA]['km2'])
+            ok(v in text(pg, '#ra-km') and str(VELL.day) in text(pg, '#mapa-data'), l + ': una altra zona es queda amb la imatge sencera', (text(pg, '#ra-km'), text(pg, '#mapa-data')))
+            ok(not errors, l + ': sense errors de JavaScript', errors)
+            pg.ctx.close()
+            pg = Pagina(br, B, 'panell.html?zona=ter-freser&idioma=' + l, ara, dades={'dades/actual.json': a})
+            pg.p.wait_for_selector('.full.fz')
+            t = text(pg, '.full')
+            ok('77 km²' in t and str(NOU.day) in text(pg, '.dates') and 'undefined' not in t and 'NaN' not in t, l + ': el full de la zona diu el mateix', t[:300])
+            pg.ctx.close()
+        pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(ACTUAL)})
+        pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent")
+        pg.p.wait_for_timeout(800)
+        ok(text(pg, '#mapa-est') == '' and "L'est té" not in text(pg, '#resposta-curta'), 'sense imatge parcial nova, la portada és la de sempre')
+        pg.ctx.close()
+        br.close()
+    print('%d de %d proves bé.' % (sum(res), len(res)))
+    return 0 if all(res) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

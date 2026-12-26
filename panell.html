@@ -457,6 +457,12 @@
   // ---------- Panell ----------
   Promise.all([json('dades/actual.json', 1), dadesNeu.serie(), json('dades/swe_alta.json', 1).catch(function () { return null; }), json('dades/avui.json', 1).catch(function () { return null; }), json('dades/zones.geojson').catch(function () { return null; }), fullZona]).then(function (r) {
     var act = r[0], serie = r[1].dies.filter(function (d) { return neuS2.dinsTemporada(d.data); }), sa = r[2], avui = r[3], geo = r[4];
+    // Full d'una zona amb una imatge més nova que la de tota l'àrea (actual.est, scripts/est.py): la seva xifra i la seva data, com a la portada
+    var est = ZF != null && ZF !== 7 && ZONES[ZF] && act.est;
+    if (est && est.zones[ZONES[ZF][0]]) {
+      act = Object.assign({}, act, { data: est.data, zones: Object.assign({}, act.zones, est.zones) });
+      serie = serie.concat({ data: est.data, zones: est.zones });
+    }
     var im = act.data, zt = act.zones[TOT];
     if (fullZona) {
       var acaba = window.fullZona({ L: L, LOCD: LOCD, T: T, act: act, serie: serie, zona: ZF === 7 ? TOT : ZONES[ZF][0], slug: SLUGS[ZF], web: WEB,

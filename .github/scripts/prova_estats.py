@@ -40,6 +40,7 @@ def llegeix(f):
 
 
 ACTUAL, AVUI = llegeix('dades/actual.json'), llegeix('dades/avui.json')
+ACTUAL.pop('est', None)     # les zones de l'est amb una imatge més nova tenen la seva prova (prova_est_web.py); aquí, una sola data
 IMATGE = dt.date.fromisoformat(ACTUAL['data'])
 TER = 'Ter - Freser'
 VISIBLE = "(s) => { const e = document.querySelector(s); return e && e.offsetParent !== null ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; }"

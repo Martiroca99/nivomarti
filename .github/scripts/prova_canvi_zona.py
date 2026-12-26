@@ -33,6 +33,7 @@ def comu_tard(br, base):
     """Amb comu.js lent (mòbil amb poca cobertura), el canvi de gruix d'«Avui» ha de sortir igualment (el 23-12-2026 de vegades no sortia)."""
     ara = dt.datetime.now(dt.timezone.utc)
     actual = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
+    actual.pop('est', None)     # les zones de l'est amb una imatge més nova: prova_est_web.py
     actual['data'] = str(ara.date() - dt.timedelta(5))
     estacions = [{'codi_estacio': c, 'nom_estacio': n, 'altitud': '2200', 'latitud': '42.6', 'longitud': '0.95'} for c, n in (('Z1', 'U'), ('Z2', 'Dos'), ('Z3', 'Tres'))]
     ini = dt.datetime.fromisoformat(actual['data'] + 'T11:00:00+00:00')
@@ -119,7 +120,8 @@ def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/' % srv.server_port
-    zones = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))['zones']
+    actual = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
+    zones = dict(actual['zones'], **(actual.get('est') or {}).get('zones', {}))     # cada zona, amb la seva imatge (scripts/est.py)
     avui = dt.date.today()
     bpa = json.dumps([{'nom_zona': z, 'databutlleti': str(avui - dt.timedelta(1)), 'datavalidesabutlleti': str(avui + dt.timedelta(2)), 'problems': [],
                        'grau_perill_primari': str(GRAUS.get(z, 1)), 'grau_perill_secundari': None, 'perill_text': ''} for z in zones if z != "Tota l'àrea"])
