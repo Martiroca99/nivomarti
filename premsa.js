@@ -19,6 +19,7 @@
     if (a.data) {
       var d = new Date(a.data + 'T12:00:00');
       posa('px-data', d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }));
+      posa('px-data-h', d.toLocaleDateString(loc, { day: 'numeric', month: 'long' }));
     }
   }).catch(function () {});
 

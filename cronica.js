@@ -95,7 +95,7 @@
   // Entre dilluns pot arribar una imatge nova, i el seu rècord pot dir el contrari que la crònica: només hi surt si és la mateixa imatge
   function records(imatge) {
     var el = $('cr-records'), lloc = $('cr-rec-lloc');
-    // A la primera càrrega l'espai ja és reservat (.reserva, gairebé sempre hi ha rècords): així la pel·lícula de sota no salta
+    // A la primera càrrega l'espai ja és reservat (.reserva, gairebé sempre hi ha rècords): així el text de sota no salta
     var amaga = function () { lloc.hidden = true; el.classList.remove('reserva'); };
     if (!el.classList.contains('reserva')) { lloc.hidden = true; }
     if (!imatge) { amaga(); return; }
@@ -107,10 +107,6 @@
       }).join(' ') + ' <a href="com-funciona.html#glossari-record">' + esc(L.com) + ' →</a>';
       el.setAttribute('translate', 'no');
       el.classList.remove('reserva'); lloc.hidden = false;
-      // Al mòbil el lloc té la mida fixa fins que comu.js plega el text (hi posa el botó) o, si és curt, uns segons
-      var prou = function () { lloc.classList.remove('espera'); };
-      if (window.MutationObserver) { new MutationObserver(function (_, o) { o.disconnect(); prou(); }).observe(lloc, { childList: true }); }
-      setTimeout(prou, 3500);
     }).catch(amaga);
   }
 
@@ -358,7 +354,7 @@
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.id = 'cr-st-obre'; b.className = 'm-comparteix cr-st-obre';
       b.innerHTML = SVG.play + '<span>' + esc(ST.obre) + '</span>';
-      var r = $('cr-records'); r.parentNode.insertBefore(b, r);
+      var fm = $('cr-film'); fm.parentNode.insertBefore(b, fm);
     }
     b.hidden = false;
     b.onclick = function () { obreStories(ACT, true); };
@@ -629,7 +625,8 @@
   var M = { ca: { cap: 'Encara no s\'ha enviat cap avís.', copiat: 'Copiat', ko: 'No s\'han pogut carregar els avisos. Torna-ho a provar més tard.' }, es: { cap: 'Aún no se ha enviado ningún aviso.', copiat: 'Copiado', ko: 'No se han podido cargar los avisos. Vuelve a intentarlo más tarde.' }, en: { cap: 'No alerts have been sent yet.', copiat: 'Copied', ko: 'The alerts could not be loaded. Try again later.' } }[LANG];
   var llista = document.getElementById('av-darrers');
   if (!llista) { return; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // La xifra i la unitat, sempre juntes («−234 km²» no es parteix entre dues línies)
+  function esc(s) { return String(s).replace(/(\d) (?=(?:%|km²|km\/h|km|m|cm|mm|hm³|h|°C)(?![\wà-ú²³]))/g, '$1\u00a0').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function posaTema(base) {
     var tema = base + '-' + LANG;
     Array.prototype.forEach.call(document.querySelectorAll('.av-tema'), function (el) { el.textContent = tema; });

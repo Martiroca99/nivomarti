@@ -16,10 +16,10 @@ import random
 import re
 import sys
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from targeta import ZONA, font, num, del_dia, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
+from targeta import ZONA, font, logo, num, del_dia, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
 import franges_ha  # noqa: E402  (de scripts/: el camí l'afegeix targeta.py, que ha d'anar abans)
 from serie_s2 import km2  # noqa: E402
 
@@ -190,7 +190,6 @@ def muntanyes(im, y0, alt, cota=None):
         forma = mascara(at['d'])
         cl = re.search(r'url\(#([^)]+)\)', at.get('clip-path', ''))
         if cl and cl.group(1) in clips:
-            from PIL import ImageChops
             forma = ImageChops.multiply(forma, mascara(clips[cl.group(1)]))
         gr = re.match(r'url\(#([^)]+)\)', fill)
         if gr:
@@ -253,7 +252,10 @@ def mapa_hd(act):
     merc = lambda la: math.log(math.tan(math.pi / 4 + math.radians(la) / 2))     # capes de Leaflet: Web Mercator
     y0, y1 = merc(la1), merc(la0)
     px = lambda lo, la: ((lo - lo0) / (lo1 - lo0) * w, (y0 - merc(la)) / (y0 - y1) * h)
+    r, g, b = rgb.split()      # on no arriba la passada del satèl·lit la foto és negra: es pinta del blau del fons, no de negre
+    buit = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v < 3 else 0).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(13))
     base = ImageEnhance.Brightness(ImageEnhance.Color(rgb).enhance(0.85)).enhance(0.78)
+    base.paste((22, 46, 88), (0, 0), buit)
     capa = Image.open(os.path.join(ARREL, 'dades', 'mapa_neu_capa.png'))
     if capa.size == base.size and capa.mode == 'P':
         alfa = capa.point([150, 255] + [0] * 254, 'L')       # índex 0 = clapes, 1 = neu, 2 = transparent
@@ -274,7 +276,9 @@ def mapa_hd(act):
     dl = ImageDraw.Draw(out, 'RGBA')
     for anell in vores:
         dl.line(anell + [anell[0]], fill=(255, 255, 255, 170), width=max(2, round(w / 1000)), joint='curve')
-    return out
+    x0, y0, x1, y1 = dins.getbbox()      # només les zones, amb un marge: el mapa es veu més gran
+    mg = round(w * 0.02)
+    return out.crop((max(0, x0 - mg), max(0, y0 - mg), min(w, x1 + mg), min(h, y1 + mg)))
 
 
 def pinta(ll, act, hab, terc, mapa, recs, base):
@@ -285,8 +289,8 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     X0, X1 = 80, W - 80
 
     # capçalera
-    dr.text((X0 * S, 150 * S), '❄', font=_dejavu(40), fill=BLANC, anchor='lm')
-    text(dr, (X0 + 52, 150), t['marca'], f('b', 34), BLANC, 'lm')
+    logo(im, X0 * S, 150 * S, 64 * S)
+    text(dr, (X0 + 82, 150), t['marca'], f('b', 34), BLANC, 'lm')
     text(dr, (X1, 150), 'Copernicus Sentinel-2', f('m', 26), SUAU, 'rm')
 
     text(dr, (X0, 250), t['ull'].upper(), f('b', 30), BLAU_CLAR, espai=4)
@@ -321,13 +325,13 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         x = X0 + k * (amp + 24)
         caixa(im, (x, y, x + amp, y + 184), 30, (255, 255, 255, 26), (255, 255, 255, 60))
         dr = ImageDraw.Draw(im)
-        text(dr, (x + 34, y + 30), v, f('b', 76), BLANC)
+        text(dr, (x + 34, y + (20 if e2 else 30)), v, f('b', 72 if e2 else 76), BLANC)
         mida = 27
         while mida > 20 and max(dr.textlength(q, font=f('m', mida)) for q in (e, e2)) / S > amp - 60:     # que no surti de la fitxa
             mida -= 1
         if e2:   # dues línies: no hi cap en una (regla de la revisió automàtica)
-            text(dr, (x + 36, y + 112), e, f('m', mida), BLAU_CLAR)
-            text(dr, (x + 36, y + 146), e2, f('m', mida), BLAU_CLAR)
+            text(dr, (x + 36, y + 102), e, f('m', mida), BLAU_CLAR)
+            text(dr, (x + 36, y + 135), e2, f('m', mida), BLAU_CLAR)
         else:
             text(dr, (x + 36, y + 124), e, f('m', mida), BLAU_CLAR)
 
@@ -348,21 +352,20 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         lins[2] = lins[2].rstrip(' ,:;·') + '…'
     alt = 64 + 46 * len(lins) + 22
 
-    # mapa (el de la portada, en alta resolució) en una targeta blanca; tan alt com hi càpiga sobre el peu (1640 px)
-    y = 892
-    mw = X1 - X0 - 24
-    mh = min(round(mw * mapa.height / mapa.width), 1640 - 26 - alt - 58 - 24 - y)
-    mw = round(mh * mapa.width / mapa.height)         # si no hi cap a tota l'amplada, la targeta és més estreta: el mapa sempre sencer
+    # mapa (el de la portada, en alta resolució), a tota l'amplada dels textos i tan alt com hi càpiga sobre el peu (1640 px)
+    y, peu_mapa = 884, 50
+    mw = X1 - X0
+    mh = min(round(mw * mapa.height / mapa.width), 1640 - 20 - alt - peu_mapa - y)
+    mw = round(mh * mapa.width / mapa.height)         # si no hi cap a tota l'amplada, és més estret: el mapa sempre sencer
     mx = round((W - mw) / 2)
-    caixa(im, (mx - 12, y, mx + mw + 12, y + mh + 24 + 58), 34, (255, 255, 255, 255), ombra=26)
     m = mapa.resize((mw * S, mh * S), Image.LANCZOS)
     mk = Image.new('L', m.size, 0)
-    ImageDraw.Draw(mk).rounded_rectangle([0, 0, m.width - 1, m.height - 1], 22 * S, fill=255)
-    im.paste(m, (mx * S, (y + 12) * S), mk)
+    ImageDraw.Draw(mk).rounded_rectangle([0, 0, m.width - 1, m.height - 1], 26 * S, fill=255)
+    im.paste(m, (mx * S, y * S), mk)
     dr = ImageDraw.Draw(im)
-    text(dr, (W / 2, y + mh + 24 + 29), t['mapa'], f('m', 25), (70, 90, 120), 'mm')
+    text(dr, (W / 2, y + mh + 26), t['mapa'], f('m', 25), SUAU, 'mm')
 
-    y = y + mh + 24 + 58 + 26
+    y = y + mh + peu_mapa
     caixa(im, (X0, y, X1, y + alt), 30, (255, 255, 255, 26), (255, 255, 255, 60))
     dr = ImageDraw.Draw(im)
     text(dr, (X0 + 34, y + 28), titol.upper(), f('b', 24), BLAU_CLAR, espai=3)
@@ -380,14 +383,6 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     text(dr, (W / 2, 1704), t['web'], pf, BLANC, 'mm')
     pinta.gran = im          # el llenç gran, per a la revisió automàtica dels textos (xarxes/instagram_revisio.py)
     return im.convert('RGB').resize((W, H), Image.LANCZOS)
-
-
-def _dejavu(mida):
-    from PIL import ImageFont
-    for p in ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']:
-        if os.path.exists(p):
-            return ImageFont.truetype(p, mida * S)
-    return font('b', mida * S)
 
 
 def dades_story():

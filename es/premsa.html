@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=81c20cd7"></script>
+  <script src="i18n/es.js?v=cdf4644c"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Prensa: datos, imágenes y logotipos · La nieve en cifras</title>
@@ -53,6 +53,7 @@
     .premsa-galeria img { height: auto; }
     .premsa-galeria .premsa-mobil img { width: auto; max-width: 60%; height: auto; max-height: 480px; margin: 0 auto; border-radius: 18px; }
     .premsa-galeria .premsa-mobil figcaption { text-align-last: center; }
+    .premsa-galeria .premsa-mobil figcaption > a:only-of-type { margin-inline: auto; }
   }
   .premsa-xifres { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 600px) { .premsa-xifres { grid-template-columns: 1fr 1fr; } .premsa-xifres .xifra:last-child { grid-column: auto; } }
@@ -60,9 +61,15 @@
   .premsa-galeria figcaption, .premsa-logos figcaption { font-size: .88rem; color: var(--suau); margin-top: 6px; }
   .premsa-galeria figcaption a, .premsa-logos figcaption a { margin-left: 4px; }
   .premsa-galeria figcaption > a::before, .premsa-logos figcaption > a:first-of-type::before { content: "↓ "; }
+  /* L'enllaç de baixada, en una línia pròpia: el format i la mida no es parteixen */
+  .premsa-galeria figcaption > a:only-of-type, .premsa-logos figcaption > a:only-of-type { display: block; width: fit-content; margin-left: 0; }
+  .premsa-logos .icona figcaption a { display: inline-block; }
+  .premsa-logos figcaption br + a, .premsa-galeria figcaption br + a { margin-left: 0; }
+  .premsa-xifres .xifra:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
   .premsa-informes { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--targeta-vora); }
   .premsa-informes li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 6px 0; border-bottom: 1px solid var(--targeta-vora); text-align: left; }
   .premsa-informes strong { flex: 1 1 200px; }
+  @media (max-width: 600px) { .premsa-informes li { column-gap: 12px; } .premsa-informes strong { flex-basis: 100%; } .premsa-informes a { font-size: .92rem; } }
   .premsa-informes small { display: block; font-weight: 400; color: var(--suau); }
   .premsa-informes a { display: inline-flex; align-items: center; min-height: 44px; }
   .premsa-logos { display: grid; grid-template-columns: 1fr 1fr 150px; gap: 16px; align-items: start; margin-top: 12px; }
@@ -637,7 +644,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="xifres premsa-xifres" data-xifres>
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de nieve en la última imagen Sentinel-2 (<span id="px-data">–</span>)</span></div>
     <div class="xifra" id="px-pos-x" hidden translate="no"><span class="valor" id="px-pos">–</span><span class="etiqueta" id="px-pos-t"></span></div>
-    <div class="xifra"><span class="valor" id="px-hab">–</span><span class="etiqueta">de la superficie nevada habitual para esta fecha</span></div>
+    <div class="xifra"><span class="valor" id="px-hab">–</span><span class="etiqueta">de la superficie nevada habitual para esta fecha (<span id="px-data-h">–</span>)</span></div>
     <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días, Sentinel-2 acierta si hay nieve en el punto de una estación XEMA (validación con <span id="px-est">–</span> estaciones)</span></div>
     <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">tamaño del píxel del mapa de nieve (Sentinel-2)</span></div>
     <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporadas de historia, desde 2000 (MODIS)</span></div>
@@ -651,21 +658,21 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="imatges">Imágenes en alta resolución</h2>
   <p>Capturas reales de la web. Toca una imagen para descargarla a tamaño completo.</p>
   <div class="premsa-galeria">
-    <figure><a href="img/premsa/portada.jpg" download><img src="img/premsa/portada_petita.webp" alt="Portada de La nieve en cifras con la nieve del Pirineo respecto a lo habitual, imagen del 15 de diciembre de 2026" loading="lazy" width="1200" height="750"></a><figcaption>Portada, con la imagen del 15 de diciembre de 2026 <a href="img/premsa/portada.jpg" download>JPG · 2880 × 1800</a></figcaption></figure>
-    <figure><a href="img/premsa/neu3d.jpg" download><img src="img/premsa/neu3d_petita.webp" alt="Vista en 3D de la nieve de Sentinel-2 en Sant Maurici i els Encantats" loading="lazy" width="1200" height="763"></a><figcaption>Nieve en 3D: Sant Maurici i els Encantats, 15 de diciembre de 2026 <a href="img/premsa/neu3d.jpg" download>JPG · 2268 × 1442</a></figcaption></figure>
-    <figure><a href="img/premsa/abans-ara.jpg" download><img src="img/premsa/abans-ara_petita.webp" alt="Comparador antes y ahora de dos imágenes despejadas de Sentinel-2" loading="lazy" width="1200" height="567"></a><figcaption>Antes y ahora: 7 y 15 de diciembre de 2026 <a href="img/premsa/abans-ara.jpg" download>JPG · 2268 × 1072</a></figcaption></figure>
+    <figure><a href="img/premsa/portada.jpg?v=2" download><img src="img/premsa/portada_petita.webp?v=2" alt="Portada de La nieve en cifras con la nieve del Pirineo respecto a lo habitual, el 26 de diciembre de 2026" loading="lazy" width="1200" height="750"></a><figcaption>Portada del 26 de diciembre de 2026, con la imagen del día 15 <a href="img/premsa/portada.jpg?v=2" download>JPG · 2880 × 1800</a></figcaption></figure>
+    <figure><a href="img/premsa/neu3d.jpg?v=3" download><img src="img/premsa/neu3d_petita.webp?v=3" alt="Vista en 3D de la nieve de Sentinel-2 en el pico de Subenuix y Aigüestortes" loading="lazy" width="1200" height="616"></a><figcaption>Nieve en 3D: el pico de Subenuix y Aigüestortes, 15 de diciembre de 2026 <a href="img/premsa/neu3d.jpg?v=3" download>JPG · 2070 × 1062</a></figcaption></figure>
+    <figure><a href="img/premsa/abans-ara.jpg?v=3" download><img src="img/premsa/abans-ara_petita.webp?v=3" alt="Comparador antes y ahora de dos imágenes despejadas de Sentinel-2" loading="lazy" width="1200" height="507"></a><figcaption>Antes y ahora: 7 y 15 de diciembre de 2026 <a href="img/premsa/abans-ara.jpg?v=3" download>JPG · 2264 × 956</a></figcaption></figure>
     <figure><a href="img/premsa/clima-tendencia.jpg" download><img src="img/premsa/clima-tendencia_petita.webp" alt="Gráfico de días de nieve por temporada desde 2000 con la línea de tendencia" loading="lazy" width="1200" height="604"></a><figcaption>Días de nieve por temporada desde 2000 <a href="img/premsa/clima-tendencia.jpg" download>JPG · 2268 × 1142</a></figcaption></figure>
     <figure><a href="img/premsa/atles.jpg" download><img src="img/premsa/atles_petita.webp" alt="Atlas de la nieve: superficie nevada por día y temporada desde 2000" loading="lazy" width="1200" height="451"></a><figcaption>Atlas: cada fila, una temporada desde 2000 <a href="img/premsa/atles.jpg" download>JPG · 2268 × 852</a></figcaption></figure>
-    <figure class="premsa-mobil"><a href="img/premsa/portada-mobil.jpg" download><img src="img/premsa/portada-mobil_petita.webp" alt="La nieve en cifras en el móvil, imagen del 15 de diciembre de 2026" loading="lazy" width="640" height="1385"></a><figcaption>En el móvil (se puede instalar como una app) <a href="img/premsa/portada-mobil.jpg" download>JPG · 1170 × 2532</a></figcaption></figure>
-    <figure><a href="img/og.jpg" download><img src="img/og.jpg" alt="Tarjeta con las cifras de la última imagen Sentinel-2" loading="lazy" width="1200" height="630"></a><figcaption>Tarjeta del día: se actualiza sola con cada imagen nueva. JPG · 2400 × 1260: <a href="img/og.jpg" download>catalán</a> · <a href="img/og_es.jpg" download>castellano</a> · <a href="img/og_en.jpg" download>inglés</a></figcaption></figure>
-    <figure class="premsa-mobil"><a href="img/story.jpg" download="neu-pirineu-story.jpg"><img src="img/story.jpg" alt="Story vertical con la superficie nevada, la cota de nieve y el mapa de la última imagen Sentinel-2" loading="lazy" width="416" height="740"></a><figcaption>Story del día para Instagram: se hace sola con cada imagen nueva. JPG · 1080 × 1920: <a href="img/story.jpg" download="neu-pirineu-story.jpg">catalán</a> · <a href="img/story_es.jpg" download="nieve-pirineo-story.jpg">castellano</a> · <a href="img/story_en.jpg" download="snow-pyrenees-story.jpg">inglés</a></figcaption></figure>
+    <figure class="premsa-mobil"><a href="img/premsa/portada-mobil.jpg?v=2" download><img src="img/premsa/portada-mobil_petita.webp?v=2" alt="La nieve en cifras en el móvil, el 26 de diciembre de 2026" loading="lazy" width="640" height="1385"></a><figcaption>En el móvil (se puede instalar como una app) <a href="img/premsa/portada-mobil.jpg?v=2" download>JPG · 1170 × 2532</a></figcaption></figure>
+    <figure><a href="img/og_es.jpg" download><img src="img/og_es.jpg" alt="Tarjeta con las cifras de la última imagen Sentinel-2" loading="lazy" width="1200" height="630"></a><figcaption>Tarjeta del día: se actualiza sola con cada imagen nueva. JPG · 2400 × 1260<br><a href="img/og.jpg" download>catalán</a> · <a href="img/og_es.jpg" download>castellano</a> · <a href="img/og_en.jpg" download>inglés</a></figcaption></figure>
+    <figure class="premsa-mobil"><a href="img/story_es.jpg" download="neu-pirineu-story.jpg"><img src="img/story_es.jpg" alt="Story vertical con la superficie nevada, la cota de nieve y el mapa de la última imagen Sentinel-2" loading="lazy" width="416" height="740"></a><figcaption>Story del día para Instagram: se hace sola con cada imagen nueva. JPG · 1080 × 1920<br><a href="img/story.jpg" download="neu-pirineu-story.jpg">catalán</a> · <a href="img/story_es.jpg" download="nieve-pirineo-story.jpg">castellano</a> · <a href="img/story_en.jpg" download="snow-pyrenees-story.jpg">inglés</a></figcaption></figure>
   </div>
 
   <h2 id="logo">Logo</h2>
   <div class="premsa-logos">
     <figure><a href="img/premsa/logo-clar.png" download><img src="img/premsa/logo-clar.png" alt="Logo de La nieve en cifras para fondo claro" loading="lazy" width="862" height="200"></a><figcaption>Para fondo claro <a href="img/premsa/logo-clar.png" download>PNG transparente</a></figcaption></figure>
     <figure class="fosc"><a href="img/premsa/logo-fosc.png" download><img src="img/premsa/logo-fosc.png" alt="Logo de La nieve en cifras para fondo oscuro" loading="lazy" width="862" height="200"></a><figcaption>Para fondo oscuro <a href="img/premsa/logo-fosc.png" download>PNG transparente</a></figcaption></figure>
-    <figure class="icona"><a href="img/app/icona.svg" download><img src="img/app/icona.svg" alt="Icono de La nieve en cifras" loading="lazy" width="120" height="120"></a><figcaption>Icono <a href="img/app/icona.svg" download>SVG</a> · <a href="img/app/icona-512.png" download>PNG 512</a></figcaption></figure>
+    <figure class="icona"><a href="img/app/icona.svg" download><img src="img/app/icona.svg" alt="Icono de La nieve en cifras" loading="lazy" width="120" height="120"></a><figcaption>Icono<br><a href="img/app/icona.svg" download>SVG</a> · <a href="img/app/icona-512.png" download>PNG 512</a></figcaption></figure>
   </div>
 
   <h2 id="us">Cómo usarlas</h2>
@@ -685,8 +692,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=211"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=212"></script><i id="comu-llest" hidden></i>
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=20" defer></script>
+<script src="premsa.js?v=21" defer></script>
 </body>
 </html>

@@ -225,6 +225,9 @@ window.fullZona = function (P) {
   function imatge() {
     var W = 1080, H = 1350, M = 64, F = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
     return Promise.all([mapa ? carrega(mapa + '?v=' + encodeURIComponent(im)).catch(function () { return null; }) : null, carrega('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(grafic(952, 380, 25, FOSC)))]).then(function (r) {
+      // Sense mapa (la foto d'aquell dia no el té), el gràfic s'endú l'espai
+      return r[0] ? r : carrega('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(grafic(952, 660, 25, FOSC))).then(function (g) { return [null, g]; });
+    }).then(function (r) {
       var c = document.createElement('canvas'); c.width = W; c.height = H;
       var x = c.getContext('2d'), y = 0;
       x.fillStyle = FOSC.fons; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
@@ -238,6 +241,7 @@ window.fullZona = function (P) {
         x.fillText(l, X0, Y0); return Y0 + alt;
       }
       text(X.titol + ' · ' + a0 + '-' + String(a0 + 1).slice(-2), M, 92, 32, 600, '#9ccfff');
+      window.TargetaNeu.marca(x, W - M, 92, 28, '#fff', '', true);
       text(nom, M, 152, 56, 800, '#fff', W - 2 * M);
       y = linies(veredicte ? veredicte + '.' : dadaKm, M, 212, 34, 700, '#ffd98a', W - 2 * M, 42);
       if (r[0]) {       // el mapa sencer, sense retallar la zona
@@ -260,7 +264,7 @@ window.fullZona = function (P) {
         x.fillStyle = q[1]; if (q[2] === 2) { x.fillRect(lx, y + 6, 30, 18); } else if (q[2]) { x.fillRect(lx, y + 14, 12, 3); x.fillRect(lx + 18, y + 14, 12, 3); } else { x.fillRect(lx, y + 13, 30, 6); }
         lx += 40 + text(q[0], lx + 40, y + 24, 22, 500, FOSC.text) + 28;
       });
-      var alt = H - 70 - (y + 40); x.drawImage(r[1], M, y + 40, W - 2 * M, Math.min(alt, 380 * (W - 2 * M) / 952));
+      var alt = H - 70 - (y + 40); x.drawImage(r[1], M, y + 40, W - 2 * M, Math.min(alt, r[1].naturalHeight * (W - 2 * M) / r[1].naturalWidth));
       text('Sentinel-2 · ' + P.dt(im, true), M, H - 32, 23, 500, '#b9cdea');
       x.textAlign = 'right'; text('laneuenxifres.cat', W - M, H - 32, 25, 700, '#fff');
       return c;
@@ -270,7 +274,7 @@ window.fullZona = function (P) {
     var d = { fes: imatge, nom: nom, titol: X.comp, text: X.titol + ' · ' + nom, url: 'https://' + url, fitxer: 'hivern-' + P.slug + '-' + im + '.jpg' };
     if (window.TargetaNeu) { window.TargetaNeu.obre(d); return; }
     bC.disabled = true;
-    var sc = document.createElement('script'); sc.src = 'targeta.js?v=30';
+    var sc = document.createElement('script'); sc.src = 'targeta.js?v=31';
     sc.onload = function () { bC.disabled = false; window.TargetaNeu.obre(d); }; sc.onerror = function () { bC.disabled = false; sc.remove(); };
     document.head.appendChild(sc);
   });

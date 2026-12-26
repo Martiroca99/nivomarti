@@ -64,12 +64,14 @@
       img.alt = ''; img.decoding = 'async'; img.width = 640; img.height = 360;
       img.dataset.src = i === 0 ? p.f : p.p;
       if (i === 0) { img.fetchPriority = 'high'; }
-      if (i === 0) { b.appendChild(el('span', 'xip-nova', T.nova)); }
-      b.insertBefore(img, b.firstChild);
+      // La foto neta; el nom, l'altitud i el dia, a sota
+      var marc = el('span', 'postal-im'); marc.appendChild(img); b.appendChild(marc);
       var tx = el('span', 'postal-text'), nom = el('b', null, p.nom);
       nom.appendChild(el('small', null, metres(p.alt)));
       var tm = el('time', null, dia(p.d)); tm.dateTime = p.d;
-      tx.appendChild(nom); tx.appendChild(tm); b.appendChild(tx);
+      tx.appendChild(nom); tx.appendChild(tm);
+      if (i === 0) { tx.appendChild(el('span', 'xip-nova', T.nova)); }
+      b.appendChild(tx);
       b.addEventListener('click', function () { obre(i); });
       b.style.setProperty('--cim-y', Math.round(p.y * 100) + '%');
       b._p = p;
@@ -460,24 +462,17 @@
   }
   var FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   function fesTargeta(p) {
-    return new Promise(function (ok, ko) {
-      var im = new Image(); im.onload = function () { ok(im); }; im.onerror = ko; im.src = p.f;
-    }).then(function (im) {
-      var W = 1080, H = 1350, FH = 940, c = document.createElement('canvas'); c.width = W; c.height = H;
+    // La foto en HD (3.200 x 1.800): retallada a la mida de la targeta encara té més píxels dels que calen
+    function foto(u) { return new Promise(function (ok, ko) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = ko; im.src = u; }); }
+    return (p.h ? foto(p.h).catch(function () { return foto(p.f); }) : foto(p.f)).then(function (im) {
+      var W = 1080, H = 1350, FH = 1000, M = 54, c = document.createElement('canvas'); c.width = W; c.height = H;
       var x = c.getContext('2d');
-      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#12345f'); g.addColorStop(1, '#08162e');
-      x.fillStyle = g; x.fillRect(0, 0, W, H);
-      // Foto a dalt, sense ampliar: un tall de 900 px d'alçada de la imatge de 1600 x 900, centrat al cim
+      x.fillStyle = '#0b1f3d'; x.fillRect(0, 0, W, H);
+      // Foto a dalt, neta: tota l'alçada de la imatge, centrada al cim. El text va a sota, no a sobre
       var sh = im.naturalHeight, sw = Math.round(sh * W / FH), sx = Math.round((im.naturalWidth - sw) / 2);
       x.imageSmoothingQuality = 'high';
       x.drawImage(im, sx, 0, sw, sh, 0, 0, W, FH);
-      var vel = x.createLinearGradient(0, FH - 180, 0, FH); vel.addColorStop(0, 'rgba(8,22,46,0)'); vel.addColorStop(1, 'rgba(10,30,60,.9)');
-      x.fillStyle = vel; x.fillRect(0, FH - 180, W, 180);
-      var dalt = x.createLinearGradient(0, 0, 0, 150); dalt.addColorStop(0, 'rgba(8,22,46,.55)'); dalt.addColorStop(1, 'rgba(8,22,46,0)');
-      x.fillStyle = dalt; x.fillRect(0, 0, W, 150);
-      x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
-      x.font = '700 30px ' + FONT; x.fillText('❄ ' + T.web, 54, 70);
-      x.font = '600 26px ' + FONT; x.globalAlpha = .85; x.textAlign = 'right'; x.fillText(T.titol, W - 54, 70); x.globalAlpha = 1; x.textAlign = 'left';
+      x.textBaseline = 'alphabetic';
       // Marca del cim
       var py = Math.round(p.y * FH), px = W / 2;
       x.font = '700 30px ' + FONT;
@@ -487,13 +482,13 @@
       x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke();
       x.fillStyle = 'rgba(255,255,255,.35)'; x.fill();
       // Text a baix
-      var M = 54;
-      encaixa(x, p.nom, 74, '800', W - 2 * M); x.fillStyle = '#fff'; x.fillText(p.nom, M, FH + 104);
-      x.font = '600 38px ' + FONT; x.fillStyle = '#cfe0f7'; x.fillText(metres(p.alt) + ' · ' + dia(p.d, true), M, FH + 160);
-      x.font = '500 25px ' + FONT; x.fillStyle = '#9fb7d8'; x.fillText(T.font, M, FH + 212);
-      var url = 'laneuenxifres.cat';
-      x.font = '700 27px ' + FONT; x.fillStyle = '#fff'; x.fillText(url, M, H - 58);
-      x.fillStyle = '#5aa2ff'; x.fillRect(M, H - 104, 64, 5);
+      encaixa(x, p.nom, 70, '800', W - 2 * M); x.fillStyle = '#fff'; x.fillText(p.nom, M, FH + 86);
+      x.font = '600 36px ' + FONT; x.fillStyle = '#cfe0f7'; x.fillText(metres(p.alt) + ' · ' + dia(p.d, true), M, FH + 140);
+      encaixa(x, T.font, 24, '500', W - 2 * M); x.fillStyle = '#a9c0de'; x.fillText(T.font, M, FH + 188);
+      var credit = window.credit ? window.credit.text('s2') : '';
+      encaixa(x, credit, 22, '400', W - 2 * M); x.fillStyle = '#8fa9cc'; x.fillText(credit, M, FH + 222);
+      window.TargetaNeu.marca(x, M, H - 48, 32);
+      x.font = '700 28px ' + FONT; x.fillStyle = '#cfe0f7'; x.textAlign = 'right'; x.fillText('laneuenxifres.cat', W - M, H - 48); x.textAlign = 'left';
       return c;
     });
   }
