@@ -131,6 +131,11 @@ jobs:
         run: python3 .github/scripts/comprova_enllacos.py
       - name: Colors que es distingeixen amb daltonisme
         run: python3 .github/scripts/prova_colors.py
+      # El terreny no vist no es pinta de cap color: cap mapa del dia pot tornar a portar l'ocre a dins
+      - name: Mapes del dia sense ocre
+        run: python3 .github/scripts/prova_sense_ocre.py
+      - name: Dates i textos de les imatges per compartir
+        run: python3 .github/scripts/prova_textos_imatges.py
       - name: Els robots que escriuen a main fan publicar
         run: python3 .github/scripts/prova_robots.py
       - name: El rellotge repeteix la targeta encallada i demana els tuits que falten
