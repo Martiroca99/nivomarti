@@ -358,7 +358,9 @@
     if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, vel gris (comu.js)
     var neuTria = mapaNeu && mapaNeu.capes ? capaNeu(mapaNeu).addTo(mapaTria) : null;
     if (window.opcioOrto) { window.opcioOrto(mapaTria, topo, neuTria); }   // topogràfic o ortofoto (comu.js)
-    mapaTria.fitBounds(mapaNeu ? mapaNeu.limits : [[42.1, 0.64], [42.86, 2.41]]);
+    var ambitTria = mapaNeu ? mapaNeu.limits : [[42.1, 0.64], [42.86, 2.41]];
+    mapaTria.fitBounds(ambitTria);
+    if (window.mapaGran) { window.mapaGran.encaixa(mapaTria, ambitTria); }
     capaMarques = L.layerGroup().addTo(mapaTria);
     mapaTria.on('click', function (e) {
       // Amb el dit, un toc a tocar d'una marca (24 px) obre la marca i no un punt lliure del costat
