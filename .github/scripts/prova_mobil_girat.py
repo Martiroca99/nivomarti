@@ -6,6 +6,8 @@ Es comprova:
   - girat: la capçalera ocupa com a molt el 72 % de la part lliure i en dues files, sense res fora d'amplada;
   - girat: la barra de zona i temporada no s'amaga mai (allà no és enganxosa);
   - girat: els mapes i els gràfics caben sencers entre la vora de dalt i la barra de pestanyes;
+  - girat: amb un dit a sobre d'un mapa de Muntanya es baixa la pàgina, i el mapa té el botó de pantalla completa;
+  - amb el mapa gran obert, en girar les zones es continuen veient senceres;
   - girat: la fitxa d'una zona surt sota el mapa, no a sobre;
   - dret i girat: els menús de compartir i d'«Altres regions» s'obren dins de la pantalla;
   - en girar el mòbil, el mapa o el gràfic que hi havia al mig de la pantalla hi continua;
@@ -118,6 +120,29 @@ def main():
         pos = p.evaluate("() => { const f = document.getElementById('fitxa-zona'); f.hidden = false; return [f.getBoundingClientRect().top, document.getElementById('mapa-int').getBoundingClientRect().bottom]; }")
         if pos[0] < pos[1] - 1:
             errors.append('la fitxa de la zona tapa el mapa amb el mòbil girat')
+        p.close()
+
+        # Els mapes de Muntanya no fan de paret: amb un dit passa la pàgina, i s'amplien amb el botó
+        p = obre('muntanya.html', 740, 340)
+        for sel in ('#m-mapa', '#ruta-mapa'):
+            p.locator(sel).evaluate(CENTRA)
+            try:
+                p.wait_for_function("(s) => { const e = document.querySelector(s); return e.classList.contains('mg-pot') && !e.classList.contains('leaflet-touch-drag') && e.querySelector('.mg-obre').getBoundingClientRect().width >= 40; }", arg=sel, timeout=10000)
+            except Exception:
+                errors.append('%s amb el mòbil girat: el mapa s\'enduu el dit i no es pot passar de llarg, o no té el botó de pantalla completa' % sel)
+        # Girant amb el mapa gran obert, les zones es continuen veient senceres
+        b = p.locator('#ruta-mapa .mg-obre')
+        p.locator('#ruta-mapa').evaluate(CENTRA)
+        p.wait_for_timeout(400)
+        b.tap()
+        p.wait_for_selector('#ruta-mapa.mapa-gran', timeout=5000)
+        p.wait_for_timeout(700)
+        for w, h in ((340, 740), (740, 340)):
+            p.set_viewport_size({'width': w, 'height': h})
+            p.wait_for_timeout(1200)
+            q = p.evaluate("() => { const r = [...document.querySelectorAll('#ruta-mapa path.zona-contorn')].map((e) => e.getBoundingClientRect()).filter((x) => x.width); return [r.length, Math.min(...r.map((x) => x.left)), Math.max(...r.map((x) => x.right)), Math.min(...r.map((x) => x.top)), Math.max(...r.map((x) => x.bottom))]; }")
+            if not q[0] or q[1] < 0 or q[2] > w or q[3] < 0 or q[4] > h:
+                errors.append('mapa gran del planificador girat a %d × %d: les zones queden tallades %s' % (w, h, [round(x or 0) for x in q]))
         p.close()
 
         # Girar el mòbil no fa marxar el que mires

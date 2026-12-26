@@ -5167,6 +5167,7 @@ a.rd-k:hover, a.rd-k:focus-visible { transform: none; border-left-color: var(--n
   html.app-mobil .lab-lloc:not(.lab-lloc-g) { height: min(360px, var(--gir)) !important; }
   html.app-mobil .m-mapa-lloc { height: min(300px, var(--gir)); }
   html.app-mobil :is(.ruta-mapa, .m-mapa-tria):not(.mapa-gran) { height: var(--gir); }
+  html.app-mobil .s-mapa:not(.ms-mapa .s-mapa) { height: var(--gir); min-height: 0; }
   html.app-mobil .visor .marc { height: var(--gir); min-height: 0; }
   /* Amb proporció fixa s'estrenyen, centrades, en lloc de retallar-se */
   html.app-mobil:root :is(.comparador, #comparador-neu) { max-width: calc(var(--gir) * (var(--ratio, 16 / 9))); margin-left: auto; margin-right: auto; }

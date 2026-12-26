@@ -3439,7 +3439,8 @@ document.addEventListener('click', function (e) {
 // igual. Si s'arrossega amb un dit, un avís ho recorda. No s'aplica als mapes dins d'un full inferior ni als que
 // ocupen gairebé tota la pantalla, ni a l'ordinador. Un mapa en pot sortir amb l'opció { dosDits: false }.
 (function () {
-  var mq = window.matchMedia('(max-width: 700px)');
+  // També amb el mòbil girat (més de 700 px d'ample): allà el mapa omple la pantalla i, amb un dit, no es podia passar de llarg
+  var mq = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)');
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var AVIS = { ca: 'Fes servir dos dits per moure el mapa', es: 'Usa dos dedos para mover el mapa', en: 'Use two fingers to move the map' }[lang] || 'Fes servir dos dits per moure el mapa';
   var mapes = [];
@@ -3625,6 +3626,17 @@ document.addEventListener('click', function (e) {
     L.DomEvent.on(b, 'click', function (e) { L.DomEvent.preventDefault(e); fer(b); });
     return b;
   }
+  // En girar el mòbil, el mapa que ensenyava la zona sencera la torna a ensenyar sencera (mgEnquadra mira com era abans de girar:
+  // Leaflet encara no ha llegit la mida nova). Si t'hi havies apropat, no es toca
+  var girables = [], mqDret = window.matchMedia('(orientation: portrait)');
+  if (mqDret.addEventListener) {
+    mqDret.addEventListener('change', function () {
+      girables.forEach(function (m) {
+        var f = m.mgEnquadra && m.mgEnquadra(); if (!f) { return; }
+        setTimeout(function () { if (girables.indexOf(m) >= 0) { m.invalidateSize({ animate: false }); f(); } }, 250);
+      });
+    });
+  }
   var Control = null;
   function controls(m) {
     if (m._mgCtrl || !window.L || !L.Control) { return; }
@@ -3638,10 +3650,22 @@ document.addEventListener('click', function (e) {
       }
     });
     m._mgCtrl = new Control().addTo(m);
+    girables.push(m); m.on('unload', function () { var i = girables.indexOf(m); if (i >= 0) { girables.splice(i, 1); } });
     var t = boto('mg-tanca', IC_TANCA, T.tanca, function () { tanca(); });
     m.getContainer().appendChild(t);
   }
   window.mapaGran = {
+    // Mapes que s'obren amb tot un àmbit a la vista: mentre es vegi sencer, en ampliar, tancar o girar el mòbil es torna a veure sencer
+    encaixa: function (m, limits) {
+      m.mgEnquadra = function () {
+        var on = L.latLngBounds(limits);
+        if (!m.getBounds().contains(on)) { return null; }
+        return function () {
+          var g = marges(m).map(function (x) { return Math.max(x, 8); });
+          m.fitBounds(on, { animate: false, paddingTopLeft: [g[0], g[1]], paddingBottomRight: [g[2], g[3]] });
+        };
+      };
+    },
     // El crida «dos dits» cada cop que decideix si el mapa és dins de la pàgina al mòbil
     boto: function (m, si) {
       if (si) { controls(m); }
