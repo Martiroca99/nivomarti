@@ -156,6 +156,10 @@ def altres_pagines(br, B, ara, a):
         pg.ctx.close()
         pg = obre(pre + 'com-funciona.html#estat-dades')
         pg.p.wait_for_function("() => ['neu', 'llocs'].every((k) => { const f = document.querySelector('[data-font=\"' + k + '\"]'); return f && /\\d/.test(f.textContent); })", timeout=60000)
+        try:    # la data de l'est s'hi escriu després de la del total: s'espera, i si no hi arriba ho diu la prova de sota
+            pg.p.wait_for_function("(n) => ['neu', 'llocs'].every((k) => new RegExp('\\\\b' + n + '\\\\b').test(document.querySelector('[data-font=\"' + k + '\"]').textContent))", arg=NOU.day, timeout=15000)
+        except Exception:
+            pass
         for k in ('neu', 'llocs'):
             ok(dies_a(text(pg, '[data-font="%s"]' % k))[:2] == [VELL, NOU], l + ': l\'estat de les dades (%s) diu les dues imatges' % k, text(pg, '[data-font="%s"]' % k))
         pg.ctx.close()
