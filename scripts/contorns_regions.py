@@ -2,7 +2,7 @@
 """Contorn de les altres regions, per veure-les i entrar-hi des del mapa de la portada (index.html, capa «regions»).
 
     dades/regions.geojson            a la portada del Pirineu català: totes les altres regions, amb la seva neu (camp «neu»)
-    <regió>/dades/regions.geojson    a la de cada regió: el Pirineu català, amb el botó per tornar, i les altres, només el contorn
+    <regió>/dades/regions.geojson    a la de cada regió: el Pirineu català i les altres, també amb la seva neu
 
 A cada fitxer, «features» és la forma de cada regió per tocar-la (no es pinta) i «linies», el que es dibuixa: cada frontera una sola
 vegada i amb tot el detall de zones.geojson, que és amb què es calcula la neu. Ho vigila .github/scripts/prova_limits.py.
@@ -17,18 +17,15 @@ from shapely.ops import linemerge, unary_union
 import regions
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Cada regió: el lloc on aniria el botó (lat, lon; el fan servir les pàgines desades al mòbil amb el codi d'abans del 22-XII-2026)
-# i on surt, a la seva pàgina, el botó «Pirineu català» (a la vora més propera, perquè es vegi)
+# El lloc on aniria un botó a cada regió (lat, lon). El mapa ja no en porta cap: «punt» i «retol» només els llegeixen les pàgines
+# desades al mòbil amb el codi d'abans del 26-XII-2026, que sense «retol: false» el tornarien a dibuixar
 PUNTS = {
-    'andorra': ((42.652, 1.575), (42.60, 1.29)),
-    'arago': ((42.62, 0.02), (42.26, 0.80)),
-    'luchon-navarra': ((42.95, -0.10), (42.42, 0.88)),       # prou al sud perquè el botó no tapi les estacions de Luchon i de l'Aura
-    'catalunya-nord-arieja': ((42.75, 1.75), (42.36, 1.2)),
+    '.': (42.60, 1.29),
+    'andorra': (42.652, 1.575),
+    'arago': (42.62, 0.02),
+    'luchon-navarra': (42.95, -0.10),
+    'catalunya-nord-arieja': (42.75, 1.75),
 }
-
-
-# A l'Aragó i de Luchon a Navarra, Catalunya cau a la vora dreta del mapa: el botó va cap a l'esquerra del lloc on apunta, perquè no es talli
-PUNTA = {'arago': {'punta': '88%'}, 'luchon-navarra': {'punta': '88%'}, 'catalunya-nord-arieja': {'punta': '64%'}}
 
 
 # Les fronteres ja venen encaixades de zones_regions.py: aquí no se simplifiquen ni es tornen a tancar, perquè cada tros de línia
@@ -66,7 +63,7 @@ def linies(propia, altres):
         g = g.difference(cos(k).buffer(ESCLETXA).buffer(-1.1 * ESCLETXA))      # les dues vores d'una escletxa entre zones no són cap frontera
         g = linemerge(g) if g.geom_type == 'MultiLineString' else g
         trossos = [t for t in getattr(g, 'geoms', [g]) if t.length > 5e-4]
-        features.append({'type': 'Feature', 'properties': {'retol': k == '.'}, 'geometry': {
+        features.append({'type': 'Feature', 'properties': {'retol': False}, 'geometry': {
             'type': 'MultiLineString', 'coordinates': [rodona(t.coords) for t in trossos]}})
         fet = unary_union([fet, vora])
     return features
@@ -80,14 +77,14 @@ def desa(desti, features, linies):
 
 def altra(k, **p):
     r = regions.REGIONS[k]
-    return feature(k, nom=r['nom'], href=k + '/', frase='Mira la neu ' + r['a'], punt=PUNTS[k][0], retol=False, **p)
+    return feature(k, nom=r['nom'], href=k + '/', frase='Mira la neu ' + r['a'], punt=PUNTS[k], retol=False, neu=True, allaus=r['allaus'], **p)
 
 
 if __name__ == '__main__':
     fetes = [k for k, r in regions.REGIONS.items() if not r.get('en_revisio')]
-    # «allaus»: la font oficial del perill de la regió, per al globus d'un punt (punt.js)
-    desa('dades/regions.geojson', [altra(k, neu=True, allaus=regions.REGIONS[k]['allaus']) for k in fetes], linies('.', fetes))
+    # «allaus»: la font oficial del perill de la regió, per al globus d'un punt. El Pirineu català no en porta: punt.js hi posa l'ICGC
+    desa('dades/regions.geojson', [altra(k) for k in fetes], linies('.', fetes))
     for k in regions.REGIONS:
-        torna = feature('.', nom='Pirineu català', href='./', frase='Torna al Pirineu català', punt=PUNTS[k][1], retol=True, **PUNTA.get(k, {}))
+        torna = feature('.', nom='Pirineu català', href='./', frase='Torna al Pirineu català', punt=PUNTS['.'], retol=False, neu=True)
         veines = [x for x in fetes if x != k]
         desa(k + '/dades/regions.geojson', [torna] + [altra(x) for x in veines], linies(k, ['.'] + veines))

@@ -1,0 +1,51 @@
+// Les frases de sobre dels gràfics de la portada (grafics-diu.js): cada cas, en els tres idiomes, i les xifres que han de quadrar entre elles.
+// Ús: node .github/scripts/prova_grafics_diu.js
+'use strict';
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const ARREL = path.join(__dirname, '..', '..');
+require(path.join(ARREL, 'grafics-diu.js'));
+const F = globalThis.diuGrafic.frase, net = (t) => t.replace(/\u00a0/g, ' ');
+const n = (x) => Math.round(x).toLocaleString('de-DE');
+const d = (que, o, l) => net(F(que, o, l || 'ca', n));
+let fets = 0;
+const es = (a, b) => { assert.strictEqual(a, b); fets++; };
+
+const sup = { enCurs: true, data: '2026-12-15', km: 531.7, ant: { data: '2026-12-07', km: 765.9 }, max: { data: '2026-11-27', km: 1658 } };
+es(d('sup', sup), 'El 15 de desembre hi havia *532 km²* de neu, *234 km² menys* que el 7 de desembre. El màxim de la temporada, fins ara: 1.658 km², el 27 de novembre.');
+es(d('sup', sup, 'es'), 'El 15 de diciembre había *532 km²* de nieve, *234 km² menos* que el 7 de diciembre. El máximo de la temporada, hasta ahora: 1.658 km², el 27 de noviembre.');
+es(d('sup', sup, 'en'), 'On 15 December there were *532 km²* of snow, *234 km² less* than on 7 December. Season maximum so far: 1.658 km², on 27 November.');
+es(d('sup', { enCurs: true, data: '2027-01-11', km: 60, ant: { data: '2027-01-01', km: 60.2 }, max: { data: '2027-01-11', km: 60 } }),
+  "L'11 de gener hi havia *60 km²* de neu, gairebé la mateixa que l'1 de gener. És el màxim de la temporada fins ara.");
+es(d('sup', { enCurs: true, data: '2026-11-01', km: 0, ant: null, max: { data: '2026-11-01', km: 0 } }), "L'1 de novembre *no hi havia neu*.");
+es(d('sup', { enCurs: false, temp: '2023-24', data: '2024-05-09', km: 740, max: { data: '2024-03-05', km: 2079 } }), 'Temporada 2023-24: el màxim va ser de *2.079 km²*, el 5 de març de 2024.');
+// Qui resti les dues xifres escrites ha de trobar la diferència escrita (46,6 − 8,2 són 38,4, però 47 − 8 són 39)
+es(d('comp', { nom: 'Prepirineu', a: { data: '2026-12-07', km: 46.6 }, b: { data: '2026-12-15', km: 8.2 } }), 'Prepirineu. El 7 de desembre hi havia 47 km² de neu; el 15 de desembre, 8 km²: *39 km² menys*.');
+es(d('comp', { nom: '', any: true, a: { data: '2023-12-10', km: 900 }, b: { data: '2026-12-15', km: 532 } }, 'en'), 'On 10 December 2023 there were 900 km² of snow; on 15 December 2026, 532 km²: *368 km² less*.');
+es(d('comp', { nom: '', a: { data: '2026-12-07', km: 11 }, b: { data: '2026-12-15', km: 0.56 } }), "El 7 de desembre hi havia 11 km² de neu; el 15 de desembre, menys d'1 km²: *10 km² menys*.");
+const ult = { data: '2026-12-07', cota: 2300 };
+es(d('cota', { enCurs: true, data: '2026-12-24', cota: 1950 }), 'El 24 de desembre, la neu cobria més de la meitat del terreny a partir dels *1.950 m*.');
+es(d('cota', { enCurs: true, data: '2026-12-15', motiu: 'clapes', ultima: ult }), "El 15 de desembre *no hi havia cota de neu*: la neu només cobria la meitat del terreny en algunes altituds. L'última que es va poder mesurar: 2.300 m, el 7 de desembre.");
+es(d('cota', { enCurs: true, data: '2026-11-08', motiu: 'gairebe' }), 'El 8 de novembre *no hi havia cota de neu*: gairebé no hi havia neu.');
+es(d('cota', { enCurs: true, data: '2027-02-08', baix: true }), 'El 8 de febrer, la neu cobria més de la meitat del terreny *ja des dels 1.000 m*.');
+es(d('cota', { enCurs: false, temp: '2024-25', min: { data: '2025-03-15', cota: 1200 } }, 'es'), 'Temporada 2024-25: la cota más baja estuvo hacia los *1.200 m*, el 15 de marzo de 2025.');
+const mx = { pct: 81, a: 3000, b: 3100 };
+es(d('perfil', { data: '2026-12-15', max: mx, inici: 2100, meitat: 2900, n: 1900, s: 2300 }), 'El 15 de desembre la neu començava cap als *2.100 m* i, a partir dels *2.900 m*, cobria més de la meitat del terreny. A les obagues (nord) començava a 1.900 m; a les solanes (sud), a 2.300 m.');
+es(d('perfil', { data: '2026-12-15', max: mx, inici: 2100, meitat: 2100, n: 2000, s: 2100 }), 'El 15 de desembre la neu cobria més de la meitat del terreny a partir dels *2.100 m*.');
+es(d('perfil', { data: '2024-05-09', any: true, max: mx, inici: null, meitat: 2600 }), 'El 9 de maig de 2024 només hi havia clapes de neu, excepte a partir dels *2.600 m*, on cobria més de la meitat del terreny.');
+es(d('perfil', { data: '2026-05-31', any: true, max: { pct: 1, a: 2600, b: 2700 }, inici: null, meitat: null }), "El 31 de maig de 2026 només hi havia clapes de neu. On més n'hi havia era a 2.600–2.700 m: 1 % del terreny.");
+es(d('perfil', { data: '2026-11-08', max: { pct: 0, a: 1000, b: 1100 }, inici: null, meitat: null }), 'El 8 de novembre *no es veia neu* a cap altitud.');
+es(d('perfil', { data: '2027-02-08', max: { pct: 100, a: 2000, b: 2100 }, inici: 1000, meitat: 1000 }), 'El 8 de febrer la neu cobria més de la meitat del terreny *a totes les altituds*.');
+es(d('est', { data: '2026-12-15', est: 'Bonaigua', pct: 71, cm: 14 }), "El 15 de desembre, a l'altitud de l'estació Bonaigua, el satèl·lit veia neu al *71 %* del terreny i l'estació en mesurava *14 cm*.");
+es(d('est', { data: '2026-05-31', any: true, est: 'Núria', pct: 0, cm: 0 }), "El 31 de maig de 2026, a l'altitud de l'estació Núria, el satèl·lit *no veia neu* i l'estació en mesurava *0 cm*.");
+// Cap cas no deixa forats ni barreja idiomes
+const casos = { sup: [sup], cota: ['gairebe', 'mai', 'clapes'].map((m) => ({ enCurs: true, data: '2026-12-15', motiu: m, ultima: ult })).concat([{ enCurs: true, data: '2026-12-15', baix: true }, { enCurs: false, temp: '2024-25', min: { data: '2025-03-15', baix: true } }]),
+  perfil: [1000, 2100, null].flatMap((i) => [null, 1000, 2100, 2600].map((m) => ({ data: '2026-12-15', max: mx, inici: i, meitat: m, n: 1900, s: 2300 }))), est: [{ data: '2026-12-15', est: 'Boí', pct: 0, cm: 3 }, { data: '2026-12-15', est: 'Boí', pct: 46, cm: 9 }] };
+for (const l of ['ca', 'es', 'en']) {
+  for (const q in casos) { casos[q].forEach((o) => { const t = d(q, o, l); assert(!/undefined|null|NaN|  /.test(t) && t.split('*').length % 2 === 1 && /\.$/.test(t), t); if (l !== 'ca') { assert(!/ (neu|amb|dels|cobria|desembre)\b/.test(t), t); } fets++; }); }
+}
+// La raó «cap franja no arriba al 50 %» arriba tal com l'escriu actualitza_neu.py, amb l'espai normal: valorCota (index.html) l'ha de reconèixer.
+// Amb l'espai dur que hi va posar la correcció d'unitats, 270 dies de zona sense cota desapareixien del gràfic
+const motiu = /COTA_NO_ARRIBA = '([^']+)'/.exec(fs.readFileSync(path.join(ARREL, 'scripts', 'actualitza_neu.py'), 'utf8'))[1];
+const cerca = /t\.indexOf\('>'\) === 0 \|\| t\.indexOf\('([^']+)'\) >= 0/.exec(fs.readFileSync(path.join(ARREL, 'index.html'), 'utf8'));
+assert(cerca && motiu.includes(JSON.parse('"' + cerca[1] + '"')), 'index.html no reconeix «' + motiu + '»: el dia sense cota desapareix del gràfic'); fets++;
+console.log(fets + ' comprovacions, 0 errors');

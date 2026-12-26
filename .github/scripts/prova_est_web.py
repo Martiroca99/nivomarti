@@ -3,6 +3,7 @@
 
 Amb un cas fabricat (el Ter-Freser, 9 dies més nou): el total i les altres zones es queden igual i amb la seva data; la zona porta la
 xifra i la data noves a la resposta, la fitxa, el peu del mapa i el full; canviant de pressa no es barregen; sense «est», res de nou.
+«Zona per zona»: cada fila, amb la data de la seva imatge, les xifres d'actual.json i el gruix de les estacions (XEMA fabricada).
 El giny, el laboratori, el panell general i l'estat de les dades diuen la mateixa xifra i el mateix dia que la portada.
 
 Ús:  python .github/scripts/prova_est_web.py     (cal playwright)
@@ -29,10 +30,87 @@ def ok(be, nom, detall=''):
 def cas():
     a = json.loads(json.dumps(ACTUAL))
     z = json.loads(json.dumps(a['zones'][TER]))
-    z.update(neu_est_ha=7700, pct_nevat=17.7, pct_sense_dades=1.0)
+    z.update(neu_est_ha=7700, neu_obs_ha=7650, pct_nevat=17.7, pct_sense_dades=1.0)
     a['parcials'] = sorted(set(a.get('parcials') or []) | {str(NOU)})
     a['est'] = {'data': str(NOU), 'zones': {TER: z}, 'mapa': {'data': str(NOU), 'v': str(NOU) + '-prova', 'limits': a['mapa']['limits'], 'capes': a['mapa']['capes']}}
     return a
+
+
+# Estacions fabricades: codi, nom, altitud, lat, lon, gruix (cm) i hores que fa de l'última lectura
+XEMA = [('E1', 'Espot', 2519, 42.5341, 1.0547, 30, 0), ('E2', 'Salòria', 2451, 42.5175, 1.3637, 10, 0), ('E3', 'Núria', 1971, 42.3975, 2.1531, 12, 0),
+        ('E4', 'Massa baixa', 900, 42.3975, 2.1531, 80, 0), ('E5', 'Aturada', 2100, 42.3980, 2.1540, 60, 20), ('E6', 'Molló', 1405, 42.3772, 2.4145, 12, 0)]
+
+
+def xema(ara):
+    """Una lectura cada dues hores des d'abans de la imatge del total, amb el gruix sempre igual."""
+    r, t0 = [], dt.datetime.combine(VELL, dt.time(6))
+    fi = ara.astimezone(dt.timezone.utc).replace(tzinfo=None) if ara.tzinfo else ara
+    for codi, _, _, _, _, cm, fa in XEMA:
+        t = t0
+        while t <= fi - dt.timedelta(hours=fa):
+            r.append({'codi_estacio': codi, 'codi_variable': '38', 'valor_lectura': str(cm), 'data_lectura': t.strftime('%Y-%m-%dT%H:%M:%S.000'), 'codi_estat': 'V'})
+            t += dt.timedelta(hours=2)
+    est = [{'codi_estacio': c, 'nom_estacio': '%s (%d m)' % (n, h), 'altitud': str(h), 'latitud': str(la), 'longitud': str(lo)} for c, n, h, la, lo, _, _ in XEMA]
+    return {'nzvn-apee': json.dumps(r), 'yqwd-vj5e': json.dumps(est)}
+
+
+FILES = '''() => Object.fromEntries([...document.querySelectorAll('#zones-avui tbody tr')].map((f) => [f.querySelector('.za-zona').dataset.z,
+  { dia: f.cells[1].textContent, km: f.cells[2].textContent, pct: f.cells[4].textContent, gruix: f.cells[5] ? f.cells[5].textContent : null, ara: f.getAttribute('aria-current') }]))'''
+
+
+def zones(br, B, l, ara, a):
+    """La taula «Zona per zona» i la rajola «Gruix ara», amb la XEMA fabricada i sense XEMA."""
+    ruta, net = ('' if l == 'ca' else l + '/') + 'index.html', lambda s: ' '.join((s or '').split())
+    dec = lambda x: ('%g' % x).replace('.', '.' if l == 'en' else ',')
+    pg = Pagina(br, B, ruta, ara, dades={'dades/actual.json': json.dumps(a), **xema(ara)}, ample=1280)
+    errors = []
+    pg.p.on('pageerror', lambda e: errors.append(str(e)))
+    pg.p.wait_for_function("() => { const g = document.querySelector('#rd-gruix'); return g && !g.hidden && /cm/.test(document.querySelector('#zones-avui tbody').textContent); }", timeout=20000)
+    pg.p.wait_for_timeout(1500)       # la xifra de la rajola puja comptant
+    f = pg.p.evaluate(FILES)
+    ok(len(f) == 7, l + ': una fila per zona', list(f))
+    mal = []
+    for z, x in f.items():
+        v, dia = (a['est']['zones'][z], NOU) if z in a['est']['zones'] else (a['zones'][z], VELL)
+        km = '< 1' if 0 < v['neu_est_ha'] < 100 else str(int(v['neu_est_ha'] / 100 + .5))
+        if not net(x['dia']).startswith('%d ' % dia.day) or net(x['km']) != km + ' km²' or (v['neu_est_ha'] >= 100 and net(x['pct']) != dec(v['pct_nevat']) + ' %'):
+            mal.append((z, x))
+    ok(not mal, l + ': cada zona, amb la xifra i el dia de la seva imatge', mal)
+    ok(net(f[ALTRA]['gruix']).startswith('10–30 cm') and net(f[TER]['gruix']).startswith('12 cm') and all('cm' not in x['gruix'] for z, x in f.items() if z not in (ALTRA, TER)),
+       l + ': gruix per zona, sense les estacions baixes ni les aturades', {z: x['gruix'] for z, x in f.items()})
+    ok('Molló' in text(pg, '.za-nota') and 'Aturada' not in text(pg, '.za-nota'), l + ': es diu quina estació és fora de les zones', text(pg, '.za-nota'))
+    ok(net(text(pg, '#rd-gruix .rd-v')) == '12 cm' and '4' in text(pg, '#rd-gruix .rd-s') and '10' in text(pg, '#rd-gruix .rd-s') and '30' in text(pg, '#rd-gruix .rd-s'), l + ': «Gruix ara», la mediana i de quant a quant va', text(pg, '#rd-gruix'))
+    ok(all(re.search(x, text(pg, '#rd-gruix .rd-s')) for x in (r'\b1[.,]405\b', r'\b2[.,]519\b')), l + ': «Gruix ara» diu de quines altituds surt', text(pg, '#rd-gruix'))
+    ok(pg.p.evaluate("document.querySelector('#zones-avui details').open"), l + ': a l\'ordinador, la taula surt oberta')
+    ok(text(pg, '#rd-quan').startswith('%d ' % ara.day), l + ': el quadre d\'avui porta la data d\'avui', text(pg, '#rd-quan'))
+    pg.p.click('#zones-avui .za-zona[data-z="%s"]' % TER)
+    pg.p.wait_for_timeout(1500)
+    f = pg.p.evaluate(FILES)
+    ok(pg.p.evaluate("document.getElementById('sel-zona').value") == TER and text(pg, '#ra-km') == '77' and [z for z, x in f.items() if x['ara']] == [TER] and len(f) == 8,
+       l + ': tocar una zona la tria a tota la pàgina', (text(pg, '#ra-km'), list(f)))
+    ok('Núria' in text(pg, '#rd-gruix .rd-s') and net(text(pg, '#rd-gruix .rd-v')) == '12 cm', l + ': «Gruix ara» de la zona, amb el nom de l\'estació', text(pg, '#rd-gruix'))
+    ok(not errors, l + ': zona per zona, sense errors de JavaScript', errors)
+    pg.ctx.close()
+
+
+def zones_casos(br, B, ara, a):
+    # Sense XEMA: la taula surt igual, sense la columna del gruix ni cap 0 inventat. Una zona tapada pels núvols no porta xifra
+    b = json.loads(json.dumps(a))
+    b['zones'][ALTRA]['pct_sense_dades'] = 80
+    pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(b)}, falla='nzvn-apee')
+    pg.p.wait_for_function("() => document.querySelectorAll('#zones-avui tbody tr').length === 7", timeout=20000)
+    pg.p.clock.run_for(12000)
+    pg.p.wait_for_timeout(1500)
+    pg.p.clock.run_for(12000)
+    pg.p.wait_for_timeout(1000)
+    ok(not pg.p.evaluate("document.querySelector('#zones-avui details').open"), 'al mòbil, la taula surt plegada')
+    pg.p.click('#zones-avui summary')
+    pg.p.evaluate("document.getElementById('sel-zona').dispatchEvent(new Event('change', { bubbles: true }))")
+    pg.p.wait_for_timeout(400)
+    ok(pg.p.evaluate("document.querySelector('#zones-avui details').open"), 'oberta a mà, es queda oberta en repintar')
+    f = pg.p.evaluate(FILES)
+    ok(all(x['gruix'] is None for x in f.values()) and text(pg, '#rd-gruix') == '', 'sense XEMA: cap gruix, i la taula surt igual', f)
+    ok('%' not in f[ALTRA]['pct'] and 'km' not in f[ALTRA]['km'], 'zona tapada: «No es veu», sense xifra', f[ALTRA])
 
 
 def dies_a(t):
@@ -77,7 +155,8 @@ def altres_pagines(br, B, ara, a):
         ok('77 km²' in t and dies_a(t) == [NOU] and dies_a(z) == [VELL], l + ': el panell diu quines zones tenen una imatge més nova', (t, z[:200]))
         pg.ctx.close()
         pg = obre(pre + 'com-funciona.html#estat-dades')
-        pg.p.wait_for_function("() => ['neu', 'llocs'].every((k) => { const f = document.querySelector('[data-font=\"' + k + '\"]'); return f && /\\d/.test(f.textContent); })", timeout=60000)
+        # La tercera cel·la porta «…» fins que arriba la dada (el nom de la fila ja té una xifra: «Sentinel-2»)
+        pg.p.wait_for_function("() => ['neu', 'llocs'].every((k) => { const c = document.querySelectorAll('[data-font=\"' + k + '\"] td')[2]; return c && /\\d/.test(c.textContent); })", timeout=60000)
         for k in ('neu', 'llocs'):
             ok(dies_a(text(pg, '[data-font="%s"]' % k))[:2] == [VELL, NOU], l + ': l\'estat de les dades (%s) diu les dues imatges' % k, text(pg, '[data-font="%s"]' % k))
         pg.ctx.close()
@@ -111,7 +190,7 @@ def main():
             pg = Pagina(br, B, pre + 'index.html', ara, dades={'dades/actual.json': a})
             errors = []
             pg.p.on('pageerror', lambda e: errors.append(str(e)))
-            pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent && !document.querySelector('#mapa-est').hidden")
+            pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent && document.querySelector('#mapa-data [translate=no]')")
 
             def tria(zona):
                 pg.p.evaluate("(z) => { const s = document.getElementById('sel-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", zona)
@@ -119,8 +198,12 @@ def main():
             sep = km_tot if l == 'en' else km_tot.replace(',', '.') if len(km_tot) > 5 else km_tot.replace(',', '')
             t = text(pg, '#resposta-curta')
             ok(sep in text(pg, '#ra-km') and '77' in t and str(NOU.day) in t, l + ': el total no canvia i la frase diu què té l\'est i de quin dia', (text(pg, '#ra-km'), t))
-            ok(str(VELL.day) in text(pg, '#mapa-data') and str(NOU.day) in text(pg, '#mapa-est') and str(VELL.day) in text(pg, '#mapa-est'), l + ': el peu del mapa diu les dues dates', text(pg, '#mapa-est'))
-            ok(str(VELL.day) in text(pg, '[data-avis-dada]'), l + ': l\'avís de dada vella és del total', text(pg, '[data-avis-dada]'))
+            ok(dies_a(text(pg, '#mapa-data')) == [VELL, NOU], l + ': el peu del mapa diu les dues dates', text(pg, '#mapa-data'))
+            # El titular parla del que el mapa mostra a l'est; el judici del total, que és del dia vell, no hi surt
+            tit = text(pg, '#resposta-curta .rc-v')
+            ok(tit == {'ca': "L'est del Pirineu guanya neu", 'es': 'El este del Pirineo gana nieve', 'en': 'Eastern Pyrenees gain snow'}[l], l + ': el titular parla de l\'est', tit)
+            ok(str(VELL.day) in t and re.search(r'\b%d (dies|días|days)' % (NOU + dt.timedelta(days=2) - VELL).days, t), l + ': la frase diu de quin dia és la resta i quants dies fa', t)
+            ok(text(pg, '[data-avis-dada]') == '', l + ': sense franja groga: la frase ja diu l\'antiguitat', text(pg, '[data-avis-dada]'))
             for z in (TER, ALTRA, tot, TER, ALTRA, TER):          # de pressa, sense esperar
                 tria(z)
             pg.p.wait_for_timeout(1200)
@@ -133,13 +216,32 @@ def main():
             tria(ALTRA)
             pg.p.wait_for_timeout(1200)
             v = str(AVUI['zones'][ALTRA]['km2'])
-            ok(v in text(pg, '#ra-km') and str(VELL.day) in text(pg, '#mapa-data'), l + ': una altra zona es queda amb la imatge sencera', (text(pg, '#ra-km'), text(pg, '#mapa-data')))
+            ok(v in text(pg, '#ra-km') and dies_a(text(pg, '#mapa-data')) == [VELL] and ALTRA in text(pg, '#mapa-data'), l + ': una altra zona es queda amb la imatge sencera', (text(pg, '#ra-km'), text(pg, '#mapa-data')))
             ok(not errors, l + ': sense errors de JavaScript', errors)
             pg.ctx.close()
+            zones(br, B, l, ara, cas())
             pg = Pagina(br, B, 'panell.html?zona=ter-freser&idioma=' + l, ara, dades={'dades/actual.json': a})
             pg.p.wait_for_selector('.full.fz')
             t = text(pg, '.full')
             ok('77 km²' in t and str(NOU.day) in text(pg, '.dates') and 'undefined' not in t and 'NaN' not in t, l + ': el full de la zona diu el mateix', t[:300])
+            pg.ctx.close()
+        zones_casos(br, B, ara, cas())
+        # Hidrologia: la zona porta la xifra i la data de la seva imatge i l'avís de dada vella la segueix
+        for l in ('ca', 'es', 'en'):
+            pg = Pagina(br, B, ('' if l == 'ca' else l + '/') + 'hidrologia.html', ara, dades={'dades/actual.json': a})
+            errors = []
+            pg.p.on('pageerror', lambda e: errors.append(str(e)))
+            pg.p.wait_for_function("() => /\\d/.test((document.getElementById('k-anom') || {}).textContent || '')")
+            for z in (TER, ALTRA, TER, ALTRA, TER):
+                pg.p.evaluate("(z) => { const s = document.getElementById('h-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", z)
+            pg.p.wait_for_timeout(1200)
+            ok('77' in text(pg, '#k-anom') and str(NOU.day) in text(pg, '#k-anom-d') and text(pg, '[data-avis-dada]') == '',
+               l + ': Hidrologia diu la xifra i la data noves de la zona', [text(pg, s) for s in ('#k-anom', '#k-anom-d', '[data-avis-dada]')])
+            pg.p.evaluate("(z) => { const s = document.getElementById('h-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", ALTRA)
+            pg.p.wait_for_timeout(1200)
+            ok(str(AVUI['zones'][ALTRA]['km2']) in text(pg, '#k-anom') and str(VELL.day) in text(pg, '#k-anom-d') and str(VELL.day) in text(pg, '[data-avis-dada]'),
+               l + ': Hidrologia, una altra zona es queda amb la imatge sencera i el seu avís', [text(pg, s) for s in ('#k-anom', '#k-anom-d', '[data-avis-dada]')])
+            ok(not errors, l + ': Hidrologia sense errors de JavaScript', errors)
             pg.ctx.close()
         # «A la muntanya»: cada lloc amb la imatge de la seva zona i la seva data (window.llocsVista, comu.js)
         ll = llegeix('dades/llocs.json')
@@ -168,8 +270,23 @@ def main():
         pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(ACTUAL)})
         pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent")
         pg.p.wait_for_timeout(800)
-        ok(text(pg, '#mapa-est') == '' and "L'est té" not in text(pg, '#resposta-curta'), 'sense imatge parcial nova, la portada és la de sempre')
+        ok(dies_a(text(pg, '#mapa-data')) == [VELL] and "L'est" not in text(pg, '#resposta-curta'), 'sense imatge parcial nova, la portada és la de sempre')
         pg.ctx.close()
+        # El titular de l'est quan hi ha menys neu, quan és gairebé la mateixa, quan el núvol no deixa saber-ho i quan la imatge nova també és vella
+        for nom, z0, z1, dies, vol, avis in (
+                ('menys neu', {'neu_est_ha': 9000, 'neu_obs_ha': 9000}, {'neu_est_ha': 5000, 'neu_obs_ha': 5000}, 2, "L'est del Pirineu perd neu", False),
+                ('la mateixa neu', {'neu_est_ha': 9000, 'neu_obs_ha': 9000}, {'neu_est_ha': 9300, 'neu_obs_ha': 9300}, 2, "93 km² de neu a l'est del Pirineu", False),
+                ('massa part estimada', {'neu_est_ha': 5000, 'neu_obs_ha': 5000}, {'neu_est_ha': 9000, 'neu_obs_ha': 4000}, 2, "90 km² de neu a l'est del Pirineu", False),
+                ('imatge nova de fa 12 dies', {}, {}, 12, "L'est del Pirineu guanya neu", True)):
+            x = cas()
+            x['zones'][TER].update(z0)
+            x['est']['zones'][TER].update(z1)
+            pg = Pagina(br, B, 'index.html', migdia(NOU + dt.timedelta(days=dies)), dades={'dades/actual.json': json.dumps(x)})
+            pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#resposta-curta .rc-v')")
+            pg.p.wait_for_timeout(500)
+            tit, av = text(pg, '#resposta-curta .rc-v').replace('\u00a0', ' '), text(pg, '[data-avis-dada]')
+            ok(tit == vol and bool(av) == avis and (not avis or dies_a(av) == [NOU]), 'el titular amb ' + nom, (tit, av))
+            pg.ctx.close()
         br.close()
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1

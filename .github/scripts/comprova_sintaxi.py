@@ -63,13 +63,21 @@ def comprova_jsonld(codi, on):
 def comprova_gruix(text, on):
     """Fitxes de cims, estacions i rutes: el gruix de la descripció (el que ensenya Google) és el mateix que el de la pàgina, i del mateix dia."""
     global mal
-    caixa = re.search(r'id="ll-gruix" data-dia="\d{4}-\d\d-(\d\d)">.*?class="valor">(.*?)</span>', text, re.S)
+    caixa = re.search(r'id="ll-gruix" data-dia="\d{4}-\d\d-(\d\d)">(.*?)<p class="gx-peu">', text, re.S)
     if not caixa:
         return
+    # Les caselles de l'estimat (.gx-e), no la del mesurat; «quasi gens» no porta número i a la descripció, si n'hi ha un altre de més gran, és un 0
+    valors = [(re.findall(r'\d+', v) or ['0'])[0] for v in re.findall(r'<div class="gx-e"><span class="etiqueta">.*?</span><span class="valor">(.*?)</span>', caixa[2], re.S)]
+    valors = list(dict.fromkeys(valors))
+    # Cada xifra de gruix, l'estimada i la mesurada, porta el dia escrit a sota
+    for mena, resta in re.findall(r'<div class="(gx-[em])">(.*?)</div>', caixa[2], re.S):
+        if not re.search(r'<span class="detall">.*?\b%d\b' % int(caixa[1]), resta, re.S):
+            mal = 1
+            print('::error %s::Una casella del gruix (%s) no porta la data' % (on, mena))
     desc = re.search(r'<meta name="description" content="[^"]*?: ([^":]*?) \((\d+) [^)]*\)\. ', text)
-    if not desc or int(desc[2]) != int(caixa[1]) or re.findall(r'\d+', desc[1]) != re.findall(r'\d+', caixa[2]):
+    if not desc or int(desc[2]) != int(caixa[1]) or (re.findall(r'\d+', desc[1]) or ['0']) != valors:
         mal = 1
-        print('::error %s::El gruix de la descripció no és el de la pàgina: «%s» i «%s»' % (on, desc[1] if desc else 'cap', caixa[2]))
+        print('::error %s::El gruix de la descripció no és el de la pàgina: «%s» i «%s»' % (on, desc[1] if desc else 'cap', ', '.join(valors)))
 
 
 fitxers = subprocess.check_output(['git', 'ls-files', '*.js', '*.html']).decode().split()

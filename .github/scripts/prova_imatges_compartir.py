@@ -8,6 +8,7 @@
 
 python3 .github/scripts/prova_imatges_compartir.py [nom…]   (cal: pip install playwright && playwright install chromium)
 """
+import concurrent.futures
 import functools
 import http.server
 import json
@@ -90,59 +91,63 @@ def fora(lectures):
     return respon
 
 
+def prova(base, respon, cas):
+    """Un cas (una imatge en un idioma, o les pàgines a una amplada), amb el seu navegador: així se'n poden passar uns quants alhora."""
+    nom, on = cas
+    errors, txt = [], ''
+    with sync_playwright() as p:
+        br = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
+        ctx = br.new_context(viewport={'width': on if nom == 'pàgines' else 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block', locale='ca-ES',
+                             timezone_id='Europe/Madrid')
+        ctx.route(lambda u: not u.startswith((base, 'blob:', 'data:')), respon)
+        ctx.add_init_script(ESPIA)
+        pg = ctx.new_page()
+        if nom == 'pàgines':
+            for u in ('postals.html', 'en/postals.html', 'cronica.html', 'es/cronica.html'):
+                pg.goto(base + u, wait_until='load', timeout=45000)
+                pg.wait_for_timeout(2500)
+                errors += ['%s a %d px: %s' % (u, on, e) for e in pg.evaluate(CRONICA if 'cronica' in u else POSTALS)]
+                if 'postals' in u:
+                    pg.evaluate("document.querySelector('.postal-t').click()")
+                    pg.wait_for_timeout(1200)
+                    errors += ['%s a %d px: %s' % (u, on, e) for e in pg.evaluate(VISOR)]
+            txt = 'postals i crònica a %d px' % on
+        else:
+            url, espera, fes = IMATGES[nom]
+            try:
+                pg.goto(base + IDIOMES[on](url), wait_until='load', timeout=45000)
+                pg.wait_for_selector(espera, state='attached', timeout=25000)
+                pg.wait_for_timeout(2500)
+                pg.evaluate('window.__imatge = null')
+                pg.evaluate(fes)
+                pg.wait_for_function('window.__imatge', timeout=25000)
+                r = pg.evaluate('window.__imatge')
+                txt = 'imatge «%s» (%s): %s, %d textos' % (nom, on, r['mides'], r['textos'])
+                if r['textos'] < 2:
+                    r['errors'].append('la imatge no té textos: la prova no mira res')
+                errors += ['imatge «%s» (%s): %s' % (nom, on, e) for e in r['errors']]
+            except Exception as e:
+                errors.append('imatge «%s» (%s): no s\'ha fet (%s)' % (nom, on, str(e).split('\n')[0]))
+        br.close()
+    return txt, errors
+
+
 def main(tria):
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/' % srv.server_address[1]
-    errors, fetes, respon = [], 0, fora(estacions())
-    with sync_playwright() as p:
-        br = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-
-        def pagina(ample=390, alt=844):
-            ctx = br.new_context(viewport={'width': ample, 'height': alt}, is_mobile=True, has_touch=True, service_workers='block', locale='ca-ES', timezone_id='Europe/Madrid')
-            ctx.route(lambda u: not u.startswith((base, 'blob:', 'data:')), respon)
-            ctx.add_init_script(ESPIA)
-            return ctx.new_page()
-
-        for nom, (url, espera, fes) in IMATGES.items():
-            for idi, posa in IDIOMES.items():
-                if tria and nom not in tria:
-                    continue
-                pg = pagina()
-                try:
-                    pg.goto(base + posa(url), wait_until='load', timeout=45000)
-                    pg.wait_for_selector(espera, state='attached', timeout=25000)
-                    pg.wait_for_timeout(2500)
-                    pg.evaluate('window.__imatge = null')
-                    pg.evaluate(fes)
-                    pg.wait_for_function('window.__imatge', timeout=25000)
-                    r = pg.evaluate('window.__imatge')
-                    fetes += 1
-                    print('%s (%s): %s, %d textos' % (nom, idi, r['mides'], r['textos']))
-                    if r['textos'] < 2:
-                        r['errors'].append('la imatge no té textos: la prova no mira res')
-                    errors += ['imatge «%s» (%s): %s' % (nom, idi, e) for e in r['errors']]
-                except Exception as e:
-                    errors.append('imatge «%s» (%s): no s\'ha fet (%s)' % (nom, idi, str(e).split('\n')[0]))
-                pg.context.close()
-        if not tria or 'pàgines' in tria:
-            for ample in (320, 390):
-                pg = pagina(ample)
-                for u in ('postals.html', 'en/postals.html', 'cronica.html', 'es/cronica.html'):
-                    pg.goto(base + u, wait_until='load', timeout=45000)
-                    pg.wait_for_timeout(2500)
-                    errors += ['%s a %d px: %s' % (u, ample, e) for e in pg.evaluate(CRONICA if 'cronica' in u else POSTALS)]
-                    if 'postals' in u:
-                        pg.evaluate("document.querySelector('.postal-t').click()")
-                        pg.wait_for_timeout(1200)
-                        errors += ['%s a %d px: %s' % (u, ample, e) for e in pg.evaluate(VISOR)]
-                pg.context.close()
-        br.close()
+    respon = fora(estacions())
+    casos = [(n, i) for n in IMATGES for i in IDIOMES] + [('pàgines', 320), ('pàgines', 390)]
+    casos = [c for c in casos if not tria or c[0] in tria]
+    with concurrent.futures.ThreadPoolExecutor(3) as fils:
+        surt = list(fils.map(lambda c: prova(base, respon, c), casos))
     srv.shutdown()
+    errors = [e for _, es in surt for e in es]
+    print('\n'.join(t for t, _ in surt if t))
     for e in errors:
         print('::error::' + e)
-    print('Imatges per compartir: %d fetes, %d problemes' % (fetes, len(errors)))
-    return 1 if errors else 0
+    print('Imatges per compartir: %d casos, %d problemes' % (len(casos), len(errors)))
+    return 1 if errors or not casos else 0
 
 
 if __name__ == '__main__':

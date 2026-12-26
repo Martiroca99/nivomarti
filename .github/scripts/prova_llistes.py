@@ -1,0 +1,84 @@
+"""Les llistes de refugis i de rutes, i el traçat sobre la neu.
+
+El 26-12-2026 les fitxes ensenyaven al mòbil els primers refugis i rutes per ordre alfabètic («Refugi d'…», 40 cops), quasi mai els del
+costat, i el traçat blau es perdia sobre la neu blava. Es comprova:
+  1. «Altres refugis» i «Altres rutes» van de més a prop a més lluny, i hi són tots els altres, un sol cop.
+  2. Lliscar d'una fitxa a l'altra (app.js) segueix el mateix ordre que la llista d'A la muntanya (clau_nom).
+  3. Cada percentatge de les llistes és el que diu la fitxa del lloc.
+  4. L'altitud on es calcen els esquís va al 10 més proper i és la mateixa a la frase, al perfil i al mapa.
+  5. El perfil i el mapa parlen dels mateixos punts, i el traçat té la vora blanca.
+"""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ARREL = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ARREL / 'scripts'))
+from llocs_pagines import PREFIX_REFUGI, PREFIX_RUTA, clau_nom, km_entre  # noqa: E402
+
+mal = []
+llegeix = lambda p: (ARREL / p).read_text(encoding='utf-8')
+ENLLAC = re.compile(r'<a href="(?:es/|en/)?%s/([\w-]+)\.html"[^>]*><span>([^<]*)</span><b[^>]*>([^<]*)</b>')
+
+
+def lloc(pag):
+    return json.JSONDecoder().raw_decode(pag, pag.index('window.LLOC = ') + len('window.LLOC = '))[0]
+
+
+app = llegeix('app.js')
+for clau, regla in (('refugis', PREFIX_REFUGI), ('rutes', PREFIX_RUTA)):
+    if '%s: /%s/' % (clau, regla.pattern) not in app:
+        mal.append('app.js: la regla del nom de %s no és la de scripts/llocs_pagines.py (/%s/)' % (clau, regla.pattern))
+
+for clau in ('refugis', 'rutes'):
+    enllac = re.compile(ENLLAC.pattern % clau)
+    pagines = {f.stem: f.read_text(encoding='utf-8') for f in sorted((ARREL / clau).glob('*.html'))}
+    dades = {k: lloc(p) for k, p in pagines.items()}
+    pct = {k: re.search(r'class="m-pct">([^<]*)<', p).group(1).replace('\u00a0', ' ') for k, p in pagines.items()}
+    for idioma in ('', 'es/', 'en/'):
+        for k in pagines:
+            p = llegeix('%s%s/%s.html' % (idioma, clau, k))
+            llista = enllac.findall(p[p.index('id="altres"'):])
+            on = '%s%s/%s.html' % (idioma, clau, k)
+            if sorted(x[0] for x in llista) != sorted(set(pagines) - {k}):
+                mal.append(on + ': a la llista no hi ha tots els altres, un sol cop')
+                continue
+            # Les coordenades de la pàgina van arrodonides: 0,2 km de marge
+            km = [km_entre(*[(dades[q]['lat'], dades[q]['lon']) for q in (k, x[0])]) for x in llista]
+            if any(b < a - 0.2 for a, b in zip(km, km[1:])):
+                mal.append(on + ': la llista no va de més a prop a més lluny')
+            for q, nom, v in llista:
+                if v.replace('\u00a0', ' ') != pct[q]:
+                    mal.append('%s: %s hi surt amb %s i la seva fitxa diu %s' % (on, q, v, pct[q]))
+                if clau == 'refugis' and re.match(r'Refugi[o]? |Masia ', html.unescape(nom)) and idioma == '':
+                    mal.append('%s: «%s» repeteix la paraula «Refugi»' % (on, nom))
+    for idioma in ('', 'es/', 'en/'):
+        m = enllac.findall(llegeix(idioma + 'muntanya.html'))
+        ordre = [x[0] for x in m]
+        vol = sorted(pagines, key=lambda k: clau_nom(clau, dades[k]['nom']))
+        if ordre != vol:
+            mal.append('%smuntanya.html: %s fora d\'ordre o incompleta (%d de %d)' % (idioma, clau, len(ordre), len(vol)))
+
+for f in sorted((ARREL / 'rutes').glob('*.html')):
+    p, on = f.read_text(encoding='utf-8'), 'rutes/' + f.name
+    d = lloc(p)
+    if not len(d['m']) == len(d['a']) == len(d['p']) == len(d['e']) == len(d['pas']):
+        mal.append(on + ': el perfil i el mapa no tenen els mateixos punts')
+    if not re.search(r'class="rt-perfil"[^>]*data-eix="\d+ \d+ \d+ \d+ \d+ \d+"', p) or 'class="rt-cursor"' not in p:
+        mal.append(on + ': el perfil no es pot resseguir')
+    if d.get('calca') and d['calca']['d'] > 100:
+        alt = '{:,}'.format(d['calca']['alt']).replace(',', '.')
+        if d['calca']['alt'] % 10 or p.count(alt + ' m') + p.count(alt + '\u00a0m') < 2:
+            mal.append('%s: on es calcen els esquís (%s m) no és igual a la frase, al perfil i al mapa, o no va al 10 més proper' % (on, alt))
+
+js = llegeix('llocs.js')
+if not re.search(r"polyline\(L0\.m, \{ color: '#fff', weight: 8, opacity: 1", js):
+    mal.append('llocs.js: el traçat ha perdut la vora blanca')
+
+if mal:
+    print('\n'.join(mal[:30]))
+    print('%d errors' % len(mal))
+    sys.exit(1)
+print('Llistes de refugis i rutes, i perfil amb mapa: bé')

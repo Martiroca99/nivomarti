@@ -119,10 +119,11 @@ class Pagina:
 
 
 def edat(br, B, ok):
+    UNA = {'dades/actual.json': json.dumps(ACTUAL)}     # amb dues dates al mapa, l'avís és el de la més nova (prova_est_web.py)
     for ruta, sel in (('index.html', '#estat .avis[data-avis-dada]'), ('muntanya.html', '#tria .avis[data-avis-dada]'), ('hidrologia.html', '#reserva .avis[data-avis-dada]'),
                       ('clima.html', '#context .avis[data-avis-dada]'), ('cims/pica-estats.html', '.ll-pag > .avis')):
         for ara, vol in ((FA30, 'de fa %d dies' % N if VELLA else 'Fora de temporada'), (ESTIU, 'Fora de temporada'), (FA3, '')):
-            pg = Pagina(br, B, ruta, ara)
+            pg = Pagina(br, B, ruta, ara, dades=UNA)
             if vol:
                 t = pg.text(sel, conte=vol)
                 ok(vol in t and DATA_CA in t, '%s, %s: avís d\'edat' % (ruta, ara.date()), t)
@@ -132,7 +133,7 @@ def edat(br, B, ok):
                 ok(t == '', '%s: dada recent, sense avís' % ruta, t)
             pg.p.close(); pg.ctx.close()
     for idi, vol in (('es', 'de hace %d días' % N if VELLA else 'Fuera de temporada'), ('en', '%d days ago' % N if VELLA else 'Out of season')):
-        pg = Pagina(br, B, idi + '/index.html', FA30)
+        pg = Pagina(br, B, idi + '/index.html', FA30, dades=UNA)
         t = pg.text('#estat .avis[data-avis-dada]', conte=vol)
         ok(vol in t, 'portada %s: avís d\'edat' % idi, t)
         pg.ctx.close()
@@ -140,8 +141,10 @@ def edat(br, B, ok):
 
 def portada(br, B, ok):
     pg = Pagina(br, B, 'index.html', FA30, dades={'dades/actual.json': te()})
-    t = pg.text('#ra-quan', conte='fa %d dies' % N)
-    ok(t.startswith(DATA_CA), 'resum de la portada: comença per la data', t)
+    t = pg.text('.bs-data', conte='fa %d dies' % N)
+    ok('fa %d dies' % N in t and '%d ' % IMATGE.day in t, 'xifres del satèl·lit: comencen per la data de la imatge i els dies que fa', t)
+    t = pg.text('#rd-quan', conte=str(FA30.day))
+    ok(t.startswith('%d ' % FA30.day), '«Avui al Pirineu» porta la data d\'avui, no la de la imatge', t)
     t = pg.text('#ra-frase', conte='era la zona')
     ok('era la zona' in t and 'és la zona' not in t, 'resum de la portada: en passat', t)
     t = pg.cru('#rank-nota', 'nevada')

@@ -283,16 +283,23 @@
     });
   }
   function sectorDe(o) { return o == null ? null : ORIENT[Math.round(o / 45) % 8]; }
+  // Desnivell amb l'altitud suavitzada (5 mostres). També per a la barra de dibuix: la xifra ha de ser la mateixa abans i després d'analitzar
+  function desnivellDe(m) {
+    var puja = 0, baixa = 0, ant = null;
+    for (var i = 0; i < m.length; i++) {
+      var s = 0, n = 0; for (var k = Math.max(0, i - 2); k <= Math.min(m.length - 1, i + 2); k++) { if (m[k].alt != null) { s += m[k].alt; n++; } }
+      var v = n ? s / n : null;
+      if (v != null && ant != null) { if (v > ant) { puja += v - ant; } else { baixa += ant - v; } }
+      ant = v;
+    }
+    return { puja: puja, baixa: baixa };
+  }
   function resumeix(m) {
     var R0 = { m: m, dist: m[m.length - 1].d, puja: 0, baixa: 0, max: -1, min: 1e9, neu: 0, clapes: 0, sense: 0, nuvol: 0, fora: 0, dret: 0, dretNeu: 0, dretNd: 0, senseRel: 0, foraZona: 0 };
-    var suau = m.map(function (p, i) {   // altitud suavitzada (5 mostres) per al desnivell
-      var s = 0, n = 0; for (var k = Math.max(0, i - 2); k <= Math.min(m.length - 1, i + 2); k++) { if (m[k].alt != null) { s += m[k].alt; n++; } }
-      return n ? s / n : null;
-    });
+    var dn = desnivellDe(m); R0.puja = dn.puja; R0.baixa = dn.baixa;
     for (var i = 0; i < m.length; i++) {
       var p = m[i], dd = i ? p.d - m[i - 1].d : 0;
       if (p.alt != null) { R0.max = Math.max(R0.max, p.alt); R0.min = Math.min(R0.min, p.alt); }
-      if (i && suau[i] != null && suau[i - 1] != null) { var dz = suau[i] - suau[i - 1]; if (dz > 0) { R0.puja += dz; } else { R0.baixa -= dz; } }
       if (i) {
         R0[p.neu] += dd;
         if (p.pmax >= 30) { R0.dret += dd; if (p.neu === 'neu' || p.neu === 'clapes') { R0.dretNeu += dd; } else if (p.neu !== 'sense') { R0.dretNd += dd; } }
@@ -352,98 +359,89 @@
     if (p < 30) { return null; }
     return p < 35 ? [234, 200, 30] : p < 40 ? [245, 140, 20] : p < 45 ? [225, 40, 40] : [140, 60, 200];
   }
-  // Capa de pendents de 30° o més al voltant de la ruta (relleu de 30 m, dibuixat a 7,5 m)
-  function capaPendents(m) {
-    var xs = m.map(function (p) { return ix(p.lon); }), ys = m.map(function (p) { return iy(p.lat); });
-    var mg = 40, x0 = Math.max(1, Math.floor(Math.min.apply(null, xs)) - mg), x1 = Math.min(R.idx.ample - 2, Math.ceil(Math.max.apply(null, xs)) + mg);
-    var y0 = Math.max(1, Math.floor(Math.min.apply(null, ys)) - mg), y1 = Math.min(R.idx.alt - 2, Math.ceil(Math.max.apply(null, ys)) + mg);
-    return carregaZona(x0 - 1, y0 - 1, x1 + 1, y1 + 1).then(function () {
-      // Pendent a cada píxel de 30 m; el canvas es dibuixa a 4× interpolant el pendent (bilineal) abans de
-      // classificar-lo: les vores de les classes queden suaus en lloc d'escales de 30 m, amb la mateixa dada
-      var w = x1 - x0 + 1, h = y1 - y0 + 1, F = Math.max(1, Math.min(4, Math.floor(Math.sqrt(8e6 / (w * h))))),   // ≤ 8 Mpx: l'iPhone no fa canvas de més de 16,7 Mpx
-         latMig = R.idx.nord - (y0 + y1) / 2 * R.idx.pas_lat;
-      var P = new Float32Array(w * h);
-      for (var yy = 0; yy < h; yy++) { for (var xx = 0; xx < w; xx++) { var s0 = pendentPix(x0 + xx, y0 + yy, latMig); P[yy * w + xx] = s0 ? s0.p : NaN; } }
-      var W = w * F, H = h * F, c = document.createElement('canvas'); c.width = W; c.height = H;
-      var cx = c.getContext('2d'), im = cx.createImageData(W, H);
-      for (var y = 0; y < H; y++) {
-        var fy = Math.min(h - 1, Math.max(0, (y + 0.5) / F - 0.5)), ya = Math.floor(fy), yb = Math.min(h - 1, ya + 1), ty = fy - ya;
-        for (var x = 0; x < W; x++) {
-          var fx = Math.min(w - 1, Math.max(0, (x + 0.5) / F - 0.5)), xa = Math.floor(fx), xb = Math.min(w - 1, xa + 1), tx = fx - xa;
-          var a = P[ya * w + xa], b = P[ya * w + xb], d = P[yb * w + xa], e = P[yb * w + xb];
-          var v = (a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty;
-          if (v !== v) { v = P[Math.round(fy) * w + Math.round(fx)]; }   // vora sense dades: el veí més proper
-          var col = v === v && colorPend(v);
-          if (col) { var k = (y * W + x) * 4; im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = 150; }
-        }
+  // Capa de pendents de 30° o més (relleu de 30 m, dibuixat fins a 7,5 m). Cobreix tot el que es veu al mapa, no només el voltant de
+  // la ruta: si acabés en un tall recte, semblaria que més enllà no hi ha terreny dret. En moure el mapa es refà si en queda fora.
+  var PEND_MAX = 1.6e6;    // cel·les de 30 m: més enllà (vista molt allunyada) es queda la que hi havia
+  function rectDe(b) {
+    return { x0: Math.max(1, Math.floor(ix(b.getWest()))), x1: Math.min(R.idx.ample - 2, Math.ceil(ix(b.getEast()))),
+      y0: Math.max(1, Math.floor(iy(b.getNorth()))), y1: Math.min(R.idx.alt - 2, Math.ceil(iy(b.getSouth()))) };
+  }
+  function celles(q) { return Math.max(0, q.x1 - q.x0 + 1) * Math.max(0, q.y1 - q.y0 + 1); }
+  // El rectangle de la ruta amb marge, eixamplat perquè també ompli el mapa apaïsat del full de sortida (full-sortida.html)
+  function limitsRuta(m) {
+    var b = L.latLngBounds(m.map(function (p) { return [p.lat, p.lon]; })), c = b.getCenter(), k = Math.cos(c.lat * Math.PI / 180);
+    var h = (b.getNorth() - b.getSouth()) * 1.4 + 0.02, w = Math.max((b.getEast() - b.getWest()) * 1.4 + 0.02 / k, 3.2 * h / k);
+    return L.latLngBounds([[c.lat - h / 2, c.lng - w / 2], [c.lat + h / 2, c.lng + w / 2]]);
+  }
+  // Dibuixa els pendents d'un rectangle amb el relleu que ja s'ha baixat
+  function dibuixaPend(q, maxPx) {
+    var x0 = q.x0, x1 = q.x1, y0 = q.y0, y1 = q.y1;
+    // Pendent a cada píxel de 30 m; el canvas es dibuixa a 4× interpolant el pendent (bilineal) abans de
+    // classificar-lo: les vores de les classes queden suaus en lloc d'escales de 30 m, amb la mateixa dada
+    var w = x1 - x0 + 1, h = y1 - y0 + 1, F = Math.max(1, Math.min(4, Math.floor(Math.sqrt(maxPx / (w * h))))),   // ≤ 8 Mpx: l'iPhone no fa canvas de més de 16,7 Mpx
+       latMig = R.idx.nord - (y0 + y1) / 2 * R.idx.pas_lat;
+    var P = new Float32Array(w * h);
+    for (var yy = 0; yy < h; yy++) { for (var xx = 0; xx < w; xx++) { var s0 = pendentPix(x0 + xx, y0 + yy, latMig); P[yy * w + xx] = s0 ? s0.p : NaN; } }
+    var W = w * F, H = h * F, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var cx = c.getContext('2d'), im = cx.createImageData(W, H);
+    for (var y = 0; y < H; y++) {
+      var fy = Math.min(h - 1, Math.max(0, (y + 0.5) / F - 0.5)), ya = Math.floor(fy), yb = Math.min(h - 1, ya + 1), ty = fy - ya;
+      for (var x = 0; x < W; x++) {
+        var fx = Math.min(w - 1, Math.max(0, (x + 0.5) / F - 0.5)), xa = Math.floor(fx), xb = Math.min(w - 1, xa + 1), tx = fx - xa;
+        var a = P[ya * w + xa], b = P[ya * w + xb], d = P[yb * w + xa], e = P[yb * w + xb];
+        var v = (a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty;
+        if (v !== v) { v = P[Math.round(fy) * w + Math.round(fx)]; }   // vora sense dades: el veí més proper
+        var col = v === v && colorPend(v);
+        if (col) { var k = (y * W + x) * 4; im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = 150; }
       }
-      cx.putImageData(im, 0, 0);
-      var lim = [[R.idx.nord - (y1 + 1) * R.idx.pas_lat, R.idx.oest + x0 * R.idx.pas_lon], [R.idx.nord - y0 * R.idx.pas_lat, R.idx.oest + (x1 + 1) * R.idx.pas_lon]];
-      var url = c.toDataURL();
-      m.pend = { url: url, lim: lim };   // per al full de sortida (full-sortida.html)
-      return L.imageOverlay(url, lim, { opacity: 0.8, className: 'ruta-pendents', interactive: false });
+    }
+    cx.putImageData(im, 0, 0);
+    var lim = [[R.idx.nord - (y1 + 1) * R.idx.pas_lat, R.idx.oest + x0 * R.idx.pas_lon], [R.idx.nord - y0 * R.idx.pas_lat, R.idx.oest + (x1 + 1) * R.idx.pas_lon]];
+    return { canvas: c, lim: lim, rect: q };
+  }
+  function carregaPend(q) { return carregaZona(q.x0 - 1, q.y0 - 1, q.x1 + 1, q.y1 + 1); }
+  function capaPendents(q) {
+    return carregaPend(q).then(function () {
+      var p = dibuixaPend(q, 8e6);
+      return new Promise(function (ok) {
+        var fet = function (url) { p.url = url; delete p.canvas; ok(p); };
+        if (p.canvas.toBlob && window.URL && URL.createObjectURL) { p.canvas.toBlob(function (b) { fet(b ? URL.createObjectURL(b) : p.canvas.toDataURL()); }); } else { fet(p.canvas.toDataURL()); }
+      });
     });
+  }
+  // La capa del mapa. Es refà si la vista en surt; la d'abans es queda fins que la nova és a punt
+  var pendTorn = 0;
+  function treuImatge(o) { if (capaPend) { capaPend.removeLayer(o); } if (/^blob:/.test(o._url)) { URL.revokeObjectURL(o._url); } }
+  function treuPend() {
+    pendTorn++;
+    if (!capaPend) { return; }
+    capaPend.getLayers().forEach(treuImatge);
+    mapa.capes.removeLayer(capaPend); mapa.removeLayer(capaPend);
+    capaPend = null;
+  }
+  function posaPend(r, q) {
+    var meu = ++pendTorn;
+    return capaPendents(q).then(function (p) {
+      if (ruta !== r || meu !== pendTorn) { if (/^blob:/.test(p.url)) { URL.revokeObjectURL(p.url); } return; }
+      if (!capaPend) { capaPend = L.layerGroup().addTo(mapa); mapa.capes.addOverlay(capaPend, 'Pendents de 30° o més'); }
+      var grup = capaPend, velles = grup.getLayers(), nova = L.imageOverlay(p.url, p.lim, { opacity: 0.8, className: 'ruta-pendents', interactive: false });
+      nova.on('load error', function () { if (capaPend === grup) { velles.forEach(treuImatge); } });
+      grup.addLayer(nova); grup.rect = q;
+    });
+  }
+  function refaPend() {
+    if (!ruta || !capaPend || !mapa.hasLayer(capaPend)) { return; }
+    var v = rectDe(mapa.getBounds()), c = capaPend.rect;
+    if (v.x0 >= c.x0 && v.x1 <= c.x1 && v.y0 >= c.y0 && v.y1 <= c.y1) { return; }
+    var q = rectDe(mapa.getBounds().pad(0.25));
+    if (celles(q) > PEND_MAX) { q = v; }
+    if (celles(q) > 0 && celles(q) <= PEND_MAX) { posaPend(ruta, q); }
   }
 
-  // Topogràfic de l'ICGC sense el verd fosforit dels senders quan el mapa és lluny (rajoles de nivell ≤ 12): embruta la vista
-  // general. Els píxels d'aquest verd (#19ff00 i les seves vores) s'omplen amb el color dels veïns. De prop (≥ 13) les rajoles
-  // de l'ICGC ja no el porten i es fan servir tal qual. L'ICGC serveix les rajoles amb CORS, així que es poden llegir al canvas.
-  var VERD_FINS = 12;
-  function treuVerd(cx, w, h) {
-    var d = cx.getImageData(0, 0, w, h), p = d.data, n = w * h, m = new Uint8Array(n), llista = [], i, k;
-    for (i = 0, k = 0; i < n; i++, k += 4) {
-      var g = p[k + 1];
-      if (g > 120 && g - p[k] > 55 && g - p[k + 2] > 55) { m[i] = 1; llista.push(i); }
-    }
-    if (!llista.length) { return; }
-    // vora suau de la línia (antialiàs): els veïns encara verdosos també s'omplen
-    llista.slice().forEach(function (i) {
-      [-1, 1, -w, w].forEach(function (o) {
-        var j = i + o, q = j * 4;
-        if (j >= 0 && j < n && !m[j] && p[q + 1] - p[q] > 22 && p[q + 1] - p[q + 2] > 22) { m[j] = 1; llista.push(j); }
-      });
-    });
-    for (var pas = 0; pas < 8 && llista.length; pas++) {
-      var resta = [], fets = [];
-      llista.forEach(function (i) {
-        var x = i % w, r = 0, g = 0, b = 0, c = 0;
-        for (var dy = -1; dy <= 1; dy++) {
-          for (var dx = -1; dx <= 1; dx++) {
-            var xx = x + dx, j = i + dy * w + dx;
-            if ((dx || dy) && xx >= 0 && xx < w && j >= 0 && j < n && !m[j]) { var q = j * 4; r += p[q]; g += p[q + 1]; b += p[q + 2]; c++; }
-          }
-        }
-        if (c) { fets.push(i, r / c, g / c, b / c); } else { resta.push(i); }
-      });
-      for (var f = 0; f < fets.length; f += 4) { var q = fets[f] * 4; p[q] = fets[f + 1]; p[q + 1] = fets[f + 2]; p[q + 2] = fets[f + 3]; m[fets[f]] = 0; }
-      llista = resta;
-    }
-    cx.putImageData(d, 0, 0);
-  }
-  // Una sola capa: les rajoles del topogràfic ja són de 512 px i no en calen d'un nivell més (vegeu fonsNitid a comu.js)
-  var TopoNet = L.TileLayer.extend({
-    createTile: function (coords, fet) {
-      if (this._getZoomForUrl() > VERD_FINS || !window.HTMLCanvasElement) { return L.TileLayer.prototype.createTile.call(this, coords, fet); }
-      var c = document.createElement('canvas'), im = new Image();
-      c.className = 'topo-net';
-      im.crossOrigin = 'anonymous';
-      im.onload = function () {
-        c.width = im.naturalWidth; c.height = im.naturalHeight;
-        var cx = c.getContext('2d', { willReadFrequently: true });
-        cx.drawImage(im, 0, 0);
-        try { treuVerd(cx, c.width, c.height); } catch (e) { /* sense permís de lectura: la rajola queda tal qual */ }
-        // 1 px més de cada costat: amb zoom fraccionari, entre canvas veïns hi podia quedar una ratlla fina
-        c.style.width = (parseFloat(c.style.width) + 1) + 'px'; c.style.height = (parseFloat(c.style.height) + 1) + 'px';
-        fet(null, c);
-      };
-      im.onerror = function (e) { fet(e, c); };
-      im.src = this.getTileUrl(coords);
-      return c;
-    }
-  });
   function creaMapa() {
     mapa = L.map('ruta-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
-    var topo = new TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
+    if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // creat abans de DOMContentLoaded, comu.js no el veu: al mòbil quedava sense ⤢ i es movia amb un dit
+    var topo = new window.TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-orto') });
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones || undefined); }   // fora de les zones, el mateix vel gris que a la portada (comu.js)
     // S'obre amb tot l'àmbit a la vista: les 7 zones senceres i una mica de marge (abans un zoom fix que tallava l'Aran i el Ripollès)
@@ -459,14 +457,15 @@
       mapa.capes.addOverlay(capaNeuMapa, 'Neu detectada (' + dataCurta(N.data) + (NE ? '; a l\'est, ' + dataCurta(NE.data) : '') + ')');
     }
     capaRuta = L.layerGroup().addTo(mapa);
+    mapa.on('moveend overlayadd', function () { clearTimeout(refaPend.t); refaPend.t = setTimeout(refaPend, 250); });
     if (window.Punt) { window.Punt.activa(mapa, { quan: function () { return !dibuix.actiu; } }); }
   }
   function dataCurta(iso) { var M = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], p = iso.split('-'); return Number(p[2]) + ' ' + M[Number(p[1]) - 1]; }
-  // Altituds per al desnivell en viu del traçat (relleu de 30 m, les mateixes peces que l'anàlisi)
-  function altitudsDe(llista) {
-    var xs = llista.map(function (q) { return ix(q[1]); }), ys = llista.map(function (q) { return iy(q[0]); });
+  // Desnivell en viu del traçat: les mateixes mostres i el mateix càlcul que l'anàlisi
+  function desnivellViu(punts) {
+    var m = remostreja(punts), xs = m.map(function (p) { return ix(p.lon); }), ys = m.map(function (p) { return iy(p.lat); });
     return carregaZona(Math.min.apply(null, xs) - 2, Math.min.apply(null, ys) - 2, Math.max.apply(null, xs) + 2, Math.max.apply(null, ys) + 2)
-      .then(function () { return llista.map(function (q) { return altitud(q[0], q[1]); }); });
+      .then(function () { m.forEach(function (p) { p.alt = altitud(p.lat, p.lon); }); return m.some(function (p) { return p.alt != null; }) ? desnivellDe(m) : null; });
   }
   // Traçat automàtic per camins (ruta-traca.js + l'encaminador ruta-encaminador.js en un Web Worker)
   function modeDibuix(on) {
@@ -476,10 +475,10 @@
     if (on) {
       // en tornar a dibuixar després d'una anàlisi, la ruta es pot seguir editant: es treu només el resultat
       $('ruta-res').hidden = true; capaRuta.clearLayers();
-      if (capaPend) { mapa.capes.removeLayer(capaPend); mapa.removeLayer(capaPend); capaPend = null; }
+      treuPend();
       window.RutaTraca.activa(mapa, {
         barra: $('ruta-dibuix-barra'), worker: 'ruta-encaminador.js?v=3', base: '',
-        altituds: altitudsDe,
+        desnivell: desnivellViu,
         analitza: function (punts, info) {
           processa(info.nom || 'Ruta dibuixada', punts, info.activitat, info.falla ? [info.falla === 1 ? AV_RECTE1 : info.falla + ' trams van en línia recta perquè no s\'hi ha trobat camí: això no és un itinerari.'] : null, info.falla);
           deDibuix = true;
@@ -494,6 +493,15 @@
 
   // Full de sortida A4 (full-sortida.html): les mateixes xifres de la ruta, per localStorage
   var CODI = ['neu', 'clapes', 'sense', 'nuvol', 'fora'];   // el mateix ordre que sortida.js
+  // Els pendents del full es dibuixen en demanar-lo; el relleu de tot el seu mapa ja s'ha anat baixant (pinta)
+  function pendFull(m) {
+    var q = rectDe(limitsRuta(m)), P = R.idx.peca, tot = celles(q) <= PEND_MAX;
+    for (var y = Math.floor((q.y0 - 1) / P); tot && y <= Math.floor((q.y1 + 1) / P); y++) {
+      for (var x = Math.floor((q.x0 - 1) / P); x <= Math.floor((q.x1 + 1) / P); x++) { if (R.peces[y + '_' + x] === undefined) { tot = false; } }
+    }
+    if (!tot) { q = rectDe(L.latLngBounds(m.map(function (p) { return [p.lat, p.lon]; })).pad(0.05)); }
+    try { var p = dibuixaPend(q, 2e6); return { url: p.canvas.toDataURL(), lim: p.lim }; } catch (e) { return null; }
+  }
   function fullSortida() {
     if (!ruta) { return; }
     var r = ruta, m = r.m, mp = r.mapa;
@@ -503,7 +511,7 @@
       calca: r.calca ? [r.calca.lat, r.calca.lon, r.calca.alt, r.calca.d] : null, talls: r.talls,
       trams: r.trams.map(function (t) { return { d0: t.ini.d, d1: t.fi.d, a0: t.altMin, a1: t.altMax, p: t.pmax, or: t.or, neu: t.ambNeu, nn: t.neu, nd: t.nd, n: t.n, lat: t.ini.lat, lon: t.ini.lon }; }),
       m: m.map(function (p) { return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5, p.alt == null ? null : Math.round(p.alt), Math.max(0, CODI.indexOf(p.neu)), p.pmax == null ? null : Math.round(p.pmax), Math.round(p.d)]; }),
-      pend: m.pend || null,
+      pend: pendFull(m),
       mapa: mp && mp.capes ? { parts: (mp.capes.neu_parts && mp.capes.neu_parts.length) ? mp.capes.neu_parts.map(function (p) { return { fitxer: p.fitxer, limits: p.limits }; }) : [{ fitxer: mp.capes.neu, limits: mp.limits }] } : null
     };
     var txt = JSON.stringify(d);
@@ -531,7 +539,7 @@
   function buida() {
     ruta = null; torn++;
     $('ruta-res').hidden = true; capaRuta.clearLayers();
-    if (capaPend) { mapa.capes.removeLayer(capaPend); mapa.removeLayer(capaPend); capaPend = null; }
+    treuPend();
   }
   var torn = 0;   // només es pinta l'última anàlisi demanada
   function processa(nom, punts, activitat, avisos, recta) {
@@ -570,7 +578,9 @@
   }
 
   function pinta(r) {
-    $('ruta-res').hidden = false;
+    $('ruta-res').hidden = false; $('ruta-exemple').hidden = true;
+    // Llegendes: «núvol» i «fora de l'àmbit» només si la ruta en té
+    document.querySelectorAll('#ruta-res [data-ll]').forEach(function (e) { e.hidden = !(r[e.getAttribute('data-ll')] > 0); });
     $('ruta-nom').textContent = r.nom || 'La teva ruta';
     pintaAvisos(r);
     // Mapa: ruta pintada per trams segons la neu
@@ -585,8 +595,9 @@
       }
     }
     r.trams.forEach(function (t, k) {
-      L.circleMarker([t.ini.lat, t.ini.lon], { radius: 9, color: '#fff', weight: 2, fillColor: t.ambNeu ? '#e11d48' : t.neuNd ? '#64748b' : '#f59e0b', fillOpacity: 1 })
-        .bindTooltip('Tram ' + (k + 1) + ': ' + Math.round(t.pmax) + '° · ' + t.or.join('/'), { permanent: false }).addTo(capaRuta);
+      // El mateix número que a la llista «Trams de 30° o més» i al full de sortida
+      L.marker([t.ini.lat, t.ini.lon], { zIndexOffset: 400 - k, icon: L.divIcon({ className: 'ruta-num ' + (t.ambNeu ? 'amb-neu' : t.neuNd ? 'nd' : 'sense'), html: '<span>' + (k + 1) + '</span>', iconSize: [24, 24] }) })
+        .bindTooltip('Tram ' + (k + 1) + ': ' + Math.round(t.pmax) + '°').addTo(capaRuta);
     });
     L.circleMarker([m[0].lat, m[0].lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#16a34a', fillOpacity: 1 }).bindTooltip('Inici').addTo(capaRuta);
     L.circleMarker([m[m.length - 1].lat, m[m.length - 1].lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip('Final').addTo(capaRuta);
@@ -595,8 +606,11 @@
         .bindTooltip((r.talls ? 'Aquí comença el primer tram llarg de neu (' : 'Aquí comença la neu continuada (') + nf(r.calca.alt) + '\u00a0m)').addTo(capaRuta);
     }
     mapa.fitBounds(L.latLngBounds(m.map(function (p) { return [p.lat, p.lon]; })).pad(0.15));
-    if (capaPend) { mapa.capes.removeLayer(capaPend); mapa.removeLayer(capaPend); capaPend = null; }
-    capaPendents(m).then(function (c) { if (ruta !== r) { return; } capaPend = c.addTo(mapa); mapa.capes.addOverlay(capaPend, 'Pendents de 30° o més'); });
+    treuPend();
+    var q = rectDe(mapa.getBounds().pad(0.25));
+    if (celles(q) > PEND_MAX) { q = rectDe(mapa.getBounds()); }
+    if (celles(q) > PEND_MAX * 2) { q = rectDe(L.latLngBounds(m.map(function (p) { return [p.lat, p.lon]; })).pad(0.05)); }
+    posaPend(r, q).then(function () { var f = rectDe(limitsRuta(m)); if (ruta === r && celles(f) <= PEND_MAX) { carregaPend(f); } });
 
     // Xifres. Cada tros de text en el seu <span>: i18n/idioma.js els tradueix un per un
     var sp = function (t) { return '<span>' + esc(t) + '</span>'; }, trossos = function (l) { return l.map(sp).join(' · '); };
@@ -609,7 +623,9 @@
     if (RA) {
       var tm = RA.temps(m, { mode: r.activitat, desn: RA.desnivell(m.map(function (p) { return p.alt; }), { metode: 'mitjana5' }) });
       $('ruta-temps').textContent = incomplet ? NOSAP : RA.formataHores(tm.total);
-      $('ruta-temps-d').innerHTML = incomplet ? sp('relleu incomplet') : sp(r.activitat === 'peu' ? 'A peu' : 'Amb esquís') + ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + (tm.baixa >= 50 ? ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) : '') + (dist(m[0], m[m.length - 1]) > 500 ? ' · ' + sp('només l\'anada') : '') + ' · ' + sp('sense pauses') + ' (' + sp(tm.metode) + ')';
+      var anada = dist(m[0], m[m.length - 1]) > 500, peu = r.activitat === 'peu';
+      $('ruta-temps-d').innerHTML = incomplet ? sp('relleu incomplet') : sp(anada ? (peu ? 'A peu, sense pauses i només l\'anada' : 'Amb esquís, sense pauses i només l\'anada') : peu ? 'A peu, sense pauses' : 'Amb esquís, sense pauses') +
+        (tm.baixa >= 50 ? ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) : '');
     }
     var capDada = mesurat < 1, SENSE = 'Sense dades de neu per a aquesta ruta';
     $('ruta-neu').textContent = capDada ? NOSAP : km(neuKm) + NBKM;
@@ -618,14 +634,14 @@
     $('ruta-calca-et').textContent = r.calca && r.talls ? 'Primer tram llarg de neu des de' : 'Neu continuada des de';
     if (r.calca) {
       $('ruta-calca').textContent = nf(Math.round(r.calca.alt / 10) * 10) + '\u00a0m';
-      $('ruta-calca-d').textContent = 'Al km ' + km(r.calca.d) + (r.talls ? '; més endavant torna a haver-hi trams sense neu (' + r.talls + '\u00a0% del que queda)' : ': a partir d\'aquí la neu és continuada');
+      $('ruta-calca-d').textContent = (r.calca.d < 50 ? 'Des de l\'inici de la ruta' : 'Al km\u00a0' + km(r.calca.d)) + (r.talls ? '; més endavant torna a haver-hi trams sense neu (' + r.talls + '\u00a0% del que queda)' : '');
     } else {
       // «Enlloc» només si tota la ruta té dades; si no, no se sap
       $('ruta-calca').textContent = senseNeu >= 10 ? NOSAP : 'Enlloc';
       $('ruta-calca-d').textContent = capDada ? SENSE : neuKm > 0 ? (senseNeu >= 10 ? 'Cap tram llarg de neu continuada a la part amb dades' : 'La neu no és continuada en cap tram llarg')
         : senseNeu >= 10 ? 'No s\'hi ha vist neu a la part amb dades' : 'No hi ha neu a la ruta';
     }
-    var dl = r.dret > 0 ? ['per terreny de 30° o més (o a tocar)'] : r.senseRel > 0 ? [] : ['El relleu de 30\u00a0m no n\'hi marca cap'];
+    var dl = r.dret > 0 ? ['A la ruta o a menys de 60\u00a0m'] : r.senseRel > 0 ? [] : ['El relleu de 30\u00a0m no n\'hi marca cap'];
     if (r.dretNeu > 0) { dl.push(km(r.dretNeu) + '\u00a0km amb neu'); }
     if (r.dretNd > 0) { dl.push(km(r.dretNd) + '\u00a0km sense dades de neu'); }
     if (r.senseRel > 0) { dl.push(km(Math.max(10, r.senseRel)) + '\u00a0km sense dades de pendent'); }
@@ -693,7 +709,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=34', 'gruix.js?v=36'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=37'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -769,16 +785,16 @@
   function pintaTrams(r) {
     // Mai un «✓»: que el relleu de 30 m no marqui cap tram no vol dir que la ruta sigui segura
     var falta = r.senseRel > 0 ? '<p><b>No hi ha dades de pendent en ' + km(Math.max(10, r.senseRel)) + '\u00a0km de la ruta: no se sap si hi ha terreny de 30° o més.</b></p>' : '';
-    var fonts = '<p><span>Per al perill d\'allaus:</span> ' + A_BPA + 'Butlletí d\'allaus (BPA)</a> · <a href="' + window.URL_GEOINDEX + '" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a></p>';
+    var fonts = '<p class="peu"><span>Per al perill d\'allaus:</span> ' + A_BPA + 'Butlletí d\'allaus (BPA)</a> · <a href="' + window.URL_GEOINDEX + '" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a></p>';
     var el = $('ruta-trams'), curts = r.m.some(function (p) { return p.pmax >= 30; });
     if (!r.trams.length) {
-      el.innerHTML = '<h4>Trams per terreny d\'allaus (30° o més)</h4>' + falta +
+      el.innerHTML = '<h4>Trams de 30° o més</h4>' + falta +
         (curts ? '<p>Només s\'hi veuen passos curts de 30° o més (' + km(Math.max(10, r.dret)) + '\u00a0km en total).</p>'
           : falta ? '' : '<p>El relleu de 30\u00a0m no marca cap tram de 30° o més a la ruta ni als 60\u00a0m del voltant.</p>') +
         '<p>Això no vol dir que la ruta sigui segura: una allau pot venir del vessant de sobre, i les canals estretes i les cornises no surten en un relleu de 30\u00a0m.</p>' + fonts;
       return;
     }
-    el.innerHTML = '<h4>Trams per terreny d\'allaus (30° o més)</h4>' + falta + '<ol>' + r.trams.map(function (t) {
+    el.innerHTML = '<h4>Trams de 30° o més</h4>' + falta + '<ol>' + r.trams.map(function (t) {
       var alt = t.altMin == null ? '–' : nf(Math.round(t.altMin / 10) * 10) + (t.altMax - t.altMin > 20 ? '–' + nf(Math.round(t.altMax / 10) * 10) : '') + '\u00a0m';
       return '<li class="' + (t.ambNeu ? 'amb-neu' : '') + '"><b>Km ' + km(t.ini.d) + (t.fi.d - t.ini.d > 50 ? '–' + km(t.fi.d) : '') + '</b> · <span>' + alt +
         '</span> · <span>fins a ' + Math.round(t.pmax) + '°</span> · <span>vessant</span> ' + (t.or.length ? t.or.map(function (o) { return '<span>' + o + '</span>'; }).join(', ') : '–') +

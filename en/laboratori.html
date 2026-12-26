@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=9a12b27b"></script>
+  <script src="i18n/en.js?v=7d38045e"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pyrenees snow data lab · Snow in Numbers</title>
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=fa952039">
-  <link rel="stylesheet" href="dades.css?v=35">
+  <link rel="stylesheet" href="estil.min.css?v=13c82826">
+  <link rel="stylesheet" href="dades.css?v=36">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/laboratori.html#pagina", "url": "https://laneuenxifres.cat/en/laboratori.html", "name": "Data lab", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/laboratori.html#molla"}, "description": "Compare snow in the Catalan Pyrenees any way you like: overlay zones, seasons and sources (Sentinel-2, XEMA stations, MODIS and ERA5-Land), find similar seasons and download the chart or the data.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/laboratori_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/laboratori.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Data lab", "item": "https://laneuenxifres.cat/en/laboratori.html"}]}]}</script>
@@ -582,7 +582,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="laboratori">
-  <p class="intro-clima">Combine the site's data however you like: choose what to see, for which zone and season, and compare. Everything is computed in your browser from the same data as the other pages, with no new satellite processing.</p>
+  <p class="intro-clima">Choose what you want to see, for which zone and which season, and compare it. It is the same data as on the rest of the site.</p>
   <div class="xips lab-modes" id="lab-modes" role="group" aria-label="Lab mode">
     <button type="button" class="xip" style="--c: var(--neu)" data-mode="s" aria-pressed="true">Day-by-day series</button>
     <button type="button" class="xip" style="--c: var(--neu)" data-mode="g" aria-pressed="false">Depth by altitude</button>
@@ -602,7 +602,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label><input type="checkbox" id="s-habitual"> Show normal</label>
           <label><input type="checkbox" id="s-dif"> Difference from normal</label>
         </div>
-        <p class="lab-veredicte" id="s-titol"></p>
+        <p class="lab-veredicte" id="s-frase"></p>
+        <p class="lab-sub lab-titol" id="s-titol"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-s"></canvas><div class="sense-dades" id="s-buit" hidden><span id="s-buit-t">Loading…</span></div></div>
         <p class="nota-grafic" id="s-nota"></p>
         <div class="lab-accions" data-mode="s"></div>
@@ -654,6 +655,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label>Horizontal axis: <select id="t-x"></select></label>
           <label>Zone: <select id="t-zona"></select></label>
         </div>
+        <p class="lab-veredicte" id="t-veredicte"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-t"></canvas><div class="sense-dades" id="t-buit" hidden><span id="t-buit-t">Loading…</span></div></div>
         <p class="nota-grafic" id="t-nota"></p>
         <div class="lab-accions" data-mode="t"></div>
@@ -726,12 +728,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=207"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=212"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=4" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="laboratori.js?v=82" defer></script>
+<script src="laboratori.js?v=86" defer></script>
 </body>
 </html>

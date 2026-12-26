@@ -3,7 +3,7 @@
 // (scripts/llocs.py). Al navegador, llocs.js hi posa a sobre el d'ara. Executa el mateix Gruix.llocs() de gruix.js, sense cap còpia del
 // càlcul: aquí només es canvia d'on surten les lectures (dades/gruix/dies/, scripts/gruix_dies.py) i els fitxers es llegeixen del disc.
 // Entrada (stdin): {"data": data de la imatge, "llocs": {clau: {"lat", "lon", "p": grups de punts}}}
-// Sortida: {"dia": "AAAA-MM-DD", "llocs": {clau: [{g, p10, p90}, ...]}}, o {} si no hi ha lectures de fa 2 dies com a molt
+// Sortida: {"dia": "AAAA-MM-DD", "llocs": {clau: {grups: [{g, p10, p90}, ...], mes: l'estació més propera, mesurada}}}, o {} si no hi ha lectures de fa 2 dies com a molt
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const arrel = path.join(__dirname, '..'), MIN_ESTACIONS = 12, MAX_DIES = 2;
 const llegeix = f => JSON.parse(fs.readFileSync(path.join(arrel, f), 'utf8'));
@@ -19,7 +19,7 @@ function lectures(ara) {
   const t = Date.parse(dia + 'T12:00:00Z');
   return {
     dia,
-    est: est.filter(([, e]) => e.g[k] != null).map(([codi, e]) => ({ codi, gruix: e.g[k], dImg: null, t })),
+    est: est.filter(([, e]) => e.g[k] != null).map(([codi, e]) => ({ codi, nom: e.n, alt: e.z, lat: e.lat, lon: e.lon, gruix: e.g[k], dImg: null, t })),
     fr: Object.entries(H.fr || {}).filter(([c, e]) => e.g[k] != null && V.est[c]).map(([c, e]) => ({ veina: 'mf', gruix: e.g[k], lat: V.est[c].lat, lon: V.est[c].lon, t: ara.getTime() }))
   };
 }
@@ -32,7 +32,10 @@ async function main() {
   const document = { addEventListener() {}, documentElement: { lang: 'ca' } };
   vm.runInNewContext(fs.readFileSync(path.join(arrel, 'gruix.js'), 'utf8'), { window, fetch, document, console, setTimeout }, { filename: 'gruix.js' });
   const llocs = {};
-  for (const [k, x] of Object.entries(entrada.llocs)) { llocs[k] = (await window.Gruix.llocs(entrada.data, x.lat, x.lon, x.p)).grups; }
+  for (const [k, x] of Object.entries(entrada.llocs)) {
+    const { grups, mes } = await window.Gruix.llocs(entrada.data, x.lat, x.lon, x.p);
+    llocs[k] = { grups, mes: mes && { codi: mes.codi, nom: mes.nom, alt: mes.alt, km: mes.km, g: mes.g } };
+  }
   console.log(JSON.stringify({ dia: L.dia, llocs }));
 }
 main().catch(e => { console.error(e); process.exit(1); });

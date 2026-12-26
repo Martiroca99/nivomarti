@@ -193,8 +193,19 @@
       var d0 = new Date(2001, 9, 1 + k * 7);
       setm.push({ p: n ? Math.round(100 * si / n) : null, d: d0 });
     }
+    // La conclusió, damunt de l'atles: la part de l'any amb més neu de mitjana (setmanes a 3 punts o menys del màxim)
+    var mit = setm.map(function (x, k) {
+      var v = []; compl.forEach(function (a) { var s = serieAtles(a); if (s) { s.slice(k * 7, k * 7 + 7).forEach(function (q) { if (q != null) { v.push(q); } }); } });
+      return v.length ? v.reduce(function (p, q) { return p + q; }, 0) / v.length : null;
+    }), mx = Math.max.apply(null, mit), k1 = mit.indexOf(mx), k2 = k1;
+    while (k1 > 0 && mit[k1 - 1] >= mx - 3) { k1--; }
+    while (k2 < mit.length - 1 && mit[k2 + 1] >= mx - 3) { k2++; }
+    var dia = function (d) { return d.getDate() + ' ' + MESOS[d.getMonth()]; }, fi2 = new Date(2001, 9, 1 + k2 * 7 + 6);
+    $('a-frase').textContent = mx > 0 ? 'De mitjana, la part de l\'any amb més superfície nevada va ' + elDia('del', dia(setm[k1].d)) + ' ' + elDia('al', dia(fi2)).replace(/\.?$/, '.') : '';
     // La setmana d'avui, marcada (contorn taronja a dades.css): així es veu on som del calendari típic
     var avui = new Date(), o1 = new Date(avui.getMonth() >= 9 ? avui.getFullYear() : avui.getFullYear() - 1, 9, 1), kAvui = Math.floor((avui - o1) / (7 * 864e5));
+    var ara = setm[kAvui];
+    $('a-setm-frase').textContent = ara && ara.p != null ? 'La setmana ' + elDia('del', dia(ara.d)) + ', el ' + ara.p + '\u00a0% de les temporades tenien més d\'un quart de la zona nevat.' : '';
     $('a-setmanes').innerHTML = setm.map(function (s, k) {
       var p = s.p == null ? 0 : s.p;
       return '<div class="m-setm' + (k === kAvui ? ' avui' : '') + '" title="Setmana del ' + s.d.getDate() + ' ' + MESOS[s.d.getMonth()] + ': ' + (s.p == null ? 'sense dades' : s.p + '\u00a0% de les temporades') + '" role="img">' +

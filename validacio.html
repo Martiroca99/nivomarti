@@ -29,12 +29,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=fa952039">
+  <link rel="stylesheet" href="estil.min.css?v=13c82826">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
-  <link rel="stylesheet" href="dades.css?v=35">
+  <link rel="stylesheet" href="dades.css?v=36">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/validacio.html#pagina", "url": "https://laneuenxifres.cat/validacio.html", "name": "Validació", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/validacio.html#molla"}, "description": "Validació de la neu detectada per satèl·lit (Sentinel-2 i MODIS) amb el gruix de neu mesurat a les estacions de la XEMA: exactitud, kappa, F1, errors i limitacions.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/validacio.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Validació", "item": "https://laneuenxifres.cat/validacio.html"}]}]}</script>
@@ -590,11 +590,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="v-veredicte espera" id="v-veredicte">Calculant…</p>
 
   <div class="xifres revela" aria-label="Resultats principals" data-xifres>
-    <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">exactitud global (Sentinel-2)</span></div>
-    <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">índex kappa de Cohen</span></div>
-    <div class="xifra"><span class="valor" id="x-f1">–</span><span class="etiqueta">F1 de la classe neu</span></div>
-    <div class="xifra"><span class="valor" id="x-n">–</span><span class="etiqueta">parelles satèl·lit-estació sense núvols</span></div>
-    <div class="xifra"><span class="valor" id="x-est">–</span><span class="etiqueta">estacions de la XEMA</span></div>
+    <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">d'encert: el satèl·lit i l'estació diuen el mateix</span></div>
+    <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">de kappa: 0 és encertar per atzar i 1, l'acord perfecte</span></div>
+    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">de detecció: dies amb neu a l'estació en què el satèl·lit la veu</span></div>
+    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">de falsa alarma: dies que el satèl·lit diu neu i l'estació no en té</span></div>
   </div>
 
   <h2 id="metode">Com s'ha fet</h2>
@@ -705,10 +704,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="estacions">Per estació</h2>
   <p>Cada estació és un punt, i el satèl·lit hi veu un píxel. Si una estació té molts errors pot ser pel satèl·lit, però també perquè el sensor és en un lloc on el vent treu o acumula la neu, diferent del terreny del voltant.</p>
+  <details class="plec plec-mobil" id="t-estacions-plec"><summary>Les xifres de cada estació</summary>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-estacions">
     <thead><tr><th>Estació</th><th class="n">Altitud</th><th class="n">Parelles S2</th><th class="n">Dies amb neu</th><th class="n">Exactitud S2</th><th class="n">Kappa S2</th><th class="n">Detecció S2</th><th class="n">Falsa alarma S2</th><th class="n">Exactitud MODIS</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  </details>
+  <script>(function(){var d=document.getElementById('t-estacions-plec'),m=window.matchMedia('(min-width:701px)');function f(){if(m.matches){d.open=true;}}f();if(m.addEventListener){m.addEventListener('change',f);}})();</script>
   <p class="nota-grafic">Les estacions marcades amb * són fora de l'àrea d'estudi del web, però al Pirineu. La kappa no es pot calcular bé amb poques parelles o si gairebé tots els dies són iguals (tot neu o tot sense neu).</p>
 
   <details class="plec"><summary>Més detalls</summary>
@@ -723,7 +725,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h2 id="productes">Les altres xifres del web</h2>
-  <p>Amb les mateixes estacions i les dades que el web ja té guardades (sense tornar a processar imatges), comprovem també les xifres que es calculen a partir del mapa de neu. Les que no surten prou bé continuen marcades com a <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>.</p>
+  <p>Aquestes xifres també es comproven amb estacions: les del Meteocat o, a les altres regions, les de cada lloc. Les que no surten prou bé continuen marcades com a <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>.</p>
   <div class="taula-wrap"><table class="taula taula-estat" id="t-productes">
     <thead><tr><th>Producte</th><th>Resultat</th><th>Prova</th><th>Què en concloem</th></tr></thead>
     <tbody><tr><td colspan="4" class="carregant">Carregant…</td></tr></tbody>
@@ -735,7 +737,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div id="recalcul-bloc" hidden>
   <h3 id="recalcul">La mateixa neu, calculada per una altra via</h3>
   <p>Cada setmana tornem a calcular una imatge clara fora de Google Earth Engine, amb un altre programa, i publiquem la diferència.</p>
-  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li></ul>
+  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li><li>És també el programa que dona les xifres d'Andorra, l'Aragó i les altres regions, i les de les zones de l'est quan tenen una imatge més nova (<a href="com-funciona.html#est">com funciona</a>).</li></ul>
   <details class="plec"><summary>Diferència per zona i dia</summary>
   <p class="nota-grafic">Superfície nevada, en km². Entre parèntesis, la diferència amb el web en punts de percentatge nevat.</p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul">
@@ -791,9 +793,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=207"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=212"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=37" defer></script>
+<script src="validacio.js?v=38" defer></script>
 </body>
 </html>

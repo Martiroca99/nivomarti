@@ -157,9 +157,9 @@ details.plec.obre-ja::details-content, details.mes-context.obre-ja::details-cont
 
 /* Mòbil: el veredicte de Validació i la nota tècnica de Com funciona no es pleguen a 3 línies (comu.js «Llegeix més»):
    són la conclusió i l'enllaç al PDF, i el farciment de la caixa deixava veure mitja quarta línia */
-html.app-mobil .v-veredicte.plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; max-height: none; overflow: visible; }
-html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.plega-p + .plega-boto { display: none; }
-@supports (-webkit-touch-callout: none) { html.app-mobil .v-veredicte.plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { text-align: justify; } }
+html.app-mobil :is(.v-veredicte, .ind-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; max-height: none; overflow: visible; }
+html.app-mobil :is(.v-veredicte, .ind-titular, .lab-veredicte).plega-p + .plega-boto, html.app-mobil .nota-tecnica.plega-p + .plega-boto { display: none; }
+@supports (-webkit-touch-callout: none) { html.app-mobil :is(.v-veredicte, .ind-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { text-align: justify; } }
 
 /* Hidrologia · «Quants embassaments hi caben»: els 4 més grans a la vista, la resta plegada */
 .m-comp-mes > summary { margin-top: 6px; }
@@ -170,12 +170,25 @@ html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.
   #mode-s .grafic.ample { display: flex; flex-direction: column; }
   #mode-s .grafic.ample > * { order: 9; }
   #mode-s .grafic.ample > .cap-grafic { order: 0; }
-  #mode-s .grafic.ample > #s-titol { order: 1; }
+  #mode-s .grafic.ample > #s-frase, #mode-s .grafic.ample > #s-titol { order: 1; }
   #mode-s .grafic.ample > .lab-lloc { order: 2; }
   #mode-s .grafic.ample > #s-corbes { order: 3; margin-top: 14px; }
   #mode-s .grafic.ample > .lab-opcions { order: 4; }
   #mode-s .grafic.ample > #s-nota { order: 5; }
   #mode-s .grafic.ample > .lab-accions { order: 6; }
+}
+
+/* Laboratori: la conclusió es llegeix primer; el nom de les corbes, petit, just damunt del gràfic */
+.lab-veredicte { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.lab-veredicte:empty, .lab-titol:empty { display: none; }
+.lab-titol { margin: 0 0 6px; font-size: .85rem; color: var(--suau); }
+@media (max-width: 700px) {
+  /* El botó del mode i el títol del gràfic ja diuen què és: el títol del mig es queda per als lectors de pantalla */
+  .lab-mode > h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Els desplegables, amb el nom a l'esquerra: el gràfic queda més amunt */
+  .lab-corbes.lab-tria { gap: 6px; }
+  .lab-tria label { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); align-items: center; font-size: .86rem; }
+  .grafic .lloc.lab-lloc-z { height: 520px !important; }
 }
 
 /* Taules amples com a targetes al mòbil (.taula-targetes: Clima fusió, Validació per estació, Hidrologia per zona).
@@ -207,6 +220,7 @@ html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.
 .ind-xifra .valor { display: block; font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--xifra); letter-spacing: -.02em; }
 .ind-xifra .detall { display: block; font-size: .85rem; color: var(--suau); margin-top: 3px; }
 .ind-titular { margin: 6px 0 8px; font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.ind-titular:empty { display: none; }
 .ind-titular .sem-font { font-weight: 400; font-size: .8rem; color: var(--suau); }
 .semafor { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 4px 14px; font-size: .84rem; }
 .semafor li { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 2px 0; }
@@ -219,6 +233,12 @@ html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.
 .seq-llegenda { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; font-size: .76rem; color: var(--suau); }
 .seq-llegenda span { display: inline-flex; align-items: center; gap: 5px; }
 .seq-llegenda i { width: 12px; height: 10px; border-radius: 2px; display: inline-block; }
+/* Font o unitat d'un gràfic, petita sota el títol: el títol diu què és i la conclusió ve de seguida */
+.h3-font { display: block; margin-top: 1px; font-size: .78rem; font-weight: 400; line-height: 1.3; letter-spacing: 0; color: var(--suau); }
+.seq-llegenda i.ratlla { height: 0; width: 18px; border-top: 2px dashed currentColor; border-radius: 0; }
+.h-llegenda:empty { display: none; }
+.h-franges-peu { margin: 12px 0 4px; text-align: justify; }
+.h-franges-peu + .franges { margin-top: 0; }
 #seq-xips { gap: 6px; }
 #seq-xips .xip-any { font-size: .78rem; padding: 3px 9px; }
 .ind-taula { max-width: 460px; }
@@ -252,7 +272,12 @@ html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
   body:has(#g-sca) .cap-grafic > .boto-lab { flex: none; width: 38px; height: 38px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
   body:has(#g-sca) .cap-grafic > .boto-lab::before { font-size: 1rem; }
   body:has(#g-sca) .cap-grafic:has(> .boto-lab) > .xips { order: 5; flex: 1 0 100%; min-width: 0; max-width: 100%; }
-  #context .estat .xifra:nth-child(n+3) { grid-column: auto; }
+  /* Les quatre xifres, una sota l'altra: el nom i el valor a la mateixa línia i el detall a tota l'amplada (en dues columnes, el text
+     justificat deixava forats grossos) */
+  #context .estat { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  #context .estat .xifra { grid-column: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 10px; padding: 9px 12px; }
+  #context .estat .etiqueta { margin: 0; font-size: .92rem; font-weight: 600; color: var(--text); }
+  #context .estat .detall { grid-column: 1 / -1; }
   /* Rànquing: en lliscar de costat es queda la temporada, no la posició */
   #r-taula th:first-child, #r-taula td:first-child { position: static; min-width: 0; box-shadow: none; }
   #r-taula tr.triada td:first-child { box-shadow: inset 3px 0 0 var(--neu); }

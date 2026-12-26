@@ -38,5 +38,6 @@ cap dels de la taula, però no veuen els errors nous: per això hi ha la llista.
 | Sense la foto de l'ICGC, tot Catalunya semblava nevat | `prova_estats.py` |
 | «La zona més nevada», amb una altra zona tapada pels núvols | `prova_estats.py` |
 | La neu ballava i feia pampallugues en fer zoom al mapa (26 de desembre) | `prova_zoom_neu.py` |
+| En canviar de pestanya al mòbil, la pàgina es veia esborrada mig segon i el contingut feia un salt (26 de desembre) | `prova_canvi_pagina.py` |
 
 Totes són a `.github/scripts/` i corren abans de cada publicació ([publicacio.md](publicacio.md)).

@@ -14,17 +14,17 @@
   var T = {
     ca: { ph: 'Cerca un cim, una estació, un refugi, una ruta…', tanca: 'Tanca', cancel: 'Cancel·la', buit: 'Cap resultat per a «{0}».', buit2: 'Prova amb una altra paraula o només el començament del nom.',
       recents: 'Cercats fa poc', populars: 'Per començar', esborra: 'Esborra', ajuda: '↑↓ per moure\'t · Intro per obrir · Esc per tancar', error: 'No s\'ha pogut carregar el cercador. Torna-ho a provar.',
-      curt: 'nevat', nevat: '% de terreny nevat a l\'última imatge clara (Sentinel-2)', titol: 'Cercador', resultats: '{0} resultats', resultat: '1 resultat',
+      curt: 'nevat', nevat: '% de terreny nevat a l\'última imatge clara (Sentinel-2)', mesos: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], titol: 'Cercador', resultats: '{0} resultats', resultat: '1 resultat',
       t: { cim: 'Cim', estacio: 'Estació d\'esquí', ruta: 'Ruta d\'esquí de muntanya', refugi: 'Refugi', gruix: 'Estació que mesura el gruix', zona: 'Zona nivoclimàtica', pagina: 'Pàgina', seccio: 'Secció', glossari: 'Glossari' },
       g: { cim: 'Cims', estacio: 'Estacions d\'esquí', ruta: 'Rutes d\'esquí de muntanya', refugi: 'Refugis', gruix: 'Gruix de neu mesurat', zona: 'Zones', pagina: 'Pàgines', seccio: 'Seccions', glossari: 'Glossari' } },
     es: { ph: 'Busca una cima, una estación, un refugio, una ruta…', tanca: 'Cerrar', cancel: 'Cancelar', buit: 'Ningún resultado para «{0}».', buit2: 'Prueba con otra palabra o solo el principio del nombre.',
       recents: 'Buscados hace poco', populars: 'Para empezar', esborra: 'Borrar', ajuda: '↑↓ para moverte · Intro para abrir · Esc para cerrar', error: 'No se ha podido cargar el buscador. Vuelve a probar.',
-      curt: 'nevado', nevat: '% de terreno nevado en la última imagen despejada (Sentinel-2)', titol: 'Buscador', resultats: '{0} resultados', resultat: '1 resultado',
+      curt: 'nevado', nevat: '% de terreno nevado en la última imagen despejada (Sentinel-2)', mesos: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], titol: 'Buscador', resultats: '{0} resultados', resultat: '1 resultado',
       t: { cim: 'Cima', estacio: 'Estación de esquí', ruta: 'Ruta de esquí de montaña', refugi: 'Refugio', gruix: 'Estación que mide el espesor', zona: 'Zona nivoclimática', pagina: 'Página', seccio: 'Sección', glossari: 'Glosario' },
       g: { cim: 'Cimas', estacio: 'Estaciones de esquí', ruta: 'Rutas de esquí de montaña', refugi: 'Refugios', gruix: 'Espesor de nieve medido', zona: 'Zonas', pagina: 'Páginas', seccio: 'Secciones', glossari: 'Glosario' } },
     en: { ph: 'Search for a peak, ski resort, hut, route…', tanca: 'Close', cancel: 'Cancel', buit: 'No results for “{0}”.', buit2: 'Try another word or just the start of the name.',
       recents: 'Recent searches', populars: 'To get started', esborra: 'Clear', ajuda: '↑↓ to move · Enter to open · Esc to close', error: 'The search could not be loaded. Please try again.',
-      curt: 'snow', nevat: '% of ground snow-covered in the latest clear image (Sentinel-2)', titol: 'Search', resultats: '{0} results', resultat: '1 result',
+      curt: 'snow', nevat: '% of ground snow-covered in the latest clear image (Sentinel-2)', mesos: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], titol: 'Search', resultats: '{0} results', resultat: '1 result',
       t: { cim: 'Peak', estacio: 'Ski resort', ruta: 'Ski touring route', refugi: 'Mountain hut', gruix: 'Snow depth station', zona: 'Snow-climate zone', pagina: 'Page', seccio: 'Section', glossari: 'Glossary' },
       g: { cim: 'Peaks', estacio: 'Ski resorts', ruta: 'Ski touring routes', refugi: 'Mountain huts', gruix: 'Measured snow depth', zona: 'Zones', pagina: 'Pages', seccio: 'Sections', glossari: 'Glossary' } }
   }[lang];
@@ -207,9 +207,16 @@
     var x = pct[it.t][it.id];
     return x && x.pct != null ? Math.round(x.pct) : null;
   }
+  // El dia de la imatge d'on surt la xifra: no tots els llocs tenen la mateixa (els de l'est poden dur-ne una de més nova, a x.data)
+  function diaDe(it) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(pct[it.t][it.id].data || pct.data || '');
+    return m ? Number(m[3]) + '\u00a0' + T.mesos[Number(m[2]) - 1] : '';
+  }
   function fila(it, mq, i, agrupat) {
     var p = pctDe(it);
-    var pill = p == null ? '' : '<span class="cr-pct" title="' + esc(T.nevat) + '"><i style="--p:' + Math.max(0, Math.min(100, p)) + '%"></i>' + nf(p) + ' % ' + T.curt + '</span>';
+    var dia = p == null ? '' : diaDe(it);
+    var pill = p == null ? '' : '<span class="cr-pct" title="' + esc(T.nevat + (dia ? ', ' + dia : '')) + '"><span class="cr-px"><i style="--p:' + Math.max(0, Math.min(100, p)) + '%"></i>' + nf(p) + '\u00a0% ' + T.curt + '</span>' +
+      (dia ? '<span class="cr-dia">' + dia + '</span>' : '') + '</span>';
     return '<a class="cr-r" role="option" id="cr-o' + i + '" aria-selected="false" href="' + esc(it.href) + '" data-u="' + esc(it.u) + '">' +
       '<span class="cr-ic cr-' + it.t + '">' + SVG(IC[it.t] || IC.pagina) + '</span>' +
       '<span class="cr-tx"><span class="cr-n">' + marca(it, mq) + '</span><span class="cr-m">' + esc(meta(it, agrupat)) + '</span></span>' + pill + '</a>';

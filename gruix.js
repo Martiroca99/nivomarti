@@ -426,8 +426,17 @@
       .map(function (e) { return { nom: e.nom, alt: e.alt, km: km(e, lat, lon), dia: e.dia, set: e.set }; }).sort(function (a, b) { return a.km - b.km; })[0] || null;
     return { dia: un('dia'), set: un('set'), mes: mes };
   }
+  // L'estació alta més propera, mesurada (la mateixa tria que «canvis»): el gruix d'ara, de quan és i el canvi en 24 h i en 7 dies, si se saben
+  function propera(V, est, lat, lon) {
+    var H = est.hist, k = H ? dies(H.inici, avuiIso()) - 7 : -1;
+    var e = est.filter(function (x) { return !x.salt && x.alt >= ALT_MES && V.est[x.codi] && !V.est[x.codi].vent && isFinite(x.gruix); })
+      .sort(function (a, b) { return km(a, lat, lon) - km(b, lat, lon); })[0];
+    if (!e) { return null; }
+    var h = k >= 0 && H.est[e.codi], abans = h ? h.g[k] : null;
+    return { codi: e.codi, nom: e.nom, alt: e.alt, km: km(e, lat, lon), g: Math.round(e.gruix), t: e.t, dia: e.d24 == null ? null : e.d24, set: abans == null ? null : e.gruix - abans };
+  }
   // Gruix mitjà d'uns quants punts, amb la mateixa regla que el mapa (fitxes de cims, estacions i rutes, llocs.js).
-  // grups: llistes de punts de llocs.py. alt: si hi és, també el canvi en 24 h i en 7 dies. Torna {t, canvi, grups: [{g, p10, p90}]}
+  // grups: llistes de punts de llocs.py. alt: si hi és, també el canvi en 24 h i en 7 dies. Torna {t, mes, canvi, grups: [{g, p10, p90}]}
   var lectLlocs = null;
   function llocs(data, lat, lon, grups, alt) {
     if (!lectLlocs || lectLlocs.data !== data || Date.now() - lectLlocs.t > 6e5) {   // dos llocs seguits fan servir les mateixes lectures
@@ -441,7 +450,7 @@
         var g = mitjanaPunts(ara, pp, lat, lon, function (i) { return pp[i][2] ? null : G; }), m = interval6(V, g);
         return { g: g, p10: rodo5(m.p10), p90: rodo5(m.p90) };
       });
-      var tot = { t: Math.max.apply(null, r[1].map(function (e) { return e.t; })), grups: res, error: V.prova.error, canvi: null }, H = r[1].hist;
+      var tot = { t: Math.max.apply(null, r[1].map(function (e) { return e.t; })), grups: res, error: V.prova.error, mes: propera(V, r[1], lat, lon), canvi: null }, H = r[1].hist;
       if (!alt) { return tot; }
       function ambLimit(g0) { tot.canvi = canvis(r[2], r[3], r[1], lat, lon, alt, res[res.length - 1].g, g0); return tot; }
       ambLimit(function () { return null; });
