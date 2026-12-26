@@ -34,12 +34,14 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
 // ---------- Dates del rètol ----------
 // Una línia per dia: el 26-12-2026 anaven totes seguides, passaven per sota de la brúixola i no se sabia de quin dia era cada regió
 { const i0 = s.indexOf('function datesRegions'), codi = s.slice(i0, s.indexOf('\n}\n', i0) + 3); assert(i0 > 0, 'no trobo datesRegions a neu3d.js');
-  let est; const mira = (avui, ...r) => { const c = vm.createContext({ TOT: { nom: 'Cat' }, tx: (x) => x, dataCat: (d) => d, E: { avuiData: avui, actual: { est }, regions: r.map(([nom, data]) => ({ data, R: { nom } })) } });
+  let est; const mira = (avui, ...r) => { const c = vm.createContext({ TOT: { nom: 'Cat' }, tx: (x) => x, dataCat: (d) => d, E: { avuiData: avui, actual: { est }, regions: r.map(([nom, data, zones]) => ({ data, zones: zones || {}, R: { nom } })) } });
     return vm.runInContext(codi + 'datesRegions()', c).split('</span>').filter(Boolean).map((l) => l.replace(/<[^>]+>/g, '')); };
   assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15'], ['Luchon', '2026-12-25'], ['Nord', '2026-12-24']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Andorra, Nord', '2026-12-25 · Luchon']);
   assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-15']), []);
   est = { data: '2026-12-24' };   // les zones de l'est, amb una imatge més nova que la resta de Catalunya
-  assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Est del Pirineu català, Andorra']); }
+  assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Est del Pirineu català, Andorra']);
+  est = null;   // a l'Aragó, cada zona pot ser d'un dia (scripts/parcials_regio.py)
+  assert.deepStrictEqual(mira('2026-12-15', ['Aragó', '2026-12-15', { Sobrarb: {}, 'Alt Gàllego': { data: '2026-12-23' }, 'Jacetània': { data: '2026-12-25' } }]), ['2026-12-15 · Cat, Aragó', '2026-12-23 · Alt Gàllego', '2026-12-25 · Jacetània']); }
 
 // ---------- Noms dels cims ----------
 // El 26-12-2026 el mapa no tenia cap nom de l'Aneto a Navarra: el fitxer s'acabava a 0,63° E
@@ -85,6 +87,8 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   assert.deepStrictEqual([cl(200, 170, 120), cl(250, 204, 21), cl(29, 78, 216), cl(147, 197, 253)], [0, 0, 2, 1]);
   const toca = (...v) => { cx.pixP = { w: 9, h: 9, d: Array.from({ length: 81 }, () => [...v, 141]).flat() }; return vm.runInContext("pixNeu['p.png'] = Promise.resolve(pixP), neuEnPeca({ url: 'p.png', limits: [[42, 1], [43, 2]] }, 42.5, 1.5)", cx); };
   assert.deepStrictEqual([await toca(250, 204, 21), await toca(200, 170, 120), await toca(199, 171, 121), await toca(29, 78, 216), await toca(0, 0, 0)], ['nuvol', 'passada', 'passada', 'neu', 'sense']);
+  // Neu d'una imatge anterior on aquell dia no es veia (scripts/omple.py): es pinta com la neu, i en tocar-la es diu de quina imatge és
+  assert.deepStrictEqual([cl(36, 78, 216), cl(78, 86, 216), await toca(36, 78, 216), await toca(48, 86, 216), await toca(77, 79, 217)], [2, 2, 'nuvol+0', 'passada+2', 'nuvol+7']);
   vm.runInContext("awsBo = awsPixels; awsPixels = () => Promise.reject(new Error('503'));", cx);
   const mig = `(12, ${Math.floor(tx(2.44))}, ${Math.floor(ty(42.4262))})`;   // mitja tessel·la dins de les peces i mitja a fora
   assert.strictEqual((await vm.runInContext('demImatge' + mig, cx)).pla, true); vm.runInContext('awsPixels = awsBo;', cx);

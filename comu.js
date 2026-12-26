@@ -571,7 +571,7 @@ function crc32(b, ini, fi) {
 // d'index.html: allà no pot esperar aquest fitxer); mapaDeZona, la capa de neu: la de l'est és la sencera amb aquelles zones canviades
 window.vistaZona = window.vistaZona || function (a, zona) {
   var e = a && a.est, z = e && (e.zones || {})[zona];
-  return z ? Object.assign({}, a, { data: e.data, zones: Object.assign({}, a.zones, e.zones), base: a }) : a;
+  return z ? Object.assign({}, a, { data: z.data || e.data, zones: Object.assign({}, a.zones, e.zones), base: a }) : a;   // z.data: a les altres regions, cada zona pot ser d'un dia (scripts/parcials_regio.py)
 };
 // dades/llocs.json porta tots els llocs amb la imatge de tota l'àrea i, a «est», el que canvia als de les zones de l'est (scripts/llocs.py,
 // amb_est). llocsVista els ajunta: aquells llocs porten la seva data a c.data

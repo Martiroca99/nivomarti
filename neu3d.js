@@ -177,7 +177,7 @@ let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
 const ESPERA_GRA = 150, gra = { falta: false, posant: false };
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=16', import.meta.url)), cua: [], marxa: 0 };
+  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=17', import.meta.url)), cua: [], marxa: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
   T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.faltaNeu) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith(compara ? 'neu://cmp-' : 'neu://' + E.clau + '/')) { avisNeu(); } } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
   return T;
@@ -905,23 +905,27 @@ function carregaDates() {
 // La neu de les altres regions (<regió>/dades, scripts/neu_regio.py): les mateixes peces i els mateixos mapes setmanals que la seva
 // pàgina. Si d'alguna no es poden llegir, el mapa surt igual, sense la seva neu
 // El que els núvols tapen o queda fora de la passada no es pinta: s'hi veu l'ortofoto. Com que sembla terreny sense neu, es diu sota la data
+// A les altres regions, on una imatge anterior hi veia neu, s'hi pinta aquella (scripts/parcials_regio.py)
 const MIN_TAPAT = 5;   // % de l'àrea
+const txtNoVist = (omplert) => t(omplert ? 'Una part no es veu: s\'hi pinta la neu vista un altre dia' : 'Una part no es veu: núvols o fora de la imatge');
 const pctTapat = (act) => (((act && act.zones) || {})['Tota l\'àrea'] || {}).pct_sense_dades || 0;
-function noVist(d) {
+function noVist(d, curt) {   // curt: sense dir a quines regions
   const falten = d.ara
-    ? [{ nom: 'Pirineu català', tapat: pctTapat(E.actual) }].concat(E.regions.map((g) => ({ nom: g.R.nom, tapat: g.tapat }))).filter((x) => x.tapat >= MIN_TAPAT)
+    ? [{ nom: 'Pirineu català', tapat: pctTapat(E.actual) }].concat(E.regions.map((g) => ({ nom: g.R.nom, tapat: g.tapat, omplert: g.omple.length > 0 }))).filter((x) => x.tapat >= MIN_TAPAT)
     : [{ nom: 'Pirineu català', vist: d.vist }].concat(E.regions.map((g) => ({ nom: g.R.nom, vist: (setmanaRegio(g, d)[0] || { vist: 0 }).vist }))).filter((x) => x.vist != null && (1 - x.vist) * 100 >= MIN_TAPAT);
   if (!falten.length) { return ''; }
-  return '<span class="n3-novist">' + t('Una part no es veu: núvols o fora de la imatge') + '<span class="n3-novist-on"> (' + falten.map((x) => tx(x.nom)).join(', ') + ')</span></span>';
+  return '<span class="n3-novist">' + txtNoVist(falten.every((x) => x.omplert)) + (curt ? '' : '<span class="n3-novist-on"> (' + falten.map((x) => tx(x.nom)).join(', ') + ')</span>') + '</span>';
 }
 function carregaRegio(R) {
   const A = R.carpeta + '/';
   return Promise.all([json(A + 'dades/actual.json'), json(A + 'dades/timelapse/index.json').catch(() => null)]).then(([act, idx]) => {
-    const m = act.mapa, v = '?v=' + encodeURIComponent(m.v || m.data), setmanes = {};
+    // est: zones amb una imatge més nova que la de la regió, cadascuna amb el seu dia (scripts/parcials_regio.py)
+    const est = act.est, m = (est && est.mapa) || act.mapa, v = '?v=' + encodeURIComponent(m.v || m.data), setmanes = {};
     Object.values((idx && idx.temporades) || {}).forEach((l) => l.forEach((f) => {
       if (f.f && !f.ara && !f.amaga) { setmanes[f.d] = [{ url: A + (f.hd || f.f) + '?v=' + (idx.v || 1), limits: idx.limits, vist: f.vist }]; }
     }));
-    return { R, data: m.data, tapat: pctTapat(act), fora: Object.keys(act.fora || {}).length > 0, foraColor: !!m.fora_color, limits: m.limits, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), setmanes, idx };
+    const dies = [...new Set([act.mapa.data, ...Object.values((est && est.zones) || {}).map((z) => z.data)])].sort();
+    return { R, data: act.mapa.data, dies, zones: { ...act.zones, ...(est && est.zones) }, omple: m.capes.omple || [], tapat: pctTapat(act), fora: Object.keys(act.fora || {}).length > 0, foraColor: !!m.fora_color, limits: m.limits, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), setmanes, idx };
   }).catch(() => null);
 }
 const limitsRegio = {};
@@ -932,7 +936,8 @@ async function regioDe(lat, lon) {
     if (lat < s || lat > n || lon < w || lon > e) { continue; }
     limitsRegio[k] = limitsRegio[k] || json(k + '/dades/zones.geojson').catch(() => { limitsRegio[k] = null; return null; });
     const g = await limitsRegio[k];
-    if (g && g.features.some((f) => dinsDe(f, lat, lon))) { return reg; }
+    const f = g && g.features.find((x) => dinsDe(x, lat, lon));
+    if (f) { const z = reg.zones[f.properties.nom] || {}; return { ...reg, data: z.data || reg.data, tapat: z.pct_sense_dades == null ? reg.tapat : z.pct_sense_dades }; }
   }
   return null;
 }
@@ -946,7 +951,7 @@ const dinsDe = (f, lat, lon) => (f.geometry.type === 'Polygon' ? [f.geometry.coo
 // La imatge que es veu en un punt: { data, tapat (% de la seva zona o regió que no es va veure) }, o null fora de totes les zones
 let zonesCat = null;
 async function imatgeA(lat, lon) {
-  const reg = await regioDe(lat, lon); if (reg) { return { data: reg.data, tapat: reg.tapat }; }
+  const reg = await regioDe(lat, lon); if (reg) { return { data: reg.data, tapat: reg.tapat, omplert: reg.omple.length > 0 }; }
   const g = await (zonesCat || (zonesCat = json('dades/zones.geojson').catch(() => { zonesCat = null; return null; })));
   const z = g && g.features.find((f) => dinsDe(f, lat, lon)), est = E.actual.est; if (!z) { return null; }
   const nova = est && est.zones && est.zones[z.properties.nom], deZona = nova || (E.actual.zones || {})[z.properties.nom];
@@ -988,6 +993,8 @@ new ResizeObserver(() => { const fi = Math.max(...['n3-data', 'n3-data-mes', 'n3
 function datesRegions() {
   const est = E.actual && E.actual.est;   // est: zones amb una imatge més nova, que només cobreix l'est (scripts/est.py)
   const llista = [{ nom: TOT.nom, data: E.avuiData }].concat(est ? [{ nom: 'Est del Pirineu català', data: est.data }] : [], E.regions.map((g) => ({ nom: g.R.nom, data: g.data }))), per = {};
+  // D'una regió amb zones de dies diferents, cada zona més nova surt pel seu nom
+  E.regions.forEach((g) => Object.keys(g.zones).forEach((z) => { if (g.zones[z].data) { llista.push({ nom: z, data: g.zones[z].data }); } }));
   llista.forEach((x) => { (per[x.data] = per[x.data] || []).push(tx(x.nom)); });
   const dies = Object.keys(per).sort();
   return dies.length < 2 ? '' : dies.map((d) => '<span class="n3-data-r"><b>' + dataCat(d) + '</b> · ' + per[d].join(', ') + '</span>').join('');
@@ -1012,10 +1019,10 @@ function oblida(clau) { if (clau !== 'avui' && capes[clau]) { delete capes[clau]
 // regió» (tota la llista tapava els cims del fons, i al mòbil un terç del mapa). De lluny es veuen totes alhora: surt de quin dia a quin dia
 const ZOOM_TOTES = 10.2, rotul = { lloc: null, obert: false, torn: 0 };
 function rotulAra() {
-  const llista = datesRegions(), l = rotul.lloc, obert = !!llista && rotul.obert, dies = [E.avuiData, E.actual.est && E.actual.est.data, ...E.regions.map((g) => g.data)].filter(Boolean).sort();
+  const llista = datesRegions(), l = rotul.lloc, obert = !!llista && rotul.obert, dies = [E.avuiData, E.actual.est && E.actual.est.data, ...E.regions.flatMap((g) => g.dies)].filter(Boolean).sort();
   const data = l ? l.data : dies[0], quan = l || !llista ? dataCat(data) : interval(dies[0], dies.at(-1));
   $('n3-data').innerHTML = '<b>' + (window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b> · <b class="n3-data-lloc">' + quan + '</b><span class="n3-data-font"> · Sentinel-2<span class="n3-data-res">, 20\u00a0m</span></span>' +
-    (obert ? llista + noVist(E.ara) : !llista ? noVist(E.ara) : (l ? l.tapat >= MIN_TAPAT : noVist(E.ara)) ? '<span class="n3-novist">' + t('Una part no es veu: núvols o fora de la imatge') + '</span>' : '');
+    (obert ? llista + noVist(E.ara) : !llista ? noVist(E.ara) : !l ? noVist(E.ara, true) : l.tapat >= MIN_TAPAT ? '<span class="n3-novist">' + txtNoVist(l.omplert) + '</span>' : '');
   const b = $('n3-data-mes'); b.hidden = !llista; b.setAttribute('aria-expanded', obert);
 }
 // «15–25 des.», o «28 des. – 3 gen.» si són de mesos diferents
@@ -1023,7 +1030,7 @@ function interval(a, b) { const x = dataCat(a), y = dataCat(b), m = x.slice(x.in
 async function revisaRotul() {
   if (!mapa || E.clau !== 'avui' || E.film || E.vola) { return; }   // l'hivern en moviment i el vol hi escriuen el seu
   const torn = ++rotul.torn, c = mapa.getCenter(), l = mapa.getZoom() < ZOOM_TOTES ? null : await imatgeA(c.lat, c.lng).catch(() => null);
-  if (torn !== rotul.torn || E.clau !== 'avui' || E.film || E.vola || (l && l.data) === (rotul.lloc && rotul.lloc.data) && (l && l.tapat) === (rotul.lloc && rotul.lloc.tapat)) { return; }
+  if (torn !== rotul.torn || E.clau !== 'avui' || E.film || E.vola || (l && l.data) === (rotul.lloc && rotul.lloc.data) && (l && l.tapat) === (rotul.lloc && rotul.lloc.tapat) && (l && l.omplert) === (rotul.lloc && rotul.lloc.omplert)) { return; }
   rotul.lloc = l; rotulAra();
 }
 $('n3-data-mes').addEventListener('click', () => { rotul.obert = !rotul.obert; rotulAra(); });
@@ -1178,14 +1185,14 @@ const TR_RUTA = {
     'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'del que es veu': 'de lo que se ve', 'no es veu': 'no se ve', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del', 'Neu de la imatge del': 'Nieve de la imagen del',
     'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'El mapa 3D tarda más de lo normal: el servidor del relieve o del mapa de fondo va lento.', 'Mostra\'l igualment': 'Muéstralo igualmente', 'Torna-ho a provar': 'Vuelve a probar',
-    'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'De un día pasado, solo se calcula desde noviembre de 2021.', 'Una part no es veu: núvols o fora de la imatge': 'Una parte no se ve: nubes o fuera de la imagen', 'la imatge no hi arriba': 'la imagen no llega', 'Fora de l\'àmbit o de la imatge': 'Fuera del ámbito o de la imagen' },
+    'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'De un día pasado, solo se calcula desde noviembre de 2021.', 'Una part no es veu: núvols o fora de la imatge': 'Una parte no se ve: nubes o fuera de la imagen', 'Una part no es veu: s\'hi pinta la neu vista un altre dia': 'Una parte no se ve: se pinta la nieve vista otro día', 'la imatge no hi arriba': 'la imagen no llega', 'Fora de l\'àmbit o de la imatge': 'Fuera del ámbito o de la imagen' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
     'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100\u00a0km).': 'The route is too long (over 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
     'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'del que es veu': 'of the visible part', 'no es veu': 'not visible', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of', 'Neu de la imatge del': 'Snow from the image of',
     'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'The 3D map is taking longer than usual: the terrain or base map server is slow.', 'Mostra\'l igualment': 'Show it anyway', 'Torna-ho a provar': 'Try again',
-    'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'For a past day, it is only calculated from November 2021 onwards.', 'Una part no es veu: núvols o fora de la imatge': 'Part of it is not visible: clouds or outside the image', 'la imatge no hi arriba': 'outside the image', 'Fora de l\'àmbit o de la imatge': 'Outside the study area or the image' }
+    'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'For a past day, it is only calculated from November 2021 onwards.', 'Una part no es veu: núvols o fora de la imatge': 'Part of it is not visible: clouds or outside the image', 'Una part no es veu: s\'hi pinta la neu vista un altre dia': 'Part of the ground is not visible: snow seen on another day is shown there', 'la imatge no hi arriba': 'outside the image', 'Fora de l\'àmbit o de la imatge': 'Outside the study area or the image' }
 };
 const t = (x) => (TR_RUTA[LANG] && TR_RUTA[LANG][x]) || x;
 { const el = document.createElement('div'); el.id = 'n3-falta'; el.className = 'n3-falta'; el.hidden = true; el.setAttribute('role', 'status'); el.textContent = t('Falta part de la neu: no s\'ha pogut carregar'); $('n3-data').after(el); }
@@ -1438,15 +1445,15 @@ const CIM_TX = {
   ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], neu: 'de neu', pctD: 'del terreny nevat a l\'altitud i la cara del cim',
     kCim: 'Al cim', kHab: 'Respecte a l\'habitual', estat: { neu: 'Neu', clapes: 'Clapes', sense: 'Sense neu', nuvol: 'No es veu: núvol', nuvolFora: 'No es veu: núvol o fora de la imatge', passada: 'La imatge no hi arriba' }, fora: 'Fora de l\'àrea que analitzem',
     hab: { molt_mes: 'Molt per sobre', mes: 'Per sobre', normal: 'Normal', menys: 'Per sota', molt_menys: 'Molt per sota', poca_base: 'Sense referència' },
-    img: 'Sentinel-2, ', ult: 'Última imatge clara', fitxa: 'Fitxa del cim', punt: 'Obre el punt a «A la muntanya»', calcula: 'Mirant la neu al cim…', pagina: 'cims/', mun: 'muntanya.html' },
+    img: 'Sentinel-2, ', ult: 'Última imatge clara', fitxa: 'Fitxa del cim', punt: 'Obre el punt a «A la muntanya»', calcula: 'Mirant la neu al cim…', vist: 'Vist per última vegada el {d}: amb neu.', pagina: 'cims/', mun: 'muntanya.html' },
   es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], neu: 'de nieve', pctD: 'del terreno nevado a la altitud y la cara de la cumbre',
     kCim: 'En la cumbre', kHab: 'Respecto a lo habitual', estat: { neu: 'Nieve', clapes: 'Manchas', sense: 'Sin nieve', nuvol: 'No se ve: nube', nuvolFora: 'No se ve: nube o fuera de la imagen', passada: 'La imagen no llega' }, fora: 'Fuera del área que analizamos',
     hab: { molt_mes: 'Muy por encima', mes: 'Por encima', normal: 'Normal', menys: 'Por debajo', molt_menys: 'Muy por debajo', poca_base: 'Sin referencia' },
-    img: 'Sentinel-2, ', ult: 'Última imagen despejada', fitxa: 'Ficha de la cumbre', punt: 'Abre el punto en «En la montaña»', calcula: 'Mirando la nieve en la cumbre…', pagina: 'es/cims/', mun: 'es/muntanya.html' },
+    img: 'Sentinel-2, ', ult: 'Última imagen despejada', fitxa: 'Ficha de la cumbre', punt: 'Abre el punto en «En la montaña»', calcula: 'Mirando la nieve en la cumbre…', vist: 'Visto por última vez el {d}: con nieve.', pagina: 'es/cims/', mun: 'es/muntanya.html' },
   en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], neu: 'snow', pctD: 'of the ground snow-covered at the peak\'s altitude and aspect',
     kCim: 'On the summit', kHab: 'Compared with normal', estat: { neu: 'Snow', clapes: 'Patches', sense: 'No snow', nuvol: 'Not visible: cloud', nuvolFora: 'Not visible: cloud or outside the image', passada: 'Outside the image' }, fora: 'Outside the area we analyse',
     hab: { molt_mes: 'Well above', mes: 'Above', normal: 'Normal', menys: 'Below', molt_menys: 'Well below', poca_base: 'No reference' },
-    img: 'Sentinel-2, ', ult: 'Latest clear image', fitxa: 'Peak page', punt: 'Open the point in “In the mountains”', calcula: 'Checking the snow on the summit…', pagina: 'en/cims/', mun: 'en/muntanya.html' }
+    img: 'Sentinel-2, ', ult: 'Latest clear image', fitxa: 'Peak page', punt: 'Open the point in “In the mountains”', calcula: 'Checking the snow on the summit…', vist: 'Last seen on {d}: with snow.', pagina: 'en/cims/', mun: 'en/muntanya.html' }
 };
 const CT = CIM_TX[LANG] || CIM_TX.ca;
 const MESOS_L = { es: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
@@ -1461,7 +1468,7 @@ function fitxaDe(d, lat, lon) {
   Object.keys(d.cims).forEach((id) => { const c = d.cims[id], x = distM({ lat, lon }, c); if (x < dm) { dm = x; mill = Object.assign({ id }, c); } });
   return mill;
 }
-function htmlCim(c, L, estat, data, and, gruix) {
+function htmlCim(c, L, estat, data, and, gruix, vist) {
   const alt = c[3] != null ? nfL(c[3]) + '\u00a0m' : '';
   let h = '<div class="n3-cim-cap"><b class="n3-cim-nom">' + escH(L ? L.nom : c[0]) + '</b>' + (alt ? '<span class="n3-cim-alt">' + alt + '</span>' : '') + '</div>';
   if (L && L.pct != null) {
@@ -1476,6 +1483,7 @@ function htmlCim(c, L, estat, data, and, gruix) {
   if (files.length) { h += '<dl class="n3-cim-files">' + files.map((f) => '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>').join('') + '</dl>'; }
   if (gruix && gruix.fila.nota) { h += '<small class="n3-cim-data">' + gruix.fila.nota + '</small>'; }
   if (data) { h += '<small class="n3-cim-data">' + (window.quanImatge && !window.quanImatge(data).avui ? CT.ult + ' · ' : '') + CT.img + dataL(data) + '</small>'; }
+  if (vist) { h += '<small class="n3-cim-data">' + CT.vist.replace('{d}', dataL(vist)) + '</small>'; }
   if (gruix) { h += gruix.peu; }
   h += L
     ? '<a class="n3-cim-enl boto" href="' + CT.pagina + L.id + '.html">' + CT.fitxa + ' →</a>'
@@ -1494,8 +1502,8 @@ async function obreCim(f) {
   const data = L && d.data ? L.data || d.data : and ? and.data : E.avuiData;
   let estat = L ? (L.cim || null) : 'pendent';
   const el = document.createElement('div'); el.className = 'n3-cim';
-  let gruix = null;
-  const pinta = () => { el.innerHTML = htmlCim(c, L, estat, data, and, gruix); };
+  let gruix = null, vist = null;   // vist: sota un núvol, de quin dia és la neu que hi pinta el mapa
+  const pinta = () => { el.innerHTML = htmlCim(c, L, estat, data, and, gruix, vist); };
   pinta();
   if (popCim) { popCim.remove(); popCim = null; }
   if (popCam) { popCam.remove(); popCam = null; }
@@ -1512,7 +1520,7 @@ async function obreCim(f) {
   }
   if (!L) {
     // Sense pàgina: l'estat al cim de la imatge d'avui, amb la mateixa regla que les fitxes (3 × 3 píxels de 20 m)
-    try { const r = await demanaPerfil([{ lat, lon }], 'avui'); estat = r && r[0] ? r[0].neu : null; } catch (e) { estat = undefined; }
+    try { const r = await demanaPerfil([{ lat, lon }], 'avui'); estat = r && r[0] ? r[0].neu : null; vist = and && r && r[0] && and.omple[r[0].ple] || null; } catch (e) { estat = undefined; }
     if (toc === tocCim) { pinta(); }
   }
   // Gruix estimat: als cims amb pàgina, el de la pàgina (els mateixos punts del voltant del cim, dades/gruix/llocs.json); als altres, el del
@@ -1540,7 +1548,7 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=6';
+const JS_PUNT = './neu3d-punt.js?v=7';
 const tancaFitxes = () => { tocCim++; if (popCim) { popCim.remove(); popCim = null; } if (popCam) { popCam.remove(); popCam = null; } };
 let punt = null, puntVol = 0;
 async function obrePunt(ll) {
