@@ -258,6 +258,7 @@ def fotogrames(any_, avui, zona, area, idx, serie):
     """Un fotograma per diumenge (com scripts/timelapse_neu.py): l'última observació clara de cada píxel en 14 dies.
     serie: tots els dies calculats. D_DIES només guarda els recents: si a una setmana ja feta li falta algun dia, no es refà,
     perquè sortiria amb menys observacions que abans."""
+    os.makedirs(D_DIES, exist_ok=True)      # git no guarda carpetes buides: quan fa setmanes que no hi ha cap imatge, no hi és
     dies = sorted(f[:-4] for f in os.listdir(D_DIES))
     d = dt.date(any_, 11, 7)
     d += dt.timedelta((6 - d.weekday()) % 7)

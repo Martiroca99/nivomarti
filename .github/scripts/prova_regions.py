@@ -3,6 +3,7 @@
 
 Ús: python .github/scripts/prova_regions.py [regió…] [--pagina]   (sense dir-ne cap, totes)
 """
+import datetime as dt
 import json
 import re
 import sys
@@ -55,6 +56,11 @@ def prova(regio):
     fitxers = set(re.findall(r'"(dades/[^"]+)"', json.dumps([actual, tl, llegeix('web/serie_ara.json'), llegeix('web/perfils_ara.json')])))
     for f in sorted(fitxers):
         exigeix((A / f).exists(), 'falta %s/%s' % (regio, f))
+
+    # Sense les classes dels últims dies, el robot no pot fer el fotograma de la setmana (26-XII-2026: la regió nova s'hi va aturar)
+    des_de = (dt.date.fromisoformat(dates[-1]) - dt.timedelta(13)).isoformat()      # FINESTRA de scripts/neu_regio.py
+    for d in dates:
+        exigeix(d < des_de or (A / 'dades/timelapse/dies' / (d + '.png')).exists(), 'falta %s/dades/timelapse/dies/%s.png' % (regio, d))
 
     # La pàgina: el generador ha de trobar a index.html tot el que canvia (si no, s'atura i diu què falta)
     nova = regions.genera(INDEX, regio)
