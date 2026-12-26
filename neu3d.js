@@ -467,12 +467,12 @@ function creaMapa(inici) {
 // en sap res: hi col·locava rètols i números a sota, que hi traspuaven. Ara, el que toca un d'aquests rectangles no es
 // col·loca, com si ja hi hagués un altre rètol, i torna a sortir quan el mapa es mou. Els rectangles es miren un cop per
 // col·locació (cada 0,3 s com a molt, i només si el mapa es mou), no a cada fotograma.
-const SOBRE_MAPA = '.n3-titol, .n3-data, .n3-data-mes, .n3-llum, .n3-falta, .n3-vol, .n3-controls > *, .n3-mou, .maplibregl-ctrl';
+const SOBRE_MAPA = '.n3-titol, .n3-data, .n3-data-mes, .n3-llum, .n3-falta, .n3-vol, .n3-cmp-dates select, .n3-controls > *, .n3-mou, .maplibregl-ctrl';
 function rectangles() {
   const c = caixa.getBoundingClientRect(), l = [], r = document.createRange(), M = 100 - 4;   // MapLibre compta des de 100 píxels abans de la vora; i 4 d'aire
   document.querySelector('.n3-escena-caixa').querySelectorAll(SOBRE_MAPA).forEach((el) => {
     // Dels textos, el que ocupen les lletres i no la caixa, que fa tota l'amplada
-    let b; if (el.closest('.n3-sobre')) { r.selectNodeContents(el); b = r.getBoundingClientRect(); } else { b = el.getBoundingClientRect(); }
+    let b; if (el.closest('.n3-sobre') && el.tagName !== 'SELECT') { r.selectNodeContents(el); b = r.getBoundingClientRect(); } else { b = el.getBoundingClientRect(); }
     if (b.width && b.height) { l.push([b.left - c.left + M, b.top - c.top + M, b.right - c.left + M + 8, b.bottom - c.top + M + 8]); }
   });
   // I el que queda tallat per les vores, o al tros més fosc de dalt, on tampoc no es llegeix
