@@ -173,12 +173,12 @@ window.fullZona = function (P) {
     '.fz-mapa{display:block;max-width:100%;max-height:48mm;border-radius:1.5mm}.fz .a4{display:table}.fz svg.a4{display:block}.fz .mobil{display:none}.fz-mesos th{color:var(--suau);font-weight:400}.fz-mesos .ara td{font-weight:800;color:var(--fosc)}' +
     '.fz-barres{display:grid;gap:1mm}.fz-barres div{display:grid;white-space:nowrap;grid-template-columns:14mm 1fr 12mm;align-items:center;gap:1.5mm;font-size:8.4pt;font-variant-numeric:tabular-nums}.fz-barres i{height:3.4mm;background:#f1f5fa;border-radius:0 1mm 1mm 0}.fz-barres u{display:block;height:100%;min-width:.4mm;background:#a9bdd6;border-radius:0 1mm 1mm 0}.fz-barres b{font-weight:500;text-align:right}.fz-barres .ara{font-weight:800;color:var(--fosc)}.fz-barres .ara b{font-weight:800}.fz-barres .ara u{background:#1d4ed8}' +
     '.fz .peu{font-size:7.4pt;margin-top:1mm}.fz table{font-size:8.6pt}.fz .estacions td,.fz .estacions th{font-size:8pt}.fz-seg{margin-top:3mm!important}' +
-    '.fz .rosa{display:block;width:42mm;height:42mm}.fz .notes{font-size:7.6pt}.fz .peu-full{font-size:7.6pt}.fz .peu-full span+span{white-space:nowrap;margin-left:6mm}' +
+    '.fz .rosa{display:block;width:42mm;height:42mm}.fz .notes{font-size:7.6pt}.fz .peu-full{font-size:7pt;line-height:1.3}.fz .peu-full span+span{white-space:nowrap;margin-left:4mm}' +
     '.eines select{font:inherit;max-width:100%;padding:5px 8px;border-radius:8px;border:0;background:#fff;color:#0d3b7a}.eines .sec{background:#1d4ed8;color:#fff}' +
     '@media print{.full.fz{width:auto;height:280mm;padding:0}}' +
     '@media screen and (max-width:900px){.full.fz{width:auto;height:auto;padding:14px 14px 24px;gap:18px;font-size:15px}.fz .cap .marca{font-size:25px}.fz .cap .marca small{font-size:15px}.fz h2{font-size:17px;margin-bottom:8px}.fz-frase{font-size:19px}' +
     '.fz .xifres{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fz .xifra{padding:9px 11px}.fz .xifra b{font-size:20px}.fz .xifra .et,.fz .xifra .d{font-size:13px}.fz-llegenda{font-size:13px;gap:4px 14px;margin-bottom:6px}.fz-llegenda i{width:22px;margin-right:6px}.fz-llegenda .l3{height:11px}.fz-llegenda .l4{width:9px;height:9px}' +
-    '.fz-dues{display:flex;flex-direction:column;gap:20px}.fz-mapa{max-height:none;width:100%;border-radius:10px}.fz .a4,.fz svg.a4{display:none}.fz table.mobil{display:table}.fz svg.mobil{display:block}.fz-barres{gap:6px}.fz-barres div{grid-template-columns:74px 1fr 54px;gap:8px;font-size:15px}.fz-barres i{height:16px}.fz .peu,.fz .notes,.fz .peu-full{font-size:13px;margin-top:6px}.fz table{font-size:15px}.fz-mesos td,.fz-mesos th{padding:8px 4px}.fz-mesos th{font-size:13px}.fz .estacions td,.fz .estacions th{font-size:13px}.fz-seg{margin-top:20px!important}.fz .rosa{width:min(100%,320px);height:auto}' +
+    '.fz .peu-full span+span{white-space:normal;overflow-wrap:anywhere;margin-left:0}.fz-dues{display:flex;flex-direction:column;gap:20px}.fz-mapa{max-height:none;width:100%;border-radius:10px}.fz .a4,.fz svg.a4{display:none}.fz table.mobil{display:table}.fz svg.mobil{display:block}.fz-barres{gap:6px}.fz-barres div{grid-template-columns:74px 1fr 54px;gap:8px;font-size:15px}.fz-barres i{height:16px}.fz .peu,.fz .notes,.fz .peu-full{font-size:13px;margin-top:6px}.fz table{font-size:15px}.fz-mesos td,.fz-mesos th{padding:8px 4px}.fz-mesos th{font-size:13px}.fz .estacions td,.fz .estacions th{font-size:13px}.fz-seg{margin-top:20px!important}.fz .rosa{width:min(100%,320px);height:auto}' +
     '.eines select{min-height:44px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -205,8 +205,8 @@ window.fullZona = function (P) {
     var dues = document.querySelector('.fz-dues'), g4 = document.querySelector('#fz-graf svg.a4');
     if (!g4.getBoundingClientRect().height) { return; }
     var alt = [0, 1].map(function (f) { return Math.max.apply(null, [0, 1].map(function (c) { var q = dues.children[2 * f + c]; return q.lastElementChild.getBoundingClientRect().bottom - q.getBoundingClientRect().top; })); });
-    var sobra = Math.min(142, Math.floor(dues.getBoundingClientRect().height - alt[0] - alt[1] - 24));
-    if (sobra > 8) { g4.outerHTML = grafic(735, 138 + sobra, 10.6, CLAR, 'a4'); }
+    var sobra = Math.max(-36, Math.min(142, Math.floor(dues.getBoundingClientRect().height - alt[0] - alt[1] - 24)));   // si el full és molt ple, el gràfic s'aprima
+    if (sobra > 8 || sobra < 0) { g4.outerHTML = grafic(735, 138 + sobra, 10.6, CLAR, 'a4'); }
   }
 
   // ---------- Barra: triar zona i compartir ----------
