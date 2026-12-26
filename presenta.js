@@ -89,6 +89,7 @@
     var m = act && act.mapa;
     if (!m || !m.fitxer) { return null; }
     var zona = $('sel-zona') ? $('sel-zona').value : ZONA_TOTA, teZona = !!(m.zones || {})[zona];
+    if (act.est && act.est.zones[zona]) { return null; }   // la xifra és d'una imatge més nova, de la qual no hi ha foto de la zona
     var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.v || m.data);
     var d = nova('pr-mapa', L.mapa);
     var fig = el('figure', 'pr-mapa-fig');

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=5e99e651"></script>
+  <script src="i18n/en.js?v=5f337521"></script>
   <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -635,6 +635,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <details class="plec mf"><summary><h3 id="metodologia">The method, step by step</h3> <span>From the satellite image to the snow line, with the formulas and thresholds.</span></summary>
   <ol class="passos-simples revela">
     <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph every point on Earth every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap), with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
+    <li id="est">One of the two orbits only covers the east. When its image is newer than the last one of the whole Catalan Pyrenees, the zones that are fully inside it and at least half visible (Perafita - Puigpedrós, the northern side of the Cadí, Ter - Freser and the Pre-Pyrenees) carry its figure and its date. The total and the other zones stay with the last full image. These figures come from our own calculation from the original image, the same one we use in Andorra and the other regions, and not from Google Earth Engine: on clear days the two differ by 0.4 points on average, and by 3.8 at most in a single zone. From November to January, with the sun low, this orbit can see false snow in the shaded forests of the Cadí: if snow shows up on more than 3 % of the ground below 1,600 m, the northern side of the Cadí stays with the previous image.</li>
     <li><strong>Removing the clouds</strong><span>Clouds look a lot like snow, and their shadows hide it. A Google model (Cloud Score+) marks which pixels are clear and which are not, and covered ones are not counted. Only days with at least half of the area visible are used.</span></li>
     <li><strong>Detecting the snow</strong><span>Snow is very bright in visible light but very dark in shortwave infrared. Comparing the two bands (the NDSI index) tells you, pixel by pixel, whether there is snow.</span></li>
     <li><strong>Splitting by altitude</strong><span>Using a 5 m terrain model (sampled at 30 m for the daily figures), the area is split into 100 m altitude bands, by snow-climate zone, by aspect (N, E, S, W) and into forest or open terrain. For each band the % covered by snow is calculated.</span></li>
@@ -1194,7 +1195,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=201"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

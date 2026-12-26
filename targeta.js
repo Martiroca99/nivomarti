@@ -130,9 +130,11 @@
     });
   }
   // Neu: la capa del mapa. 1 neu, 0.5 clapes, 0 sense, -1 núvol (mateixos colors que punt.js)
-  function neu(caixa) {
+  // nom: la zona de la targeta. Si té una imatge més nova que la de tota l'àrea (actual.est), se'n dibuixa aquesta
+  function mapaDe(a, nom) { return a.est && nom && a.est.zones[nom] ? a.est.mapa : a.mapa; }
+  function neu(caixa, nom) {
     return fresc('dades/actual.json').then(function (a) {
-      var m = a.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
+      var m = mapaDe(a, nom), v = '?v=' + encodeURIComponent(m.v || m.data);
       var ample = (caixa.est - caixa.oest) * 111.32 * Math.cos(caixa.nord * Math.PI / 180);
       var parts = (ample < 45 && m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
       parts = parts.filter(function (p) {
@@ -743,11 +745,11 @@
           return (tot ? neu(area) : Promise.resolve(null)).then(function (nvA) {
             var v = vistaFons(anells, lim, R, nvA && nvA.neu), rad = Math.PI / 180;
             var cx = { oest: v.x0 / rad, est: (v.x0 + v.vw) / rad, nord: Math.atan(Math.sinh(v.y0)) / rad, sud: Math.atan(Math.sinh(v.y0 - v.vh)) / rad };
-            return Promise.all([relleu(cx), neu(cx)]).then(function (rr) {
+            return Promise.all([relleu(cx), neu(cx, nom)]).then(function (rr) {
               // Sense color, el terreny no vist sembla terreny sense neu: es diu en paraules, com al mapa
               var zz = (r[2].zones || {})[nom || 'Tota l\'àrea'];
               d.novist = !!zz && zz.pct_sense_dades >= 5;
-              return dibuixaFons(d, rr[0], rr[1].neu, anells, v, mida, r[2].mapa.data);
+              return dibuixaFons(d, rr[0], rr[1].neu, anells, v, mida, mapaDe(r[2], nom).data);
             });
           });
         });
@@ -865,7 +867,7 @@
       { sud: Math.max(sudMin, mig - g - d.prop), nord: Math.max(sudMin, mig - g - d.prop / 2), dy: 78, c0: '#36598c', c1: '#16355e', neu: 0.88 }
     ].filter(function (c) { return c.nord > c.sud; });
     var tot = { oest: cx.oest, est: cx.est, sud: capes[capes.length - 1].sud, nord: capes[0].nord };
-    return Promise.all([relleu(tot), neu(tot), document.fonts ? document.fonts.ready : null]).then(function (r) {
+    return Promise.all([relleu(tot), neu(tot, d.zonaMapa || d.zona), document.fonts ? document.fonts.ready : null]).then(function (r) {
       var pan = panorama(r[0], r[1].neu, cx, capes, 540);
       return (dib || dibuixa)(d, pan, r[1].data);
     });
@@ -998,7 +1000,7 @@
       var ha = txt(document.getElementById('fz-ha'));
       return {
         nom: fsZona ? nomNet : T.tot, sub: (fsZona ? T.zona + (ha ? ' · ' : '') : '') + (ha ? ha + ' ' + T.km : ''), gran: pctT, pct: isNaN(pct) ? null : pct,
-        granD: T.nevat, frase: '', xifres: xf, url: canonica().split('#')[0] + '#zona=' + encodeURIComponent(nom),
+        granD: T.nevat, frase: '', xifres: xf, zonaMapa: nom, url: canonica().split('#')[0] + '#zona=' + encodeURIComponent(nom),
         caixa: gz.caixa, mig: gz.mig, gruix: gz.gruix, prop: gz.prop, fons: gz.fons, dataText: data
       };
     });
