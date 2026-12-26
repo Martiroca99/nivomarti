@@ -28,7 +28,7 @@ from llocs_pagines import ARREL, IDIOMES, MES_CURT, SITE, URL, cami, data_curta,
 
 CARPETA = 'gruix'
 MIN_NEU, MIN_DIES, MIN_FRANJA, MIN_FORAT = 10, 0.9, 8, 5
-VERSIO_JS = 3
+VERSIO_JS = 4
 CLASSES = [5, 10, 20, 30, 40, 50, 75, 100, 150, 200]      # les del mapa «Gruix de neu» (gruix.js CLASSES)
 COLORS = ['#bfe5fd', '#8fcdf8', '#5aaef0', '#2f86e3', '#2560cc', '#3f3fb8', '#6a2fae', '#94229f', '#bf2888', '#e0507a']
 NB = '\u00a0'
@@ -38,7 +38,7 @@ T = {
         'titol': 'Gruix de neu {0} ({1}\u00a0m): ara i historial', 'desc': 'Gruix de neu {0} ({1}\u00a0m): {2}. {3}: {4}. Comparació amb altres hiverns, dies amb neu a terra i fiabilitat.',
         'h1': 'Gruix de neu {0}', 'sub': {'x': '{0}\u00a0m · Estació automàtica del Meteocat (XEMA)', 'a': '{0}\u00a0m · Estació automàtica d\'Andorra'},
         'tec': 'Mesures del sensor de l\'estació · la lectura es posa al dia sola', 'obs': 'Observació en directe', 'llista': 'Estacions que mesuren el gruix',
-        'q': 'Quanta neu hi ha {0}?', 'ara': 'Gruix de neu ara', 'migdia': 'Gruix del migdia', 'del': 'mesura del {0}', 'temp': 'Temperatura', 'vent': 'Vent', 'canvi': 'Canvi en 24 h',
+        'q': 'Quanta neu hi ha {0}?', 'ara': 'Gruix mesurat', 'migdia': 'Gruix del migdia', 'del': '{0} al migdia', 'ventat': 'punt ventat', 'f_res': 'Ha donat dades el {0} dels dies en els {1} últims hiverns acabats; la mediana de les estacions és del {2}.', 'f_res1': 'Ha donat dades el {0} dels dies en l\'únic hivern acabat; la mediana de les estacions és del {2}.', 'f_mes': 'Totes les comprovacions del sensor', 'temp': 'Temperatura', 'vent': 'Vent', 'canvi': 'Canvi en 24 h',
               'frase': 'El {0} al migdia hi havia {1}. ', 'frase_0': 'El {0} al migdia no hi havia neu. ',
         'cmp': 'El mateix dia dels {n} hiverns anteriors amb dades, la mediana és de {m}\u00a0cm: {k} en tenien més.',
         'cmp_cap': 'El mateix dia dels {n} hiverns anteriors amb dades, la mediana és de {m}\u00a0cm: cap no en tenia més.', 'cmp_tots': 'El mateix dia dels {n} hiverns anteriors amb dades, la mediana és de {m}\u00a0cm: tots en tenien més.',
@@ -78,14 +78,14 @@ T = {
         'font': {'x': 'Dades: Servei Meteorològic de Catalunya (XEMA), al portal de dades obertes de la Generalitat.', 'a': 'Dades obertes del Servei Meteorològic Nacional d\'Andorra.'}, 'of': {'x': 'Fitxa a meteo.cat', 'a': 'Fitxa a meteo.ad'},
         'b_mapa': 'Mapa del gruix de neu', 'b_mapa_d': 'totes les estacions i el gruix estimat al Pirineu', 'b_3d': 'Mira-ho en 3D', 'b_3d_d': 'el relleu i la neu al voltant de l\'estació', 'b_of_d': 'les dades tal com les publica el servei meteorològic',
         'altres': 'Altres estacions', 'altres_d': 'Gruix del migdia del {0}, o de l\'últim dia amb dades. De la més alta a la més baixa.', 'cat': 'Catalunya', 'and': 'Andorra',
-        'js': {'sense': 'sense neu', 'lect': 'lectura de les {0}', 'fa': 'fa més de 3 h', 'igual': 'igual', 'glacat': 'sense dada', 'glacat_d': 'anemòmetre possiblement glaçat', 'ratxa': 'ratxa {0} km/h', 'val': 'validada', 'sv': 'sense validar',
+        'js': {'sense': 'sense neu', 'lect': '{0}, {1}', 'fa': 'fa més de 3 h', 'igual': 'igual', 'glacat': 'sense dada', 'glacat_d': 'anemòmetre possiblement glaçat', 'ratxa': 'ratxa {0} km/h', 'val': 'validada', 'sv': 'sense validar',
                'res': 'Ara no hi ha cap lectura recent.', 'forat': 'sense dades', 'altres': 'altres hiverns', 'med': 'mediana', 'dirs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'g': 'Gràfic del gruix de neu. Fes servir les fletxes per anar dia a dia.', 'c': 'Calendari del gruix de neu. Fes servir les fletxes per anar dia a dia.'},
     },
     'es': {
         'titol': 'Espesor de nieve {0} ({1}\u00a0m): ahora e historial', 'desc': 'Espesor de nieve {0} ({1}\u00a0m): {2}. {3}: {4}. Comparación con otros inviernos, días con nieve en el suelo y fiabilidad.',
         'h1': 'Espesor de nieve {0}', 'sub': {'x': '{0}\u00a0m · Estación automática del Meteocat (XEMA)', 'a': '{0}\u00a0m · Estación automática de Andorra'},
         'tec': 'Medidas del sensor de la estación · la lectura se actualiza sola', 'obs': 'Observación en directo', 'llista': 'Estaciones que miden el espesor',
-        'q': '¿Cuánta nieve hay {0}?', 'ara': 'Espesor de nieve ahora', 'migdia': 'Espesor del mediodía', 'del': 'medida del {0}', 'temp': 'Temperatura', 'vent': 'Viento', 'canvi': 'Cambio en 24 h',
+        'q': '¿Cuánta nieve hay {0}?', 'ara': 'Espesor medido', 'migdia': 'Espesor del mediodía', 'del': '{0} a mediodía', 'ventat': 'punto ventoso', 'f_res': 'Ha dado datos el {0} de los días en los {1} últimos inviernos terminados; la mediana de las estaciones es del {2}.', 'f_res1': 'Ha dado datos el {0} de los días en el único invierno terminado; la mediana de las estaciones es del {2}.', 'f_mes': 'Todas las comprobaciones del sensor', 'temp': 'Temperatura', 'vent': 'Viento', 'canvi': 'Cambio en 24 h',
         'frase': 'El {0} al mediodía había {1}. ', 'frase_0': 'El {0} al mediodía no había nieve. ',
         'cmp': 'El mismo día de los {n} inviernos anteriores con datos, la mediana es de {m}\u00a0cm: {k} tenían más.',
         'cmp_cap': 'El mismo día de los {n} inviernos anteriores con datos, la mediana es de {m}\u00a0cm: ninguno tenía más.', 'cmp_tots': 'El mismo día de los {n} inviernos anteriores con datos, la mediana es de {m}\u00a0cm: todos tenían más.',
@@ -125,14 +125,14 @@ T = {
         'font': {'x': 'Datos: Servei Meteorològic de Catalunya (XEMA), en el portal de datos abiertos de la Generalitat.', 'a': 'Datos abiertos del Servei Meteorològic Nacional d\'Andorra.'}, 'of': {'x': 'Ficha en meteo.cat', 'a': 'Ficha en meteo.ad'},
         'b_mapa': 'Mapa del espesor de nieve', 'b_mapa_d': 'todas las estaciones y el espesor estimado en el Pirineo', 'b_3d': 'Míralo en 3D', 'b_3d_d': 'el relieve y la nieve alrededor de la estación', 'b_of_d': 'los datos tal como los publica el servicio meteorológico',
         'altres': 'Otras estaciones', 'altres_d': 'Espesor del mediodía del {0}, o del último día con datos. De la más alta a la más baja.', 'cat': 'Cataluña', 'and': 'Andorra',
-        'js': {'sense': 'sin nieve', 'lect': 'lectura de las {0}', 'fa': 'hace más de 3 h', 'igual': 'igual', 'glacat': 'sin dato', 'glacat_d': 'anemómetro posiblemente helado', 'ratxa': 'racha {0} km/h', 'val': 'validada', 'sv': 'sin validar',
+        'js': {'sense': 'sin nieve', 'lect': '{0}, {1}', 'fa': 'hace más de 3 h', 'igual': 'igual', 'glacat': 'sin dato', 'glacat_d': 'anemómetro posiblemente helado', 'ratxa': 'racha {0} km/h', 'val': 'validada', 'sv': 'sin validar',
                'res': 'Ahora no hay ninguna lectura reciente.', 'forat': 'sin datos', 'altres': 'otros inviernos', 'med': 'mediana', 'dirs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'g': 'Gráfico del espesor de nieve. Usa las flechas para ir día a día.', 'c': 'Calendario del espesor de nieve. Usa las flechas para ir día a día.'},
     },
     'en': {
         'titol': 'Snow depth {0} ({1}\u00a0m): now and history', 'desc': 'Snow depth {0} ({1}\u00a0m): {2}. {3}: {4}. Comparison with other winters, days with snow on the ground and reliability.',
         'h1': 'Snow depth {0}', 'sub': {'x': '{0}\u00a0m · Meteocat automatic station (XEMA)', 'a': '{0}\u00a0m · Automatic station in Andorra'},
         'tec': 'Measured by the station sensor · the reading updates by itself', 'obs': 'Live observations', 'llista': 'Stations that measure snow depth',
-        'q': 'How much snow is there {0}?', 'ara': 'Snow depth now', 'migdia': 'Midday depth', 'del': 'measured on {0}', 'temp': 'Temperature', 'vent': 'Wind', 'canvi': 'Change in 24 h',
+        'q': 'How much snow is there {0}?', 'ara': 'Measured depth', 'migdia': 'Midday depth', 'del': '{0}, midday', 'ventat': 'windy spot', 'f_res': 'It returned data on {0} of the days in the last {1} complete winters; the median across stations is {2}.', 'f_res1': 'It returned data on {0} of the days in the only complete winter; the median across stations is {2}.', 'f_mes': 'All the sensor checks', 'temp': 'Temperature', 'vent': 'Wind', 'canvi': 'Change in 24 h',
         'frase': 'At midday on {0} there were {1}. ', 'frase_0': 'At midday on {0} there was no snow. ',
         'cmp': 'On the same day of the {n} previous winters with data, the median is {m}\u00a0cm: {k} had more.',
         'cmp_cap': 'On the same day of the {n} previous winters with data, the median is {m}\u00a0cm: none had more.', 'cmp_tots': 'On the same day of the {n} previous winters with data, the median is {m}\u00a0cm: all of them had more.',
@@ -142,7 +142,7 @@ T = {
         'g': 'This winter and the others', 'g_un': 'Winter {0}', 'compara': 'Compare with winter', 'cap': 'none',
         'l_ara': 'winter {0}', 'l_med': 'median of the others', 'l_franja': 'most usual', 'l_rang': 'from lowest to highest',
         'g_peu': 'Midday depth, in centimetres. {0}Tap the chart to read a day.', 'g_peu_1': 'The band runs from the lowest to the highest depth of each day in the other winters. ', 'g_peu_r': 'The outer one runs from the lowest to the highest depth of each day in the other winters. ', 'g_peu_f': 'The inner band is where half of the winters fall. ',
-        'r': 'Depth records', 'r_max': 'Maximum since {0}', 'r_ara': 'Maximum this winter', 'r_ara_d': '{0} · {1}\u00a0% of the record', 'r_dia': 'Maximum on {0}', 'r_dia_d': 'winter {0}',
+        'r': 'Depth records', 'r_max': 'Maximum since {0}', 'r_ara': 'Maximum this winter', 'r_ara_d': '{0} · {1}\u00a0% of record', 'r_dia': 'Maximum on {0}', 'r_dia_d': 'winter {0}',
         'r_prop': 'Closest to the record', 'r_prop_f': 'The winter that came closest is {0}: {1}\u00a0cm on {2}, {3}\u00a0cm less.', 'r_empat': 'The winter of {0} equalled it: {1}\u00a0cm on {2}.', 'r_nou': 'This winter already holds the record.',
         'r_pocs1': 'With a single complete winter of data, a record says nothing yet.', 'r_pocs': 'With {0} winters of data, a record does not say much yet.', 'r_peu': 'Maximums are for the midday depth, not for a single reading. The station may be older than the open data, which start in {0}.', 'r_min': 'at least',
         'd': 'Days with snow on the ground', 'd_f': 'This winter, {0} of {1} days with {2}\u00a0cm or more, up to {3}. ', 'd_m': 'By the same date, the median of the other {0} winters is {1} days.', 'd_tot': ' From 1 November to {2}, a typical winter has {0} of {1}.',
@@ -172,7 +172,7 @@ T = {
         'font': {'x': 'Data: Catalan Meteorological Service (XEMA), from the Catalan Government\'s open data portal.', 'a': 'Open data from the Andorran National Meteorological Service.'}, 'of': {'x': 'Station page on meteo.cat', 'a': 'Station page on meteo.ad'},
         'b_mapa': 'Snow depth map', 'b_mapa_d': 'every station and the estimated depth in the Pyrenees', 'b_3d': 'See it in 3D', 'b_3d_d': 'the terrain and the snow around the station', 'b_of_d': 'the data as published by the weather service',
         'altres': 'Other stations', 'altres_d': 'Midday depth on {0}, or on the last day with data. From highest to lowest.', 'cat': 'Catalonia', 'and': 'Andorra',
-        'js': {'sense': 'no snow', 'lect': 'reading at {0}', 'fa': 'over 3 h ago', 'igual': 'no change', 'glacat': 'no data', 'glacat_d': 'anemometer possibly frozen', 'ratxa': 'gust {0} km/h', 'val': 'validated', 'sv': 'not validated',
+        'js': {'sense': 'no snow', 'lect': '{0}, {1}', 'fa': 'over 3 h ago', 'igual': 'no change', 'glacat': 'no data', 'glacat_d': 'anemometer possibly frozen', 'ratxa': 'gust {0} km/h', 'val': 'validated', 'sv': 'not validated',
                'res': 'There is no recent reading right now.', 'forat': 'no data', 'altres': 'other winters', 'med': 'median', 'dirs': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 'g': 'Snow depth chart. Use the arrow keys to move day by day.', 'c': 'Snow depth calendar. Use the arrow keys to move day by day.'},
     }}
 
@@ -195,10 +195,11 @@ CSS = ('<style>'
        '.fg-esc i{width:16px;height:12px;border-radius:2px;display:inline-block;box-shadow:inset 0 0 0 1px var(--targeta-vora)}'
        '.fg-esc .fg-sense{background:repeating-linear-gradient(135deg,var(--suau) 0 1.2px,transparent 1.2px 4px)}'
        '.fg-taula td,.fg-taula th{white-space:nowrap}.fg-taula .fg-b{display:inline-block;height:8px;border-radius:4px;background:var(--neu);opacity:.75;margin-left:8px;vertical-align:1px}'
+       '.fg-vent{margin:8px 0 0;padding-left:12px;border-left:3px solid var(--neu)}.fg-anys{margin-top:8px}#altres .ll-altres b::before{background:var(--gx,var(--terra));box-shadow:0 0 0 1px color-mix(in srgb,var(--suau) 55%,transparent)}:is(#fg-ara,#records .estat) .detall{text-align:start}'
        '.fg-forats{columns:2 260px;font-size:.88rem;color:var(--suau)}'
        '.ll-altres a{min-height:44px;box-sizing:border-box}'
        '.ll-altres small{display:block;color:var(--suau);font-size:.78rem}'
-       '@media (max-width:600px){.fg-taula .fg-b{display:none}.fg-taula :is(td,th){padding-left:6px;padding-right:6px}.fg-taula thead th{white-space:normal;vertical-align:bottom}:is(#fiabilitat,#records) .estat{grid-template-columns:1fr}}'
+       '@media (max-width:600px){.fg-taula .fg-b{display:none}.fg-taula :is(td,th){padding-left:6px;padding-right:6px}.fg-taula thead th{white-space:normal;vertical-align:bottom}:is(#fiabilitat,#records) .estat>.xifra{padding:10px 12px}}'
        '@media (max-width:360px){.fg-taula{font-size:.76rem}.fg-taula :is(td,th){padding-left:3px;padding-right:3px}}'
        '@media (max-width:345px){.fg-taula{font-size:.72rem;letter-spacing:-.01em}.fg-taula :is(td,th):last-child{padding-right:6px}}'
        '</style>')
@@ -323,6 +324,12 @@ def cm(v, l):
     return nf(v, l) + NB + 'cm'
 
 
+def color(v):
+    """El punt de cada estació, del color del seu gruix al mapa; per sota de 5 cm, el gris de «menys de 5 cm»."""
+    k = [c for q, c in zip(CLASSES, COLORS) if v >= q]
+    return ' style="--gx:%s"' % k[-1] if k else ''
+
+
 def pct(v):
     return '%d%s%%' % (100 if v >= 99.95 else min(99, round(v)), NB)      # 100 % només si no hi falta cap dia
 
@@ -376,7 +383,7 @@ def bloc_records(R, l):
     top, ara = fs[0], R['ara']
     ks = [xifra(f(t['r_max'], R['files'][0]['any']), cm(top['max'], l), e(llarga(top['dia'], l)))]
     if ara and ara is not top and top['max']:
-        ks.append(xifra(t['r_ara'], cm(ara['max'], l), e(f(t['r_ara_d'], curta(ara['dia'], l), round(100 * ara['max'] / top['max'])))))
+        ks.append(xifra(t['r_ara'], cm(ara['max'], l), e(f(t['r_ara_d'], breu(ara['dia'], l), round(100 * ara['max'] / top['max'])))))
     if R.get('mateix'):
         v, y = max(R['mateix'])
         ks.append(xifra(f(t['r_dia'], curta(R['darrer'][0], l)), cm(v, l), e(f(t['r_dia_d'], temp_txt(y)))))
@@ -412,8 +419,8 @@ def bloc_dies(R, l, codi):
     files = ''.join('<tr%s><th scope="row">%s%s</th><td class="n">%s</td><td>%s</td><td class="n">%d<span class="fg-b" style="width:%dpx"></span></td><td class="n">%s</td></tr>' % (
         ' class="triada"' if r is ara else '', temp_txt(r['any']), '' if r['complet'] else '*', cm(r['max'], l), breu(r['dia'], l) if r['max'] else '–', r['neu'], round(60 * r['neu'] / mx),
         pct(100 * r['dades'] / r['de'])) for r in reversed(R['files']))
-    return ('<p>%s</p><div class="taula-wrap"><table class="taula fg-taula"><thead><tr><th>%s</th><th class="n">%s</th><th>%s</th><th class="n">%s</th><th class="n">%s</th></tr></thead><tbody>%s</tbody></table></div><p class="peu">%s</p>') % (
-        e(p.strip()), *(e(t[k]) for k in ('t_h', 't_max', 't_dia', 't_neu', 't_dades')), files, e(f(t['t_peu'], MIN_NEU)))
+    return ('<p>%s</p><details class="plec fg-anys"><summary>%s</summary><div class="taula-wrap"><table class="taula fg-taula"><thead><tr><th>%s</th><th class="n">%s</th><th>%s</th><th class="n">%s</th><th class="n">%s</th></tr></thead><tbody>%s</tbody></table></div><p class="peu">%s</p></details>') % (
+        e(p.strip()), e(t['t_cap']), *(e(t[k]) for k in ('t_h', 't_max', 't_dia', 't_neu', 't_dades')), files, e(f(t['t_peu'], MIN_NEU)))
 
 
 def tram(q, l):
@@ -422,7 +429,7 @@ def tram(q, l):
     return s if l != 'ca' else re.sub(r'\bdel (1|11) ', r"de l'\1 ", re.sub(r'\bal (1|11) ', r"a l'\1 ", s))
 
 
-def bloc_fiabilitat(codi, a, R, B, med, S2, vent, l):
+def bloc_fiabilitat(codi, a, R, B, med, S2, l):
     t, x = T[l], B
     hs = x['hiverns']
     s = '<p>%s</p>' % e(f(t['f_in1'] if len(hs) == 1 else t['f_in'], len(hs), temp_txt(hs[0]), temp_txt(hs[-1]), med['n']))
@@ -437,8 +444,10 @@ def bloc_fiabilitat(codi, a, R, B, med, S2, vent, l):
         n, ex = S2[codi]
         ks.append(xifra(t['f_s2'], '%d%s%%' % (round(100 * ex), NB), f(t['f_s2_d'], n, pre(l) + ('andorra/' if a else 'validacio.html'))))
     s += '<div class="estat">%s</div>' % endreca(ks)
-    notes = [k for k, si in (('n_vent', vent), ('n_and', a), ('n_pics', x['pics'] >= 5), ('n_zero', x['estiu'] >= MIN_NEU), ('n_' + codi, 'n_' + codi in t)) if si]
-    s += ''.join('<p>%s</p>' % e(t[k]) for k in notes)
+    # A la vista, el resum i els avisos propis d'aquest sensor; les comprovacions, plegades
+    s = '<p>%s</p>' % e(f(t['f_res1' if len(hs) == 1 else 'f_res'], pct(x['dies']), len(hs), md)) + '{notes}<details class="plec"><summary>%s</summary>%s</details>' % (e(t['f_mes']), s)
+    notes = [k for k, si in (('n_and', a), ('n_pics', x['pics'] >= 5), ('n_zero', x['estiu'] >= MIN_NEU), ('n_' + codi, 'n_' + codi in t)) if si]
+    s = s.replace('{notes}', ''.join('<p>%s</p>' % e(t[k]) for k in notes), 1)
     grans = sorted((q for q in R['forats'] + [(dia(y, 0), dia(y, n_dies(y, codi) - 1), n_dies(y, codi)) for y in x['perduts']] if q[2] >= MIN_FORAT), reverse=True)
     if grans:
         s += '<details class="plec"><summary>%s</summary><ul class="fg-forats">%s</ul></details>' % (
@@ -461,7 +470,7 @@ def html_pagina(P, l, codi, E, R, tot):
     d, v = R['darrer']
     z = nf(x['z'], l)
     url = URL + cami(l, CARPETA, idd)
-    ks = [xifra(t['ara'], cm(v, l), e(f(t['del'], curta(d, l)))).replace('class="xifra"', 'class="xifra fg-ara" id="fg-ara"', 1)] + \
+    ks = [xifra(t['ara'], cm(v, l) if v >= 1 else e(t['js']['sense']), e(f(t['del'], curta(d, l)))).replace('class="xifra"', 'class="xifra fg-ara" id="fg-ara"', 1).replace('class="valor"', 'class="valor%s"' % ('' if v >= 1 else ' fg-txt'), 1)] + \
          [xifra(t[q], '–', '').replace(' ll-ample"', '" id="fg-%s"' % q, 1) for q in ('canvi', 'temp', 'vent')]
     font = 'smn' if a else 'xema'
     pan = lambda idb, tit, cos, fonts=font: '<div class="grafic fg-bloc" id="%s"><h3>%s</h3>%s<p class="g-fonts" data-fonts="%s"></p></div>' % (idb, e(tit), cos, fonts)
@@ -479,22 +488,22 @@ def html_pagina(P, l, codi, E, R, tot):
     of = 'https://www.meteo.ad/estacions/' + codi if a else 'https://www.meteo.cat/observacions/xema/dades?codi=' + codi
     boto = '<a class="v3d-obre" href="%s"%s>%s %s<small>%s</small></a>'
     botons = '<div class="ll-botons">%s%s%s</div>' % (
-        boto % (pre(l) + 'index.html#visor', '', e(t['b_mapa']), '→', e(t['b_mapa_d'])),
+        boto % (pre(l) + 'index.html#gruix', '', e(t['b_mapa']), '→', e(t['b_mapa_d'])),
         boto % (pre(l) + 'neu3d.html#ll=%.4f,%.4f&amp;zm=13.4&amp;p=62' % (x['lat'], x['lon']), '', e(t['b_3d']), '→', e(t['b_3d_d'])),
         boto % (of, ' target="_blank" rel="noopener"', e(t['of'][k]), '↗', e(t['b_of_d'])))
     grups = ''
     for et, g in (('cat', False), ('and', True)):
         cs = sorted((c for c in tot['slug'] if (len(c) > 2) == g and c != codi and c in tot['R']), key=lambda c: -E[c]['z'])
         grups += '<h3>%s</h3><nav class="ll-altres" aria-label="%s">%s</nav>' % (e(t[et]), e(t['altres'] + ' · ' + t[et]), ''.join(
-            '<a href="%s"><span>%s<small>%s%sm</small></span><b>%s</b></a>' % (cami(l, CARPETA, tot['slug'][c]), e(nom_l(E[c]['nom'], l)), nf(E[c]['z'], l), NB, cm(tot['R'][c]['darrer'][1], l)) for c in cs))
+            '<a href="%s"%s><span>%s<small>%s%sm%s</small></span><b>%s</b></a>' % (cami(l, CARPETA, tot['slug'][c]), color(tot['R'][c]['darrer'][1]), e(nom_l(E[c]['nom'], l)), nf(E[c]['z'], l), NB, ' · ' + e(t['ventat']) if c in tot['vent'] else '', cm(tot['R'][c]['darrer'][1], l)) for c in cs))
     cos = ('<section class="dades ll-pag" id="estacio">%s\n  <p class="ll-molla"><a href="%sindex.html#observacio">%s</a> › <a href="%s#altres">%s</a> › <span>%s</span></p>\n  <h2>%s</h2>\n'
            '  <div class="estat" data-xifres>%s</div>\n  <p class="fg-frase">%s</p>%s\n  %s\n  %s\n  %s\n  %s\n  %s\n'
            '  <details class="plec" id="com"><summary>%s</summary>%s<p>%s</p></details>\n  %s\n</section>\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  <p class="peu">%s</p>\n  %s\n</section>') % (
         CSS, pre(l), e(t['obs']), cami(l, CARPETA, idd), e(t['llista']), e(nom), e(f(t['q'], a_lloc(codi, x['nom'], l))), ''.join(ks), e(frase(R, l, codi)),
-        '<p>%s</p>' % e(f(t['mut'], curta(d, l))) if R['ara'] and mut > 2 else '',
+        ('<p>%s</p>' % e(f(t['mut'], curta(d, l))) if R['ara'] and mut > 2 else '') + ('<p class="fg-vent">%s</p>' % e(t['n_vent']) if codi in tot['vent'] else ''),
         pan('hivern', t['g'] if R['ara'] else f(t['g_un'], temp_txt(R['any'])), graf), pan('records', t['r'], bloc_records(R, l)), pan('dies', t['d'], bloc_dies(R, l, codi)), pan('historial', t['c'], cal),
-        pan('fiabilitat', t['f'], bloc_fiabilitat(codi, a, R, tot['B'][codi], tot['med'], tot['S2'], codi in tot['vent'], l), font + (' s2' if codi in tot['S2'] else '')),
+        pan('fiabilitat', t['f'], bloc_fiabilitat(codi, a, R, tot['B'][codi], tot['med'], tot['S2'], l), font + (' s2' if codi in tot['S2'] else '')),
         e(t['com']), ''.join('<p>%s</p>' % segons(p, a) for p in t['com_p']), e(t['font'][k]), botons, e(t['altres']), e(f(t['altres_d'], curta(tot['ultim'], l))), grups)
     molles = [(t['obs'], URL + pre(l) + 'index.html#observacio'), (nom, url)]
     jsonld = {'@context': 'https://schema.org', '@graph': [

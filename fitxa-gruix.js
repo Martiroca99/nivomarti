@@ -26,26 +26,27 @@
     if (d != null) { c.querySelector('.detall').innerHTML = d; }
   }
   function hora(t) { return new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
+  // Sense valor (l'estació no ho mesura, com Bonabé amb el vent, o la font no respon): sense casella buida
+  function buides() { ['fg-canvi', 'fg-temp', 'fg-vent'].forEach(function (id) { $(id).hidden = $(id).querySelector('.valor').textContent === '–'; }); }
   function ara() {
     if (!window.XemaMapa) { return; }
     (F.andorra ? XemaMapa.carregaAndorra(null) : XemaMapa.carrega(null, 1, F.codi)).then(function (r) {
       var e = r.filter(function (x) { return x.codi === F.codi; })[0], c = document.querySelector('#fg-ara .detall');
       if (!e || e.senseDades) {                       // es queda el gruix de l'últim migdia, amb la seva data
         if (!c.getAttribute('data-res')) { c.setAttribute('data-res', '1'); c.innerHTML += ' · ' + esc(T.res); }
+        buides();
         return;
       }
       document.querySelector('#fg-ara .valor').classList.toggle('fg-txt', e.gruix < 1);
-      posa('fg-ara', e.gruix >= 1 ? cm(e.gruix) : esc(T.sense), esc(T.lect.replace('{0}', hora(e.t))) + ' · ' + esc(e.vell ? T.fa : e.valid ? T.val : T.sv));
+      posa('fg-ara', e.gruix >= 1 ? cm(e.gruix) : esc(T.sense), esc(T.lect.replace('{0}', new Date(e.t).toLocaleDateString(LOC, { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })).replace('{1}', hora(e.t))) + '<br>' + esc(e.vell ? T.fa : e.valid ? T.val : T.sv));
       if (e.d24 != null) { posa('fg-canvi', e.d24 === 0 ? esc(T.igual) : (e.d24 > 0 ? '+' : '−') + cm(Math.abs(e.d24))); }
       if (e.temp != null) { posa('fg-temp', (e.temp < 0 ? '−' : '') + nf(Math.abs(e.temp), 1) + NB + '°C'); }
       if (e.glacat) { posa('fg-vent', esc(T.glacat), esc(T.glacat_d)); } else if (e.vent != null) {
         posa('fg-vent', nf(e.vent) + NB + 'km/h', (e.dir != null && e.vent >= 5 ? T.dirs[Math.round(e.dir / 45) % 8] : '') +
           (e.ratxa != null && e.ratxa > e.vent ? (e.dir != null && e.vent >= 5 ? ' · ' : '') + esc(T.ratxa.replace('{0}', nf(e.ratxa))) : ''));
       }
-      ['fg-canvi', 'fg-temp', 'fg-vent'].forEach(function (id) {      // l'estació no ho mesura (Bonabé no té anemòmetre): sense casella buida
-        $(id).hidden = $(id).querySelector('.valor').textContent === '–';
-      });
-    }).catch(function () {});
+      buides();
+    }).catch(buides);
   }
 
   // ===== Els altres hiverns, dia a dia =====
@@ -176,6 +177,7 @@
     return dibuixa;
   }
 
+  if (window.matchMedia && matchMedia('(min-width: 701px)').matches) { [].forEach.call(document.querySelectorAll('.fg-anys'), function (d) { d.open = true; }); }      // a l'ordinador, la taula hi cap sencera
   var pinta = [grafic(), calendari()], ample = 0;
   function tot() { var w = $('fg-graf').clientWidth; if (w && w !== ample) { ample = w; pinta.forEach(function (f) { f(); }); } }
   tot();

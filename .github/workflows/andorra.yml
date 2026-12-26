@@ -52,6 +52,7 @@ jobs:
         run: |
           read -ra d <<< "$DIES"
           python scripts/neu_regio.py "$REGIO" --cau ~/regio-cau ${d:+--refes --dies "${d[@]}"}
+          python scripts/parcials_regio.py "$REGIO" --cau ~/regio-cau      # zones amb una imatge més nova i forats de núvol
           python scripts/regions.py "$REGIO"
       - name: Targeta per compartir
         run: |
@@ -59,6 +60,7 @@ jobs:
           python xarxes/targeta_regio.py "$REGIO" --prova
           python xarxes/targeta_regio.py "$REGIO"
       - run: python .github/scripts/prova_regions.py "$REGIO" --pagina
+      - run: python .github/scripts/prova_parcials.py "$REGIO"
       - run: python .github/scripts/prova_capes_regions.py "$REGIO"
       - name: Desa
         run: |

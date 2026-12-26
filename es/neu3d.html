@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=10183695"></script>
+  <script src="i18n/es.js?v=631ea595"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -36,9 +36,19 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=fa952039">
+  <link rel="stylesheet" href="estil.min.css?v=25c3cfda">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
-  <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
+  <style>/* El gruix mesurat a les estacions (neu3d-estacions.js) */
+.n3-est-llegenda[hidden]{display:none}
+.n3-est-llegenda{width:100%;align-items:center}
+.n3-est-mostra{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 5px;margin-right:6px;border-radius:99px;background:#1d4ed8;color:#fff;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(10,22,40,.25);font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums}
+.n3-est-quadrat{border-radius:5px}
+.n3-est-tot{font:inherit;color:var(--neu);background:none;border:0;padding:4px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.n3-est-res{font-size:1.15rem}
+.n3-est .n3-est-files dd{flex-direction:column;align-items:flex-end;gap:0}
+.n3-est .n3-est-files dd small{font-size:.76rem}
+@media (max-width:600px){.n3-barra{flex-wrap:nowrap}.n3-barra .n3-tria{flex:1 1 0;min-width:0}.n3-barra .n3-tria select{width:100%;max-width:none}.n3-barra .m-comparteix{flex:none}}
+/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
 .n3-cim-cap{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding-right:20px}
 .n3-cim-nom{font-size:1.02rem;line-height:1.25}
@@ -636,7 +646,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela visible" id="neu3d">
   <div class="avis" data-avis-dada hidden></div>
   <p class="intro-clima">La nieve que ha visto el satélite Sentinel-2, puesta sobre el relieve de todo el Pirineo.</p>
-  <details class="plec"><summary>Cómo leerlo</summary><p class="intro-clima">Muévete donde quieras: arrastra para desplazarte, gira e inclina con dos dedos (o con el botón derecho del ratón) y acércate hasta ver cada vertiente. Abajo puedes ver cómo ha cambiado la nieve durante el invierno.</p></details>
 
   <div class="n3-barra">
     <label class="n3-tria"><span class="v3d-amaga">Lugar</span><select id="n3-lloc"></select></label>
@@ -649,6 +658,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="n3-sobre">
       <div class="n3-titol"><b id="n3-nom">–</b></div>
       <div class="n3-data" id="n3-data"></div>
+      <button type="button" class="n3-data-mes" id="n3-data-mes" aria-expanded="false" aria-controls="n3-data" hidden><span>Fechas por región</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
       <div class="n3-llum" id="n3-llum" hidden></div>
     </div>
     <div class="n3-controls">
@@ -658,6 +668,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <p class="nota-grafic" id="n3-avis" hidden>No se ha podido cargar parte del relieve: algunas zonas pueden salir planas.</p>
+  <details class="plec"><summary>Cómo leerlo</summary><p class="intro-clima">Muévete donde quieras: arrastra para desplazarte, gira e inclina con dos dedos (o con el botón derecho del ratón) y acércate hasta ver cada vertiente. Abajo puedes ver cómo ha cambiado la nieve durante el invierno.</p></details>
 
   <div class="n3-opcions">
     <div class="n3-fons" role="radiogroup" aria-label="Fondo del mapa">
@@ -674,10 +685,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <label><input type="checkbox" id="n3-cmp"> <span>Compara dos fechas</span></label>
     <label><input type="checkbox" id="n3-mode"> <span>Nieve con los colores del mapa</span></label>
+    <label><input type="checkbox" id="n3-est" checked> <span>Espesor medido</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Nombres de las cumbres</span></label>
     <label><input type="checkbox" id="n3-cams" checked> <span>Webcams</span></label>
     <label><input type="checkbox" id="n3-exag"> <span>Relieve exagerado (×1,5)</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
+    <div class="v3d-llegenda n3-llegenda n3-est-llegenda" id="n3-est-llegenda" translate="no" hidden></div>
   </div>
   <p class="nota-grafic n3-capa-nota" id="n3-capa-nota" hidden></p>
   <p class="nota-grafic n3-capa-nota" id="n3-cmp-nota" aria-live="polite" hidden></p>
@@ -711,7 +724,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <summary>Cómo funciona la vista 3D</summary>
     <ul>
       <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. Donde había nubes o la imagen no llega se ve la ortofoto tal cual, y se indica bajo la fecha: ahí no se sabe si hay nieve.</li>
-      <li><b>El invierno en movimiento:</b> solo salen los días con una imagen despejada de Sentinel-2 (90 % del terreno visible o más), con una resolución de unos 70 m. Entre dos imágenes no se calcula nada: la fecha da el salto que hubo de verdad. En los inviernos anteriores, si quedaba alguna nube, debajo está la última observación despejada de ese lugar, de 14 días antes como mucho. Si una parte no se ve, también se dice bajo la fecha.</li>
+      <li><b>El invierno en movimiento:</b> solo salen los días con una imagen despejada de Sentinel-2 (90 % del terreno visible o más), con una resolución de unos 70 m. Entre dos imágenes no se calcula nada: la fecha da el salto que hubo de verdad. Se ve siempre con luz de mediodía, también de noche. En los inviernos anteriores, si quedaba alguna nube, debajo está la última observación despejada de ese lugar, de 14 días antes como mucho. Si una parte no se ve, también se dice bajo la fecha.</li>
       <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a>, el <a href="es/luchon-navarra/">Pirineo de Luchon a Navarra</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo: la nieve que vale es la capa de Sentinel-2.</li>
@@ -721,7 +734,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Webcams:</b> en azul, las del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), con la imagen en directo; en gris, cámaras 360° de Roundshot y de 3Cat, que no tienen licencia abierta y se abren en su web. La posición es aproximada.</li>
       <li><b>Tu ruta:</b> el GPX se lee en tu navegador y no se envía a ningún sitio. Cada 25 m se mira la altitud y la pendiente (GLO-30, ~30 m; pendiente máxima en ~60 m alrededor) y si hay nieve, igual que en «Planifica la salida». La nieve es la del día que tengas elegido. El vuelo sigue la ruta con la nieve de la última imagen. El espesor que aparece es el del mapa «Espesor de nieve» de la portada: una estimación en pruebas, en medias de 250 m, con el margen en el que cae 8 de cada 10 veces. No dice si la ruta es segura.</li>
       <li><b>Horas de sol en invierno:</b> las horas de sol directo el 21 de diciembre en un día despejado, calculadas cada 5 minutos con la posición del sol y las sombras que hacen las montañas hasta 40 km. Muestra por qué la nieve aguanta en las umbrías. <a href="es/com-funciona.html#terreny">Cómo se calcula</a>.</li>
-      <li>El satélite ve si hay nieve, no cuánta: para el espesor, mira las estaciones en <a href="es/muntanya.html">En la montaña</a>.</li>
+      <li><b>Espesor medido:</b> el satélite ve si hay nieve, no cuánta. Los números son el espesor que mide cada estación, en centímetros, y son los mismos que en el mapa de la portada. Los redondos son estaciones en directo del Meteocat y de Andorra; los cuadrados, puntos con una lectura al día (ICGC, Météo-France, AEMET y refugios de Aragón). Si eliges un día pasado, sale el espesor del mediodía de aquel día, desde noviembre de 2021. Mientras comparas dos fechas, no salen.</li>
     </ul>
   </details>
 </section>
@@ -734,7 +747,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=206"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=210"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -745,6 +758,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=85" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=90" onerror="n3SensePrograma()"></script>
 </body>
 </html>

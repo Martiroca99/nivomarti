@@ -72,7 +72,7 @@ def prova(regio):
     # Allaus: al globus d'un punt hi ha d'anar el butlletí oficial de la regió, mai les fonts de l'ICGC (només cobreixen Catalunya)
     allaus = regions.REGIONS[regio]['allaus']
     exigeix('window.regioAllaus = ' + json.dumps(allaus.split('" ')[0])[:-1] in nova and 'icgc' not in allaus, "la pàgina no porta l'enllaç al butlletí d'allaus de la regió")
-    exigeix('window.regioAllaus ||' in (ARREL / 'punt.js').read_text(encoding='utf-8'), "punt.js no fa servir l'enllaç d'allaus de la regió")
+    exigeix('(o.regio ? o.regio.allaus : window.regioAllaus) ||' in (ARREL / 'punt.js').read_text(encoding='utf-8'), "punt.js no fa servir l'enllaç d'allaus de la regió del punt")
     # El perfil per altituds del dia, a cada zona d'actual.json: sense ell, la portada diu «Neu dispersa» encara que n'hi hagi molta
     act, pfs = (json.loads((A / 'dades' / f).read_text(encoding='utf-8')) for f in ('actual.json', 'perfils.json'))
     for n, z in act['zones'].items():
@@ -92,6 +92,9 @@ def prova(regio):
         exigeix(r and r[0]['geometry']['coordinates'], '%s: falta el contorn o no porta a %s' % (f, href))
         if href != './':   # a la portada s'hi dibuixa la neu de la regió, i el globus d'un punt porta la seva font oficial d'allaus
             exigeix(r and r[0]['properties'].get('neu') and r[0]['properties'].get('allaus') == allaus, '%s: la regió no porta la neu o la font d\'allaus' % f)
+    veines = json.loads((A / 'dades/regions.geojson').read_text(encoding='utf-8'))['features']
+    exigeix(len(veines) == len(N_ZONES) and all(x['properties'].get('neu') for x in veines if x['properties']['href'][:-1] not in regions.REGIONS or not regions.REGIONS[x['properties']['href'][:-1]].get('en_revisio')),
+            'el mapa de la regió no dibuixa la neu de totes les veïnes')
     exigeix("carrega('dades/regions.geojson')" in nova, 'la portada ja no dibuixa les altres regions al mapa')
     # On no es veia el terreny el mapa no hi pinta res, però s'ha de dir (25-12-2026): a la mateixa regió i a la portada
     exigeix('id="mapa-falta"' in nova and 'window.partNoVista(actual, zona)' in nova and 'window.partNoVista(r.actual) ?' in nova,

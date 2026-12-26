@@ -159,7 +159,7 @@ export function crea(ctx) {
     const mapa = ctx.mapa(), d0 = llista[0].d, D = Math.max(1, dies(d0, llista[llista.length - 1].d)), pos = llista.map((x) => dies(d0, x.d));
     const F = { i: -1, juga: false, torn: 0, davant: 'neu', prep: null, velles: [], tancat: false };
     const clau = (k) => (llista[k].ara ? 'avui' : llista[k].d);
-    E.film = true; ctx.nomesNeu();   // amb una altra capa a sobre (gruix, hores de sol) no es veuria
+    E.film = true; ctx.nomesNeu(); ctx.llumFilm(true);   // amb una altra capa a sobre (gruix, hores de sol) no es veuria
     const B = barra({ nom: T.film, etiqueta: T.data, max: D, para, tanca, mida: eix, clic: () => (F.juga ? para() : juga()),
       valor: (v) => {   // a la imatge més propera; amb les fletxes del teclat, a la del costat
         let k = 0; pos.forEach((p, i) => { if (Math.abs(p - v) < Math.abs(pos[k] - v)) { k = i; } });
@@ -218,7 +218,7 @@ export function crea(ctx) {
     }
     function canvia(k) {
       const nou = F.davant === 'neu' ? 'neu2' : 'neu', x = llista[k];
-      opaca(nou, 1); opaca(F.davant, 0);
+      opaca(nou, 1); opaca(F.davant, 0); if (F.i < 0) { ctx.pintaLlum(); }
       F.davant = nou; F.prep = null; F.i = k; E.clau = clau(k); ctx.oblidaNeu();
       dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-font"> · </span>' : '') + '<span class="n3-font">Sentinel-2</span></span>' + (x.ara && ctx.datesRegions() ? '<span class="n3-novist">' + ctx.datesRegions() + '</span>' : '') + ctx.noVist(x);
       B.rang.value = pos[k]; B.rang.setAttribute('aria-valuetext', ctx.dataAny(x.d) + (x.km2 != null ? ', ' + nf(x.km2) + '\u00a0km²' : ''));
@@ -251,13 +251,13 @@ export function crea(ctx) {
     async function treu() {
       para(); F.torn++; F.prep = null; F.tancat = true; actiu = null; B.treu(); dada.classList.remove('gran');
       // Es torna a la neu de l'última imatge: ningú no es queda mirant un dia vell sense saber-ho
-      const vell = dada.innerHTML; ctx.triaAra();
+      const vell = dada.innerHTML; ctx.llumFilm(false); ctx.triaAra();
       if (F.davant === 'neu2') {   // fins que no és sencera es continua veient el dia d'abans, i la data ho ha de dir
         const nou = dada.innerHTML, t0 = performance.now(); dada.innerHTML = vell;
         while (performance.now() - t0 < 6000 && (performance.now() - t0 < 150 || ctx.pendents('avui') || !mapa.isSourceLoaded('neu'))) { await espera(50); }
         if (dada.innerHTML === vell) { dada.innerHTML = nou; }
       }
-      opaca('neu', 1); if (mapa.getLayer('neu2')) { mapa.removeLayer('neu2'); mapa.removeSource('neu2'); }
+      opaca('neu', 1); ctx.pintaLlum(); if (mapa.getLayer('neu2')) { mapa.removeLayer('neu2'); mapa.removeSource('neu2'); }
       detall(true); E.film = false;   // ara sí que s'hi pot posar el gra: abans, tornaria a demanar la neu a mig canvi
       F.velles.forEach((c) => { if (c !== 'avui' && c !== E.clau) { ctx.oblida(c); } });
     }
