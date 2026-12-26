@@ -1077,7 +1077,7 @@ $('n3-cmp').addEventListener('change', (e) => { if (!e.target.checked) { treuCom
 // ---------- L'hivern en moviment i el vol sobre la ruta (neu3d-moviment.js) ----------
 let mou = null, demanantMou = null;
 function moviment() {
-  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=8', import.meta.url).href).then((M) => {
+  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=9', import.meta.url).href).then((M) => {
     mou = M.crea({ E, caixa: document.querySelector('.n3-escena-caixa'), reduit, MOBIL, LANG, ml, nf: nfMou, COL_NEU, mapa: () => mapa, ruta: () => ruta, urlNeu, posaDia, oblida, oblidaNeu, noVist, incompletes, aturaDetall, demanaDetall, demanaPerfil, desaURL, barraActiva, datesRegions,
       dataAny, mes: (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(LOCAL, { month: 'short', timeZone: 'UTC' }).replace(/^(de |d['’])/, '').replace(/\.$/, ''),
       pendents: neuPendent, llumFilm, pintaLlum,
@@ -1576,7 +1576,7 @@ function activaTocPunt() {
 let estacions = null;
 async function activaEstacions() {
   try {
-    const m = await import('./neu3d-estacions.js?v=1');
+    const m = await import('./neu3d-estacions.js?v=2');
     estacions = m.creaEstacions({ ml, mapa, E, LANG, MOBIL, reduit, json, codiXema, dataL, nfL, escH, ambFull, desaURL, caixella: $('n3-est'), llegenda: $('n3-est-llegenda'),
       tanca: () => { tancaFitxes(); if (punt) { punt.tanca(); } }, amagat: () => !!compara, tot: () => { vola(TOT, tx('Pirineu català')); const cx = document.querySelector('.n3-escena-caixa'), mini = document.querySelector('.cap-mini'); if (cx.getBoundingClientRect().top < 0) { window.scrollBy({ top: cx.getBoundingClientRect().top - (mini ? mini.getBoundingClientRect().height : 0) - 8, behavior: reduit ? 'auto' : 'smooth' }); } } });
     estacions.posaDia();
