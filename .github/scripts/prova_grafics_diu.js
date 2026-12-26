@@ -18,6 +18,11 @@ es(d('sup', { enCurs: true, data: '2027-01-11', km: 60, ant: { data: '2027-01-01
   "L'11 de gener hi havia *60 km²* de neu, gairebé la mateixa que l'1 de gener. És el màxim de la temporada fins ara.");
 es(d('sup', { enCurs: true, data: '2026-11-01', km: 0, ant: null, max: { data: '2026-11-01', km: 0 } }), "L'1 de novembre *no hi havia neu*.");
 es(d('sup', { enCurs: false, temp: '2023-24', data: '2024-05-09', km: 740, max: { data: '2024-03-05', km: 2079 } }), 'Temporada 2023-24: el màxim va ser de *2.079 km²*, el 5 de març de 2024.');
+// Amb menys de la meitat de la zona vista, la xifra és una estimació i no es compara ni es dona com a màxim (Coserans, 24-XII-2026: 19 %)
+const poc = { enCurs: true, data: '2026-12-24', km: 677, vist: 19, ant: { data: '2026-12-15', km: 138 }, max: { data: '2026-12-24', km: 677 } };
+es(d('sup', poc), "El 24 de desembre s'estimaven *677 km²* de neu, però només es veia el 19 % del terreny: no es compara amb altres dies.");
+es(d('sup', poc, 'es'), 'El 24 de diciembre se estimaban *677 km²* de nieve, pero solo se veía el 19 % del terreno: no se compara con otros días.');
+es(d('sup', poc, 'en'), 'On 24 December snow was estimated at *677 km²*, but only 19 % of the terrain was visible, so it is not compared with other days.');
 // Qui resti les dues xifres escrites ha de trobar la diferència escrita (46,6 − 8,2 són 38,4, però 47 − 8 són 39)
 es(d('comp', { nom: 'Prepirineu', a: { data: '2026-12-07', km: 46.6 }, b: { data: '2026-12-15', km: 8.2 } }), 'Prepirineu. El 7 de desembre hi havia 47 km² de neu; el 15 de desembre, 8 km²: *39 km² menys*.');
 es(d('comp', { nom: '', any: true, a: { data: '2023-12-10', km: 900 }, b: { data: '2026-12-15', km: 532 } }, 'en'), 'On 10 December 2023 there were 900 km² of snow; on 15 December 2026, 532 km²: *368 km² less*.');

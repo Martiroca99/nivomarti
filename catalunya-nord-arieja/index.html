@@ -1138,7 +1138,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['serie-s2.js?v=4', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=36',
-  'vendor/chart.umd.js', 'grafics.js?v=17', 'grafics-diu.js?v=1', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
+  'vendor/chart.umd.js', 'grafics.js?v=17', 'grafics-diu.js?v=2', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
 quanScripts(function () {
@@ -1626,7 +1626,9 @@ quanScripts(function () {
     var enCurs = temp === temporadaDe(actual.data), utils = dies.filter(function (d) { return diaUtil(d, zona); });
     var km = function (d) { return { data: d.data, km: d.zones[zona].neu_est_ha / 100 }; }, l = utils.map(km), max = null;
     l.forEach(function (x) { if (!max || x.km > max.km) { max = x; } });
-    diu('sup', !l.length ? null : { temp: tempCurta(temp), enCurs: enCurs, data: l[l.length - 1].data, km: l[l.length - 1].km, ant: l.length > 1 ? l[l.length - 2] : null, max: max });
+    // Amb menys de la meitat de la zona vista a l'última imatge, la frase no la compara amb altres dies (MAX_TAPAT, com el resum)
+    var buit = enCurs && utils.length ? utils[utils.length - 1].zones[zona].pct_sense_dades : null;
+    diu('sup', !l.length ? null : { temp: tempCurta(temp), enCurs: enCurs, vist: buit > MAX_TAPAT ? Math.round(100 - buit) : null, data: l[l.length - 1].data, km: l[l.length - 1].km, ant: l.length > 1 ? l[l.length - 2] : null, max: max });
     var c = utils.map(function (d) {
       var z = d.zones[zona], v = valorCota(z, z);
       return !v ? null : typeof v === 'object' ? { data: d.data, baix: !v.sense, motiu: v.sense ? v.motiu : null } : v >= 3200 ? { data: d.data, motiu: 'mai' } : { data: d.data, cota: arrodCota(v), baix: v <= 1000 };
@@ -3538,8 +3540,8 @@ quanScripts(function () {
     var dies = !araVista ? [] : serie.dies.filter(function (d) { return d.data < actual.data && diaUtil(d, zona); });
     var canvis = [], ms = function (d) { return new Date(d + 'T12:00:00').getTime(); }, ara = ms(actual.data);
     function dif(d) {
-      var v = km - d.zones[zona].neu_est_ha / 100;
-      canvis.push({ v: Math.abs(v) < 0.5 ? 0 : v, km: num(Math.abs(v)) + '\u00a0km²', data: L.data(d.data) });
+      var v = Math.round(km) - Math.round(d.zones[zona].neu_est_ha / 100);   // entre les xifres tal com s'escriuen, com a grafics-diu.js
+      canvis.push({ v: v, km: num(Math.abs(v)) + '\u00a0km²', data: L.data(d.data) });
     }
     if (dies.length) { dif(dies[dies.length - 1]); }
     var fa30 = null;

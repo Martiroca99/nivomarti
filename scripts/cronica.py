@@ -589,7 +589,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         z0 = ant['zones'][TOT]
         x['anterior'] = ant['data']
         x['km2_ant'] = km2_sencers(z0['neu_est_ha'])
-        x['dif_km2'] = round(km - z0['neu_est_ha'] / 100)
+        x['dif_km2'] = x['km2'] - x['km2_ant']      # entre les xifres tal com s'escriuen: qui les resti ha de trobar el mateix
         # Cada zona només es compara entre dies en què se'n veia almenys la meitat (la mateixa regla que la portada, MAX_TAPAT)
         vista = lambda d, z: (d['zones'][z].get('pct_sense_dades') or 0) <= MAX_TAPAT
         difs = [(im['zones'][z]['neu_est_ha'] / 100 - ant['zones'][z]['neu_est_ha'] / 100, z) for z in im['zones'] if z != TOT and z in ant['zones'] and vista(im, z) and vista(ant, z)]

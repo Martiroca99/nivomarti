@@ -19,12 +19,14 @@
   }
   // Entre les xifres tal com s'escriuen: qui les resti ha de trobar el mateix
   function dif(b, a) { return Math.round(b) - Math.round(a); }
+  // o.vist (sup): % vist de la zona a l'última imatge, només si és menys de la meitat; aleshores no es compara (MAX_TAPAT)
   // Cada funció rep les dades (o) i com s'escriuen els números (n), i torna la frase; el que va entre asteriscs surt destacat
   var T = {
     ca: {
       km: function (k, n) { return k > 0 && k < 1 ? "menys d'1" + NB + 'km²' : n(k) + NB + 'km²'; },
       sup: function (o, n, e, k) {
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': el màxim va ser de *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
+        if (o.vist != null) { return maj(e(o.data)) + ' s\'estimaven *' + k(o.km) + '* de neu, però només es veia ' + (o.vist === 1 || o.vist === 11 ? "l'" : 'el ') + n(o.vist) + NB + '% del terreny: no es compara amb altres dies.'; }
         var t = maj(e(o.data)) + (o.km > 0 ? ' hi havia *' + k(o.km) + '* de neu' : ' *no hi havia neu*');
         if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', gairebé la mateixa que ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' menys' : ' més') + '* que ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' És el màxim de la temporada fins ara.' : '') : ' El màxim de la temporada, fins ara: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
@@ -56,6 +58,7 @@
       km: function (k, n) { return k > 0 && k < 1 ? 'menos de 1' + NB + 'km²' : n(k) + NB + 'km²'; },
       sup: function (o, n, e, k) {
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': el máximo fue de *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
+        if (o.vist != null) { return maj(e(o.data)) + ' se estimaban *' + k(o.km) + '* de nieve, pero solo se veía el ' + n(o.vist) + NB + '% del terreno: no se compara con otros días.'; }
         var t = maj(e(o.data)) + (o.km > 0 ? ' había *' + k(o.km) + '* de nieve' : ' *no había nieve*');
         if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', casi la misma que ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' menos' : ' más') + '* que ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' Es el máximo de la temporada hasta ahora.' : '') : ' El máximo de la temporada, hasta ahora: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
@@ -87,6 +90,7 @@
       km: function (k, n) { return k > 0 && k < 1 ? 'less than 1' + NB + 'km²' : n(k) + NB + 'km²'; },
       sup: function (o, n, e, k) {
         if (!o.enCurs) { return 'Season ' + o.temp + ': the maximum was *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
+        if (o.vist != null) { return maj(e(o.data)) + ' snow was estimated at *' + k(o.km) + '*, but only ' + n(o.vist) + NB + '% of the terrain was visible, so it is not compared with other days.'; }
         var t = maj(e(o.data)) + (o.km > 0 ? ' there were *' + k(o.km) + '* of snow' : ' *there was no snow*');
         if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', almost the same as ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' less' : ' more') + '* than ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' This is the season maximum so far.' : '') : ' Season maximum so far: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
