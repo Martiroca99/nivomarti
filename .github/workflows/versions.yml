@@ -107,6 +107,9 @@ jobs:
         run: python3 .github/scripts/prova_inici_neu.py
       - name: Altitud dels refugis
         run: python3 .github/scripts/prova_altitud_refugis.py
+      # Noms de la vista des del cim, «neu de cap a peus» i la posició entre temporades: que les fitxes no es desmenteixin
+      - name: Noms i frases de les fitxes
+        run: python3 .github/scripts/prova_textos_llocs.py
       # Les fitxes de refugis i rutes: llistes de més a prop a més lluny, la mateixa xifra a tot arreu, i el traçat visible sobre la neu
       - name: Llistes de refugis i rutes
         run: python3 .github/scripts/prova_llistes.py

@@ -453,7 +453,8 @@ class Habitual:
             jud = 'molt_menys' if pc <= 50 else 'molt_mes' if pc >= 150 else 'menys' if pc < lo else 'mes' if pc > hi else 'normal'
         # Posició d'aquesta temporada entre totes (1 = la que té més neu en aquesta data)
         posicio = 1 + sum(1 for v in vals if v > v_avui)
-        return {'avui': round(v_avui), 'mitjana': round(mitj), 'terc': [round(t) for t in terc] if terc else None,
+        iguals = sum(1 for v in vals if round(v) == round(v_avui))      # amb la mateixa xifra que hi posem: dir-ne «la 4a» enganyaria
+        return {'avui': round(v_avui), 'iguals': iguals, 'mitjana': round(mitj), 'terc': [round(t) for t in terc] if terc else None,
                 'posicio': posicio, 'max': [round(max(vals)), max(altres, key=lambda k: -1 if altres[k] is None else altres[k])],
                 'min': [round(min(vals)), min(altres, key=lambda k: 1e9 if altres[k] is None else altres[k])],
                 'n': len(vals), 'des_de': min(t for t, v in altres.items() if v is not None),
