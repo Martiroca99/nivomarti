@@ -436,6 +436,7 @@ var AVIS_DADA = {
 window.avisDada = function (el, dataISO, tot) {
   var e = window.estatDada(dataISO);
   if (!el || !e) { return; }
+  if (el.style.visibility) { el.style.visibility = el.style.height = ''; }   // l'espai que la portada li guardava (index.html)
   el.hidden = e.estat === 'recent';
   if (el.hidden) { el.textContent = ''; return; }
   var L = AVIS_DADA[(document.documentElement.lang || 'ca').slice(0, 2)] || AVIS_DADA.ca, p = dataISO.split('-');
@@ -500,21 +501,36 @@ window.marcaImatge = function (dataISO, arrel) {
   });
 };
 (function () {
-  var marca = function () {
-    // Fitxes de cims, estacions i rutes: la data de la dada ja és a la pàgina (window.LLOC)
+  // La data de l'última visita es desa: en obrir la pàgina, l'avís ja surt al primer dibuix, al seu lloc, i el contingut no fa
+  // un salt cap avall quan arriba dades/actual.json (que hi torna a passar i, si la data ha canviat, el corregeix)
+  var clau = null, desat = null;
+  try { clau = 'avis-dada:' + new URL('dades/actual.json', document.baseURI).pathname; desat = JSON.parse(localStorage.getItem(clau) || 'null'); } catch (e) {}
+  var posa = function (a) {
+    var v = window.dataVista || a.data;
+    [].forEach.call(document.querySelectorAll('[data-avis-dada]'), function (el) { window.avisDada(el, v, !!a.est && v === a.data); });
+    return v;
+  };
+  // Fitxes de cims, estacions i rutes: la data de la dada ja és a la pàgina (window.LLOC)
+  var fitxa = function () {
     var cap = document.querySelector('.ll-pag > .ll-cap');
-    if (cap && window.LLOC && window.LLOC.data) {
-      var av = document.createElement('div'); av.className = 'avis'; av.hidden = true;
-      window.avisDada(av, window.LLOC.data);
-      if (!av.hidden) { cap.parentNode.insertBefore(av, cap.nextSibling); }
-    }
+    if (!cap || !window.LLOC || !window.LLOC.data || (cap.nextElementSibling && cap.nextElementSibling.classList.contains('avis'))) { return; }
+    var av = document.createElement('div'); av.className = 'avis'; av.hidden = true;
+    window.avisDada(av, window.LLOC.data);
+    if (!av.hidden) { cap.parentNode.insertBefore(av, cap.nextSibling); }
+  };
+  var marca = function () {
+    fitxa();
     var avisos = document.querySelectorAll('[data-avis-dada]');
     if (!avisos.length && !document.querySelector('[data-img]')) { return; }
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
-      if (a && a.data) { var v = window.dataVista || a.data; window.dataImatge = a.data; window.marcaImatge(v); [].forEach.call(avisos, function (el) { window.avisDada(el, v, !!a.est && v === a.data); }); }
+      if (!a || !a.data) { return; }
+      window.dataImatge = a.data; window.marcaImatge(posa(a));
+      try { localStorage.setItem(clau, JSON.stringify({ data: a.data, est: a.est ? 1 : 0 })); } catch (e) {}
     }).catch(function () { /* sense dades: el text de sempre */ });
   };
+  // comu.js és al final de la pàgina: això es fa abans del primer dibuix
+  if (document.body) { fitxa(); if (desat && desat.data) { posa(desat); } }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', marca); } else { marca(); }
 })();
 window.confianca = function (dataISO, visible, totaArea) {
@@ -2626,7 +2642,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=9', src).href : 'cerca.js?v=9';
+  var url = src ? new URL('cerca.js?v=10', src).href : 'cerca.js?v=10';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
@@ -2967,6 +2983,20 @@ window.avisError = function (cont, text) {
     try { sessionStorage.setItem('ba-torna', JSON.stringify({ u: u.pathname + u.search, y: m.y, id: m.id, off: m.off })); } catch (er) {}
     if (u.pathname + u.search !== desti.pathname + desti.search) { e.preventDefault(); desaPest(); location.href = u.href; }
   });
+  // La pestanya tocada es marca de seguida, abans que arribi la pàgina nova (com a les apps): se sap que el toc ha anat bé.
+  // Si al final no es canvia de pàgina (o s'hi torna amb «enrere»), la marca torna on era.
+  var tVa = 0, eraA = barra.querySelector('[aria-current]');
+  function marcaPest(el) { if (eraA) { eraA.removeAttribute('aria-current'); } if (el) { el.setAttribute('aria-current', 'page'); } }
+  function treuVa() {
+    clearTimeout(tVa);
+    var ara = barra.querySelector('[aria-current]');
+    if (ara !== eraA) { if (ara) { ara.removeAttribute('aria-current'); } if (eraA) { eraA.setAttribute('aria-current', 'page'); } }
+  }
+  barra.addEventListener('click', function (e) {
+    var el = e.target.closest('a'); if (!el || el === eraA || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+    treuVa(); marcaPest(el); tVa = setTimeout(treuVa, 8000);
+  });
+  window.addEventListener('pageshow', treuVa);
   barra.addEventListener('contextmenu', function (e) { e.preventDefault(); });   // mantenir premut una pestanya no obre el menú d'enllaç
   // Memòria de cada pestanya (només durant la sessió i 30 minuts)
   function clauPest(g) { return 'ba-pest:' + lang + ':' + g; }

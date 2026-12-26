@@ -276,6 +276,7 @@ def genera(html, carpeta):
     p.canvia(" · s'actualitza amb cada imatge nova · contrastat amb les estacions XEMA", " · s'actualitza amb cada imatge nova")
 
     # ---- selector de regió i textos del primer bloc
+    p.canvia('<option value="Tota l\'àrea">Tot el Pirineu català</option>', '')     # les opcions les posen les dades de la regió
     p.canvia(menu('./'), menu(r['carpeta'] + '/'))
     p.canvia('Hi ha neu al Pirineu?</h2>', 'Hi ha neu %s?</h2>' % r['a'])
     if r.get('en_revisio'):     # els límits o les xifres s'estan corregint: es diu a dalt de tot

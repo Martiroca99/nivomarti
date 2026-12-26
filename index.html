@@ -6,7 +6,9 @@
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
-  addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
+  addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});
+  /* I venint d'una altra pàgina del web, el primer dibuix espera que hi hagi tot el tros de dalt (#dalt-llest): sense això sortia un instant sense capçalera */
+  if(document.referrer.indexOf(location.origin+'/')===0){(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#dalt-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres</title>
   <meta name="description" content="Estat de la neu al Pirineu de Catalunya, imatge del 15 de desembre de 2026: 532 km² de neu (14,2 % del terreny per sobre de 1.000 m), 8a de 8 temporades de més a menys neu i el 31 % de l'habitual. Mapa, cota i gruix de neu estimat.">
@@ -54,7 +56,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=fa952039">
+  <link rel="stylesheet" href="estil.min.css?v=3896e0b9">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -957,7 +959,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="barra barra-mapa">
     <h2>Hi ha neu al Pirineu?</h2>
     <button type="button" class="boto-gruix" id="boto-gruix" aria-pressed="false" title="Pinta al mapa quants centímetres de neu hi ha, segons les estacions, l'altitud, l'orientació i el satèl·lit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M7 5h4M7 9h3M7 13h4M7 17h3"/><path d="M13 21h8M13 17.5c1.4-2 2.7-2 4 0s2.6 1.5 4 0"/></svg><span>Gruix de neu</span><span class="boto-nou" hidden>Nou</span></button>
-    <label>Zona: <select id="sel-zona"></select></label>
+    <label>Zona: <select id="sel-zona"><option value="Tota l'àrea">Tot el Pirineu català</option></select></label>
     <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
     <details class="regions" id="regions"><summary>Altres regions</summary><div class="regions-menu"><a href="./" aria-current="true">Pirineu català</a><a href="andorra/">Andorra</a><a href="arago/">Aragó</a><a href="luchon-navarra/">De Luchon a Navarra</a><a href="catalunya-nord-arieja/">Catalunya Nord i Arieja</a></div></details>
     <script>(function () {   // es tanca tocant fora o amb Esc
@@ -974,6 +976,26 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="resposta-curta" id="resposta-curta" translate="no"></p>
   <div class="avis" id="avis-exemple" hidden></div>
   <div class="avis" data-avis-dada hidden></div>
+  <script>(function () {   // L'espai de la resposta i de l'avís, el de l'última visita: quan surten, el mapa no fa un salt cap avall
+    var r = document.getElementById('resposta-curta'), a = r.parentNode.querySelector('[data-avis-dada]'), CLAU = 'dalt-mapa:' + location.pathname, m = null, qui = document.documentElement.lang + innerWidth;
+    try { m = JSON.parse(localStorage.getItem(CLAU)); } catch (e) {}
+    if (m && m.q === qui && !location.hash) {
+      r.style.minHeight = m.r + 'px';
+      if (m.a) { a.hidden = false; a.style.visibility = 'hidden'; a.style.height = m.a + 'px'; }
+      setTimeout(function () {   // si les dades no arriben, no hi queda cap forat
+        r.style.minHeight = '';
+        if (a.style.visibility) { a.hidden = true; a.style.visibility = a.style.height = ''; }
+      }, 8000);
+    }
+    if (!window.ResizeObserver) { return; }
+    var alt = {}, ro = new ResizeObserver(function (es) {   // l'observador ja porta les mides: no cal tornar a calcular la pàgina
+      es.forEach(function (e) { alt[e.target === r ? 'r' : 'a'] = e.borderBoxSize && e.borderBoxSize[0] ? Math.round(e.borderBoxSize[0].blockSize) : 0; });
+      var z = document.getElementById('sel-zona');
+      if (!r.textContent || r.style.minHeight || a.style.visibility || !z || z.selectedIndex > 0) { return; }
+      try { localStorage.setItem(CLAU, JSON.stringify({ q: document.documentElement.lang + innerWidth, r: alt.r, a: alt.a || 0 })); } catch (e) {}
+    });
+    ro.observe(r); ro.observe(a);
+  })();</script><i id="dalt-llest" hidden></i>
   <figure class="mapa-neu espera interactiu neu-blanca" id="mapa-neu">
     <div class="mapa-caixa">
       <div class="mapa-int" id="mapa-int"></div><script>window.posaPrevia && window.posaPrevia();</script>
@@ -1342,7 +1364,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=206" defer></script>
+<script src="comu.js?v=207" defer></script>
 <script src="origen.js?v=15" defer></script>
 
 <script>
@@ -1565,6 +1587,7 @@ quanScripts(function () {
     }
     AREA_TOTA_KM2 = areaDe(serie.dies, ZONA_TOTA) || AREA_TOTA_KM2;
     var selZ = document.getElementById('sel-zona');
+    selZ.length = 0;   // l'opció de sortida de l'HTML
     (serie.zones || [ZONA_TOTA]).forEach(function (z) { selZ.add(new Option(netejaNom(z), z)); });
     var temporades = [];
     // El dia de la imatge de l'est, només amb les seves zones: en el total no hi compta (dades/serie.json no el porta)
@@ -3587,7 +3610,7 @@ quanScripts(function () {
       if (ks.every(function (k) { return (actual.zones[k] || {}).neu_est_ha != null; })) { t.push(L.est(ks.map(nomCurt), L.data(e.data), suma(e.zones), L.data(actual.data), suma(actual.zones))); }
     }
     p.appendChild(document.createTextNode((tit ? ' ' : '') + t.join(' ')));
-    p.hidden = false;
+    p.hidden = false; p.style.minHeight = '';
     // Els km² ja són a la frase: sota el mapa només es veuen si aquí no s'han pogut dir
     document.getElementById('resum-ara').classList.toggle('km-dalt', !!veredicte);
   }
