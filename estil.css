@@ -4803,6 +4803,14 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
   #estat .barra.barra-mapa > .boto-gruix:not([hidden]), #estat .regions summary { display: flex; justify-content: center; width: 100%; min-height: 44px; padding-inline: 8px; font-size: .92rem; white-space: nowrap; }
   #estat .regions-menu { left: auto; right: 0; }
 }
+/* Mòbil girat i tauleta dreta: el títol i, a sota, els tres controls en una fila («Altres regions» quedava tot sol en una altra) */
+@media (min-width: 601px) and (max-width: 960px) {
+  #estat .barra.barra-mapa { display: flex; flex-wrap: nowrap; gap: 12px; padding-top: 34px; position: relative; }
+  #estat .barra.barra-mapa > h2 { position: absolute; top: 0; left: 0; margin: 0; }
+  #estat .barra.barra-mapa > label { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 6px; }
+  #estat .barra.barra-mapa > label select { flex: 1; min-width: 0; }
+  #estat .barra.barra-mapa > .boto-gruix, #estat .barra.barra-mapa > .regions { flex: none; margin: 0; }
+}
 @media (max-width: 350px) { #estat .barra.barra-mapa > .boto-gruix:not([hidden]), #estat .regions summary { gap: 5px; padding-inline: 4px; font-size: .8rem; } }
 /* La llegenda va sempre sota el mapa, perquè no tapi cap zona ni la fitxa d'un punt; a pantalla completa, a dins */
 .gx-caixa { max-width: min(330px, calc(100vw - 40px)); }
@@ -5023,6 +5031,8 @@ main .m-h3, main .resposta-dia h3, main .ll-vista h3, main .ll-pag > h3 { font-s
 #estat .resposta-curta .rc-v { margin-bottom: var(--esp-2); font-size: var(--t-resposta); line-height: 1.02; font-weight: 750; letter-spacing: -.015em; }
 .ra-x b { font-size: var(--t-xifra); line-height: 1.05; }
 /* Al mòbil la mida segueix l'amplada: «Molta menys neu de l'habitual» omple just una línia i el text justificat no deixa forats */
+/* Mòbil girat i tauleta: la resposta cap en una línia. En dues, la primera s'estirava de punta a punta amb forats entre paraules */
+@media (min-width: 601px) and (max-width: 1200px) { #estat .resposta-curta .rc-v { font-size: min(var(--t-resposta), calc((100vw - 100px) / 22)); } }
 @media (max-width: 600px) { #estat .resposta-curta { font-size: 1.02rem; } #estat .resposta-curta .rc-v { font-size: clamp(1.35rem, calc((100vw - 42px) / 12.1), 2.6rem); line-height: 1.08; } .ra-x b { font-size: 1.45rem; } }
 
 /* Fitxes de xifra: panell gris sense marc */
