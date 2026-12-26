@@ -322,6 +322,42 @@
     document.addEventListener('pointerdown', function (ev) { if (!tip.hidden && !g.contains(ev.target)) { amaga(); } }, true);
   });
 
+  // ---------- El perfil de la ruta, resseguit amb el dit o el ratolí ----------
+  // Cada punt diu el quilòmetre, l'altitud (al 10 més proper), la neu i si toca terreny de 30° o més, i surt també al mapa.
+  // Són les mateixes mostres de 25 m amb què es pinten el perfil i el traçat. En vertical, el dit continua fent baixar la pàgina.
+  var alMapa = null;   // el mapa la posa quan és fet: function (i) {}, amb null amaga el punt
+  (function () {
+    var svg = document.querySelector('svg.rt-perfil[data-eix]');
+    if (!svg || !L0 || L0.tipus !== 'ruta' || !L0.noms) { return; }
+    var q = svg.getAttribute('data-eix').split(' ').map(Number), cursor = svg.querySelector('.rt-cursor'), caixa = svg.parentNode;
+    var ratlla = cursor.querySelector('line'), punt = cursor.querySelector('circle'), fi = L0.pas[L0.pas.length - 1] || 1;
+    var loc = { ca: 'ca', es: 'es', en: 'en-GB' }[document.documentElement.lang] || 'ca';
+    var tip = document.createElement('div'); tip.className = 'll-tip'; tip.hidden = true; caixa.appendChild(tip);
+    svg.style.touchAction = 'pan-y'; svg.style.cursor = 'crosshair';
+    function amaga() { tip.hidden = true; cursor.setAttribute('visibility', 'hidden'); if (alMapa) { alMapa(null); } }
+    function mostra(ev) {
+      var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (ev.clientX - r.left) / r.width * vb.width;
+      var d = Math.max(0, Math.min(1, (x - q[0]) / (q[1] - q[0]))) * fi, i = Math.min(L0.pas.length - 1, Math.round(d / 25));
+      var cx = q[0] + (q[1] - q[0]) * L0.pas[i] / fi, cy = q[2] + (q[3] - q[2]) * (1 - (L0.a[i] - q[4]) / Math.max(1, q[5] - q[4]));
+      ratlla.setAttribute('x1', cx); ratlla.setAttribute('x2', cx);
+      punt.setAttribute('cx', cx); punt.setAttribute('cy', cy);
+      cursor.setAttribute('visibility', 'visible');
+      var alt = Math.round(L0.a[i] / 10) * 10, km = (L0.pas[i] / 1000).toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      tip.textContent = 'km\u00a0' + km + ' · ' + String(alt).replace(/(\d)(?=\d{3}$)/, '$1' + (loc === 'en-GB' ? ',' : '.')) + '\u00a0m · ' + L0.noms[L0.e[i]] + (L0.p[i] >= 30 ? ' · ' + L0.noms.dret : '');
+      tip.hidden = false; tip.style.left = '0px';
+      var c = caixa.getBoundingClientRect(), px = r.left - c.left + cx / vb.width * r.width;
+      tip.style.left = Math.max(0, Math.min(c.width - tip.offsetWidth, px - tip.offsetWidth / 2)) + 'px';
+      tip.style.top = (r.top - c.top - tip.offsetHeight - 6) + 'px';   // per sobre del perfil: el dit no el tapa
+      if (alMapa) { alMapa(i); }
+    }
+    svg.addEventListener('pointerdown', mostra);
+    svg.addEventListener('pointermove', mostra);
+    svg.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { amaga(); } });
+    // Amb el dit, el punt es queda (per mirar-lo al mapa) fins que es toca una altra banda; si el gest era baixar per la pàgina, no
+    svg.addEventListener('pointercancel', amaga);
+    document.addEventListener('pointerdown', function (ev) { if (!tip.hidden && ev.pointerType !== 'mouse' && !svg.contains(ev.target) && !(ev.target.closest && ev.target.closest('#ll-mapa'))) { amaga(); } }, true);
+  })();
+
   // ---------- Mapa ----------
   var el = document.getElementById('ll-mapa');
   if (!L0 || !el || !(window.L || L0.js)) { if (el) { el.classList.remove('espera'); } return; }
@@ -353,7 +389,14 @@
     function llest() { el.classList.remove('espera'); }
     fons.once('load', llest); setTimeout(llest, 8000);
     function enquadra() {
-      if (L0.m) { mapa.fitBounds(L0.m, { padding: [18, 18], animate: false }); } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18], animate: false }); } else { mapa.setView([L0.lat, L0.lon], 13.5, { animate: false }); }
+      if (L0.m) {
+        mapa.fitBounds(L0.m, { paddingTopLeft: [18, 18], paddingBottomRight: [18, 30], animate: false });
+        // Els botons de dalt no poden tapar ni la sortida ni el cim: si hi cauen, el traçat comença més avall
+        var ample = mapa.getSize().x;
+        if (L0.m.some(function (q) { var p = mapa.latLngToContainerPoint(q); return p.y < 70 && (p.x < 70 || p.x > ample - 70); })) {
+          mapa.fitBounds(L0.m, { paddingTopLeft: [18, 70], paddingBottomRight: [18, 30], animate: false });
+        }
+      } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18], animate: false }); } else { mapa.setView([L0.lat, L0.lon], 13.5, { animate: false }); }
     }
     enquadra();
     // En tancar el mapa gran (comu.js): es queda on el miraves, però si el lloc ja no hi surt, hi torna
@@ -375,13 +418,15 @@
       }
     }).catch(function () {});
     if (L0.tipus === 'ruta') {
-      // Traçat pintat amb la neu de cada mostra de 25 m (la mateixa que el perfil), sobre un contorn fosc perquè es llegeixi damunt la neu
-      L.polyline(L0.m, { color: '#0b1d33', weight: 6, opacity: 0.55, interactive: false }).addTo(mapa);
+      // Traçat pintat amb la neu de cada mostra de 25 m (la mateixa que el perfil), sobre una vora blanca com al planificador (ruta.js):
+      // amb la vora fosca d'abans, els trams amb neu es perdien sobre el blau de la neu. El fil fosc de fora el separa de la neu blanca de l'ortofoto
+      L.polyline(L0.m, { color: '#0b1d33', weight: 10, opacity: 0.35, interactive: false }).addTo(mapa);
+      L.polyline(L0.m, { color: '#fff', weight: 8, opacity: 1, interactive: false }).addTo(mapa);
       var i = 0;
       while (i < L0.m.length - 1) {
         var k = L0.e[i], j = i;
         while (j < L0.m.length - 1 && L0.e[j] === k) { j++; }
-        L.polyline(L0.m.slice(i, j + 1), { color: L0.colors[k], weight: 3.5, opacity: 1, interactive: false }).addTo(mapa);
+        L.polyline(L0.m.slice(i, j + 1), { color: L0.colors[k], weight: 4.5, opacity: 1, interactive: false }).addTo(mapa);
         i = j;
       }
       L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
@@ -391,6 +436,13 @@
         var on = L0.pas.findIndex(function (d) { return d >= L0.calca.d; });
         if (on > 0) { L.marker(L0.m[on], { icon: L.divIcon({ className: 'ruta-calca', html: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#12345f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15.5" cy="4.5" r="1.7"/><path d="M3 16.5l17.5 5M7.5 11.5l3.5-3 3.5 1.5-2 4 3.5 3M11 8.5l-.5-2.5"/><path d="M14.5 10l3 1.5"/></svg>', iconSize: [26, 26] }), interactive: false, keyboard: false }).addTo(mapa); }
       }
+      // El punt que es ressegueix al perfil; si queda fora del que es veu, el mapa s'hi acosta
+      var segueix = L.circleMarker(L0.m[0], { radius: 8, weight: 3, color: '#0b1d33', fillColor: '#fff', fillOpacity: 1, interactive: false });
+      alMapa = function (i) {
+        if (i === null) { segueix.remove(); return; }
+        segueix.setLatLng(L0.m[i]); if (!mapa.hasLayer(segueix)) { segueix.addTo(mapa); } segueix.bringToFront();
+        if (!mapa.getBounds().contains(L0.m[i])) { mapa.panTo(L0.m[i], { animate: false }); }
+      };
     } else if (L0.tipus === 'cim' || L0.tipus === 'refugi') {
       // El cim (o el refugi) i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
       L.circle([L0.lat, L0.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapa);
