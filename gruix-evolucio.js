@@ -271,7 +271,7 @@
         text.push(hivern(a) + ': ' + (g == null ? T.sd : cm(g)));
         return a === meu ? '<div class="ge-h ge-h-meu"><span>' + hivern(a) + '</span><b>' + v + '</b></div>' : '<button type="button" class="ge-h" data-any="' + a + '" aria-pressed="' + (a === ressalta) + '"><span>' + hivern(a) + '</span><b>' + v + '</b></button>';
       }).join('');
-      graf.setAttribute('aria-valuenow', kSel); graf.setAttribute('aria-valuetext', dia(quan) + '. ' + text.join(', '));
+      graf.setAttribute('aria-valuenow', kSel); graf.setAttribute('aria-valuetext', dia(quan).replace(/\.$/, '') + '. ' + text.join(', '));
     }
     function ves(k) { k = Math.max(0, Math.min(ULTIM, Math.round(k))); if (k !== kSel) { kSel = k; cursor(); } }
     function deX(ev) { var r = graf.getBoundingClientRect(); ves((ev.clientX - r.left - G.e) / (r.width - G.e - G.d) * ULTIM); }

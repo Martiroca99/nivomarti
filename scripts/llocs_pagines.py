@@ -306,6 +306,8 @@ def plantilla(l):
     s = open(p, encoding='utf-8').read()
     tema = re.search(r'<script>document\.documentElement\.classList.*?</script>', s).group(0)
     cap = s[s.index('<meta name="theme-color"'):s.index('<link rel="stylesheet" href="vendor/leaflet')]
+    # Sense la petició avançada de la capa de neu: aquí el mapa es fa quan t'hi acostes (llocs.js) i a l'arrencada no cal
+    cap = re.sub(r'<script>\s*// La capa de neu del mapa es demana.*?</script>\s*', '', cap, count=1, flags=re.S)
     estil = re.search(r'<link rel="stylesheet" href="estil\.min\.css\?v=\w+">', s).group(0)
     i18n = ''.join(re.findall(r'<script src="i18n/[^"]+"></script>\s*', s))
     bloc_idi = re.search(r'<style>\.idiomes.*?</style>', s).group(0)
@@ -357,7 +359,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=43" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=44" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»

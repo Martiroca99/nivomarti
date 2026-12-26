@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=d304e9da"></script>
+  <script src="i18n/es.js?v=50cd6f2c"></script>
   <script src="i18n/idioma.js?v=15"></script>
   <title>¿Hay nieve en el refugio Bassa d&#x27;Olles Era Piusa? Espesor y mapa de nieve</title>
   <meta name="description" content="¿Hay nieve en el refugio Bassa d&#x27;Olles Era Piusa (1.599 m)? Espesor de nieve estimado alrededor del refugio: unos 30 cm (24 de diciembre). 0 % de terreno nevado a la altitud del refugio según el Sentinel-2 el 15 de diciembre de 2026.">
@@ -32,13 +32,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>
-  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
-  if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
-  }).catch(function () {}); }</script>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=247aaeae">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/refugis/bassa-olles.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/refugis/bassa-olles.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/refugis/bassa-olles.html">
@@ -606,12 +601,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=38" defer></script>
-<script>window.LLOC = {"tipus": "refugi", "id": "ref-bassa-olles", "nom": "Refugi Bassa d'Olles Era Piusa", "pct": 0, "data": "2026-12-15", "lat": 42.7149, "lon": 0.7739, "alt": 1599, "gx": {"alt": 1599, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[1550, 70, 0, 0, 6, 111], [1510, 60, 0, 0, 7, 110], [1590, 50, 0, 0, 7, 111], [1550, 60, 0, 0, 7, 110], [1620, 30, 0, 0, 8, 98], [1590, 40, 0, 0, 8, 111], [1530, 40, 0, 0, 8, 123], [1620, 20, 0, 0, 7, 98], [1600, 30, 0, 0, 8, 111], [1540, 30, 0, 0, 8, 123], [1640, 20, 0, 0, 5, 98], [1600, 20, 0, 0, 6, 111], [1570, 10, 0, 0, 7, 124], [1640, 30, 0, 0, 4, 98], [1630, 30, 0, 0, 6, 98], [1580, 0, 0, 0, 7, 124], [1680, 40, 0, 0, 5, 99], [1640, 30, 0, 0, 5, 98], [1590, 10, 0, 0, 6, 111], [1540, 0, 0, 0, 7, 123], [1650, 30, 0, 0, 5, 98], [1620, 30, 0, 0, 6, 111], [1530, 0, 0, 0, 5, 110], [1690, 40, 0, 0, 6, 99], [1650, 20, 0, 0, 7, 111], [1570, 20, 0, 0, 5, 111], [1710, 30, 0, 0, 6, 99], [1670, 10, 0, 0, 7, 111], [1610, 0, 0, 0, 8, 111], [1720, 20, 0, 0, 6, 99], [1660, -10, 0, 0, 7, 111], [1600, -20, 0, 0, 8, 111], [1700, -10, 0, 0, 7, 99], [1630, -40, 0, 0, 8, 111], [1680, -40, 0, 0, 7, 99], [1590, -60, 0, 0, 7, 98]]], "js": ["xema-mapa.js?v=33", "gruix.js?v=33"], "t": {"que": "de media alrededor del refugio (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "quan": ". Lecturas de las estaciones: {0}", "nova": "Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve. "}}};</script>
+<script>window.LLOC = {"tipus": "refugi", "id": "ref-bassa-olles", "nom": "Refugi Bassa d'Olles Era Piusa", "pct": 0, "data": "2026-12-15", "lat": 42.7149, "lon": 0.7739, "alt": 1599, "gx": {"alt": 1599, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[1550, 70, 0, 0, 6, 111], [1510, 60, 0, 0, 7, 110], [1590, 50, 0, 0, 7, 111], [1550, 60, 0, 0, 7, 110], [1620, 30, 0, 0, 8, 98], [1590, 40, 0, 0, 8, 111], [1530, 40, 0, 0, 8, 123], [1620, 20, 0, 0, 7, 98], [1600, 30, 0, 0, 8, 111], [1540, 30, 0, 0, 8, 123], [1640, 20, 0, 0, 5, 98], [1600, 20, 0, 0, 6, 111], [1570, 10, 0, 0, 7, 124], [1640, 30, 0, 0, 4, 98], [1630, 30, 0, 0, 6, 98], [1580, 0, 0, 0, 7, 124], [1680, 40, 0, 0, 5, 99], [1640, 30, 0, 0, 5, 98], [1590, 10, 0, 0, 6, 111], [1540, 0, 0, 0, 7, 123], [1650, 30, 0, 0, 5, 98], [1620, 30, 0, 0, 6, 111], [1530, 0, 0, 0, 5, 110], [1690, 40, 0, 0, 6, 99], [1650, 20, 0, 0, 7, 111], [1570, 20, 0, 0, 5, 111], [1710, 30, 0, 0, 6, 99], [1670, 10, 0, 0, 7, 111], [1610, 0, 0, 0, 8, 111], [1720, 20, 0, 0, 6, 99], [1660, -10, 0, 0, 7, 111], [1600, -20, 0, 0, 8, 111], [1700, -10, 0, 0, 7, 99], [1630, -40, 0, 0, 8, 111], [1680, -40, 0, 0, 7, 99], [1590, -60, 0, 0, 7, 98]]], "js": ["xema-mapa.js?v=33", "gruix.js?v=34"], "t": {"que": "de media alrededor del refugio (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "quan": ". Lecturas de las estaciones: {0}", "nova": "Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve. "}}};</script>
 <script src="raco.js?v=21" defer></script>
-<script src="llocs.js?v=43" defer></script>
-<script src="targeta.js?v=26" defer></script>
+<script src="llocs.js?v=44" defer></script>
+<script src="targeta.js?v=28" defer></script>
 </body>
 </html>

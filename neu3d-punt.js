@@ -27,18 +27,20 @@ const TXT = {
     marge: 'In places like this, 8 times out of 10 there is between {a} and {b}\u00a0cm.', mot: { 2: 'Between 2,300 and 2,700\u00a0m there are ridges where the wind strips the snow: there the map shows too much.', 3: 'No station stands on a slope this steep: it could not be checked here.', 4: 'There is no station inside dense forest: it could not be checked here.', 5: 'Above 2,700\u00a0m there is no station to check it against.', 6: 'Below 1,400\u00a0m it has not been checked.' }, nou: 'This is what has fallen since the image of {d}.', nouP: 'This is new snow: the satellite did not see any.',
     falla: 'Cannot be calculated right now', no: 'Not calculated here', no2021: 'Only since November 2021',
     vist: 'Last seen on {d}: {e}.', vistE: { neu: 'with snow', clapes: 'with patches', sense: 'no snow' }, bosc: 'Dense forest: there may be snow under the trees that cannot be seen from above.',
-    peuG: 'Depth is an estimate, not a measurement.', peu: 'None of this tells you whether there is avalanche danger. Check the', bpa: 'bulletin (BPA)', i: 'and the', geo: 'Geoíndex Allaus', peuR: 'None of this tells you whether there is avalanche danger:', obre: 'Open the point in «In the mountains»', mun: 'en/muntanya.html', com: 'en/com-funciona.html', ko: 'The data for this point cannot be read right now.' }
+    peuG: 'Depth is an estimate, not a measurement.', peu: 'None of this tells you whether there is avalanche danger. Check the', bpa: 'bulletin (BPA)', i: 'and the', geo: 'Geoíndex Allaus', peuR: 'None of this tells you whether there is avalanche danger:', obre: 'Open the point in “In the mountains”', mun: 'en/muntanya.html', com: 'en/com-funciona.html', ko: 'The data for this point cannot be read right now.' }
 };
 const posa = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)).replace(/\.\.$/, '.');   // «…del 15 des.» ja porta el punt
 
 // La fila del gruix, igual per a un punt i per a un cim. v: {g, vist, nou, data, p10, p90, mot (per què és menys fiable, com a gruix.js)}, 'pendent', 'falla', 'no' o 'no2021'
-export function filaGruix(v, c, passat) {
+// neu: el que el satèl·lit hi veu aquell dia. El gruix d'un dia passat es retalla amb el mapa setmanal d'abans, i no el pot contradir
+export function filaGruix(v, c, passat, neu) {
+  const veu = neu === 'neu' || neu === 'clapes';
   const T = TXT[c.LANG] || TXT.ca, nom = T.gruix + ' <a class="beta" href="' + T.com + '#gruix-estimat" title="' + T.betaT + '">BETA</a>';
   if (!v || typeof v === 'string') { return { nom, val: '<span class="n3-cim-calc">' + (v === 'pendent' ? T.calcula : v === 'falla' ? T.falla : v === 'no2021' ? T.no2021 : T.no) + '</span>', nota: '' }; }
-  if (v.g < (v.pagina ? 5 : 1e-9)) { return { nom, val: v.vist ? T.m5 : T.cap, nota: '' }; }
+  if (v.g < (v.pagina ? 5 : 1e-9)) { return { nom, val: v.vist || veu ? T.m5 : T.cap, nota: '' }; }
   // El mateix arrodoniment que la fitxa del punt dels mapes 2D (rodo, gruix.js)
   const val = v.g < 10 && !v.pagina ? T.m10 : posa(T.uns, { x: c.nfL(Math.round(v.g / 5) * 5) });
-  if (v.nou) { return { nom, val, nota: passat ? T.nouP : posa(T.nou, { d: c.dataL(v.data) }) }; }
+  if (v.nou) { return { nom, val, nota: passat ? (veu ? '' : T.nouP) : posa(T.nou, { d: c.dataL(v.data) }) }; }
   return { nom, val, nota: posa(T.marge, { a: c.nfL(v.p10), b: c.nfL(v.p90) }) + (T.mot[v.mot] ? ' ' + T.mot[v.mot] : '') };
 }
 export const peuAllaus = (c, allaus, ambGruix) => {
@@ -72,7 +74,7 @@ export function creaPunt(c) {
   const estat = (f) => (f.neu === 'pendent' ? '<span class="n3-cim-calc">…</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.neu === 'nuvol' && (f.dia || f.potserFora) ? 'nuvolFora' : f.neu] : T.fora);
   // Quan es comparen dues dates, una columna per a cada una: es llegeixen de costat, com al mapa
   function taula(files) {
-    const g = files.map((f) => (f.gruix === undefined ? null : filaGruix(f.gruix, c, true))), ambMarge = files.map((f) => f.gruix && f.gruix.g && !f.gruix.nou);
+    const g = files.map((f) => (f.gruix === undefined ? null : filaGruix(f.gruix, c, true, f.neu))), ambMarge = files.map((f) => f.gruix && f.gruix.g && !f.gruix.nou);
     const marge = (f, k) => (ambMarge[k] ? '<small class="n3-punt-marge">' + posa(T.entre, { a: c.nfL(f.gruix.p10), b: c.nfL(f.gruix.p90) }) + '</small>' : g[k].nota ? '<small>' + g[k].nota + '</small>' : '');
     return '<table class="n3-punt-taula"><thead><tr><td></td>' + files.map((f) => '<th scope="col">' + f.cap + '</th>').join('') + '</tr></thead><tbody>' +
       '<tr><th scope="row">' + T.neu + '</th>' + files.map((f) => '<td><span class="n3-punt-est">' + estat(f) + '</span></td>').join('') + '</tr>' +
@@ -87,7 +89,7 @@ export function creaPunt(c) {
     if (dues) { h += taula(files); ambGruix = files.some((f) => f.gruix !== undefined && f.gruix !== 'no'); const m = files.map((f) => f.gruix).find((v) => v && v.g && !v.nou && T.mot[v.mot]); if (m) { h += '<small class="n3-cim-data">' + T.mot[m.mot] + '</small>'; } }
     files.forEach((f) => {
       if (dues) { return; }
-      const fg = f.gruix === undefined ? null : filaGruix(f.gruix, c, !!f.dia), nom = [];
+      const fg = f.gruix === undefined ? null : filaGruix(f.gruix, c, !!f.dia, f.neu), nom = [];
       ambGruix = ambGruix || (fg && f.gruix !== 'no');
       nom.push('<div><dt>' + (f.neu == null ? T.estat.neu : T.neu) + '</dt><dd>' + estat(f) + '</dd></div>');
       if (fg) { nom.push('<div><dt>' + fg.nom + '</dt><dd>' + fg.val + '</dd></div>'); }
@@ -158,7 +160,7 @@ export function creaPunt(c) {
     // El gruix es calcula al Pirineu català i a Andorra. Just a l'altra banda del límit el mapa encara en pinta una franja: si
     // en aquell punt n'hi ha, es diu el mateix valor; si no, la fila no surt
     const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu, potserFora: !!o.potserFora,
-      cap: d.dia ? c.dataL(d.dia) + (LANG === 'en' ? ', ' : ' ') + d.dia.slice(0, 4) + (c.dates().length === 2 ? '' : ' <span>· ' + (d.imatge ? 'Sentinel-2' : T.setm) + '</span>') : '',
+      cap: d.dia ? c.dataL(d.dia) + ' ' + d.dia.slice(0, 4) + (c.dates().length === 2 ? '' : ' <span>· ' + (d.imatge ? 'Sentinel-2' : T.setm) + '</span>') : '',
       gruix: !seu ? undefined : d.dia && d.dia < '2021-11-01' ? 'no2021' : 'pendent' }));
     const pinta = (ultima) => { if (meu === torn) { el.innerHTML = html(o, files); encaixa(meu, ultima); } };
     pinta();

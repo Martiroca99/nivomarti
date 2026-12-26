@@ -15,33 +15,33 @@
       boto: '📸 Comparteix la imatge', botoC: '📸 Comparteix', botoD: "la neu de l'última imatge clara en una imatge per enviar per WhatsApp o Instagram",
       titol: "Imatge per compartir", prepara: 'Preparant la imatge…', error: "No s'ha pogut fer la imatge.",
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
-      web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (vist des del sud, alçades exagerades) · en blanc, la neu detectada',
-      nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}',
+      web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real vist des del sud, alçades exagerades · en blanc, la neu detectada; fora de les zones, sense dades',
+      novist: 'Una part no es veu: núvols o fora de la imatge', nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}',
       raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Aquesta temporada',
-      gCim: 'amb neu al voltant del cim', gLloc: 'amb neu al voltant del lloc', gPistes: 'de les pistes amb neu',
-      sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real (vist des del sud, alçades exagerades) · en blanc, la neu de Sentinel-2', loc: 'ca-ES'
+      gCim: 'nevat a l\'altitud del cim', gLloc: 'nevat a l\'altitud del lloc', gPistes: 'de les pistes amb neu',
+      sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real vist des del sud, alçades exagerades · en blanc, la neu detectada; fora de les zones, sense dades', loc: 'ca-ES'
     },
     es: {
       fTitol: 'Fondo de pantalla', fNota: 'Guarda la imagen y ponla de fondo desde la galería del móvil.',
       boto: '📸 Comparte la imagen', botoC: '📸 Comparte', botoD: 'la nieve de la última imagen despejada en una imagen para enviar por WhatsApp o Instagram',
       titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
-      web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
-      nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
+      web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve visto desde el sur, alturas exageradas · en blanco, la nieve detectada; fuera de las zonas, sin datos',
+      novist: 'Una parte no se ve: nubes o fuera de la imagen', nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
       raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen despejada de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
-      gCim: 'con nieve alrededor de la cima', gLloc: 'con nieve alrededor del lugar', gPistes: 'de las pistas con nieve',
-      sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve real (visto desde el sur, alturas exageradas) · en blanco, la nieve de Sentinel-2', loc: 'es-ES'
+      gCim: 'nevado a la altitud de la cima', gLloc: 'nevado a la altitud del lugar', gPistes: 'de las pistas con nieve',
+      sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve visto desde el sur, alturas exageradas · en blanco, la nieve detectada; fuera de las zonas, sin datos', loc: 'es-ES'
     },
     en: {
       fTitol: 'Wallpaper', fNota: 'Save the image and set it as your wallpaper from your phone’s gallery.',
       boto: '📸 Share the image', botoC: '📸 Share', botoD: "snow from the latest clear image in one picture to send on WhatsApp or Instagram",
       titol: 'Image to share', prepara: 'Preparing the image…', error: 'The image could not be made.',
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
-      web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (seen from the south, heights exaggerated) · in white, the detected snow',
-      nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}',
+      web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief seen from the south, heights exaggerated · in white, the detected snow; no data outside the zones',
+      novist: 'Part of it is not visible: cloud or outside the image', nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}',
       raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sTemp: 'The season', sMeva: 'This season',
-      gCim: 'snow-covered around the peak', gLloc: 'snow-covered around the place', gPistes: 'of the pistes with snow',
-      sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief (seen from the south, heights exaggerated) · in white, the snow seen by Sentinel-2', loc: 'en-GB'
+      gCim: 'snow-covered at summit altitude', gLloc: 'snow-covered at this altitude', gPistes: 'of the pistes with snow',
+      sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief seen from the south, heights exaggerated · in white, the detected snow; no data outside the zones', loc: 'en-GB'
     }
   }[lang] || null;
   if (!T) { return; }
@@ -199,6 +199,15 @@
           cota[i] = bb * BIN;
         }
       }
+      // Treu les ratlles estretes de neu que baixen soles fins a la vall (semblaven caramells de glaç): obertura morfològica
+      // del gruix de la franja, que esborra el que fa menys de ~1/12 de l'amplada i deixa igual la resta
+      var K = Math.round(2.5 * R), filtra = function (v, op) {
+        var w = new Float32Array(N);
+        for (var u = 0; u < N; u++) { var g = v[u]; for (var h = Math.max(0, u - K); h <= Math.min(N - 1, u + K); h++) { g = op(g, v[h]); } w[u] = g; }
+        return w;
+      };
+      var fr = cota.map(function (y, u) { return sil[u] - y; }), ob = filtra(filtra(fr, Math.min), Math.max);
+      for (var w1 = 0; w1 < N; w1++) { if (fr[w1] - ob[w1] > 150) { cota[w1] = sil[w1] - ob[w1]; } }
       // suavitza (dues mitjanes mòbils ≈ gaussiana) i mai per sobre de la silueta
       var cs = cota;
       for (var pas = 0; pas < 2; pas++) {
@@ -372,7 +381,7 @@
     }
     x.textAlign = 'left';
     // xifres a la dreta
-    var rx = M + 360, rw = W - M - rx, ry = py + 54;
+    var rx = M + 360, rw = W - M - rx, ry = py + 42;
     var xs = d.xifres || []; (xs.length > 2 ? [xs[0], xs[xs.length - 1]] : xs).forEach(function (f) {
       x.fillStyle = 'rgba(178,204,236,.95)'; x.font = '600 23px ' + FONT;
       x.fillText(f[0].toUpperCase(), rx, ry);
@@ -381,9 +390,11 @@
       ry += mv + 8 + 22;
       if (f[2]) {
         x.fillStyle = 'rgba(214,230,250,.78)'; x.font = '400 22px ' + FONT;
-        var tl = linies(x, f[2], rw), ll = tl.slice(0, 3);
-        ll.forEach(function (t, n) { x.fillText(t + (n === 2 && tl.length > 3 ? '…' : ''), rx, ry + 6 + n * 28); });
-        ry += 6 + ll.length * 28;
+        var tl = linies(x, f[2], rw), alt = 28;
+        if (tl.length > 3) { x.font = '400 20px ' + FONT; alt = 25; var fr = f[2]; tl = linies(x, fr, rw); while (tl.length > 4 && /\. [^.]+\.?$/.test(fr)) { fr = fr.replace(/\. [^.]+\.?$/, '.'); tl = linies(x, fr, rw); } }   // el text del gruix: lletra una mica més petita abans que tallar-lo
+        var ll = tl.slice(0, 4);
+        ll.forEach(function (t, n) { x.fillText(t + (n === 3 && tl.length > 4 ? '…' : ''), rx, ry + 6 + n * alt); });
+        ry += 6 + ll.length * alt;
       }
       ry += 34;
     });
@@ -700,6 +711,7 @@
     var q2 = (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
     x.fillStyle = avui ? 'rgba(214,230,250,.92)' : '#ffd36b'; encaixa(x, q2, 32, '600', maxW); x.fillText(q2, M, y);
     y -= 62;
+    if (d.novist) { x.fillStyle = 'rgba(214,230,250,.92)'; encaixa(x, T.novist, 32, '600', maxW); x.fillText(T.novist, M, y); y -= 62; }
     var parts = [];
     if (d.gran && d.gran !== '–') { parts.push(d.gran + ' ' + T.nevat); }
     if (d.cota) { parts.push(d.cota); }
@@ -732,6 +744,9 @@
             var v = vistaFons(anells, lim, R, nvA && nvA.neu), rad = Math.PI / 180;
             var cx = { oest: v.x0 / rad, est: (v.x0 + v.vw) / rad, nord: Math.atan(Math.sinh(v.y0)) / rad, sud: Math.atan(Math.sinh(v.y0 - v.vh)) / rad };
             return Promise.all([relleu(cx), neu(cx)]).then(function (rr) {
+              // Sense color, el terreny no vist sembla terreny sense neu: es diu en paraules, com al mapa
+              var zz = (r[2].zones || {})[nom || 'Tota l\'àrea'];
+              d.novist = !!zz && zz.pct_sense_dades >= 5;
               return dibuixaFons(d, rr[0], rr[1].neu, anells, v, mida, r[2].mapa.data);
             });
           });

@@ -555,7 +555,7 @@
   function mn(x, d) { return Number(x).toLocaleString(MT.loc, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function mData(iso, hora) {
     var d = new Date(String(iso).length <= 10 ? iso + 'T12:00:00' : iso);
-    var t = d.toLocaleDateString(MT.loc, { day: 'numeric', month: 'short' });
+    var t = d.toLocaleDateString(MT.loc, { day: 'numeric', month: 'short' }).replace(' de ', ' ');   // «15 des.», com a la resta del web
     return hora ? t + ' · ' + d.toLocaleTimeString(MT.loc, { hour: '2-digit', minute: '2-digit' }) : t;
   }
   function mkm(m) { return m >= 10000 ? mn(m / 1000, 1) : mn(m / 1000, m < 1000 ? 2 : 1); }

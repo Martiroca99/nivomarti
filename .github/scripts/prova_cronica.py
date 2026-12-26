@@ -92,6 +92,20 @@ for nom, x in (('estacions', (t, t2, t3)), ('cims', (u, u2, u3, u4))):
     if nom == 'cims':
         mira('cims: sempre diu que és una estimació BETA', all('BETA' in v[l] for v in x for l in v), True)
         mira('cims: el text no parla mai de mesures', any(re.search('mesura|medid|measured', v[l]) for v in x for l in v), False)
+# Cims empatats al 100 % o al 0 %: se'n diu el nombre; triar-ne dos a l'atzar no voldria dir res (25-12-2026)
+def empat(pcts):
+    ids = list(C.CIM_NOM)[:len(pcts)]
+    x = {k: {'pct': p, 'alt': 3000 - i} for i, (k, p) in enumerate(zip(ids, pcts))}
+    ck = sorted(x, key=lambda k: (-x[k]['pct'], -x[k]['alt']))
+    return {l: C.frase_cims(C.T[l], l, ck, lambda k, l=l: C.CIM_NOM[k][C.IDI.index(l)], x) for l in C.IDI}
+
+
+e1, e2, e3 = empat([100] * 4 + [80, 40, 20]), empat([90, 70, 50, 10, 0, 0, 0]), empat([100] * 7)
+primer = C.CIM_NOM[list(C.CIM_NOM)[0]][0]
+mira('cims: quatre empatats al 100 %, el nombre i cap nom', '4' in e1['ca'] and primer not in e1['ca'] and '20' in e1['ca'], True)
+mira('cims: tres al 0 %, el nombre', '3' in e2['ca'] and primer in e2['ca'], True)
+mira('cims: tots al 100 %, sense part de baix', '7' in e3['ca'] and primer not in e3['ca'], True)
+mira('cims empatats: cap forat per omplir', any('{' in v[l] or '  ' in v[l] or '()' in v[l] for v in (e1, e2, e3) for l in v), False)
 mira('cims: fora de desembre-abril, res', G.compara_cims(dt.date(2026, 11, 29)), None)
 font = [open(os.path.join(ARREL, *f), encoding='utf-8').read() for f in (('gruix.js',), ('scripts', 'gruix_cims.js'))]
 mira('fitxes i crònica treuen la xifra i el marge de la mateixa funció (gruix.js «xifraCanvi»)', ['return xifraCanvi(C[quin], ' in font[0], 'G.xifraCanvi(C, ' in font[1], 'marge' in re.sub('//.*', '', font[1])], [True, True, False])

@@ -160,6 +160,12 @@ def data_llarga(d, llengua):
     return f'{dt.day} {MESOS[llengua][dt.month - 1]} de {dt.year}'
 
 
+def del_dia(plantilla, d, llengua):
+    """«Imatge del 15 de gener de 2027», però «de l'1» i «de l'11» en català."""
+    t = plantilla.format(d=data_llarga(d, llengua))
+    return re.sub(r'\bdel (11?) (?=d)', r"de l'\1 ", t) if llengua == 'ca' else t
+
+
 def text_cota(z, llengua):
     """La cota per a la targeta: «2.125 m», «> 3.100 m» o res. Les frases llargues («el % nevat no arriba al 50 %»)
     no hi caben com a xifra gran i només existeixen en català: aleshores la targeta surt sense la cota."""
@@ -179,7 +185,7 @@ def pinta(llengua, act, hab, terc, fons):
     ample = AMPLE - 2 * e(MARGE)
 
     escriu(dr, reg, (e(MARGE), e(62)), TITOL[llengua], font('b', e(58)), blanc)
-    sub = t['sub'] + ' · ' + t['img'].format(d=data_llarga(act['data'], llengua))
+    sub = t['sub'] + ' · ' + del_dia(t['img'], act['data'], llengua)
     escriu(dr, reg, (e(MARGE + 2), e(140)), sub, encongeix(dr, sub, 'm', 25, ample - e(2)), suau)
 
     caixes = [(num(z['neu_est_ha'] / 100, llengua) + ' km²', t['neu'] + (f" · {str(z['pct_nevat']).replace('.', ',') if llengua != 'en' else z['pct_nevat']} %" if z.get('pct_nevat') is not None else ''))]

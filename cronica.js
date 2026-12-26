@@ -25,6 +25,7 @@
   function $(id) { return document.getElementById(id); }
   // Els textos de les cròniques i dels rècords venen de dades: xifra i unitat, sempre a la mateixa línia
   function dur(s) { return String(s).replace(/(\d) (?=(?:%|km²|km\/h|km|m|cm|mm|hm³|h|°C)(?![\wà-ú²³]))/g, '$1\u00a0'); }
+  function setm(d) { return L.setmana.replace('{0}', data(d, true)).replace(/\bdel (11?) (?=d)/, LANG === 'ca' ? 'de l\'$1 ' : '$&'); }   // «Setmana de l'11 de gener»
   function esc(s) { return dur(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function data(iso, any) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LOC, any ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
@@ -49,7 +50,7 @@
     llegeix(dia).then(function (c) {
       if (meu !== torn) { return; }
       ['cr-data', 'cr-titol', 'cr-pdf'].forEach(function (id) { $(id).hidden = false; });   // errada() els amaga
-      $('cr-data').innerHTML = '<span translate="no">' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</span>';
+      $('cr-data').innerHTML = '<span translate="no">' + esc(setm(c.data)) + '</span>';
       $('cr-titol').textContent = txt(c.titol);
       $('cr-titol').setAttribute('translate', 'no');
       // Nota de correcció (scripts/cronica.py, CORRECCIONS): fora del text plegable, perquè al mòbil es vegi sencera
@@ -396,7 +397,7 @@
     var x = c.xifres || {}, ps = c.paragrafs[LANG] || c.paragrafs.ca, tp = c.tipus || [], v = [];
     var titol = txt(c.titol), tdel = /([+\u2212-])\s?\d[\d.,\u00a0]*\s?km²/.test(titol);
     var mapa = fr ? '<div class="cr-st-mapa" style="--ratio:' + esc(fr.ratio) + '"><img class="cr-st-f" src="' + esc(fr.fons) + '" alt=""><img src="' + esc(fr.f.f) + '" alt=""><span>' + esc(ST.img.replace('{0}', data(fr.f.d, true))) + '</span></div>' : '';
-    v.push({ dur: 6500, html: mapa + '<p class="cr-st-et">' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</p><h2 class="cr-st-tit">' + delta(esc(titol)) + '</h2><p class="cr-st-toca">' + esc(ST.toca) + '</p>' });
+    v.push({ dur: 6500, html: mapa + '<p class="cr-st-et">' + esc(setm(c.data)) + '</p><h2 class="cr-st-tit">' + delta(esc(titol)) + '</h2><p class="cr-st-toca">' + esc(ST.toca) + '</p>' });
     ps.forEach(function (p, i) {
       var t = tp[i], vis = '', et = '';
       if (t === 'setmana' && x.km2 != null) {
@@ -443,7 +444,7 @@
       el.className = 'cr-st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('translate', 'no');
       el.setAttribute('aria-label', txt(c.titol));
       el.innerHTML = '<div class="cr-st-barres">' + sl.map(function () { return '<i><b></b></i>'; }).join('') + '</div>' +
-        '<div class="cr-st-cap"><span>' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</span><button type="button" class="cr-st-x" aria-label="' + esc(ST.tanca) + '">' + SVG.tanca + '</button></div>' +
+        '<div class="cr-st-cap"><span>' + esc(setm(c.data)) + '</span><button type="button" class="cr-st-x" aria-label="' + esc(ST.tanca) + '">' + SVG.tanca + '</button></div>' +
         '<div class="cr-st-sl" aria-live="polite"></div>';
       document.body.appendChild(el);
       STO = { el: el, sl: sl, i: -1, c: c, focus: document.activeElement, url: location.href };

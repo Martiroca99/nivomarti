@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=d3dffc72"></script>
+  <script src="i18n/en.js?v=5e99e651"></script>
   <script src="i18n/idioma.js?v=15"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About the project and the author · Snow in Numbers</title>
@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=247aaeae">
+  <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -596,7 +596,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="projecte">The project</h2>
   <p>Snow in Numbers is a personal, non-profit project that aims to show everyone, with simple figures, how much snow there is in the Catalan Pyrenees, down to what elevation, and how it changes from year to year.</p>
-  <details class="plec"><summary>More details</summary><p>The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every week.</p></details>
+  <details class="plec"><summary>More details</summary><p>The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every day or every week.</p></details>
   <div class="xifres premsa-xifres sobre-xifres">
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² of snow in the latest Sentinel-2 image (<span id="px-data">–</span>)</span></div>
     <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">of days, Sentinel-2 correctly tells whether there is snow at an XEMA station's point (validated with <span id="px-est">–</span> stations)</span></div>
@@ -624,7 +624,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="en/cronica.html">
         <strong>Weekly report</strong>
-        <span>How the week went for snow, told in four sentences every Monday. Also via RSS.</span>
+        <span>How the week went for snow, explained every Monday. Also via RSS.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -658,11 +658,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Sentinel-2</strong> (Copernicus, ESA): 10–20 m images every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap), processed with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Clouds with Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): daily snow cover at 500 m since 2000.</li>
     <li><strong>VIIRS</strong> (NASA): snow-covered area in recent winters and the day-by-day snow line between Sentinel-2 images.</li>
-    <li><strong>VIIRS</strong> (NASA): snow-covered area in recent winters and the day-by-day snow line between Sentinel-2 images.</li>
     <li><strong>Landsat</strong> (USGS / NASA): average snow of each winter from 1984 to 2021 and old images.</li>
     <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): snow water, snowfall, melt and temperature, at about 9 km.</li>
     <li><strong>XEMA</strong> (Catalan Meteorological Service, open data): snow depth, temperature and wind at automatic weather stations.</li>
-    <li><strong>Stations in neighbouring areas</strong>: Andorran National Meteorological Service, Météo-France, AEMET and the Ebro Hydrographic Confederation.</li>
     <li><strong>Stations in neighbouring areas</strong>: Andorran National Meteorological Service, Météo-France, AEMET and the Ebro Hydrographic Confederation.</li>
     <li><strong>BPA</strong> (Avalanche Danger Bulletin, ICGC): avalanche danger by zone.</li>
     <li><strong>ACA</strong> (Catalan Water Agency, open data): reservoir storage.</li>
@@ -711,6 +709,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="dades-web.js?v=2" defer></script>
 <script src="premsa.js?v=20" defer></script>
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

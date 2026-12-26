@@ -257,6 +257,10 @@
     } else { carregaVista(); }
     // Girar: botons (45°), fletxes del teclat i arrossegar amb el ratolí (amb el dit, el desplaçament natiu)
     var gira = function (d) {
+      // Les dues puntes de la tira són el nord: a la punta, el botó continua per l'altra i la volta es tanca
+      var fi = marc.scrollWidth - marc.clientWidth;
+      if (d > 0 && marc.scrollLeft >= fi - 2) { marc.scrollLeft = 0; return; }
+      if (d < 0 && marc.scrollLeft <= 2) { marc.scrollLeft = fi; return; }
       marc.scrollBy({ left: d * tira.offsetWidth / 8, behavior: mou ? 'smooth' : 'auto' });
     };
     [].forEach.call(vista.querySelectorAll('.lv-gira'), function (b) { b.addEventListener('click', function () { gira(+b.getAttribute('data-d')); }); });
@@ -342,7 +346,19 @@
     // Esquelet: el requadre brilla fins que arriba el fons del mapa (o 8 s)
     function llest() { el.classList.remove('espera'); }
     fons.once('load', llest); setTimeout(llest, 8000);
-    if (L0.m) { mapa.fitBounds(L0.m, { padding: [18, 18] }); } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18] }); } else { mapa.setView([L0.lat, L0.lon], 13.5); }
+    function enquadra() {
+      if (L0.m) { mapa.fitBounds(L0.m, { padding: [18, 18], animate: false }); } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18], animate: false }); } else { mapa.setView([L0.lat, L0.lon], 13.5, { animate: false }); }
+    }
+    enquadra();
+    // En tancar el mapa gran (comu.js): es queda on el miraves, però si el lloc ja no hi surt, hi torna
+    mapa.mgEnquadra = function () {
+      if (!mapa._mgObert) { return null; }
+      var centre = mapa.getCenter(), zoom = mapa.getZoom();
+      return function () {
+        mapa.setView(centre, zoom, { animate: false });
+        if (!(L0.m || L0.caixa ? mapa.getBounds().intersects(L0.m || L0.caixa) : mapa.getBounds().contains([L0.lat, L0.lon]))) { enquadra(); }
+      };
+    };
     fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
       // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res)
       if (window.partNoVista && window.partNoVista(a)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
@@ -375,7 +391,9 @@
       L.circleMarker([L0.lat, L0.lon], { radius: 7, weight: 2, color: '#fff', fillColor: '#f97316', fillOpacity: 1 }).addTo(mapa);
     } else {
       fetch('dades/pistes/' + L0.id + '.json').then(function (r) { return r.json(); }).then(function (ls) {
-        L.polyline(ls, { color: '#d9363e', weight: 2, opacity: 0.85, interactive: false }).addTo(mapa);
+        // Vora blanca a sota: el mapa de fons pinta les carreteres d'un vermell semblant
+        L.polyline(ls, { color: '#fff', weight: 5, opacity: 0.9, interactive: false }).addTo(mapa);
+        L.polyline(ls, { color: '#d9363e', weight: 2, opacity: 0.95, interactive: false }).addTo(mapa);
       }).catch(function () {});
     }
     // Toca qualsevol punt: altitud, pendent, orientació i neu (punt.js), com a la resta de mapes

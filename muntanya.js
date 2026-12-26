@@ -437,6 +437,8 @@
     racoAra = { t: 'lloc', id: ll.id || null, hash: ll.id ? null : location.hash, tipus: ll.tipus, nom: $('f-nom').textContent, pct: av.pct, data: actual.data, zona: z.dins ? z.nom : null, lat: ll.lat, lon: ll.lon, alt: ll.sensealt ? null : ll.alt };
     if (window.Raco) { window.Raco.actualitza(racoAra); if (!pintaRaco) { pintaRaco = window.Raco.boto($('f-raco'), function () { return racoAra; }); } else { pintaRaco(); } }
 
+    // Lluny de les zones (Andorra, Aragó, França): sense xifra pròpia, tampoc no s'hi ensenya la cota, els gràfics ni la confiança de la zona del costat
+    var lluny = !z.dins && z.km > FORA_MAX_KM;
     // Veredicte
     var fr = av.tapat && av.pct == null ? ['No se sap'] : frase(av.pct);
     $('f-arc').setAttribute('stroke-dasharray', (av.pct || 0) + ' 100');
@@ -447,28 +449,28 @@
     if (av.franja != null) { exp += fw(LW.franja, Math.round(av.franja), nfl(fb), nfl(fb + 100), ll.or ? fw(LW.orientat, LW.or[ll.or]) : ''); }
     if (av.local) { exp += (av.franja != null ? LW.localI : LW.localHi) + fw(LW.local, Math.round(av.local.neu)) + (av.local.dubte > 10 ? fw(LW.dubte, Math.round(av.local.dubte)) : ''); }
     if (av.tapat) { exp = av.franja != null ? exp + LW.localI + fw(LW.localTapat, Math.round(av.tapat)) : fw(LW.totTapat, Math.round(av.tapat)); }
-    $('f-explica').textContent = ll.sensealt ? LW.senseAlt + ' ' : exp + fw(LW.imatge, LANG === 'ca' ? dataCat(actual.data) : dataL(actual.data));
+    $('f-explica').textContent = ll.sensealt ? LW.senseAlt + ' ' : lluny ? LW.fr[0] : exp + fw(LW.imatge, LANG === 'ca' ? dataCat(actual.data) : dataL(actual.data));
     if (ll.sensealt) {
       var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'm-comparteix'; bt.textContent = LW.reintenta;
       bt.addEventListener('click', function () { triaPunt(ll.lat, ll.lon); }); $('f-explica').appendChild(bt);
     }
-    ['g-perfil', 'g-cota'].forEach(function (id) { $(id).closest('.grafic').hidden = !!ll.sensealt; });
+    ['g-perfil', 'g-cota'].forEach(function (id) { $(id).closest('.grafic').hidden = !!ll.sensealt || lluny; });
     // Confiança de la xifra (comu.js): dies de la imatge i part visible de la zona, la mateixa regla que la portada
     // Si no se sap (núvols), no hi ha xifra per valorar
-    $('f-confianca').hidden = av.tapat && av.pct == null;
+    $('f-confianca').hidden = av.pct == null;
     if (window.confianca) {
       var za = (actual.zones || {})[z.dins ? z.nom : "Tota l'àrea"];
       window.confianca(actual.data, za && za.pct_sense_dades != null ? 100 - za.pct_sense_dades : actual.visible, !z.dins).pinta($('f-confianca'));
     }
 
     // Cota
-    var c = ll.sensealt ? null : cotaZona(z.nom, ll.or);
+    var c = ll.sensealt || lluny ? null : cotaZona(z.nom, ll.or);
     if (c && c.cota) {
       var dif = Math.round((ll.alt - cota50(c.cota)) / 10) * 10;
       $('k-cota').textContent = nf(cota50(c.cota)) + '\u00a0m';
       $('k-cota-d').textContent = (c.or ? fw(LW.vessants, LW.or[c.or]) + ' · ' : '') + fw({ ca: dif >= 0 ? 'el lloc és {0}\u00a0m per sobre' : 'el lloc és {0}\u00a0m per sota', es: dif >= 0 ? 'el lugar está {0}\u00a0m por encima' : 'el lugar está {0}\u00a0m por debajo', en: dif >= 0 ? 'the place is {0}\u00a0m above' : 'the place is {0}\u00a0m below' }[LANG] || '', nfl(Math.abs(dif)));
     } else {
-      $('k-cota').textContent = ll.sensealt ? '–' : 'Sense cota';
+      $('k-cota').textContent = ll.sensealt ? '–' : lluny ? 'Sense dades' : 'Sense cota';
       $('k-cota-d').textContent = !c ? '' : (c.or ? fw(LW.vessants, LW.or[c.or]) + ': ' : '') + cotaText(c.text);
     }
 
@@ -478,13 +480,13 @@
     var resta = function () {
       if (actualLloc !== ll) { return; }   // ja s'ha triat un altre lloc
       mapaDelLloc(ll);
-      if (!ll.sensealt) { grafics(ll); }
+      if (!ll.sensealt && !lluny) { grafics(ll); }
       gruix(ll);
       bpa(ll);
       webcam(ll);
       refugis(ll);
       previsio(ll);
-      if (ll.sensealt) { $('f-fusio').hidden = true; } else if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
+      if (ll.sensealt || lluny) { $('f-fusio').hidden = true; } else if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
       document.dispatchEvent(new CustomEvent('muntanya:lloc', { detail: ll }));
     };
     if (document.documentElement.classList.contains('app-mobil')) { requestAnimationFrame(function () { setTimeout(resta, 0); }); } else { resta(); }

@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=d304e9da"></script>
+  <script src="i18n/es.js?v=50cd6f2c"></script>
   <script src="i18n/idioma.js?v=15"></script>
   <title>¿Hay nieve en el Gra de Fajol (2.714 m)? Espesor de nieve y mapa</title>
   <meta name="description" content="¿Hay nieve en el Gra de Fajol (2.714 m)? Espesor de nieve estimado alrededor de la cumbre: casi nada (24 de diciembre). 2 % de terreno nevado a la altitud de la cima según el Sentinel-2 el 15 de diciembre de 2026.">
@@ -32,12 +32,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>
-  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
-  if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
-  }).catch(function () {}); }</script>
-    <link rel="stylesheet" href="estil.min.css?v=247aaeae">
+    <link rel="stylesheet" href="estil.min.css?v=6efc754e">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/cims/gra-fajol.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/cims/gra-fajol.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/cims/gra-fajol.html">
@@ -608,9 +603,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=199"></script><i id="comu-llest" hidden></i>
-<script>window.LLOC = {"tipus": "cim", "id": "gra-fajol", "nom": "Gra de Fajol", "pct": 2, "data": "2026-12-15", "lat": 42.4155, "lon": 2.2478, "gx": {"alt": 2714, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[2410, 50, 0, 32, 3, 72], [2360, 50, 0, 41, 51, 71], [2440, 90, 0, 37, 99, 85], [2400, 80, 0, 34, 116, 85], [2460, 80, 0, 39, 83, 85], [2490, 100, 0, 24, 118, 98], [2380, 20, 0, 28, 118, 85], [2490, 90, 0, 36, 115, 85], [2540, 100, 0, 22, 120, 112], [2380, 10, 0, 22, 118, 85], [2530, 90, 0, 30, 101, 99], [2610, 100, 0, 23, 122, 125], [2460, 30, 0, 19, 119, 98], [2550, 50, 0, 16, 54, 112], [2650, 80, 0, 19, 123, 125], [2520, 40, 0, 12, 121, 125], [2540, 20, 0, 22, 54, 112], [2660, 50, 0, 20, 124, 138], [2610, 20, 0, 17, 124, 138], [2330, 70, 0, 37, 112, 84], [2660, -20, 0, 14, 60, 138], [2650, -60, 0, 18, 60, 152], [2420, 60, 0, 30, 115, 111], [2610, -40, 0, 17, 75, 125], [2620, -90, 0, 14, 124, 139], [2530, 10, 0, 13, 121, 125], [2580, -60, 0, 16, 74, 125], [2560, -100, 0, 17, 120, 125], [2520, -80, 0, 15, 122, 125], [2540, -80, 0, 20, 90, 125], [2520, -100, 0, 16, 119, 125], [2470, -100, 0, 18, 120, 125], [2480, -100, 0, 15, 119, 112], [2470, -100, 0, 14, 119, 112], [2410, -100, 0, 15, 116, 98], [2400, -100, 0, 15, 118, 98]]], "js": ["xema-mapa.js?v=33", "gruix.js?v=33"], "t": {"que": "de media alrededor de la cumbre (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "quan": ". Lecturas de las estaciones: {0}"}}, "js": {"mapa": ["vendor/leaflet/leaflet.js", "punt.js?v=38"], "targeta": ["targeta.js?v=26"]}};</script>
+<script src="comu.js?v=200"></script><i id="comu-llest" hidden></i>
+<script>window.LLOC = {"tipus": "cim", "id": "gra-fajol", "nom": "Gra de Fajol", "pct": 2, "data": "2026-12-15", "lat": 42.4155, "lon": 2.2478, "gx": {"alt": 2714, "canvi": {"dia": "Cambio en 24 h", "set": "Cambio en 7 días", "clar": "sin cambio claro", "poc": "menos de {0} cm: no se sabe si sube o baja", "marge": "8 de cada 10 veces, entre {0} y {1} cm", "falta": "faltan lecturas", "mes": "Medido en {0} ({1} m, a {2} km): {3} en 24 h", "mes7": " y {0} en 7 días", "zero": "ningún cambio", "compara": "Compáralo con otro lugar"}, "p": [[[2410, 50, 0, 32, 3, 72], [2360, 50, 0, 41, 51, 71], [2440, 90, 0, 37, 99, 85], [2400, 80, 0, 34, 116, 85], [2460, 80, 0, 39, 83, 85], [2490, 100, 0, 24, 118, 98], [2380, 20, 0, 28, 118, 85], [2490, 90, 0, 36, 115, 85], [2540, 100, 0, 22, 120, 112], [2380, 10, 0, 22, 118, 85], [2530, 90, 0, 30, 101, 99], [2610, 100, 0, 23, 122, 125], [2460, 30, 0, 19, 119, 98], [2550, 50, 0, 16, 54, 112], [2650, 80, 0, 19, 123, 125], [2520, 40, 0, 12, 121, 125], [2540, 20, 0, 22, 54, 112], [2660, 50, 0, 20, 124, 138], [2610, 20, 0, 17, 124, 138], [2330, 70, 0, 37, 112, 84], [2660, -20, 0, 14, 60, 138], [2650, -60, 0, 18, 60, 152], [2420, 60, 0, 30, 115, 111], [2610, -40, 0, 17, 75, 125], [2620, -90, 0, 14, 124, 139], [2530, 10, 0, 13, 121, 125], [2580, -60, 0, 16, 74, 125], [2560, -100, 0, 17, 120, 125], [2520, -80, 0, 15, 122, 125], [2540, -80, 0, 20, 90, 125], [2520, -100, 0, 16, 119, 125], [2470, -100, 0, 18, 120, 125], [2480, -100, 0, 15, 119, 112], [2470, -100, 0, 14, 119, 112], [2410, -100, 0, 15, 116, 98], [2400, -100, 0, 15, 118, 98]]], "js": ["xema-mapa.js?v=33", "gruix.js?v=34"], "t": {"que": "de media alrededor de la cumbre (500 m)", "marge": ". En un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones", "quan": ". Lecturas de las estaciones: {0}"}}, "js": {"mapa": ["vendor/leaflet/leaflet.js", "punt.js?v=38"], "targeta": ["targeta.js?v=28"]}};</script>
 <script src="raco.js?v=21" defer></script>
-<script src="llocs.js?v=43" defer></script>
+<script src="llocs.js?v=44" defer></script>
 </body>
 </html>

@@ -131,7 +131,8 @@
     if (!visible('avanc-mesura')) { return null; }
     var a = $('avanc-clima');
     var d = nova('pr-hab ' + (a.classList.contains('deficit') ? 'deficit' : 'superavit'), L.hab);
-    cap(d, L.hab, null);
+    // La xifra és sempre de tot el Pirineu: amb una zona triada, ho diu
+    cap(d, L.hab + (nomZona() ? ' · ' + $('sel-zona').options[0].text.trim() : ''), null);
     var cos = el('div', 'pr-cos');
     cos.appendChild(el('h2', 'pr-titol', txt('avanc-t')));
     var mes = copia($('avanc-mesura')); mes.removeAttribute('aria-hidden'); mes.setAttribute('aria-hidden', 'true');
@@ -193,7 +194,8 @@
     r.className = 'pr-rec-linia ' + ($('rd-record').classList.contains('rv-baix') ? 'rv-baix' : 'rv-alt');
     [].forEach.call(r.querySelectorAll('.rv-batut'), function (x) { x.classList.remove('rv-batut'); });
     var p = r.querySelector('.rv-ple');
-    if (p) { r._fi = p.style.width; p.style.width = '0'; }
+    // La barra de la pàgina no s'omple fins que es veu (records.js): el valor final és a _fi
+    if (p) { var bo = $('rd-record').querySelector('.rv-barra'); r._fi = bo && bo._fi != null ? bo._fi + '%' : p.style.width; p.style.width = '0'; }
     d.appendChild(r);
     d._entra = function () {
       var ins = r.querySelector('.rv-ins');

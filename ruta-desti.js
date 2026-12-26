@@ -544,7 +544,7 @@
       navigator.geolocation.getCurrentPosition(function (pos) {
         gpsBt.disabled = false; gpsBt.classList.remove('rd-cercant');
         var c = pos.coords, p = { nom: 'On soc', lat: c.latitude, lon: c.longitude, alt: c.altitude != null && c.altitudeAccuracy != null && c.altitudeAccuracy < 50 ? Math.round(c.altitude) : null, tipus: 'gps', precisio: Math.round(c.accuracy || 0) };
-        if (!dinsAmbit(p)) { mostraAvis('La teva posició queda fora del Pirineu català que cobreix el web. Escriu el punt de sortida.'); return; }
+        if (!dinsAmbit(p)) { mostraAvis('La teva posició queda fora de la zona que cobreix el planificador. Escriu el punt de sortida.'); return; }
         var fes = function () { item(p); tria(camps.inici, { p: p }, true); };
         if (p.alt == null) { altRelleu(p.lat, p.lon).then(function (a) { p.alt = a; fes(); }); } else { fes(); }
       }, function (err) {

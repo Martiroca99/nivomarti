@@ -19,7 +19,7 @@ import sys
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from targeta import ZONA, font, num, data_llarga, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
+from targeta import ZONA, font, num, del_dia, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
 from serie_s2 import km2  # noqa: E402
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -296,7 +296,7 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     text(dr, (X1, 150), 'Copernicus Sentinel-2', f('m', 26), SUAU, 'rm')
 
     text(dr, (X0, 250), t['ull'].upper(), f('b', 30), BLAU_CLAR, espai=4)
-    text(dr, (X0, 302), t['img'].format(d=data_llarga(act['data'], ll)), f('m', 36), SUAU)
+    text(dr, (X0, 302), del_dia(t['img'], act['data'], ll), f('m', 36), SUAU)
 
     # xifra gran
     km2 = num(z['neu_est_ha'] / 100, ll)

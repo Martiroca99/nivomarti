@@ -267,9 +267,9 @@ def sentinel2(arees_modis_tot):
 
 
 # ---------------------------------------------------------------- 2. Indicadors per temporada
-FONT_CLIMA = d3('NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA',
-                'NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA',
-                'NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA')
+FONT_CLIMA = d3('NASA MODIS (MOD10A1/MYD10A1) i, des del 2024-25, de novembre a febrer, VIIRS (NOAA-20 i Suomi NPP), Copernicus ERA5-Land, Meteocat XEMA',
+                'NASA MODIS (MOD10A1/MYD10A1) y, desde 2024-25, de noviembre a febrero, VIIRS (NOAA-20 y Suomi NPP), Copernicus ERA5-Land, Meteocat XEMA',
+                'NASA MODIS (MOD10A1/MYD10A1) and, since 2024-25, from November to February, VIIRS (NOAA-20 and Suomi NPP), Copernicus ERA5-Land, Meteocat XEMA')
 
 
 def arees_modis(r):
@@ -311,7 +311,10 @@ def indicadors(r):
     notes = [d3('Els valors de la temporada en curs són provisionals.', 'Los valores de la temporada en curso son provisionales.', 'Values for the ongoing season are provisional.'),
              d3('MODIS: un píxel de 500 m és neu si NDSI ≥ 0,4; dies amb menys del 50 % clar, interpolats.',
                 'MODIS: un píxel de 500 m es nieve si NDSI ≥ 0,4; días con menos del 50 % despejado, interpolados.',
-                'MODIS: a 500 m pixel is snow if NDSI ≥ 0.4; days less than 50 % clear are interpolated.')]
+                'MODIS: a 500 m pixel is snow if NDSI ≥ 0.4; days less than 50 % clear are interpolated.'),
+             d3('Des del 2024-25, de novembre a febrer, la superfície nevada surt de VIIRS i no de MODIS. La sèrie sense corregir és a ' + WEB + 'dades/clima/viirs/AAAA.json.',
+                'Desde 2024-25, de noviembre a febrero, la superficie nevada sale de VIIRS y no de MODIS. La serie sin corregir está en ' + WEB + 'dades/clima/viirs/AAAA.json.',
+                'Since 2024-25, from November to February, snow-covered area comes from VIIRS, not MODIS. The uncorrected series is at ' + WEB + 'dades/clima/viirs/YYYY.json.')]
     titol = d3('Indicadors de neu per temporada i zona, des del 2000', 'Indicadores de nieve por temporada y zona, desde 2000', 'Snow indicators by season and zone, since 2000')
     nom = 'indicadors_temporada.csv'
     return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, FONT_CLIMA, r.get('actualitzat'), VERSIO_MODIS, None, arees_modis(r), col, notes), col, files)}
@@ -363,7 +366,10 @@ def diari(any_ini, t):
                 'Days after the last update are empty. Ongoing season: provisional.'),
              d3('MODIS: un píxel de 500 m és neu si NDSI ≥ 0,4; els dies amb menys del 50 % clar a la zona s\'interpolen.',
                 'MODIS: un píxel de 500 m es nieve si NDSI ≥ 0,4; los días con menos del 50 % despejado en la zona se interpolan.',
-                'MODIS: a 500 m pixel is snow if NDSI ≥ 0.4; days less than 50 % clear in the zone are interpolated.')]
+                'MODIS: a 500 m pixel is snow if NDSI ≥ 0.4; days less than 50 % clear in the zone are interpolated.'),
+             d3('Des del 2024-25, de novembre a febrer, la superfície nevada surt de VIIRS i no de MODIS. La sèrie sense corregir és a ' + WEB + 'dades/clima/viirs/AAAA.json.',
+                'Desde 2024-25, de noviembre a febrero, la superficie nevada sale de VIIRS y no de MODIS. La serie sin corregir está en ' + WEB + 'dades/clima/viirs/AAAA.json.',
+                'Since 2024-25, from November to February, snow-covered area comes from VIIRS, not MODIS. The uncorrected series is at ' + WEB + 'dades/clima/viirs/YYYY.json.')]
     nom = 'neu_diaria_temporada_%d.csv' % any_ini
     arees = [(z, a['total']) for z, a in (t.get('arees_km2') or {}).items() if z in ZONA_ID and a.get('total')]
     return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, FONT_CLIMA, t.get('actualitzat'), VERSIO_MODIS, t.get('versio'), arees, COL_DIARI, notes),

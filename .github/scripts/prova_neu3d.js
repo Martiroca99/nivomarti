@@ -160,12 +160,24 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
       const mots = vm.runInNewContext('(' + /var MOTIUS = (\{[\s\S]*?\});/.exec(fs.readFileSync('gruix.js', 'utf8'))[1] + ')'), trad = LANG === 'ca' ? null : JSON.parse(fs.readFileSync('i18n/' + LANG + '.json', 'utf8'));
       const net = (x) => x.replace(/\u00a0/g, ' '), busca = (o, k) => { for (const q of Object.keys(o)) { if (net(q) === k) { return o[q]; } if (o[q] && typeof o[q] === 'object') { const r = busca(o[q], k); if (r) { return r; } } } return null; };
       Object.keys(mots).forEach((k) => { const vol = trad ? busca(trad, net(mots[k])) : mots[k]; assert(vol && net(f({ ...v, mot: +k })).includes(net(vol)), LANG + ': motiu ' + k + ' diferent del mapa 2D: ' + vol); });
+      // Un dia passat, si el satèl·lit hi veu neu, el gruix no pot dir que no n'hi ha ni que és neu nova (25-12-2026)
+      const g0 = (neu, w) => { const r = filaGruix({ ...v, ...w }, c, true, neu); return r.val + '|' + r.nota; };
+      assert.notStrictEqual(g0('neu', { g: 0, vist: 0 }), g0('sense', { g: 0, vist: 0 }), LANG + ': amb neu a la imatge, «menys de 5 cm» i no «cap»');
+      assert(g0('sense', { nou: true, data: 'x' }).split('|')[1] && !g0('clapes', { nou: true, data: 'x' }).split('|')[1], LANG + ': la neu que ja es veia no és neu nova');
       assert(/BETA/.test(filaGruix(v, c).nom), LANG + ': el gruix és una estimació i ho ha de dir');
       assert(peuAllaus(c).includes('bpa.icgc.cat') && peuAllaus(c).includes('Geoindex-Allaus'), LANG + ': les allaus remeten a l\'ICGC');
       assert(peuAllaus(c, '<a href="https://www.meteo.ad/estatneu">x</a>').includes('meteo.ad') && !peuAllaus(c, 'x').includes('bpa.icgc.cat'), LANG + ': una altra regió porta la seva font');
     }
     const v = /punt\.js\?v=\d+/.exec(llegeix('neu3d-punt.js'))[0];
     assert(llegeix('index.html').includes("'" + v + "'"), 'neu3d-punt.js ha de baixar el mateix ' + v + ' que la portada');
+  }
+  {
+    // El comparador agafa de cada altra regió el mapa més proper, i cap de més lluny d'una setmana (25-12-2026: hi sortia buida)
+    const t = llegeix('neu3d-compara.js'), dies = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+    const mapaRegio = vm.runInNewContext(/const mapaRegio = (.*);/.exec(t)[1], { dies, Object });
+    const R = { idx: { temporades: { 2026: [{ d: '2026-12-13', f: 'a' }, { d: '2026-12-20', f: 'b' }, { d: '2026-12-24', f: 'c' }, { d: '2026-12-26', f: 'd', amaga: 1 }] } } };
+    assert.deepStrictEqual(['2026-12-25', '2026-12-19', '2026-12-31', '2027-01-01'].map((d) => (mapaRegio(R, d) || {}).f), ['c', 'b', 'c', undefined]);
+    assert.strictEqual(mapaRegio({}, '2026-12-25') || null, null);
   }
   // Fluïdesa: mentre et mous, malla de 64 i repintats espaiats; en parar, tot sencer i res pendent
   {

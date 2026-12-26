@@ -169,7 +169,7 @@
   });
 
   // 5. Observa els canvis del document i tradueix el que hi entra
-  var ATR = ['title', 'aria-label', 'alt', 'placeholder'];
+  var ATR = ['title', 'aria-label', 'alt', 'placeholder', 'aria-valuetext'];
   // translate="no": text que ha de quedar en català (p. ex. el text oficial del butlletí d'allaus); traduir-lo a trossos el faria il·legible
   function salta(n) { var p = n.parentNode; return p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA' || (p.closest && p.closest('pre,code')) || (p.closest && p.closest('[translate="no"]'))); }
   function textNode(n) {

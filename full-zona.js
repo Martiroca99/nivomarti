@@ -20,7 +20,7 @@ window.fullZona = function (P) {
       poc: 'En aquesta imatge no es veia el {0}\u00a0% de la zona: per això no es compara amb altres dies.',
       kSup: 'Superfície nevada', dSup: '{0}\u00a0% de la zona', dSupT: '{0}\u00a0% del terreny per sobre de 1.000\u00a0m', kMax: 'El dia amb més neu', dMax: '{0}, fins ara aquest hivern', dHab: '{0}\u00a0% de l\'habitual', dMitj: 'per aquesta data, de mitjana {0}\u00a0km²', sense: 'encara sense prou dades', tapada: 'massa tapada per comparar-la', dispersa: 'neu dispersa',
       g: 'La temporada, dia a dia', gE: 'km² de neu', enguany: 'Aquest hivern', mitj: 'Mitjana {0}', rang: 'Del mínim al màxim', imatge: 'Imatge clara',
-      m: 'On hi ha neu', mP: 'En blau clar, la neu de la imatge del {0}. La línia blanca és el límit de la zona.', mPT: 'En blau clar, la neu de la imatge del {0}, i els límits de les set zones.', mO: 'En ocre, núvols o terreny sense dades; en negre, fora de la imatge.',
+      m: 'On hi ha neu', mP: 'En blau clar, la neu de la imatge del {0}. La línia blanca és el límit de la zona.', mPT: 'En blau clar, la neu de la imatge del {0}, i els límits de les set zones.', mO: 'Sota els núvols, sense color; en negre, fora de la imatge.',
       a: 'El mateix dia, cada hivern', aP: 'Km² de neu el {0}. Entre dues imatges clares, el valor s\'interpola.', aF: 'Sense imatges prou seguides per aquesta data: {0}.', aNo: 'Encara no hi ha prou imatges clares per comparar aquest hivern amb els altres.',
       mm: 'Mes a mes', mmC: ['Mes', 'Enguany', 'Mitjana', '% de l\'habitual'], mmP: 'Mitjana diària en km², amb els dies que es poden comparar amb 3 temporades o més.', mmNo: 'Encara no hi ha cap mes amb {0} dies per comparar.', fins: 'fins al dia {0}',
       est: 'Gruix a les estacions (XEMA)', estP: 'Meteocat. Estacions de 1.400\u00a0m o més.', rosa: 'Per orientació i altitud', rosaP: '% nevat. De fora a dins: 1.500–1.800, 1.800–2.100, 2.100–2.400, 2.400–2.700 i més de 2.700\u00a0m.',
@@ -31,7 +31,7 @@ window.fullZona = function (P) {
       poc: 'En esta imagen no se veía el {0}\u00a0% de la zona: por eso no se compara con otros días.',
       kSup: 'Superficie nevada', dSup: '{0}\u00a0% de la zona', dSupT: '{0}\u00a0% del terreno por encima de 1.000\u00a0m', kMax: 'El día con más nieve', dMax: '{0}, hasta ahora este invierno', dHab: '{0}\u00a0% de lo habitual', dMitj: 'para esta fecha, de media {0}\u00a0km²', sense: 'todavía sin datos suficientes', tapada: 'demasiado cubierta para compararla', dispersa: 'nieve dispersa',
       g: 'La temporada, día a día', gE: 'km² de nieve', enguany: 'Este invierno', mitj: 'Media {0}', rang: 'Del mínimo al máximo', imatge: 'Imagen despejada',
-      m: 'Dónde hay nieve', mP: 'En azul claro, la nieve de la imagen del {0}. La línea blanca es el límite de la zona.', mPT: 'En azul claro, la nieve de la imagen del {0}, y los límites de las siete zonas.', mO: 'En ocre, nubes o terreno sin datos; en negro, fuera de la imagen.',
+      m: 'Dónde hay nieve', mP: 'En azul claro, la nieve de la imagen del {0}. La línea blanca es el límite de la zona.', mPT: 'En azul claro, la nieve de la imagen del {0}, y los límites de las siete zonas.', mO: 'Bajo las nubes, sin color; en negro, fuera de la imagen.',
       a: 'El mismo día, cada invierno', aP: 'Km² de nieve el {0}. Entre dos imágenes despejadas, el valor se interpola.', aF: 'Sin imágenes lo bastante seguidas para esta fecha: {0}.', aNo: 'Todavía no hay suficientes imágenes despejadas para comparar este invierno con los demás.',
       mm: 'Mes a mes', mmC: ['Mes', 'Este año', 'Media', '% de lo habitual'], mmP: 'Media diaria en km², con los días que se pueden comparar con 3 temporadas o más.', mmNo: 'Todavía no hay ningún mes con {0} días para comparar.', fins: 'hasta el día {0}',
       est: 'Espesor en las estaciones (XEMA)', estP: 'Meteocat. Estaciones de 1.400\u00a0m o más.', rosa: 'Por orientación y altitud', rosaP: '% nevado. De fuera a dentro: 1.500–1.800, 1.800–2.100, 2.100–2.400, 2.400–2.700 y más de 2.700\u00a0m.',
@@ -42,7 +42,7 @@ window.fullZona = function (P) {
       poc: '{0}\u00a0% of the zone could not be seen in this image, so it is not compared with other days.',
       kSup: 'Snow-covered area', dSup: '{0}\u00a0% of the zone', dSupT: '{0}\u00a0% of the ground above 1,000\u00a0m', kMax: 'Snowiest day', dMax: '{0}, so far this winter', dHab: '{0}\u00a0% of normal', dMitj: 'for this date, {0}\u00a0km² on average', sense: 'not enough data yet', tapada: 'too cloudy to compare', dispersa: 'patchy snow',
       g: 'The season, day by day', gE: 'km² of snow', enguany: 'This winter', mitj: '{0} mean', rang: 'Minimum to maximum', imatge: 'Clear image',
-      m: 'Where the snow is', mP: 'In light blue, snow in the image from {0}. The white line is the zone boundary.', mPT: 'In light blue, snow in the image from {0}, with the boundaries of the seven zones.', mO: 'In ochre, cloud or ground with no data; in black, outside the image.',
+      m: 'Where the snow is', mP: 'In light blue, snow in the image from {0}. The white line is the zone boundary.', mPT: 'In light blue, snow in the image from {0}, with the boundaries of the seven zones.', mO: 'Under cloud, no colour; in black, outside the image.',
       a: 'Same day, every winter', aP: 'Km² of snow on {0}. Values between two clear images are interpolated.', aF: 'No images close enough to this date: {0}.', aNo: 'There are not enough clear images yet to compare this winter with the others.',
       mm: 'Month by month', mmC: ['Month', 'This year', 'Mean', '% of normal'], mmP: 'Daily mean in km², using the days that can be compared with 3 or more seasons.', mmNo: 'No month has {0} comparable days yet.', fins: 'to day {0}',
       est: 'Snow depth at stations (XEMA)', estP: 'Meteocat. Stations at 1,400\u00a0m or higher.', rosa: 'By aspect and elevation', rosaP: '% snow cover. Outside to centre: 1,500–1,800, 1,800–2,100, 2,100–2,400, 2,400–2,700 and above 2,700\u00a0m.',
@@ -173,12 +173,12 @@ window.fullZona = function (P) {
     '.fz-mapa{display:block;max-width:100%;max-height:48mm;border-radius:1.5mm}.fz .a4{display:table}.fz svg.a4{display:block}.fz .mobil{display:none}.fz-mesos th{color:var(--suau);font-weight:400}.fz-mesos .ara td{font-weight:800;color:var(--fosc)}' +
     '.fz-barres{display:grid;gap:1mm}.fz-barres div{display:grid;white-space:nowrap;grid-template-columns:14mm 1fr 12mm;align-items:center;gap:1.5mm;font-size:8.4pt;font-variant-numeric:tabular-nums}.fz-barres i{height:3.4mm;background:#f1f5fa;border-radius:0 1mm 1mm 0}.fz-barres u{display:block;height:100%;min-width:.4mm;background:#a9bdd6;border-radius:0 1mm 1mm 0}.fz-barres b{font-weight:500;text-align:right}.fz-barres .ara{font-weight:800;color:var(--fosc)}.fz-barres .ara b{font-weight:800}.fz-barres .ara u{background:#1d4ed8}' +
     '.fz .peu{font-size:7.4pt;margin-top:1mm}.fz table{font-size:8.6pt}.fz .estacions td,.fz .estacions th{font-size:8pt}.fz-seg{margin-top:3mm!important}' +
-    '.fz .rosa{display:block;width:42mm;height:42mm}.fz .notes{font-size:7.6pt}.fz .peu-full{font-size:7.6pt}' +
+    '.fz .rosa{display:block;width:42mm;height:42mm}.fz .notes{font-size:7.6pt}.fz .peu-full{font-size:7pt;line-height:1.3}.fz .peu-full span+span{white-space:nowrap;margin-left:4mm}' +
     '.eines select{font:inherit;max-width:100%;padding:5px 8px;border-radius:8px;border:0;background:#fff;color:#0d3b7a}.eines .sec{background:#1d4ed8;color:#fff}' +
     '@media print{.full.fz{width:auto;height:280mm;padding:0}}' +
     '@media screen and (max-width:900px){.full.fz{width:auto;height:auto;padding:14px 14px 24px;gap:18px;font-size:15px}.fz .cap .marca{font-size:25px}.fz .cap .marca small{font-size:15px}.fz h2{font-size:17px;margin-bottom:8px}.fz-frase{font-size:19px}' +
     '.fz .xifres{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fz .xifra{padding:9px 11px}.fz .xifra b{font-size:20px}.fz .xifra .et,.fz .xifra .d{font-size:13px}.fz-llegenda{font-size:13px;gap:4px 14px;margin-bottom:6px}.fz-llegenda i{width:22px;margin-right:6px}.fz-llegenda .l3{height:11px}.fz-llegenda .l4{width:9px;height:9px}' +
-    '.fz-dues{display:flex;flex-direction:column;gap:20px}.fz-mapa{max-height:none;width:100%;border-radius:10px}.fz .a4,.fz svg.a4{display:none}.fz table.mobil{display:table}.fz svg.mobil{display:block}.fz-barres{gap:6px}.fz-barres div{grid-template-columns:74px 1fr 54px;gap:8px;font-size:15px}.fz-barres i{height:16px}.fz .peu,.fz .notes,.fz .peu-full{font-size:13px;margin-top:6px}.fz table{font-size:15px}.fz-mesos td,.fz-mesos th{padding:8px 4px}.fz-mesos th{font-size:13px}.fz .estacions td,.fz .estacions th{font-size:13px}.fz-seg{margin-top:20px!important}.fz .rosa{width:min(100%,320px);height:auto}' +
+    '.fz .peu-full span+span{white-space:normal;overflow-wrap:anywhere;margin-left:0}.fz-dues{display:flex;flex-direction:column;gap:20px}.fz-mapa{max-height:none;width:100%;border-radius:10px}.fz .a4,.fz svg.a4{display:none}.fz table.mobil{display:table}.fz svg.mobil{display:block}.fz-barres{gap:6px}.fz-barres div{grid-template-columns:74px 1fr 54px;gap:8px;font-size:15px}.fz-barres i{height:16px}.fz .peu,.fz .notes,.fz .peu-full{font-size:13px;margin-top:6px}.fz table{font-size:15px}.fz-mesos td,.fz-mesos th{padding:8px 4px}.fz-mesos th{font-size:13px}.fz .estacions td,.fz .estacions th{font-size:13px}.fz-seg{margin-top:20px!important}.fz .rosa{width:min(100%,320px);height:auto}' +
     '.eines select{min-height:44px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -196,7 +196,7 @@ window.fullZona = function (P) {
       '<div><h2>' + X.mm + '</h2>' + taulaMesos() + '<h2 class="fz-seg">' + X.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + X.estP + '</p></div>' +
       '<div><h2>' + X.rosa + '</h2>' + (z.perfil ? P.rosa(z.perfil) : '') + '<p class="peu">' + X.rosaP + '</p></div></div>' +
     '<div class="notes"><p>' + X.n + '</p></div>' +
-    '<div class="peu-full"><span>' + T.cita + '</span><span>' + url + '</span></div></section>';
+    '<div class="peu-full"><span>' + T.cita + ' ' + T.fonts.replace(/(2017–)\d{4}/, '$1' + new Date().getFullYear()) + '</span><span>' + url + '</span></div></section>';
   document.title = X.titol + ' · ' + nom + ' · ' + P.dt(im, true);
 
   // A l'A4, el lloc que sobra se l'endú el gràfic de la temporada (735 unitats = 194 mm, gairebé 1 píxel per unitat). Es fa
@@ -205,8 +205,8 @@ window.fullZona = function (P) {
     var dues = document.querySelector('.fz-dues'), g4 = document.querySelector('#fz-graf svg.a4');
     if (!g4.getBoundingClientRect().height) { return; }
     var alt = [0, 1].map(function (f) { return Math.max.apply(null, [0, 1].map(function (c) { var q = dues.children[2 * f + c]; return q.lastElementChild.getBoundingClientRect().bottom - q.getBoundingClientRect().top; })); });
-    var sobra = Math.min(142, Math.floor(dues.getBoundingClientRect().height - alt[0] - alt[1] - 24));
-    if (sobra > 8) { g4.outerHTML = grafic(735, 138 + sobra, 10.6, CLAR, 'a4'); }
+    var sobra = Math.max(-36, Math.min(142, Math.floor(dues.getBoundingClientRect().height - alt[0] - alt[1] - 24)));   // si el full és molt ple, el gràfic s'aprima
+    if (sobra > 8 || sobra < 0) { g4.outerHTML = grafic(735, 138 + sobra, 10.6, CLAR, 'a4'); }
   }
 
   // ---------- Barra: triar zona i compartir ----------
@@ -270,7 +270,7 @@ window.fullZona = function (P) {
     var d = { fes: imatge, nom: nom, titol: X.comp, text: X.titol + ' · ' + nom, url: 'https://' + url, fitxer: 'hivern-' + P.slug + '-' + im + '.jpg' };
     if (window.TargetaNeu) { window.TargetaNeu.obre(d); return; }
     bC.disabled = true;
-    var sc = document.createElement('script'); sc.src = 'targeta.js?v=26';
+    var sc = document.createElement('script'); sc.src = 'targeta.js?v=28';
     sc.onload = function () { bC.disabled = false; window.TargetaNeu.obre(d); }; sc.onerror = function () { bC.disabled = false; sc.remove(); };
     document.head.appendChild(sc);
   });

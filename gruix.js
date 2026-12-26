@@ -686,7 +686,7 @@
   }
   var evolucioP = null;
   function demanaEvolucio() {   // gruix per altitud i evolució d'un punt
-    return evolucioP || (evolucioP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-evolucio.js?v=2'; s.onload = ok; s.onerror = function () { evolucioP = null; ko(new Error('gruix-evolucio.js')); }; document.head.appendChild(s); })
+    return evolucioP || (evolucioP = new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-evolucio.js?v=3'; s.onload = ok; s.onerror = function () { evolucioP = null; ko(new Error('gruix-evolucio.js')); }; document.head.appendChild(s); })
       .then(function () { return window.GruixEvolucio.llest; }));
   }
   // Un cop pintat el mapa. Si falla, no passa res: es torna a demanar la propera vegada
@@ -720,7 +720,8 @@
     for (var z = i < 0 ? base : base + i; z <= (i < 0 ? base + 6 : base + i); z++) { s += dia24.suma[z]; p += dia24.pes[z]; }
     if (!p) { return ''; }
     var m = Math.round(s / p);
-    return '<p><b><span>' + (nova ? (m < 1 ? 'Sense neu nova apreciable de mitjana' : 'Uns ' + nf(m) + '\u00a0cm de mitjana') : !m ? 'Gairebé igual de mitjana' : (m > 0 ? 'Ha pujat uns ' : 'Ha baixat uns ') + nf(Math.abs(m)) + '\u00a0cm de mitjana') +
+    return '<p><b><span>' + (nova ? (m < 1 ? 'Sense neu nova apreciable de mitjana' : (m === 1 ? "Al voltant d'1" : 'Uns ' + nf(m)) + '\u00a0cm de mitjana') : !m ? 'Gairebé igual de mitjana' :
+      (m > 0 ? 'Ha pujat ' : 'Ha baixat ') + (Math.abs(m) === 1 ? "al voltant d'1" : 'uns ' + nf(Math.abs(m))) + '\u00a0cm de mitjana') +
       '</span></b> <span>per sobre de 2.000\u00a0m</span></p>';
   }
   function titol() { return '<b>' + (fiable ? 'On el gruix és més fiable' : mode === 'total' ? 'Gruix de neu estimat' : mode === 'nova' ? 'Neu nova estimada en 24\u00a0h' : 'Canvi de gruix estimat en 24\u00a0h') + '</b> ' + BETA; }
@@ -1147,7 +1148,7 @@
   function envia(b) {
     if (!res || error || (mode !== 'total' && !(dia24 && dia24.quin === mode))) { return; }
     var e = estat(); b.setAttribute('aria-busy', 'true');
-    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=6'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
+    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=7'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
     imatgeJs.then(function () { b.removeAttribute('aria-busy'); window.GruixImatge.obre(e, false); }, function () { b.removeAttribute('aria-busy'); });
   }
   // El mapa que es veu, en GeoTIFF (gruix-geotiff.js, es baixa en tocar el botó)
@@ -1290,7 +1291,7 @@
       } };
   }
   // Línia de la fitxa del punt (punt.js): el gruix i entre quins gruixos cauen 8 de cada 10 casos. Al mòbil s'omple quan arriba la peça
-  var espera = 0;
+  var nPunt = 0;   // no «espera»: és el temporitzador del dia (canviaDia), i un clearTimeout d'un compte apagaria un altre rellotge de la pàgina
   function htmlPunt(o) {
     if (!engegat || !res || error || (mode !== 'total' && !(dia24 && dia24.quin === mode))) { return ''; }
     var C = contextPunt(), F = C.F;
@@ -1298,7 +1299,7 @@
     var p = pixelMapa(C.l, F.w, F.h, o.lat, o.lon), dins = false;
     for (var y = -1; p && y <= 1; y++) { for (var x = -1; x <= 1; x++) { dins = dins || F.inf[(p[1] + y) * F.w + p[0] + x] > 0; } }
     if (!dins) { return ''; }
-    var id = ++espera, m = mode, d = passat;
+    var id = ++nPunt, m = mode, d = passat;
     Promise.all([puntDe(C, o.lat, o.lon), ambMascara()]).then(function (r) {
       var v = r[0], el = document.querySelector('[data-gx-punt="' + id + '"]'), t = ambBoto(textPunt(v, m, d, o), m, d, o), pare = el && el.parentNode, f = null, cos;
       if (!el) { return; }
