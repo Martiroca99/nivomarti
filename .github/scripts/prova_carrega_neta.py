@@ -99,7 +99,7 @@ def clima(br, base, mals, ample, falla):
             while retingudes:
                 retingudes.pop(0).abort()
             p.wait_for_timeout(500)
-            if p.evaluate("(s) => document.getElementById(s).classList.contains('espera')", sec):
+            if p.evaluate("(s) => document.getElementById(s).matches('.espera, :has(.gn-espera)')", sec):
                 mals.append('clima.html#%s a %d px: les dades fallen i queda un buit' % (sec, ample))
             continue
         p.wait_for_selector(dada, state='attached')
