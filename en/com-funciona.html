@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=bc300029"></script>
+  <script src="i18n/en.js?v=11e1997f"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -636,6 +636,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ol class="passos-simples revela">
     <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph every point on Earth every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap), with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
     <li id="est">One of the two orbits only covers the east. When its image is newer than the last one of the whole Catalan Pyrenees, the zones that are fully inside it and at least half visible (Perafita - Puigpedrós, the northern side of the Cadí, Ter - Freser and the Pre-Pyrenees) carry its figure and its date. The total and the other zones stay with the last full image. These figures come from our own calculation from the original image, the same one we use in Andorra and the other regions, and not from Google Earth Engine: on clear days the two differ by 0.4 points on average, and by 3.8 at most in a single zone. From November to January, with the sun low, this orbit can see false snow in the shaded forests of the Cadí: if snow shows up on more than 3 % of the ground below 1,600 m, the northern side of the Cadí stays with the previous image.</li>
+    <li id="altres-regions-neu">In the other regions, where the ground was hidden by cloud or outside the image, the map shows the snow from the last image that did see it, at most 14 days earlier. Tapping the point tells you which day it is from. Snow is only ever added: if that image saw none, the point is still described as not visible, because it may have snowed since. No figure changes. In Aragon, a zone can also carry the figure and date of an image newer than the one used for the total, under the same rule as the eastern zones. We use both orbits that pass over it: on the three winter days from 2021 to 2026 when we could compare them at the same time, Jacetania and Alto Gállego differed by less than one point. Zones under a veil of high cloud, which can be mistaken for snow, are not used.</li>
     <li><strong>Removing the clouds</strong><span>Clouds look a lot like snow, and their shadows hide it. A Google model (Cloud Score+) marks which pixels are clear and which are not, and covered ones are not counted. Only days with at least half of the area visible are used.</span></li>
     <li><strong>Detecting the snow</strong><span>Snow is very bright in visible light but very dark in shortwave infrared. Comparing the two bands (the NDSI index) tells you, pixel by pixel, whether there is snow.</span></li>
     <li><strong>Splitting by altitude</strong><span>Using a 5 m terrain model (sampled at 30 m for the daily figures), the area is split into 100 m altitude bands, by snow-climate zone, by aspect (N, E, S, W) and into forest or open terrain. For each band the % covered by snow is calculated.</span></li>
@@ -1028,6 +1029,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>perfil</code></dt><dd><code>franges</code> are the 100 m bands; <code>total</code>, <code>N</code>, <code>E</code>, <code>S</code> and <code>O</code> give the % snow-covered in each band.</dd>
     <dt><code>posicio</code></dt><dd>Place of the season among those that can be compared on the same day: <code>lloc</code> (1 = most snow) and <code>de</code> (how many there are). It is <code>null</code> when it cannot be given.</dd>
     <dt><code>habitual</code> (only in <code>avui.json</code>)</dt><dd>Snow-covered area of the whole region as a % of the average of the other Sentinel-2 seasons (since 2017) on the same day.</dd>
+    <dt><code>east</code></dt><dd>Only present when the eastern zones have a newer image than the whole area: its <code>data</code> (date) and the figures for those zones. Everything else in the file comes from the full image.</dd>
     <dt><code>m</code>, <code>versio</code></dt><dd>Version of the calculation. When it changes, the whole series is recomputed.</dd>
     <dt><code>swe_mm</code>, <code>hm3</code>, <code>gruix_cm</code></dt><dd>Snow water in mm (litres per m²), water volume in hm³ and the estimated mean depth where there is snow, in cm. <code>era5_mm</code> and <code>era5_hm3</code> are the same according to ERA5-Land, for comparison. <code>vist</code> is the fraction of the basin seen (0–1), and <code>ref_cm</code> the mean depth at the reference XEMA stations.</dd>
     <dt>ERA5-Land and XEMA</dt><dd>In <code>clima/temporada_AAAA.json</code>: <code>swe</code>, <code>neu</code> (snowfall) and <code>fusio</code> (melt) in mm of water, <code>t</code> in °C, <code>isoterma</code> (isotherm) in metres.</dd>
@@ -1195,7 +1197,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=206"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=209"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
@@ -1209,6 +1211,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </script>
 <script src="descarrega.js?v=8" defer></script>
 <script src="bpa.js?v=3" defer></script>
-<script src="transparencia.js?v=3" defer></script>
+<script src="transparencia.js?v=4" defer></script>
 </body>
 </html>

@@ -65,6 +65,9 @@ jobs:
         run: |
           pip install -q -c requirements.txt pillow numpy rasterio scipy
           python3 .github/scripts/prova_foto_dia.py --dades
+      # A les altres regions, les zones amb una imatge més nova i la neu que es pinta sota els núvols (scripts/parcials_regio.py)
+      - name: Neu més recent de cada tros de les regions
+        run: python3 .github/scripts/prova_parcials.py
       # Si dos vessants empaten, el text d'una ruta no pot canviar a l'atzar
       - name: Vessants drets de les rutes
         run: |
@@ -123,6 +126,9 @@ jobs:
         run: |
           python3 .github/scripts/prova_css_has.py --prova
           python3 .github/scripts/prova_css_has.py
+      # La conclusió de sobre de cada gràfic de la portada: tots els casos, en els tres idiomes, i xifres que quadren
+      - name: Frases dels gràfics de la portada
+        run: node .github/scripts/prova_grafics_diu.js
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js
