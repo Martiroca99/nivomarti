@@ -131,9 +131,8 @@
   function diaHabitual() {
     if (!visible('avanc-mesura')) { return null; }
     var a = $('avanc-clima');
-    var d = nova('pr-hab ' + (a.classList.contains('deficit') ? 'deficit' : 'superavit'), L.hab);
-    // La xifra és sempre de tot el Pirineu: amb una zona triada, ho diu
-    cap(d, L.hab + (nomZona() ? ' · ' + $('sel-zona').options[0].text.trim() : ''), null);
+    var d = nova('pr-hab ' + (a.classList.contains('deficit') ? 'deficit' : a.classList.contains('superavit') ? 'superavit' : ''), L.hab);
+    cap(d, L.hab + (nomZona() ? ' · ' + nomZona() : ''), null);
     var cos = el('div', 'pr-cos');
     cos.appendChild(el('h2', 'pr-titol', txt('avanc-t')));
     var mes = copia($('avanc-mesura')); mes.removeAttribute('aria-hidden'); mes.setAttribute('aria-hidden', 'true');

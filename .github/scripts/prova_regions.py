@@ -77,7 +77,7 @@ def prova(regio):
     if actual.get('est'):
         for idi in regions.idiomes.IDIOMES:
             dicc = {k.replace('\u00a0', ' ') for k in json.loads((ARREL / 'i18n' / (idi + '.json')).read_text(encoding='utf-8'))}
-            for frase in ("Imatge de t%s" % tot[1:], "La imatge més nova d'aquesta zona, del 24 des. 2026, no és de t%s i no es pot comparar aquí." % tot[1:], "%s, 15 des.: 31 %% de l'habitual" % tot):
+            for frase in ("Imatge de t%s" % tot[1:], "La imatge més nova d'aquesta zona, del 24 des. 2026, no és de t%s i no es pot comparar aquí." % tot[1:]):
                 exigeix(frase in dicc, 'i18n/%s.json: falta «%s»' % (idi, frase))
     # Allaus: al globus d'un punt hi ha d'anar el butlletí oficial de la regió, mai les fonts de l'ICGC (només cobreixen Catalunya)
     allaus = regions.REGIONS[regio]['allaus']
