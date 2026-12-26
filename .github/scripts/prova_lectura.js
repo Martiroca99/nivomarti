@@ -93,6 +93,18 @@ function panell(min) {
       await pg.waitForTimeout(1200);
       mal = mal.concat(await pg.evaluate(t.panell ? panell : petits, t.panell ? MIN : [MIN, ETIQUETES]));
       if (!t.senseAxe) {
+        // Es mesura amb la pàgina quieta: en una màquina carregada, la secció activa (aria-current) o una transició de color
+        // encara podien canviar mentre axe llegia, i barrejava el text d'un estat amb el fons de l'altre
+        await pg.evaluate(() => new Promise((fet) => {
+          const inici = performance.now(); let canvi = inici;
+          const mo = new MutationObserver(() => { canvi = performance.now(); });
+          mo.observe(document, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'aria-selected'] });
+          (function mira() {
+            const ara = performance.now(), mou = document.getAnimations().some((x) => x instanceof CSSTransition && x.playState === 'running');
+            if (mou) { canvi = ara; }
+            if (ara - canvi > 500 || ara - inici > 8000) { mo.disconnect(); fet(); } else { setTimeout(() => requestAnimationFrame(mira), 50); }
+          })();
+        }));
         await pg.evaluate(AXE);
         mal = mal.concat(await pg.evaluate(async (regles) => {
           const mira = async (on) => (await axe.run(on, { runOnly: regles, resultTypes: ['violations'] })).violations, menu = document.getElementById('regions'), v = await mira(document);
