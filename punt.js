@@ -264,6 +264,9 @@
     return Promise.all([un('dades/actual.json'), un('dades/zones.geojson'), relleu(lat, lon)]).then(function (r) {
       var actual = r[0], rel = r[2];
       var o = { lat: lat, lon: lon, zona: zonaDe(r[1], lat, lon), data: actual && actual.mapa ? actual.mapa.data : actual && actual.data };
+      // Zona amb una imatge més nova, que només cobreix l'est (scripts/est.py): la neu, el perfil i la data són els d'aquella
+      var est = o.zona && actual && actual.est;
+      if (est && est.zones[o.zona]) { actual = Object.assign({}, actual, { mapa: est.mapa, zones: est.zones }); o.data = est.data; }
       // Mapa de la portada: en un punt d'una altra regió, la neu és la de la seva imatge (window.regionsNeu, comu.js neuRegions)
       if (!o.zona && window.regionsNeu) {
         o.regio = window.regionsNeu.filter(function (g) { return zonaDe({ features: [{ geometry: g.geometry, properties: g }] }, lat, lon); })[0] || null;

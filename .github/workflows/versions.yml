@@ -55,6 +55,11 @@ jobs:
       # Dues imatges clares la mateixa setmana, o MODIS endarrerit: la crònica no pot dir coses que no són
       - name: Crònica amb imatges noves
         run: python3 .github/scripts/prova_cronica.py
+      # Les zones de l'est amb una imatge més nova que la del total (scripts/est.py): regles, fitxers i mapa
+      - name: Zones de l'est amb la imatge parcial
+        run: |
+          pip install -q -c requirements.txt pillow numpy
+          python3 .github/scripts/prova_est.py
       # Si dos vessants empaten, el text d'una ruta no pot canviar a l'atzar
       - name: Vessants drets de les rutes
         run: |

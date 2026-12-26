@@ -412,18 +412,22 @@ window.estatDada = function (dataISO) {
 var AVIS_DADA = {
   ca: { mesos: ['de gener', 'de febrer', 'de març', 'd\'abril', 'de maig', 'de juny', 'de juliol', 'd\'agost', 'de setembre', 'd\'octubre', 'de novembre', 'de desembre'],
     data: function (d, m, a) { return d + ' ' + m + ' de ' + a; }, del: function (d, t) { return (d === 1 || d === 11 ? 'de l\'' : 'del ') + t; },
+    tot: ['clara que tenim', 'clara que tenim de tot el Pirineu català'],
     vella: ['Dada {del}, de fa {n} dies.', 'És l\'última imatge clara que tenim. Des d\'aleshores la neu pot haver canviat molt.'],
     fora: ['Fora de temporada.', 'El seguiment diari va de l\'1 de novembre a l\'1 de juny. Les xifres del satèl·lit són {del}, no d\'avui.'] },
   es: { mesos: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
     data: function (d, m, a) { return d + ' de ' + m + ' de ' + a; }, del: function (d, t) { return 'del ' + t; },
+    tot: ['despejada que tenemos', 'despejada que tenemos de todo el Pirineo catalán'],
     vella: ['Dato {del}, de hace {n} días.', 'Es la última imagen despejada que tenemos. Desde entonces la nieve puede haber cambiado mucho.'],
     fora: ['Fuera de temporada.', 'El seguimiento diario va del 1 de noviembre al 1 de junio. Las cifras del satélite son {del}, no de hoy.'] },
   en: { mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     data: function (d, m, a) { return d + ' ' + m + ' ' + a; }, del: function (d, t) { return 'from ' + t; },
+    tot: ['clear image we have', 'clear image we have of the whole Catalan Pyrenees'],
     vella: ['Data {del}, {n} days ago.', 'This is the latest clear image we have. The snow may have changed a lot since then.'],
     fora: ['Out of season.', 'Daily monitoring runs from 1 November to 1 June. The satellite figures are {del}, not from today.'] }
 };
-window.avisDada = function (el, dataISO) {
+// tot: la data és la de l'última imatge sencera, però alguna zona en té una de més nova (actual.est)
+window.avisDada = function (el, dataISO, tot) {
   var e = window.estatDada(dataISO);
   if (!el || !e) { return; }
   el.hidden = e.estat === 'recent';
@@ -434,7 +438,7 @@ window.avisDada = function (el, dataISO) {
   el.setAttribute('translate', 'no'); el.setAttribute('role', 'status'); el.setAttribute('data-estat', e.estat);
   el.textContent = '';
   var b = document.createElement('b'); b.textContent = omple(L[e.estat][0]);
-  el.appendChild(b); el.appendChild(document.createTextNode(' ' + omple(L[e.estat][1])));
+  el.appendChild(b); el.appendChild(document.createTextNode(' ' + omple(tot && e.estat === 'vella' ? L.vella[1].replace(L.tot[0], L.tot[1]) : L[e.estat][1])));
 };
 // Percentatges molt petits: si hi ha neu, mai «0 %». q és la quantitat (km² o ha) i pas, el graó de l'arrodoniment (1 o 0,1).
 window.pctPetit = function (pct, q, pas) {
@@ -502,7 +506,7 @@ window.marcaImatge = function (dataISO, arrel) {
     if (!avisos.length && !document.querySelector('[data-img]')) { return; }
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
-      if (a && a.data) { window.dataImatge = a.data; window.marcaImatge(a.data); [].forEach.call(avisos, function (el) { window.avisDada(el, a.data); }); }
+      if (a && a.data) { var v = window.dataVista || a.data; window.dataImatge = a.data; window.marcaImatge(v); [].forEach.call(avisos, function (el) { window.avisDada(el, v, !!a.est && v === a.data); }); }
     }).catch(function () { /* sense dades: el text de sempre */ });
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', marca); } else { marca(); }

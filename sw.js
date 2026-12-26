@@ -466,7 +466,7 @@ function desaEstat(llengua) {
   });
   feina.push(function () {
     return caches.open(CAU_DADES).then(function (c) { return c.match(abs('dades/actual.json')); }).then(function (r) { return r ? r.json() : null; }).then(function (a) {
-      var m = a && a.mapa; if (!m || !m.capes) { return; }
+      var m = a && (a.est && a.est.mapa || a.mapa); if (!m || !m.capes) { return; }   // la capa que pinta la portada (index.html capaNeu)
       var v = '?v=' + encodeURIComponent(m.v || m.data), llista = [m.capes.neu, m.capes.neu_blanc].concat((m.capes.neu_parts || []).map(function (p) { return p.fitxer; }))
         .filter(Boolean).map(function (f) { return abs(f + v); });
       return llista.reduce(function (pr, u) {
