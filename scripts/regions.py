@@ -408,7 +408,7 @@ def genera(html, carpeta):
     for x in sorted(noms, key=len, reverse=True):
         p.h = re.sub(r'<script(?![^>]*ld\+json)[^>]*>.*?</script>', lambda m: re.sub(r"(?<!\\)" + re.escape(x), lambda _: x.replace("'", "\\'"), m[0]), p.h, flags=re.S)
     p.h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], p.h)
-    return anys(idiomes.posa_blocs(unitats.html(p.h), r['carpeta'] + '/', 'ca'), r['carpeta'])
+    return credits.anys(idiomes.posa_blocs(unitats.html(p.h), r['carpeta'] + '/', 'ca'), r['carpeta'])
 
 
 # Les frases de la portada que ja venen en castellà i en anglès (xifra_portada.py i RESUM_TXT) parlen del Pirineu català
@@ -432,15 +432,6 @@ CANVIS = {'andorra': {
 INTACTES = r'<details class="regions".*?</details>|<section class="bloc-main ample.*?</section>|<p class="procedencia">.*?</p>|<nav>.*?</nav>|<footer\b.*?</footer>|<head>.*?</title>'
 
 
-def anys(h, carpeta, torna=False):
-    """La sèrie d'Andorra comença el novembre del 2016, un any abans que les altres: els crèdits ho han de dir (com fa comu.js).
-    torna: el text de tot el web, que és el que hi ha al diccionari."""
-    if carpeta != 'andorra':
-        return h
-    vell, nou = (2016, 2017) if torna else (2017, 2016)
-    return re.sub(r'(Copernicus Sentinel(?: data)? )%d–' % vell, r'\g<1>%d–' % nou, h)
-
-
 def tradueix(ca, carpeta, idioma):
     """La pàgina de la regió en castellà o en anglès, amb el diccionari i les funcions de scripts/idiomes.py."""
     with open(os.path.join(ARREL, 'i18n', idioma + '.json'), encoding='utf-8') as f:
@@ -450,7 +441,7 @@ def tradueix(ca, carpeta, idioma):
     with open(os.path.join(ARREL, idioma, 'index.html'), encoding='utf-8') as f:
         i18n = re.search(r'  <script src="i18n/%s\.js\?v=\w+"></script>\n  <script src="i18n/idioma\.js\?v=\w+"></script>\n' % idioma, f.read())[0]
     tr.idioma, pag, nom = idioma, carpeta + '/', idiomes.IDIOMES[idioma]
-    ca = anys(ca, carpeta, torna=True)
+    ca = credits.anys(ca, carpeta, torna=True)
     dins = lambda x: idiomes.norm(re.sub(r'^<p[^>]*>|</p>$', '', x))  # noqa: E731
     tr.dic[dins(procedencia(carpeta, 'ca'))] = dins(procedencia(carpeta, idioma))
     h = re.sub(r'\s*<!-- idiomes:inici.*?<!-- idiomes:fi -->|\n[ \t]*<!-- idiomes:selector -->.*?<!-- /idiomes:selector -->', '', ca, flags=re.S)
@@ -475,7 +466,7 @@ def tradueix(ca, carpeta, idioma):
         h = re.sub(vell, nou, h)
         guardats = [re.sub(vell, nou, g) if g.startswith('<head>') else g for g in guardats]
     h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], h)
-    return anys(idiomes.posa_blocs(unitats.html(h), pag, idioma), carpeta), tr.falten
+    return credits.anys(idiomes.posa_blocs(unitats.html(h), pag, idioma), carpeta), tr.falten
 
 
 def main():
