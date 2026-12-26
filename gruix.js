@@ -646,7 +646,7 @@
   // Colors de «On és més fiable». Un píxel de fiable.webp és 40 x motiu: 1 més fiable, 2 menys (2.300-2.700 m), 3 pendent, 4 bosc dens,
   // 5 més de 2.700 m, 6 menys de 1.400 m. Del 3 al 6 no s'ha pogut comprovar
   var FIABLE = ['#1f6fd6', '#f2a33a', '#8b93a1'], fiable = false, mascara = null, mascaraP = null;
-  var MOTIUS = { 2: 'Entre 2.300 i 2.700\u00a0m hi ha carenes on el vent s\'emporta la neu: allà el mapa en posa de més.', 3: 'Cap estació no és en un pendent tan dret: aquí no s\'ha pogut comprovar.',
+  var MOTIUS = { 2: 'Entre 2.300 i 2.700\u00a0m hi ha carenes on el vent s\'emporta la neu: allà el mapa en posa de més.', 3: 'Cap estació no és en un pendent tan costerut: aquí no s\'ha pogut comprovar.',
     4: 'Dins del bosc dens no hi ha cap estació: aquí no s\'ha pogut comprovar.', 5: 'Per sobre de 2.700\u00a0m no hi ha cap estació per comprovar-ho.', 6: 'Per sota de 1.400\u00a0m no s\'ha comprovat.' };
   function demanaMascara() {
     return mascaraP || (mascaraP = Promise.all([pixels('./dades/gruix/fiable.webp?v=1'), json('./dades/cota/hipsometria.json')]).then(function (r) {

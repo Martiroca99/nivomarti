@@ -57,7 +57,7 @@
         peu: 'The blue band, or a point below the dashed line, marks the days when the snow line is below {0}: at that altitude more than half the ground is snow-covered.', peuSense: ' The triangles at the top are days with no snow line: snow did not cover half the ground, or only in some altitude bands.' } }
   };
   var LW = W[LANG] || W.ca;
-  function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
+  function fw(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nfl(x) { var k = LW.loc, f = (nfl.c || (nfl.c = {}))[k] || (nfl.c[k] = new Intl.NumberFormat(LW.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function dataL(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
@@ -358,7 +358,9 @@
     if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, vel gris (comu.js)
     var neuTria = mapaNeu && mapaNeu.capes ? capaNeu(mapaNeu).addTo(mapaTria) : null;
     if (window.opcioOrto) { window.opcioOrto(mapaTria, topo, neuTria); }   // topogràfic o ortofoto (comu.js)
-    mapaTria.fitBounds(mapaNeu ? mapaNeu.limits : [[42.1, 0.64], [42.86, 2.41]]);
+    var ambitTria = mapaNeu ? mapaNeu.limits : [[42.1, 0.64], [42.86, 2.41]];
+    mapaTria.fitBounds(ambitTria);
+    if (window.mapaGran) { window.mapaGran.encaixa(mapaTria, ambitTria); }
     capaMarques = L.layerGroup().addTo(mapaTria);
     mapaTria.on('click', function (e) {
       // Amb el dit, un toc a tocar d'una marca (24 px) obre la marca i no un punt lliure del costat
@@ -511,7 +513,7 @@
     // si l'usuari no ha tocat res, s'hi torna a portar perquè s'aturi just al títol
     var mogut = false, atura = function () { mogut = true; };
     aturaRealinea = atura;
-    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
+    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
     // Al mòbil la fitxa s'atura sota la capçalera plegada (scroll-padding-top), no a dalt de tot: si no, quedava tapada
     var dalt = document.documentElement.classList.contains('app-mobil') ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;
     [700, 1600, 3000].forEach(function (ms) {
@@ -773,7 +775,13 @@
       if (c.pct != null) { a.style.setProperty('--p', c.pct + '%'); a.style.setProperty('--c', colorLl(c.pct)); }   // barra fina de la llista
     });
   }
+  // De la fitxa al planificador, amb aquest lloc com a destí (ruta.js)
+  $('f-ruta').querySelector('a').addEventListener('click', function (e) {
+    if (!actualLloc || !window.planificaFins) { return; }
+    e.preventDefault(); window.planificaFins(actualLloc);
+  });
   function paginaLloc(ll) {
+    $('f-ruta').hidden = ll.tipus !== 'cim' && ll.tipus !== 'refugi';
     var el = $('f-pagina'), k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[ll.tipus], idp = String(ll.id).replace(/^ref-/, '');
     var c = LL && LL[k] && LL[k][idp];
     el.hidden = !c;

@@ -367,7 +367,7 @@
   function pintaMapa(e) {
     if (!V.mapa) {
       V.mapa = L.map('s-mapa', { zoomSnap: 0.5, minZoom: ZMIN - 1, maxZoom: 17 });
-      L.tileLayer(TOPO, { maxNativeZoom: ZMAX, maxZoom: 17, attribution: window.credit('icgc-mapa') }).addTo(V.mapa);
+      new (window.TopoNet || L.TileLayer)(TOPO, { maxNativeZoom: ZMAX, maxZoom: 17, attribution: window.credit('icgc-mapa') }).addTo(V.mapa);
       L.control.scale({ imperial: false }).addTo(V.mapa);
       if (window.Punt) { window.Punt.activa(V.mapa, { fitxa: false }); }
     }
@@ -557,7 +557,7 @@
       neuK: { neu: 'Snow', clapes: 'Patchy snow', sense: 'No snow', nuvol: 'Unknown (cloud)', nd: 'No data' }, loc: 'en-GB' }
   }[LANGS] || null;
   var M = { obert: false, bloc: null, surt: null, zones: null, actual: null, meta: null, color: null, lloc: null };
-  function mf(t) { var a = arguments; return String(t).replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
+  function mf(t) { var a = arguments; t = String(t).replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   function mn(x, d) { return Number(x).toLocaleString(MT.loc, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function mData(iso, hora) {
     var d = new Date(String(iso).length <= 10 ? iso + 'T12:00:00' : iso);

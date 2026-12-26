@@ -447,6 +447,7 @@
     // S'obre amb tot l'àmbit a la vista: les 7 zones senceres i una mica de marge (abans un zoom fix que tallava l'Aran i el Ripollès)
     var ambit = zones && zones.features ? L.geoJSON(zones).getBounds() : L.latLngBounds([[42.2, 0.6], [42.95, 3.2]]);
     mapa.fitBounds(ambit, { padding: [14, 14] });
+    if (window.mapaGran) { window.mapaGran.encaixa(mapa, ambit); }
     if (zones && zones.features) {   // contorn de les zones, com a la portada
       L.geoJSON(zones, { interactive: false, className: 'zona-contorn', style: { color: '#c2410c', weight: 1.6, opacity: 0.85, fill: false } }).addTo(mapa);
     }
@@ -504,10 +505,10 @@
   }
   function fullSortida() {
     if (!ruta) { return; }
-    var r = ruta, m = r.m, mp = r.mapa;
+    var r = ruta, m = r.m, mp = r.mapa, tm = tempsDe(r);
     var d = {
       v: 2, nom: r.nom || '', data: r.data, dist: r.dist, puja: r.puja, baixa: r.baixa, min: r.min, max: r.max,
-      neu: r.neu, clapes: r.clapes, sense: r.sense, nuvol: r.nuvol, fora: r.fora, dret: r.dret, dretNeu: r.dretNeu, dretNd: r.dretNd, senseRel: r.senseRel, foraZona: r.foraZona, recta: r.recta || 0, zones: r.zones,
+      neu: r.neu, clapes: r.clapes, sense: r.sense, nuvol: r.nuvol, fora: r.fora, dret: r.dret, dretNeu: r.dretNeu, dretNd: r.dretNd, temps: tm ? { t: window.RutaAnalisi.formataHores(tm.total), peu: r.activitat === 'peu', anada: anadaSola(r) } : null, senseRel: r.senseRel, foraZona: r.foraZona, recta: r.recta || 0, zones: r.zones,
       calca: r.calca ? [r.calca.lat, r.calca.lon, r.calca.alt, r.calca.d] : null, talls: r.talls,
       trams: r.trams.map(function (t) { return { d0: t.ini.d, d1: t.fi.d, a0: t.altMin, a1: t.altMax, p: t.pmax, or: t.or, neu: t.ambNeu, nn: t.neu, nd: t.nd, n: t.n, lat: t.ini.lat, lon: t.ini.lon }; }),
       m: m.map(function (p) { return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5, p.alt == null ? null : Math.round(p.alt), Math.max(0, CODI.indexOf(p.neu)), p.pmax == null ? null : Math.round(p.pmax), Math.round(p.d)]; }),
@@ -531,7 +532,7 @@
         punts: r.m.map(function (p) { return { lat: p.lat, lon: p.lon, alt: p.alt, d: p.d, neu: p.neu, pmax: p.pmax }; }) });
     };
     if (window.GpxNeu) { fes(); return; }
-    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=5'; sc.onload = fes; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=6'; sc.onload = fes; document.head.appendChild(sc);
   }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
@@ -553,6 +554,7 @@
     analitza(punts).then(function (r) {
       if (meu !== torn) { return; }
       ruta = r; r.nom = nom; r.activitat = activitat === 'peu' ? 'peu' : 'esqui';
+      if (activitat === null) { try { if (localStorage.getItem('ruta-activitat') === 'peu') { r.activitat = 'peu'; } } catch (e) { /* res */ } }   // traça pujada: l'última triada
       r.recta = recta || 0;
       r.avisos = (avisos || []).slice();
       if (r.relleuFalla) { r.avisos.push('No s\'ha pogut carregar una part del relleu. Torna a analitzar la ruta quan tinguis bona connexió.'); }
@@ -577,6 +579,22 @@
     el.innerHTML = r.avisos.map(function (t) { return '<p class="s-atencio">' + esc(t) + '</p>'; }).join('');
   }
 
+  // Temps de marxa sense pauses: mètode Munter amb esquís, regla del DAV (DIN 33466) a peu (ruta-analisi.js)
+  function tempsDe(r) {
+    var RA = window.RutaAnalisi;
+    if (!RA || r.m.some(function (p) { return p.alt == null; })) { return null; }
+    return RA.temps(r.m, { mode: r.activitat, desn: RA.desnivell(r.m.map(function (p) { return p.alt; }), { metode: 'mitjana5' }) });
+  }
+  function anadaSola(r) { return dist(r.m[0], r.m[r.m.length - 1]) > 500; }
+  function pintaTemps(r) {
+    var RA = window.RutaAnalisi, tm = tempsDe(r), peu = r.activitat === 'peu', sp = function (t) { return '<span>' + esc(t) + '</span>'; };
+    if (!RA) { return; }
+    $('ruta-temps').textContent = tm ? RA.formataHores(tm.total) : 'No se sap';
+    $('ruta-temps-d').innerHTML = !tm ? sp('relleu incomplet') : sp(anadaSola(r) ? (peu ? 'A peu, sense pauses i només l\'anada' : 'Amb esquís, sense pauses i només l\'anada') : peu ? 'A peu, sense pauses' : 'Amb esquís, sense pauses') +
+      (tm.baixa >= 50 ? ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) : '') +
+      '<br><button type="button" class="ruta-act">' + (peu ? 'Calcula-ho amb esquís' : 'Calcula-ho a peu') + '</button>';
+  }
+
   function pinta(r) {
     $('ruta-res').hidden = false; $('ruta-exemple').hidden = true;
     // Llegendes: «núvol» i «fora de l'àmbit» només si la ruta en té
@@ -599,8 +617,8 @@
       L.marker([t.ini.lat, t.ini.lon], { zIndexOffset: 400 - k, icon: L.divIcon({ className: 'ruta-num ' + (t.ambNeu ? 'amb-neu' : t.neuNd ? 'nd' : 'sense'), html: '<span>' + (k + 1) + '</span>', iconSize: [24, 24] }) })
         .bindTooltip('Tram ' + (k + 1) + ': ' + Math.round(t.pmax) + '°').addTo(capaRuta);
     });
-    L.circleMarker([m[0].lat, m[0].lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#16a34a', fillOpacity: 1 }).bindTooltip('Inici').addTo(capaRuta);
     L.circleMarker([m[m.length - 1].lat, m[m.length - 1].lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip('Final').addTo(capaRuta);
+    L.circleMarker([m[0].lat, m[0].lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#16a34a', fillOpacity: 1 }).bindTooltip('Inici').addTo(capaRuta);   // a sobre: en una anada i tornada són al mateix punt
     if (r.calca) {
       L.marker([r.calca.lat, r.calca.lon], { icon: L.divIcon({ className: 'ruta-calca', html: '<span>⛷</span>', iconSize: [28, 28] }) })
         .bindTooltip((r.talls ? 'Aquí comença el primer tram llarg de neu (' : 'Aquí comença la neu continuada (') + nf(r.calca.alt) + '\u00a0m)').addTo(capaRuta);
@@ -618,15 +636,7 @@
     var incomplet = r.m.some(function (p) { return p.alt == null; });
     $('ruta-dist').textContent = km(r.dist) + NBKM;
     $('ruta-dist-d').innerHTML = trossos(['+' + nf(Math.round(r.puja / 10) * 10) + '\u00a0m / ' + (Math.round(r.baixa / 10) ? '−' + nf(Math.round(r.baixa / 10) * 10) : '0') + '\u00a0m', 'de ' + nf(r.min) + ' a ' + nf(r.max) + '\u00a0m'].concat(incomplet ? ['relleu incomplet'] : []));
-    // Temps de marxa sense pauses: mètode Munter amb esquís, regla del DAV (DIN 33466) a peu (ruta-analisi.js)
-    var RA = window.RutaAnalisi;
-    if (RA) {
-      var tm = RA.temps(m, { mode: r.activitat, desn: RA.desnivell(m.map(function (p) { return p.alt; }), { metode: 'mitjana5' }) });
-      $('ruta-temps').textContent = incomplet ? NOSAP : RA.formataHores(tm.total);
-      var anada = dist(m[0], m[m.length - 1]) > 500, peu = r.activitat === 'peu';
-      $('ruta-temps-d').innerHTML = incomplet ? sp('relleu incomplet') : sp(anada ? (peu ? 'A peu, sense pauses i només l\'anada' : 'Amb esquís, sense pauses i només l\'anada') : peu ? 'A peu, sense pauses' : 'Amb esquís, sense pauses') +
-        (tm.baixa >= 50 ? ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) : '');
-    }
+    pintaTemps(r);
     var capDada = mesurat < 1, SENSE = 'Sense dades de neu per a aquesta ruta';
     $('ruta-neu').textContent = capDada ? NOSAP : km(neuKm) + NBKM;
     $('ruta-neu-d').innerHTML = capDada ? sp(SENSE) : trossos([Math.round(100 * neuKm / mesurat) + '\u00a0% del recorregut amb dades']
@@ -709,7 +719,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=37'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=38'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -837,7 +847,7 @@
   // Traces de Strava, Wikiloc, Komoot, Garmin…: GPX, KML/KMZ, TCX, FIT, GeoJSON (ruta-importa.js, es baixa quan cal)
   function importa() {
     if (window.RutaImporta) { return Promise.resolve(window.RutaImporta); }
-    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=5'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = function () { ko({ importa: true, message: 'No s\'ha pogut carregar el lector de fitxers. Comprova la connexió i torna-ho a provar.' }); }; document.head.appendChild(sc); });
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=6'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = function () { ko({ importa: true, message: 'No s\'ha pogut carregar el lector de fitxers. Comprova la connexió i torna-ho a provar.' }); }; document.head.appendChild(sc); });
   }
   function llegeixFitxer(f) {
     if (!f) { return; }
@@ -861,8 +871,18 @@
     modeDibuix(true);
     window.RutaTraca.posa([{ lat: inici.lat, lon: inici.lon }, { lat: desti.lat, lon: desti.lon }], { nom: nom, analitza: true });
   }
+  // Els controls responen des del primer moment. El que es demana abans que el relleu i el mapa siguin a punt (poca cobertura)
+  // es fa quan ho són; si no s'han pogut carregar, es tornen a demanar. Només compta l'última cosa demanada
+  var llest = false, engegada = null, pendent = null;
+  function quanLlest(fn) {
+    if (llest) { fn(); return; }
+    pendent = fn;
+    $('ruta-rebut').hidden = false;
+    init();
+  }
   function init() {
-    Promise.all([
+    if (engegada) { return; }
+    engegada = Promise.all([
       json('dades/relleu/index.json'),
       json('dades/actual.json').catch(function () { return null; }),
       json('dades/zones.geojson').catch(function () { return null; })
@@ -870,29 +890,10 @@
       R.idx = r[0]; actual = r[1]; zones = r[2];
       return carregaNeu(actual);
     }).then(function () {
-      creaMapa();
-      $('ruta-fitxer').addEventListener('change', function () { llegeixFitxer(this.files[0]); this.value = ''; });
-      var zona = $('ruta-deixa');
-      ['dragenter', 'dragover'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('sobre'); }); });
-      ['dragleave', 'drop'].forEach(function (ev) { zona.addEventListener(ev, function () { zona.classList.remove('sobre'); }); });
-      zona.addEventListener('drop', function (e) { e.preventDefault(); llegeixFitxer(e.dataTransfer.files[0]); });
-      $('ruta-dibuixa').addEventListener('click', function () {
-        // Una ruta que no ve del dibuix (ruta clàssica, fitxer): s'hi posen uns quants punts de control perquè es pugui retocar, en lloc de començar de zero
-        var sembra = !dibuix.actiu && ruta && !deDibuix && window.RutaTraca && ruta.m && ruta.m.length > 2 ? ruta : null;
-        modeDibuix(!dibuix.actiu);
-        if (sembra) {
-          // Els punts que més dibuixen la traça (Douglas–Peucker, com a molt 41): cada 120 m tallava els revolts i l'escurçava fins a un 6 %
-          var kx = 111320 * Math.cos(sembra.m[0].lat * Math.PI / 180), tol = 4, pts;
-          var xy = sembra.m.map(function (p) { var q = L.point(p.lon * kx, p.lat * 110540); q.lat = p.lat; q.lon = p.lon; return q; });
-          do { pts = L.LineUtil.simplify(xy, tol); tol *= 1.25; } while (pts.length > 41);
-          pts = pts.map(function (q) { return { lat: q.lat, lon: q.lon }; });
-          window.RutaTraca.posa(pts, { nom: sembra.nom, activitat: sembra.activitat, mode: 'recte' });   // trams rectes: la ruta es queda pràcticament on era
-        } if (dibuix.actiu) { $('ruta-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
-      if ($('ruta-full')) { $('ruta-full').addEventListener('click', fullSortida); }
-      if ($('ruta-gpx')) { $('ruta-gpx').addEventListener('click', desaGpx); }
-      $('ruta-exemple').addEventListener('click', function () {
-        fetch('dades/relleu/exemple-nuria-puigmal.gpx').then(function (r) { return r.text(); }).then(function (t) { var g = llegeixGpx(t); processa(g.nom, g.punts); });
-      });
+      if (!mapa) { creaMapa(); }
+      llest = true;
+      $('ruta-carrega').hidden = true; $('ruta-rebut').hidden = true;
+      if (pendent) { var fn = pendent; pendent = null; fn(); return; }
       // Des d'una pàgina de ruta (rutes/ID.html → muntanya.html?gpx=ID#ruta): la ruta ja s'obre analitzada
       var gpxId = (location.search.match(/[?&]gpx=([a-z0-9-]{1,60})(?:&|$)/) || [])[1];
       if (gpxId) {
@@ -900,20 +901,72 @@
           .then(function (t) { var g = llegeixGpx(t); if (g.punts.length > 1) { processa(g.nom, g.punts); } })
           .catch(function () { /* sense la ruta: el planificador queda buit, com sempre */ });
       }
-      new MutationObserver(function () { if (ruta) { pintaPerfil(ruta); pintaGruix(ruta); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
-      if (window.RutaDesti && $('ruta-desti')) {
-        window.RutaDesti.activa($('ruta-desti'), { onTria: triaDesti,
-          // en esborrar un dels dos punts, el resultat de la ruta d'abans ja no val
-          onBuida: function () { if (!dibuix.actiu) { $('ruta-res').hidden = true; capaRuta.clearLayers(); } } });
-      }
       // Enllaç a una ruta dibuixada (muntanya.html#traca=…): s'obre el mode de dibuix amb la ruta
       if (window.RutaTraca && window.RutaTraca.enllac()) { modeDibuix(true); $('ruta').scrollIntoView({ block: 'start' }); }
-      $('ruta-carrega').hidden = true;
     }).catch(function (e) {
       if (window.console) { console.warn('ruta', e); }
-      $('ruta-carrega').textContent = 'No s\'ha pogut carregar el relleu.';
+      engegada = null; pendent = null;
+      $('ruta-rebut').hidden = true; $('ruta-carrega').hidden = false;
+      $('ruta-carrega').textContent = 'No s\'ha pogut carregar el relleu. Comprova la connexió i torna-ho a provar.';
     });
   }
+  function dibuixa() {
+    // Una ruta que no ve del dibuix (ruta clàssica, fitxer): s'hi posen uns quants punts de control perquè es pugui retocar, en lloc de començar de zero
+    var sembra = !dibuix.actiu && ruta && !deDibuix && window.RutaTraca && ruta.m && ruta.m.length > 2 ? ruta : null;
+    modeDibuix(!dibuix.actiu);
+    if (sembra) {
+      // Els punts que més dibuixen la traça (Douglas–Peucker, com a molt 41): cada 120 m tallava els revolts i l'escurçava fins a un 6 %
+      var kx = 111320 * Math.cos(sembra.m[0].lat * Math.PI / 180), tol = 4, pts;
+      var xy = sembra.m.map(function (p) { var q = L.point(p.lon * kx, p.lat * 110540); q.lat = p.lat; q.lon = p.lon; return q; });
+      do { pts = L.LineUtil.simplify(xy, tol); tol *= 1.25; } while (pts.length > 41);
+      pts = pts.map(function (q) { return { lat: q.lat, lon: q.lon }; });
+      window.RutaTraca.posa(pts, { nom: sembra.nom, activitat: sembra.activitat, mode: 'recte' });   // trams rectes: la ruta es queda pràcticament on era
+    }
+    if (dibuix.actiu) { $('ruta-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
+  function obreFitxer(f) { if (f) { quanLlest(function () { llegeixFitxer(f); }); } }
+  function controls() {
+    var inp = $('ruta-fitxer'), zona = $('ruta-deixa');
+    if (!inp) { return; }
+    inp.addEventListener('change', function () { obreFitxer(this.files[0]); this.value = ''; });
+    if (inp.files && inp.files[0]) { obreFitxer(inp.files[0]); inp.value = ''; }   // triat abans que arribés aquest script
+    ['dragenter', 'dragover'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('sobre'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { zona.addEventListener(ev, function () { zona.classList.remove('sobre'); }); });
+    zona.addEventListener('drop', function (e) { e.preventDefault(); obreFitxer(e.dataTransfer.files[0]); });
+    $('ruta-dibuixa').addEventListener('click', function () { quanLlest(dibuixa); });
+    if ($('ruta-full')) { $('ruta-full').addEventListener('click', fullSortida); }
+    if ($('ruta-gpx')) { $('ruta-gpx').addEventListener('click', desaGpx); }
+    $('ruta-exemple').addEventListener('click', function () {
+      quanLlest(function () {
+        fetch('dades/relleu/exemple-nuria-puigmal.gpx').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
+          .then(function (t) { var g = llegeixGpx(t); processa(g.nom, g.punts); })
+          .catch(function () { estat('No s\'ha pogut carregar l\'exemple. Comprova la connexió i torna-ho a provar.'); });
+      });
+    });
+    $('ruta-temps-d').addEventListener('click', function (e) {
+      if (!e.target.closest('.ruta-act') || !ruta) { return; }
+      ruta.activitat = ruta.activitat === 'peu' ? 'esqui' : 'peu';
+      try { localStorage.setItem('ruta-activitat', ruta.activitat); } catch (er) { /* res */ }
+      pintaTemps(ruta); var b = $('ruta-temps-d').querySelector('.ruta-act'); if (b) { b.focus({ preventScroll: true }); }
+    });
+    new MutationObserver(function () { if (ruta) { pintaPerfil(ruta); pintaGruix(ruta); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+    if (window.RutaDesti && $('ruta-desti')) {
+      var RD = window.RutaDesti.activa($('ruta-desti'), { onTria: function (a, b) { quanLlest(function () { triaDesti(a, b); }); },
+        // en esborrar un dels dos punts, el resultat de la ruta d'abans ja no val
+        onBuida: function () { if (!dibuix.actiu && capaRuta) { $('ruta-res').hidden = true; capaRuta.clearLayers(); } } });
+      // Des de la fitxa d'un cim o d'un refugi (muntanya.js)
+      window.planificaFins = function (ll) {
+        if (dibuix.actiu) { modeDibuix(false); }
+        if (ruta) { buida(); }
+        RD.posaDesti(ll);
+        $('ruta-desti').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      };
+    }
+  }
 
+  controls();
+  // Un botó tocat abans que arribés aquest script (muntanya.html ho apunta)
+  var toc = window.rutaToc && $(window.rutaToc); window.rutaToc = false;
+  if (toc) { toc.click(); }
   if (window.RutaTraca && window.RutaTraca.enllac()) { init(); } else { quanEsVegi('ruta', init); }
 })();

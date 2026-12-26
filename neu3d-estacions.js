@@ -26,7 +26,7 @@ const TXT = {
     recents: 'No recent data', ultima: 'Last reading', avaria: 'Meteocat has not published any depth reading in the last 12 hours. The sensor or the transmission may have failed.', fitxa: 'History and reliability', web: 'Hut website',
     dirs: ['from the north', 'from the north-east', 'from the east', 'from the south-east', 'from the south', 'from the south-west', 'from the west', 'from the north-west'] }
 };
-const posa = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)).replace(/\.\.$/, '.');
+const posa = (s, o) => (window.elsDies || String)(s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)).replace(/\.\.$/, '.'));
 const signe = (x, nf) => (x > 0 ? '+' + nf(x) : x < 0 ? '−' + nf(-x) : '0');
 const font = (e) => (e.veina === 'icgc' ? 'icgc-info' : e.veina || (e.andorra ? 'smn' : 'xema'));
 const temporada = (d) => Number(d.slice(0, 4)) - (Number(d.slice(5, 7)) < 8 ? 1 : 0);

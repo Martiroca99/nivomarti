@@ -74,4 +74,6 @@ assert(transicions.length >= 2 && transicions.every((x) => x === '0'), "la neu e
 // On la imatge no hi arriba no se sap si hi ha neu: al gruix del vol no pot comptar ni com a neu ni com a terra pelat
 const pagina = fs.readFileSync(new URL('../../neu3d.js', import.meta.url), 'utf8');
 assert(/gruixRuta:[^\n]*p\.neu === 'nuvol' \|\| p\.neu === 'passada' \? null/.test(pagina), 'el gruix del vol ha de tractar «passada» com un núvol');
+// La data que es llegeix volant és la de la imatge del lloc on passa la ruta, no la del lloc que es mirava abans (el 26-12-2026, sobre Núria, «15 des.» en lloc de «24 des.»)
+assert(/tram !== V\.tram\) \{ V\.tram = tram; ctx\.dataDe\(p\); \}/.test(llegeix('neu3d-moviment.js')) && /dataDe: \(p\) => revisaRotul\(null, p\)/.test(pagina), 'el vol ha de posar la data del lloc on passa');
 console.log('Mapa 3D en moviment, ' + quants + ' dies i càmera del vol: correcte');

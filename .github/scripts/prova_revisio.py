@@ -79,6 +79,12 @@ def portada(br, base):
         ok(p.evaluate(SOL, [lat, lon]) == 0, 'hores de sol: hi ha color %s de la zona amb dades' % on)
     ok([p.evaluate("([a, d]) => window.elDia(a, d)", x) for x in (['del', '11 gen. 2027'], ['El', '1 de febrer'], ['al', '11/1'], ['el', '15 des.'], ['del', '10 gen.'])]
        == ["de l'11 gen. 2027", "L'1 de febrer", "a l'11/1", 'el 15 des.', 'del 10 gen.'], "l'article davant de l'1 i de l'11 no s'apostrofa bé")
+    dies = [('Imatge del 1 de gener', "Imatge de l'1 de gener"), ('del 11 gen. al 1 febr.', "de l'11 gen. a l'1 febr."), ('El 11 % del terreny', "L'11 % del terreny"),
+            ('és el <b>1 de maig</b>', "és l'<b>1 de maig</b>"), ('per sobre del 1.200 m, el 1r i del 11,5 al 21 %', 'per sobre del 1.200 m, el 1r i del 11,5 al 21 %')]
+    ok([p.evaluate('t => window.elsDies(t)', x) for x, _ in dies] == [y for _, y in dies], "una frase feta amb el dia 1 o l'11 no s'apostrofa bé")
+    p.evaluate("document.documentElement.lang = 'es'")
+    ok(p.evaluate("window.elsDies('Imagen del 11 de enero')") == 'Imagen del 11 de enero', "en castellà no s'ha d'apostrofar res")
+    p.evaluate("document.documentElement.lang = 'ca'")
     # El gruix en marxa: ni la data ni la llegenda de la imatge amagada
     veu = "s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; }"
     p.evaluate("document.getElementById('mapa-cercles').hidden = false")

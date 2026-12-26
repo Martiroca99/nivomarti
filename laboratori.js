@@ -180,7 +180,7 @@
   };
   function F(k) {
     var a = Array.prototype.slice.call(arguments, 1), t = FR[k] && IDI !== 'ca' ? FR[k][IDI === 'es' ? 0 : 1] : k;
-    return t.replace(/\{(\d)\}/g, function (x, i) { return a[i]; });
+    t = t.replace(/\{(\d)\}/g, function (x, i) { return a[i]; }); return window.elsDies ? window.elsDies(t) : t;   // «de l'1 de gener», no «del 1» (comu.js)
   }
   // Text d'una nota: cada frase en un <span> perquè el traductor les trobi senceres
   // Noms fixos (variables i indicadors) traduïts abans de combinar-los amb valors
@@ -1140,7 +1140,7 @@
   var gruixCodi = null;
   function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
     if (!gruixCodi) {
-      gruixCodi = ['xema-mapa.js?v=36', 'gruix.js?v=37'].reduce(function (p, src) {
+      gruixCodi = ['xema-mapa.js?v=36', 'gruix.js?v=38'].reduce(function (p, src) {
         return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
       }, Promise.resolve());
       gruixCodi.catch(function () { gruixCodi = null; });
