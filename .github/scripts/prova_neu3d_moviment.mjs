@@ -76,22 +76,24 @@ const pagina = fs.readFileSync(new URL('../../neu3d.js', import.meta.url), 'utf8
 assert(/gruixRuta:[^\n]*p\.neu === 'nuvol' \|\| p\.neu === 'passada' \? null/.test(pagina), 'el gruix del vol ha de tractar «passada» com un núvol');
 // La data que es llegeix volant és la de la imatge del lloc on passa la ruta, no la del lloc que es mirava abans (el 26-12-2026, sobre Núria, «15 des.» en lloc de «24 des.»)
 assert(/tram !== V\.tram\) \{ V\.tram = tram; ctx\.dataDe\(p\); \}/.test(llegeix('neu3d-moviment.js')) && /dataDe: \(p\) => revisaRotul\(null, p\)/.test(pagina), 'el vol ha de posar la data del lloc on passa');
-// El gruix del vol, amb les mateixes paraules que la fitxa del punt al mateix mapa i que la de la portada quan surten de la mateixa imatge.
+// El gruix del vol, amb les mateixes paraules que la fitxa del punt al mateix mapa i que la de la portada.
 // Fins al 26-12-2026, on la imatge tenia neu i el model en donava menys de 5 cm, la fitxa deia «menys de 5 cm» i el vol, «sense neu», amb
 // el marcador sobre blanc
 globalThis.window = globalThis.window || {};
 const importa = (f) => import(new URL('../../' + f, import.meta.url).href), { textGruix, TXT } = await importa('neu3d-moviment.js'), { filaGruix } = await importa('neu3d-punt.js');
 const gx = llegeix('gruix.js'), ig = gx.indexOf('  function textPunt('), rodo = /  function rodo\(g\).*/.exec(gx);
 assert(ig > 0 && rodo, 'no trobo textPunt o rodo a gruix.js');
-const portada = vm.runInNewContext(rodo[0] + gx.slice(ig, gx.indexOf('\n  }\n', ig) + 4) + '\n(g, vist) => textPunt({ g, vist, p10: 0, p90: 0 }, "total", null, {})', { nf: String, BETA: '', MOTIUS: {}, motiuPunt: () => '' });
+const portada = vm.runInNewContext(rodo[0] + gx.slice(ig, gx.indexOf('\n  }\n', ig) + 4) + '\n(g, vist, neu, passat) => textPunt({ g, vist, p10: 0, p90: 0 }, "total", passat || null, { neu })', { nf: String, BETA: '', MOTIUS: {}, motiuPunt: () => '', dEl: () => '', diaAny: () => '' });
 const VIST = { sense: 0, neu: 1, clapes: 2, nuvol: 3 }, net = (x) => x.replace(/ (o quasi gens|o casi nada|or hardly any)$/, '').toLowerCase();   // VIST: el codi de queVeu(), a gruix.js
+const diu = (html) => /:<\/span> <span>([^<]+)</.exec(html)[1];
+assert.strictEqual(diu(portada(0, 0, 'neu', '2026-12-10')), 'sense neu o quasi gens', 'la neu de la imatge d\'avui no diu res d\'un dia passat');
 for (const g of [0, 5, 9, 10, 12, 13, 47, 140]) {
   for (const [neu, vist] of Object.entries(VIST)) {
     const vol = textGruix(g, neu, TXT.ca), quan = `amb ${g} cm i la imatge «${neu}»`;
-    assert.strictEqual(vol, net(/:<\/span> <span>([^<]+)</.exec(portada(g, vist))[1]), quan + ', el vol i la portada han de dir el mateix');
-    // La fitxa del 3D, també quan el gruix es retalla amb una imatge més vella (vist: 0) que la que es veu
+    // També quan el gruix es retalla amb una imatge més vella (vist: 0) que la que es veu
     for (const v of neu === 'neu' || neu === 'clapes' ? [vist, 0] : [vist]) {
-      assert.strictEqual(vol, net(filaGruix({ g, vist: v, p10: 0, p90: 0 }, { LANG: 'ca', nfL: String, dataL: String }, false, neu).val), quan + ', el vol i la fitxa del punt han de dir el mateix');
+      assert.strictEqual(net(diu(portada(g, v, neu))), vol, quan + ', el vol i la portada han de dir el mateix');
+      assert.strictEqual(net(filaGruix({ g, vist: v, p10: 0, p90: 0 }, { LANG: 'ca', nfL: String, dataL: String }, false, neu).val), vol, quan + ', el vol i la fitxa del punt han de dir el mateix');
     }
   }
 }
