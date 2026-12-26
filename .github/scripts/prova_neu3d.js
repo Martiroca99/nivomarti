@@ -41,6 +41,21 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   est = { data: '2026-12-24' };   // les zones de l'est, amb una imatge més nova que la resta de Catalunya
   assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Est del Pirineu català, Andorra']); }
 
+// ---------- El gruix mesurat, amb números (neu3d-estacions.js) ----------
+// Els mateixos colors, límit d'altitud i lectures que el mapa de la portada: un número diferent en un mapa i a l'altre no pot ser
+{ const x = llegeix('xema-mapa.js'), m = llegeix('neu3d-estacions.js'), c = vm.createContext({});
+  const { colorGruix, estacionsDia, grao, text, ALT_MIN } = vm.runInContext(m.replace(/^export /gm, '') + '\n({ colorGruix, estacionsDia, grao, text, ALT_MIN })', c);
+  const seu = vm.runInNewContext(x.match(/function colorGruix[^\n]+/)[0] + '\ncolorGruix'); for (const g of [0, 0.9, 1, 19, 20, 49, 50, 99, 100, 300]) { assert.strictEqual(colorGruix(g), seu(g), 'color del gruix ' + g); }
+  assert.strictEqual(ALT_MIN, Number(x.match(/ALT_MIN = (\d+)/)[1])); for (const f of ['carrega', 'carregaAndorra', 'carregaVeines', 'fitxa']) { assert(new RegExp('XemaMapa = \\{.*\\b' + f + ': ').test(x), 'xema-mapa.js ja no dona ' + f); }
+  const H = { inici: '2026-11-01', est: { Z2: { n: 'Boí', z: 2540, lat: 42.4, lon: 0.8, g: [5, null, 0], c: [null, null, -5], p: [null, null, 0] }, XX: { n: 'Baixa', z: 1200, lat: 42, lon: 1, g: [9, 9, 9], c: [], p: [] }, 99130010: { n: 'Perafita', z: 2402, lat: 42.4, lon: 1.5, g: [1, 2, 3], c: [0, 1, 1], p: [0, 1, 1] } } };
+  assert.deepStrictEqual(Array.from(estacionsDia(H, '2026-11-03')).map((e) => [e.codi, e.gruix, e.d24, e.andorra]).sort(), [['99130010', 3, 1, true], ['Z2', 0, -5, false]]);
+  assert.deepStrictEqual(Array.from(estacionsDia(H, '2026-11-02'), (e) => e.codi), ['99130010'], 'sense lectura no hi ha número, i mai un zero');
+  assert.strictEqual(estacionsDia(H, '2026-10-30').length + estacionsDia(H, '2027-05-01').length, 0);
+  assert.strictEqual(text({ senseDades: true, gruix: -1 }, String), '–'); assert.strictEqual(text({ gruix: 0 }, String), '0');
+  assert(grao({ codi: 'pastuira', veina: 'icgc' }) < grao({ codi: 'Z2' }) && grao({ codi: 'Z2' }) < grao({ codi: 'q', veina: 'mf' }) && grao({ codi: 'q', veina: 'mf' }) < grao({ codi: 'Z2', senseDades: true }));
+  const i0 = s.indexOf('function interval('), interval = vm.runInNewContext("const dataCat = (d) => ({ a: '15 des.', b: '25 des.', c: '3 gen.' })[d];\n" + s.slice(i0, s.indexOf('\n', i0)) + '\ninterval');
+  assert.deepStrictEqual([interval('a', 'a'), interval('a', 'b'), interval('b', 'c')], ['15 des.', '15–25 des.', '25 des. – 3 gen.']); }
+
 (async () => {
   assert(Math.abs(await altitud(42.519, 2.4564) - FORA) < 1, 'el Canigó (fora de les peces) ha de sortir de les Terrain Tiles');
   const dins = await altitud(42.4262, 2.2329), col = (2.2329 - 0.63) * 3600;
