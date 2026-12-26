@@ -507,7 +507,11 @@ window.marcaImatge = function (dataISO, arrel) {
   try { clau = 'avis-dada:' + new URL('dades/actual.json', document.baseURI).pathname; desat = JSON.parse(localStorage.getItem(clau) || 'null'); } catch (e) {}
   var posa = function (a) {
     var v = window.dataVista || a.data;
-    [].forEach.call(document.querySelectorAll('[data-avis-dada]'), function (el) { window.avisDada(el, v, !!a.est && v === a.data); });
+    [].forEach.call(document.querySelectorAll('[data-avis-dada]'), function (el) {
+      // «nova» (portada): la data que compta és la de la imatge més nova, perquè la frase de dalt ja diu de quin dia és la resta
+      if (el.getAttribute('data-avis-dada') === 'nova') { window.avisDada(el, window.dataAvis || (a.est || a).data); return; }
+      window.avisDada(el, v, !!a.est && v === a.data);
+    });
     return v;
   };
   // Fitxes de cims, estacions i rutes: la data de la dada ja és a la pàgina (window.LLOC)
@@ -526,7 +530,7 @@ window.marcaImatge = function (dataISO, arrel) {
     (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
       if (!a || !a.data) { return; }
       window.dataImatge = a.data; window.marcaImatge(posa(a));
-      try { localStorage.setItem(clau, JSON.stringify({ data: a.data, est: a.est ? 1 : 0 })); } catch (e) {}
+      try { localStorage.setItem(clau, JSON.stringify({ data: a.data, est: a.est ? { data: a.est.data } : null })); } catch (e) {}
     }).catch(function () { /* sense dades: el text de sempre */ });
   };
   // comu.js és al final de la pàgina: això es fa abans del primer dibuix
@@ -583,7 +587,7 @@ function crc32(b, ini, fi) {
 // d'index.html: allà no pot esperar aquest fitxer); mapaDeZona, la capa de neu: la de l'est és la sencera amb aquelles zones canviades
 window.vistaZona = window.vistaZona || function (a, zona) {
   var e = a && a.est, z = e && (e.zones || {})[zona];
-  return z ? Object.assign({}, a, { data: e.data, zones: Object.assign({}, a.zones, e.zones), base: a }) : a;
+  return z ? Object.assign({}, a, { data: z.data || e.data, zones: Object.assign({}, a.zones, e.zones), base: a }) : a;   // z.data: a les altres regions, cada zona pot ser d'un dia (scripts/parcials_regio.py)
 };
 // dades/llocs.json porta tots els llocs amb la imatge de tota l'àrea i, a «est», el que canvia als de les zones de l'est (scripts/llocs.py,
 // amb_est). llocsVista els ajunta: aquells llocs porten la seva data a c.data
@@ -1012,8 +1016,8 @@ window.capaNeu = function (m, op) {
   };
   return grup;
 };
-// Neu de les altres regions (Andorra, Aragó, Catalunya Nord i Arieja) al mapa de la portada, lligada a la capa de neu del
-// Pirineu català. Només es dibuixa: cap xifra de la portada no les compta. gj: dades/regions.geojson, on «neu» diu quines en porten.
+// Neu de les altres regions al mapa de la portada i de cada regió, lligada a la capa de neu de la mateixa pàgina.
+// Només es dibuixa: cap xifra de la pàgina no les compta. gj: dades/regions.geojson, on «neu» diu quines en porten.
 // Si les dades d'una regió no arriben, en queda el contorn. Promesa: les regions dibuixades, [{ nom, href, allaus, geometry, actual }].
 window.neuRegions = function (neu, gj, op) {
   return Promise.all((gj && gj.features || []).filter(function (f) { return f.properties.neu; }).map(function (f) {
@@ -1021,6 +1025,7 @@ window.neuRegions = function (neu, gj, op) {
     return fetch(r.href + 'dades/actual.json').then(function (x) { if (!x.ok) { throw new Error(x.status); } return x.text(); }).then(function (t) {
       var a = JSON.parse(t.replace(/"dades\//g, '"' + r.href + 'dades/')), m = a.mapa;   // els camins són relatius a la regió
       if (!m || !m.capes || !m.limits) { return null; }
+      if (a.est && a.est.mapa) { m = a.est.mapa; }   // les zones de l'est amb una imatge més nova, com a la portada
       neu.afegeix(window.capaNeu(m, L.extend({}, op, { segueix: true })));
       return { nom: r.nom, href: r.href, frase: r.frase, allaus: r.allaus, geometry: f.geometry, actual: a };
     }).catch(function () { return null; });
@@ -4209,7 +4214,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=7'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=8'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

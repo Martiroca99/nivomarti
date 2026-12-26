@@ -4,7 +4,7 @@ name: Prova de fum (errors JS i 404)
 # del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_ahir.py', '.github/scripts/prova_est_web.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_zoom_neu.py', '.github/scripts/prova_canvi_pagina.py', '.github/scripts/prova_foto_dia.py', 'img/foto-dia/llista.json', '.github/scripts/prova_revisio.py', '.github/scripts/prova_gruix_punt.py', '.github/scripts/prova_viirs.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', 'scripts/avisos.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_ahir.py', '.github/scripts/prova_est_web.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_planificador.py', '.github/scripts/prova_zoom_neu.py', '.github/scripts/prova_canvi_pagina.py', '.github/scripts/prova_foto_dia.py', 'img/foto-dia/llista.json', '.github/scripts/prova_revisio.py', '.github/scripts/prova_gruix_punt.py', '.github/scripts/prova_viirs.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', '.github/scripts/prova_parts.py', 'scripts/avisos.py', '.github/workflows/fum.yml']
   workflow_call:          # publica.yml la passa abans de cada publicació, sobre el commit que es publicarà
     inputs:
       ref:
@@ -39,9 +39,15 @@ jobs:
         env:
           FUM_IDIOMA: ${{ matrix.idioma }}
 
+  # Repartida en quatre màquines d'uns 4 minuts cadascuna (en una de sola eren 15). Cada pas diu a quina part va; si en falla una, tota la
+  # feina falla i no es publica. Un pas nou ha d'anar a la part que trigui menys: prova_parts.py comprova que cap no es quedi sense fer
   estats:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [mapa gran i estats, gruix i foto, mòbil i retorn, portada i zones]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -49,46 +55,73 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python3 .github/scripts/prova_parts.py
       - run: bash .github/scripts/navegador.sh
       - name: Perill d'allaus i avisos (graus dobles, butlletí caducat, enllaços)
+        if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_bpa.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_bpa.py; }
       - name: Dades velles, errors de càrrega i pantalla d'entrada
+        if: matrix.part == 'mapa gran i estats'
         run: python3 .github/scripts/prova_estats.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_estats.py; }
       - name: Posició entre temporades
+        if: matrix.part == 'mapa gran i estats'
         run: python3 .github/scripts/prova_posicio.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_posicio.py; }
       - name: Full «Com va l'hivern» de cada zona
+        if: matrix.part == 'mapa gran i estats'
         run: python3 .github/scripts/prova_full_zona.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_full_zona.py; }
       - name: Estat de les dades i registre de correccions
+        if: matrix.part == 'mapa gran i estats'
         run: python3 .github/scripts/prova_correccions.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_correccions.py; }
       - name: Canviar de zona de pressa a la portada
+        if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_canvi_zona.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_canvi_zona.py; }
       - name: Zones de l'est amb una imatge més nova que la del total
+        if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_est_web.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_est_web.py; }
+      - name: Regions amb zones de dies diferents i neu sota els núvols
+        if: matrix.part == 'gruix i foto'
+        run: pip install -q -c requirements.txt pillow && { python3 .github/scripts/prova_parcials_web.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_parcials_web.py; }; }
       - name: «Des d'ahir…» a la portada (canvis reals, cap canvi, sensors i fonts caigudes)
+        if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_ahir.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_ahir.py; }
       - name: «La neu dia a dia» (la imatge de VIIRS del dia triat)
+        if: matrix.part == 'portada i zones'
         run: pip install -q -c requirements.txt numpy && { python3 .github/scripts/prova_viirs.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_viirs.py; }; }
       - name: Errors de la revisió del 24-12-2026 (capes, dates, regions, planificador, CSV)
+        if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_revisio.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_revisio.py; }
       - name: Mapa a pantalla completa al mòbil (els controls no tapen el mapa)
+        if: matrix.part == 'mapa gran i estats'
         run: python3 .github/scripts/prova_mapa_gran.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_mapa_gran.py; }
+      - name: Planificador de rutes, full de sortida i data de cada zona
+        if: matrix.part == 'mòbil i retorn'
+        run: python3 .github/scripts/prova_planificador.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_planificador.py; }
       - name: Zoom al mapa (la neu no balla ni desapareix)
+        if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_zoom_neu.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_zoom_neu.py; }
       - name: Canvi de pàgina al mòbil (sense vel blanc ni salts, pestanya marcada a l'instant)
+        if: matrix.part == 'mòbil i retorn'
         run: python3 .github/scripts/prova_canvi_pagina.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_canvi_pagina.py; }
       - name: Foto del satèl·lit (tot el Pirineu, les dates i la neu que s'amaga i torna)
-        run: python3 .github/scripts/prova_foto_dia.py --web || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_foto_dia.py --web; }
+        if: matrix.part == 'gruix i foto'
+        run: pip install -q -c requirements.txt numpy && { python3 .github/scripts/prova_foto_dia.py --web || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_foto_dia.py --web; }; }
       - name: El gruix d'un punt i d'una ruta, igual al mòbil que a l'ordinador
+        if: matrix.part == 'gruix i foto'
         run: python3 .github/scripts/prova_gruix_punt.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_gruix_punt.py; }
       - name: Talls al mòbil (textos fora de la targeta, botons partits)
+        if: matrix.part == 'mòbil i retorn'
         run: python3 .github/scripts/prova_talls_mobil.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_talls_mobil.py; }
       - name: iPhone de costat (illa i osca) i textos retallats de Safari
+        if: matrix.part == 'mòbil i retorn'
         run: python3 .github/scripts/prova_iphone.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_iphone.py; }
       - name: Enllaços tallats i fitxers GPX a mitges
+        if: matrix.part == 'mòbil i retorn'
         run: python3 .github/scripts/prova_enllacos_tallats.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_enllacos_tallats.py; }
       - name: App sense cobertura i planificador de nit
+        if: matrix.part == 'gruix i foto'
         run: python3 .github/scripts/prova_sense_xarxa.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_sense_xarxa.py; }
       - name: Dades refetes per a qui torna amb la memòria cau d'ahir
+        if: matrix.part == 'mòbil i retorn'
         run: python3 .github/scripts/prova_cau_ahir.py
 
   # Norma del web: tots els textos justificats. A les propostes ja ho mira lectura.yml; aquí, abans de cada publicació
@@ -106,3 +139,5 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
       # Triga uns 3 minuts. El 24-12-2026 es va quedar penjada 17: amb un límit, es torna a provar en lloc d'encallar la publicació
       - run: timeout -k 10 420 node .github/scripts/prova_justificat.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 420 node .github/scripts/prova_justificat.js; }
+      - name: Clima i Laboratori (cada gràfic amb la conclusió a sobre)
+        run: timeout -k 10 180 node .github/scripts/prova_conclusions.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 180 node .github/scripts/prova_conclusions.js; }

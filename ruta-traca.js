@@ -6,7 +6,7 @@
 // l'adreça (#traca=…) i al localStorage: una ruta dibuixada es comparteix amb l'enllaç.
 //
 //   var t = RutaTraca.activa(mapa, { barra: element, worker: 'ruta-encaminador.js?v=3', base: '',
-//                                    altituds: function (llista [[lat, lon]]) -> Promise<[alt|null]>,
+//                                    desnivell: function (punts [{lat, lon}]) -> Promise<{puja, baixa}|null>,
 //                                    analitza: function (punts [{lat, lon}], info) {} });
 //   RutaTraca.desactiva(); RutaTraca.actiu(); RutaTraca.enllac(); RutaTraca.geometria(); RutaTraca.esborra();
 (function () {
@@ -20,7 +20,7 @@
   // ---------- Icones de línia (24 × 24, el traç és el color del text) ----------
   function ic(d) { return '<svg class="ic-linia" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
   var IC = {
-    cami: ic('M5 20c0-4 3-5 6-6s6-3 6-7M5 20h.01M17 4h.01'),
+    cami: ic('M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7M6 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4M18 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4'),
     recte: ic('M5 19 19 5M5 19h.01M19 5h.01'),
     esqui: ic('M4 15l15-9M5 19l15-9M18 4.5l2.5 1.5M19 8.5l2 1.2'),
     peu: ic('M8 21l2-7-3-2 1-5 4 2 3 4M10 7l-3 4M12 14l3 7M12.5 4.5a1.5 1.5 0 1 0 0-.01'),
@@ -38,7 +38,7 @@
   // ---------- Utilitats ----------
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nf(x, d) { d = d || 0; var k = 'ca-ES' + '|' + d, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat('ca-ES', { minimumFractionDigits: d, maximumFractionDigits: d })); return f.format(Number(x)); }
-  function km(m) { return m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2); }
+  function km(m) { return m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2).replace(/0$/, ''); }   // com ruta.js
   function dist(a, b) {
     var r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r;
     return Math.sqrt(x * x + y * y) * 6371000;
@@ -215,7 +215,16 @@
       if (!igual(ab, S)) { desfer.push(ab); if (desfer.length > MAX_DESFER) { desfer.shift(); } refer = []; }
       despres();
     });
-    mk.on('click', function (e) { L.DomEvent.stop(e); sel = mk._rtI; menuPunt(mk._rtI); });
+    mk.on('click', function (e) {
+      L.DomEvent.stop(e);
+      // Amb només l'inici posat, un toc a prop (però no a sobre) és el segon punt: amb el mapa lluny, 44 px són uns quants quilòmetres
+      var oe = e.originalEvent;
+      if (S.p.length === 1 && oe && oe.clientX) {
+        var r = mapa.getContainer().getBoundingClientRect(), q = L.point(oe.clientX - r.left, oe.clientY - r.top);
+        if (q.distanceTo(mapa.latLngToContainerPoint(mk.getLatLng())) > 13) { var ll = mapa.containerPointToLatLng(q); clicMapa({ latlng: ll }); return; }
+      }
+      sel = mk._rtI; menuPunt(mk._rtI);
+    });
     mk.on('add', function () { etiqueta(mk); });
     return mk;
   }
@@ -471,36 +480,19 @@
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { fet('Enllaç copiat'); }, function () { window.prompt('Enllaç de la ruta:', u); });
   }
 
-  // ---------- Desnivell aproximat (relleu de 30 m, si la pàgina dona altituds) ----------
+  // ---------- Desnivell aproximat (relleu de 30 m): el calcula la pàgina, igual que a l'anàlisi (ruta.js) ----------
   function programaDesnivell() {
-    if (!O.altituds) { return; }
+    if (!O.desnivell) { return; }
     clearTimeout(tDesn); tDesn = setTimeout(calculaDesnivell, 350);
   }
   function calculaDesnivell() {
     var g = geometria(), clau = g.length + '|' + (g.length ? g[0].join() + g[g.length - 1].join() : '') + '|' + Math.round(llarg(g));
     if (g.length < 2) { desn = { puja: null, baixa: null, clau: '' }; barra(); return; }
     if (clau === desn.clau) { return; }
-    // mostres cada 30 m (com a molt 3000)
-    var tot = llarg(g), pas = Math.max(30, tot / 3000), m = [g[0]], acum = 0, seg = 0;
-    for (var i = 1; i < g.length; i++) {
-      var a = g[i - 1], b = g[i], d = dist(a, b); if (!d) { continue; }
-      var t = pas - seg;
-      while (t <= d) { var f = t / d; m.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); t += pas; }
-      seg = d - (t - pas); acum += d;
-    }
-    m.push(g[g.length - 1]);
     var n = ++nDesn;
-    Promise.resolve(O.altituds(m)).then(function (alt) {
-      if (n !== nDesn || !alt) { return; }
-      var puja = 0, baixa = 0, ant = null;
-      for (var k = 0; k < alt.length; k++) {
-        var s = 0, c = 0;
-        for (var q = Math.max(0, k - 2); q <= Math.min(alt.length - 1, k + 2); q++) { if (alt[q] != null) { s += alt[q]; c++; } }
-        var v = c ? s / c : null;
-        if (v != null && ant != null) { if (v > ant) { puja += v - ant; } else { baixa += ant - v; } }
-        if (v != null) { ant = v; }
-      }
-      desn = { puja: puja, baixa: baixa, clau: clau }; barra();
+    Promise.resolve(O.desnivell(g.map(function (q) { return { lat: q[0], lon: q[1] }; }))).then(function (d) {
+      if (n !== nDesn || !d) { return; }
+      desn = { puja: d.puja, baixa: d.baixa, clau: clau }; barra();
     }, function () { /* sense relleu: només la distància */ });
   }
 

@@ -59,10 +59,9 @@
     var g = d.s2.global, m = d.modis.global;
     $('x-oa').textContent = num(100 * g.exactitud, 1);
     $('x-kappa').textContent = num(g.kappa, 2);
-    $('x-f1').textContent = num(g.f1, 2);
-    $('x-n').textContent = num(g.n);
-    $('x-est').textContent = num(d.n_estacions);
-    var qualif = g.kappa >= 0.8 ? 'Acord molt bo.' : g.kappa >= 0.6 ? 'Acord bo.' : g.kappa >= 0.4 ? 'Acord moderat.' : 'Acord feble.';
+    $('x-pod').textContent = num(100 * g.pod, 1);
+    $('x-far').textContent = num(100 * g.far, 1);
+    var qualif = g.kappa >= 0.8 ? 'acord molt bo.' : g.kappa >= 0.6 ? 'acord bo.' : g.kappa >= 0.4 ? 'acord moderat.' : 'acord feble.';
     var biaix = g.biaix == null ? '' : g.biaix > 1.1 ? 'Té tendència a veure més neu de la que mesuren les estacions.' :
       g.biaix < 0.9 ? 'Té tendència a veure menys neu de la que mesuren les estacions.' : 'En conjunt, no té tendència ni a sobreestimar ni a subestimar la neu; per franges d\'altitud sí (vegeu el gràfic per altitud).';
     var peces = [
@@ -346,13 +345,37 @@
     $('modis-hiverns').hidden = false;
   }
 
-  function productes(p) {
+  // Les altres regions (cadascuna amb la seva validació, qualitat/valida_andorra.py i valida_regio_franca.py) i el gruix estimat.
+  // Si un fitxer no arriba, la seva fila no surt
+  var REGIONS = [
+    ['andorra', 'Superfície nevada a Andorra', 'estacions del Servei Meteorològic Nacional d\'Andorra'],
+    ['catalunya-nord-arieja', 'Superfície nevada a la Catalunya Nord i l\'Arieja', 'punts de mesura de Météo-France'],
+    ['luchon-navarra', 'Superfície nevada de Luchon al País Basc Nord', 'punts de mesura de Météo-France']
+  ];
+  function altres() {
+    function porta(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    return Promise.all(REGIONS.map(function (r) { return porta(r[0] + '/dades/validacio.json'); }).concat(porta('dades/gruix_v6.json')));
+  }
+  function productes(p, mes) {
     s2ModisProductes(p);
     hivernsModis(p.modis_hiverns);
     var f = [], ce = p.cota_estacions || {}, fi = ce.fiable, rb = ce.r2_baix, ini = ce.inici_20;
     var fu = p.fusio || {}, fm = fu.metode, fc = fu.creuada, hab = (p.habitual || {})["Tota l'àrea"], er = p.erhin;
     function fila(prod, res, prova, conc, beta) {
       f.push('<tr><td class="ajusta">' + esc(prod) + (beta ? ' ' + BETA : '') + '</td><td><b>' + esc(res) + '</b></td><td class="ajusta">' + esc(prova) + '</td><td class="ajusta">' + esc(conc) + '</td></tr>');
+    }
+    REGIONS.forEach(function (r, i) {
+      var v = mes[i], g = v && (v.fiables || v.tots), m = v && v.neu_10cm;
+      if (!g || !m || !m.n) { return; }
+      fila(r[1], num(100 * g.exactitud) + '\u00a0% d\'encert',
+        num(g.n) + ' comparacions amb ' + num(g.estacions) + ' ' + r[2] + '. Kappa ' + num(g.kappa, 2) + '.',
+        'Amb 10\u00a0cm de neu o més, el mapa la veu el ' + num(100 * m.vista / m.n) + '\u00a0% de les vegades.');
+    });
+    fila('Superfície nevada a l\'Aragó i a Navarra', 'Sense comprovar', 'Encara no l\'hem comparat amb cap mesura de terra.', 'El càlcul és el mateix que a les altres regions, però l\'encert allà no el sabem.');
+    var pg = (mes[REGIONS.length] || {}).prova;
+    if (pg) {
+      fila('Gruix de neu estimat', num(pg.error) + '\u00a0cm d\'error mitjà', num(pg.estacions) + ' estacions, amagant-les una per una, en ' + num(pg.hiverns) + ' hiverns que no s\'havien fet servir per ajustar-lo. El gruix mitjà hi era de ' + num(pg.gruix_mitja) + '\u00a0cm.',
+        'És una orientació: en un punt concret n\'hi pot haver molta més o molta menys.', true);
     }
     if (fi) {
       fila('Cota de neu (50\u00a0%)', num(fi.encert) + '\u00a0% d\'encert',
@@ -391,7 +414,7 @@
     $('t-productes').querySelector('tbody').innerHTML = f.join('') || '<tr><td colspan="4">–</td></tr>';
   }
   fetch('dades/validacio_productes.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
-    .then(productes).catch(function () { $('t-productes').querySelector('tbody').innerHTML = '<tr><td colspan="4">–</td></tr>'; })
+    .then(function (p) { return altres().then(function (m) { productes(p, m); }); }).catch(function () { $('t-productes').querySelector('tbody').innerHTML = '<tr><td colspan="4">–</td></tr>'; })
     .then(carregat);
 
   // Recàlcul setmanal fora d'Earth Engine (dades/recalcul.json, qualitat/recalcul). Sense dades, el bloc no surt

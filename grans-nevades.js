@@ -35,7 +35,7 @@
       tit: 'Des del 2000, MODIS ha vist {0} grans nevades i {1} fusions ràpides al Pirineu català. La més gran: {2}, +{3}\u00a0km². {4}', ultima: 'L\'última: {0} ({1}).',
       error: 'No s\'ha pogut carregar el catàleg de nevades.', tots: 'Tot el Pirineu català', tipus: 'Tipus d\'episodi', curs: '{0} (en curs)',
       val: 'Validació amb les estacions de neu de la XEMA (≥\u00a0{0}\u00a0m, {1}–{2}): el {3}\u00a0% de les {4} nevades del catàleg van deixar ≥\u00a0{5}\u00a0cm de neu nova en alguna estació de les zones afectades; en 3 dies qualssevol sense episodi, això passa el {6}\u00a0% de les vegades. A l\'inrevés, el catàleg recull el {7}\u00a0% de les nevades de ≥\u00a0{8}\u00a0cm de les estacions: les que cauen sobre neu vella no fan créixer la superfície nevada i no hi surten. Per això és BETA.',
-      regpeu: 'En conjunt, des del 2000: {0}\u00a0% dels km² guanyats amb nevades per l\'oest, {1}\u00a0% per l\'est, {2}\u00a0% generals i {3}\u00a0% locals. MODIS, context.',
+      regpeu: 'Des del 2000, el {2}\u00a0% dels km² guanyats són de nevades generals; el {0}\u00a0%, de nevades per l\'oest; el {1}\u00a0%, per l\'est, i el {3}\u00a0%, locals.',
       graf: 'Per temporada i data: {0} grans nevades i {1} fusions ràpides (MODIS, km²). Les més grans: {2}.', y: 'Temporada', pct: '% dels km² guanyats' },
     es: { atlantica: 'Por el oeste', mediterrania: 'Por el este', general: 'General', local: 'Local', fusio: 'Fusión rápida',
       atlantica_l: 'sobre todo en el oeste (Arán y Ribagorçana)', mediterrania_l: 'sobre todo en el este (Ter-Freser y Perafita)',
@@ -50,7 +50,7 @@
       tit: 'Desde 2000, MODIS ha visto {0} grandes nevadas y {1} fusiones rápidas en el Pirineo catalán. La mayor: {2}, +{3}\u00a0km². {4}', ultima: 'La última: {0} ({1}).',
       error: 'No se ha podido cargar el catálogo de nevadas.', tots: 'Todo el Pirineo catalán', tipus: 'Tipo de episodio', curs: '{0} (en curso)',
       val: 'Validación con las estaciones de nieve de la XEMA (≥\u00a0{0}\u00a0m, {1}–{2}): el {3}\u00a0% de las {4} nevadas del catálogo dejaron ≥\u00a0{5}\u00a0cm de nieve nueva en alguna estación de las zonas afectadas; en 3 días cualesquiera sin episodio, eso ocurre el {6}\u00a0% de las veces. A la inversa, el catálogo recoge el {7}\u00a0% de las nevadas de ≥\u00a0{8}\u00a0cm de las estaciones: las que caen sobre nieve vieja no hacen crecer la superficie nevada y no salen. Por eso es BETA.',
-      regpeu: 'En conjunto, desde 2000: {0}\u00a0% de los km² ganados con nevadas por el oeste, {1}\u00a0% por el este, {2}\u00a0% generales y {3}\u00a0% locales. MODIS, contexto.',
+      regpeu: 'Desde 2000, el {2}\u00a0% de los km² ganados son de nevadas generales; el {0}\u00a0%, de nevadas por el oeste; el {1}\u00a0%, por el este, y el {3}\u00a0%, locales.',
       graf: 'Por temporada y fecha: {0} grandes nevadas y {1} fusiones rápidas (MODIS, km²). Las mayores: {2}.', y: 'Temporada', pct: '% de los km² ganados' },
     en: { atlantica: 'In the west', mediterrania: 'In the east', general: 'Widespread', local: 'Local', fusio: 'Rapid melt',
       atlantica_l: 'mostly in the west (Aran and Ribagorçana)', mediterrania_l: 'mostly in the east (Ter-Freser and Perafita)',
@@ -65,7 +65,7 @@
       tit: 'Since 2000, MODIS has seen {0} major snowfalls and {1} rapid melts in the Catalan Pyrenees. The largest: {2}, +{3}\u00a0km². {4}', ultima: 'The latest: {0} ({1}).',
       error: 'The snowfall catalogue could not be loaded.', tots: 'All the Catalan Pyrenees', tipus: 'Type of episode', curs: '{0} (in progress)',
       val: 'Validation with the XEMA snow stations (≥\u00a0{0}\u00a0m, {1}–{2}): {3}\u00a0% of the {4} snowfalls in the catalogue brought ≥\u00a0{5}\u00a0cm of new snow to at least one station in the affected zones; in random 3-day periods without an episode, this happens {6}\u00a0% of the time. The other way round, the catalogue picks up {7}\u00a0% of the station snowfalls of ≥\u00a0{8}\u00a0cm: those falling on old snow do not make the snow-covered area grow and do not appear. That is why it is BETA.',
-      regpeu: 'Overall, since 2000: {0}\u00a0% of the km² gained with snowfalls in the west, {1}\u00a0% in the east, {2}\u00a0% widespread and {3}\u00a0% local. MODIS, context.',
+      regpeu: 'Since 2000, {2}\u00a0% of the km² gained came from widespread snowfalls, {0}\u00a0% from snowfalls in the west, {1}\u00a0% in the east and {3}\u00a0% local.',
       graf: 'By season and date: {0} major snowfalls and {1} rapid melts (MODIS, km²). The largest: {2}.', y: 'Season', pct: '% of km² gained' }
   };
   var L = T[LANG] || T.ca;
@@ -209,13 +209,13 @@
         plugins: { legend: { display: true, position: 'bottom', labels: { color: tc, boxWidth: 12, boxHeight: 12 } },
           tooltip: { callbacks: { label: function (it) { return it.dataset.label + ': ' + nf(it.raw) + '\u00a0%'; } } } },
         scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, font: { size: 11 }, maxRotation: 90, minRotation: 60, autoSkip: false,
-                    // al mòbil, 27 temporades d'11 px se sobreposarien: una sí i una no, comptant des de l'última
-                    callback: function (v, i, t) { return estret && (t.length - 1 - i) % 2 ? '' : this.getLabelForValue(v); } } },
+                    // al mòbil, 27 temporades d'11 px se sobreposarien: una sí i una no, comptant des de l'última. «(en curs)» allargava tot l'eix: surt en tocar la barra
+                    callback: function (v, i, t) { return estret && (t.length - 1 - i) % 2 ? '' : this.getLabelForValue(v).split(' ')[0]; } } },
                   y: { stacked: true, min: 0, max: 100, grid: { color: gr }, title: { display: !estret, text: L.pct, color: tc }, ticks: { color: tc, callback: function (v) { return v + '\u00a0%'; } } } }
       }
     });
     $('gn-graf').setAttribute('translate', 'no'); $('gn-reg').setAttribute('translate', 'no');
-    // Peu: el total de totes les temporades
+    // Conclusió, damunt del gràfic: el total de totes les temporades
     var tot = { atlantica: 0, mediterrania: 0, general: 0, local: 0 }, s = 0;
     D.episodis.forEach(function (e) { if (e.tipus === 'nevada') { tot[e.classe] += e.km2; s += e.km2; } });
     if (s) {

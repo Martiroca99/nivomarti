@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=bc300029"></script>
+  <script src="i18n/en.js?v=fcf5eebb"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -33,12 +33,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=248223aa">
+  <link rel="stylesheet" href="estil.min.css?v=88cff557">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
-  <link rel="stylesheet" href="dades.css?v=35">
+  <link rel="stylesheet" href="dades.css?v=36">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/validacio.html#pagina", "url": "https://laneuenxifres.cat/en/validacio.html", "name": "Validation", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/validacio.html#molla"}, "description": "Validation of satellite-detected snow (Sentinel-2 and MODIS) against snow depth measured at XEMA weather stations: accuracy, kappa, F1, errors and limitations.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/validacio_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Validation", "item": "https://laneuenxifres.cat/en/validacio.html"}]}]}</script>
@@ -594,11 +594,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="v-veredicte espera" id="v-veredicte">Calculating…</p>
 
   <div class="xifres revela" aria-label="Main results" data-xifres>
-    <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">overall accuracy (Sentinel-2)</span></div>
-    <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">Cohen's kappa</span></div>
-    <div class="xifra"><span class="valor" id="x-f1">–</span><span class="etiqueta">F1 of the snow class</span></div>
-    <div class="xifra"><span class="valor" id="x-n">–</span><span class="etiqueta">cloud-free satellite-station pairs</span></div>
-    <div class="xifra"><span class="valor" id="x-est">–</span><span class="etiqueta">XEMA stations</span></div>
+    <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">correct: satellite and station say the same</span></div>
+    <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">kappa: 0 is agreement by chance and 1, perfect agreement</span></div>
+    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">detection: days with snow at the station when the satellite sees it</span></div>
+    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">false alarms: days the satellite says snow and the station has none</span></div>
   </div>
 
   <h2 id="metode">How it was done</h2>
@@ -709,10 +708,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="estacions">By station</h2>
   <p>Each station is a point, while the satellite sees a pixel. If a station has many errors, it may be the satellite's fault, but it may also be because the sensor sits where wind strips or piles up snow, unlike the surrounding terrain.</p>
+  <details class="plec plec-mobil" id="t-estacions-plec"><summary>The figures for each station</summary>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-estacions">
     <thead><tr><th>Station</th><th class="n">Altitude</th><th class="n">S2 pairs</th><th class="n">Snow days</th><th class="n">S2 accuracy</th><th class="n">S2 kappa</th><th class="n">S2 detection</th><th class="n">S2 false alarm</th><th class="n">MODIS accuracy</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  </details>
+  <script>(function(){var d=document.getElementById('t-estacions-plec'),m=window.matchMedia('(min-width:701px)');function f(){if(m.matches){d.open=true;}}f();if(m.addEventListener){m.addEventListener('change',f);}})();</script>
   <p class="nota-grafic">Stations marked * are outside the website study area, but in the Pyrenees. Kappa cannot be computed reliably with few pairs or when almost all days are the same (all snow or all snow-free).</p>
 
   <details class="plec"><summary>More details</summary>
@@ -727,7 +729,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h2 id="productes">The other figures on the site</h2>
-  <p>With the same stations and the data the site already stores (without reprocessing images), we also check the figures derived from the snow map. Those that do not come out well enough remain marked <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>.</p>
+  <p>These figures are also checked against stations: Meteocat's or, in the other regions, the local ones. Those that do not come out well enough remain marked <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>.</p>
   <div class="taula-wrap"><table class="taula taula-estat" id="t-productes">
     <thead><tr><th>Product</th><th>Result</th><th>Test</th><th>What we conclude</th></tr></thead>
     <tbody><tr><td colspan="4" class="carregant">Loading…</td></tr></tbody>
@@ -739,7 +741,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div id="recalcul-bloc" hidden>
   <h3 id="recalcul">The same snow, calculated another way</h3>
   <p>Every week we recalculate one clear image outside Google Earth Engine, with different software, and publish the difference.</p>
-  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li></ul>
+  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li><li>It is also the software behind the figures for Andorra, Aragon and the other regions, and for the eastern zones when they have a newer image (<a href="en/com-funciona.html#est">how it works</a>).</li></ul>
   <details class="plec"><summary>Difference by zone and day</summary>
   <p class="nota-grafic">Snow-covered area, in km². In brackets, the difference from the website in percentage points of snow cover.</p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul">
@@ -795,9 +797,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=209"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=211"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=37" defer></script>
+<script src="validacio.js?v=38" defer></script>
 </body>
 </html>

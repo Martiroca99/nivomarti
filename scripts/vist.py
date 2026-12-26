@@ -23,6 +23,7 @@ import numpy as np
 from PIL import Image
 
 import neu_punt as np_
+import omple
 
 ARREL = np_.ARREL
 F_PNG = os.path.join(np_.DIR, 'vist.png')
@@ -34,12 +35,13 @@ MAI = 255
 
 def classes(ruta, mida):
     """0 sense neu, 1 neu, 2 clapes, 255 no vist, al centre de cada píxel de la graella."""
-    a = np.asarray(Image.open(ruta).convert('RGBA'))
+    a = np.asarray(omple.sense_omple(Image.open(ruta)).convert('RGBA'))
     W, H = mida
     h, w = a.shape[:2]
     a = a[((np.arange(H) + 0.5) * h / H).astype(int)][:, ((np.arange(W) + 0.5) * w / W).astype(int)].astype(np.int16)
     c = np.zeros((H, W), dtype=np.uint8)
     c[(a[..., 0] > 200) & (a[..., 1] > 170) & (a[..., 2] < 90) & (a[..., 3] > 0)] = MAI
+    c[(a[..., :3] == omple.FORA).all(-1) & (a[..., 3] > 0)] = MAI      # on la imatge no arriba
     for k, rgb in ((1, np_.NEU_RGB), (2, CLAPES_RGB)):
         c[(a[..., 0] == rgb[0]) & (a[..., 1] == rgb[1]) & (a[..., 2] == rgb[2]) & (a[..., 3] > 127)] = k
     return c

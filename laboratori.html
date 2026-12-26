@@ -29,8 +29,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=248223aa">
-  <link rel="stylesheet" href="dades.css?v=35">
+  <link rel="stylesheet" href="estil.min.css?v=88cff557">
+  <link rel="stylesheet" href="dades.css?v=36">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/laboratori.html#pagina", "url": "https://laneuenxifres.cat/laboratori.html", "name": "Laboratori de dades", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/laboratori.html#molla"}, "description": "Compara la neu del Pirineu de Catalunya com vulguis: superposa zones, temporades i fonts (Sentinel-2, estacions XEMA, MODIS i ERA5-Land), busca temporades semblants i descarrega el gràfic o les dades.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/laboratori.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/laboratori.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Laboratori de dades", "item": "https://laneuenxifres.cat/laboratori.html"}]}]}</script>
@@ -578,7 +578,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="laboratori">
-  <p class="intro-clima">Creua les dades del web com vulguis: tria què vols veure, de quina zona i de quina temporada, i compara-ho. Tot es calcula al teu navegador amb les mateixes dades que la resta de pàgines, sense fer cap càlcul nou al satèl·lit.</p>
+  <p class="intro-clima">Tria què vols veure, de quina zona i de quina temporada, i compara-ho. Són les mateixes dades que a la resta del web.</p>
   <div class="xips lab-modes" id="lab-modes" role="group" aria-label="Mode del laboratori">
     <button type="button" class="xip" style="--c: var(--neu)" data-mode="s" aria-pressed="true">Sèries dia a dia</button>
     <button type="button" class="xip" style="--c: var(--neu)" data-mode="g" aria-pressed="false">Gruix per cota</button>
@@ -598,7 +598,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label><input type="checkbox" id="s-habitual"> Mostra l'habitual</label>
           <label><input type="checkbox" id="s-dif"> Diferència amb l'habitual</label>
         </div>
-        <p class="lab-veredicte" id="s-titol"></p>
+        <p class="lab-veredicte" id="s-frase"></p>
+        <p class="lab-sub lab-titol" id="s-titol"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-s"></canvas><div class="sense-dades" id="s-buit" hidden><span id="s-buit-t">Carregant…</span></div></div>
         <p class="nota-grafic" id="s-nota"></p>
         <div class="lab-accions" data-mode="s"></div>
@@ -650,6 +651,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label>Eix horitzontal: <select id="t-x"></select></label>
           <label>Zona: <select id="t-zona"></select></label>
         </div>
+        <p class="lab-veredicte" id="t-veredicte"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-t"></canvas><div class="sense-dades" id="t-buit" hidden><span id="t-buit-t">Carregant…</span></div></div>
         <p class="nota-grafic" id="t-nota"></p>
         <div class="lab-accions" data-mode="t"></div>
@@ -722,12 +724,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=209"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=211"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=4" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="laboratori.js?v=81" defer></script>
+<script src="laboratori.js?v=85" defer></script>
 </body>
 </html>

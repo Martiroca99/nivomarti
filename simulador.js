@@ -119,7 +119,8 @@
   function creaMapa() {
     var el = $('sim-mapa'); el.innerHTML = '';
     mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
-    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
+    if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // creat abans de DOMContentLoaded, comu.js no el veu: al mòbil quedava sense ⤢ i es movia amb un dit
+    var topo = new window.TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones); }   // fora de les zones, vel gris (comu.js)
     if (window.opcioOrto) { window.opcioOrto(mapa, topo); }   // topogràfic o ortofoto (comu.js)
     capa = new CapaCanvas('', H.limits, { canvas: cv, className: 'sim-capa', attribution: window.credit('dem') }).addTo(mapa);
@@ -211,8 +212,8 @@
       $('sim-obs').textContent = '–'; $('sim-obs-d').textContent = '';
     }
     var b = $('sim-avui');
-    b.disabled = !(o && o.cota);
-    b.title = o && o.cota ? 'Posa la cota que va veure el satèl·lit ' + dEl('el', dataCat(a.data)) : a ? dEl('El', dataCat(a.data)) + ' la neu no cobria prou terreny per calcular-ne la cota' : '';
+    b.hidden = !(o && o.cota);   // sense cota calculable no hi ha res per posar: «Segons el satèl·lit» ja ho diu
+    b.title = b.hidden ? '' : 'Posa la cota que va veure el satèl·lit ' + dEl('el', dataCat(a.data));
     hipso();
   }
 
@@ -234,7 +235,7 @@
     fr.forEach(function (x) { if (x.tot > max) { max = x.tot; } });
     var W = Math.max(300, $('sim-hipso').clientWidth || 640), Hh = 190, ml = 8, mb = 26, mt = 12, bw = (W - ml * 2) / fr.length;
     var col = f ? '#5aa2ff' : '#1f6feb', gris = f ? 'rgba(154,171,194,.28)' : 'rgba(91,100,117,.2)', txt = f ? '#9aabc2' : '#5b6475', ta = f ? '#ffb46b' : '#c2410c';
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '">', cada = bw < 22 ? 1000 : 500;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '">', cada = bw * 5 < 52 ? 1000 : 500;
     fr.forEach(function (x, k) {
       var hx = (Hh - mb - mt) * x.tot / max, hn = (Hh - mb - mt) * x.neu / max, X = ml + k * bw;
       svg += '<g><title>' + nf(x.alt) + '–' + nf(x.alt + 100) + '\u00a0m: ' + km2(x.tot) + '\u00a0km², ' + km2(x.neu) + '\u00a0km² nevats</title>' +

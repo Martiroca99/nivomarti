@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=11df4422"></script>
+  <script src="i18n/es.js?v=81c20cd7"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
@@ -33,12 +33,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=248223aa">
+  <link rel="stylesheet" href="estil.min.css?v=88cff557">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
-  <link rel="stylesheet" href="dades.css?v=35">
+  <link rel="stylesheet" href="dades.css?v=36">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/validacio.html#pagina", "url": "https://laneuenxifres.cat/es/validacio.html", "name": "Validación", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/validacio.html#molla"}, "description": "Validación de la nieve detectada por satélite (Sentinel-2 y MODIS) con el espesor de nieve medido en las estaciones de la XEMA: exactitud, kappa, F1, errores y limitaciones.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/validacio_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Validación", "item": "https://laneuenxifres.cat/es/validacio.html"}]}]}</script>
@@ -594,11 +594,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="v-veredicte espera" id="v-veredicte">Calculando…</p>
 
   <div class="xifres revela" aria-label="Resultados principales" data-xifres>
-    <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">exactitud global (Sentinel-2)</span></div>
-    <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">índice kappa de Cohen</span></div>
-    <div class="xifra"><span class="valor" id="x-f1">–</span><span class="etiqueta">F1 de la clase nieve</span></div>
-    <div class="xifra"><span class="valor" id="x-n">–</span><span class="etiqueta">parejas satélite-estación sin nubes</span></div>
-    <div class="xifra"><span class="valor" id="x-est">–</span><span class="etiqueta">estaciones de la XEMA</span></div>
+    <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">de acierto: el satélite y la estación dicen lo mismo</span></div>
+    <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">de kappa: 0 es acertar por azar y 1, el acuerdo perfecto</span></div>
+    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">de detección: días con nieve en la estación en que el satélite la ve</span></div>
+    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">de falsa alarma: días que el satélite dice nieve y la estación no tiene</span></div>
   </div>
 
   <h2 id="metode">Cómo se ha hecho</h2>
@@ -709,10 +708,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="estacions">Por estación</h2>
   <p>Cada estación es un punto, y el satélite ve un píxel. Si una estación tiene muchos errores puede ser por el satélite, pero también porque el sensor está en un lugar donde el viento quita o acumula la nieve, distinto del terreno de alrededor.</p>
+  <details class="plec plec-mobil" id="t-estacions-plec"><summary>Las cifras de cada estación</summary>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-estacions">
     <thead><tr><th>Estación</th><th class="n">Altitud</th><th class="n">Parejas S2</th><th class="n">Días con nieve</th><th class="n">Exactitud S2</th><th class="n">Kappa S2</th><th class="n">Detección S2</th><th class="n">Falsa alarma S2</th><th class="n">Exactitud MODIS</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  </details>
+  <script>(function(){var d=document.getElementById('t-estacions-plec'),m=window.matchMedia('(min-width:701px)');function f(){if(m.matches){d.open=true;}}f();if(m.addEventListener){m.addEventListener('change',f);}})();</script>
   <p class="nota-grafic">Las estaciones marcadas con * están fuera del área de estudio de la web, pero en el Pirineo. La kappa no se puede calcular bien con pocas parejas o si casi todos los días son iguales (todo nieve o todo sin nieve).</p>
 
   <details class="plec"><summary>Más detalles</summary>
@@ -727,7 +729,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h2 id="productes">Las otras cifras de la web</h2>
-  <p>Con las mismas estaciones y los datos que la web ya tiene guardados (sin volver a procesar imágenes), comprobamos también las cifras que se calculan a partir del mapa de nieve. Las que no salen lo bastante bien siguen marcadas como <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>.</p>
+  <p>Estas cifras también se comprueban con estaciones: las del Meteocat o, en las otras regiones, las de cada lugar. Las que no salen lo bastante bien siguen marcadas como <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>.</p>
   <div class="taula-wrap"><table class="taula taula-estat" id="t-productes">
     <thead><tr><th>Producto</th><th>Resultado</th><th>Prueba</th><th>Qué concluimos</th></tr></thead>
     <tbody><tr><td colspan="4" class="carregant">Cargando…</td></tr></tbody>
@@ -739,7 +741,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div id="recalcul-bloc" hidden>
   <h3 id="recalcul">La misma nieve, calculada por otra vía</h3>
   <p>Cada semana volvemos a calcular una imagen despejada fuera de Google Earth Engine, con otro programa, y publicamos la diferencia.</p>
-  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li></ul>
+  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li><li>Es también el programa que da las cifras de Andorra, Aragón y las otras regiones, y las de las zonas del este cuando tienen una imagen más reciente (<a href="es/com-funciona.html#est">cómo funciona</a>).</li></ul>
   <details class="plec"><summary>Diferencia por zona y día</summary>
   <p class="nota-grafic">Superficie nevada, en km². Entre paréntesis, la diferencia con la web en puntos de porcentaje nevado.</p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul">
@@ -795,9 +797,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=209"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=211"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=37" defer></script>
+<script src="validacio.js?v=38" defer></script>
 </body>
 </html>

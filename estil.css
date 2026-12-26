@@ -1407,6 +1407,18 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .ruta-llegenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: .82rem; color: var(--suau); }
 .ruta-llegenda i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 .ruta-llegenda i.fr { height: 10px; background: rgba(225,29,72,.3); }
+.ruta-llegenda i.q { width: 11px; height: 11px; }
+.ruta-ll-mapa { margin: 8px 0 14px; }
+.ruta-ll-pend { display: inline-flex; flex-wrap: wrap; gap: 6px 10px; }
+#ruta-res .ruta-llegenda [hidden], #ruta-exemple[hidden] { display: none; }
+/* Mòbils estrets: «4 h 15 min» no hi cabia i la segona columna sortia de la targeta */
+@media (max-width: 370px) { #ruta-res .estat { grid-template-columns: repeat(2, minmax(0, 1fr)); } #ruta-res .estat .xifra { padding-inline: 12px; } #ruta-res .estat .xifra .valor { font-size: 5.8vw; } }
+@media (max-width: 430px) { #s-xifres .estat { grid-template-columns: repeat(2, minmax(0, 1fr)); } #s-xifres .estat .xifra { padding-inline: 12px; } #s-xifres .estat .xifra .valor { font-size: 5.8vw; } }
+/* Trams de 30° o més: el número de la llista, a l'inici del tram */
+.ruta-num { display: grid; place-items: center; }
+.ruta-num span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; background: #b45309; color: #fff; font: 700 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,.35); box-sizing: border-box; }
+.ruta-num.amb-neu span { background: #e11d48; }
+.ruta-num.nd span { background: #64748b; }
 .ruta-gruix { margin-top: 18px; }
 .ruta-gruix h4 { margin: 0 0 6px; font-size: 1rem; }
 .grafic .ruta-gruix p { margin: 0 0 8px; font-size: .9rem; color: var(--suau); }
@@ -3051,6 +3063,9 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .ll-botons .v3d-obre[download] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 17v2.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V17'/%3E%3C/svg%3E"); }
 .ll-botons .v3d-obre[href*="gpx="], .ll-botons .v3d-obre[href*="rutes/"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='18' r='2.2'/%3E%3Ccircle cx='18' cy='5.5' r='2.2'/%3E%3Cpath d='M8.2 18h7.3a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5h7.3'/%3E%3C/svg%3E"); }
 .ll-botons .v3d-obre[href*="cims/"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
+.ll-botons .v3d-obre[data-gpx-neu] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 17v2.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V17'/%3E%3C/svg%3E"); }
+.ll-botons .v3d-obre[href*="meteo.cat/prediccio"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5v1.5M3.6 4.6l1 1M15.4 4.6l-1 1M2 10h1.5M12.6 8.2A4 4 0 0 0 5.3 11.5'/%3E%3Cpath d='M16.5 20.5h-9a4 4 0 1 1 1-7.9 5 5 0 0 1 9.4 1.8 3.1 3.1 0 0 1-1.4 6.1z'/%3E%3C/svg%3E"); }
+.ll-botons .v3d-obre.b-web { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11.5L12 4l9 7.5M5.5 9.5v10.5h13V9.5M10 20v-6h4v6'/%3E%3C/svg%3E"); }
 .ll-botons .v3d-obre.tg-obre { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7.5h3l1.5-2h7l1.5 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E"); }
 .ll-sortir .ll-ic { width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (prefers-reduced-motion: reduce) { .ll-botons .v3d-obre:hover { transform: none; } }
@@ -4023,6 +4038,8 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 4.2L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9.5v4M12 17.2v.01'/%3E%3C/svg%3E") center / contain no-repeat; }
 :root[data-tema="fosc"] .carregant.error::before { background: #f0a53a; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .carregant.error::before { background: #f0a53a; } }
+.rt-cursor circle { fill: #fff; stroke: #0b1d33; stroke-width: 3; }
+.rt-perfil .rt-cursor line { stroke-dasharray: none; }
 .rt-perfil .rt-calca-ic { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Avisa'm al mòbil (crònica): interruptors dels avisos generals i del racó + avís de prova */
 .av-panell { margin: .7rem 0 1.2rem; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); overflow: hidden; }

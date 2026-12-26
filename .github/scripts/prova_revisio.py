@@ -9,6 +9,7 @@
   - el planificador no diu «continuada» si més amunt torna a faltar neu;
   - «D'on surt aquesta xifra» diu el model del terreny de cada pàgina;
   - «Estat actual», a les pàgines d'altres regions, es queda a la regió;
+  - el mapa de cada regió dibuixa la neu de les veïnes, amb la data, i no té cap botó a sobre; al mòbil, selector, botons i titular sencers;
   - Hidrologia avisa si no arriben les zones del mapa;
   - sense cota de neu, els 3.100 m del sostre del gràfic no es diuen enlloc (ⓘ de la capçalera, globus, text del gràfic i CSV);
   - els km² de «Les grans nevades» d'aquesta temporada són els de la sèrie que dibuixa Clima;
@@ -26,7 +27,6 @@ import os
 import re
 import sys
 import threading
-import time
 
 from playwright.sync_api import sync_playwright
 
@@ -235,36 +235,76 @@ def regions(br, base):
     p.close()
 
 
-# Una estació de cada racó on el botó «Pirineu català» podria caure, amb dades d'ara: (regió, nom, latitud, longitud)
-VEINES = [('luchon-navarra', n, a, o) for n, a, o in (('Le Mourtis', 42.911, .766), ('Superbagnères', 42.7705, .5763), ('Loudervielle', 42.802, .443), ('Val Louron', 42.7912, .388), ('Nistos', 42.94, .45), ('La Mongie', 42.909, .172))] \
-    + [('catalunya-nord-arieja', n, a, o) for n, a, o in (('Guzet', 42.787, 1.30), ('Ax · Saquet', 42.6742, 1.7913))] + [('', 'Cerler', 42.55, .55), ('', "Port Ainé", 42.42, 1.21)]
+REGIONS = ('andorra', 'arago', 'luchon-navarra', 'catalunya-nord-arieja')
+# Línies del titular que no són l'última, i quina part de l'amplada omplen sense justificar-les
+TITULAR = """() => {
+  const b = document.querySelector('#resposta-curta .rc-v'), cs = getComputedStyle(b), x = document.createElement('canvas').getContext('2d'), r = document.createRange();
+  x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  const t = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), linies = {};
+  for (let n; (n = t.nextNode());) { for (const m of n.data.matchAll(/\\S+/g)) { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const y = Math.round(r.getBoundingClientRect().top); (linies[y] = linies[y] || []).push(m[0]); } }
+  const l = Object.keys(linies).map(Number).sort((a, b) => a - b).map(y => linies[y].join(' '));
+  return [l.slice(0, -1).map(q => x.measureText(q).width / b.clientWidth), l];
+}"""
 
 
-def boto_catala(br, base):
-    """Al mapa d'una regió, el botó «Pirineu català» es llegeix sencer i no tapa cap estació de la regió (26-XII-2026: a la de
-    Luchon a Navarra, els números de cinc estacions li quedaven a sobre)."""
-    ara = int(time.time())
-    cos = json.dumps({'quan': ara, 'estacions': [{'codi': 'mf%d' % i, 'nom': n, 'alt': 1700, 'lat': a, 'lon': o, 'font': 'mf', 'manual': True, 'gruix': [[ara - 7200, 50]]} for i, (_, n, a, o) in enumerate(VEINES)]})
-    for r in ('luchon-navarra', 'catalunya-nord-arieja'):
-        for mida in ((320, 640), (390, 844), (1440, 900)):
-            p = pagina(br, base, r + '/index.html', mida, {'**/veines-ara/estacions.json*': lambda x: x.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=cos)})
+def mapa_regions(br, base):
+    """El mapa de cada regió és com el de la portada: la neu de totes les veïnes amb la data de cada imatge, i res a sobre (26-XII-2026: el botó
+    blau «Pirineu català» tapava estacions i les veïnes hi sortien sense neu). Al mòbil, el selector de zona es llegeix sencer, els botons
+    omplen la fila i el titular no té forats."""
+    for r in REGIONS:
+        for idioma, mida in (('', (320, 640)), ('es/', (390, 844)), ('en/', (1440, 900))):
+            on = '%s%s %d px' % (idioma, r, mida[0])
+            p = pagina(br, base, idioma + r + '/index.html', mida)
             p.evaluate("document.getElementById('mapa-neu').scrollIntoView({block: 'center'})")
             try:
-                p.wait_for_function("document.querySelector('#mapa-int .regio-nom a') && [...document.querySelectorAll('#mapa-int .leaflet-marker-icon')].some(e => /^50/.test(e.textContent.trim()))", timeout=30000)
+                p.wait_for_function("window.regionsNeu && document.querySelector('#resposta-curta .rc-v')", timeout=30000)
             except Exception:
-                problemes.append('%s %d px: no surten el botó «Pirineu català» i les estacions' % (r, mida[0]))
+                problemes.append('%s: el mapa no dibuixa la neu de les regions veïnes' % on)
                 p.close()
                 continue
-            p.wait_for_timeout(1200)
-            sobre, tapades = p.evaluate("""() => {
-              const a = document.querySelector('#mapa-int .regio-nom a'), b = a.getBoundingClientRect();
-              const mig = [.06, .2, .35, .5, .65, .8, .94].every(x => a.contains(document.elementFromPoint(b.left + b.width * x, b.top + b.height / 2)));
-              return [mig, [...document.querySelectorAll('#mapa-int .leaflet-marker-icon:not(.regio-nom)')].filter(e => { const q = e.getBoundingClientRect(), x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2;
-                return q.width && x > b.left - 6 && x < b.right + 6 && y > b.top - 6 && y < b.bottom + 6; }).map(e => e.title || e.getAttribute('aria-label') || e.textContent)]; }""")
-            ok(sobre, '%s %d px: el botó «Pirineu català» queda tapat' % (r, mida[0]))
-            dins = [t for t in tapades if any(q == r and n in t for q, n, _, _ in VEINES)]
-            ok(not dins, '%s %d px: el botó «Pirineu català» tapa %s' % (r, mida[0], ', '.join(dins)))
+            p.wait_for_timeout(600)
+            ok(p.evaluate('window.regionsNeu.length') == 4, '%s: falta la neu d\'alguna regió veïna' % on)
+            ok(p.locator('#mapa-int .regio-nom').count() == 0, '%s: torna a haver-hi un botó a sobre del mapa' % on)
+            # Cada veïna amb una altra data que la del mapa, dita a sota
+            dates = p.evaluate("""() => fetch(new URL('dades/actual.json', document.baseURI.replace(/(es|en)\\/$/, '') + '%s/')).then(x => x.json()).then(a => [
+              window.regionsNeu.filter(q => q.actual.mapa.data !== a.mapa.data).length, document.querySelectorAll('#mapa-regions > span').length, document.getElementById('mapa-regions').hidden])""" % r)
+            ok(not dates[0] or (not dates[2] and dates[1] > 2 * dates[0]), '%s: sota el mapa falta la data d\'alguna regió veïna' % on)
+            if mida[0] < 600:
+                tall = p.evaluate("""() => { const s = document.getElementById('sel-zona'), cs = getComputedStyle(s), x = document.createElement('canvas').getContext('2d');
+                  x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; const o = s.selectedOptions[0];
+                  return [o.label, x.measureText(o.label).width, s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 16]; }""")
+                ok(tall[1] <= tall[2], '%s: «%s» no hi cap, al selector de zona' % (on, tall[0]))
+                files = p.evaluate("""() => { const f = {}, c = document.querySelector('#estat .barra-mapa'), W = c.clientWidth;
+                  [...c.children].filter(e => e.offsetWidth).forEach(e => { const q = e.getBoundingClientRect(), y = Math.round(q.top / 8); (f[y] = f[y] || [0, ''])[0] += q.width; f[y][1] += e.textContent.trim().slice(0, 20) + ' '; });
+                  return Object.values(f).filter(q => q[0] < W * .8).map(q => q[1]); }""")
+                ok(not files, '%s: al costat de «%s» queda mitja fila buida' % (on, ', '.join(files)))
+                p.wait_for_function("document.fonts.status === 'loaded'", timeout=15000)
+                p.wait_for_timeout(200)
+                plenes, linies = p.evaluate(TITULAR)
+                ok(all(q > .8 for q in plenes), '%s: el titular queda amb forats: %s' % (on, ' / '.join(linies)))
+                # I a qualsevol altra amplada de mòbil: quan la frase hi cap just, el navegador la pot partir per una altra paraula
+                for ample in range(325, 431, 15) if r == 'arago' else ():
+                    p.set_viewport_size({'width': ample, 'height': mida[1]})
+                    p.evaluate("window.dispatchEvent(new Event('resize'))")
+                    plenes, linies = p.evaluate(TITULAR)
+                    ok(all(q > .8 for q in plenes), '%s, a %d px: el titular queda amb forats: %s' % (on, ample, ' / '.join(linies)))
             p.close()
+
+
+def punt_vei(br, base):
+    """Un punt tocat en una altra regió porta la data de la imatge d'allà (la de l'est, si la zona en té una de més nova) i la font
+    d'allaus del seu territori, no la de la pàgina."""
+    p = pagina(br, base, 'catalunya-nord-arieja/index.html', (390, 844))
+    p.evaluate("document.getElementById('mapa-neu').scrollIntoView({block: 'center'})")
+    p.wait_for_function('window.regionsNeu && window.Punt', timeout=30000)
+    cat = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
+    est = cat.get('est') or {}
+    for lloc, lat, lon, zona, font in (('Puigmal', 42.36, 2.13, 'Ter - Freser', 'icgc'), ('nord d\'Andorra', 42.60, 1.50, None, 'meteo.ad')):
+        data, html = p.evaluate('([a, o]) => Punt.info(a, o).then(q => [q.data, Punt.html(q)])', [lat, lon])
+        vol = json.load(open(os.path.join(ARREL, 'andorra', 'dades', 'actual.json'), encoding='utf-8'))['mapa']['data'] if not zona else est['data'] if zona in est.get('zones', {}) else cat['mapa']['data']
+        ok(data == vol, 'punt a %s des de la Catalunya Nord: diu la imatge del %s i és la del %s' % (lloc, data, vol))
+        ok(font in html and 'meteofrance' not in html, 'punt a %s des de la Catalunya Nord: no porta la font d\'allaus d\'allà' % lloc)
+    p.close()
 
 
 def hidrologia(br, base):
@@ -313,7 +353,7 @@ def main():
     base = 'http://127.0.0.1:%d/' % srv.server_port
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-        proves = (planificador, regions, boto_catala, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
+        proves = (planificador, regions, mapa_regions, punt_vei, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
         for prova in [f for f in proves if not sys.argv[1:] or f.__name__ in sys.argv[1:]]:
             try:
                 prova(br, base)

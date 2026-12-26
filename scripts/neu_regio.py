@@ -45,18 +45,22 @@ import serie_s2  # noqa: E402
 from motor import web  # noqa: E402
 
 # mida_tl: px d'ample dels fotogrames del timelapse; els HD fan el doble (a Andorra, uns 21 m per píxel: la banda B11 és de 20 m)
+# parcials: les òrbites que scripts/parcials_regio.py també mira per omplir el que tapen els núvols (sense dir-ho, les mateixes), i
+# per_zones: si una imatge més nova en veu zones senceres, aquelles zones en porten la xifra
 # px: ample dels mapes estàtics i d'«Abans i ara». A les regions grans, 1.800 en lloc de 2.400: cada imatge nova pesa la meitat al repositori
 REGIONS = {
     # La tessel·la 31TCH cobreix tot Andorra, i totes les òrbites la veuen sencera. El punt més baix del país és a uns 840 m
     'andorra': {'fus': '31', 'tesseles': ('CH',), 'orbites': None, 'cotes': (800, 3000), 'mida_tl': 800, 'px': 2400},
     # L'òrbita R051 la veu sencera; la R094 només en veu la meitat oest i no es fa servir
-    'arago': {'fus': '30', 'tesseles': ('XN', 'YN'), 'orbites': ('R051',), 'cotes': (1000, 3400), 'mida_tl': 1000, 'px': 1800},
+    'arago': {'fus': '30', 'tesseles': ('XN', 'YN'), 'orbites': ('R051',), 'cotes': (1000, 3400), 'mida_tl': 1000, 'px': 1800,
+              'parcials': ('R051', 'R094'), 'per_zones': True},
     # Cap òrbita la veu sencera: a la R051 li falta l'est de Cerdanya-Canigó i a la R008, l'oest del Coserans. Cada zona compta
     # els dies que se'n veu almenys la meitat, com a la resta del web (scripts/serie_s2.py)
     'catalunya-nord-arieja': {'fus': '31', 'tesseles': ('CH', 'DH', 'DG'), 'orbites': None, 'cotes': (1000, 3200), 'mida_tl': 1000, 'px': 1800},
     # Les mateixes tessel·les i la mateixa òrbita que l'Aragó. La R051 veu senceres totes les zones menys l'extrem oest del País Basc
     # (en veu el 82-85 %); la R094 no veu ni Luchon ni l'Aura, i no es fa servir perquè el total no depengui de la passada
-    'luchon-navarra': {'fus': '30', 'tesseles': ('XN', 'YN'), 'orbites': ('R051',), 'cotes': (1000, 3400), 'mida_tl': 1000, 'px': 1800},
+    'luchon-navarra': {'fus': '30', 'tesseles': ('XN', 'YN'), 'orbites': ('R051',), 'cotes': (1000, 3400), 'mida_tl': 1000, 'px': 1800,
+                       'parcials': ('R051', 'R094')},
 }
 TOTA = "Tota l'àrea"                    # mateix nom que a dades/serie.json
 FINESTRA = 14                           # com scripts/timelapse_neu.py: dies enrere on es busca l'última observació clara

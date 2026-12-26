@@ -99,7 +99,8 @@ def targeta(id_, href, icona, etiqueta, valor, sota):
 def enllacos_oficials(allaus, previsio, allaus2=None):
     """Les targetes del primer bloc. allaus2: l'altre butlletí, on la regió és de dos països."""
     t = [targeta(k, x[0], '⚠️', "Perill d'allaus", *x[1:]) for k, x in (('rd-allaus', allaus), ('rd-allaus2', allaus2)) if x]
-    t.append(targeta('rd-previsio', previsio[0], '🌨', 'Previsió', *previsio[1:]))
+    p = targeta('rd-previsio', previsio[0], '🌨', 'Previsió', *previsio[1:])
+    t.append(p.replace('class="rd-k"', 'class="rd-k ample"') if allaus2 else p)      # al mòbil van de dues en dues: la tercera omple la fila
     return '<div class="rd-graella">\n      %s\n    </div>' % '\n      '.join(t)
 
 
@@ -141,9 +142,9 @@ REGIONS = {
         'descripcio': "Superfície nevada, cota de neu i orientació al vessant francès, de Luchon al País Basc (Aura, Bigorra, Aspa i Ossau), i a Navarra, amb cada imatge nova del satèl·lit Sentinel-2.",
         'cota_min': 1000, 'cota_max': 3400, 'area': 3340,
         'enllacos': enllacos_oficials(
-            ('https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche', 'Butlletí oficial', 'Météo-France, per al vessant francès'),
+            ('https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche', 'Météo-France', 'Butlletí oficial del vessant francès, en francès'),
             ('https://meteofrance.com/pyrenees', 'Météo-France', 'Predicció oficial del Pirineu francès'),
-            ('https://www.aemet.es/es/eltiempo/prediccion/montana?p=nav1&amp;w=1', 'AEMET', 'Perill i predicció oficials a Navarra, en castellà')),
+            ('https://www.aemet.es/es/eltiempo/prediccion/montana?p=nav1&amp;w=1', 'AEMET', 'Butlletí i predicció oficials de Navarra, en castellà')),
         'allaus': '<a href="https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche" target="_blank" rel="noopener">Butlletí d\'allaus de Météo-France</a> · <a href="https://www.aemet.es/es/eltiempo/prediccion/montana?p=nav1&amp;w=1" target="_blank" rel="noopener">AEMET, Navarra</a>',
         'fonts': S2_PEU + "; Copernicus WorldDEM-30, ESA WorldCover, zones d'EAWS i OpenStreetMap; gruix als punts, Météo-France; mapes de fons, ICGC",
         'limits': {'ca': "els massissos del butlletí d'allaus de Météo-France i la zona de Navarra", 'es': 'los macizos del boletín de aludes de Météo-France y la zona de Navarra',
@@ -165,6 +166,10 @@ REGIONS = {
                    'en': "the massifs of Météo-France's avalanche bulletin"},
     },
 }
+AJUDA_SUP = ("<p><b>Què mostra.</b> La superfície nevada (km²) amb cada imatge Sentinel-2 de la temporada.</p>"
+             "<p><b>Com llegir-lo.</b> Cada punt és una imatge: toca'n un per veure el perfil per altituds d'aquell dia. La línia només uneix els punts.</p>"
+             "<p><b>Compte.</b> Entre dues imatges poden passar coses que no es veuen: una nevada i una fusió seguides es compensen.</p>")
+AJUDA_COMP = "<p><b>Compte.</b> Aquí només hi ha temporades des del %d, així que «habitual» vol dir «habitual en els últims anys».</p>"
 # Avís de dalt de la pàgina mentre es corregeix una regió («en_revisio»); la regió tampoc surt al mapa de la portada (contorns_regions.py)
 EN_REVISIO = "  <p class=\"avis-revisio\" style=\"margin:14px 0;padding:10px 14px;border-left:4px solid #d9660a;background:rgba(217,102,10,.12);border-radius:0 8px 8px 0\">Estem corregint els límits d'aquesta regió. Ara hi falta terreny a la frontera i les xifres poden ser més baixes del compte.</p>\n"
 MENU = [('./', 'Pirineu català')] + [(k + '/', x['nom']) for k, x in REGIONS.items()]
@@ -264,7 +269,12 @@ def genera(html, carpeta):
     p.patro(r'\s*<a href="#(?:visor|observacio)">[^<]*</a>', '', 2)
     # Andorra és gairebé quadrada: a l'ordinador, els mapes de sota no han de fer més d'una pantalla d'alt
     estret = "    @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }\n"
-    p.canvia("  </style>\n  <script>\n  // Les dades d'avui", (estret if parroquies else '') +
+    # Sense el botó del gruix, «Altres regions» es queda la fila sencera
+    sol = "    @media (max-width: 600px) { #estat .barra.barra-mapa > .regions { grid-column: 1 / -1; } }\n"
+    p.canvia("  </style>\n  <script>\n  // Les dades d'avui", (estret if parroquies else sol) +
+             "    /* Sense les dades d'avui de les estacions, el quadre del satèl·lit ocupa tota l'amplada */\n"
+             "    .dues-fonts .rd-k:first-child { border-top: 0; }\n"
+             "    @media (min-width: 1000px) { .dues-fonts { grid-template-columns: minmax(0, 1fr); } .bloc-sat .resum-ara { grid-template-columns: repeat(4, auto); justify-content: space-between; padding-right: 34px; } }\n"
              "    /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones del Pirineu català */\n"
              "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix, #fz-full { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
     # Amb <base href="../">, «#estat» sol portaria a la portada del Pirineu català
@@ -292,10 +302,18 @@ def genera(html, carpeta):
     p.canvia('<a id="fz-clima" href="clima.html">', '<a id="fz-clima" style="display:none" href="clima.html">')     # el codi hi escriu
     p.patro(r'  <div class="resposta-dia espera" id="resposta-dia".*?(?=  <script src="resposta\.js)', '  <div class="resposta-dia" id="resposta-dia">\n    ' + r['enllacos'] + '\n  </div>\n')
     p.patro(r'  <script src="(?:resposta|raco)\.js\?v=\d+" async></script>\n', '', 2)
+    p.patro(r'  <!-- Zona per zona .*?-->\n  <div class="zones-avui"[^\n]*\n', '')
     p.patro(r'<p class="procedencia">.*?</p>', procedencia(r['carpeta'], 'ca'))
     p.patro(r'<a class="avanc-clima" id="avanc-clima" href="clima.html"', '<a class="avanc-clima" id="avanc-clima" href="%s/#t-comp"' % r['carpeta'])
     p.canvia('Com ha canviat la neu des del 2000?', "La neu d'ara i la d'altres anys")
     p.canvia("Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències", 'Superfície nevada comparada amb la dels altres hiverns')
+
+    # ---- ajuda dels gràfics: aquí no hi ha les franges de nevada i fusió (ERA5-Land) ni la sèrie de MODIS
+    p.patro(r'(<div class="ajuda" id="aj-sup" hidden>).*?(?=<p><b>Dues dates)', lambda m: m[1] + AJUDA_SUP)
+    p.patro(r'<p><b>Compte\.</b> Sentinel-2 només té temporades.*?</p>', AJUDA_COMP % (2016 if parroquies else 2017))
+    # Noms llargs («Tot el Pirineu de Luchon a Navarra»): al desplegable del mòbil no hi caben. El nom sencer és al títol
+    if not parroquies:
+        p.canvia("selZ.add(new Option(netejaNom(z), z)); });", "var o = new Option(netejaNom(z), z); if (z === ZONA_TOTA) { o.label = window.tradueix ? window.tradueix('Tota la regió') : 'Tota la regió'; } selZ.add(o); });")
 
     # ---- blocs sense dades d'aquesta regió
     p.treu('<details class="mes-context dia-a-dia" id="dia-a-dia">')
@@ -395,7 +413,7 @@ def genera(html, carpeta):
     for x in sorted(noms, key=len, reverse=True):
         p.h = re.sub(r'<script(?![^>]*ld\+json)[^>]*>.*?</script>', lambda m: re.sub(r"(?<!\\)" + re.escape(x), lambda _: x.replace("'", "\\'"), m[0]), p.h, flags=re.S)
     p.h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], p.h)
-    return idiomes.posa_blocs(unitats.html(p.h), r['carpeta'] + '/', 'ca')
+    return credits.anys(idiomes.posa_blocs(unitats.html(p.h), r['carpeta'] + '/', 'ca'), r['carpeta'])
 
 
 # Les frases de la portada que ja venen en castellà i en anglès (xifra_portada.py i RESUM_TXT) parlen del Pirineu català
@@ -411,7 +429,7 @@ CANVIS = {'andorra': {
     'es': ((r'\b([Ee]l|[Dd]el|[Aa]l) Pirineo(?: catalán| de Cataluña)?\b(?! francés| de Luchon)', r'\1 Pirineo de Luchon a Navarra'), (r'Mapa, cota y espesor de nieve estimado\.', 'Mapa y cota de nieve.')),
     'en': ((r'\b([Tt]he (?:whole )?)(?:Catalan )?Pyrenees\b(?! from Luchon)', r'\1Pyrenees from Luchon to Navarre'), (r'Snow map, snow line and estimated snow depth\.', 'Snow map and snow line.')),
 }, 'catalunya-nord-arieja': {
-    'es': ((r'\b([Tt])odo el Pirineo(?: catalán| de Cataluña)?\b', r'\1oda la Cataluña Norte y el Ariège'), (r'\bdel Pirineo(?: catalán| de Cataluña)?\b', 'de la Cataluña Norte y el Ariège'),
+    'es': ((r'\b([Tt])odo el Pirineo(?: catalán| de Cataluña)?\b', r'\1oda la Cataluña Norte y el Ariège'), (r'\bdel Pirineo(?: catalán| de Cataluña)?\b(?! francés)', 'de la Cataluña Norte y el Ariège'),
            (r'\bal Pirineo(?: catalán| de Cataluña)?\b', 'a la Cataluña Norte y el Ariège'), (r'\bel Pirineo(?: catalán| de Cataluña)?\b', 'la Cataluña Norte y el Ariège'), (r'Mapa, cota y espesor de nieve estimado\.', 'Mapa y cota de nieve.')),
     'en': ((r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Northern Catalonia and Ariège'), (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Northern Catalonia and Ariège'), (r'Snow map, snow line and estimated snow depth\.', 'Snow map and snow line.')),
 }}
@@ -428,6 +446,7 @@ def tradueix(ca, carpeta, idioma):
     with open(os.path.join(ARREL, idioma, 'index.html'), encoding='utf-8') as f:
         i18n = re.search(r'  <script src="i18n/%s\.js\?v=\w+"></script>\n  <script src="i18n/idioma\.js\?v=\w+"></script>\n' % idioma, f.read())[0]
     tr.idioma, pag, nom = idioma, carpeta + '/', idiomes.IDIOMES[idioma]
+    ca = credits.anys(ca, carpeta, torna=True)
     dins = lambda x: idiomes.norm(re.sub(r'^<p[^>]*>|</p>$', '', x))  # noqa: E731
     tr.dic[dins(procedencia(carpeta, 'ca'))] = dins(procedencia(carpeta, idioma))
     h = re.sub(r'\s*<!-- idiomes:inici.*?<!-- idiomes:fi -->|\n[ \t]*<!-- idiomes:selector -->.*?<!-- /idiomes:selector -->', '', ca, flags=re.S)
@@ -452,7 +471,7 @@ def tradueix(ca, carpeta, idioma):
         h = re.sub(vell, nou, h)
         guardats = [re.sub(vell, nou, g) if g.startswith('<head>') else g for g in guardats]
     h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], h)
-    return idiomes.posa_blocs(unitats.html(h), pag, idioma), tr.falten
+    return credits.anys(idiomes.posa_blocs(unitats.html(h), pag, idioma), carpeta), tr.falten
 
 
 def main():

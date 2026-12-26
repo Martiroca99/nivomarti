@@ -26,6 +26,8 @@ import sys
 
 from PIL import Image
 
+import omple
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ARREL, 'dades', 'timelapse')
 F_INDEX = os.path.join(DIR, 'index.json')
@@ -54,7 +56,7 @@ def temporada(data):
 
 def mascares(capa, mida):
     """Fracció de cada píxel del fotograma coberta per neu i per «no vist» a la capa del mapa (3x més gran)."""
-    rgba = capa.convert('RGBA')
+    rgba = omple.sense_omple(capa).convert('RGBA')     # la neu d'un altre dia (parcials_regio.py) no és d'aquesta imatge
     px = rgba.get_flattened_data() if hasattr(rgba, 'get_flattened_data') else rgba.getdata()
     neu, dubte = [], []
     for r, g, b, a in px:
