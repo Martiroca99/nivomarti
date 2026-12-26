@@ -45,6 +45,7 @@ jobs:
           path: ~/regio-cau
           key: ${{ matrix.regio }}-capes-${{ hashFiles(format('{0}/dades/zones.geojson', matrix.regio), 'qualitat/recalcul/motor.py', 'scripts/neu_regio.py') }}
       - run: python .github/scripts/prova_regions.py "$REGIO"
+      - run: python .github/scripts/prova_nuvol_glac.py
       - name: Dies nous
         env:
           DIES: ${{ inputs.dies }}

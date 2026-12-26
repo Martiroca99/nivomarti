@@ -44,6 +44,9 @@ GCS = 'https://storage.googleapis.com/gcp-public-data-sentinel-2/'
 GCS_LLISTA = 'https://storage.googleapis.com/storage/v1/b/gcp-public-data-sentinel-2/o?'
 SCL_NUVOL = (8, 9, 10)                              # núvol probable, núvol segur i cirrus
 NUVOL_VERD = 0.18                                   # reflectància de B03: per sota, el terreny es veu encara que l'SCL hi digui núvol
+BOSC_CLAR = 0.25                                    # vermell (B04) del bosc dens: per sobre, el que es veu és un núvol de glaç
+BOSC_DENS = 2                                       # bosc dens: tot de bosc fins a 2 píxels al voltant (100 x 100 m)
+MIN_BOSC_VIST = 0.45                                # part del bosc dens que s'ha de veure per jutjar-ho: amb menys, només en queda el tros amb vel
 SCL_OMBRA = 3
 SATELLIT_SENSE_L1C = False   # True: si d'un satèl·lit no n'hi ha l'L1C (Sentinel-2C, tardor del 2024), es calcula amb els altres
 DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{0}_00_{1}_00_DEM/Copernicus_DSM_COG_10_{0}_00_{1}_00_DEM.tif'
@@ -289,6 +292,31 @@ def grups(neu, vis, c):
     tot, obs, sn = (np.bincount(clau, None if p is None else p[m], mida) * ha for p in (None, vis, neu & vis))
     return [{'zona': k // (10 * n_f), 'bosc': k // (5 * n_f) % 2, 'orient': k // n_f % 5, 'franja': k % n_f,
              'neu': float(sn[k]), 'obs': float(obs[k]), 'tot': float(tot[k])} for k in np.flatnonzero(tot)]
+
+
+def bosc_dens(c):
+    """Bosc de dins de les zones amb tot de bosc al voltant: ni clarianes ni vores, on la neu del terra es veu des de dalt."""
+    b = c['bosc'].copy()
+    for eix in (0, 1):
+        b &= np.logical_and.reduce([np.roll(c['bosc'], k, eix) for k in range(-BOSC_DENS, BOSC_DENS + 1)])
+    return b & c['rang']
+
+
+def nuvol_de_glac(im, c):
+    """(la imatge és d'un núvol de glaç, part del bosc dens més clara del que pot ser un bosc).
+    Un núvol gruixut de glaç té el mateix aspecte que la neu en totes les bandes que es fan servir (blanc, i fosc a l'infraroig), i
+    l'SCL sovint el dona per neu: el dia sortia amb el 90-100 % del terreny nevat. Però les capçades d'un bosc dens són fosques fins i tot
+    just després d'una nevada. Si, on es dona per vist, el bosc és tan clar com la neu, el que es veu és el núvol que té a sobre.
+    Validació: LLEGEIX-ME.md, «Els núvols de glaç»."""
+    vermell, vist, dens = np.zeros(c['forma'], 'float32'), np.zeros(c['forma'], bool), bosc_dens(c)
+    for sat in im:
+        v = visible(im[sat], ndsi_de(im[sat]))
+        vermell = np.where(v, im[sat]['B04'], vermell)
+        vist |= v
+    v = vermell[dens & vist] / 1e4
+    if not v.size:
+        return False, 0.0
+    return bool(v.size >= MIN_BOSC_VIST * dens.sum() and np.median(v) > BOSC_CLAR), float((v > BOSC_CLAR).mean())
 
 
 def calcula(im, c, nuvol=None):

@@ -98,6 +98,32 @@ La regió de Luchon a Navarra (25-XII-2026) ja s'ha calculat tota amb aquesta re
 
 En refer dies passats d'Andorra cal tornar a passar `scripts/gruix_vist.py`: `dades/gruix/vist/` surt dels seus mapes setmanals.
 
+## Els núvols de glaç (26-XII-2026)
+
+Un núvol gruixut de glaç té el mateix aspecte que la neu a totes les bandes que es fan servir: blanc, i fosc a l'infraroig. L'SCL sovint el
+dona per neu, i el dia sortia gairebé tot nevat: el 22-V-2023, Andorra sortia amb el 99,8 % del terreny nevat, entre un 29,3 % i un 5,3 %.
+
+Regla (`motor.nuvol_de_glac`): es mira el bosc dens (tot de bosc fins a 2 píxels al voltant), que és fosc fins i tot just després d'una nevada
+perquè les capçades tapen la neu del terra. Si la mediana del vermell (B04) del bosc dens que es dona per vist passa de 0,25, el dia és un
+núvol i no es publica. Amb menys del 45 % del bosc dens a la vista no es jutja: llavors només en queda el tros amb vel.
+
+| Regió | Dies publicats | Dies fora | Mediana dels dies fora | Mediana més alta dels que es queden |
+|---|---|---|---|---|
+| Andorra | 480 -> 466 | 14 | 0,28-0,74 | 0,23 (26-I-2026, nevada) |
+| Aragó | 237 -> 232 | 5 | 0,34-0,68 | 0,16 (8-II-2025, nevada) |
+| Catalunya Nord i Arieja | 370 -> 369 | 1 | 0,51 | 0,21 (15-I-2021, amb vel) |
+| Luchon a Navarra | 204 -> 202 | 2 | 0,44-0,54 | 0,16 (25-I-2023, amb vel) |
+
+Primer es van mirar tots els dies amb la imatge L2A a 160 m (a la Catalunya Nord i a Luchon-Navarra, bona part només si passaven del 40 % nevat),
+i els de mediana més alta, amb la imatge L1C a 20 m, que és la que fa servir la regla.
+
+Cada dia tret s'ha mirat també en color natural. La llista és a `nuvols_de_glac.json`, i `calcula_dia` també en fa cas: el 31-I-2019 a l'Aragó
+només es veia el 31 % del bosc dens, la regla no el jutja, i s'ha tret a mà. `prova_nuvol_glac.py` vigila que cap no torni a la sèrie. Els
+dies del costat, recalculats amb la regla nova, donen exactament la mateixa xifra que abans.
+
+Límit: un núvol de glaç que només tapa un tros del bosc no fa descartar el dia, i aquell tros encara pot comptar com a neu (Andorra, 21-I-2019
+i 27-I-2021; Aragó, 26-IV-2019).
+
 ## On la imatge no arriba
 
 Cap òrbita no veu sencera la Catalunya Nord i l'Arieja. A la capa del mapa, el terreny on la passada no arriba porta un color propi

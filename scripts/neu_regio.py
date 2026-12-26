@@ -63,6 +63,9 @@ DIES_CLASSES = FINESTRA + 8             # dies que es guarden a D_DIES
 DIES_FORA = 400                         # dies ennuvolats que es recorden per no tornar-los a mirar
 MIN_SENSE_NUVOL = 0.25                  # per sota, no val la pena baixar la imatge (cal veure'n MIN_VISIBLE)
 
+F_GLAC = os.path.join(ARREL, 'qualitat', 'recalcul', 'nuvols_de_glac.json')     # dies que són un núvol de glaç, mirats un per un
+
+
 def configura(regio):
     """Tria la regió: on s'escriu, quines zones es miren i quines imatges es baixen."""
     global REGIO, DADES, F_ZONES, F_SERIE, F_PERFILS, F_ACTUAL, F_AVUI, F_DESCARTATS, D_TL, F_TL, D_DIES, MIDA_TL
@@ -150,6 +153,9 @@ def calcula_dia(data, c):
     visible = float(vist[c['zona'] > 0].mean())
     if visible < web.MIN_VISIBLE:
         return None, round(100 * visible)
+    glac, tapat = motor.nuvol_de_glac(im, c)
+    if glac or data in web.llegeix(F_GLAC, {'dies': {}})['dies'].get(os.path.basename(REGIO), []):                                # sembla neu, però és un núvol: el que se'n veu de debò, com a molt
+        return None, round(100 * visible * (1 - tapat))
     desa_classes(data, vist, neu & vist, c)
     return dict(web.resultat_dia(files, c['noms'], data, visible, amb_perfil=True), fora=fora_imatge(im, c)), web.perfils_dia(files, c['noms'])
 
@@ -305,7 +311,7 @@ def timelapse(anys, avui, serie):
                     os.remove(os.path.join(carpeta, f))
         if os.path.exists(os.path.join(D_TL, 'imatges.json')):
             os.remove(os.path.join(D_TL, 'imatges.json'))
-    idx.update({'v': empremta(json.dumps([lim, web.VERSIO_MASCARA, motor.NUVOL_VERD]).encode()), 'm': web.VERSIO_MASCARA, 'finestra': FINESTRA, 'mida': [ample // 2, alt // 2], 'mida_hd': [ample, alt], 'limits': lim,
+    idx.update({'v': empremta(json.dumps([lim, web.VERSIO_MASCARA, motor.NUVOL_VERD, motor.BOSC_CLAR]).encode()), 'm': web.VERSIO_MASCARA, 'finestra': FINESTRA, 'mida': [ample // 2, alt // 2], 'mida_hd': [ample, alt], 'limits': lim,
                 'fons': 'dades/timelapse/fons.jpg', 'fons_hd': 'dades/timelapse/fons_hd.jpg'})
     zona, _ = neu_punt.rasteritza_zones(web.llegeix(F_ZONES, None), lim, (ample, alt))
     area = neu_punt.area_fila_km2(lim, (ample, alt))[:, None]
@@ -418,6 +424,8 @@ def actualitza(dies, c, avui, refes=False, refes_mapes=False):
             continue
         if not dia:
             fora.add(data)
+            fets.pop(data, None)            # recalculat (--refes): si abans comptava i ara no, no es pot quedar a la sèrie
+            perfils.pop(data, None)
             passades[data] = perfil
             print('%s: massa núvols (%d %% visible)' % (data, perfil), flush=True)
         else:
