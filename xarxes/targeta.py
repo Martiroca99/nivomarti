@@ -58,6 +58,24 @@ def escriu(dr, reg, xy, text, f, fill, anchor='la'):
     dr.text(xy, text, font=f, fill=fill, anchor=anchor)
 
 
+def logo(im, x, y, mida):
+    """El logo del web (img/app/icona-512.png) amb la vora esquerra a x i centrat a l'alçada y. Torna la caixa ocupada."""
+    l = Image.open(os.path.join(ARREL, 'img', 'app', 'icona-512.png')).convert('RGBA').resize((mida, mida), Image.LANCZOS)
+    on = (round(x), round(y - mida / 2))
+    if im.mode == 'RGBA':
+        im.alpha_composite(l, on)
+    else:
+        im.paste(l, on, l)
+    return (on[0], on[1], on[0] + mida, on[1] + mida)
+
+
+def marca(im, dr, reg, x, y, llengua, mida=26):
+    """Logo i nom del web en una línia, centrats a l'alçada y (punts del llenç)."""
+    caixa = logo(im, x, y, e(mida * 1.6))
+    reg.append(('(logo)', caixa))
+    escriu(dr, reg, (caixa[2] + e(mida * 0.5), y), TITOL[llengua], font('b', e(mida)), (255, 255, 255), anchor='lm')
+
+
 def encongeix(dr, text, pes, mida, ample, minim=12):
     """La font més gran (fins a «mida» punts) amb què el text cap en «ample» píxels."""
     f = font(pes, e(mida))
@@ -157,11 +175,11 @@ def data_llarga(d, llengua):
     dt = date.fromisoformat(d)
     if llengua == 'en':
         return f'{dt.day} {MESOS["en"][dt.month - 1]} {dt.year}'
-    return f'{dt.day} {MESOS[llengua][dt.month - 1]} de {dt.year}'
+    return f'{dt.day} {MESOS[llengua][dt.month - 1]} {"del" if llengua == "ca" else "de"} {dt.year}'     # «del 2026» en català, com a tot el web
 
 
 def del_dia(plantilla, d, llengua):
-    """«Imatge del 15 de gener de 2027», però «de l'1» i «de l'11» en català."""
+    """«Imatge del 15 de gener del 2027», però «de l'1» i «de l'11» en català."""
     t = plantilla.format(d=data_llarga(d, llengua))
     return re.sub(r'\bdel (11?) (?=d)', r"de l'\1 ", t) if llengua == 'ca' else t
 
@@ -184,7 +202,9 @@ def pinta(llengua, act, hab, terc, fons):
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
     ample = AMPLE - 2 * e(MARGE)
 
-    escriu(dr, reg, (e(MARGE), e(62)), TITOL[llengua], font('b', e(58)), blanc)
+    q = logo(im, e(MARGE), e(97), e(68))
+    reg.append(('(logo)', q))
+    escriu(dr, reg, (q[2] + e(20), e(97)), TITOL[llengua], font('b', e(58)), blanc, anchor='lm')
     sub = t['sub'] + ' · ' + del_dia(t['img'], act['data'], llengua)
     escriu(dr, reg, (e(MARGE + 2), e(140)), sub, encongeix(dr, sub, 'm', 25, ample - e(2)), suau)
 
@@ -293,6 +313,7 @@ def parteix(dr, text, f, ample):
 
 def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
     titol, frase = (pagines or PAGINES)[pag][llengua]
+    nova = ultima_cronica(llengua) if pag == 'cronica' else None
     t, fr = TXT[llengua], FRANJA[llengua]
     im = fons.copy().convert('RGBA')
     capa = Image.new('RGBA', im.size, (0, 0, 0, 0))
@@ -301,7 +322,7 @@ def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
     ample = AMPLE - 2 * e(MARGE)
 
-    escriu(dr, reg, (e(MARGE + 2), e(64)), TITOL[llengua].upper(), font('b', e(22)), neu)
+    marca(capa, dr, reg, e(MARGE), e(62), llengua)
     escriu(dr, reg, (e(MARGE - 2), e(96)), titol, encongeix(dr, titol, 'b', 72, ample, 30), blanc)
     # La frase: dues línies com a molt. Si en calen més, la lletra es fa més petita fins que hi cap.
     mida = 29
@@ -317,9 +338,14 @@ def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
             linies[1] = linies[1].rsplit(' ', 1)[0]
         linies[1] = linies[1].rstrip(' ,;:.') + '…'
     y = e(200)
-    for lin in linies:
-        escriu(dr, reg, (e(MARGE + 2), y), lin, ff, suau)
-        y += e(40)
+    if nova:         # la Crònica: el titular i la setmana de l'última, en lloc de la frase general
+        escriu(dr, reg, (e(MARGE + 2), y - e(4)), nova[0], encongeix(dr, nova[0], 'b', 38, ample - e(40), 20), blanc)
+        escriu(dr, reg, (e(MARGE + 2), y + e(48)), nova[1], encongeix(dr, nova[1], 'm', 27, ample - e(40), 18), suau)
+        y += e(80)
+    else:
+        for lin in linies:
+            escriu(dr, reg, (e(MARGE + 2), y), lin, ff, suau)
+            y += e(40)
 
     # Franja: les xifres de l'última imatge (o, a Validació, el resultat de la validació)
     z = act['zones'][ZONA]
@@ -342,6 +368,62 @@ def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
     escriu(dr, reg, (x0 + e(38), y0 + e(25)), text, fp, blanc, anchor='lm')
 
     return web(Image.alpha_composite(im, capa), t['web'].rstrip('/') + '/' + pag + '.html'), comprova(reg, [capsula])
+
+
+def ultima_cronica(llengua):
+    """(titular, «Setmana del 21 de desembre del 2026») de l'última crònica, amb les paraules de la pàgina, o None."""
+    try:
+        with open(os.path.join(ARREL, 'dades', 'croniques', 'index.json'), encoding='utf-8') as fh:
+            c = max(json.load(fh), key=lambda x: x['data'])
+        return c['titol'][llengua], del_dia({'ca': 'Setmana del {d}', 'es': 'Semana del {d}', 'en': 'Week of {d}'}[llengua], c['data'], llengua)
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def ultima_postal():
+    """L'última postal del dia (dades/postals.json) i la seva foto en HD, o (None, None)."""
+    try:
+        with open(os.path.join(ARREL, 'dades', 'postals.json'), encoding='utf-8') as fh:
+            p = max(json.load(fh)['postals'], key=lambda x: x['d'])
+        return p, Image.open(os.path.join(ARREL, p.get('h') or p['f'])).convert('RGB')
+    except (OSError, ValueError, KeyError):
+        return None, None
+
+
+POSTAL_X = 560             # a la targeta de les postals, la foto comença aquí i el text queda net a l'esquerra (punts)
+
+
+def pinta_postal(llengua, p, foto):
+    """La targeta de postals.html: l'última postal, sense cap text a sobre, i quin cim i quin dia és."""
+    im = Image.new('RGB', (AMPLE, ALT), (11, 31, 61))
+    w = AMPLE - e(POSTAL_X)
+    k = max(w / foto.width, ALT / foto.height)
+    f = foto.resize((round(foto.width * k), round(foto.height * k)), Image.LANCZOS)
+    x0, y0 = (f.width - w) // 2, min(f.height - ALT, max(0, round(p['y'] * f.height - ALT * 0.4)))
+    im.paste(f.crop((x0, y0, x0 + w, y0 + ALT)), (e(POSTAL_X), 0))
+    dr, reg, x = ImageDraw.Draw(im), [], e(60)
+    ample = e(POSTAL_X - 34) - x
+    blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
+    marca(im, dr, reg, x, e(80), llengua)
+    escriu(dr, reg, (x, e(196)), PAGINES['postals'][llengua][0], encongeix(dr, PAGINES['postals'][llengua][0], 'm', 30, ample), neu)
+    linies = [p['nom']]
+    fn = encongeix(dr, p['nom'], 'b', 62, ample, 40)
+    if dr.textlength(p['nom'], font=fn) > ample:
+        fn = font('b', e(52))
+        while len(linies := parteix(dr, p['nom'], fn, ample)) > 2 or max(dr.textlength(t, font=fn) for t in linies) > ample:
+            fn = font('b', fn.size - 2)
+    y = e(240)
+    for t in linies:
+        escriu(dr, reg, (x, y), t, fn, blanc)
+        y += round(fn.size * 1.14)
+    y += e(14)
+    for t in (num(p['alt'], llengua) + ' m', data_llarga(p['d'], llengua)):
+        escriu(dr, reg, (x, y), t, encongeix(dr, t, 'm', 32, ample), suau)
+        y += e(44)
+    adreca = TXT[llengua]['web'].rstrip('/') + '/postals.html'
+    escriu(dr, reg, (x, e(566)), adreca, encongeix(dr, adreca, 'm', 23, ample), blanc, anchor='ls')
+    err = ['fora del lloc: «%s»' % t for t, (a, b, c, d) in reg if a < x - e(6) or c > x + ample + e(6) or d > ALT - e(40)]
+    return im, err + [t for t in comprova([(t, (a + e(MARGE), b, c + e(MARGE), d)) for t, (a, b, c, d) in reg]) if t.startswith('textos')]
 
 
 def web(im, adreca):
@@ -394,9 +476,10 @@ def totes(act, hab, terc, val, fons, carpeta, pagines=None):
 
     for ll, nom in [('ca', 'og.jpg'), ('es', 'og_es.jpg'), ('en', 'og_en.jpg')]:
         desa(pinta(ll, act, hab, terc, fons), nom)
+    postal, foto = ultima_postal()
     for pag in (pagines or PAGINES):
         for ll in ('ca', 'es', 'en'):
-            desa(pinta_pagina(ll, pag, act, hab, val, fons, pagines), 'og/' + pag + ('' if ll == 'ca' else '_' + ll) + '.jpg')
+            desa(pinta_postal(ll, postal, foto) if pag == 'postals' and postal else pinta_pagina(ll, pag, act, hab, val, fons, pagines), 'og/' + pag + ('' if ll == 'ca' else '_' + ll) + '.jpg')
     return errors
 
 

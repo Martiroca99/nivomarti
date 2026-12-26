@@ -4,7 +4,7 @@ name: Prova de fum (errors JS i 404)
 # del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_ahir.py', '.github/scripts/prova_est_web.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_zoom_neu.py', '.github/scripts/prova_foto_dia.py', 'img/foto-dia/llista.json', '.github/scripts/prova_revisio.py', '.github/scripts/prova_gruix_punt.py', '.github/scripts/prova_viirs.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', 'scripts/avisos.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_ahir.py', '.github/scripts/prova_est_web.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_zoom_neu.py', '.github/scripts/prova_foto_dia.py', 'img/foto-dia/llista.json', '.github/scripts/prova_revisio.py', '.github/scripts/prova_gruix_punt.py', '.github/scripts/prova_viirs.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_imatges_compartir.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', 'scripts/avisos.py', '.github/workflows/fum.yml']
   workflow_call:          # publica.yml la passa abans de cada publicació, sobre el commit que es publicarà
     inputs:
       ref:
@@ -80,6 +80,8 @@ jobs:
         run: python3 .github/scripts/prova_gruix_punt.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_gruix_punt.py; }
       - name: Talls al mòbil (textos fora de la targeta, botons partits)
         run: python3 .github/scripts/prova_talls_mobil.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_talls_mobil.py; }
+      - name: Imatges per compartir (logo i textos), postals i crònica
+        run: python3 .github/scripts/prova_imatges_compartir.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_imatges_compartir.py; }
       - name: iPhone de costat (illa i osca) i textos retallats de Safari
         run: python3 .github/scripts/prova_iphone.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_iphone.py; }
       - name: Enllaços tallats i fitxers GPX a mitges

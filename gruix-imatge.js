@@ -161,7 +161,7 @@
     var nom = e.nom || (e.andorra ? T.totA : T.tot), d = new Date(e.t), gran = text(e, e.mitjana, true), mida;
     var dia = d.toLocaleDateString(T.loc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' });
     var quan = T[e.passat ? 'passat' : 'ara'].replace('{0}', dia).replace('{1}', d.toLocaleTimeString(T.loc, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }));
-    x.fillStyle = SUAU; x.font = tl(40, 700); x.fillText(T.web, M, Y + 92);
+    window.TargetaNeu.marca(x, M, Y + 88, 40, SUAU, tl(40, 700));
     x.fillStyle = TINTA; encaixa(x, nom, 78, 750, W - 2 * M); x.fillText(nom, M, Y + 182);
     // La xifra i, al costat, què és
     var que = T['g' + e.mode[0].toUpperCase() + e.mode.slice(1)], y = Y + 366;

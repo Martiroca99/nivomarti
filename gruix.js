@@ -1153,7 +1153,7 @@
   function envia(b) {
     if (!res || error || (mode !== 'total' && !(dia24 && dia24.quin === mode))) { return; }
     var e = estat(); b.setAttribute('aria-busy', 'true');
-    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=7'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
+    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=8'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
     imatgeJs.then(function () { b.removeAttribute('aria-busy'); window.GruixImatge.obre(e, false); }, function () { b.removeAttribute('aria-busy'); });
   }
   // El mapa que es veu, en GeoTIFF (gruix-geotiff.js, es baixa en tocar el botó)

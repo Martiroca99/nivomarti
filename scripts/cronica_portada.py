@@ -52,7 +52,7 @@ PLAY = ('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18
 # La pàgina sense crònica escrita (el que hi ha a cronica.html abans d'«aplica»)
 CAP_BUIT = '<p class="cr-data" id="cr-data">Carregant…</p>\n    <h2 class="cr-titol" id="cr-titol"></h2>\n    '
 FILM_BUIT = '<figure class="cr-film espera" id="cr-film"><div class="cr-film-marc"></div><div class="cr-film-reserva"></div></figure>'
-RE_CAP = re.compile(r'<p class="cr-data" id="cr-data".*?(?=<div class="cr-rec-lloc)', re.S)
+RE_CAP = re.compile(r'<p class="cr-data" id="cr-data".*?(?=<figure class="cr-film)', re.S)
 RE_FILM = re.compile(r'<figure class="cr-film[^>]*id="cr-film".*?</figure>', re.S)
 
 

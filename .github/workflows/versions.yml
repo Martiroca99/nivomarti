@@ -150,7 +150,10 @@ jobs:
       - name: Mapes del dia sense ocre
         run: python3 .github/scripts/prova_sense_ocre.py
       - name: Dates i textos de les imatges per compartir
-        run: python3 .github/scripts/prova_textos_imatges.py
+        run: |
+          python3 -c "import PIL, numpy" 2>/dev/null || pip install -q -c requirements.txt pillow numpy
+          fc-list | grep -qi inter || { sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null; }
+          python3 .github/scripts/prova_textos_imatges.py
       - name: Els robots que escriuen a main fan publicar
         run: python3 .github/scripts/prova_robots.py
       - name: El rellotge repeteix la targeta encallada i demana els tuits que falten

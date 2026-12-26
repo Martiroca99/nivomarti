@@ -101,7 +101,7 @@ def pinta(ll, avui, base):
     dr = ImageDraw.Draw(im)
     reg, x, ample = [], e(MARGE), e(TEXT_MAX - MARGE)
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
-    T.escriu(dr, reg, (x + e(2), e(50)), T.TITOL[ll].upper(), font('b', e(22)), neu)
+    T.marca(im, dr, reg, x, e(56), ll)
     T.escriu(dr, reg, (x - e(2), e(84)), titol, T.encongeix(dr, titol, 'b', 62, ample), blanc)
     sub = T.del_dia(t['img'], avui['data'], ll)
     T.escriu(dr, reg, (x + e(2), e(166)), sub, T.encongeix(dr, sub, 'm', 25, ample), suau)

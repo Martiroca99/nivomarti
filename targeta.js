@@ -49,6 +49,31 @@
   var W = 1080, H = 1350;
   var FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
+  // ---------------------------------------------------------------- logo
+  // El logo i el nom del web, igual a totes les imatges que es comparteixen (targeta, story, fons de pantalla, postals,
+  // gruix i full de la zona). Es carrega en obrir la finestra, abans de dibuixar; si no arriba, hi queda el nom sol.
+  var LOGO = null;
+  function carregaLogo() {
+    return LOGO ? Promise.resolve() : new Promise(function (ok) {
+      var im = new Image(), t = setTimeout(ok, 4000);
+      im.onload = function () { LOGO = im; clearTimeout(t); ok(); };
+      im.onerror = function () { clearTimeout(t); ok(); };
+      im.src = 'img/app/icona-192.png?v=2';
+    });
+  }
+  // X, Y: esquerra (o dreta, amb «dreta») i línia de base del nom. Torna l'amplada ocupada.
+  function marca(x, X, Y, mida, color, lletra, dreta) {
+    x.save();
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.shadowBlur = 0; x.globalAlpha = 1;
+    x.font = lletra || '700 ' + mida + 'px ' + FONT;
+    var q = LOGO ? Math.round(mida * 1.75) : 0, sep = LOGO ? Math.round(mida * 0.5) : 0, w = q + sep + x.measureText(T.web).width;
+    if (dreta) { X -= w; }
+    if (LOGO) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(LOGO, X, Math.round(Y - mida * 0.36 - q / 2), q, q); }
+    x.fillStyle = color || '#fff'; x.fillText(T.web, X + q + sep, Y);
+    x.restore();
+    return w;
+  }
+
   // ---------------------------------------------------------------- dades
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   var memo = {};
@@ -341,8 +366,7 @@
 
     // Capçalera
     var M = 72;
-    x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '700 26px ' + FONT;
-    x.fillText(T.web.toUpperCase().split('').join(' '), M, 92);
+    marca(x, M, 82, 32);
     x.fillStyle = 'rgba(214,230,250,.85)'; x.font = '500 26px ' + FONT;
     x.fillText(T.vist + ' · ' + dataLlarga(dataNeu), M, 132);
     var mNom = encaixa(x, d.nom, 92, '800', W - 2 * M);
@@ -355,7 +379,7 @@
       x.fillText(d.sub, M, 132 + 30 + mNom + 52);
     }
 
-    var base = 860;
+    var base = 836;
     pintaPanorama(x, d, pan, 370, base);
 
     // Plafó de xifres
@@ -403,7 +427,7 @@
     // peu: adreça i fonts
     x.fillStyle = 'rgba(214,230,250,.62)'; x.font = '400 17px ' + FONT;
     var peu = linies(x, T.relleu, W - 2 * M).concat(linies(x, window.credit.text('s2 dem'), W - 2 * M));
-    peu.forEach(function (t, n) { x.fillText(t, M, H - 85 - (peu.length - 1 - n) * 22); });
+    peu.forEach(function (t, n) { x.fillText(t, M, H - 98 - (peu.length - 1 - n) * 22); });
     var url = decodeURIComponent(d.url.split('#zona=')[0]).replace(/^https?:\/\//, '').replace(/\.html$/, '').replace(/\/$/, '');
     x.font = '700 28px ' + FONT;
     var uw = Math.min(W - 2 * M, x.measureText(url).width + 44);
@@ -431,7 +455,7 @@
       var nom = new Date(Date.UTC(2026, 10 + i, 15)).toLocaleDateString(loc, { month: 'short', timeZone: 'UTC' }).replace('.', '');
       x.fillRect(X(dia) - 1, Y0 + h, 2, 8);
       var mig = Math.min(x1, dia + 15);
-      if (X(mig) - X(dia) > 30) { x.fillText(nom, X(mig), Y0 + h + 34); }
+      if (X(mig) - X(dia) > 30) { x.fillText(nom, Math.min(X(mig), X0 + w - x.measureText(nom).width / 2), Y0 + h + 34); }
     });
     x.textAlign = 'left';
     var b = g.banda.filter(dins), m = g.mitj.filter(dins), v = g.meva.filter(dins);
@@ -478,8 +502,7 @@
     x.globalAlpha = 1;
 
     // Capçalera: marca, «★ El meu racó», nom, de què és i de quan és la imatge
-    x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '700 28px ' + FONT;
-    x.fillText(T.web.toUpperCase().split('').join(' '), M, 236);
+    marca(x, M, 236, 36);
     x.font = '700 30px ' + FONT;
     var et = T.raco.toUpperCase(), ew = x.measureText(et).width + 96;
     x.fillStyle = 'rgba(224,161,0,.22)'; arrodonit(x, M, 272, ew, 58, 29); x.fill();
@@ -504,7 +527,7 @@
     encaixa(x, q, 28, '600', W - 2 * M); x.fillText(q, M, y);
 
     // Relleu i neu
-    var base = 1090;
+    var base = 1020;   // amb el gràfic de la temporada, els mesos queden a 1.580 i el peu comença més avall (prova_imatges_compartir.py)
     pintaPanorama(x, d, pan, Math.max(600, y + 96), base);
 
     // Plafó
@@ -724,8 +747,7 @@
     x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 18;
     lnN.slice().reverse().forEach(function (t) { x.fillText(t, M, y); y -= mN * 1.08; });
     x.shadowBlur = 0;
-    y -= 8; x.fillStyle = 'rgba(158,197,255,.95)'; x.font = '700 28px ' + FONT;
-    x.fillText(T.web.toUpperCase().split('').join(' '), M, y);
+    marca(x, M, y - 14, 38);
     return c;
   }
   // nom: la zona de la fitxa oberta a la portada (o res: tot el Pirineu)
@@ -826,7 +848,7 @@
       bAltre.addEventListener('click', function () { tanca(); d.altre.fes(); }); acc.appendChild(bAltre);
     }
 
-    (d.fes ? d.fes() : fes(d)).then(function (canvas) {   // d.fes: una altra imatge (p. ex. la galeria de postals)
+    carregaLogo().then(function () { return d.fes ? d.fes() : fes(d); }).then(function (canvas) {   // d.fes: una altra imatge (p. ex. la galeria de postals)
       if (!document.body.contains(f)) { return; }
       canvas.toBlob(function (blob) {
         if (!blob) { f.querySelector('.tg-carrega').textContent = T.error; return; }
@@ -1013,7 +1035,8 @@
     zona: function (nom, nomNet) { zona(nom, nomNet).then(obre); },
     lloc: function () { obre(dadesLloc()); },
     fons: fonsPantalla,
-    story: story
+    story: story,
+    marca: marca
   };
   if (document.getElementById('f-veredicte')) {
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', botoMuntanya); } else { botoMuntanya(); }

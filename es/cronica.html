@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es-cronica.js?v=1b2a10a7"></script>
+  <script src="i18n/es-cronica.js?v=4f6a4101"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
@@ -36,11 +36,14 @@
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
   <link rel="stylesheet" href="estil.min.css?v=fa952039">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
-    /* Al mòbil, comu.js plega els «Destacats» llargs a tres ratlles i hi afegeix el botó de desplegar: el lloc (tres ratlles
-       i el botó) es guarda des del principi i hi cap també un text de quatre ratlles, que no es plega. Així el mapa de sota
-       no es mou, sigui quin sigui el text del dia ni l'idioma. «espera»: encara no s'ha plegat, i no pot empènyer el mapa */
-    @media (max-width: 600px) { .cr-rec-lloc { display: flow-root; min-height: calc(3 * 1.5 * .98rem + 1.1rem + 46.4px); }
-      .cr-rec-lloc.espera { height: 0; overflow: hidden; } .cr-rec-lloc[hidden] { display: none; } }
+    /* El «Destacat» va sota el mapa i sempre sencer (comu.js no el plega). Fins que arriba el text se'n guarda el lloc, i el que
+       hi ha a sota gairebé no es mou */
+    @media (max-width: 600px) { .cr-records.reserva:empty { min-height: calc(6 * 1.5em + 1.1rem); } }
+    /* El dia, a la dreta: a l'esquerra tapava l'Aran, on hi ha més neu */
+    .cr-film-dia { left: auto; right: 10px; } @media (max-width: 600px) { .cr-film-dia { right: 6px; } }
+    @media (max-width: 350px) { .cr-film-dia { font-size: .74rem; padding: 3px 8px; white-space: nowrap; } .cr-film-dia small { font-size: .68rem; } }
+    #cr-correccio { margin: 1rem 0 0; font-size: .86rem; line-height: 1.5; color: var(--suau); }
+    #cr-arxiu .cr-arxiu-data { white-space: nowrap; } @media (min-width: 601px) { #cr-arxiu .cr-arxiu-data { min-width: 13rem; } }
     .cr-st-obre { display: none; }
     @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .cr-st-obre { display: inline-flex; align-items: center; gap: 8px; margin: -.3rem 0 1rem; } .cr-st-obre svg { width: 20px; height: 20px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -591,11 +594,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="cr-data" id="cr-data" data-dia="2026-12-21"><span translate="no">Semana del 21 de diciembre de 2026</span></p>
     <h2 class="cr-titol" id="cr-titol" translate="no">La nieve retrocede: −234 km²</h2>
     <button type="button" id="cr-st-obre" class="m-comparteix cr-st-obre" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5 L15.5 12 L10 15.5 Z" fill="currentColor"/></svg><span>Mírala en stories</span></button>
-    <div class="cr-rec-lloc espera" id="cr-rec-lloc"><p class="cr-records reserva" id="cr-records"></p></div>
     <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/img_2026-12-15.png" alt="" decoding="async"><span class="cr-film-dia vell">lun 21 dic <small>· sin imagen nueva</small></span><span class="cr-film-font">Imagen Sentinel-2 · 15 dic</span><span class="cr-film-ll"><i></i>Nieve</span></div><div class="cr-film-reserva"></div></figure>
-    <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
-    <div class="nota-tecnica" id="cr-correccio" translate="no" hidden></div>
+    <div class="cr-rec-lloc" id="cr-rec-lloc"><p class="cr-records reserva" id="cr-records"></p></div>
     <div class="cr-cos" id="cr-cos"></div>
+    <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
+    <div id="cr-correccio" translate="no" hidden></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>La superficie nevada esta temporada (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
       <p class="peu">Cada punto es una imagen Sentinel-2 sin nubes. El punto resaltado es la imagen de esta crónica.</p><p class="g-fonts" data-fonts="s2"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
     <div class="cr-nav">
@@ -673,12 +676,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=206"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=207"></script><i id="comu-llest" hidden></i>
 <!-- El gràfic és més avall: cronica.js els executa en acostar-s'hi. L'etiqueta hi és perquè sw.js els desi per a fora de línia -->
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=59" defer></script>
+<script src="cronica.js?v=60" defer></script>
 <script src="fitxa-nevada.js?v=5" defer></script>
 </body>
 </html>

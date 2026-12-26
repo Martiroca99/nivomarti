@@ -317,6 +317,9 @@ def genera(idioma, dic, falten):
         # Botó «Story» de la portada: la imatge vertical en l'idioma de la pàgina (xarxes/story.py fa story_es/story_en)
         nou = nou.replace('id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg"',
                           'id="rd-story" href="img/story_%s.jpg" download="%s"' % (idioma, {'es': 'nieve-pirineo-story.jpg', 'en': 'snow-pyrenees-story.jpg'}[idioma]))   # targeta per a xarxes en l'idioma (xarxes/targeta.py)
+        # Premsa: la targeta i la story que s'ensenyen són les de l'idioma de la pàgina (els enllaços de sota ja donen les tres)
+        nou = re.sub(r'<a href="img/(og|story)\.jpg"( download(?:="[^"]*")?)><img src="img/\1\.jpg"',
+                     lambda m: '<a href="img/{0}_{1}.jpg"{2}><img src="img/{0}_{1}.jpg"'.format(m.group(1), idioma, m.group(2)), nou)
         nou = re.sub(r'/img/og/([\w-]+)\.jpg"', lambda m: '/img/og/%s_%s.jpg"' % (m.group(1), idioma), nou)   # targeta pròpia de la pàgina
         # App instal·lable: manifest de l'idioma (es/manifest.webmanifest) i nom a la pantalla d'inici
         nou = nou.replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)

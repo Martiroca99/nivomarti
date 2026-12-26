@@ -1290,30 +1290,43 @@ window.gruixAra = function (s) {
   function foraMenu(e) { if (menu && !menu.contains(e.target)) { tanca(); } }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { tanca(); } });
 
-  // Imatge del gràfic: fons del tema, títol a dalt i adreça del web a baix
+  // Imatge del gràfic: fons del tema, títol a dalt (en les línies que calguin) i, a baix, el logo, el nom i l'adreça del web
   function imatge(canvas, titol, cb, extra) {
+    var logo = new Image(), fet = false, pinta = function (l) { if (!fet) { fet = true; pintaImatge(canvas, titol, cb, extra, l); } };
+    logo.onload = function () { pinta(logo); }; logo.onerror = function () { pinta(null); }; setTimeout(function () { pinta(null); }, 4000);
+    logo.src = 'img/app/icona-192.png?v=2';
+  }
+  function pintaImatge(canvas, titol, cb, extra, logo) {
     var ctxt = contextDe(canvas);
-    var esc = Math.max(1, canvas.width / (canvas.clientWidth || canvas.width)), w = canvas.width, h = canvas.height, m = 18 * esc, cap = (ctxt ? 64 : 44) * esc;
+    var esc = Math.max(1, canvas.width / (canvas.clientWidth || canvas.width)), w = canvas.width, h = canvas.height, m = 18 * esc;
     var c = document.createElement('canvas'), x = c.getContext('2d'), st = getComputedStyle(document.body), lletra = '500 ' + (12 * esc) + 'px Inter, system-ui, sans-serif';
-    // Fonts del gràfic, en les línies que calguin
+    var linies = function (text) {
+      var l = [];
+      text.split(' ').forEach(function (p) {
+        var n = l.length - 1, t = n < 0 ? p : l[n] + ' ' + p;
+        if (n < 0 || x.measureText(t).width > w) { l.push(p); } else { l[n] = t; }
+      });
+      return l;
+    };
     x.font = lletra;
-    var peu = [];
-    (extra || fontsDe(canvas)).split(' ').forEach(function (p) {
-      var n = peu.length - 1, t = n < 0 ? p : peu[n] + ' ' + p;
-      if (n < 0 || x.measureText(t).width > w) { peu.push(p); } else { peu[n] = t; }
-    });
-    c.width = w + 2 * m; c.height = h + cap + (30 + 18 * peu.length) * esc;
+    var peu = linies(extra || fontsDe(canvas)), lletraT = '700 ' + (17 * esc) + 'px Inter, system-ui, sans-serif';
+    x.font = lletraT;
+    var tit = linies(titol), alt = 22 * (tit.length - 1), cap = ((ctxt ? 64 : 44) + alt) * esc;
+    c.width = w + 2 * m; c.height = h + cap + (40 + 18 * peu.length) * esc;
     x.fillStyle = st.backgroundColor && st.backgroundColor !== 'rgba(0, 0, 0, 0)' ? st.backgroundColor : '#ffffff';
     x.fillRect(0, 0, c.width, c.height);
     x.fillStyle = st.color || '#1f2937';
-    x.font = '700 ' + (17 * esc) + 'px Inter, system-ui, sans-serif';
-    x.fillText(titol, m, 30 * esc);
+    x.font = lletraT;
+    tit.forEach(function (t, n) { x.fillText(t, m, (30 + 22 * n) * esc); });
     x.drawImage(canvas, m, cap);
     x.font = lletra;
     x.globalAlpha = 0.7;
-    if (ctxt) { x.fillText(ctxt, m, 50 * esc); }
-    x.fillText(T.web + ' · laneuenxifres.cat', m, c.height - 11 * esc);
-    peu.forEach(function (t, n) { x.fillText(t, m, c.height - (11 + 18 * (peu.length - n)) * esc); });
+    if (ctxt) { x.fillText(ctxt, m, (50 + alt) * esc); }
+    peu.forEach(function (t, n) { x.fillText(t, m, c.height - (21 + 18 * (peu.length - n)) * esc); });
+    x.globalAlpha = 1;
+    if (logo) { x.imageSmoothingQuality = 'high'; x.drawImage(logo, m, c.height - 30 * esc, 20 * esc, 20 * esc); }
+    x.font = '600 ' + (12 * esc) + 'px Inter, system-ui, sans-serif';
+    x.fillText(T.web + ' · laneuenxifres.cat', m + (logo ? 27 * esc : 0), c.height - 15.5 * esc);
     c.toBlob(cb, 'image/png');
   }
   // De quina zona i temporada (o dia) és el gràfic de la portada, tal com es llegeix als seus desplegables: fora del web el títol sol no ho diu
@@ -3775,7 +3788,7 @@ document.addEventListener('click', function (e) {
   var T = { ca: ['Llegeix més', 'Mostra\'n menys'], es: ['Leer más', 'Ver menos'], en: ['Read more', 'Show less'] }[lg] || ['Llegeix més', 'Mostra\'n menys'];
   var FORA = 'details, header, footer, figure, table, form, nav, .fa-full, .salt-fix, .barra-app, .cap-mini, .presenta';
   var fets = new WeakSet();
-  function pla(p) { return p && p.tagName === 'P' && !p.querySelector('button, input, select, textarea, canvas, svg') && !p.classList.contains('carregant') && !p.classList.contains('g-fonts') && !p.closest(FORA); }   // les fonts es veuen sempre
+  function pla(p) { return p && p.tagName === 'P' && !p.querySelector('button, input, select, textarea, canvas, svg') && !p.classList.contains('carregant') && !p.classList.contains('g-fonts') && !p.classList.contains('cr-records') && !p.closest(FORA); }   // les fonts i el «Destacat» de la crònica es veuen sempre
   function plega(p) {
     fets.add(p);
     var seg = [], s = p.nextElementSibling;
