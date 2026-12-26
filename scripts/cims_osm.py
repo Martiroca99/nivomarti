@@ -33,6 +33,28 @@ CORRECCIONS = {
 }
 
 
+# Noms d'OpenStreetMap en francès o mal escrits en cims que tenen nom català o aranès, segons el Nomenclàtor de l'ICGC (WMS
+# noms-geografics). Els de la Cerdanya, el Conflent i el Canigó, la forma catalana. Comprovats el 26 de desembre del 2026. {nom d'OSM: el bo}
+NOMS = {
+    'Pic du Canigou': 'Canigó',
+    'La Tour d’Eyne': "Torre d'Eina",
+    'Pic d’Eyne': "Pic d'Eina",
+    "Cambre d'Aze": "Cambra d'Ase",
+    "Guins de l'Âne": "Guins de l'Ase",
+    'Pic de Barlonguère': 'Tuc de Barlonguèra',
+    'Pic de les Nou Fonts': 'Pic de Noufonts',
+    'Tuc de la Tallada': 'Tuc dera Talhada',
+    'Pic dera Gerbosa': 'Tuc dera Gerbosa',
+    "Mall de l'Artiga": 'Malh dera Artiga',
+    'Malh des Pois o era Forcanada': 'Era Forcanada',
+    'Cim del Plà de Pujalts o Costa Pubilla': 'Costa Pubilla',
+    'Pic de Raco Petit': 'Pic de Racó Petit',
+    'Pic de Sanfons': 'Pic de Sanfonts',
+    'Pic de la Soucarrane': 'Pica Roja',
+    'Tuc de Vacivèr': 'Tuc de Bacivèr',
+    'Cap de Vacivèr': 'Cap de Bacivèr',
+}
+
 # Els que el web ja anomena d'una altra manera (menú de llocs de neu3d.js)
 NOMS_REGIONS = {'Punta de Treserols': 'Mont Perdut'}
 
@@ -81,7 +103,7 @@ def tria(els, dins):
         if clau in vist:
             continue
         vist.add(clau)
-        cims.append([nom, round(e['lat'], 4), round(e['lon'], 4), corregeix(nom, altitud(t))])
+        cims.append([NOMS.get(nom, nom), round(e['lat'], 4), round(e['lon'], 4), corregeix(nom, altitud(t))])
     return sorted(cims, key=lambda c: -(c[3] or 0))
 
 

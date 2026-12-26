@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=0a028e0e"></script>
+  <script src="i18n/es.js?v=adbe03ee"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -4390,8 +4390,11 @@ quanScripts(function () {
       (canvi < 0 ? '−' + Math.abs(canvi) : '+' + canvi) + '\u00a0% en ' + (a1 - a0) + ' anys)' +
       (tr.lo != null && tr.hi != null ? '. Interval del 95\u00a0%: de ' + signe(tr.lo * 10) + ' a ' + signe(tr.hi * 10) + ' dies per dècada' : '');
     document.getElementById('tend-text').textContent = 'Cada barra és una temporada (de l\'1 d\'octubre al 31 de juliol): els dies que, de mitjana, un punt del Pirineu català ha estat nevat, segons el satèl·lit MODIS. ' +
-      'La línia discontínua és la tendència: en blau, les temporades que queden per sobre de la línia; en taronja, les que queden per sota. ' +
-      (Math.abs(tr.z) >= 1.96 ? 'La tendència és estadísticament significativa (prova de Mann-Kendall, 95\u00a0%).' : 'Els anys varien molt i la tendència encara no és estadísticament clara.');
+      'La línia discontínua és la tendència: en blau, les temporades que queden per sobre de la línia; en taronja, les que queden per sota.';
+    // Frase a part: tot junt passa dels 400 caràcters que admet el diccionari, i es/ i en/ quedarien en català
+    var tendFrase = document.createElement('span');
+    tendFrase.textContent = (Math.abs(tr.z) >= 1.96 ? 'La tendència és estadísticament significativa (prova de Mann-Kendall, 95\u00a0%)' + (tr.lo != null && tr.hi != null && tr.lo * tr.hi <= 0 ? ', però per poc, i el període és curt.' : '.') : 'Els anys varien molt i la tendència encara no és estadísticament clara.');
+    document.getElementById('tend-text').append(' ', tendFrase);
     var sets = [
       { type: 'bar', label: 'Dies de neu', data: files.map(function (x) { return x.complet ? x.v : null; }), borderRadius: 3, order: 2, grouped: false,
         backgroundColor: files.map(function (x) { return (x.v >= tr.a + tr.b * x.a ? fred : calid) + 'e6'; }) },
