@@ -1,9 +1,9 @@
 name: Prova de lectura i accessibilitat
 
-# axe (WCAG 2.2 AA), textos dels gràfics d'11 px o més, panell tècnic llegible al mòbil i tots els textos justificats.
+# axe (WCAG 2.2 AA), textos dels gràfics d'11 px o més, panell tècnic llegible al mòbil, tots els textos justificats i cada gràfic de Clima i del Laboratori amb la conclusió a sobre.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'scripts/llocs_pagines.py', '.github/scripts/prova_lectura.js', '.github/scripts/prova_justificat.js', '.github/workflows/lectura.yml']
+    paths: ['**.js', '**.css', '**.html', 'scripts/llocs_pagines.py', '.github/scripts/prova_lectura.js', '.github/scripts/prova_justificat.js', '.github/scripts/prova_conclusions.js', '.github/workflows/lectura.yml']
   workflow_dispatch:
 
 permissions:
@@ -31,4 +31,5 @@ jobs:
           node .github/scripts/prova_lectura.js || estat=1
           wait $justificat || estat=1
           echo; echo '=== Textos justificats'; cat justificat.txt
+          echo; echo '=== Conclusions dels gràfics'; { timeout -k 10 180 node .github/scripts/prova_conclusions.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 180 node .github/scripts/prova_conclusions.js; }; } || estat=1
           exit $estat
