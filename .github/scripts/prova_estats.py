@@ -140,8 +140,10 @@ def edat(br, B, ok):
 
 def portada(br, B, ok):
     pg = Pagina(br, B, 'index.html', FA30, dades={'dades/actual.json': te()})
-    t = pg.text('#ra-quan', conte='fa %d dies' % N)
-    ok(t.startswith(DATA_CA), 'resum de la portada: comença per la data', t)
+    t = pg.text('.bs-data', conte='fa %d dies' % N)
+    ok('fa %d dies' % N in t and '%d ' % IMATGE.day in t, 'xifres del satèl·lit: comencen per la data de la imatge i els dies que fa', t)
+    t = pg.text('#rd-quan', conte=str(FA30.day))
+    ok(t.startswith('%d ' % FA30.day), '«Avui al Pirineu» porta la data d\'avui, no la de la imatge', t)
     t = pg.text('#ra-frase', conte='era la zona')
     ok('era la zona' in t and 'és la zona' not in t, 'resum de la portada: en passat', t)
     t = pg.cru('#rank-nota', 'nevada')

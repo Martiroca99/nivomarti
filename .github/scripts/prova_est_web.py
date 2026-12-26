@@ -3,6 +3,7 @@
 
 Amb un cas fabricat (el Ter-Freser, 9 dies més nou): el total i les altres zones es queden igual i amb la seva data; la zona porta la
 xifra i la data noves a la resposta, la fitxa, el peu del mapa i el full; canviant de pressa no es barregen; sense «est», res de nou.
+«Zona per zona»: cada fila, amb la data de la seva imatge, les xifres d'actual.json i el gruix de les estacions (XEMA fabricada).
 
 Ús:  python .github/scripts/prova_est_web.py     (cal playwright)
 """
@@ -30,6 +31,77 @@ def cas():
     a['parcials'] = sorted(set(a.get('parcials') or []) | {str(NOU)})
     a['est'] = {'data': str(NOU), 'zones': {TER: z}, 'mapa': {'data': str(NOU), 'v': str(NOU) + '-prova', 'limits': a['mapa']['limits'], 'capes': a['mapa']['capes']}}
     return a
+
+
+# Estacions fabricades: codi, nom, altitud, lat, lon, gruix (cm) i hores que fa de l'última lectura
+XEMA = [('E1', 'Espot', 2519, 42.5341, 1.0547, 30, 0), ('E2', 'Salòria', 2451, 42.5175, 1.3637, 10, 0), ('E3', 'Núria', 1971, 42.3975, 2.1531, 12, 0),
+        ('E4', 'Massa baixa', 900, 42.3975, 2.1531, 80, 0), ('E5', 'Aturada', 2100, 42.3980, 2.1540, 60, 20), ('E6', 'Molló', 1405, 42.3772, 2.4145, 12, 0)]
+
+
+def xema(ara):
+    """Una lectura cada dues hores des d'abans de la imatge del total, amb el gruix sempre igual."""
+    r, t0 = [], dt.datetime.combine(VELL, dt.time(6))
+    fi = ara.astimezone(dt.timezone.utc).replace(tzinfo=None) if ara.tzinfo else ara
+    for codi, _, _, _, _, cm, fa in XEMA:
+        t = t0
+        while t <= fi - dt.timedelta(hours=fa):
+            r.append({'codi_estacio': codi, 'codi_variable': '38', 'valor_lectura': str(cm), 'data_lectura': t.strftime('%Y-%m-%dT%H:%M:%S.000'), 'codi_estat': 'V'})
+            t += dt.timedelta(hours=2)
+    est = [{'codi_estacio': c, 'nom_estacio': '%s (%d m)' % (n, h), 'altitud': str(h), 'latitud': str(la), 'longitud': str(lo)} for c, n, h, la, lo, _, _ in XEMA]
+    return {'nzvn-apee': json.dumps(r), 'yqwd-vj5e': json.dumps(est)}
+
+
+FILES = '''() => Object.fromEntries([...document.querySelectorAll('#zones-avui tbody tr')].map((f) => [f.querySelector('.za-zona').dataset.z,
+  { dia: f.cells[1].textContent, km: f.cells[2].textContent, pct: f.cells[4].textContent, gruix: f.cells[5] ? f.cells[5].textContent : null, ara: f.getAttribute('aria-current') }]))'''
+
+
+def zones(br, B, l, ara, a):
+    """La taula «Zona per zona» i la rajola «Gruix ara», amb la XEMA fabricada i sense XEMA."""
+    ruta, net = ('' if l == 'ca' else l + '/') + 'index.html', lambda s: ' '.join((s or '').split())
+    dec = lambda x: ('%g' % x).replace('.', '.' if l == 'en' else ',')
+    pg = Pagina(br, B, ruta, ara, dades={'dades/actual.json': json.dumps(a), **xema(ara)}, ample=1280)
+    errors = []
+    pg.p.on('pageerror', lambda e: errors.append(str(e)))
+    pg.p.wait_for_function("() => { const g = document.querySelector('#rd-gruix'); return g && !g.hidden && /cm/.test(document.querySelector('#zones-avui tbody').textContent); }", timeout=20000)
+    pg.p.wait_for_timeout(1500)       # la xifra de la rajola puja comptant
+    f = pg.p.evaluate(FILES)
+    ok(len(f) == 7, l + ': una fila per zona', list(f))
+    mal = []
+    for z, x in f.items():
+        v, dia = (a['est']['zones'][z], NOU) if z in a['est']['zones'] else (a['zones'][z], VELL)
+        km = '< 1' if 0 < v['neu_est_ha'] < 100 else str(int(v['neu_est_ha'] / 100 + .5))
+        if not net(x['dia']).startswith('%d ' % dia.day) or net(x['km']) != km + ' km²' or (v['neu_est_ha'] >= 100 and net(x['pct']) != dec(v['pct_nevat']) + ' %'):
+            mal.append((z, x))
+    ok(not mal, l + ': cada zona, amb la xifra i el dia de la seva imatge', mal)
+    ok(net(f[ALTRA]['gruix']).startswith('10–30 cm') and net(f[TER]['gruix']).startswith('12 cm') and all('cm' not in x['gruix'] for z, x in f.items() if z not in (ALTRA, TER)),
+       l + ': gruix per zona, sense les estacions baixes ni les aturades', {z: x['gruix'] for z, x in f.items()})
+    ok('Molló' in text(pg, '.za-nota') and 'Aturada' not in text(pg, '.za-nota'), l + ': es diu quina estació és fora de les zones', text(pg, '.za-nota'))
+    ok(net(text(pg, '#rd-gruix .rd-v')) == '12 cm' and '4' in text(pg, '#rd-gruix .rd-s') and '10' in text(pg, '#rd-gruix .rd-s') and '30' in text(pg, '#rd-gruix .rd-s'), l + ': «Gruix ara», la mediana i de quant a quant va', text(pg, '#rd-gruix'))
+    ok(text(pg, '#rd-quan').startswith('%d ' % ara.day), l + ': el quadre d\'avui porta la data d\'avui', text(pg, '#rd-quan'))
+    pg.p.click('#zones-avui .za-zona[data-z="%s"]' % TER)
+    pg.p.wait_for_timeout(1500)
+    f = pg.p.evaluate(FILES)
+    ok(pg.p.evaluate("document.getElementById('sel-zona').value") == TER and text(pg, '#ra-km') == '77' and [z for z, x in f.items() if x['ara']] == [TER] and len(f) == 8,
+       l + ': tocar una zona la tria a tota la pàgina', (text(pg, '#ra-km'), list(f)))
+    ok('Núria' in text(pg, '#rd-gruix .rd-s') and net(text(pg, '#rd-gruix .rd-v')) == '12 cm', l + ': «Gruix ara» de la zona, amb el nom de l\'estació', text(pg, '#rd-gruix'))
+    ok(not errors, l + ': zona per zona, sense errors de JavaScript', errors)
+    pg.ctx.close()
+
+
+def zones_casos(br, B, ara, a):
+    # Sense XEMA: la taula surt igual, sense la columna del gruix ni cap 0 inventat. Una zona tapada pels núvols no porta xifra
+    b = json.loads(json.dumps(a))
+    b['zones'][ALTRA]['pct_sense_dades'] = 80
+    pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(b)}, falla='nzvn-apee')
+    pg.p.wait_for_function("() => document.querySelectorAll('#zones-avui tbody tr').length === 7", timeout=20000)
+    pg.p.clock.run_for(12000)
+    pg.p.wait_for_timeout(1500)
+    pg.p.clock.run_for(12000)
+    pg.p.wait_for_timeout(1000)
+    f = pg.p.evaluate(FILES)
+    ok(all(x['gruix'] is None for x in f.values()) and text(pg, '#rd-gruix') == '', 'sense XEMA: cap gruix, i la taula surt igual', f)
+    ok('%' not in f[ALTRA]['pct'] and 'km' not in f[ALTRA]['km'], 'zona tapada: «No es veu», sense xifra', f[ALTRA])
+    pg.ctx.close()
 
 
 def text(pg, sel):
@@ -74,11 +146,13 @@ def main():
             ok(v in text(pg, '#ra-km') and str(VELL.day) in text(pg, '#mapa-data'), l + ': una altra zona es queda amb la imatge sencera', (text(pg, '#ra-km'), text(pg, '#mapa-data')))
             ok(not errors, l + ': sense errors de JavaScript', errors)
             pg.ctx.close()
+            zones(br, B, l, ara, cas())
             pg = Pagina(br, B, 'panell.html?zona=ter-freser&idioma=' + l, ara, dades={'dades/actual.json': a})
             pg.p.wait_for_selector('.full.fz')
             t = text(pg, '.full')
             ok('77 km²' in t and str(NOU.day) in text(pg, '.dates') and 'undefined' not in t and 'NaN' not in t, l + ': el full de la zona diu el mateix', t[:300])
             pg.ctx.close()
+        zones_casos(br, B, ara, cas())
         # «A la muntanya»: cada lloc amb la imatge de la seva zona i la seva data (window.llocsVista, comu.js)
         ll = llegeix('dades/llocs.json')
         ll.pop('est', None)
