@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """La neu més recent de cada tros d'una altra regió (scripts/parcials_regio.py): regles i coherència del que es publica.
 
-1. Quines zones porten una imatge més nova i quins dies poden omplir els núvols; una zona amb un vel, mai.
+1. Quines zones porten una imatge més nova i quins dies poden omplir els núvols; una zona amb un vel, mai. Cap tall recte a la vora de la passada.
 2. Els píxels omplerts es veuen com la neu, porten el seu dia al color i els càlculs els tornen a llegir com a no vistos.
 3. A cada regió: el total és el de la seva imatge, cada zona nova diu la seva data i els km² quadren amb el mapa que s'ensenya.
 
@@ -48,6 +48,29 @@ zona[:, 100:] = 2
 vermell = np.where(zona == 1, 1000, 3300).astype('uint16')
 tot = np.ones((n, n), bool)
 cal(p.zones_clares(vermell, tot, tot, zona, ['A', 'B']) == {'A': True, 'B': False}, 'un vel damunt d\'una zona sola s\'ha de notar')
+
+# La vora d'una passada parcial no pot deixar un tall recte (26-12-2026, al costat del Mont Perdut): el dia nou veu la meitat de
+# l'esquerra i hi té neu des de 1.200 m; el vell ho veu tot i en té des de 2.200 m. L'altitud puja de dalt a baix, de 1.000 a 3.000 m
+n = 800
+dem = np.repeat(np.linspace(1000, 3000, n, dtype='float32')[:, None], n, 1)
+esq, tot = np.zeros((n, n), bool), np.ones((n, n), bool)
+esq[:, :500] = True
+cap = np.zeros((n, n), 'uint8')
+nou = {'vist': esq, 'neu': esq & (dem >= 1200), 'cl': cap}
+vell = {'vist': tot, 'neu': dem >= 2200, 'cl': cap}
+abans = np.where(esq, np.where(nou['neu'], 1, 255), np.where(vell['neu'], 2, 255)).astype('uint8')
+despres = p.suavitza_vores(abans.copy(), [(1, esq, nou), (2, tot, vell)], {'zona': np.ones((n, n), 'uint8'), 'dem': dem, 'forma': (n, n)})
+neu = lambda x: (x > 0) & (x < 255)      # noqa: E731
+tall = lambda x: int((neu(x)[:, 499] & ~neu(x)[:, 500]).sum())      # noqa: E731
+cal(tall(abans) > 300 and tall(despres) < 0.2 * tall(abans), 'la vora de la passada encara fa un tall recte: %d files de %d' % (tall(despres), tall(abans)))
+lluny = 500 - int(p.VORA / p.motor.RES)
+cal((despres[:, :lluny] == abans[:, :lluny]).all() and (despres[:, 500:] == abans[:, 500:]).all(), 'lluny de la vora i a l\'altra banda no s\'ha de tocar res')
+cal((despres[despres != abans] == 255).all() and (despres[neu(abans) & (dem >= 2200)] == abans[neu(abans) & (dem >= 2200)]).all(), 'només es pot treure neu del dia nou on el vell no en tenia')
+passada = np.where(np.arange(60) < 30, p.mapes.FORA, np.where(np.arange(60) < 33, p.mapes.CLAPES, 0)).astype('uint8')[None].repeat(60, 0)
+passada[:, 50:55], passada[10:20, 30:33] = p.mapes.CLAPES, p.mapes.NEU
+q = p.sense_ratlla(passada, 30)
+cal(not (q[:, 30:33] == p.mapes.CLAPES).any() and (q[:, 50:55] == p.mapes.CLAPES).all() and (q[10:20, 30:33] == p.mapes.NEU).all(), 'la ratlla de clapes de la vora de la passada ha de marxar, i res més')
+cal((p.sense_ratlla(q, 30) == q).all(), 'tornar a desar la capa no l\'ha de canviar')
 
 # 2. Colors
 k = np.array([[0, 1, 2, 3, 4, 3, 4, 3]], 'uint8')

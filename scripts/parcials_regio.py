@@ -34,11 +34,13 @@ import neu_regio as nr
 import omple
 from neu_regio import mapes, motor, web
 
-VERSIO = 1                      # es puja si canvien les regles d'aquí
+VERSIO = 2                      # es puja si canvien les regles d'aquí
 MIN_DINS = 0.95                 # com scripts/est.py
 MAX_TAPAT = 50
 MIN_BOSC = 50                   # ha de bosc dens que s'han de veure per jutjar una zona sola; amb menys, val el que es vegi a tota la regió
 PROU = 0.002                    # part del mapa que pot quedar per omplir sense buscar en un dia més
+RATLLA = 120                    # m a tocar de la vora de la passada on les clapes no es pinten (sense_ratlla)
+VORA = 5000                     # m: amplada de la franja on la neu d'una passada parcial s'acaba de mica en mica (suavitza_vores)
 
 
 def dies_abans(data, n):
@@ -113,6 +115,55 @@ def fonts(dies, zona_dia):
     return out
 
 
+def lluny_de(m, pas=10):
+    """Metres de cada píxel fins al més proper de m, fins a VORA (el que és més lluny val VORA). Es compta cada `pas` píxels i s'interpola."""
+    alt, ample = m.shape
+    q = m[:alt - alt % pas or None, :ample - ample % pas or None][pas // 2::pas, pas // 2::pas].copy()
+    n = int(np.ceil(VORA / (motor.RES * pas)))
+    d = np.where(q, 0, n).astype('float32')
+    for i in range(1, n):
+        p = np.pad(q, 1)
+        nou = p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+        if i % 2:                       # creu i quadrat alternats: un octàgon, prou rodó per a això
+            nou |= p[:-2, :-2] | p[:-2, 2:] | p[2:, :-2] | p[2:, 2:]
+        d[nou & ~q] = i
+        q |= nou
+    d = np.asarray(Image.fromarray(d).resize((ample, alt), Image.BILINEAR))
+    return np.minimum(d * motor.RES * pas, VORA)
+
+
+def suavitza_vores(plens, usats, c):
+    """Treu el tall recte que deixa als forats una passada que no cobreix tota la regió: a una banda hi ha la neu d'un dia i a l'altra la
+    d'un altre de més vell (26-12-2026: una diagonal de 30 km al costat del Mont Perdut, del 23 al 15 de desembre).
+
+    A menys de VORA metres de la vora, la neu del dia nou que el dia vell no tenia només es pinta per sobre d'una altitud, que puja des
+    d'on comença la neu del dia nou fins a on començava la del vell. El que es treu torna a ser «no es veu»: no s'inventa cap píxel, no
+    es pinta res d'un dia que no toca i no canvia cap xifra. usats: [(dia + 1 o 255, on es va fer servir, el que torna mira)], per ordre."""
+    for i, (num, _, v) in enumerate(usats):
+        if num == 255:
+            continue
+        dins = v['vist'] | (v['cl'] > 0)
+        meus = plens == num
+        if dins[c['zona'] > 0].all() or not meus.any():
+            continue
+        vora = lluny_de(~dins)
+        franja = meus & (vora < VORA)
+        # El que hi hauria sense aquest dia: l'últim d'abans que ho va veure
+        vell = np.zeros(plens.shape, 'uint8')
+        for n2, m2, v2 in usats[i + 1:]:
+            x = m2 & (vell == 0)
+            vell[x] = np.where(v2['neu'][x], n2, 255)
+        for z in np.unique(c['zona'][franja]):
+            aqui = franja & (c['zona'] == z)
+            abans = (vora < VORA) & (c['zona'] == z) & (vell > 0) & (vell < 255)
+            if not abans.any() or not (aqui & (vell == 255)).any():
+                continue
+            baix, dalt = np.percentile(c['dem'][aqui], 2), np.percentile(c['dem'][abans], 25)
+            if dalt > baix:
+                plens[aqui & (vell == 255) & (c['dem'] < baix + (dalt - baix) * (1 - vora / VORA))] = 255
+    return plens
+
+
 def classes_png(im):
     """Classes de mapes.py d'una capa publicada, sense el que s'hi hagi omplert."""
     a = np.array(omple.sense_omple(im).convert('RGBA'))
@@ -146,16 +197,28 @@ class Capa:
             self.k = classes_png(im)
         (s, w), (n, e) = limits
         self.rel, self.c = rel, c
+        self.px = (n - s) * 111320 / self.k.shape[0]
         self.marc = mapes.Marc(w, s, e, n, self.k.shape[1], self.k.shape[0], mercator=True)
 
     def porta(self, a):
         return self.marc.mostra(a.astype('uint8'), self.c, Resampling.nearest)
 
 
+def sense_ratlla(k, px):
+    """A la vora de la passada les bandes no acaben al mateix lloc, i els últims píxels, barrejats amb el buit, surten com a «clapes»: una
+    ratlla recta i fina de quilòmetres (24-12-2026, Coserans). A menys de RATLLA metres de la vora les clapes passen a «no es veu»; no
+    compten a cap xifra. Com a DUBTE i no com a FORA, perquè la vora no avanci cada cop que es torna a desar la capa. px: metres per píxel."""
+    n = max(1, int(np.ceil(RATLLA / px)))
+    prop = np.pad(k == mapes.FORA, n)
+    for eix in (0, 1):
+        prop = np.any([np.roll(prop, i, eix) for i in range(-n, n + 1)], axis=0)
+    return np.where(prop[n:-n, n:-n] & (k == mapes.CLAPES), mapes.DUBTE, k).astype('uint8')
+
+
 def compon(capa, noves, plens, cami):
     """Desa la capa amb els píxels de les zones noves canviats (9 = zona nova sense res) i els forats omplerts."""
     x = capa.porta(noves) if noves is not None else np.zeros_like(capa.k)
-    k = np.where(x == 9, 0, np.where(x > 0, x, capa.k)).astype('uint8')
+    k = sense_ratlla(np.where(x == 9, 0, np.where(x > 0, x, capa.k)).astype('uint8'), capa.px)
     # plens: 0 no vist enlloc, 255 vist sense neu, i dia + 1 on aquell dia hi havia neu
     p = capa.porta(plens)
     p = np.where(((k == mapes.DUBTE) | (k == mapes.FORA)) & (p != 255), p, 0).astype('uint8')
@@ -209,7 +272,7 @@ def calcula(regio, c, actual, dates, estat):
     general = Capa(mapa['capes']['neu'], mapa['limits'], c)
     x = general.porta(noves) if zones else np.zeros_like(general.k)
     no_vist = np.isin(np.where(x > 0, x, general.k), (mapes.DUBTE, mapes.FORA))
-    plens, omplen = np.zeros(c['forma'], 'uint8'), []
+    plens, omplen, usats = np.zeros(c['forma'], 'uint8'), [], []
     for d in dates:
         queda = no_vist & (general.porta(plens) == 0)
         if queda.mean() < PROU or len(omplen) == omple.MAX_DIES:
@@ -219,13 +282,17 @@ def calcula(regio, c, actual, dates, estat):
         f = dict(fonts({d: dies[d]}, zona_dia)).get(d)
         if not f or vists[d] is None:
             continue
-        m = np.isin(c['zona'], [noms.index(n) + 1 for n in f]) & (plens == 0) & vists[d]['vist']
+        veu = np.isin(c['zona'], [noms.index(n) + 1 for n in f]) & vists[d]['vist']
+        m = veu & (plens == 0)
         ara = m & vists[d]['neu']
         if not (general.porta(ara) & no_vist).any():
             plens[m] = 255
+            usats.append((255, veu, vists[d]))
             continue
         omplen.append(d)
         plens[m] = np.where(ara[m], len(omplen), 255)
+        usats.append((len(omplen), veu, vists[d]))
+    plens = suavitza_vores(plens, usats, c)
 
     # Les capes: el mapa de la regió, amb els forats; i, si hi ha zones noves, una còpia amb elles a sobre
     D_EST = os.path.join(nr.DADES, 'est')
