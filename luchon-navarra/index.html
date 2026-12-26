@@ -3239,19 +3239,26 @@ quanScripts(function () {
     tela = tela || document.createElement('canvas').getContext('2d');
     tela.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     var junt = parseFloat(cs.letterSpacing) || 0, llarg = function (t) { return tela.measureText(t).width + junt * t.length; };
-    var mots = b.textContent.split(' ').map(llarg), espai = llarg(' '), millor = [0, 1];
+    var mots = b.textContent.split(' ').map(llarg), espai = llarg(' '), millor = [0, 1, 1];
     for (var k = 1; k >= 0.8; k -= 0.01) {
-      var linia = 0, pitjor = 1;
+      var linia = 0, pitjor = 1, files = 1;
       mots.forEach(function (w) {   // com omple les línies el navegador amb la lletra a k vegades la mida
-        if (linia && (linia + espai + w) * k > ample) { pitjor = Math.min(pitjor, linia * k / ample); linia = w; } else { linia += (linia ? espai : 0) + w; }
+        if (linia && (linia + espai + w) * k > ample) { pitjor = Math.min(pitjor, linia * k / ample); linia = w; files++; } else { linia += (linia ? espai : 0) + w; }
       });
-      if (pitjor > millor[0]) { millor = [pitjor, k]; }
+      if (pitjor > millor[0]) { millor = [pitjor, k, files]; }
       if (pitjor >= 0.95) { break; }
     }
-    if (millor[1] < 1) { b.style.fontSize = (mida * millor[1]).toFixed(2) + 'px'; }
+    // Si la frase hi cap just, el navegador encara la pot partir (arrodoneix l'amplada de cada lletra): es mira i, si cal, es baixa una mica més
+    var alt = parseFloat(cs.lineHeight) / mida || 1.1;
+    for (var n = 0; n < 5; n++) {
+      var m = mida * (millor[1] - n / 100);
+      if (n || millor[1] < 1) { b.style.fontSize = m.toFixed(2) + 'px'; }
+      if (Math.round(b.offsetHeight / (m * alt)) <= millor[2]) { break; }
+    }
   }
   window.addEventListener('resize', encaixaTitular);
-  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(encaixaTitular); }
+  // La lletra pròpia pot arribar quan el titular ja és pintat amb la del sistema, que fa una altra amplada
+  if (document.fonts && document.fonts.addEventListener) { document.fonts.addEventListener('loadingdone', encaixaTitular); }
   function pintaResum(zona, z) {
     var caixa = document.getElementById('resum-ara');
     if (!caixa) { return; }

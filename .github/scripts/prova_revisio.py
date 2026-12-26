@@ -278,6 +278,8 @@ def mapa_regions(br, base):
                   [...c.children].filter(e => e.offsetWidth).forEach(e => { const q = e.getBoundingClientRect(), y = Math.round(q.top / 8); (f[y] = f[y] || [0, ''])[0] += q.width; f[y][1] += e.textContent.trim().slice(0, 20) + ' '; });
                   return Object.values(f).filter(q => q[0] < W * .8).map(q => q[1]); }""")
                 ok(not files, '%s: al costat de «%s» queda mitja fila buida' % (on, ', '.join(files)))
+                p.wait_for_function("document.fonts.status === 'loaded'", timeout=15000)
+                p.wait_for_timeout(200)
                 plenes, linies = p.evaluate(TITULAR)
                 ok(all(q > .8 for q in plenes), '%s: el titular queda amb forats: %s' % (on, ' / '.join(linies)))
             p.close()
