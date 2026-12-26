@@ -512,7 +512,11 @@ window.marcaImatge = function (dataISO, arrel) {
     if (!avisos.length && !document.querySelector('[data-img]')) { return; }
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
-      if (a && a.data) { var v = window.dataVista || a.data; window.dataImatge = a.data; window.marcaImatge(v); [].forEach.call(avisos, function (el) { window.avisDada(el, v, !!a.est && v === a.data); }); }
+      if (a && a.data) { var v = window.dataVista || a.data; window.dataImatge = a.data; window.marcaImatge(v); [].forEach.call(avisos, function (el) {
+        // «nova» (portada): la data que compta és la de la imatge més nova, perquè la frase de dalt ja diu de quin dia és la resta
+        if (el.getAttribute('data-avis-dada') === 'nova') { window.avisDada(el, window.dataAvis || (a.est || a).data); return; }
+        window.avisDada(el, v, !!a.est && v === a.data);
+      }); }
     }).catch(function () { /* sense dades: el text de sempre */ });
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', marca); } else { marca(); }

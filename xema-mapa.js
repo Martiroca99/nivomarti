@@ -308,17 +308,21 @@
   // XemaMapa.capa(mapa, ctrlCapes, { data: 'AAAA-MM-DD' de la imatge, actiu: true })
   function capa(mapa, ctrl, op) {
     var g = crea(mapa, ctrl, op, carrega, 'Estacions XEMA ara'), posa = function () { separa(mapa, g); };
-    var mida = function () { mapa.getContainer().classList.toggle('xm-lluny', lluny(mapa)); };
+    var mida = function () {
+      mapa.getContainer().classList.toggle('xm-lluny', lluny(mapa));
+      document.querySelectorAll('#ll-xema > span').forEach(function (el) { el.hidden = lluny(mapa); });   // la llegenda no explica fletxes que no hi són
+    };
     mapa.on('zoomend', mida); mapa.whenReady(mida);
     mapa.on('zoomend estacions', posa); g.on('add', posa);
     return g;
   }
-  // De lluny, les marques són més petites, sense fletxa de vent ni batec (.xm-lluny, index.html): tapen menys neu i n'hi caben més
-  var ZOOM_PROP = 10, COSTAT = 24;
+  // De lluny, les marques són més petites, sense fletxa de vent ni batec (.xm-lluny, index.html): tapen menys neu. No n'hi surten més:
+  // les que es trien segons si hi caben (capaAndorra, capaVeines) fan servir la distància de sempre, XOCA
+  var ZOOM_PROP = 10, COSTAT = 24, XOCA = 29;
   function lluny(mapa) { return mapa.getZoom() < ZOOM_PROP; }
   function toquen(mapa) {
     var f = lluny(mapa);
-    return function (p, q) { return f ? Math.abs(q.x - p.x) < COSTAT && Math.abs(q.y - p.y) < COSTAT : Math.hypot(q.x - p.x, q.y - p.y) < 29; };
+    return function (p, q) { return f ? Math.abs(q.x - p.x) < COSTAT && Math.abs(q.y - p.y) < COSTAT : Math.hypot(q.x - p.x, q.y - p.y) < XOCA; };
   }
   // On es pinta una marca: el seu lloc més els píxels que s'ha apartat
   function onEs(mapa, m) { var p = mapa.latLngToContainerPoint(m.getLatLng()), d = m.desv; return d ? { x: p.x + d.x, y: p.y + d.y } : p; }
@@ -350,7 +354,7 @@
       mapa.eachLayer(function (m) {   // les de la XEMA ja hi són (per les coordenades: just després d'un zoom el dibuix encara es mou)
         if (m.codi && !m.font && !g.hasLayer(m)) { posats.push(onEs(mapa, m)); }
       });
-      var xoca = toquen(mapa);
+      var xoca = function (p, q) { return Math.hypot(q.x - p.x, q.y - p.y) < XOCA; };
       var caben = g.getLayers().map(function (m) { return { m: m, p: mapa.latLngToContainerPoint(m.getLatLng()) }; }).filter(function (o) {
         var x = o.p.x + cont.left, y = o.p.y + cont.top;
         return !posats.some(function (q) { return xoca(q, o.p); }) && !(b && x > b.left - 16 && x < b.right + 16 && y > b.top - 16 && y < b.bottom + 24);
@@ -403,11 +407,10 @@
           desvia(m, p, lloc);
           p = lloc;
         }
-        var cap = fixa || !posats.some(function (q) { return toca(p, q); });
+        var cap = fixa || !posats.some(function (q) { return Math.hypot(q.x - p.x, q.y - p.y) < XOCA; });
         if (cap) { posats.push(p); }
         if (el) { el.style.display = cap ? '' : 'none'; }
       });
-      mapa.fire('marques');   // totes les marques ja tenen lloc: mapa-dies.js escriu les dates on no en tapin cap
     }
     // Després de capaAndorra, que tria les seves amb un setTimeout de 0
     mapa.on('zoomend estacions', function () { setTimeout(tria, 30); });

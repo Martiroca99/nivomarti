@@ -1028,6 +1028,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>perfil</code></dt><dd><code>franges</code> son las franjas de 100 m; <code>total</code>, <code>N</code>, <code>E</code>, <code>S</code> y <code>O</code> dan el % nevado de cada franja.</dd>
     <dt><code>posicio</code></dt><dd>Lugar de la temporada entre las que se pueden comparar el mismo día: <code>lloc</code> (1, la que tiene más nieve) y <code>de</code> (cuántas hay). Vale <code>null</code> si no se puede decir.</dd>
     <dt><code>habitual</code> (solo en <code>avui.json</code>)</dt><dd>Superficie nevada de toda el área como % de la media de las otras temporadas Sentinel-2 (desde 2017) el mismo día.</dd>
+    <dt><code>este</code></dt><dd>Solo aparece si las zonas del este tienen una imagen más reciente que la de toda el área: su <code>data</code> y las cifras de esas zonas. El resto del archivo va todo con la imagen completa.</dd>
     <dt><code>m</code>, <code>versio</code></dt><dd>Versión del cálculo. Cuando cambia, se recalcula toda la serie.</dd>
     <dt><code>swe_mm</code>, <code>hm3</code>, <code>gruix_cm</code></dt><dd>Agua en la nieve en mm (litros por m²), el volumen de agua en hm³ y el espesor medio estimado donde hay nieve, en cm. <code>era5_mm</code> y <code>era5_hm3</code> son lo mismo según ERA5-Land, para comparar. <code>vist</code> es la fracción de la cuenca vista (0–1), y <code>ref_cm</code> el espesor medio en las estaciones XEMA de referencia.</dd>
     <dt>ERA5-Land y XEMA</dt><dd>En <code>clima/temporada_AAAA.json</code>: <code>swe</code>, <code>neu</code> (nieve caída) y <code>fusio</code> en mm de agua, <code>t</code> en °C, <code>isoterma</code> en metros.</dd>
@@ -1195,7 +1196,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=206"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=207"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
@@ -1209,6 +1210,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </script>
 <script src="descarrega.js?v=8" defer></script>
 <script src="bpa.js?v=3" defer></script>
-<script src="transparencia.js?v=3" defer></script>
+<script src="transparencia.js?v=4" defer></script>
 </body>
 </html>
