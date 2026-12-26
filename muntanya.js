@@ -528,6 +528,8 @@
         var l = actualLloc; if (l && window.Punt) { window.Punt.obre3d(l.lat, l.lon, { nom: l.tipus === 'punt' ? '' : l.nom }); }
       });
     }
+    var zMapa = ll.av && ll.av.zona && ll.av.zona.nom, falta = document.querySelector('#fitxa .llegenda-neu .ln-falta');
+    if (falta) { falta.hidden = !(window.partNoVista && window.partNoVista(actual, zMapa)); }       // la del lloc: només si falta a la seva zona
     $('f-data-mapa').textContent = actual.mapa ? dataLlarga(diaDe(ll.av && ll.av.zona && ll.av.zona.nom)) : '–';   // «7 de desembre»: sense abreviatura, la frase ja acaba amb punt
     mapaLloc.capaLloc.clearLayers();
     L.circle([ll.lat, ll.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapaLloc.capaLloc);
@@ -854,7 +856,7 @@
     mapaNeu = est && est.mapa || actual.mapa;
     if (est) { actual = Object.assign({}, actual, { zones: Object.assign({}, actual.zones, est.zones) }); }
     // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res), com a la portada
-    if (window.partNoVista && (window.partNoVista(actual) || est && Object.keys(est.zones).some(function (z) { return window.partNoVista(actual, z); }))) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
+    if (window.partNoVista && (window.partNoVista(actual) || est && Object.keys(est.zones).some(function (z) { return window.partNoVista(actual, z); }))) { document.querySelector('.m-llegenda .ln-falta').hidden = false; }
     $('m-data-sat').textContent = est ? fw(LW.dates, dataLlarga(actual.data), dataLlarga(est.data)) : dataCat(actual.data);
     if (est) { noTrad('m-data-sat'); }
     return carregaPixels();
