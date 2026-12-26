@@ -31,9 +31,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+  <link rel="modulepreload" href="vendor/maplibre/maplibre-gl.mjs?v=6.22.0">
+  <link rel="preload" as="fetch" href="dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/relleu/index.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/web/serie_ara.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/timelapse/index.json" crossorigin>
+  <link rel="preload" as="fetch" href="andorra/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="arago/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="luchon-navarra/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="catalunya-nord-arieja/dades/actual.json" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=13c82826">
+  <link rel="stylesheet" href="estil.min.css?v=9d31c02e">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <style>/* Brúixola: agulla sencera amb la punta vermella al nord. La de MapLibre, invertida i aixafada per la inclinació, semblava una fletxa cap amunt */
+.n3-escena-caixa .maplibregl-ctrl-group .maplibregl-ctrl-compass .maplibregl-ctrl-icon{filter:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 3.5 18.6 14.5H10.4z' fill='%23ff6b5e'/%3E%3Cpath d='M14.5 25.5 10.4 14.5H18.6z' fill='%23fff'/%3E%3C/svg%3E")}
+@media(max-width:700px){
+/* El text dels botons N E S O també al mòbil: sols, no deien què fan */
+.n3-escena-caixa .n3-controls{align-items:flex-end}.n3-escena-caixa .n3-controls .v3d-mira{flex-wrap:wrap;row-gap:.15rem;max-width:15rem;min-width:0}.n3-escena-caixa .n3-gira{flex:none;white-space:nowrap}
+.n3-escena-caixa .n3-controls .v3d-mira>span{display:block;width:100%;font-size:.74rem;line-height:1.2;white-space:nowrap}
+/* «Carregant…» al mig del mapa quedava sota la barra de l'app: només es veia un quadre fosc */
+.n3-escena-caixa>.v3d-carrega{justify-content:flex-start;padding-top:5.5rem}}
+@media(max-width:360px){.n3-escena-caixa .n3-controls{gap:.25rem}.n3-escena-caixa .n3-controls .v3d-mira{column-gap:.25rem;min-width:140px}}
+</style>
   <style>/* El gruix mesurat a les estacions (neu3d-estacions.js) */
 .n3-est-llegenda[hidden]{display:none}
 .n3-est-llegenda{width:100%;align-items:center}
@@ -725,7 +744,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
       <li><b>Ortofoto i topogràfic:</b> els mapes base de l'ICGC. L'ortofoto és una imatge d'arxiu: la neu que val és la capa de Sentinel-2.</li>
       <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL), amb l'altitud que hi consta. El mapa mostra els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més.</li>
-      <li><b>Toca qualsevol punt:</b> surt l'altitud, cap on mira el vessant, si el satèl·lit hi veu neu i el gruix estimat amb el seu marge, amb els mateixos valors que els mapes de la portada i d'«A la muntanya». No diu res del perill d'allaus: per a això hi ha el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex Allaus</a> de l'ICGC.</li>
+      <li><b>Toca qualsevol punt:</b> surt l'altitud, cap on mira el vessant, si el satèl·lit hi veu neu i el gruix estimat amb el seu marge, amb els mateixos valors que els mapes de la portada i d'«A la muntanya». No diu res del perill d'allaus: per a això hi ha el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus</a> de l'ICGC.</li>
       <li><b>Compara dues dates:</b> la línia separa dues dates, i la pots arrossegar mentre gires el mapa. Totes dues són mapes setmanals, de novembre a maig des del 2017, perquè la comparació sigui entre iguals: per això l'última data s'hi veu amb menys detall que al mapa normal.</li>
       <li><b>Webcams:</b> en blau, les del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), amb la imatge en directe; en gris, càmeres 360° de Roundshot i de 3Cat, que no tenen llicència oberta i s'obren a la seva web. La posició és aproximada.</li>
       <li><b>La teva ruta:</b> el GPX es llegeix al teu navegador i no s'envia enlloc. Cada 25 m es mira l'altitud i el pendent (GLO-30, ~30 m; pendent màxim en ~60 m al voltant) i si hi ha neu, igual que a «Planifica la sortida». La neu és la del dia que tinguis triat. El vol segueix la ruta amb la neu de l'última imatge. El gruix que hi surt és el del mapa «Gruix de neu» de la portada: una estimació en proves, en mitjanes de 250 m, amb el marge on cau 8 de cada 10 vegades. No diu si la ruta és segura.</li>
@@ -743,7 +762,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=214"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -754,6 +773,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=92" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=95" onerror="n3SensePrograma()"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@
       neva: 'Pròxims 3 dies: fins a <b>{0}\u00a0cm de neu nova</b> a {1}\u00a0m ({2})', baixa: ', amb la cota de neu baixant fins als {0}\u00a0m', prev: 'Previsió per zones →',
       k: { una: 'estació {0}, des del {1}', gMed: 'mediana de {0} estacions XEMA, entre {3} i {4}\u00a0m · mín. {1}, màx. {2}\u00a0cm', gUna: 'estació {0}', gDues: '{0} i {1}', gVeu: 'Gruix de neu ara: {0}, {1}', caduc: 'Butlletí caducat', dues: '{0} i {1}, des del {2}', sec: 'Sense neu', secS: 'a les estacions de la zona, ni el {0} ni ara', capEst: 'Sense dades', capEstS: 'cap estació de neu amb dades a la zona', grauZ: 'grau del butlletí vigent de l\'ICGC per a la zona', grauP: 'el grau més alt de la zona: canvia amb l\'altitud, l\'hora o el dia', zonaFalta: 'sense dades del butlletí per a la zona: consulta l\'ICGC', obN: 'a les obagues (N), cota de neu a {0}\u00a0m', obagues: 'a les obagues', eo: 'E-O {0}\u00a0m', totOr: 'totes les orientacions', capV: 'Gairebé sense neu',
         puja: '{0} · puja a {1} de {2} estacions', baixa: '{0} · baixa a {1} de {2} estacions', med: 'mediana des del {1} · màx. {2} a {3}', igualV: 'Estable', igual: 'canvis de menys de 5\u00a0cm a {0} estacions', des: 'des del {0}',
-        noGrauV: 'Sense grau', noGrau: 'llegeix la nota del butlletí', tot: 'tot el Pirineu català', resta: 'resta sense grau', restaMenys: 'la resta, més baix', restaMixt: 'la resta, més baix o sense grau', falten: 'falten dades de {0} zones', zonesN: '{0} de 7 zones',
+        noGrauV: 'Sense grau', noGrau: 'llegeix la nota del butlletí', tot: 'tot el Pirineu català', resta: 'la resta, sense grau', restaMenys: 'la resta, més baix', restaMixt: 'la resta, més baix o sense grau', falta1: 'falten dades d\'1 zona', falten: 'falten dades de {0} zones', zonesN: '{0} de 7 zones',
         senseV: 'Sense nevades', iso: 'isoterma 0\u00a0°C per sobre de {0}\u00a0m', nevaV: 'Fins a {0}\u00a0cm', neva: 'de neu nova a {0}\u00a0m ({1})', cota: '; cota fins als {0}\u00a0m' },
       avis: 'Des de la imatge del {0} el gruix de neu ha pujat a <b>{1} de {2}</b> estacions XEMA: ara hi pot haver més neu que la que mostra el satèl·lit.',
       nadalAra: '<b>El Nadal vist per MODIS.</b> Per Nadal, des del 2000, la neu cobreix de mitjana el <b>{2}&nbsp;%</b> del Pirineu català; el {0} n\'hi havia al <b>{1}&nbsp;%</b>. L\'any amb més neu va ser el {3} ({4}&nbsp;%) i el que menys, el {5} ({6}&nbsp;%). MODIS hi veu amb menys detall i mesura diferent: aquests percentatges només es comparen entre ells, no amb els de Sentinel-2.',
@@ -70,7 +70,7 @@
       neva: 'Próximos 3 días: hasta <b>{0}\u00a0cm de nieve nueva</b> a {1}\u00a0m ({2})', baixa: ', con la cota de nieve bajando hasta los {0}\u00a0m', prev: 'Previsión por zonas →',
       k: { una: 'estación {0}, desde el {1}', gMed: 'mediana de {0} estaciones XEMA, entre {3} y {4}\u00a0m · mín. {1}, máx. {2}\u00a0cm', gUna: 'estación {0}', gDues: '{0} y {1}', gVeu: 'Espesor de nieve ahora: {0}, {1}', caduc: 'Boletín caducado', dues: '{0} y {1}, desde el {2}', sec: 'Sin nieve', secS: 'en las estaciones de la zona, ni el {0} ni ahora', capEst: 'Sin datos', capEstS: 'ninguna estación de nieve con datos en la zona', grauZ: 'grado del boletín vigente del ICGC para la zona', grauP: 'el grado más alto de la zona: cambia con la altitud, la hora o el día', zonaFalta: 'sin datos del boletín para la zona: consulta el ICGC', obN: 'en las umbrías (N), cota de nieve a {0}\u00a0m', obagues: 'en las umbrías', eo: 'E-O {0}\u00a0m', totOr: 'todas las orientaciones', capV: 'Casi sin nieve',
         puja: '{0} · sube en {1} de {2} estaciones', baixa: '{0} · baja en {1} de {2} estaciones', med: 'mediana desde el {1} · máx. {2} en {3}', igualV: 'Estable', igual: 'cambios de menos de 5\u00a0cm en {0} estaciones', des: 'desde el {0}',
-        noGrauV: 'Sin grado', noGrau: 'lee la nota del boletín', tot: 'todo el Pirineo catalán', resta: 'resto sin grado', restaMenys: 'el resto, más bajo', restaMixt: 'el resto, más bajo o sin grado', falten: 'faltan datos de {0} zonas', zonesN: '{0} de 7 zonas',
+        noGrauV: 'Sin grado', noGrau: 'lee la nota del boletín', tot: 'todo el Pirineo catalán', resta: 'el resto, sin grado', restaMenys: 'el resto, más bajo', restaMixt: 'el resto, más bajo o sin grado', falta1: 'faltan datos de 1 zona', falten: 'faltan datos de {0} zonas', zonesN: '{0} de 7 zonas',
         senseV: 'Sin nevadas', iso: 'isoterma 0\u00a0°C por encima de {0}\u00a0m', nevaV: 'Hasta {0}\u00a0cm', neva: 'de nieve nueva a {0}\u00a0m ({1})', cota: '; cota hasta los {0}\u00a0m' },
       avis: 'Desde la imagen del {0} el espesor de nieve ha subido en <b>{1} de {2}</b> estaciones XEMA: ahora puede haber más nieve de la que muestra el satélite.',
       nadalAra: '<b>La Navidad vista por MODIS.</b> En Navidad, desde 2000, la nieve cubre de media el <b>{2}&nbsp;%</b> del Pirineo catalán; el {0} la había en el <b>{1}&nbsp;%</b>. El año con más nieve fue {3} ({4}&nbsp;%) y el que menos, {5} ({6}&nbsp;%). MODIS ve con menos detalle y mide de otra forma: estos porcentajes solo se comparan entre ellos, no con los de Sentinel-2.',
@@ -99,7 +99,7 @@
       neva: 'Next 3 days: up to <b>{0}\u00a0cm of new snow</b> at {1}\u00a0m ({2})', baixa: ', with the snow line dropping to {0}\u00a0m', prev: 'Forecast by zone →',
       k: { una: '{0} station, since {1}', gMed: 'median of {0} XEMA stations, between {3} and {4}\u00a0m · min {1}, max {2}\u00a0cm', gUna: '{0} station', gDues: '{0} and {1}', gVeu: 'Snow depth now: {0}, {1}', caduc: 'Bulletin expired', dues: '{0} and {1}, since {2}', sec: 'No snow', secS: 'at the zone\'s stations, neither on {0} nor now', capEst: 'No data', capEstS: 'no snow station with data in the zone', grauZ: 'level in the current ICGC bulletin for the zone', grauP: 'highest level in the zone: it changes with elevation, time or day', zonaFalta: 'no bulletin data for the zone: check the ICGC', obN: 'north-facing (N), snow line at {0}\u00a0m', obagues: 'on north-facing slopes', eo: 'E-W {0}\u00a0m', totOr: 'all aspects', capV: 'Hardly any snow',
         puja: '{0} · up at {1} of {2} stations', baixa: '{0} · down at {1} of {2} stations', med: 'median since {1} · max {2} at {3}', igualV: 'Steady', igual: 'changes under 5\u00a0cm at {0} stations', des: 'since {0}',
-        noGrauV: 'No level', noGrau: 'read the bulletin note', tot: 'whole Catalan Pyrenees', resta: 'no level elsewhere', restaMenys: 'lower elsewhere', restaMixt: 'lower or no level elsewhere', falten: 'no data for {0} zones', zonesN: '{0} of 7 zones',
+        noGrauV: 'No level', noGrau: 'read the bulletin note', tot: 'whole Catalan Pyrenees', resta: 'no level elsewhere', restaMenys: 'lower elsewhere', restaMixt: 'lower or no level elsewhere', falta1: 'no data for 1 zone', falten: 'no data for {0} zones', zonesN: '{0} of 7 zones',
         senseV: 'No snowfall', iso: '0\u00a0°C isotherm above {0}\u00a0m', nevaV: 'Up to {0}\u00a0cm', neva: 'of new snow at {0}\u00a0m ({1})', cota: '; snow line down to {0}\u00a0m' },
       avis: 'Since the {0} image, snow depth has risen at <b>{1} of {2}</b> XEMA stations: there may now be more snow than the satellite shows.',
       nadalAra: '<b>Christmas as seen by MODIS.</b> At Christmas since 2000, snow has covered on average <b>{2}&nbsp;%</b> of the Catalan Pyrenees; on {0} it covered <b>{1}&nbsp;%</b>. The snowiest year was {3} ({4}&nbsp;%) and the least snowy, {5} ({6}&nbsp;%). MODIS sees less detail and measures differently: compare these percentages only with each other, not with the Sentinel-2 ones.',
@@ -112,7 +112,12 @@
       nadalCurt: 'At Christmas since 2000, snow has covered on average <b>{0}&nbsp;%</b> of the Catalan Pyrenees (MODIS, context). Most: {1} ({2}&nbsp;%); least: {3} ({4}&nbsp;%).' }
   };
   var L = T[LANG] || T.ca;
-  function f(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
+  // «de l'1 de gener» i «l'11 %», no «del 1» ni «el 11 %». La mateixa regla que window.elsDies (comu.js), que aquí encara pot no haver arribat: aquest fitxer és async
+  function dies11(t) {
+    return LANG !== 'ca' ? t : t.replace(/(^|[^\wÀ-ÿ])([Dd]e|[Aa]|[Ee])l ((?:<b>)?)(11?)(?![.,]?\d|[\wÀ-ÿ])/g, function (m, p, a, b, n) {
+      return p + (a === 'E' ? 'L\'' : a === 'e' ? 'l\'' : a + ' l\'') + b + n; });
+  }
+  function f(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); return dies11(t); }
 
   function $(id) { return document.getElementById(id); }
   // Mes abreujat: en català, les mateixes abreviatures que la resta del web (comu.js MESOS_CURTS: «febr.», «març», «maig»)
@@ -132,7 +137,7 @@
     el.querySelector('.rd-v').innerHTML = valor; el.querySelector('.rd-s').innerHTML = sub;
     var net = document.createElement('div'); net.innerHTML = frase;
     [].forEach.call(net.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
-    el.setAttribute('data-veu', (window.elsDies || String)(net.textContent.replace(/\s+/g, ' ').trim()));
+    el.setAttribute('data-veu', dies11(net.textContent.replace(/\s+/g, ' ').trim()));
     // La cota de neu ja és a la targeta de just a sota («Cota de neu (50 %)»): aquí no es repeteix; la frase es manté per a «Escolta-ho»
     el.setAttribute('translate', 'no'); el.hidden = id === 'rd-cota'; el.classList.remove('esq-k');
     equilibra();
@@ -566,7 +571,7 @@
     else {
       var aMax = zs.filter(function (z) { return z.g === max; }), altres = zs.filter(function (z) { return z.g && z.g !== max; }), sense0 = zs.some(function (z) { return z.g === 0; });
       v = bola(max) + ' ' + L.graus[max];
-      sub = igual ? K.tot : (aMax.length <= 2 ? aMax.map(function (z) { return z.curt; }).join(', ') : f(K.zonesN, aMax.length)) + ' · ' + (nFalta ? f(K.falten, nFalta) : altres.length ? (sense0 ? K.restaMixt : K.restaMenys) : K.resta);
+      sub = igual ? K.tot : (aMax.length <= 2 ? aMax.map(function (z) { return z.curt; }).join(', ') : f(K.zonesN, aMax.length)) + ' · ' + (nFalta ? (nFalta === 1 ? K.falta1 : f(K.falten, nFalta)) : altres.length ? (sense0 ? K.restaMixt : K.restaMenys) : K.resta);
     }
     tessel('rd-allaus', v, sub + fila, frasePerill(zs) + (zs.some(function (z) { return z.partit; }) ? ' ' + Bpa.varia() : ''));
   }

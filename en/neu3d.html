@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a153df0f"></script>
+  <script src="i18n/en.js?v=dff68152"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
@@ -35,9 +35,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+  <link rel="modulepreload" href="vendor/maplibre/maplibre-gl.mjs?v=6.22.0">
+  <link rel="preload" as="fetch" href="dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/relleu/index.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/web/serie_ara.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/timelapse/index.json" crossorigin>
+  <link rel="preload" as="fetch" href="andorra/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="arago/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="luchon-navarra/dades/actual.json" crossorigin>
+  <link rel="preload" as="fetch" href="catalunya-nord-arieja/dades/actual.json" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=13c82826">
+  <link rel="stylesheet" href="estil.min.css?v=9d31c02e">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <style>/* Brúixola: agulla sencera amb la punta vermella al nord. La de MapLibre, invertida i aixafada per la inclinació, semblava una fletxa cap amunt */
+.n3-escena-caixa .maplibregl-ctrl-group .maplibregl-ctrl-compass .maplibregl-ctrl-icon{filter:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 3.5 18.6 14.5H10.4z' fill='%23ff6b5e'/%3E%3Cpath d='M14.5 25.5 10.4 14.5H18.6z' fill='%23fff'/%3E%3C/svg%3E")}
+@media(max-width:700px){
+/* El text dels botons N E S O també al mòbil: sols, no deien què fan */
+.n3-escena-caixa .n3-controls{align-items:flex-end}.n3-escena-caixa .n3-controls .v3d-mira{flex-wrap:wrap;row-gap:.15rem;max-width:15rem;min-width:0}.n3-escena-caixa .n3-gira{flex:none;white-space:nowrap}
+.n3-escena-caixa .n3-controls .v3d-mira>span{display:block;width:100%;font-size:.74rem;line-height:1.2;white-space:nowrap}
+/* «Carregant…» al mig del mapa quedava sota la barra de l'app: només es veia un quadre fosc */
+.n3-escena-caixa>.v3d-carrega{justify-content:flex-start;padding-top:5.5rem}}
+@media(max-width:360px){.n3-escena-caixa .n3-controls{gap:.25rem}.n3-escena-caixa .n3-controls .v3d-mira{column-gap:.25rem;min-width:140px}}
+</style>
   <style>/* El gruix mesurat a les estacions (neu3d-estacions.js) */
 .n3-est-llegenda[hidden]{display:none}
 .n3-est-llegenda{width:100%;align-items:center}
@@ -729,7 +748,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Snow and terrain are lit with the real position of the sun at the time you look at the map. With the “Terrain” background, colours go from meadow (valleys) to rock (peaks).</li>
       <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image: the snow to trust is the Sentinel-2 layer.</li>
       <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
-      <li><b>Tap any point:</b> you get the altitude, which way the slope faces, whether the satellite sees snow and the estimated depth with its margin, with the same values as the maps on the home page and “In the mountains”. It says nothing about avalanche danger: for that, see the ICGC <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche bulletin</a> and <a href="https://www.icgc.cat/en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches" target="_blank" rel="noopener">Geoíndex Allaus</a>.</li>
+      <li><b>Tap any point:</b> you get the altitude, which way the slope faces, whether the satellite sees snow and the estimated depth with its margin, with the same values as the maps on the home page and “In the mountains”. It says nothing about avalanche danger: for that, see the ICGC <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche bulletin</a> and the <a href="https://www.icgc.cat/en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches" target="_blank" rel="noopener">avalanche Geoíndex</a>.</li>
       <li><b>Compare two dates:</b> the line separates two dates, and you can drag it while you turn the map. Both are weekly maps, from November to May since 2017, so that like is compared with like: that is why the latest date shows less detail than on the normal map.</li>
       <li><b>Webcams:</b> in blue, those of <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), with the live image; in grey, 360° cameras from Roundshot and 3Cat, which have no open licence and open on their own website. Positions are approximate.</li>
       <li><b>Your route:</b> the GPX is read in your browser and is not sent anywhere. Every 25 m it looks up elevation and slope (GLO-30, ~30 m; steepest slope within ~60 m) and whether there is snow, as in “Plan your outing”. The snow is from the day you have selected. The flight follows the route with the snow from the latest image. The depth shown is the one on the “Snow depth” map on the home page: an estimate under test, averaged over 250 m, with the range it falls in 8 times out of 10. It does not tell you whether the route is safe.</li>
@@ -747,7 +766,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=214"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -758,6 +777,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=92" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=95" onerror="n3SensePrograma()"></script>
 </body>
 </html>

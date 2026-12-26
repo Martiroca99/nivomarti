@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=13c82826">
+  <link rel="stylesheet" href="estil.min.css?v=9d31c02e">
   <link rel="stylesheet" href="dades.css?v=36">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -1084,7 +1084,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-superficie">Superfície nevada i % nevat</dt>
     <dd>Part del terreny coberta de neu, en hectàrees (1 ha = 10.000 m²) o en % de l'àrea. El % es calcula sobre la part que el satèl·lit veu sense núvols; la superfície total suposa que la part tapada té el mateix % que la part vista de la mateixa franja d'altitud. És neu <i>visible des de dalt</i>: sota la capçada densa del bosc (el 23 % del terreny per sobre de 1.000 m) el satèl·lit no la pot veure, i els dies de molta neu el % nevat del bosc surt força més baix que el del terreny obert del costat.</dd>
     <dt id="glossari-cota-de-neu">Cota de neu</dt>
-    <dd>Altitud a partir de la qual més de la meitat del terreny està nevat. S'obté ajustant una corba al % nevat de cada <a href="#glossari-franja">franja d'altitud</a> i buscant on val el 50 %. No és la cota on comença la neu (hi pot haver clapes més avall) ni la cota on neva, que depèn de la temperatura del moment. Al web es mostra arrodonida a 50 m; el signe «≈» es reserva per a l'altitud on comença la neu. Les dades descarregables la guarden al metre. Contra les estacions XEMA encerta el 86 % dels dies; quan falla, l'estació és a uns 165 m de la cota (mediana dels errors), i a les estacions sovint hi ha neu uns 230 m per sota de la cota, perquè marca on és nevada la meitat del terreny i no on comença la neu.</dd>
+    <dd>Altitud a partir de la qual més de la meitat del terreny està nevat. S'obté ajustant una corba al % nevat de cada <a href="#glossari-franja">franja d'altitud</a> i buscant on val el 50 %. No és la cota on comença la neu (hi pot haver clapes més avall) ni la cota on neva, que depèn de la temperatura del moment. Al web es mostra arrodonida a 50 m; el signe «≈» es reserva per a l'altitud on comença la neu. Les dades descarregables la guarden al metre. Contra les estacions XEMA encerta el 86 % dels dies; quan falla, l'estació és a uns 163 m de la cota (mediana dels errors), i a les estacions sovint hi ha neu uns 230 m per sota de la cota, perquè marca on és nevada la meitat del terreny i no on comença la neu.</dd>
     <dt id="glossari-franja">Franja d'altitud</dt>
     <dd>Interval de 100 m d'altitud (per exemple, de 1.800 a 1.900 m). L'àrea d'estudi es divideix en 22 franges entre 1.000 i 3.200 m.</dd>
     <dt id="glossari-orientacio">Orientació</dt>
@@ -1121,13 +1121,13 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-bandes">Bandes</dt>
     <dd>Cada un dels «colors» que capta el satèl·lit. Sentinel-2 en té 13; el web en fa servir sobretot la B3 (verd), la B4 (vermell), la B8 (infraroig proper) i la B11 (infraroig d'ona curta).</dd>
     <dt id="glossari-ndsi">NDSI</dt>
-    <dd>Índex de neu de diferència normalitzada (<i>Normalized Difference Snow Index</i>): NDSI = (B3 − B11) / (B3 + B11). La neu és molt brillant en el verd i molt fosca a l'infraroig d'ona curta, i els núvols són brillants en totes dues. Va de −1 a 1; un píxel es considera neu si supera 0,5 en terreny obert o 0,4 en bosc, amb algunes regles més per a l'ombra i la roca (vegeu <a href="#metodologia">el mètode</a>).</dd>
+    <dd>Índex de neu de diferència normalitzada (<i>Normalized Difference Snow Index</i>): NDSI = (B3 − B11) / (B3 + B11). La neu és molt brillant en el verd i molt fosca a l'infraroig d'ona curta, i la majoria de núvols són brillants en totes dues (els de glaç, no sempre). Va de −1 a 1; un píxel es considera neu si supera 0,5 en terreny obert o 0,4 en bosc, amb algunes regles més per a l'ombra i la roca (vegeu <a href="#metodologia">el mètode</a>).</dd>
     <dt id="glossari-cloud-score">Cloud Score+</dt>
     <dd>Model de Google que dona, per a cada píxel de Sentinel-2, la probabilitat que estigui clar (sense núvols ni ombres de núvol). Els píxels per sota de 0,6 no es fan servir, perquè els núvols es poden confondre amb neu.</dd>
     <dt id="glossari-mde">MDE (model digital d'elevacions)</dt>
     <dd>Mapa de l'altitud del terreny. El web en fa servir un de 5 m per calcular l'altitud, el pendent i l'orientació de cada píxel.</dd>
     <dt id="glossari-era5-land">ERA5-Land</dt>
-    <dd>Reanàlisi del Centre Europeu de Previsions Meteorològiques a Mitjà Termini (ECMWF, Copernicus): un model del sòl i la neu que reconstrueix cada dia des del 1950 en cel·les d'uns 9 km. L'alimenta el temps de la reanàlisi ERA5, que sí que es corregeix amb observacions; ERA5-Land no incorpora directament cap mesura de neu. D'aquí surten l'aigua a la neu, la neu caiguda i la fusió. Reprodueix bé les diferències entre anys, però suavitza els cims i dona menys neu de la que hi ha en valor absolut.</dd>
+    <dd>Reanàlisi del Centre Europeu de Previsions Meteorològiques a Mitjà Termini (ECMWF, Copernicus): un model del sòl i la neu que reconstrueix cada dia des del 1950 en cel·les d'uns 9 km. L'alimenta el temps de la reanàlisi ERA5, que sí que es corregeix amb observacions; ERA5-Land no incorpora directament cap mesura de neu. D'aquí surten l'aigua a la neu, la neu caiguda i la fusió. Serveix per comparar anys, tot i que algun hivern no concorda amb el satèl·lit i les estacions (el 2024-25). Suavitza els cims i dona menys neu de la que hi ha en valor absolut.</dd>
     <dt id="glossari-xema">XEMA</dt>
     <dd>Xarxa d'Estacions Meteorològiques Automàtiques del Servei Meteorològic de Catalunya (Meteocat). El web en fa servir la temperatura i el gruix de neu de les estacions del Pirineu, a través del portal de dades obertes de la Generalitat.</dd>
   </dl>
@@ -1208,7 +1208,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=214"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

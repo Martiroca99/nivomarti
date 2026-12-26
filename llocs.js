@@ -390,11 +390,11 @@
     fons.once('load', llest); setTimeout(llest, 8000);
     function enquadra() {
       if (L0.m) {
-        mapa.fitBounds(L0.m, { paddingTopLeft: [18, 18], paddingBottomRight: [18, 30], animate: false });
+        mapa.fitBounds(L0.m, { paddingTopLeft: [30, 22], paddingBottomRight: [30, 34], animate: false });
         // Els botons de dalt no poden tapar ni la sortida ni el cim: si hi cauen, el traçat comença més avall
         var ample = mapa.getSize().x;
         if (L0.m.some(function (q) { var p = mapa.latLngToContainerPoint(q); return p.y < 70 && (p.x < 70 || p.x > ample - 70); })) {
-          mapa.fitBounds(L0.m, { paddingTopLeft: [18, 70], paddingBottomRight: [18, 30], animate: false });
+          mapa.fitBounds(L0.m, { paddingTopLeft: [30, 70], paddingBottomRight: [30, 34], animate: false });
         }
       } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18], animate: false }); } else { mapa.setView([L0.lat, L0.lon], 13.5, { animate: false }); }
     }

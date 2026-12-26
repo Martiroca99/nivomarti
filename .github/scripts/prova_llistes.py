@@ -78,6 +78,10 @@ for dit, vol in (('Imatge del 1 de gener de 2027', "Imatge de l'1 de gener de 20
     if elisio(dit) != vol:
         mal.append('elisio(): «%s» surt com a «%s»' % (dit, elisio(dit)))
 
+regla = re.compile(r"replace\((/\(\^\|.*?/g), function \(m, p, a, b, n\)")
+if len({regla.search(llegeix(x)).group(1) if regla.search(llegeix(x)) else x for x in ('comu.js', 'resposta.js')}) != 1:
+    mal.append("resposta.js: dies11() no fa la mateixa regla que elsDies() de comu.js («de l'1 de gener»)")
+
 js = llegeix('llocs.js')
 if not re.search(r"polyline\(L0\.m, \{ color: '#fff', weight: 8, opacity: 1", js):
     mal.append('llocs.js: el traçat ha perdut la vora blanca')
