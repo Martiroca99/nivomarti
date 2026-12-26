@@ -19,7 +19,8 @@ import os
 from PIL import Image
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LLUNY_PX_GRAU = 680     # píxels per grau de longitud: 1.200 al Pirineu català, prou per a un mòbil de tres píxels per punt
+LLUNY_PX_GRAU = 850     # píxels per grau de longitud: 1.500 al Pirineu català. Amb la portada sencera a la vista, cada píxel de la pantalla en
+                        # recull entre 1,3 i 2: per sota d'1 es veuria borrós, i a partir de 2 el navegador en fa una de la meitat i també
 
 
 def blanca(rel):

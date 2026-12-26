@@ -1003,7 +1003,8 @@ window.capaNeu = function (m, op) {
       }
     });
     // La imatge general es manté a sota mentre les peces es carreguen. Si la reduïda ja ha sortit, fa el servei: no cal baixar la sencera
-    var petita = lluny && mode === 'blanc' && (detall ? lluny.vista && !general.vista : ample * (window.devicePixelRatio || 1) <= m.capes.lluny_px * 1.15);
+    // Marge del 20 %: a prop de la seva mida real, la reduïda ja perdia nitidesa a les vores de la neu en pantalles denses
+    var petita = lluny && mode === 'blanc' && (detall ? lluny.vista && !general.vista : ample * (window.devicePixelRatio || 1) <= m.capes.lluny_px * 0.8);
     var base = petita ? lluny : general, bOk = prepara(base);
     if (detall && totes) { bases.forEach(function (l) { if (grup.hasLayer(l)) { grup.removeLayer(l); } }); return; }
     if (bOk && !grup.hasLayer(base)) { grup.addLayer(base); base.bringToBack(); }

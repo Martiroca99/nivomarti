@@ -64,6 +64,10 @@ def neu(br, base, mals, pag, mapa, mida, vol, talla=None):
         mals.append('%s: baixa %s i pinta %s' % (nom, baixades, pintada))
     if len(pintada) != 1 or vol not in pintada[0]:
         mals.append('%s: ha de pintar una sola capa «%s», i pinta %s' % (nom, vol, pintada))
+    # La reduïda només val mentre li sobren píxels: estirada, la neu es veuria borrosa en una pantalla densa
+    mida_px = p.evaluate("Math.max(0, ...[...document.querySelectorAll('img.capa-neu')].filter((i) => /_lluny/.test(i.src) && i.naturalWidth).map((i) => i.getBoundingClientRect().width * devicePixelRatio / i.naturalWidth))")
+    if mida_px > 0.85:
+        mals.append('%s: la capa reduïda es pinta a %.2f píxels de pantalla per píxel seu, i ja es veu borrosa' % (nom, mida_px))
     print('  %s: %s' % (nom, ', '.join(pintada)), flush=True)
     ctx.close()
 
