@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b0e9af10"></script>
+  <script src="i18n/en.js?v=dff68152"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -596,8 +596,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="xifres revela" aria-label="Main results" data-xifres>
     <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">correct: satellite and station say the same</span></div>
     <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">kappa: 0 is agreement by chance and 1, perfect agreement</span></div>
-    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">detection: of the days with snow at the station, how many the satellite sees it</span></div>
-    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">false alarms: of the days the satellite says snow, how many the station has none</span></div>
+    <div class="xifra"><span class="valor"><span id="x-pod">–</span><span class="unitat">%</span></span><span class="etiqueta">detection: share of the days with snow at the station on which the satellite sees it</span></div>
+    <div class="xifra"><span class="valor"><span id="x-far">–</span><span class="unitat">%</span></span><span class="etiqueta">false alarms: share of the days the satellite says snow on which the station has none</span></div>
   </div>
 
   <h2 id="metode">How it was done</h2>
@@ -803,7 +803,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=214"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="validacio.js?v=39" defer></script>
