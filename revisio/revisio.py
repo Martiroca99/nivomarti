@@ -162,9 +162,10 @@ def revisa_dades():
         comprova_zona('actual.json', act['data'], nom, z)
         perfil = z.get('perfil') or {}
         # «ha» són hectàrees per franja, no percentatges: han de donar la superfície nevada de la zona
+        # (amb núvols no: el que no es veu s'omple amb la mitjana de tota la zona, no franja per franja)
         ha, tot = perfil.get('ha'), perfil.get('total')
         perfil = {k: v for k, v in perfil.items() if k != 'ha'}
-        if ha and tot and z.get('neu_est_ha'):
+        if ha and tot and z.get('neu_est_ha') and (z.get('pct_sense_dades') or 0) < 5:
             suma = sum(h * (p or 0) / 100 for h, p in zip(ha, tot))
             if len(ha) != len(tot) or min(ha) < 0 or abs(suma - z['neu_est_ha']) > max(100, 0.05 * z['neu_est_ha']):
                 error('dades', f'actual.json «{nom}» perfil ha: {suma:.0f} ha amb neu per franges i {z["neu_est_ha"]} a la zona')
