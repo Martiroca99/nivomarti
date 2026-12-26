@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=cdf4644c"></script>
+  <script src="i18n/es.js?v=92ab450e"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -1084,7 +1084,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-superficie">Superficie nevada y % nevado</dt>
     <dd>Parte del terreno cubierta de nieve, en hectáreas (1 ha = 10.000 m²) o en % del área. El % se calcula sobre la parte que el satélite ve sin nubes; la superficie total supone que la parte tapada tiene el mismo % que la parte vista de la misma franja de altitud. Es nieve <i>visible desde arriba</i>: bajo las copas densas del bosque (el 23 % del terreno por encima de 1.000 m) el satélite no puede verla, y los días de mucha nieve el % nevado del bosque sale bastante más bajo que el del terreno abierto de al lado.</dd>
     <dt id="glossari-cota-de-neu">Cota de nieve</dt>
-    <dd>Altitud a partir de la cual más de la mitad del terreno está nevado. Se obtiene ajustando una curva al % nevado de cada <a href="es/com-funciona.html#glossari-franja">franja de altitud</a> y buscando dónde vale el 50 %. No es la cota donde empieza la nieve (puede haber manchas más abajo) ni la cota a la que nieva, que depende de la temperatura del momento. En la web se muestra redondeada a 50 m; el signo «≈» se reserva para la altitud donde empieza la nieve. Los datos descargables la guardan al metro. Frente a las estaciones XEMA acierta el 86 % de los días; cuando falla, la estación está a unos 165 m de la cota (mediana de los errores), y en las estaciones a menudo hay nieve unos 230 m por debajo de la cota, porque marca dónde está nevada la mitad del terreno y no dónde empieza la nieve.</dd>
+    <dd>Altitud a partir de la cual más de la mitad del terreno está nevado. Se obtiene ajustando una curva al % nevado de cada <a href="es/com-funciona.html#glossari-franja">franja de altitud</a> y buscando dónde vale el 50 %. No es la cota donde empieza la nieve (puede haber manchas más abajo) ni la cota a la que nieva, que depende de la temperatura del momento. En la web se muestra redondeada a 50 m; el signo «≈» se reserva para la altitud donde empieza la nieve. Los datos descargables la guardan al metro. Frente a las estaciones XEMA acierta el 86 % de los días; cuando falla, la estación está a unos 163 m de la cota (mediana de los errores), y en las estaciones a menudo hay nieve unos 230 m por debajo de la cota, porque marca dónde está nevada la mitad del terreno y no dónde empieza la nieve.</dd>
     <dt id="glossari-franja">Franja de altitud</dt>
     <dd>Intervalo de 100 m de altitud (por ejemplo, de 1.800 a 1.900 m). El área de estudio se divide en 22 franjas entre 1.000 y 3.200 m.</dd>
     <dt id="glossari-orientacio">Orientación</dt>
@@ -1121,13 +1121,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-bandes">Bandas</dt>
     <dd>Cada uno de los «colores» que capta el satélite. Sentinel-2 tiene 13; la web usa sobre todo la B3 (verde), la B4 (rojo), la B8 (infrarrojo cercano) y la B11 (infrarrojo de onda corta).</dd>
     <dt id="glossari-ndsi">NDSI</dt>
-    <dd>Índice de nieve de diferencia normalizada (<i>Normalized Difference Snow Index</i>): NDSI = (B3 − B11) / (B3 + B11). La nieve es muy brillante en el verde y muy oscura en el infrarrojo de onda corta, y las nubes son brillantes en ambas. Va de −1 a 1; un píxel se considera nieve si supera 0,5 en terreno abierto o 0,4 en bosque, con algunas reglas más para la sombra y la roca (véase <a href="es/com-funciona.html#metodologia">el método</a>).</dd>
+    <dd>Índice de nieve de diferencia normalizada (<i>Normalized Difference Snow Index</i>): NDSI = (B3 − B11) / (B3 + B11). La nieve es muy brillante en el verde y muy oscura en el infrarrojo de onda corta, y la mayoría de las nubes son brillantes en ambas (las de hielo, no siempre). Va de −1 a 1; un píxel se considera nieve si supera 0,5 en terreno abierto o 0,4 en bosque, con algunas reglas más para la sombra y la roca (véase <a href="es/com-funciona.html#metodologia">el método</a>).</dd>
     <dt id="glossari-cloud-score">Cloud Score+</dt>
     <dd>Modelo de Google que da, para cada píxel de Sentinel-2, la probabilidad de que esté despejado (sin nubes ni sombras de nube). Los píxeles por debajo de 0,6 no se usan, porque las nubes se pueden confundir con nieve.</dd>
     <dt id="glossari-mde">MDE (modelo digital de elevaciones)</dt>
     <dd>Mapa de la altitud del terreno. La web usa uno de 5 m para calcular la altitud, la pendiente y la orientación de cada píxel.</dd>
     <dt id="glossari-era5-land">ERA5-Land</dt>
-    <dd>Reanálisis del Centro Europeo de Previsiones Meteorológicas a Plazo Medio (ECMWF, Copernicus): un modelo del suelo y la nieve que reconstruye cada día desde 1950 en celdas de unos 9 km. Lo alimenta el tiempo del reanálisis ERA5, que sí se corrige con observaciones; ERA5-Land no incorpora directamente ninguna medida de nieve. De aquí salen el agua en la nieve, la nieve caída y la fusión. Reproduce bien las diferencias entre años, pero suaviza las cumbres y da menos nieve de la que hay en valor absoluto.</dd>
+    <dd>Reanálisis del Centro Europeo de Previsiones Meteorológicas a Plazo Medio (ECMWF, Copernicus): un modelo del suelo y la nieve que reconstruye cada día desde 1950 en celdas de unos 9 km. Lo alimenta el tiempo del reanálisis ERA5, que sí se corrige con observaciones; ERA5-Land no incorpora directamente ninguna medida de nieve. De aquí salen el agua en la nieve, la nieve caída y la fusión. Sirve para comparar años, aunque algún invierno no concuerda con el satélite y las estaciones (2024-25). Suaviza las cumbres y da menos nieve de la que hay en valor absoluto.</dd>
     <dt id="glossari-xema">XEMA</dt>
     <dd>Red de Estaciones Meteorológicas Automáticas del Servei Meteorològic de Catalunya (Meteocat). La web usa la temperatura y el espesor de nieve de las estaciones del Pirineo, a través del portal de datos abiertos de la Generalitat.</dd>
   </dl>

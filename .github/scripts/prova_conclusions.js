@@ -1,9 +1,10 @@
-// Prova de les conclusions de Clima i del Laboratori: cada gràfic porta la conclusió escrita a sobre, sencera i en l'idioma de la pàgina.
+// Prova de les conclusions de Clima, Hidrologia, Laboratori i Validació: cada gràfic porta la conclusió escrita a sobre, sencera i en l'idioma de la pàgina.
 // Falla si, amb una temporada acabada (dades que ja no canvien), en algun gràfic visible la conclusió
 //  1) no hi és, és buida o queda sota el gràfic,
 //  2) surt retallada o plegada darrere de «Llegeix més»,
 //  3) és la mateixa en castellà o anglès que en català (text sense traduir), o
 //  4) les etiquetes horitzontals de l'eix de baix es trepitgen.
+// També falla si el rànquing de Clima dona «Meitat fosa» a la temporada en curs (el desembre del 2026 hi sortia «15 des.»).
 // Amb la temporada en curs només avisa: al principi de temporada hi ha gràfics que encara no tenen dades.
 //
 //   npm install --no-save playwright && npx playwright install chromium && node .github/scripts/prova_conclusions.js
@@ -14,7 +15,11 @@ const ARREL = path.resolve(__dirname, '..', '..');
 
 const CLIMA = [['g-hist', 'h-frase'], ['g-grau', 'grau-v'], ['g-des', 'des-frase'], ['g-sca', 'sca-frase'], ['g-seq', 'seq-titular'], ['a-mapa', 'a-frase'],
   ['gn-reg', 'gn-reg-peu'], ['g-swe', 'swe-frase'], ['g-bal', 'k-bal'], ['g-iso', 'iso-frase'], ['g-temp', 'k-temp'], ['g-alb', 'k-alb']];
+const HIDRO = [['g-corba', 'f-corba'], ['g-balanc', 'f-balanc'], ['g-pic', 'f-pic'], ['g-fusio', 'f-fusio']];
 const VISTES = [
+  { p: 'hidrologia.html', tria: ['h-temp', '2023'], g: HIDRO },
+  { p: 'hidrologia.html', g: HIDRO.concat([['g-alta', 'f-alta'], ['c-mapa', 'f-mapa'], ['c-barres', 'f-barres'], ['g-franges', 'f-franges'], ['w-graf', 'f-graf'], ['w-comp', 'f-comp']]), avisa: true },
+  { p: 'validacio.html', g: ['alt', 'mes', 'gruix', 'llindar', 'ndsi', 'temp'].map((k) => ['g-' + k, 'f-' + k]) },
   { p: 'clima.html#temporada=2023', g: CLIMA },
   { p: 'clima.html', g: CLIMA, avisa: true },
   { p: 'laboratori.html#m=s&c=s2_km2.0.t.2024~s2_km2.0.t.2023&h=1', g: [['g-lab-s', 's-frase']] },
@@ -76,6 +81,7 @@ function mira([parelles, curtes]) {
       await ctx.route((u) => !u.href.startsWith(BASE) && /^http/.test(u.protocol), (r) => r.abort());
       const pg = await ctx.newPage(); pg.on('pageerror', (e) => diu(v, nom, 'error de JavaScript: ' + e.message));
       await pg.goto(BASE + l + v.p, { waitUntil: 'load', timeout: 45000 });
+      if (v.tria) { await pg.waitForFunction(([id, x]) => { const s = document.getElementById(id); return s && [...s.options].some((o) => o.value === x); }, v.tria, { timeout: 20000 }); await pg.selectOption('#' + v.tria[0], v.tria[1]); }
       // Els gràfics es dibuixen en acostar-s'hi: es recorre la pàgina i s'espera que hi siguin tots
       let r = [];
       for (let volta = 0; volta < 4; volta++) {
@@ -84,7 +90,15 @@ function mira([parelles, curtes]) {
         r = await pg.evaluate(mira, [v.g, SENSE_PARAULES]);
         if (!r.some((x) => x.mal.length)) { break; }
       }
-      r.forEach((x) => { if (x.amagat) { if (!v.avisa) { diu(v, nom, x.idG + ': el gràfic no surt'); } return; } mirats++; x.mal.forEach((m) => diu(v, nom, x.idG + ': ' + m)); (textos[v.p + ' ' + x.idG] = textos[v.p + ' ' + x.idG] || {})[l || 'ca'] = { text: x.text, v }; });
+      r.forEach((x) => { if (x.amagat) { if (!v.avisa) { diu(v, nom, x.idG + ': el gràfic no surt'); } return; } mirats++; x.mal.forEach((m) => diu(v, nom, x.idG + ': ' + m)); (textos[v.p + ' ' + (v.tria || '') + ' ' + x.idG] = textos[v.p + ' ' + (v.tria || '') + ' ' + x.idG] || {})[l || 'ca'] = { text: x.text, v }; });
+      if (/^clima/.test(v.p)) {
+        const dates = await pg.evaluate(() => {
+          const i = [...document.querySelectorAll('#r-cap th')].findIndex((t) => t.dataset.k === 'fusio'), z = document.getElementById('c-zona'), mal = [];
+          [...z.options].forEach((o) => { z.value = o.value; z.dispatchEvent(new Event('change', { bubbles: true })); [...document.querySelectorAll('#r-files tr.en-curs')].forEach((t) => { if (t.cells[i].innerText.trim() !== '–') { mal.push(o.value + ': ' + t.cells[i].innerText.trim()); } }); });
+          return i < 0 ? ['no hi ha la columna «Meitat fosa»'] : mal;
+        });
+        if (dates.length) { diu({}, nom, 'el rànquing dona data de fusió a la temporada en curs (' + dates.join('; ') + ')'); }
+      }
     } catch (e) { diu(v, nom, 'no s\'ha pogut provar: ' + String(e.message || e).split('\n')[0].slice(0, 160)); }
     await ctx.close();
   }
