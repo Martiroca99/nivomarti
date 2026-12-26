@@ -1886,7 +1886,9 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .n3-sobre { position: absolute; top: 0; left: 0; right: 0; padding: .7rem .9rem; background: linear-gradient(rgba(8,17,32,.85), rgba(8,17,32,0)); pointer-events: none; }
 .n3-titol { font-size: 1.05rem; }
 .n3-titol span { color: #9cb3cf; font-size: .9rem; margin-left: .3rem; }
-.n3-data { font-size: .88rem; color: #c7d6e8; margin-top: 2px; }
+.n3-data { font-size: .88rem; color: #c7d6e8; margin: 2px 3.2rem 0 0; }   /* a la dreta hi ha els botons del mapa: el text no hi passa per sota */
+.n3-data-r { display: block; }
+.n3-data-r b { color: #e6eef8; }
 /* Sobre la neu blanca, el títol i la data necessiten una ombra perquè es llegeixin */
 .n3-sobre { padding-bottom: 1.6rem; background: linear-gradient(rgba(8,17,32,.88), rgba(8,17,32,.55) 55%, rgba(8,17,32,0)); }
 .n3-titol, .n3-data { text-shadow: 0 1px 3px rgba(4,10,20,.85), 0 0 10px rgba(4,10,20,.55); }
@@ -1935,11 +1937,20 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .n3-fons > span { color: var(--suau); }
 @media (max-width: 700px) {
   .n3-escena-caixa { height: min(150vw, 76vh); }
+  .n3-data { margin-right: 0; }
   .n3-escena-caixa .maplibregl-ctrl-top-right { top: 3.3rem; }
+  .n3-escena-caixa:not(.amb-mou, .n3-cmp-on) .maplibregl-ctrl-top-right { top: calc(var(--n3-text, 2.6rem) + .5rem); }   /* sota el text de dalt, que té tota l'amplada (neu3d.js) */
   .n3-escena-caixa .maplibregl-ctrl-bottom-right { bottom: 3.6rem; }
   .n3-controls { flex-wrap: nowrap; padding: .5rem .6rem; }
   .n3-controls .v3d-mira > span { display: none; }
   .n3-controls .v3d-mira button { min-width: 36px; }
+}
+
+@media (max-width: 360px) {
+  .n3-controls { gap: .4rem; }
+  .n3-controls .v3d-mira { flex-wrap: nowrap; }
+  .n3-controls .v3d-mira button { min-width: 32px; padding-left: 0; padding-right: 0; }
+  .n3-gira { padding: 0 .55rem; white-space: nowrap; }
 }
 
 /* Sprint Nadal (des. 2026) · polit: avisos més discrets i capçalera mòbil compacta */
@@ -3481,6 +3492,7 @@ html.app-mobil .n3-escena-caixa .maplibregl-ctrl-group button { width: 38px; hei
   html:not(.app-mobil) .n3-escena-caixa { height: calc(100vh - 48px); height: calc(100svh - 48px); min-height: 240px; }
   /* Mapa baix: els botons de zoom a dalt de tot perquè la pantalla completa no quedi sota «Gira sola» */
   .n3-escena-caixa .maplibregl-ctrl-top-right { top: 0; }
+  .n3-data { margin-right: 3.2rem; }
   html.app-mobil .n3-escena-caixa .maplibregl-ctrl-group button { width: 34px; height: 34px; }
   .n3-escena-caixa .maplibregl-ctrl-bottom-right { bottom: 3.2rem; }
 }

@@ -31,6 +31,16 @@ class Worker { constructor() { this.rebuts = []; obrers.push(this); } postMessag
 const q3 = vm.createContext({ Worker, URL, DOMException, Map, Array, Promise, navigator: { hardwareConcurrency: 8 }, MOBIL: false, avisos: [], E: { clau: 'avui' }, compara: null, avisRelleu() { q3.avisos.push('relleu'); }, setTimeout() {}, clearTimeout() {} });
 vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\navisNeu = () => avisos.push("neu"); globalThis.demana = demanaTessela;', q3);
 
+// ---------- Dates del rètol ----------
+// Una línia per dia: el 26-12-2026 anaven totes seguides, passaven per sota de la brúixola i no se sabia de quin dia era cada regió
+{ const i0 = s.indexOf('function datesRegions'), codi = s.slice(i0, s.indexOf('\n}\n', i0) + 3); assert(i0 > 0, 'no trobo datesRegions a neu3d.js');
+  let est; const mira = (avui, ...r) => { const c = vm.createContext({ TOT: { nom: 'Cat' }, tx: (x) => x, dataCat: (d) => d, E: { avuiData: avui, actual: { est }, regions: r.map(([nom, data]) => ({ data, R: { nom } })) } });
+    return vm.runInContext(codi + 'datesRegions()', c).split('</span>').filter(Boolean).map((l) => l.replace(/<[^>]+>/g, '')); };
+  assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15'], ['Luchon', '2026-12-25'], ['Nord', '2026-12-24']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Andorra, Nord', '2026-12-25 · Luchon']);
+  assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-15']), []);
+  est = { data: '2026-12-24' };   // les zones de l'est, amb una imatge més nova que la resta de Catalunya
+  assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Est del Pirineu català, Andorra']); }
+
 (async () => {
   assert(Math.abs(await altitud(42.519, 2.4564) - FORA) < 1, 'el Canigó (fora de les peces) ha de sortir de les Terrain Tiles');
   const dins = await altitud(42.4262, 2.2329), col = (2.2329 - 0.63) * 3600;
