@@ -49,6 +49,20 @@ WEB_CORREGIT = {
 }
 
 
+# Altituds d'OSM que no quadren amb l'ICGC: la de l'edifici segons el model del terreny de 2 m i la cota impresa al mapa
+# topogràfic, que coincideixen a 2 m (al Niu de l'Àliga, a 6 m). {nom: (altitud d'OSM, la bona)}. Comprovades el 26 de desembre del 2026.
+# Quan OSM es corregeixi, l'altitud deixa de coincidir i s'usa la d'OSM. Les mateixes que a muntanya.js (LLOCS).
+ALT_CORREGIDA = {
+    'Refugi del Gerdar': (1550, 1500),
+    'Xalet Refugi Rasos de Peguera': (1805, 1752),
+    'Refugi de Vallferrera': (1940, 1902),
+    'la Basseta': (1690, 1720),
+    'Refugi del Cap del Rec': (1986, 1957),
+    'Refugi de les Comes de Rubió': (1980, 1956),
+    "Refugi Niu de l'Àliga": (2537, 2519),
+}
+
+
 def pla(t):
     t = unicodedata.normalize('NFD', t.lower().replace('’', "'"))
     return ''.join(c for c in t if unicodedata.category(c) != 'Mn')
@@ -91,6 +105,8 @@ def main():
         p = pla(nom)
         slug = next((s for s, claus in PREDICCIO_METEOCAT.items() if s not in usats and any(c in p for c in claus)), None)
         w, alt = web(t), altitud(t)
+        if alt == ALT_CORREGIDA.get(nom, (None,))[0]:
+            alt = ALT_CORREGIDA[nom][1]
         if not slug and not w:
             continue
         if not slug and (alt is None or alt < ALT_MIN):   # sense altitud no se sap si és un refugi de muntanya

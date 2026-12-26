@@ -4,8 +4,11 @@
   · cada temporada porta la versió i la calibració de calibracio.json (si no, el robot dels dilluns ho recalcularia tot);
   · a la franja de 1.000-1.200 m, el gruix és la referència del dia × h_baix (±2 %);
   · les zones i les franges sumen el mateix total;
-  · cap referència no passa de 4 m (les lectures de la XEMA en mm llegides com a cm hi arribaven).
+  · cap referència no passa de 4 m (les lectures de la XEMA en mm llegides com a cm hi arribaven);
+  · cap setmana no surt com a «sense neu» si aquell dia dues estacions de més de 2.100 m en mesuraven un pam (validacio_parelles.csv):
+    abans del 15-11-2021 les que passaven de 40 cm es descartaven i la referència quedava a zero.
 """
+import csv
 import glob
 import json
 import os
@@ -16,6 +19,11 @@ sys.path.insert(0, os.path.join(ARREL, 'hidrologia'))
 import swe_alta as sa  # noqa: E402
 
 mal, dies = [], 0
+altes = {}
+with open(os.path.join(ARREL, 'dades', 'validacio_parelles.csv'), encoding='utf-8') as fh:
+    for r in csv.DictReader(x for x in fh if not x.startswith('#')):
+        if float(r['altitud_m']) >= sa.ALT_REF and float(r['gruix_cm']) >= 20:
+            altes.setdefault(r['data'], set()).add(r['estacio'])
 calib = sa.llegeix(sa.F_CALIB, {})
 h = calib['model']['h_baix']
 if calib['versio'] != sa.VERSIO:
@@ -28,6 +36,8 @@ for f in sorted(glob.glob(os.path.join(sa.DIR, 'temporada_*.json'))):
         mal.append('%s: versió o calibració diferent' % nom)
         continue
     for d, v in t['dies'].items():
+        if v.get('buit') and len(altes.get(d, ())) >= 2:
+            mal.append('%s %s: hi diu «sense neu» i en mesuraven %s' % (nom, d, ', '.join(sorted(altes[d]))))
         if 'zones' not in v:
             continue
         dies += 1

@@ -60,6 +60,25 @@ PINTAT = """() => {
 }"""
 FITXES = "() => [...document.querySelectorAll('.punt-pop')].map((e) => e.textContent)"
 
+# El 27-11-2026 el 3D pinta el mapa de la setmana del 29 i el 30, la imatge d'aquell mateix dia (diesHivern, neu3d.js). Amb «foto» el gruix
+# es retalla amb el mapa pintat: on hi ha neu, la fitxa no pot dir que el satèl·lit no n'hi veia; on no n'hi ha, tampoc hi pot haver
+# neu vella. Sense «foto», el retall era el de l'últim diumenge d'abans i es contradeien
+PINTADES = (('2026-11-27', '2026-11-29', None, 'dades/timelapse/2026/2026-11-29.png'),
+            ('2026-11-30', '2026-11-30', 'dades/timelapse/2026/img_2026-11-30.png', 'dades/timelapse/2026/img_2026-11-30.png'))
+PINTADA = """async ([dia, fins, url, png, n]) => {
+  const m = (await (await fetch('dades/actual.json')).json()).mapa, l = (await (await fetch('dades/timelapse/index.json')).json()).limits;
+  const b = await createImageBitmap(await (await fetch(png)).blob()), c = new OffscreenCanvas(b.width, b.height).getContext('2d'); c.drawImage(b, 0, 0);
+  const d = c.getImageData(0, 0, b.width, b.height).data, y = (g) => Math.log(Math.tan(Math.PI / 4 + g * Math.PI / 360));
+  const im = await Gruix.imatge({ mapa: m, petit: false, dia, foto: { fins, url } }), r = { neu: 0, nova: 0, sense: 0, vella: 0 }; let s = 7;
+  const atzar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    const lat = l[0][0] + atzar() * (l[1][0] - l[0][0]), lon = l[0][1] + atzar() * (l[1][1] - l[0][1]), v = await im.punt(lat, lon); if (!v || typeof v === 'string') { continue; }
+    const q = (Math.floor((y(l[1][0]) - y(lat)) / (y(l[1][0]) - y(l[0][0])) * b.height) * b.width + Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * b.width)) * 4;
+    if (d[q + 3] > 40 && d[q + 2] > d[q] + 40 && d[q] < 100) { r.neu++; if (v.nou) { r.nova++; } } else if (d[q + 3] <= 40) { r.sense++; if (v.g > 0 && !v.nou) { r.vella++; } }
+  }
+  return r;
+}"""
+
 # El que fa servir l'evolució d'un punt per refer-ne els altres dies
 PUNT = """async () => {
   const surt = [];
@@ -110,6 +129,18 @@ def main():
                     mal.append('%s, %s: només %d punts amb neu, la prova no serveix' % (regio or 'portada', dia, neu))
                 if dif:
                     mal.append('%s, %s: el mòbil diu un altre gruix a %d punts: %s' % (regio or 'portada', dia, len(dif), dif[:2]))
+
+        br, pg = pagina(p, base, dades, 1200, 844, mal, 'imatge pintada al 3D')
+        pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<body></body>'))
+        pg.goto(base + 'buida.html')
+        pg.add_script_tag(url=base + 'gruix.js')
+        for cas in PINTADES:
+            r = pg.evaluate(PINTADA, list(cas) + [PUNTS])
+            print('3D, %s: %s' % (cas[0], r))
+            # Pocs, a la vora de les clapes: les dues graelles no tenen els píxels exactament al mateix lloc
+            if r['neu'] < 100 or r['nova'] > 0.1 * r['neu'] or r['vella'] > 0.1 * r['sense']:
+                mal.append('3D, %s: el gruix contradiu la neu que es pinta: %s' % (cas[0], r))
+        br.close()
 
         surt, traces = [], rutes()
         for amplada in (1366, 390):

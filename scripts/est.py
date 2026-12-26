@@ -25,6 +25,9 @@ import shutil
 import sys
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+import franges_ha  # noqa: E402
+
 F_ACTUAL = os.path.join(ARREL, 'dades', 'actual.json')
 D_EST = os.path.join(ARREL, 'dades', 'est')
 F_EST = os.path.join(D_EST, 'est.json')
@@ -176,6 +179,7 @@ def main():
                 break
     if est:
         actual['est'] = {k: est[k] for k in ('data', 'zones', 'mapa')}
+        franges_ha.posa(est['zones'])       # hectàrees per franja, per a «On comença la neu», com la resta de zones
         print('Zones de l\'est amb la imatge del %s: %s' % (est['data'], ', '.join(est['zones'])))
     else:
         actual.pop('est', None)

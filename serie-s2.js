@@ -60,10 +60,11 @@
     return out;
   }
 
-  // Terç central de les altres temporades, en % de la mitjana (null amb menys de 5)
+  // Terç central de les altres temporades, en % de la mitjana (null amb menys de 5). Amb poques temporades la mitjana en pot quedar
+  // fora: s'eixampla fins al 100 %, perquè un any just com la mitjana no surti mai «per sota» ni «per sobre» de l'habitual
   function tercilsPct(vals, mitj) {
     var v = vals.filter(noNul).sort(function (a, b) { return a - b; }), n = v.length - 1;
-    return v.length >= 5 && mitj ? [Math.round(100 * v[Math.round(n / 3)] / mitj), Math.round(100 * v[Math.round(2 * n / 3)] / mitj)] : null;
+    return v.length >= 5 && mitj ? [Math.min(100, Math.round(100 * v[Math.round(n / 3)] / mitj)), Math.max(100, Math.round(100 * v[Math.round(2 * n / 3)] / mitj))] : null;
   }
   // Mitjana de les altres temporades el dia k (null amb menys de 3)
   function mitjana(altres, k) {

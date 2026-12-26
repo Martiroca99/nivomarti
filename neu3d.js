@@ -710,7 +710,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=34', 'gruix.js?v=34'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=34', 'gruix.js?v=35'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 // Un dia es calcula un sol cop, per a la capa i per a la fitxa d'un punt: el valor que es llegeix és el del píxel que es pinta.
 // Gruix.imatge només en pot fer un alhora (fan cua). El d'ara es refà als 10 minuts; dels altres dies se'n guarden dos
@@ -719,7 +719,9 @@ let gxCua = Promise.resolve();
 function calculaGruix(clau) {
   if (clau > new Date(Date.now() - 864e5).toISOString().slice(0, 10)) { clau = 'avui'; }   // un mapa d'avui mateix: el gruix d'ara
   const ja = gxDies.get(clau); if (ja && (clau !== 'avui' || Date.now() - ja.t < 6e5)) { return ja.p; }
-  const p = gxCua.then(codiGruix).then(() => window.Gruix.imatge({ mapa: E.actual.mapa, petit: MOBIL, dia: clau === 'avui' ? null : clau }));
+  // El dia triat a la barra pinta la seva imatge o el mapa de la seva setmana (diesHivern): el gruix es retalla amb aquell mateix mapa
+  const q = clau === 'avui' ? null : E.dates.find((x) => x.d === clau && !x.ara), foto = q && { fins: q.setmana || q.d, url: q.setmana ? null : q.url };
+  const p = gxCua.then(codiGruix).then(() => window.Gruix.imatge({ mapa: E.actual.mapa, petit: MOBIL, dia: clau === 'avui' ? null : clau, foto }));
   gxCua = p.catch(() => {}); gxDies.delete(clau); gxDies.set(clau, { t: Date.now(), p });
   p.catch(() => { if ((gxDies.get(clau) || {}).p === p) { gxDies.delete(clau); } });
   const vells = [...gxDies.keys()].filter((k) => k !== 'avui'); if (vells.length > 2) { gxDies.delete(vells[0]); }

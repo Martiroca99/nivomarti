@@ -23,7 +23,7 @@
 #   ref_gruix_cm: gruix mitjà a les estacions XEMA de referència (cm)
 #   n_estacions: estacions de referència amb dada
 # Notes: Estimació BETA, no validada; vegeu https://laneuenxifres.cat/hidrologia.html.
-# Notes: NO FER SERVIR swe, gruix_cm ni ref_gruix_cm d'abans del 15-11-2021: el gruix de les estacions hi és en mm i es va llegir en cm. neu_km2, vist i era5 són correctes.
+# Notes: Abans del 15-11-2021 la sèrie és incompleta: el gruix es va corregir (mm a cm) el 22-12-2026, però falten moltes setmanes, sovint les de més neu. Una setmana que falta no vol dir sense neu. No en calculis màxims ni mitjanes de temporada.
 # Cel·la buida = sense dada.
 data,temporada,zona_id,zona,area_km2,neu_km2,vist,qualitat,swe_mm,swe_hm3,gruix_cm,era5_swe_mm,era5_swe_hm3,ref_gruix_cm,n_estacions
 2016-10-15,2016,tot,Tota l'àrea,3741.5,141.0,0.453,C,0.2,0.8,5.7,0.1,0.35,6.0,3

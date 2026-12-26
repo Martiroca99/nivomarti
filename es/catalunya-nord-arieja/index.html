@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=58763750"></script>
+  <script src="i18n/es.js?v=a65ac929"></script>
   <script src="i18n/idioma.js?v=15"></script>
 <script>/* Regió: les peticions de «dades/…» van a catalunya-nord-arieja/dades/ (el relleu és el mateix per a tota la Catalunya Nord i l\'Arieja) */
   (function () {
@@ -1008,7 +1008,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=3', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=39', 'terreny.js?v=4', 'xema-mapa.js?v=34',
+window.scriptsDiferits = ['serie-s2.js?v=4', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=39', 'terreny.js?v=4', 'xema-mapa.js?v=34',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -1931,6 +1931,16 @@ quanScripts(function () {
     }
     return null;
   }
+  // Si més de la meitat de la neu de la zona és per sota d'aquesta altitud, no és «on comença la neu»: només n'hi ha a clapes (null).
+  // pf.ha: hectàrees de terreny de cada franja (scripts/franges_ha.py). La mateixa regla a index.html, panell.html, butlleti.html,
+  // scripts/franges_ha.py (inici) i xarxes/story.py; prova_inici_neu.py comprova que diuen el mateix
+  function iniciZona(pf) {
+    var c = pf ? iniciNeu(pf.total, pf.franges) : null;
+    if (c == null || !pf.ha) { return c; }
+    var sota = 0, tot = 0;
+    pf.total.forEach(function (v, i) { var n = (v || 0) * (pf.ha[i] || 0); tot += n; if (Number(pf.franges[i].split('-')[0]) < c) { sota += n; } });
+    return sota > tot / 2 ? null : c;
+  }
   function maximPerfil(llista, franges) {
     var mx = null, at = null;
     (llista || []).forEach(function (v, i) { if (Number(franges[i].split('-')[0]) < COTA_TOP && v != null && (mx == null || v > mx)) { mx = v; at = franges[i]; } });
@@ -1966,7 +1976,7 @@ quanScripts(function () {
     if (z.pct_nevat == null || z.pct_nevat < MIN_PCT_COTA) { mode = 'sense'; }
     else if (c50 != null) { mode = '50'; }
     else if (neuFinsABaix(z)) { mode = 'baix'; }
-    else if (pf && iniciNeu(pf.total, fr) != null) { mode = 'inici'; }
+    else if (pf && iniciZona(pf) != null) { mode = 'inici'; }
     else { mode = 'dispersa'; }
     pintaCotes.mode = mode;
 
@@ -1986,7 +1996,7 @@ quanScripts(function () {
     } else if (mode === 'inici') {
       // Dues mesures diferents amb noms diferents a tot el web: «Cota de neu» (50 % del terreny nevat) i «On comença la neu» (20 %)
       et.textContent = 'On comença la neu';
-      val.textContent = '≈\u00a0' + m(iniciNeu(pf.total, fr)) + '\u00a0m';
+      val.textContent = '≈\u00a0' + m(iniciZona(pf)) + '\u00a0m';
       var meitat = totesMeitat(pf.total, fr);
       if (meitat != null && meitat > 1000) {
         det.textContent = 'Primera altitud on la neu cobreix almenys el 20\u00a0% del terreny; més avall n\'hi pot haver a clapes. No es dona cota de neu (50\u00a0%) perquè no se\'n pot ajustar una de fiable: fins als ' + m(meitat) + '\u00a0m hi ha altituds on la neu no arriba a la meitat del terreny';
@@ -2901,7 +2911,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=34'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=35'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3200,7 +3210,7 @@ quanScripts(function () {
     // Mig tapada pels núvols (MAX_TAPAT): l'estimació tendeix a sortir alta. No es dona cap xifra com a resposta, només el motiu
     if (z.pct_sense_dades > MAX_TAPAT) { veredicte = ''; t = [L.pocVista(num(z.pct_sense_dades) + '\u00a0%')]; mode = null; }
     if (mode === '50' && c50 <= COTA_TOP) { t.push(L.cotaCurta(mc(c50) + '\u00a0m')); }
-    else if (mode === 'inici' && iniciNeu(z.perfil.total, z.perfil.franges) > 1000) { t.push(L.iniciCurt(m(iniciNeu(z.perfil.total, z.perfil.franges)) + '\u00a0m')); }
+    else if (mode === 'inici' && iniciZona(z.perfil) > 1000) { t.push(L.iniciCurt(m(iniciZona(z.perfil)) + '\u00a0m')); }
     p.textContent = '';
     // El titular (la zona, si n'hi ha una de triada, i el judici) i, a sota, les xifres. És l'únic lloc de la portada que ho diu amb paraules
     var tit = [zona !== ZONA_TOTA ? nomZona(zona) : '', veredicte].filter(Boolean).join(': ');
@@ -3486,7 +3496,7 @@ quanScripts(function () {
     document.getElementById('fz-ha').textContent = z.neu_est_ha == null ? '–' : kmNeu(z.neu_est_ha) + '\u00a0km²';
     document.getElementById('fz-pct').textContent = z.pct_nevat == null ? '' : pctNevat(z) + '\u00a0% de la zona';
     // Cota: mateix criteri que la targeta de l'estat actual
-    var pf = z.perfil, fr = pf && pf.franges, c50 = cota50(z, z), ci = pf ? iniciNeu(pf.total, fr) : null, baix = c50 == null && neuFinsABaix(z), perInici = false;
+    var pf = z.perfil, fr = pf && pf.franges, c50 = cota50(z, z), ci = pf ? iniciZona(pf) : null, baix = c50 == null && neuFinsABaix(z), perInici = false;
     var et = document.getElementById('fz-cota-et'), val = document.getElementById('fz-cota'), det = document.getElementById('fz-cota-d');
     et.textContent = 'Cota de neu';
     if (z.pct_nevat == null || z.pct_nevat < MIN_PCT_COTA) { val.textContent = '–'; det.textContent = 'gairebé sense neu'; }
@@ -3720,7 +3730,7 @@ quanScripts(function () {
     var vs = n * (n - 1) * (2 * n + 5) / 18, z = s > 0 ? (s - 1) / Math.sqrt(vs) : s < 0 ? (s + 1) / Math.sqrt(vs) : 0;
     // Interval del 95 % del pendent de Sen (Gilbert 1987): entre les pendents ordenades, a ±1,96·√var(S) del centre
     var ord = pend.slice().sort(function (p, q) { return p - q; }), Cg = 1.96 * Math.sqrt(vs);
-    var m1 = Math.floor((ord.length - Cg) / 2), m2 = Math.floor((ord.length + Cg) / 2);
+    var m1 = Math.floor((ord.length - Cg) / 2), m2 = Math.ceil((ord.length + Cg) / 2);   // m2 amunt: arrodonit avall, l'interval surt massa estret
     var lo = m1 >= 1 ? ord[m1 - 1] : null, hi = m2 < ord.length ? ord[m2] : null;
     return { b: b, a: a, z: z, mitjana: my, lo: lo, hi: hi };
   }

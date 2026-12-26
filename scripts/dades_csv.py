@@ -421,9 +421,9 @@ def swe(s2_versio):
               'Copernicus Sentinel-2 + XEMA snow depth (Meteocat), compared with Copernicus ERA5-Land')
     notes = [d3('Estimació BETA, no validada; vegeu ' + WEB + 'hidrologia.html.', 'Estimación BETA, no validada; ver ' + WEB + 'es/hidrologia.html.',
                 'BETA estimate, not validated; see ' + WEB + 'en/hidrologia.html.'),
-             d3('NO FER SERVIR swe, gruix_cm ni ref_gruix_cm d\'abans del 15-11-2021: el gruix de les estacions hi és en mm i es va llegir en cm. neu_km2, vist i era5 són correctes.',
-                'NO USAR swe, gruix_cm ni ref_gruix_cm anteriores al 15-11-2021: el espesor de las estaciones está en mm y se leyó en cm. neu_km2, vist y era5 son correctos.',
-                'DO NOT USE swe, gruix_cm or ref_gruix_cm before 2021-11-15: station snow depth there is in mm and was read as cm. neu_km2, vist and era5 are correct.')]
+             d3('Abans del 15-11-2021 la sèrie és incompleta: el gruix es va corregir (mm a cm) el 22-12-2026, però falten moltes setmanes, sovint les de més neu. Una setmana que falta no vol dir sense neu. No en calculis màxims ni mitjanes de temporada.',
+                'Antes del 15-11-2021 la serie está incompleta: el espesor se corrigió (mm a cm) el 22-12-2026, pero faltan muchas semanas, a menudo las de más nieve. Que falte una semana no significa que no hubiera nieve. No calcules máximos ni medias de temporada.',
+                'Before 2021-11-15 the series is incomplete: snow depth was corrected (mm to cm) on 2026-12-22, but many weeks are missing, often the snowiest ones. A missing week does not mean no snow. Do not compute season maxima or means.')]
     nom = 'aigua_neu_conques.csv'
     calc = ', '.join(str(v) for v in sorted(x for x in versions if x is not None)) or None
     return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, font, act, s2_versio, calc, None, col, notes), col, files)}

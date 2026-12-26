@@ -37,6 +37,7 @@ from rasterio.transform import Affine
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ARREL, 'qualitat', 'recalcul'), os.path.join(ARREL, 'scripts'), os.path.join(ARREL, 'xarxes')]
+import franges_ha  # noqa: E402
 import mapes  # noqa: E402
 import motor  # noqa: E402
 import neu_punt  # noqa: E402
@@ -395,6 +396,7 @@ def acaba(fets, perfils, fins, fora_ara, c, avui, anys, refes_mapes):
     mapa = vell.get('mapa')
     if refes_mapes or not mapa or mapa['data'] != data or mapa['mm'] != web.VERSIO_MASCARA or mapa['m'] != web.VERSIO_MAPA:
         mapa = tots_els_mapes(data, visibles, c)
+    franges_ha.posa(actual['zones'], os.path.basename(REGIO))      # hectàrees per franja, per a «On comença la neu»
     web.desa(F_ACTUAL, dict(actual, mapa=mapa))
     timelapse(anys, dt.date.fromisoformat(avui), sorted(fets))
     scripts_del_web('neu_blanca.py', 'timelapse_ara.py', 'neu_punt.py', 'vist.py', 'dades_web.py')

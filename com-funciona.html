@@ -945,7 +945,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li>Sentinel-2 passa cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), però molts dies estan coberts de núvols: només es fan servir els dies amb almenys la meitat de l'àrea visible, i entre dues imatges les gràfiques uneixen els punts.</li>
     <li>El «% de l'habitual» es calcula sempre amb Sentinel-2 i les temporades des del 2017, i és el mateix a tot el web (portada, fitxa de cada zona, Clima i tendències, crònica i targeta per compartir). MODIS, de menys detall però amb temporades des del 2000, només serveix per situar la temporada entre les altres, sense donar-ne un percentatge propi.</li>
     <li>El satèl·lit veu si hi ha neu, no quanta: el gruix de neu d'aquest web surt de les estacions, i entre estacions només és una estimació.</li>
-    <li>La cota del 50 % només es dona quan hi ha prou neu (≥ 2 % de la superfície) i l'ajust és bo (R² ≥ 0,7). Si cap franja arriba al 50 %, es mostra la cota on comença la neu (primera franja amb un 20 % nevat).</li>
+    <li>La cota del 50 % només es dona quan hi ha prou neu (≥ 2 % de la superfície) i l'ajust és bo (R² ≥ 0,7). Si cap franja arriba al 50 %, es mostra la cota on comença la neu (primera franja amb un 20 % nevat). Si més de la meitat de la neu és per sota d'aquesta cota, no se'n dona cap: només n'hi ha a clapes.</li>
   </ul>
     </details>
   </div>
@@ -977,7 +977,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><button type="button" class="boto-csv" data-csv="diari" data-select="csv-temporada">Neu diària</button>
       <select id="csv-temporada" aria-label="Temporada"><option value="totes">Totes les temporades</option></select>
       <span>% nevat (MODIS), albedo, aigua a la neu, neu caiguda i fusió (ERA5-Land) i isoterma de 0 °C (XEMA), dia a dia.</span> <span><b>Compte:</b> des del 2024-25, de novembre a febrer el % nevat surt de VIIRS, perquè MODIS hi veia neu falsa als vessants ombrívols. La sèrie sense corregir és a <code>clima/viirs/AAAA.json</code>.</span></li>
-    <li><button type="button" class="boto-csv" data-csv="swe">Aigua a la neu per conca</button> <span>Estimació setmanal d'alta resolució des del 2016 (Sentinel-2 + XEMA), amb ERA5-Land per comparar. No facis servir les dades d'abans del 15 de novembre de 2021: el gruix de les estacions hi és en mil·límetres i es va llegir en centímetres. Aquelles temporades no surten al web.</span></li>
+    <li><button type="button" class="boto-csv" data-csv="swe">Aigua a la neu per conca</button> <span>Estimació setmanal d'alta resolució des del 2016 (Sentinel-2 + XEMA), amb ERA5-Land per comparar. Abans del 15 de novembre del 2021 la sèrie és incompleta: el gruix es va corregir (de mil·límetres a centímetres) el 22 de desembre del 2026, però falten moltes setmanes, sovint les de més neu. Una setmana que falta no vol dir sense neu. No en calculis màxims ni mitjanes de temporada.</span></li>
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Parelles satèl·lit-estació</a> <span>Totes les comparacions de la <a href="validacio.html">validació</a> amb el gruix de neu de la XEMA.</span> <span>El gruix és sempre en centímetres; fins al 22 de desembre de 2026 el d'abans del 15 de novembre de 2021 hi sortia en mil·límetres.</span></li>
   </ul>
   <p class="nota-grafic">Els valors de la temporada en curs són provisionals.</p>
