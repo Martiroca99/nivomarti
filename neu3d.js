@@ -469,15 +469,15 @@ function creaMapa(inici) {
 // col·locació (cada 0,3 s com a molt, i només si el mapa es mou), no a cada fotograma.
 const SOBRE_MAPA = '.n3-titol, .n3-data, .n3-data-mes, .n3-llum, .n3-falta, .n3-vol, .n3-cmp-dates select, .n3-controls > *, .n3-mou, .maplibregl-ctrl';
 function rectangles() {
-  const c = caixa.getBoundingClientRect(), l = [], r = document.createRange(), M = 100 - 4;   // MapLibre compta des de 100 píxels abans de la vora; i 4 d'aire
+  const c = caixa.getBoundingClientRect(), l = [], r = document.createRange(), M = 100;   // MapLibre compta des de 100 píxels abans de la vora. L'aire ja el porta la caixa de cada rètol ('icon-padding')
   document.querySelector('.n3-escena-caixa').querySelectorAll(SOBRE_MAPA).forEach((el) => {
     // Dels textos, el que ocupen les lletres i no la caixa, que fa tota l'amplada
     let b; if (el.closest('.n3-sobre') && el.tagName !== 'SELECT') { r.selectNodeContents(el); b = r.getBoundingClientRect(); } else { b = el.getBoundingClientRect(); }
-    if (b.width && b.height) { l.push([b.left - c.left + M, b.top - c.top + M, b.right - c.left + M + 8, b.bottom - c.top + M + 8]); }
+    if (b.width && b.height) { l.push([b.left - c.left + M, b.top - c.top + M, b.right - c.left + M, b.bottom - c.top + M]); }
   });
   // I el que queda tallat per les vores, o al tros més fosc de dalt, on tampoc no es llegeix
-  const W = 100 + c.width, D = 100 + document.querySelector('.n3-sobre').offsetHeight * 0.4;
-  l.push([-1e4, -1e4, 100, 1e4], [W, -1e4, 1e4, 1e4], [100, -1e4, W, D], [100, 100 + c.height, W, 1e4]);
+  const V = 5, W = 100 + c.width, D = 100 + document.querySelector('.n3-sobre').offsetHeight * 0.4;
+  l.push([-1e4, -1e4, 100 - V, 1e4], [W + V, -1e4, 1e4, 1e4], [100, -1e4, W, D], [100, 100 + c.height + V, W, 1e4]);   // V: aquest aire, que a la vora no cal
   return l;
 }
 function zonesLliures() {

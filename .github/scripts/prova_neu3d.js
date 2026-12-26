@@ -60,7 +60,7 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
   vm.runInContext(s.slice(a, b) + '\nzonesLliures(); globalThis.rs = rotulsSencers;', c);
   const cap = (i, ...q) => i.placeCollisionBox(q, 'never').placeable, i1 = new Index();
   assert.deepStrictEqual([cap(i1, 100, 45, 140, 65), cap(i1, 290, 110, 320, 130), cap(i1, 200, 200, 260, 220)], [false, false, true]);   // sota el text, sota el botó, al mapa
-  assert.deepStrictEqual([cap(i1, -10, 200, 60, 220), cap(i1, 350, 200, 395, 220), cap(i1, 200, 20, 240, 38), cap(i1, 200, 45, 240, 65)], [false, false, false, true]);   // tallats per les vores; al tros fosc de dalt; just a sota
+  assert.deepStrictEqual([cap(i1, -10, 200, 60, 220), cap(i1, 350, 200, 398, 220), cap(i1, 350, 200, 392, 220), cap(i1, 200, 20, 240, 38), cap(i1, 200, 45, 240, 65)], [false, false, true, false, true]);   // tallats per les vores; a la vora només hi arriba l'aire del rètol (el Pico de Barrosa desapareixia sencer); al tros fosc de dalt; just a sota
   assert.strictEqual(i1.placeCollisionBox([77, 200, 99, 220], 'cooperative').placeable, true, 'una webcam pot anar a sobre d\'un nom');
   assert.strictEqual(i1.placeCollisionBox([100, 45, 140, 65], 'cooperative').placeable, false, 'però no sota el text');
   el = []; assert.strictEqual(cap(i1, 100, 45, 140, 65), false); assert.strictEqual(cap(new Index(), 100, 45, 140, 65), true);   // els rectangles es miren un cop per col·locació
