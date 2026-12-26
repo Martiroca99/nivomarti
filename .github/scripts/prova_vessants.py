@@ -28,15 +28,17 @@ for k, v in (r.items() if isinstance(r, dict) else [(x['id'], x) for x in r]):
 AMBIT = r'''
 import sys
 sys.path.insert(0, 'scripts')
-from llocs import Zones, km, llegeix, neu_de_fora, porteig
+from llocs import Vista, Zones, km, llegeix, neu_de_fora, porteig
 # El porteig: distància i pujada fins a la neu continuada, i els trams sense neu de més amunt. El que tapen els núvols no és «sense neu»
 MS = [[25 * i, 0, 0, 2000 + 10 * i] for i in range(41)]
 CL = ['sense'] * 8 + ['nuvol'] * 8 + ['neu'] * 16 + ['sense'] * 9
 assert porteig(MS, CL, 16) == {'m': 400, 'puja': 150, 'dalt': 225, 'tapat': 200}, porteig(MS, CL, 16)
 assert porteig(MS, CL, None) is None and porteig(MS, CL, 0)['m'] == 0
 z, avui = Zones(), llegeix('dades', 'llocs.json')['rutes']
-capes = neu_de_fora(llegeix('dades', 'actual.json')['mapa']['data'])
-assert not neu_de_fora('1999-01-01'), 'es faria servir la neu de fora de les zones d\'un altre dia'
+vista = Vista(llegeix('dades', 'actual.json'))
+RUTES = {r['id']: r for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']}
+capes = neu_de_fora(lambda i: vista.dia(*{m[6] for m in RUTES[i]['mostres'] if m[6]}))
+assert not neu_de_fora(lambda i: '1999-01-01'), 'es faria servir la neu de fora de les zones d\'un altre dia'
 PASSOS = {'pica-estats-vallferrera': (42.6708, 1.40223), 'bassiero-amitges': (42.60837, 0.99211), 'gran-tuc-colomers': (42.59304, 0.9506),
           'comaloforno-cavallers': (42.5900, 0.8590), 'molieres-hospital': (42.63165, 0.69988), 'puigmal-fontalba': (42.36678, 2.15212),
           'mauberme-bagergue': (42.78496, 0.91827), 'montardo-restanca': (42.62621, 0.87546),

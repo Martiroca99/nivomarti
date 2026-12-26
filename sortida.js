@@ -183,7 +183,6 @@
       return [t('.etiqueta'), t('.valor'), t('.detall')].concat(x.getAttribute('data-salta') === 'f-bpa' ? ['bpa'] : []);
     });
   }
-  function mapaActual() { return window.actualMuntanya && window.actualMuntanya() && window.actualMuntanya().mapa; }
   function botoDesa(despres, id, fn) {
     var ref = document.querySelector(despres); if (!ref || $(id)) { return; }
     var d = document.createElement('div');
@@ -201,7 +200,7 @@
     var zona = ll.av && ll.av.zona && ll.av.zona.nom, bd = document.querySelector('.as-dia[aria-checked="true"]');
     var e = {
       v: 2, tipus: 'lloc', nom: ll.tipus === 'punt' ? $('f-nom').textContent : ll.nom, lat: ll.lat, lon: ll.lon, alt: ll.alt, bbox: b,
-      mapa: mapaActual(), sub: $('f-sub').textContent, pct: $('f-pct').textContent, frase: $('f-frase').textContent,
+      mapa: window.mapaMuntanya && window.mapaMuntanya(), sub: $('f-sub').textContent, pct: $('f-pct').textContent, frase: $('f-frase').textContent,
       explica: $('f-explica').textContent, xifres: xifres('#fitxa'),
       bpa: senseIds($('f-bpa') && $('f-bpa').innerHTML)
     };
@@ -224,7 +223,7 @@
     var lats = r.m.map(function (p) { return p.lat; }), lons = r.m.map(function (p) { return p.lon; });
     var b = [[Math.min.apply(null, lats), Math.min.apply(null, lons)], [Math.max.apply(null, lats), Math.max.apply(null, lons)]];
     desa({
-      v: 2, tipus: 'ruta', bpaFins: r.bpaFins || null, recta: r.recta || 0, avisos: r.avisos || [], nom: r.nom || 'La teva ruta', bbox: amplia(b, 300), mapa: mapaActual(),
+      v: 2, tipus: 'ruta', bpaFins: r.bpaFins || null, recta: r.recta || 0, avisos: r.avisos || [], nom: r.nom || 'La teva ruta', bbox: amplia(b, 300), mapa: r.mapa,
       punts: r.m.map(function (p) {
         return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5, p.alt == null ? null : Math.round(p.alt), CODI.indexOf(p.neu) < 0 ? 4 : CODI.indexOf(p.neu), p.pmax == null ? null : Math.round(p.pmax), Math.round(p.d)];
       }),
@@ -669,14 +668,14 @@
       }
     }
     // Cota de neu de la zona on ets (la imatge desada) i on quedes respecte d'ella
-    var z = zonaDe(ll), a = M.actual, zd = z && a && a.zones ? a.zones[z] : null, alt = c.altitude;
+    var z = zonaDe(ll), a = M.actual && window.vistaZona(M.actual, z), zd = z && a && a.zones ? a.zones[z] : null, alt = c.altitude;
     if (zd && zd.pct_nevat != null) {
       var ok = zd.pct_nevat >= 2 && (zd.r2 == null || zd.r2 >= 0.7) && zd.cota != null;
       var cota = ok ? (window.cota50 ? window.cota50(zd.cota) : Math.round(zd.cota / 50) * 50) : null;   // arrodonida a 50 m, com a tot el web
       $('ms-cota').textContent = ok ? mn(cota) + ' m' : '–';
       var d = '';
       if (ok && alt != null) { var dif = Math.round((alt - cota) / 10) * 10; d = mf(dif >= 0 ? MT.per : MT.sota, mn(Math.abs(dif))) + ' · '; }
-      $('ms-cota-d').textContent = (ok ? d : MT.sense + ' · ') + z + (a.mapa && a.mapa.data ? ' · ' + mf(MT.imatge, mData(a.mapa.data)) : '');
+      $('ms-cota-d').textContent = (ok ? d : MT.sense + ' · ') + z + (a.data ? ' · ' + mf(MT.imatge, mData(a.data)) : '');
     }
     if (window.Punt) {
       window.Punt.info(ll[0], ll[1]).then(function (o) {

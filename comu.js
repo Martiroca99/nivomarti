@@ -238,7 +238,7 @@ if (!window.requestIdleCallback) {
     }[lgC] || null;
     var dadesLlocs = null, tip = null, tipDe = null, tancaT = null, toc = false;
     var llocs = function () {
-      if (!dadesLlocs) { dadesLlocs = fetch('dades/llocs.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+      if (!dadesLlocs) { dadesLlocs = fetch('dades/llocs.json').then(function (r) { return r.ok ? r.json() : null; }).then(window.llocsVista).catch(function () { return null; }); }
       return dadesLlocs;
     };
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -266,7 +266,7 @@ if (!window.requestIdleCallback) {
         }
         var alt = L ? String(L.alt).replace(/(\d)(\d{3})$/, '$1' + TC.mil + '$2') + ' m' : '';
         var p = L && L.pct != null ? L.pct : null, k = p == null ? -1 : p >= 70 ? 0 : p >= 40 ? 1 : p >= 15 ? 2 : 3;
-        var dt = d && d.data ? new Date(d.data + 'T12:00:00') : null;
+        var dt = d && d.data ? new Date((L && L.data || d.data) + 'T12:00:00') : null;   // L.data: imatge pròpia de les zones de l'est
         var quan = dt ? dt.getDate() + ' ' + TC.mes[dt.getMonth()] : '';
         tip.innerHTML = '<b>' + esc(L ? L.nom : et.textContent) + (alt ? ' <span style="font-weight:400;opacity:.75">' + alt + '</span>' : '') + '</b>' +
           (p != null ? '<span class="ct-pct"><strong>' + p + ' %</strong> ' + TC.neu + '</span><span class="ct-barra"><i style="width:' + Math.max(2, Math.min(100, p)) + '%"></i></span>' +
@@ -556,6 +556,29 @@ function crc32(b, ini, fi) {
 // Torna (una promesa d')un URL blob amb la mateixa imatge però la neu blanca: el blau de neu passa a blanc opac i el
 // blau clar de les clapes a blanc mig transparent. On no es veia el terreny no s'hi pinta res. null si no es pot.
 // Hi falta una part de la imatge? actual: dades/actual.json; zona: nom, o tota l'àrea
+// Si una imatge més nova només cobreix l'est (actual.est, scripts/est.py), les zones que hi surten senceres en porten la xifra, el mapa
+// i la data. vistaZona dona l'actual.json tal com l'ha de veure una zona o un lloc d'aquella zona (a la portada ja hi és, a la capçalera
+// d'index.html: allà no pot esperar aquest fitxer); mapaDeZona, la capa de neu: la de l'est és la sencera amb aquelles zones canviades
+window.vistaZona = window.vistaZona || function (a, zona) {
+  var e = a && a.est, z = e && (e.zones || {})[zona];
+  return z ? Object.assign({}, a, { data: e.data, zones: Object.assign({}, a.zones, e.zones), base: a }) : a;
+};
+// dades/llocs.json porta tots els llocs amb la imatge de tota l'àrea i, a «est», el que canvia als de les zones de l'est (scripts/llocs.py,
+// amb_est). llocsVista els ajunta: aquells llocs porten la seva data a c.data
+window.llocsVista = function (d) {
+  if (!d || !d.est) { return d; }
+  var r = Object.assign({}, d);
+  ['cims', 'estacions', 'refugis', 'rutes'].forEach(function (k) {
+    var e = d.est[k]; if (!e || !d[k]) { return; }
+    r[k] = Object.assign({}, d[k]);
+    Object.keys(e).forEach(function (i) {
+      var b = d[k][i]; if (!b) { return; }
+      r[k][i] = Object.assign({}, b, e[i], e[i].corba && b.corba ? { corba: Object.assign({}, b.corba, e[i].corba) } : null);
+    });
+  });
+  return r;
+};
+window.mapaDeZona = function (a, zona) { var e = a && a.est; return e && e.mapa && (e.zones || {})[zona] ? e.mapa : a && a.mapa; };
 window.partNoVista = function (actual, zona) {
   var z = ((actual || {}).zones || {})[zona || 'Tota l\'àrea'];
   return !!z && z.pct_sense_dades >= 5;
@@ -2553,7 +2576,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=8', src).href : 'cerca.js?v=8';
+  var url = src ? new URL('cerca.js?v=9', src).href : 'cerca.js?v=9';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }

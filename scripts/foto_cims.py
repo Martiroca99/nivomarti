@@ -1,7 +1,8 @@
 """Foto Sentinel-2 de cada cim (fons de la fitxa del cim a pantalla completa, al mòbil).
 
 Per a cada cim que té pàgina a cims/, un tall vertical en color real a 10 m (la resolució nativa de les bandes
-B4, B3 i B2) de la mateixa imatge Sentinel-2 que fan servir les xifres de la pàgina (dades/actual.json mapa.data).
+B4, B3 i B2) de la mateixa imatge Sentinel-2 que fan servir les xifres de la pàgina (dades/actual.json mapa.data; als cims de
+les zones de l'est amb una imatge més nova, la d'aquella: actual.est, llocs.Vista).
 Sense Earth Engine: es llegeixen només els trossos necessaris dels COG públics de Sentinel-2 L2A a l'AWS
 (bucket sentinel-cogs, Element 84 / Copernicus), amb la mateixa corba de to que la postal del dia (postal.py).
 
@@ -24,7 +25,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 AMPLE, ALT = 1080, 1800          # píxels de 10 m
 CIM_Y = 0.38                     # el cim, a aquesta fracció de dalt (el text de la fitxa va a baix)
-MAX_NUVOL = 0.20                 # part de la foto amb núvol (SCL 8, 9, 10)
+MAX_NUVOL = 0.20                 # part de la foto amb núvol (SCL 8, 9, 10 i clar com un núvol)
+NUVOL_VERD = 0.18                # si el píxel és més fosc que això, és un vel prim: el terreny es veu (la regla de motor.py, es_nuvol)
 MAX_NUVOL_CIM = 0.05             # part amb núvol a menys d'1,5 km del cim
 MAX_BUIT = 0.005                 # part sense imatge (fora de la passada)
 QUALITAT = 58
@@ -91,18 +93,19 @@ def foto(cim, data):
     peces = [(q, g) for q in quadrats(fin) for g in granuls(q, data)[:1]]
     if not peces:
         return None, "cap imatge d'aquell dia"
-    scl = np.zeros((ALT // 2, AMPLE // 2), np.uint8)
+    scl, verd = np.zeros((ALT // 2, AMPLE // 2), np.uint8), np.zeros((ALT // 2, AMPLE // 2), np.float32)
     tria = np.full(scl.shape, -1, np.int8)
     for i, (q, g) in enumerate(peces):
         s = llegeix(q, g, 'SCL', fin, (AMPLE // 2, ALT // 2))
         nou = (tria < 0) & (s > 0)
         scl[nou], tria[nou] = s[nou], i
+        verd[nou] = llegeix(q, g, 'B03', fin, (AMPLE // 2, ALT // 2))[nou]
         if (tria >= 0).all():
             break
     buit = float((tria < 0).mean())
     if buit > MAX_BUIT:
         return None, 'fora de la passada (%.0f %%)' % (buit * 100)
-    nuv = np.isin(scl, (8, 9, 10))
+    nuv = np.isin(scl, (8, 9, 10)) & (verd >= NUVOL_VERD * 1e4)
     yy, xx = np.mgrid[0:scl.shape[0], 0:scl.shape[1]]
     prop = (xx - AMPLE / 4) ** 2 + (yy - ALT / 2 * CIM_Y) ** 2 <= (1500 / 20) ** 2
     if nuv.mean() > MAX_NUVOL or nuv[prop].mean() > MAX_NUVOL_CIM:
@@ -133,7 +136,9 @@ def main(args):
     forca = '--forca' in args
     ids = [a for a in args if not a.startswith('--')]
     import postal
-    data = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))['mapa']['data']
+    import llocs
+    vista = llocs.Vista(json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8')))
+    dades_llocs = json.load(open(os.path.join(ARREL, 'dades', 'llocs.json'), encoding='utf-8'))['cims']
     try:
         estat = json.load(open(F_JSON, encoding='utf-8'))
     except (OSError, ValueError):
@@ -143,6 +148,8 @@ def main(args):
     for cim in postal.cims_web():
         if ids and cim['id'] not in ids:
             continue
+        zona = (dades_llocs.get(cim['id']) or {}).get('zona')
+        data = vista.dia(zona) if zona else vista.data
         ant = estat.get(cim['id']) or {}
         if not forca and (ant.get('provada') == data or ant.get('data', '') >= data):
             continue

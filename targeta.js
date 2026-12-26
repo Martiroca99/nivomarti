@@ -887,6 +887,7 @@
     }).filter(function (f) { return f[1] && f[1] !== '–' && !/^\d[\d.,\s]*m$/.test(f[1]); });
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.querySelector('header h1'));
     var d = {
+      zonaMapa: L.zona,
       nom: nom, sub: txt(document.querySelector('header .subtitol')), gran: gran, pct: isNaN(pct) ? null : pct,
       granD: L.tipus === 'cim' ? T.gCim : L.tipus === 'refugi' ? T.gLloc : T.gPistes, frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
     };
@@ -935,6 +936,7 @@
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.getElementById('f-nom'));
     var url = canonica().split('#')[0] + (L.id ? '#' + L.id : location.hash);
     var d = {
+      zonaMapa: L.av && L.av.zona && L.av.zona.nom,
       nom: nom, sub: txt(document.getElementById('f-sub')), gran: pctT, pct: isNaN(pct) ? null : pct, granD: L.tipus === 'cim' ? T.gCim : T.gLloc,
       frase: txt(document.getElementById('f-frase')), xifres: xf, url: url,
       caixa: { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km },

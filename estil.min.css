@@ -2465,7 +2465,7 @@ html.app-mobil header .idiomes .boto-tema{display: none}
 .llegenda-mapa > span[hidden]{display: none}
 .llegenda-neu{display: flex;flex-wrap: wrap;align-items: center;gap: 4px 14px;margin: 8px 0 0;font-size: .8rem;color: var(--suau);text-align: left;hyphens: manual}
 .llegenda-neu > span{display: inline-flex;align-items: center;gap: 5px;white-space: nowrap}
-.llegenda-neu > .ln-falta{white-space: normal}
+.llegenda-neu > .ln-falta{white-space: normal;text-align: justify;-webkit-hyphens: auto;hyphens: auto}
 .llegenda-neu > [hidden]{display: none}
 .llegenda-neu i{display: inline-block;width: 12px;height: 12px;border-radius: 3px;flex: none}
 .llegenda-neu .ln-neu{background: #1d4ed8}
