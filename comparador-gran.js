@@ -64,6 +64,8 @@
       if (W / H > ratio) { h0 = H; w0 = H * ratio; } else { w0 = W; h0 = W / ratio; }
       marc.style.width = w0 + 'px'; marc.style.height = h0 + 'px';
       gira.hidden = !tactil || W > H || ratio < 1.3;
+      // Just a sobre de l'altra pista, que en un mòbil estret fa tres o quatre línies
+      if (!gira.hidden) { var pi = el.querySelector('.cg-pista'); gira.style.bottom = Math.round(el.getBoundingClientRect().bottom - pi.getBoundingClientRect().top + 8) + 'px'; }
     }
     function limita() {
       var ww = w0 * s, hh = h0 * s;

@@ -201,3 +201,5 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
   .pr-rec-linia .rv-et { font-size: max(11px, .65em); }
 }
 @media (max-width: 380px) { .pr-c-rot.esq { top: auto; bottom: .6em; } }
+/* Mòbils estrets: els punts, entre les dues fletxes (a 320-390 px hi quedaven a sota) */
+@media (max-width: 420px) { .pr-punts { left: 60px; right: 60px; gap: 0; } .pr-punt { flex: 1 1 0; max-width: 30px; } .pr-punt[aria-current="true"]::before { width: 18px; } }

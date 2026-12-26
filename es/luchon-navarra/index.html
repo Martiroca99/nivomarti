@@ -1134,14 +1134,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=212" defer></script>
+<script src="comu.js?v=213" defer></script>
 <script src="origen.js?v=15" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['serie-s2.js?v=4', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=36',
-  'vendor/chart.umd.js', 'grafics.js?v=17', 'grafics-diu.js?v=1', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
+  'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=1', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
 quanScripts(function () {
@@ -1444,7 +1444,7 @@ quanScripts(function () {
       };
       if (window.CompGran) { obre(); return; }
       if (!compGranJs) {
-        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=5'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
+        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=6'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
       }
       compGranJs.then(obre, function () {});
     });

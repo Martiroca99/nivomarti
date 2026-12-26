@@ -343,6 +343,9 @@
       '.cr-st-toca{margin-top:auto;text-align:center;font-size:.8rem;color:#8a98ad}' +
       '@media (max-height:500px){.cr-st-mapa{height:42vh;align-self:center;margin:0 0 8px}.cr-st-tit{font-size:1.3rem;margin:.1rem 0 .3rem}.cr-st-sl.mig .cr-st-toca{margin-top:.2rem}.cr-st-et{margin-bottom:.2rem}' +
         '.cr-st-vis{margin-bottom:10px}.cr-st-vis svg{height:48px}.cr-st-gran{font-size:2.3rem}.cr-st-sub{margin-top:3px}.cr-st-hb{margin-top:10px}.cr-st-zb{grid-template-columns:auto 1fr auto auto 1fr auto;gap:5px 10px}.cr-st-zb em:nth-of-type(odd){margin-right:16px}}' +
+      // Mòbil girat: el mapa a l'esquerra, tan alt com la pantalla, i el text al costat
+      '@media (orientation:landscape) and (max-height:500px){.cr-st-sl:has(.cr-st-mapa){--cr-m:min(52vw,calc((100svh - 74px) * (var(--ratio-m,1.745))));position:relative;padding-left:calc(var(--cr-m) + 40px)}' +
+        '.cr-st-sl .cr-st-mapa{position:absolute;left:20px;top:8px;width:var(--cr-m);height:auto;margin:0;border-radius:10px;overflow:hidden}}' +
       '@media (prefers-reduced-motion:reduce){.cr-st,.cr-st-sl.entra{animation:none;transition:none}}';
     document.head.appendChild(s);
   }

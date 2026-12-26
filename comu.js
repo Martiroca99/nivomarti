@@ -1488,7 +1488,11 @@ window.gruixAra = function (s) {
     });
     document.body.appendChild(menu);
     var r = boto.getBoundingClientRect(), mw = menu.offsetWidth;
-    menu.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    // Sota el botó; si allà no hi cap (la barra de pestanyes de l'app també tapa), a sobre, i si tampoc, tan avall com es pugui
+    var ba = document.querySelector('.barra-app'), baix = ba && ba.offsetHeight ? ba.getBoundingClientRect().top : window.innerHeight, mh = menu.offsetHeight;
+    var dalt = r.bottom + 6;
+    if (dalt + mh > baix - 6) { dalt = r.top - 6 - mh >= 8 ? r.top - 6 - mh : Math.max(8, baix - 6 - mh); }
+    menu.style.top = (dalt + window.scrollY) + 'px';
     menu.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - mw - 8)) + 'px';
     setTimeout(function () { document.addEventListener('click', foraMenu, true); }, 0);
   }
@@ -2975,6 +2979,9 @@ window.avisError = function (cont, text) {
   }
 
   // --- Barra de pestanyes ---
+  // «Altres regions» obert a prop de la vora de baix (mòbil girat): la pàgina puja el just perquè el menú es vegi sencer
+  var regions = document.getElementById('regions');
+  if (regions) { regions.addEventListener('toggle', function () { if (regions.open && mq.matches) { regions.querySelector('.regions-menu').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }); }
   var barra = document.createElement('nav'); barra.className = 'barra-app'; barra.setAttribute('aria-label', T.pestanyes);
   PEST.forEach(function (p) {
     var el = document.createElement(p[1] ? 'a' : 'button');
@@ -3023,11 +3030,50 @@ window.avisError = function (cont, text) {
   // (també l'alçada: llegir scrollY en marxar forçava el mateix càlcul; es desa a cada scroll, que no costa res)
   var posPest = null, tPos = 0, yPest = 0;
   function calculaPos() {
+    calculaMig();
     posPest = null;
     if (actual === 'mes' || !mq.matches || !(window.scrollY > 0)) { return; }
     var el = document.elementFromPoint(window.innerWidth / 2, Math.min(window.innerHeight / 3, 220));
     while (el && el !== document.body && !(el.id && el.getBoundingClientRect().height < 4 * window.innerHeight)) { el = el.parentElement; }
     if (el && el.id && el !== document.body && !el.closest('.barra-app, .cap-mini, .salt-fix, .fa-full')) { posPest = { y: window.scrollY, id: el.id, off: el.getBoundingClientRect().top }; }
+  }
+  // En girar el mòbil, tot el que hi ha més amunt canvia d'alçada i el mapa o el gràfic que miraves marxava de la pantalla.
+  // Es recorda el bloc del mig (el més gran que hi cap sencer) i, un cop girat, s'hi torna
+  var blocMig = null, girant = false;
+  function franja() {   // [dalt, baix] de la part lliure, entre la capçalera plegada i la barra de pestanyes
+    var cm = document.querySelector('.cap-mini'), c = cm && cm.offsetHeight ? cm.getBoundingClientRect() : null, b = barra.getBoundingClientRect();
+    return [c && document.documentElement.classList.contains('cap-plegada') ? Math.max(0, c.bottom) : 0, b.height ? Math.min(window.innerHeight, b.top) : window.innerHeight];
+  }
+  function calculaMig() {
+    if (girant) { return; }
+    blocMig = null;
+    if (!mq.matches || !(window.scrollY > 0)) { return; }
+    var f = franja(), mig = (f[0] + f[1]) / 2, el = document.elementFromPoint(window.innerWidth / 2, mig), pare;
+    if (!el || el === document.body || el === document.documentElement || el.closest('.barra-app, .cap-mini, .salt-fix, .fa-full, .fa-fons, .mapa-gran')) { return; }
+    while ((pare = el.parentElement) && pare !== document.body && pare.getBoundingClientRect().height <= f[1] - f[0]) { el = pare; }
+    var r = el.getBoundingClientRect();
+    if (r.height) { blocMig = { el: el, part: Math.min(1, Math.max(0, (mig - r.top) / r.height)) }; }
+  }
+  function tornaAlMig() {
+    if (!blocMig || !blocMig.el.isConnected || document.querySelector('.mapa-gran')) { return; }
+    var f = franja(), r = blocMig.el.getBoundingClientRect(), hi = f[1] - f[0];
+    if (!r.height) { return; }
+    // Si hi cap, sencer i centrat; si no, el mateix punt del bloc al mig
+    var ara = r.height <= hi ? r.top + r.height / 2 : r.top + r.height * blocMig.part, dy = ara - (f[0] + f[1]) / 2;
+    if (Math.abs(dy) > 4) { window.scrollBy({ top: dy, behavior: 'instant' }); }
+  }
+  var mqDret = window.matchMedia('(orientation: portrait)'), tGir = [];
+  function acabaGir() { tGir.forEach(clearTimeout); tGir = []; girant = false; }
+  if (mqDret.addEventListener) {
+    mqDret.addEventListener('change', function () {
+      var a = document.activeElement;
+      if (!blocMig || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) { return; }   // el teclat també pot canviar l'orientació
+      acabaGir(); girant = true;
+      // Els mapes i els gràfics s'ajusten en diversos temps: es repassa fins que tot és a lloc, o fins que es toca la pantalla
+      [60, 350, 900].forEach(function (t) { tGir.push(setTimeout(tornaAlMig, t)); });
+      tGir.push(setTimeout(acabaGir, 1000));
+    });
+    ['touchstart', 'wheel', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { if (girant) { acabaGir(); } }, { passive: true }); });
   }
   window.addEventListener('scroll', function () {
     yPest = window.scrollY; clearTimeout(tPos);
