@@ -289,7 +289,13 @@
           var rg = document.createElement('span'); rg.textContent = 'rang 80\u00a0%: ' + nf(Math.max(1, hm3 * E.alta.factor_baix)) + '–' + nf(hm3 * E.alta.factor_alt) + '\u00a0hm³';
           $('k-alta-d').appendChild(document.createTextNode(' · ')); $('k-alta-d').appendChild(rg);
         }
-        q = hm3 <= 0 ? 'Pràcticament no hi ha aigua guardada a la neu.' : hm3 < 0.5 ? 'La neu guarda menys d\'1\u00a0hm³ d\'aigua (estimació BETA).' : 'La neu guarda de l\'ordre de ' + fmtAprox(hm3) + '\u00a0hm³ d\'aigua (estimació BETA).';
+        // Una zona de l'est pot tenir una imatge més nova que l'estimació de l'aigua: es diu, perquè «66 km² de neu» i «cap aigua» no es contradiguin
+        var abans = s2 && s2.data > a.d;
+        if (abans) {
+          var pr = document.createElement('span'); pr.textContent = 'Estimació anterior a la imatge ' + dEl('del', diaMes(s2.data)) + ': els canvis de després no hi surten';
+          $('k-alta-d').appendChild(document.createTextNode(' · ')); $('k-alta-d').appendChild(pr);
+        }
+        q = hm3 <= 0 ? (abans ? 'La setmana ' + dEl('del', diaMes(a.d)) + ', pràcticament no hi havia aigua guardada a la neu.' : 'Pràcticament no hi ha aigua guardada a la neu.') : hm3 < 0.5 ? 'La neu guarda menys d\'1\u00a0hm³ d\'aigua (estimació BETA).' : 'La neu guarda de l\'ordre de ' + fmtAprox(hm3) + '\u00a0hm³ d\'aigua (estimació BETA).';
       } else if (s) {
         hm3 = s.swe * area() / 1000;
         $('k-alta-d').textContent = 'Model ERA5-Land, ' + s.data.getDate() + ' ' + MESOS[s.data.getMonth()] + ', que sol quedar-se curt: encara no hi ha estimació amb satèl·lit';
