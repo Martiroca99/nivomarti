@@ -243,6 +243,9 @@
   var AVUI = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
   var DIES = [0, 1, 2, 3].map(function (n) { return dMes(AVUI, n); });
 
+  // Els noms que posa el planificador mateix (ruta.js) arriben en català: es diuen en la llengua del full. La resta són de l'usuari
+  var NOMS = { 'Ruta dibuixada': { es: 'Ruta dibujada', en: 'Drawn route' }, 'Exemple: Núria – Puigmal': { es: 'Ejemplo: Núria – Puigmal', en: 'Example: Núria – Puigmal' } };
+  var NOM = (NOMS[R.nom] || {})[LG] || R.nom || T.ruta;
   // Mostres: [lat, lon, alt, codi de neu, pendent màxim a tocar, distància]
   var M = R.m.map(function (p) { return { lat: p[0], lon: p[1], alt: p[2], neu: CODI[p[3]] || 'fora', pmax: p[4], d: p[5] }; });
   var ini = M[0], fi = M[M.length - 1], alt = M.reduce(function (a, p) { return p.alt != null && (a.alt == null || p.alt > a.alt) ? p : a; }, M[0]);
@@ -320,7 +323,7 @@
     (R.calca ? '<span>' + ic('esqui') + ' ' + esc(ll.calca) + '</span>' : '') + '<span><i class="q" style="background:rgba(31,111,235,.45)"></i>' + esc(ll.capa) + '</span></div>';
 
   $('fulls').innerHTML = '<section class="full">' +
-    '<div class="cap"><div><div class="marca">' + esc(T.marca) + '</div><h1>' + esc(R.nom || T.ruta) + '</h1></div><div class="dates"><b id="cap-dia"></b><br>' +
+    '<div class="cap"><div><div class="marca">' + esc(T.marca) + '</div><h1>' + esc(NOM) + '</h1></div><div class="dates"><b id="cap-dia"></b><br>' +
       esc(R.data ? fw(T.imatge, dImg(R.data)) : majus(T.senseDades)) + (faDies > 0 ? ' (' + esc(fw(T.fa, faDies === 1 ? T.fa1 : fw(T.faN, faDies))) + ')' : '') + '<br>' + esc(fet) + '</div></div>' +
     '<div class="xifres">' + xifres + '</div>' +
     '<div class="mapa-sec"><h2>' + esc(T.mapa) + '</h2><div class="mapa-caixa" id="mapa-caixa"><div id="mapa"></div><div class="nord" aria-hidden="true">N<svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 0 12 16 6 12 0 16Z" fill="#1d2330"/></svg></div></div>' + llegenda + '</div>' +
@@ -363,7 +366,7 @@
 
   function capDia() {
     $('cap-dia').textContent = T.dia + ': ' + dLlarg(DIES[DIA]);
-    document.title = (R.nom || T.ruta) + ' · ' + dLlarg(DIES[DIA]) + ' · ' + T.marca;
+    document.title = NOM + ' · ' + dLlarg(DIES[DIA]) + ' · ' + T.marca;
   }
   pintaDies(); capDia();
 

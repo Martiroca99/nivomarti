@@ -8,6 +8,7 @@ Errors trobats el 26-12-2026 que no han de tornar:
   - a 320 px, la segona columna de xifres sortia de la targeta;
   - amb poca cobertura, l'enllaç d'una ruta compartida obria el mapa sense el botó de pantalla completa i s'enduia el dit;
   - al full, l'eix del perfil no començava a 0 i els trams de 30° sortien a ratlles;
+  - al full en castellà i anglès, el nom d'una ruta dibuixada sortia en català;
   - la rosa de neu d'una zona de l'est deia la data i les xifres de la imatge vella, i l'avís de dada antiga no canviava de lloc.
 Les fonts externes es tallen: només es prova el que és nostre.
 
@@ -102,6 +103,11 @@ def ruta(p, base, cap):
     g = f.evaluate("() => { const c = Chart.getChart(document.querySelector('canvas')); return [c.scales.x.min, c.data.datasets.length, !!JSON.parse(localStorage.getItem('full-sortida')).pend]; }")
     if g != [0, 1, True]:
         cap('full de sortida: eix des de %s, %s sèries, capa de pendents %s (han de ser 0, 1 i sí)' % tuple(g))
+    for idioma, nom in (('ca', 'Ruta dibuixada'), ('es', 'Ruta dibujada'), ('en', 'Drawn route')):
+        f.goto(base + 'full-sortida.html?idioma=' + idioma)
+        t = f.locator('h1').first.inner_text()
+        if t != nom:
+            cap('full de sortida (%s): la ruta es diu «%s» i ha de ser «%s»' % (idioma, t, nom))
     b.close()
 
 
