@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=17ae64cb"></script>
+  <script src="i18n/es.js?v=f2dc88ae"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=fa952039">
-  <link rel="stylesheet" href="dades.css?v=35">
+  <link rel="stylesheet" href="estil.min.css?v=25c3cfda">
+  <link rel="stylesheet" href="dades.css?v=36">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
     var pre = {};
@@ -602,15 +602,19 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="historia" data-xifres>
   <h2>Desde 2000: la tendencia</h2>
-  <p class="intro-clima">Cada barra es una temporada. La línea discontinua es la tendencia: hacia dónde va la media a lo largo de los años. De un año a otro el valor puede subir o bajar mucho.</p>
-  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">La tendencia se calcula con la pendiente de Sen: la mediana de las pendientes entre cada par de años, poco sensible a los años extremos.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="h-titol">Días de nieve por temporada</span></h3><div class="ajuda" id="aj-hist" hidden><p><b>Qué muestra.</b> Un indicador por temporada desde 2000 (días de nieve, superficie máxima, agua en la nieve, temperatura…). Elígelo con los botones.</p><p><b>Cómo leerlo.</b> Cada barra es una temporada. La línea discontinua es la tendencia (pendiente de Sen). Las barras azules son temporadas mejores que la tendencia (más nieve o más frío) y las naranjas, peores.</p><p><b>Atención.</b> La diferencia entre años es muy grande: la tendencia dice hacia dónde va la media, no cómo será el año que viene. La temporada en curso (en gris) no cuenta para la tendencia.</p><p><b>Nieve desde 1984.</b> Sale de otro satélite, Landsat, que pasa cada 8 o 16 días: da la media del invierno, no el día a día.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-tendencia">Más en el glosario →</a></p></div>
       <div class="xips" id="h-xips"></div><a class="boto-lab" id="h-lab" href="es/laboratori.html#m=t&amp;x=t_hivern&amp;y=dies_neu&amp;z=0" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <p class="ind-titular" id="h-frase"></p>
       <div class="lloc lloc-alt"><canvas id="g-hist"></canvas></div>
+      <div class="seq-llegenda h-llegenda" id="h-llegenda"></div>
+      <p class="nota-grafic" id="h-avis"></p>
+      <div class="nota-grafic h-franges-peu" id="h-franges-peu">Cada temporada comparada con la media: cuanto más intenso el color, más lejos está.</div>
       <div class="franges" id="h-franges" aria-hidden="true"></div>
-      <p class="nota-grafic" id="t-hist"></p><p class="g-fonts" data-fonts="modis viirs era5 landsat"><a href="es/com-funciona.html#dades">Fuentes</a>: NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC) · contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land) · Landsat, cortesía del U.S. Geological Survey</p></div>
+      <details class="plec"><summary>Cómo se calcula</summary>
+      <p class="nota-grafic" id="t-hist"></p>
+      <p class="nota-grafic">La línea discontinua es la tendencia: hacia dónde va la media a lo largo de los años. De un año a otro el valor puede subir o bajar mucho. Se calcula con la pendiente de Sen: la mediana de las pendientes entre cada par de años, poco sensible a los años extremos.</p>
+      </details><p class="g-fonts" data-fonts="modis viirs era5 landsat"><a href="es/com-funciona.html#dades">Fuentes</a>: NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC) · contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land) · Landsat, cortesía del U.S. Geological Survey</p></div>
   </div>
   <div class="records" id="h-records"></div>
   <div class="grafics">
@@ -632,14 +636,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="grafics ind-clima" id="ind-hist">
-    <div class="grafic ample" id="grau"><div class="cap-grafic"><h3>Cuánto cuesta cada grado (MODIS, VIIRS y ERA5-Land, contexto) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div class="ajuda" id="aj-grau" hidden><p><b>Qué muestra.</b> Cada punto es una temporada desde 2000: a la derecha, los inviernos más cálidos (temperatura media de diciembre a febrero, ERA5-Land); arriba, las temporadas con más días de nieve (MODIS y VIIRS). La recta resume cuántos días de nieve se pierden, de media, por cada grado más de invierno.</p><p><b>Cómo leerlo.</b> Cuanto más inclinada es la recta, más sensible es la zona a la temperatura. La franja «entre … y …» es el intervalo de confianza del 95 %: el margen de incertidumbre de la pendiente, calculado solo con estas temporadas.</p><p><b>Atención.</b> Es lo que ha pasado desde 2000, no una proyección del futuro. Los inviernos cálidos a menudo son también secos: la recta mezcla el efecto de la temperatura y el de la precipitación. Solo se da la cifra si la relación es estadísticamente clara (p &lt; 0,05).</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-grau">Método →</a></p></div></div>
+    <div class="grafic ample" id="grau"><div class="cap-grafic"><h3>Cuánto cuesta cada grado <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a> <small class="h3-font">MODIS, VIIRS y ERA5-Land, contexto</small></h3><div class="ajuda" id="aj-grau" hidden><p><b>Qué muestra.</b> Cada punto es una temporada desde 2000: a la derecha, los inviernos más cálidos (temperatura media de diciembre a febrero, ERA5-Land); arriba, las temporadas con más días de nieve (MODIS y VIIRS). La recta resume cuántos días de nieve se pierden, de media, por cada grado más de invierno.</p><p><b>Cómo leerlo.</b> Cuanto más inclinada es la recta, más sensible es la zona a la temperatura. La franja «entre … y …» es el intervalo de confianza del 95 %: el margen de incertidumbre de la pendiente, calculado solo con estas temporadas.</p><p><b>Atención.</b> Es lo que ha pasado desde 2000, no una proyección del futuro. Los inviernos cálidos a menudo son también secos: la recta mezcla el efecto de la temperatura y el de la precipitación. Solo se da la cifra si la relación es estadísticamente clara (p &lt; 0,05).</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-grau">Método →</a></p></div></div>
       <div class="ind-xifra"><span class="valor" id="grau-v">–</span><span class="detall" id="grau-d"></span></div>
       <div class="lloc"><canvas id="g-grau" aria-label="Días de nieve de cada temporada frente a la temperatura del invierno, con la recta de regresión"></canvas></div>
       <p class="nota-grafic" id="t-grau"></p>
       <details class="plec"><summary>Más detalles</summary><p class="nota-grafic" id="grau-mes"></p></details>
       <p class="g-fonts" data-fonts="modis viirs era5"><a href="es/com-funciona.html#dades">Fuentes</a>: NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC) · contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p>
     </div>
-    <div class="grafic ample" id="desembre"><div class="cap-grafic"><h3 id="des-titol">Diciembre no manda (MODIS y VIIRS, contexto)</h3><div class="ajuda" id="aj-des" hidden><p><b>Qué muestra.</b> Si un mes con poca nieve anuncia otro mes con poca nieve. Cada casilla es la correlación (de Spearman) entre el % nevado medio de dos meses, con las temporadas completas desde 2000 (MODIS y VIIRS).</p><p><b>Cómo leerlo.</b> 1 quiere decir que siempre van de la mano; 0, que no tienen nada que ver; en azul, cuando uno es alto el otro también suele serlo. Las casillas pálidas no son estadísticamente claras (p ≥ 0,05). La casilla con borde es diciembre × abril.</p><p><b>Atención.</b> Con 26 temporadas y 21 parejas de meses, alguna casilla puede salir clara por azar. Una correlación baja no quiere decir que diciembre no importe para nada: quiere decir que no permite adivinar abril.</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-desembre">Método →</a></p></div></div>
+    <div class="grafic ample" id="desembre"><div class="cap-grafic"><h3><span id="des-titol">Diciembre no manda</span> <small class="h3-font">MODIS y VIIRS, contexto desde 2000</small></h3><div class="ajuda" id="aj-des" hidden><p><b>Qué muestra.</b> Si un mes con poca nieve anuncia otro mes con poca nieve. Cada casilla es la correlación (de Spearman) entre el % nevado medio de dos meses, con las temporadas completas desde 2000 (MODIS y VIIRS).</p><p><b>Cómo leerlo.</b> 1 quiere decir que siempre van de la mano; 0, que no tienen nada que ver; en azul, cuando uno es alto el otro también suele serlo. Las casillas pálidas no son estadísticamente claras (p ≥ 0,05). La casilla con borde es diciembre × abril.</p><p><b>Atención.</b> Con 26 temporadas y 21 parejas de meses, alguna casilla puede salir clara por azar. Una correlación baja no quiere decir que diciembre no importe para nada: quiere decir que no permite adivinar abril.</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-desembre">Método →</a></p></div></div>
       <p class="ind-titular" id="des-frase"></p>
       <div class="lloc lloc-des"><canvas id="g-des" aria-label="Correlación entre el % nevado de los meses de noviembre a mayo"></canvas></div>
       <p class="nota-grafic" id="t-des"></p>
@@ -653,7 +657,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2>La temporada en contexto</h2>
   <div class="avis" data-avis-dada hidden></div>
   <div class="avis" id="c-avis" hidden></div>
-  <p class="intro-clima">Arriba, las cifras de la temporada elegida; en el gráfico, los satélites MODIS y VIIRS la comparan con todas las temporadas desde 2000.</p>
   <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="nota-grafic"><b>Dos fuentes, dos papeles.</b> Las cifras de ahora (superficie nevada, % de lo habitual y agua en la nieve) son de Sentinel-2, las mismas que en la <a href="es/">portada</a> y en <a href="es/hidrologia.html">Hidrología</a>: píxeles de 20 m, el mayor detalle. MODIS (píxeles de 500 m, cada día desde 2000) no ve el detalle de las manchas pequeñas y en invierno suele dar más superficie nevada que Sentinel-2 en los mismos días (desde 2024-25, de noviembre a febrero, la serie usa VIIRS, porque MODIS veía nieve falsa en las umbrías), pero tiene como referencia todas las temporadas desde 2000: aquí solo sirve para situar la temporada entre las demás, no para dar cifras de hoy. Por eso el «% de lo habitual» de Sentinel-2 y la posición de la temporada según MODIS pueden no coincidir: comparan con periodos distintos (temporadas desde 2017 y desde 2000) y MODIS ve peor la nieve en manchas (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
   </details>
@@ -664,13 +667,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="etiqueta">Isoterma de 0 °C</span><span class="valor" id="k-iso">–</span><span class="detall" id="k-iso-d"></span></div>
   </div>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Contexto desde 2000 (MODIS y VIIRS): % de superficie nevada</h3><div class="ajuda" id="aj-sca" hidden><p><b>Qué muestra.</b> El % de la zona cubierto de nieve, día a día, según los satélites MODIS y VIIRS, comparado con todas las temporadas desde 2000.</p><p><b>Cómo leerlo.</b> La línea de color es la temporada; la discontinua, la media; la franja gris contiene 8 de cada 10 temporadas (percentiles 10–90). Por encima de la franja, ese día hay más superficie nevada que en 9 de cada 10 temporadas.</p><p><b>Atención.</b> MODIS tiene píxeles de 500 m: no ve el detalle de las manchas pequeñas y en invierno suele dar más superficie nevada que Sentinel-2 en los mismos días. Por eso este % no coincide con el de la portada. Desde 2024-25, de noviembre a febrero los datos son de VIIRS, porque MODIS veía nieve falsa.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-percentil">Más en el glosario →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Superficie nevada, día a día <small class="h3-font">MODIS y VIIRS, contexto desde 2000</small></h3><div class="ajuda" id="aj-sca" hidden><p><b>Qué muestra.</b> El % de la zona cubierto de nieve, día a día, según los satélites MODIS y VIIRS, comparado con todas las temporadas desde 2000.</p><p><b>Cómo leerlo.</b> La línea de color es la temporada; la discontinua, la media; la franja gris contiene 8 de cada 10 temporadas (percentiles 10–90). Por encima de la franja, ese día hay más superficie nevada que en 9 de cada 10 temporadas.</p><p><b>Atención.</b> MODIS tiene píxeles de 500 m: no ve el detalle de las manchas pequeñas y en invierno suele dar más superficie nevada que Sentinel-2 en los mismos días. Por eso este % no coincide con el de la portada. Desde 2024-25, de noviembre a febrero los datos son de VIIRS, porque MODIS veía nieve falsa.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-percentil">Más en el glosario →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+      <p class="ind-titular" id="sca-frase"></p>
       <div class="lloc lloc-alt"><canvas id="g-sca"></canvas></div>
       <p class="nota-grafic" id="t-sca"></p>
       <p class="nota-grafic nota-context"><b>Esto es contexto, no la cifra de hoy.</b> La cifra de referencia es la de Sentinel-2 (arriba, «% de lo habitual»): compara con las temporadas desde 2017 y ve mejor las manchas, por eso las dos pueden no coincidir. <a href="es/validacio.html#s2-modis">Por qué →</a></p><p class="g-fonts" data-fonts="modis viirs"><a href="es/com-funciona.html#dades">Fuentes</a>: NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC)</p></div>
   </div>
   <div class="grafics ind-clima" id="sequera">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Monitor de sequía de nieve (MODIS y VIIRS, contexto) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div class="ajuda" id="aj-seq" hidden><p><b>Qué muestra.</b> Si cada zona tiene menos superficie nevada de lo habitual para la fecha, comparada con las temporadas completas desde 2000 (MODIS y VIIRS, el mismo valor del gráfico de contexto). Cada fila es una zona y cada columna un día.</p><p><b>Cómo leerlo.</b> Gris: normal o más nieve de lo habitual. Amarillo: algo seco (entre las 3 de cada 10 temporadas con menos nieve). Naranja y rojo: sequía moderada, severa y extrema (entre las 2, 1 o media de cada 10). Granate: la más baja desde 2000 para ese día.</p><p><b>Atención.</b> Es superficie nevada, no agua: una zona puede tener poca nieve pero gruesa, o mucha pero fina. Al principio y al final de la temporada (cuando lo habitual es tener menos de un 10 % nevado) no se clasifica. No dice nada del estado del manto ni del peligro de aludes: para eso, el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">BPA del ICGC</a>.</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-sequera">Método →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Monitor de sequía de nieve <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a> <small class="h3-font">MODIS y VIIRS, contexto desde 2000</small></h3><div class="ajuda" id="aj-seq" hidden><p><b>Qué muestra.</b> Si cada zona tiene menos superficie nevada de lo habitual para la fecha, comparada con las temporadas completas desde 2000 (MODIS y VIIRS, el mismo valor del gráfico de contexto). Cada fila es una zona y cada columna un día.</p><p><b>Cómo leerlo.</b> Gris: normal o más nieve de lo habitual. Amarillo: algo seco (entre las 3 de cada 10 temporadas con menos nieve). Naranja y rojo: sequía moderada, severa y extrema (entre las 2, 1 o media de cada 10). Granate: la más baja desde 2000 para ese día.</p><p><b>Atención.</b> Es superficie nevada, no agua: una zona puede tener poca nieve pero gruesa, o mucha pero fina. Al principio y al final de la temporada (cuando lo habitual es tener menos de un 10 % nevado) no se clasifica. No dice nada del estado del manto ni del peligro de aludes: para eso, el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">BPA del ICGC</a>.</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-sequera">Método →</a></p></div></div>
       <p class="ind-titular" id="seq-titular"></p>
       <ul class="semafor" id="seq-semafor"></ul>
       <div class="xips" id="seq-xips"></div>
@@ -685,7 +689,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="atles">
   <h2>Atlas de la nieve</h2><div class="ajuda" id="aj-atles" hidden><p><b>Qué muestra.</b> Todas las temporadas desde 2000 de un vistazo: cada fila es una temporada y cada columna un día, del 1 de octubre al 31 de julio.</p><p><b>Cómo leerlo.</b> Cuanto más intenso el color, más superficie nevada (mira la leyenda). En vertical, ves si una fecha suele tener nieve; en horizontal, cómo fue una temporada.</p><p><b>Atención.</b> Son datos MODIS y VIIRS (píxeles de 500 m) por encima de 1.000 m: las zonas pequeñas o muy boscosas salen con menos nieve de la que hay.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-modis">Más en el glosario →</a></p></div>
-  <p class="intro-clima">Cada fila es una temporada y cada columna un día, del 1 de octubre al 31 de julio: cuanto más intenso el color, más superficie nevada (satélites MODIS y VIIRS, desde 2000).</p>
+  <p class="ind-titular" id="a-frase"></p>
+  <p class="intro-clima">Cada fila es una temporada y cada columna, un día: cuanto más intenso el color, más superficie nevada (MODIS y VIIRS).</p>
   <div class="barra m-tria-atles">
     <label hidden>Zona: <select id="a-zona"></select></label>
     <label>Orientación: <select id="a-or"><option value="total">Todas</option><option value="N">Norte</option><option value="E">Este</option><option value="S">Sur</option><option value="O">Oeste</option></select></label>
@@ -694,10 +699,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="m-atles-llegenda"><span>Superficie nevada:</span><span>0 %</span><i class="m-atles-grad" id="a-grad"></i><span>80 % o más</span><span class="m-atles-nd"><i></i>Sin datos</span></div>
   <p class="m-atles-info">Pasa el cursor por encima del gráfico (o tócalo) para ver el valor de cada día. La marca naranja indica hasta dónde llegan los datos de la temporada en curso.</p>
   <h3 class="m-h3">Calendario típico: probabilidad de tener más de un cuarto de la zona nevado</h3>
+  <p class="ind-titular" id="a-setm-frase"></p>
   <p class="m-atles-info">Cada barra es una semana: cuanto más alta, más temporadas desde 2000 tenían más de un cuarto de la zona nevado. El contorno naranja es la semana actual.</p>
   <div class="m-setmanes" id="a-setmanes"><p class="carregant">Cargando…</p></div>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="peu">Probabilidad = % de temporadas en que, esa semana, más de un cuarto de la zona estaba nevado. Datos: MODIS MOD10A1/MYD10A1 (500 m), y VIIRS de noviembre a febrero desde 2024-25, por encima de 1.000 m.</p>
+  <p class="peu">Probabilidad = % de temporadas en que, esa semana, más de un cuarto de la zona estaba nevado. La parte del año con más nieve son las semanas seguidas en que la media de superficie nevada está a 3 puntos o menos del máximo. Datos: MODIS MOD10A1/MYD10A1 (500 m), y VIIRS de noviembre a febrero desde 2024-25, por encima de 1.000 m.</p>
   </details>
 </section>
 
@@ -708,15 +714,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="gn-filtres">
     <div class="xips gn-xips" id="gn-xips" role="group" aria-label="Tipo de episodio"></div>
   </div>
-  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Cada nevada y cada fusión rápida, temporada a temporada (MODIS, contexto desde 2000)</h3><div class="ajuda" id="aj-ep" hidden><p><b>Qué muestra.</b> Cada punto es una gran nevada (encima de la línea de cada temporada) o una fusión rápida (debajo, en naranja), vistas por el satélite MODIS desde 2000.</p><p><b>Cómo leerlo.</b> Cuanto mayor es el punto, más km² de terreno han quedado blancos (o se han quedado sin nieve). El color dice dónde ha quedado la nieve, no la situación meteorológica que la ha traído: azul, por el oeste (sobre todo Arán y Ribagorçana); verde, por el este (sobre todo Ter-Freser y Perafita); lila, general en casi todo el Pirineo; gris, local. Toca un punto para ver su ficha.</p><p><b>Atención.</b> Los km² dicen cuánta superficie ha quedado blanca, no cuánta nieve ha caído: una nevada muy gruesa sobre nieve vieja gana pocos km². MODIS tiene píxeles de 500 m y no ve a través de las nubes: se compara el último día despejado de antes con el primero de después.</p><p class="ajuda-mes"><a href="es/com-funciona.html#episodis">Cómo se calcula →</a></p></div></div>
+  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Cada nevada y cada fusión rápida <small class="h3-font">MODIS, contexto desde 2000</small></h3><div class="ajuda" id="aj-ep" hidden><p><b>Qué muestra.</b> Cada punto es una gran nevada (encima de la línea de cada temporada) o una fusión rápida (debajo, en naranja), vistas por el satélite MODIS desde 2000.</p><p><b>Cómo leerlo.</b> Cuanto mayor es el punto, más km² de terreno han quedado blancos (o se han quedado sin nieve). El color dice dónde ha quedado la nieve, no la situación meteorológica que la ha traído: azul, por el oeste (sobre todo Arán y Ribagorçana); verde, por el este (sobre todo Ter-Freser y Perafita); lila, general en casi todo el Pirineo; gris, local. Toca un punto para ver su ficha.</p><p><b>Atención.</b> Los km² dicen cuánta superficie ha quedado blanca, no cuánta nieve ha caído: una nevada muy gruesa sobre nieve vieja gana pocos km². MODIS tiene píxeles de 500 m y no ve a través de las nubes: se compara el último día despejado de antes con el primero de después.</p><p class="ajuda-mes"><a href="es/com-funciona.html#episodis">Cómo se calcula →</a></p></div></div>
     <div class="lloc gn-lloc"><canvas id="gn-graf"></canvas></div>
     <p class="peu">MODIS (500 m) como contexto desde 2000. Desde 2017, cada episodio se comprueba con Sentinel-2 (20 m) cuando hay imágenes despejadas cerca.</p>
     <p class="g-fonts" data-fonts="modis viirs era5 s2"><a href="es/com-funciona.html#dades">Fuentes</a>: NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC) · contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land) · contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p>
   </div>
   <div class="gn-fitxa" id="gn-fitxa" aria-live="polite" hidden></div>
-  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Dónde ha quedado la nieve cada temporada (% de los km² ganados)</h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>Qué muestra.</b> De toda la superficie que han blanqueado las grandes nevadas de una temporada, qué parte lo ha hecho con nevadas por el oeste, por el este, generales o locales.</p><p><b>Cómo leerlo.</b> Una barra muy azul es un invierno en que las nevadas han dejado la nieve sobre todo en el oeste; una muy verde, sobre todo en el este.</p><p><b>Atención.</b> Cuenta km² ganados, no espesor. La temporada en curso aún no está completa.</p></div></div>
+  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Dónde ha quedado la nieve cada temporada <small class="h3-font">% de los km² ganados, MODIS, contexto desde 2000</small></h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>Qué muestra.</b> De toda la superficie que han blanqueado las grandes nevadas de una temporada, qué parte lo ha hecho con nevadas por el oeste, por el este, generales o locales.</p><p><b>Cómo leerlo.</b> Una barra muy azul es un invierno en que las nevadas han dejado la nieve sobre todo en el oeste; una muy verde, sobre todo en el este.</p><p><b>Atención.</b> Cuenta km² ganados, no espesor. La temporada en curso aún no está completa.</p></div></div>
+    <p class="ind-titular" id="gn-reg-peu"></p>
     <div class="lloc"><canvas id="gn-reg"></canvas></div>
-    <p class="peu" id="gn-reg-peu">MODIS, contexto desde 2000.</p>
     <p class="g-fonts" data-fonts="modis viirs"><a href="es/com-funciona.html#dades">Fuentes</a>: NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC) · NASA VIIRS (NSIDC DAAC)</p>
   </div>
   <details class="plec"><summary>Más detalles</summary>
@@ -732,10 +738,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">El equivalente en agua de la nieve (SWE) es el agua que saldría si se fundiera toda. Es la reserva que alimentará los ríos y los embalses en primavera.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Viene del modelo ERA5-Land de Copernicus (≈ 9 km), que se queda corto de volumen: sirve para comparar temporadas. El orden de magnitud del volumen actual (estimación BETA) está en <a href="es/hidrologia.html">Hidrología nival</a>.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Agua almacenada en la nieve según el modelo ERA5-Land (hm³)</h3><div class="ajuda" id="aj-swe" hidden><p><b>Qué muestra.</b> El agua guardada en la nieve (SWE) de toda la zona, en hectómetros cúbicos, según el reanálisis ERA5-Land.</p><p><b>Cómo leerlo.</b> Sube cuando nieva y baja cuando la nieve se funde. Comparada con la media, dice si hay más o menos reserva de agua de lo habitual. 1 hm³ son mil millones de litros.</p><p><b>Atención.</b> ERA5-Land tiene celdas de unos 9 km y se queda corto en la montaña: sirve para comparar temporadas, no como cifra exacta. Hidrología nival tiene una estimación de alta resolución.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Agua en la nieve <small class="h3-font">hm³, modelo ERA5-Land</small></h3><div class="ajuda" id="aj-swe" hidden><p><b>Qué muestra.</b> El agua guardada en la nieve (SWE) de toda la zona, en hectómetros cúbicos, según el reanálisis ERA5-Land.</p><p><b>Cómo leerlo.</b> Sube cuando nieva y baja cuando la nieve se funde. Comparada con la media, dice si hay más o menos reserva de agua de lo habitual. 1 hm³ son mil millones de litros.</p><p><b>Atención.</b> ERA5-Land tiene celdas de unos 9 km y se queda corto en la montaña: sirve para comparar temporadas, no como cifra exacta. Hidrología nival tiene una estimación de alta resolución.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+      <p class="ind-titular" id="swe-frase"></p>
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p><p class="g-fonts" data-fonts="era5"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3>Nieve caída y fusión (mm de agua por día)</h3></div>
-      <div class="lloc"><canvas id="g-bal"></canvas></div><p class="nota-grafic clau-grafic" id="k-bal" hidden></p>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Nieve caída y nieve fundida <small class="h3-font">mm de agua al día, modelo ERA5-Land</small></h3></div>
+      <p class="ind-titular" id="k-bal" hidden></p>
+      <div class="lloc"><canvas id="g-bal"></canvas></div>
       <p class="nota-grafic">Barras hacia arriba: nieve caída. Barras hacia abajo: nieve fundida. 1 mm = 1 litro por metro cuadrado.</p><p class="g-fonts" data-fonts="era5"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
 </section>
@@ -745,11 +753,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">La isoterma de 0 °C es la altitud donde la temperatura media del día es de 0 °C.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Se calcula cada día con las estaciones automáticas del Meteocat del Pirineo por encima de 900 m. Se compara con la cota de nieve medida con Sentinel-2 en la página principal.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Isoterma de 0 °C y cota de nieve (m)</h3><div class="ajuda" id="aj-iso" hidden><p><b>Qué muestra.</b> La altitud donde la temperatura media del día es de 0 °C (estaciones del Meteocat) y la cota de nieve vista por Sentinel-2.</p><p><b>Cómo leerlo.</b> Cuando la isoterma baja, la nieve que cae puede llegar más abajo. De febrero a mayo, la cota de nieve suele quedar por debajo de la isoterma: la nieve acumulada tarda en fundirse. De noviembre a enero puede quedar por encima o por debajo.</p><p><b>Atención.</b> La isoterma se estima con 10 estaciones repartidas por el Pirineo. Las inversiones térmicas de los días de anticiclón la pueden desajustar.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-isoterma">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_cota.0.t.a~iso.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Isoterma de 0 °C y cota de nieve <small class="h3-font">m de altitud, estaciones XEMA y Sentinel-2</small></h3><div class="ajuda" id="aj-iso" hidden><p><b>Qué muestra.</b> La altitud donde la temperatura media del día es de 0 °C (estaciones del Meteocat) y la cota de nieve vista por Sentinel-2.</p><p><b>Cómo leerlo.</b> Cuando la isoterma baja, la nieve que cae puede llegar más abajo. De febrero a mayo, la cota de nieve suele quedar por debajo de la isoterma: la nieve acumulada tarda en fundirse. De noviembre a enero puede quedar por encima o por debajo.</p><p><b>Atención.</b> La isoterma se estima con 10 estaciones repartidas por el Pirineo. Las inversiones térmicas de los días de anticiclón la pueden desajustar.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-isoterma">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_cota.0.t.a~iso.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+      <p class="ind-titular" id="iso-frase"></p>
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">Todavía no hay datos de las estaciones para esta temporada.</span></div></div>
       <p class="nota-grafic" id="t-iso"></p><p class="g-fonts" data-fonts="xema s2"><a href="es/com-funciona.html#dades">Fuentes</a>: Servei Meteorològic de Catalunya (XEMA) · contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3>Temperatura media diaria de la zona (°C)</h3><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=era5_t.0.t.a~era5_t.0.t.a1&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
-      <div class="lloc"><canvas id="g-temp"></canvas></div><p class="nota-grafic clau-grafic" id="k-temp" hidden></p>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Temperatura media diaria <small class="h3-font">°C, modelo ERA5-Land</small></h3><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=era5_t.0.t.a~era5_t.0.t.a1&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+      <p class="ind-titular" id="k-temp" hidden></p>
+      <div class="lloc"><canvas id="g-temp"></canvas></div>
       <p class="nota-grafic">Temperatura a 2 m de ERA5-Land por encima de los 1.000 m, comparada con la media de todas las temporadas. <span>La línea está suavizada; si la tocas, sale el valor real del día.</span></p><p class="g-fonts" data-fonts="era5"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene información modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
 </section>
@@ -758,6 +768,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2>Fusión y albedo</h2>
   <p class="intro-clima">Cuándo hay más nieve, cuándo empieza a fundirse y a qué velocidad, en cada zona.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">El albedo es la parte de la luz que refleja la nieve: la nieve nueva refleja más del 80 %; cuando envejece y se ensucia baja, absorbe más energía y se funde más deprisa.</p></details>
+  <p class="ind-titular" id="f-frase"></p>
   <p class="nota-grafic" id="f-temp"></p>
   <div class="taula-wrap"><table class="taula taula-targetes" id="f-taula">
     <thead><tr><th>Zona</th><th class="n">Máximo de nieve</th><th class="n">Inicio de la fusión</th><th class="n">Mitad fundida</th><th class="n">Velocidad</th><th class="n">Pérdida de agua</th><th class="n">Agua fundida (90&nbsp;%)</th></tr></thead>
@@ -769,14 +780,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
   <p class="nota-grafic" id="f-prov" hidden>* Temporada en curso: fechas provisionales. Hasta que la nieve no se funda de verdad en primavera, el máximo y el inicio de la fusión pueden cambiar.</p>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Albedo de la nieve (%) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3></div>
-      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic clau-grafic" id="k-alb" hidden></p><p class="nota-grafic" id="t-alb">Albedo medio de los píxeles bien cubiertos de nieve (MODIS), comparado con la media de todas las temporadas.</p><p class="g-fonts" data-fonts="modis"><a href="es/com-funciona.html#dades">Fuentes</a>: NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)</p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Albedo de la nieve <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a> <small class="h3-font">% de luz reflejada, MODIS</small></h3></div>
+      <p class="ind-titular" id="k-alb" hidden></p>
+      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic" id="alb-avis" hidden></p><p class="nota-grafic" id="t-alb">Albedo medio de los píxeles bien cubiertos de nieve (MODIS), comparado con la media de todas las temporadas.</p><p class="g-fonts" data-fonts="modis"><a href="es/com-funciona.html#dades">Fuentes</a>: NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)</p></div>
   </div>
 </section>
 
 <section class="dades revela" id="ranquing">
   <h2>Ranking de temporadas</h2>
-  <p class="intro-clima">Todas las temporadas desde 2000. De entrada salen de más a menos días de nieve. Toca el título de una columna para cambiar el orden y una fila para ver esa temporada en toda la página.</p>
+  <p class="intro-clima">Toca el título de una columna para cambiar el orden, y una temporada para verla en toda la página.</p>
   <div class="taula-wrap"><table class="taula taula-rank" id="r-taula">
     <thead><tr id="r-cap"></tr></thead>
     <tbody id="r-files"></tbody>
@@ -814,15 +826,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=206"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=210"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=4" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=69" defer></script>
+<script src="clima.js?v=70" defer></script>
 <script src="landsat-fotos.js?v=8" defer></script>
-<script src="atles.js?v=13" defer></script>
-<script src="grans-nevades.js?v=7" defer></script>
+<script src="atles.js?v=14" defer></script>
+<script src="grans-nevades.js?v=8" defer></script>
 </body>
 </html>

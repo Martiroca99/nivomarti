@@ -29,8 +29,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=fa952039">
-  <link rel="stylesheet" href="dades.css?v=35">
+  <link rel="stylesheet" href="estil.min.css?v=25c3cfda">
+  <link rel="stylesheet" href="dades.css?v=36">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/com-funciona.html", "name": "Com funciona", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/com-funciona.html#molla"}, "description": "Com es calcula La neu en xifres: índex NDSI amb imatges Sentinel-2 i Google Earth Engine, cota de neu per orientació, núvols, fonts de dades i limitacions.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Com funciona", "item": "https://laneuenxifres.cat/com-funciona.html"}]}]}</script>
@@ -641,6 +641,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li id="est"><strong>Imatges que només cobreixen l'est.</strong> Una de les dues òrbites només cobreix l'est. Quan la seva imatge és més nova que l'última de tot el Pirineu català, les zones que hi surten senceres i es veuen almenys a mitges (Perafita - Puigpedrós, el vessant nord del Cadí, Ter - Freser i Prepirineu) en porten la xifra i la data. El total i les altres zones es queden amb l'última imatge sencera.</li>
     <li><strong>Què canvia en aquestes imatges.</strong> Aquestes xifres surten del nostre càlcul a partir de la imatge original, el mateix que fem servir a Andorra i a les altres regions, i no de Google Earth Engine: en dies clars les dues maneres difereixen de 0,4 punts de mitjana, i com a màxim de 3,8 en una zona sola. De novembre a gener, amb el sol baix, aquesta òrbita pot veure neu falsa als boscos obacs del Cadí: si hi surt neu en més del 3 % del terreny per sota de 1.600 m, el vessant nord del Cadí es queda amb la imatge d'abans.</li>
     <li id="regions"><strong>Andorra, l'Aragó i les altres regions.</strong> La regla de neu, els llindars i el càlcul de la cota són els mateixos. Canvien tres coses: es calculen amb el nostre programa i no amb Google Earth Engine, els núvols surten de la classificació que l'ESA publica amb cada imatge (SCL) i no de Cloud Score+, i el model del terreny és el de Copernicus, de 30 m. També es descarten els dies en què un núvol de glaç es confon amb neu. A l'Aragó i a Navarra encara no ho hem comparat amb cap mesura de terra (<a href="#estat-validacio">estat de validació</a>).</li>
+    <li id="altres-regions-neu"><strong>Forats de núvol a les altres regions.</strong> On el terreny quedava tapat per un núvol o fora de la imatge, el mapa hi pinta la neu de l'última imatge que sí que el va veure, de 14 dies abans com a molt. En tocar el punt es diu de quin dia és. Només s'hi afegeix neu: si aquella imatge no n'hi veia, es continua dient que no es veu, perquè després hi pot haver nevat. No canvia cap xifra.</li>
+    <li><strong>Zones de l'Aragó amb data pròpia.</strong> Una zona pot portar la xifra i la data d'una imatge més nova que la del total, amb la mateixa regla que les zones de l'est. Hi fem servir les dues òrbites que hi passen: els tres dies d'hivern del 2021 al 2026 que les hem pogut comparar alhora, la Jacetània i l'Alt Gàllego diferien en menys d'un punt. No es fa servir cap zona amb un vel de núvols alts, que es pot confondre amb la neu.</li>
   </ul>
   <div class="xifres revela" aria-label="El projecte en xifres">
     <div class="xifra"><span class="valor" data-compta="2015">2015</span><span class="etiqueta">primer any amb imatges</span></div>
@@ -1033,6 +1035,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>perfil</code></dt><dd><code>franges</code> són les franges de 100 m; <code>total</code>, <code>N</code>, <code>E</code>, <code>S</code> i <code>O</code> donen el % nevat de cada franja.</dd>
     <dt><code>posicio</code></dt><dd>Lloc de la temporada entre les que es poden comparar el mateix dia: <code>lloc</code> (1, la que té més neu) i <code>de</code> (quantes n'hi ha). Val <code>null</code> si no es pot dir.</dd>
     <dt><code>habitual</code> (només a <code>avui.json</code>)</dt><dd>Superfície nevada de tota l'àrea com a % de la mitjana de les altres temporades Sentinel-2 (des del 2017) el mateix dia.</dd>
+    <dt><code>est</code></dt><dd>Només hi és si les zones de l'est tenen una imatge més nova que la de tota l'àrea: la seva <code>data</code> i les xifres d'aquelles zones. La resta del fitxer va tota amb la imatge sencera.</dd>
     <dt><code>m</code>, <code>versio</code></dt><dd>Versió del càlcul. Quan canvia, es recalcula tota la sèrie.</dd>
     <dt><code>swe_mm</code>, <code>hm3</code>, <code>gruix_cm</code></dt><dd>Aigua a la neu en mm (litres per m²), el volum d'aigua en hm³ i el gruix mitjà estimat allà on hi ha neu, en cm. <code>era5_mm</code> i <code>era5_hm3</code> són el mateix segons ERA5-Land, per comparar. <code>vist</code> és la fracció de la conca vista (0–1), i <code>ref_cm</code> el gruix mitjà a les estacions XEMA de referència.</dd>
     <dt>ERA5-Land i XEMA</dt><dd>A <code>clima/temporada_AAAA.json</code>: <code>swe</code>, <code>neu</code> (neu caiguda) i <code>fusio</code> en mm d'aigua, <code>t</code> en °C, <code>isoterma</code> en metres.</dd>
@@ -1205,7 +1208,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=206"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=210"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
@@ -1219,6 +1222,6 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
 </script>
 <script src="descarrega.js?v=8" defer></script>
 <script src="bpa.js?v=3" defer></script>
-<script src="transparencia.js?v=3" defer></script>
+<script src="transparencia.js?v=4" defer></script>
 </body>
 </html>

@@ -178,6 +178,16 @@
   var actual = null, filtre = '';
   // mapaNeu: la capa de neu, amb les zones de l'est d'una imatge més nova si n'hi ha (actual.est, comu.js vistaZona); actual.zones, també
   var mapaNeu = null;
+  // Les llistes barregen llocs amb la imatge de tota l'àrea i llocs de l'est amb la seva: les etiquetes diuen les dues dates
+  function duesDates(dEst) {
+    if (window.marcaImatge) { window.marcaImatge(actual.data); }   // si comu.js encara no hi ha passat; després ja no la torna a posar
+    var a = dataL(actual.data).replace(' de ', ' '), b = dataL(dEst).replace(' de ', ' '), Y = { ca: ['Imatges del {0} i del {1}', '{0} i {1}'], es: ['Imágenes del {0} y del {1}', '{0} y {1}'], en: ['Images from {0} and {1}', '{0} and {1}'] }[LANG];
+    if (a.replace(/^\d+\s*/, '') === b.replace(/^\d+\s*/, '')) { a = a.match(/^\d+/)[0]; }   // el mateix mes: «15 i 24 des.»
+    Array.prototype.forEach.call(document.querySelectorAll('#avui .quan-img'), function (el) {
+      el.setAttribute('translate', 'no');
+      el.textContent = el.classList.contains('quan-img-d') ? '\u00a0· ' + fw(Y[1], a, b) : fw(Y[0], a, b);
+    });
+  }
   function diaDe(zona) { var e = actual.est; return e && (e.zones || {})[zona] ? e.data : actual.data; }
 
   function $(id) { return document.getElementById(id); }
@@ -343,7 +353,8 @@
   }
   function creaMapaTria() {
     mapaTria = L.map('m-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
-    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapaTria);
+    if (window.mapaDosDits) { window.mapaDosDits(mapaTria); }   // creat abans de DOMContentLoaded, comu.js no el veu: al mòbil quedava sense ⤢ i es movia amb un dit
+    var topo = new window.TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapaTria);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, vel gris (comu.js)
     var neuTria = mapaNeu && mapaNeu.capes ? capaNeu(mapaNeu).addTo(mapaTria) : null;
     if (window.opcioOrto) { window.opcioOrto(mapaTria, topo, neuTria); }   // topogràfic o ortofoto (comu.js)
@@ -417,6 +428,8 @@
     ll.av = ll.av || avalua(ll);
     var av = ll.av, z = av.zona;
     $('fitxa').hidden = false; $('previsio').hidden = false;
+    // L'avís de dada antiga de dalt parla del lloc obert: a l'est la imatge pot ser més nova que la de tota l'àrea
+    if (actual.est && window.avisDada) { var dl = diaDe(z.nom); window.avisDada(document.querySelector('[data-avis-dada]'), dl, dl === actual.data); }
     document.querySelectorAll('.nav-lloc').forEach(function (a) { a.hidden = false; });
     $('f-tipus').textContent = TIPUS[ll.tipus];
     $('f-nom').textContent = ll.tipus === 'punt' ? fw(LW.punt, ll.lat.toFixed(4) + ', ' + ll.lon.toFixed(4)) : ll.nom;
@@ -515,7 +528,7 @@
       mapaLloc = L.map('f-mapa', { scrollWheelZoom: false, zoomControl: true, maxZoom: 16 });
       var gris = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') });
       var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-orto') });
-      var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') });
+      var topo = new window.TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') });
       topo.addTo(mapaLloc);
       if (window.mascaraAmbit) { window.mascaraAmbit(mapaLloc, D.zones); }   // fora de les zones, el fons en gris (comu.js)
       var capes = {};
@@ -768,8 +781,8 @@
     var a = el.querySelector('a');
     a.href = PRE + k + '/' + idp + '.html';
     a.textContent = k === 'estacions' && c.pct == null ? { ca: 'Pàgina de l\'estació →', es: 'Página de la estación →', en: 'Resort page →' }[LANG]
-      : k === 'refugis' ? { ca: 'Pàgina del refugi: gruix estimat i la temporada comparada amb altres anys →', es: 'Página del refugio: espesor estimado y la temporada comparada con otros años →', en: 'Hut page: estimated depth and this season compared with other years →' }[LANG]
-      : k === 'cims' ? { ca: 'Pàgina del cim: la temporada comparada amb altres anys →', es: 'Página de la cumbre: la temporada comparada con otros años →', en: 'Peak page: this season compared with other years →' }[LANG]
+      : k === 'refugis' ? { ca: 'Gruix estimat i comparació amb altres anys\u00a0→', es: 'Espesor estimado y comparación con otros años\u00a0→', en: 'Estimated depth and comparison with other years\u00a0→' }[LANG]
+      : k === 'cims' ? { ca: 'Compara-ho amb altres anys\u00a0→', es: 'Compáralo con otros años\u00a0→', en: 'Compare with other years\u00a0→' }[LANG]
       : fw({ ca: 'A les pistes hi ha neu al {0}\u00a0% · pàgina de l\'estació →', es: 'En las pistas hay nieve en el {0}\u00a0% · página de la estación →', en: 'Snow on {0}\u00a0% of the pistes · resort page →' }[LANG], c.pct == null ? '–' : nfl(c.pct));
     a.setAttribute('translate', 'no');
   }
@@ -858,7 +871,7 @@
     // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res), com a la portada
     if (window.partNoVista && (window.partNoVista(actual) || est && Object.keys(est.zones).some(function (z) { return window.partNoVista(actual, z); }))) { document.querySelector('.m-llegenda .ln-falta').hidden = false; }
     $('m-data-sat').textContent = est ? fw(LW.dates, dataLlarga(actual.data), dataLlarga(est.data)) : dataCat(actual.data);
-    if (est) { noTrad('m-data-sat'); }
+    if (est) { noTrad('m-data-sat'); duesDates(est.data); }
     return carregaPixels();
   }).then(function () {
     LLOCS.forEach(function (x) { x.av = avalua(x); });

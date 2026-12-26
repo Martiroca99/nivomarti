@@ -23,6 +23,8 @@ MIN_IMATGES = 3
 MIN_TEMPORADES = 3
 MIN_TERC = 5
 MIN_POSICIO = 5     # altres temporades per donar la posició
+MIN_PCT_COTA = 2        # % nevat: amb menys neu no es dona cota
+MIN_R2_COTA = 0.7       # com la portada (index.html): amb un ajust pitjor la cota no es mostra
 MIN_MITJANA = 10        # km²: amb menys de mitjana aquell dia (gairebé mai no hi ha neu), només els km², sense % ni judici
 
 
@@ -128,3 +130,34 @@ def posicio(dies, data, zona):
     if not h or h['dia'] != data or len(h['altres']) < MIN_POSICIO or (area and h['mitjana'] < 0.05 * area):
         return None
     return {'lloc': 1 + sum(1 for x in h['altres'].values() if x > h['valor']), 'de': len(h['altres']) + 1}
+
+
+def dins_dies(dies):
+    """Els dies que compten per comparar temporades: de l'1 de novembre a l'1 de juny (index.html, dinsTemporada)."""
+    return [d for d in dies if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
+
+
+def mostra_cota(z):
+    """La mateixa regla que la portada: prou neu i un ajust prou bo."""
+    return (z.get('pct_nevat') or 0) >= MIN_PCT_COTA and (z.get('r2') is None or z['r2'] >= MIN_R2_COTA)
+
+
+def xifres_zona(z, pos, visible=None):
+    """Les xifres d'una zona a dades/avui.json. visible: % vist, si no surt de la mateixa zona (tota l'àrea)."""
+    return {'km2': km2(z['neu_est_ha']) if z.get('neu_est_ha') is not None else None,
+            'pct_nevat': z.get('pct_nevat'),
+            'cota': z.get('cota') if mostra_cota(z) else None,
+            # part visible de la zona (per a l'indicador de confiança, com a la portada)
+            'visible': visible if z.get('pct_sense_dades') is None else round(100 - z['pct_sense_dades']),
+            # posició entre les temporades que es poden comparar aquell dia (1a = la que té més neu)
+            'posicio': pos}
+
+
+def avui_est(act, dies):
+    """Bloc «est» de dades/avui.json: les zones de l'est quan tenen una imatge més nova que la de tota l'àrea (actual.est,
+    scripts/est.py), amb la seva data. None si no n'hi ha. La resta del fitxer no canvia: és tota de la imatge sencera."""
+    e = act.get('est')
+    if not e or not e.get('zones') or e['data'] <= act['data']:
+        return None
+    dd = dins_dies(dies + [{'data': e['data'], 'zones': e['zones']}])
+    return {'data': e['data'], 'zones': {nom: xifres_zona(z, posicio(dd, e['data'], nom)) for nom, z in e['zones'].items()}}

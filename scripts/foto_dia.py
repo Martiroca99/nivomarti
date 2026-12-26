@@ -62,13 +62,12 @@ def llegeix(*cami):
 def peces():
     """[(data, regió, nom de la zona, geometria)]: amb quina imatge surt la neu de cada zona."""
     actual, out = llegeix('dades', 'actual.json'), []
-    est = actual.get('est') or {'zones': {}}
     for regio in (None,) + REGIONS:
         a = actual if regio is None else llegeix(regio, 'dades', 'actual.json')
-        data = a['mapa']['data']
+        data, est = a['mapa']['data'], a.get('est') or {'zones': {}}     # zones amb una imatge més nova (est.py, parcials_regio.py)
         for f in llegeix(*([regio] if regio else []), 'dades', 'zones.geojson')['features']:
             nom = f['properties']['nom']
-            out.append((est['data'] if regio is None and nom in est['zones'] else data, regio or CATALA, nom,
+            out.append((est['zones'][nom].get('data', est['data']) if nom in est['zones'] else data, regio or CATALA, nom,
                         transform_geom('EPSG:4326', 'EPSG:3857', f['geometry'])))
     return out
 
