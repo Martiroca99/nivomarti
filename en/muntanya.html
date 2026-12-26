@@ -34,9 +34,10 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
-  // La capa de neu del mapa es demana abans que els estils i els scripts: quan el mapa es crea, ja hi és
+  // La capa de neu del mapa (la mateixa que tria muntanya.js) es demana de seguida: quan el mapa es crea, ja hi és. Amb prioritat
+  // baixa, perquè no prengui la connexió als estils: amb la normal, la pàgina sortia 0,4 s més tard en un mòbil lent
   if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
+    var m = a.est && a.est.mapa || a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.fetchPriority = 'low'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.min.css?v=13c82826">
@@ -865,7 +866,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=212"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=213"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>

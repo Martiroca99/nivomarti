@@ -99,7 +99,7 @@ def prova(regio):
     # On no es veia el terreny el mapa no hi pinta res, però s'ha de dir (25-12-2026): a la mateixa regió i a la portada
     exigeix('id="mapa-falta"' in nova and 'window.partNoVista(actual, zona)' in nova and 'window.partNoVista(r.actual) ?' in nova,
             'la pàgina no diu que una part de la imatge no es veu')
-    for capa in [act['mapa']['capes'].get('neu_blanc')] + [p.get('blanc') for p in act['mapa']['capes']['neu_parts']]:
+    for capa in [act['mapa']['capes'].get('neu_blanc'), act['mapa']['capes'].get('neu_lluny')] + [p.get('blanc') for p in act['mapa']['capes']['neu_parts']]:
         if capa:
             with Image.open(A / capa) as im:
                 q = np.asarray(im.convert('RGBA')).astype(int)

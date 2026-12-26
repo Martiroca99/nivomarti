@@ -221,6 +221,12 @@ html.app-mobil :is(.v-veredicte, .ind-titular, .lab-veredicte).plega-p + .plega-
 .ind-xifra .detall { display: block; font-size: .85rem; color: var(--suau); margin-top: 3px; }
 .ind-titular { margin: 6px 0 8px; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .ind-titular:empty { display: none; }
+/* Atles: lloc guardat mentre arriben les dades (atles.js posa i treu «espera»), perquè la pàgina no salti sota el dit */
+#atles.espera .m-atles { height: 425px; }
+#atles.espera .ind-titular:empty { display: block; min-height: 1.4em; }
+@media (max-width: 640px) { #atles.espera .ind-titular:empty { min-height: 2.8em; } }
+@media (max-width: 380px) { #atles.espera .ind-titular:empty { min-height: 4.2em; } }
+@media (max-width: 480px) { #atles.espera #a-setm-frase:empty { min-height: 4.2em; } }
 .ind-titular .sem-font { font-weight: 400; font-size: .8rem; color: var(--suau); }
 .semafor { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 4px 14px; font-size: .84rem; }
 .semafor li { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 2px 0; }

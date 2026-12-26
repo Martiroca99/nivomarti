@@ -51,7 +51,7 @@
     }).then(function () {
       // Amb poques temporades (sense cobertura, només les desades) les probabilitats «des del 2000» serien falses: millor l'avís
       if (Object.keys(atles.dades).length < atles.r.temporades.length / 2) { throw new Error('atles'); }
-      pintaAtles();
+      pintaAtles(); espera(false);
       // Només si canvia l'amplada: al mòbil, la barra d'adreces que apareix i desapareix en fer scroll també dispara «resize»
       var ampleAtles = window.innerWidth;
       window.addEventListener('resize', function () {
@@ -101,6 +101,7 @@
       cal.addEventListener('blur', tancaCal);
       document.addEventListener('pointerdown', function (e) { if (calTip && !cal.contains(e.target)) { tancaCal(); } }, { passive: true });
     }).catch(function () {
+      espera(false);
       [].forEach.call(document.querySelectorAll('#atles .m-tria-atles, #atles .m-atles-cont, #atles .m-atles-llegenda, #atles .m-atles-info'), function (e) { e.hidden = true; });
       $('a-setmanes').innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de l\'atles.</p>';
     });
@@ -251,5 +252,8 @@
     tip.style.left = Math.max(0, px) + 'px'; tip.style.top = py + 'px';
   }
 
+  // El lloc de l'atles i de les seves frases es guarda fins que hi són (dades.css): si no, la pàgina saltava en arribar les dades
+  function espera(si) { var el = $('atles'); if (el) { el.classList.toggle('espera', si); } }
+  espera(true);
   quanEsVegi('atles', initAtles);
 })();

@@ -287,19 +287,23 @@
         // Cada peça en una tasca pròpia: juntes aturaven el desplaçament 0,7 s en un mòbil modest
         triat = d.episodis[d.episodis.length - 1];   // l'últim episodi, obert
         (window.perPassos ? window.perPassos() : function (l) { l.forEach(function (p) { p(); }); })(
-          [function () { xips(); titular(); fitxa(triat, false); }, grafic, grafRegim]);
+          [function () { xips(); titular(); fitxa(triat, false); }, grafic, function () { grafRegim(); sec.classList.remove('espera'); }]);
         if (window.MutationObserver) {
           new MutationObserver(function () { if (graf) { xipsColor(); grafic(); grafRegim(); if (triat) { fitxa(triat, false); } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
         }
       };
       espera();
     }).catch(function () {
+      sec.classList.remove('espera');
       var el = $('gn-fitxa'); el.hidden = false;
       if (window.avisError) { window.avisError(el, L.error); } else { el.textContent = L.error; }
     });
   }
   function xipsColor() { Array.prototype.forEach.call(document.querySelectorAll('#gn-xips [data-c]'), function (b) { var c = b.getAttribute('data-c'); b.style.setProperty('--c', col(c)); b.style.setProperty('--ct', colText(c)); }); }
 
+  // Mentre no arriben les dades es guarda el lloc del que s'hi escriurà (grans-nevades.css): si no, la fitxa de l'últim
+  // episodi empenyia tota la resta de la pàgina avall. Ho posa aquest fitxer: si no es carrega, no queda cap buit
+  sec.classList.add('espera');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); engega(); } }, { rootMargin: '1500px 0px' });
     io.observe(sec);
