@@ -3,6 +3,7 @@
 
 Amb un cas fabricat (el Ter-Freser, 9 dies més nou): el total i les altres zones es queden igual i amb la seva data; la zona porta la
 xifra i la data noves a la resposta, la fitxa, el peu del mapa i el full; canviant de pressa no es barregen; sense «est», res de nou.
+El giny, el laboratori, el panell general i l'estat de les dades diuen la mateixa xifra i el mateix dia que la portada.
 
 Ús:  python .github/scripts/prova_est_web.py     (cal playwright)
 """
@@ -11,6 +12,8 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prova_estats import ACTUAL, ARREL, AVUI, CHROMIUM, TER, Pagina, Silenci, llegeix, migdia  # noqa: E402
+sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+from serie_s2 import avui_est  # noqa: E402
 
 VELL = dt.date.fromisoformat(ACTUAL['data'])
 NOU = VELL + dt.timedelta(days=9)
@@ -30,6 +33,65 @@ def cas():
     a['parcials'] = sorted(set(a.get('parcials') or []) | {str(NOU)})
     a['est'] = {'data': str(NOU), 'zones': {TER: z}, 'mapa': {'data': str(NOU), 'v': str(NOU) + '-prova', 'limits': a['mapa']['limits'], 'capes': a['mapa']['capes']}}
     return a
+
+
+def dies_a(t):
+    """Quins dels dos dies (VELL, NOU) diu un text: «15 des.», «15 de desembre», «15 Dec»."""
+    return [d for d in (VELL, NOU) if re.search(r'(?<![\d.,])%d (de )?[a-zç]{3}' % d.day, t, re.I)]
+
+
+def altres_pagines(br, B, ara, a):
+    """La mateixa zona, fora de la portada: el giny, el laboratori, el panell general i «Estat de les dades»."""
+    c = json.loads(a)
+    av = dict(AVUI)
+    av.pop('est', None)
+    av['est'] = avui_est(c, llegeix('dades/serie.json')['dies'])
+    ll = llegeix('dades/llocs.json')
+    ll.pop('est', None)
+    ll.update(data=str(VELL), est={'data': str(NOU), 'cims': {}, 'estacions': {}, 'refugis': {}, 'rutes': {}})
+    dd = {'dades/actual.json': a, 'dades/avui.json': json.dumps(av), 'dades/llocs.json': json.dumps(ll)}
+    km = AVUI['zones'][ALTRA]['km2']
+    for l in ('ca', 'es', 'en'):
+        pre, errors = '' if l == 'ca' else l + '/', []
+
+        def obre(url):
+            pg = Pagina(br, B, url, ara, dades=dd)
+            pg.p.on('pageerror', lambda e: errors.append(str(e)))
+            return pg
+        for zona, xifra, dia in (('ter', 77, NOU), ('pallaresa', km, VELL), ('tot', AVUI['zones']["Tota l'àrea"]['km2'], VELL)):
+            pg = obre('widget.html?zona=%s&idioma=%s' % (zona, l))
+            pg.p.wait_for_function("() => /km²/.test(document.getElementById('w').textContent)")
+            t = text(pg, '#w')
+            ok(re.search(r'(?<!\d)%d km²' % xifra, re.sub(r'(?<=\d)[.,](?=\d{3})', '', t)) and dies_a(t) == [dia], l + ': el giny de «%s», la xifra i la data de la portada' % zona, t)
+            pg.ctx.close()
+        pg = obre(pre + 'laboratori.html#m=z&za=6&zb=3')
+        pg.p.wait_for_function("() => document.querySelectorAll('#z-fitxes .lab-zona').length === 2 && /%/.test(document.getElementById('z-veredicte').textContent)")
+        f = pg.p.evaluate("() => Array.from(document.querySelectorAll('#z-fitxes .lab-zona')).map((e) => e.textContent.replace(/\\s+/g, ' '))")
+        ok(re.search(r'77 km²', f[0]) and dies_a(f[0]) == [NOU] and re.search(r'(?<!\d)%d km²' % km, f[1]) and dies_a(f[1]) == [VELL], l + ': el laboratori, cada zona amb la seva xifra i la seva data', f)
+        t = text(pg, '#z-veredicte')
+        ok(dies_a(t) == [VELL] and re.search(r'\d [%] ', t) and not re.search(r'\b17[.,]7', t), l + ': el laboratori només compara dues zones amb la mateixa imatge', t)
+        pg.ctx.close()
+        pg = obre('panell.html?idioma=' + l)
+        pg.p.wait_for_selector('.nou-est')
+        t, z = text(pg, '.nou-est'), text(pg, 'table.zones')
+        ok('77 km²' in t and dies_a(t) == [NOU] and dies_a(z) == [VELL], l + ': el panell diu quines zones tenen una imatge més nova', (t, z[:200]))
+        pg.ctx.close()
+        pg = obre(pre + 'com-funciona.html#estat-dades')
+        pg.p.wait_for_function("() => ['neu', 'llocs'].every((k) => { const f = document.querySelector('[data-font=\"' + k + '\"]'); return f && /\\d/.test(f.textContent); })", timeout=60000)
+        for k in ('neu', 'llocs'):
+            ok(dies_a(text(pg, '[data-font="%s"]' % k))[:2] == [VELL, NOU], l + ': l\'estat de les dades (%s) diu les dues imatges' % k, text(pg, '[data-font="%s"]' % k))
+        pg.ctx.close()
+        ok(not errors, l + ': giny, laboratori, panell i estat sense errors de JavaScript', errors)
+    # Sense imatge parcial, cap d'aquestes pàgines en parla
+    dd = {'dades/actual.json': json.dumps(ACTUAL), 'dades/avui.json': json.dumps({k: v for k, v in AVUI.items() if k != 'est'})}
+    pg = Pagina(br, B, 'widget.html?zona=ter&idioma=ca', ara, dades=dd)
+    pg.p.wait_for_function("() => /km²/.test(document.getElementById('w').textContent)")
+    ok(dies_a(text(pg, '#w')) == [VELL], 'sense imatge parcial, el giny de la zona és el de sempre', text(pg, '#w'))
+    pg.ctx.close()
+    pg = Pagina(br, B, 'panell.html', ara, dades=dd)
+    pg.p.wait_for_selector('table.zones')
+    ok(text(pg, '.nou-est') == '', 'sense imatge parcial, el panell és el de sempre', text(pg, '.nou-est'))
+    pg.ctx.close()
 
 
 def text(pg, sel):
@@ -102,6 +164,7 @@ def main():
                 ok(re.search(r'\b%d\b' % dia.day, t) and not re.search(r'\b%d\b' % no.day, t), l + ': la fitxa de ' + lloc + ', amb la data de la seva imatge', t)
             ok(not errors, l + ': «A la muntanya» sense errors de JavaScript', errors)
             pg.ctx.close()
+        altres_pagines(br, B, ara, a)
         pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(ACTUAL)})
         pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent")
         pg.p.wait_for_timeout(800)

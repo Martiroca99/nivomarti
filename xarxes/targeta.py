@@ -35,8 +35,8 @@ from serie_s2 import dia_temporada as dies_des_1nov, temporada  # noqa: E402
 
 ZONA = "Tota l'àrea"
 PAS, N = 1, serie_s2.N_DIES           # un punt per dia de l'1 de nov. a l'1 de juny
-MIN_PCT_COTA = 2
-MIN_R2_COTA = 0.7          # com la portada (index.html): amb un ajust pitjor la cota no es mostra
+MIN_PCT_COTA = serie_s2.MIN_PCT_COTA
+mostra_cota = serie_s2.mostra_cota     # la mateixa regla que la portada
 # Les targetes es dibuixen en un llenç de 1200 × 630 punts però es desen al doble (2400 × 1260 px): nítides a les
 # pantalles retina i a X/LinkedIn, que les mostren grans. Totes les mides de sota són en punts (× E en píxels).
 E = 2
@@ -141,11 +141,6 @@ def ordinal(n, llengua):
 def text_posicio(p, llengua):
     """«8a de 8» (com comu.js, window.posicioText)."""
     return {'ca': '%s de %d', 'es': '%s de %d', 'en': '%s of %d'}[llengua] % (ordinal(p['lloc'], llengua), p['de'])
-
-
-def mostra_cota(z):
-    """La mateixa regla que la portada: prou neu i un ajust prou bo."""
-    return (z.get('pct_nevat') or 0) >= MIN_PCT_COTA and (z.get('r2') is None or z['r2'] >= MIN_R2_COTA)
 
 
 def num(n, llengua):
@@ -361,7 +356,8 @@ def llegeix():
     act = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
     serie = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
     # Com la portada (dinsTemporada): només 1 de novembre – 1 de juny, perquè el % sigui exactament el mateix
-    serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
+    serie['dies'] = serie_s2.dins_dies(serie['dies'])
+    act['avui_est'] = serie_s2.avui_est(act, serie['dies'])
     hab, terc = respecte_habitual(serie, act['data'])
     act['posicions'] = {nom: posicio(serie, act['data'], nom) for nom in act['zones']}
     val = None
@@ -436,14 +432,9 @@ def main():
     errors = totes(act, hab, terc, val, fons_del_dia(act), os.path.join(ARREL, 'img'))
     avui = {'data': act['data'], 'actualitzat': act.get('actualitzat'), 'habitual': hab, 'zones': {}}
     for nom, z in act['zones'].items():
-        avui['zones'][nom] = {'km2': serie_s2.km2(z['neu_est_ha']) if z.get('neu_est_ha') is not None else None,
-                              'pct_nevat': z.get('pct_nevat'),
-                              'cota': z.get('cota') if mostra_cota(z) else None,
-                              # part visible de la zona (per a l'indicador de confiança, com a la portada)
-                              'visible': act.get('visible') if nom == "Tota l'àrea" or z.get('pct_sense_dades') is None
-                              else round(100 - z['pct_sense_dades']),
-                              # posició entre les temporades que es poden comparar aquell dia (1a = la que té més neu)
-                              'posicio': act['posicions'][nom]}
+        avui['zones'][nom] = serie_s2.xifres_zona(dict(z, pct_sense_dades=None) if nom == ZONA else z, act['posicions'][nom], act.get('visible'))
+    if act['avui_est']:
+        avui['est'] = act['avui_est']
     with open(os.path.join(ARREL, 'dades', 'avui.json'), 'w', encoding='utf-8') as fh:
         json.dump(avui, fh, ensure_ascii=False, separators=(',', ':'))
     print('Targeta feta:', act['data'], 'habitual', hab)
