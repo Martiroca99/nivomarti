@@ -4,7 +4,8 @@
 //     tessel·les al navegador (protocol neu://) i dibuixades píxel a píxel, sense difuminar
 //   Dies anteriors: les imatges clares de cada hivern, amb els fotogrames HD del timelapse (~70 m)
 //   L'hivern en moviment i el vol sobre la ruta: neu3d-moviment.js, que només es baixa si es demana
-//   Fons opcionals: ortofoto i topogràfic en grisos de l'ICGC. Noms dels cims: OpenStreetMap (dades/cims.json)
+//   Fons opcionals: ortofoto i topogràfic en grisos de l'ICGC. Noms dels cims: OpenStreetMap (dades/cims.json; els de les altres
+//   regions, dades/cims_regions.json)
 // Enllaç per compartir: #ll=lat,lon&zm=zoom&b=orientació&p=inclinació&d=data (també accepta #z=zona)
 import * as ml from './vendor/maplibre/maplibre-gl.mjs?v=6.22.0';
 
@@ -275,19 +276,26 @@ const urlTer = () => 'ter://' + 'sol' + '/' + E.clau + '/' + versioTer + '/{z}/{
 // Rètols fets al navegador (sense fonts externes); el mapa tria quins hi caben (els més alts primer)
 // Nivells: [zoom a partir del qual surten, altitud mínima]. Els rètols dels nivells alts es pinten a sobre
 const NIVELLS = [[13.4, -1], [12.4, 2300], [11.2, 2700], [7, 3000]];
+const DOMINI = 10, COTA_DOMINI = 1900;   // el cim més alt de DOMINI km a la rodona surt de lluny encara que no arribi a 3.000 m: si no, de l'Aneto a l'oest i al Prepirineu no hi havia cap nom
 function nivellCim(ele) { let k = 0; NIVELLS.forEach((n, i) => { if (ele != null && ele >= n[1]) { k = i; } }); return k; }
 // Només els cims amb altitud i, de cada grup d'antecims a menys de 600 m, el més alt: col·locar milers de rètols
 // sobre el relleu a cada fotograma era el que més alentia el mapa
 function cimsGeo(llista) {
   // Menys rètols = gir més fluid: un cim per cada 0,6 km (≥2700 m), 1 km (≥2300 m) o 1,5 km (la resta)
-  const tria = [], cel = {}, G = 1.5, kx = 111.32 * Math.cos(42.5 * Math.PI / 180), ky = 110.574;
-  llista.forEach((c, i) => {   // ja ve ordenat de més alt a més baix
-    if (c[3] == null || c[3] < 1200) { return; }
-    const D = c[3] >= 2700 ? 0.6 : c[3] >= 2300 ? 1 : 1.5;
-    const X = c[2] * kx, Y = c[1] * ky, gx = Math.floor(X / G), gy = Math.floor(Y / G);
-    for (let a = -1; a <= 1; a++) { for (let b = -1; b <= 1; b++) { const l = cel[(gx + a) + ',' + (gy + b)]; if (l && l.some((q) => Math.hypot(q[0] - X, q[1] - Y) < D)) { return; } } }
-    (cel[gx + ',' + gy] = cel[gx + ',' + gy] || []).push([X, Y]);
-    tria.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [c[2], c[1]] }, properties: { i, niv: nivellCim(c[3]), ord: -c[3] } });
+  const tria = [], cel = {}, celD = {}, G = 1.5, kx = 111.32 * Math.cos(42.5 * Math.PI / 180), ky = 110.574;
+  const prop = (c, m, X, Y, D) => {   // n'hi ha cap dels triats (tots més alts) a menys de D km? (m: mida de les cel·les, ≥ D)
+    const gx = Math.floor(X / m), gy = Math.floor(Y / m);
+    for (let a = -1; a <= 1; a++) { for (let b = -1; b <= 1; b++) { const l = c[(gx + a) + ',' + (gy + b)]; if (l && l.some((q) => Math.hypot(q[0] - X, q[1] - Y) < D)) { return true; } } }
+    return false;
+  };
+  const posa = (c, m, X, Y) => { const k = Math.floor(X / m) + ',' + Math.floor(Y / m); (c[k] = c[k] || []).push([X, Y]); };
+  const ordre = llista.map((c, i) => i).filter((i) => llista[i][3] != null && llista[i][3] >= 1200).sort((a, b) => llista[b][3] - llista[a][3] || a - b);
+  ordre.forEach((i) => {   // de més alt a més baix
+    const c = llista[i], D = c[3] >= 2700 ? 0.6 : c[3] >= 2300 ? 1 : 1.5, X = c[2] * kx, Y = c[1] * ky;
+    if (prop(cel, G, X, Y, D)) { return; }
+    const mana = c[3] >= COTA_DOMINI && !prop(celD, DOMINI, X, Y, DOMINI);
+    posa(cel, G, X, Y); posa(celD, DOMINI, X, Y);
+    tria.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [c[2], c[1]] }, properties: { i, niv: mana ? NIVELLS.length - 1 : nivellCim(c[3]), ord: -c[3] } });
   });
   return { type: 'FeatureCollection', features: tria };
 }
@@ -352,7 +360,7 @@ function estil(limits) {
       // de 20 m del satèl·lit: el zoom de més només evita que la vora s'emboiri de prop
       neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 15, bounds: boundsNeu, attribution: ATR_NEU },
       ter: { type: 'raster', tiles: [urlTer()], tileSize: 256, minzoom: 10, maxzoom: 15, bounds, attribution: ATR_TER },
-      cims: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
+      cims: { type: 'geojson', maxzoom: 9, data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
       ruta: { type: 'geojson', data: BUIT },
       'ruta-punts': { type: 'geojson', data: BUIT },
       llum: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-3, 40], [5, 40], [5, 45], [-3, 45], [-3, 40]]] } } }
@@ -432,7 +440,8 @@ function creaMapa(inici) {
     $('n3-carrega').hidden = true;
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
-    json('dades/cims.json').then((d) => { cimsLlista = d.cims || []; mapa.getSource('cims').setData(cimsGeo(cimsLlista)); }).catch(() => {});
+    // Els de les altres regions s'afegeixen al final: el rètol i la fitxa de cada cim van pel seu lloc a la llista. Si falla un fitxer, surten els de l'altre
+    Promise.all(['dades/cims.json', 'dades/cims_regions.json'].map((f) => json(f).then((d) => d.cims || [], () => []))).then((l) => { cimsLlista = l[0].concat(l[1]); mapa.getSource('cims').setData(cimsGeo(cimsLlista)); });
     aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); activaTocPunt(); aplicaCapa();
     setTimeout(activaEstacions, 600);   // primer, que arrenqui la foto de fons
     if (inici.cmp && E.capa === 'cap') { obreCompara(inici.cmp); }

@@ -29,7 +29,12 @@ CORRECCIONS = {
     ('Roc Mercadal', 1242): 1742,                   # mapa de l'IGN, segons mc2rando.fr/pyreneesorientales/1187mercadal.html; relleu, 1.731 m
     ("Puig d'en Vidal", 2392): None,                # relleu, 1.297 m
     ('Pic de la Coume d’Agnel', 2249): None,        # relleu, 2.629 m
+    ("Mailh d'Ilhoun", 1908): None,                 # relleu, 894 m: el punt és al fons de la vall
 }
+
+
+# Els que el web ja anomena d'una altra manera (menú de llocs de neu3d.js)
+NOMS_REGIONS = {'Punta de Treserols': 'Mont Perdut'}
 
 
 def corregeix(nom, alt):
@@ -94,7 +99,7 @@ def main():
         catalans = {(round(c[1], 3), round(c[2], 3)) for c in json.load(f)['cims']}
     peces = [dins_relleu('regions'), dins_relleu('oest')]
     cims = tria(baixa(CAIXA_REGIONS)['elements'], lambda la, lo: any(d(la, lo) for d in peces))
-    desa('cims_regions.json', [c for c in cims if (c[3] or 0) >= COTA_REGIONS and (round(c[1], 3), round(c[2], 3)) not in catalans])
+    desa('cims_regions.json', [[NOMS_REGIONS.get(c[0], c[0])] + c[1:] for c in cims if (c[3] or 0) >= COTA_REGIONS and (round(c[1], 3), round(c[2], 3)) not in catalans])
 
 
 if __name__ == '__main__':

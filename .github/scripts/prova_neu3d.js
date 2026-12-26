@@ -41,6 +41,18 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
   est = { data: '2026-12-24' };   // les zones de l'est, amb una imatge més nova que la resta de Catalunya
   assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Est del Pirineu català, Andorra']); }
 
+// ---------- Noms dels cims ----------
+// El 26-12-2026 el mapa no tenia cap nom de l'Aneto a Navarra: el fitxer s'acabava a 0,63° E
+{ const a = s.indexOf('const NIVELLS = '), b = s.indexOf('let cimsLlista'), geo = vm.runInNewContext(s.slice(a, b) + '\ncimsGeo'), llista = (f) => JSON.parse(llegeix('dades/' + f)).cims;
+  const cat = llista('cims.json'), tots = cat.concat(llista('cims_regions.json')), t0 = Date.now(), punts = geo(tots).features, ms = Date.now() - t0;
+  const surt = (nom, lluny) => { const f = punts.find((x) => tots[x.properties.i][0] === nom); assert(f, 'falta el nom de ' + nom); assert.strictEqual(f.properties.niv === 3, lluny, nom); };
+  for (const n of ["Tuca d'Aneto", 'Tuca de Posets', 'Mont Perdut', 'Vignemale', "Pic du Midi d'Ossau", 'Pic du Midi de Bigorre', 'Peña Collarada', 'Punta Bisaurín', "Pic d'Anie", 'Orhi', 'Pic du Canigou']) { surt(n, true); }   // de lluny, també els que no arriben a 3.000 m però manen al seu entorn
+  assert(punts.filter((f) => f.properties.niv === 3).length < 130, 'massa rètols de lluny');
+  const c0 = geo(cat).features.map((f) => f.properties.i), c1 = punts.filter((f) => f.properties.i < cat.length).map((f) => f.properties.i);
+  assert(c0.filter((i) => !c1.includes(i)).length < 40, 'els noms de les altres regions en tapen massa del Pirineu català');   // només els de la ratlla de la frontera
+  assert(ms < 500, 'triar els noms ha trigat ' + ms + ' ms');
+  assert(punts.every((f) => { const c = tots[f.properties.i]; return c[3] >= 1200 && c[1] > 42 && c[1] < 43.3 && c[2] > -1.5 && c[2] < 2.8; })); console.log('noms de cims: ' + punts.length + ' (' + punts.filter((f) => f.properties.niv === 3).length + ' de lluny), ' + ms + ' ms; catalans que cedeixen el lloc: ' + c0.filter((i) => !c1.includes(i)).map((i) => cat[i][0]).join(', ')); }
+
 // ---------- El gruix mesurat, amb números (neu3d-estacions.js) ----------
 // Els mateixos colors, límit d'altitud i lectures que el mapa de la portada: un número diferent en un mapa i a l'altre no pot ser
 { const x = llegeix('xema-mapa.js'), m = llegeix('neu3d-estacions.js'), c = vm.createContext({});
