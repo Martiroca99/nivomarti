@@ -34,7 +34,17 @@
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
   <link rel="stylesheet" href="estil.min.css?v=fa952039">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
-  <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
+  <style>/* El gruix mesurat a les estacions (neu3d-estacions.js) */
+.n3-est-llegenda[hidden]{display:none}
+.n3-est-llegenda{width:100%;align-items:center}
+.n3-est-mostra{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 5px;margin-right:6px;border-radius:99px;background:#1d4ed8;color:#fff;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(10,22,40,.25);font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums}
+.n3-est-quadrat{border-radius:5px}
+.n3-est-tot{font:inherit;color:var(--neu);background:none;border:0;padding:4px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.n3-est-res{font-size:1.15rem}
+.n3-est .n3-est-files dd{flex-direction:column;align-items:flex-end;gap:0}
+.n3-est .n3-est-files dd small{font-size:.76rem}
+@media (max-width:600px){.n3-barra{flex-wrap:nowrap}.n3-barra .n3-tria{flex:1 1 0;min-width:0}.n3-barra .n3-tria select{width:100%;max-width:none}.n3-barra .m-comparteix{flex:none}}
+/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
 .n3-cim-cap{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding-right:20px}
 .n3-cim-nom{font-size:1.02rem;line-height:1.25}
@@ -632,7 +642,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela visible" id="neu3d">
   <div class="avis" data-avis-dada hidden></div>
   <p class="intro-clima">La neu que ha vist el satèl·lit Sentinel-2, posada sobre el relleu de tot el Pirineu.</p>
-  <details class="plec"><summary>Com llegir-ho</summary><p class="intro-clima">Mou-te on vulguis: arrossega per desplaçar-te, gira i inclina amb dos dits (o amb el botó dret del ratolí) i apropa't fins a veure cada vessant. A sota pots veure com ha canviat la neu durant l'hivern.</p></details>
 
   <div class="n3-barra">
     <label class="n3-tria"><span class="v3d-amaga">Lloc</span><select id="n3-lloc"></select></label>
@@ -645,6 +654,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="n3-sobre">
       <div class="n3-titol"><b id="n3-nom">–</b></div>
       <div class="n3-data" id="n3-data"></div>
+      <button type="button" class="n3-data-mes" id="n3-data-mes" aria-expanded="false" aria-controls="n3-data" hidden><span>Dates per regió</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
       <div class="n3-llum" id="n3-llum" hidden></div>
     </div>
     <div class="n3-controls">
@@ -654,6 +664,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <p class="nota-grafic" id="n3-avis" hidden>No s'ha pogut carregar part del relleu: algunes zones poden sortir planes.</p>
+  <details class="plec"><summary>Com llegir-ho</summary><p class="intro-clima">Mou-te on vulguis: arrossega per desplaçar-te, gira i inclina amb dos dits (o amb el botó dret del ratolí) i apropa't fins a veure cada vessant. A sota pots veure com ha canviat la neu durant l'hivern.</p></details>
 
   <div class="n3-opcions">
     <div class="n3-fons" role="radiogroup" aria-label="Fons del mapa">
@@ -670,10 +681,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <label><input type="checkbox" id="n3-cmp"> <span>Compara dues dates</span></label>
     <label><input type="checkbox" id="n3-mode"> <span>Neu amb els colors del mapa</span></label>
+    <label><input type="checkbox" id="n3-est" checked> <span>Gruix mesurat</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Noms dels cims</span></label>
     <label><input type="checkbox" id="n3-cams" checked> <span>Webcams</span></label>
     <label><input type="checkbox" id="n3-exag"> <span>Relleu exagerat (×1,5)</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
+    <div class="v3d-llegenda n3-llegenda n3-est-llegenda" id="n3-est-llegenda" translate="no" hidden></div>
   </div>
   <p class="nota-grafic n3-capa-nota" id="n3-capa-nota" hidden></p>
   <p class="nota-grafic n3-capa-nota" id="n3-cmp-nota" aria-live="polite" hidden></p>
@@ -707,7 +720,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <summary>Com funciona la vista 3D</summary>
     <ul>
       <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. On hi havia núvols o la imatge no arriba, s'hi veu l'ortofoto tal com és, i es diu sota la data: allà no se sap si hi ha neu.</li>
-      <li><b>L'hivern en moviment:</b> només hi surten els dies amb una imatge clara de Sentinel-2 (90 % del terreny visible o més), amb una resolució d'uns 70 m. Entre dues imatges no es calcula res: la data fa el salt que hi va haver de veritat. Als hiverns anteriors, si quedava algun núvol, a sota hi ha l'última observació clara d'aquell lloc, de 14 dies abans com a molt. Si una part no es veu, també es diu sota la data.</li>
+      <li><b>L'hivern en moviment:</b> només hi surten els dies amb una imatge clara de Sentinel-2 (90 % del terreny visible o més), amb una resolució d'uns 70 m. Entre dues imatges no es calcula res: la data fa el salt que hi va haver de veritat. Es veu sempre amb llum de migdia, també de nit. Als hiverns anteriors, si quedava algun núvol, a sota hi ha l'última observació clara d'aquell lloc, de 14 dies abans com a molt. Si una part no es veu, també es diu sota la data.</li>
       <li><b>Altres regions:</b> la neu és la mateixa que a les pàgines d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a>, el <a href="luchon-navarra/">Pirineu de Luchon a Navarra</a> i la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
       <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
       <li><b>Ortofoto i topogràfic:</b> els mapes base de l'ICGC. L'ortofoto és una imatge d'arxiu: la neu que val és la capa de Sentinel-2.</li>
@@ -717,7 +730,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Webcams:</b> en blau, les del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), amb la imatge en directe; en gris, càmeres 360° de Roundshot i de 3Cat, que no tenen llicència oberta i s'obren a la seva web. La posició és aproximada.</li>
       <li><b>La teva ruta:</b> el GPX es llegeix al teu navegador i no s'envia enlloc. Cada 25 m es mira l'altitud i el pendent (GLO-30, ~30 m; pendent màxim en ~60 m al voltant) i si hi ha neu, igual que a «Planifica la sortida». La neu és la del dia que tinguis triat. El vol segueix la ruta amb la neu de l'última imatge. El gruix que hi surt és el del mapa «Gruix de neu» de la portada: una estimació en proves, en mitjanes de 250 m, amb el marge on cau 8 de cada 10 vegades. No diu si la ruta és segura.</li>
       <li><b>Hores de sol a l'hivern:</b> les hores de sol directe el 21 de desembre en un dia serè, calculades cada 5 minuts amb la posició del sol i les ombres que fan les muntanyes fins a 40 km. Mostra per què la neu aguanta a les obagues. <a href="com-funciona.html#terreny">Com es calcula</a>.</li>
-      <li>El satèl·lit veu si hi ha neu, no quanta: per al gruix, mira les estacions a <a href="muntanya.html">A la muntanya</a>.</li>
+      <li><b>Gruix mesurat:</b> el satèl·lit veu si hi ha neu, no quanta. Els números són el gruix que mesura cada estació, en centímetres, i són els mateixos que al mapa de la portada. Els rodons són estacions en directe del Meteocat i d'Andorra; els quadrats, punts amb una lectura al dia (ICGC, Météo-France, AEMET i refugis de l'Aragó). Si tries un dia passat, hi surt el gruix del migdia d'aquell dia, des del novembre del 2021. Mentre compares dues dates, no hi surten.</li>
     </ul>
   </details>
 </section>
@@ -741,6 +754,6 @@ function n3SensePrograma() {
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
 </script>
-<script type="module" src="neu3d.js?v=86" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=87" onerror="n3SensePrograma()"></script>
 </body>
 </html>

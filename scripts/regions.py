@@ -272,6 +272,9 @@ def genera(html, carpeta):
     # Sense el botó del gruix, «Altres regions» es queda la fila sencera
     sol = "    @media (max-width: 600px) { #estat .barra.barra-mapa > .regions { grid-column: 1 / -1; } }\n"
     p.canvia("  </style>\n  <script>\n  // Les dades d'avui", (estret if parroquies else sol) +
+             "    /* Sense les dades d'avui de les estacions, el quadre del satèl·lit ocupa tota l'amplada */\n"
+             "    .dues-fonts .rd-k:first-child { border-top: 0; }\n"
+             "    @media (min-width: 1000px) { .dues-fonts { grid-template-columns: minmax(0, 1fr); } .bloc-sat .resum-ara { grid-template-columns: repeat(4, auto); justify-content: space-between; padding-right: 34px; } }\n"
              "    /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones del Pirineu català */\n"
              "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix, #fz-full { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
     # Amb <base href="../">, «#estat» sol portaria a la portada del Pirineu català
@@ -298,6 +301,7 @@ def genera(html, carpeta):
     p.canvia('<a id="fz-clima" href="clima.html">', '<a id="fz-clima" style="display:none" href="clima.html">')     # el codi hi escriu
     p.patro(r'  <div class="resposta-dia espera" id="resposta-dia".*?(?=  <script src="resposta\.js)', '  <div class="resposta-dia" id="resposta-dia">\n    ' + r['enllacos'] + '\n  </div>\n')
     p.patro(r'  <script src="(?:resposta|raco)\.js\?v=\d+" async></script>\n', '', 2)
+    p.patro(r'  <!-- Zona per zona .*?-->\n  <div class="zones-avui"[^\n]*\n', '')
     p.patro(r'<p class="procedencia">.*?</p>', procedencia(r['carpeta'], 'ca'))
     p.patro(r'<a class="avanc-clima" id="avanc-clima" href="clima.html"', '<a class="avanc-clima" id="avanc-clima" href="%s/#t-comp"' % r['carpeta'])
     p.canvia('Com ha canviat la neu des del 2000?', "La neu d'ara i la d'altres anys")
