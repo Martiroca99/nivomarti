@@ -729,6 +729,11 @@ window.mascaraAmbit = function (mapa, gj) {
 // Entre rajola i rajola no s'hi ha de veure cap ratlla: amb zooms o pantalles de mida no entera, si només es toquen, s'hi
 // endevina el que hi ha a sota. Cadascuna fa mig píxel de més i tapa la vora de la del costat.
 window.senseRatlles = function (capa) {
+  // Sense arrodonir la posició de cada nivell a píxels sencers, com fa Leaflet: en fer zoom, la foto i la neu van juntes
+  capa._setZoomTransform = function (nivell, centre, zoom) {
+    var e = this._map.getZoomScale(zoom, nivell.zoom);
+    L.DomUtil.setTransform(nivell.el, nivell.origin.multiplyBy(e).subtract(this._map._getNewPixelOrigin(centre, zoom)), e);
+  };
   var fa = capa._initTile;
   capa._initTile = function (t) {
     fa.call(capa, t);
@@ -778,15 +783,67 @@ window.planolNeu = function (mapa) {
 };
 // op.noms: posa la neu en aquest pla (planolNeu)
 // op.segueix: capa secundària, que va lligada a una altra amb afegeix() (la neu de les altres regions, neuRegions)
+// Mentre dura un zoom (pessic, roda o vol), Leaflet torna a posar cada imatge a cada fotograma arrodonint-ne la posició i la
+// mida a píxels sencers: les peces de neu ballaven, cadascuna pel seu compte, respecte de la foto i dels contorns. Aquí la
+// imatge conserva la mida que tenia i es mou i s'escala tota sencera, sense arrodonir, com els contorns; en acabar, es torna
+// a posar a mida. Serveix per a totes les imatges de tots els mapes. Prova: .github/scripts/prova_zoom_neu.py
+window.zoomLlis = function () {
+  var P = window.L && L.ImageOverlay && L.ImageOverlay.prototype;
+  if (!P || P.segueixZoom) { return; }
+  var events = P.getEvents, posa = P._reset;
+  P.getEvents = function () {
+    var e = events.call(this);
+    e.zoom = this.segueixZoom; e.zoomend = this._reset;
+    return e;
+  };
+  P._reset = function () {
+    posa.call(this);
+    this._zoomMida = this._map._zoom;   // el zoom de la mida que té ara la imatge
+    this._image.style.willChange = '';
+    this.triaNitidesa(this._zoomMida);
+  };
+  P.escala = function (centre, zoom) {
+    var m = this._map;
+    this._image.style.willChange = 'transform';   // el navegador escala la imatge ja pintada, sense tornar-la a pintar a cada fotograma
+    this.triaNitidesa(zoom);
+    L.DomUtil.setTransform(this._image, m.project(this._bounds.getNorthWest(), zoom).subtract(m._getNewPixelOrigin(centre, zoom)), m.getZoomScale(zoom, this._zoomMida));
+  };
+  P.segueixZoom = function () { this.escala(this._map._lastCenter || this._map.getCenter(), this._map._zoom); };
+  P._animateZoom = function (e) { this.escala(e.center, e.zoom); };
+  // Neu: de prop, els píxels de 20 m amb la vora neta. De lluny, on un píxel de la pantalla n'agafa més d'un (o gairebé),
+  // suavitzada: triant-ne un de sol, a cada pas de zoom en sortia un de diferent i la neu espurnejava.
+  P.triaNitidesa = function (zoom) {
+    var im = this._image, m = this._map;
+    if (!/capa-neu/.test(this.options.className) || !im.naturalWidth) { return; }
+    var ample = m.project(this._bounds.getNorthEast(), zoom).x - m.project(this._bounds.getSouthWest(), zoom).x;
+    var mode = ample * (window.devicePixelRatio || 1) < im.naturalWidth * 2 ? 'auto' : '';
+    if (im.style.imageRendering !== mode) { im.style.imageRendering = mode; }
+  };
+};
 window.capaNeu = function (m, op) {
+  window.zoomLlis();
   if (op && op.noms) { op = L.extend({}, op, { pane: 'neu-noms' }); }
   var v = '?v=' + encodeURIComponent(m.v || m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
-  var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau', segueix = !!(op && op.segueix), lligades = [], opacitat = null;
-  var peces = (m.capes.neu_parts || []).map(function (p, i) {
+  var grup = L.featureGroup(), limits = L.latLngBounds(m.limits), mode = 'blau', segueix = !!(op && op.segueix), lligades = [], opacitat = null;
+  var peces = (m.capes.neu_parts || []).map(function (p) {
     var l = L.imageOverlay(p.fitxer + v, p.limits, op);
-    l.once('load', function () { llest[i] = true; actualitza(); });
     return l;
+  });
+  // Una imatge només en relleva una altra quan ja és a la pantalla (descodificada i pintada): si no, entremig hi ha un moment sense neu
+  [general].concat(peces).forEach(function (l) {
+    l.on('add load', function () {
+      var im = l.getElement(), url = l._url;
+      l.pintada = false;
+      if (!im || !im.complete || !im.naturalWidth) { return; }   // encara no ha arribat: ho torna a mirar quan arribi (load)
+      if (l._map) { l.triaNitidesa(l._map._zoom); }
+      (im.decode ? im.decode() : Promise.resolve()).catch(function () {}).then(function () {
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          if (l._map && l._url === url && !l.pintada) { l.pintada = true; actualitza(); }
+        }); });
+      });
+    });
+    l.on('remove', function () { l.pintada = false; });
   });
   if (op && op.grup) { agrupa(); }
   [general].concat(peces).forEach(function (l) { l._urlPng = l._url; });
@@ -804,7 +861,10 @@ window.capaNeu = function (m, op) {
       l.getPane = function () { var p = pla.call(l); if (caixa.parentNode !== p) { p.appendChild(caixa); } return caixa; };
       l._reset = function () {
         mida.call(l);
-        var s = l._image.style; s.width = parseFloat(s.width) + 0.5 + 'px'; s.height = parseFloat(s.height) + 0.5 + 'px';
+        // Al lloc exacte, sense arrodonir: així, en acabar un zoom, la neu no fa cap saltet
+        var m = l._map, z = m._zoom, no = m.project(l._bounds.getNorthWest(), z), se = m.project(l._bounds.getSouthEast(), z), s = l._image.style;
+        L.DomUtil.setPosition(l._image, no.subtract(m.getPixelOrigin()));
+        s.width = se.x - no.x + 0.5 + 'px'; s.height = se.y - no.y + 0.5 + 'px';
       };
     });
     grup.setOpacity = function (o) { opacitat = o; caixa.style.opacity = o; lligades.forEach(function (l) { l.setOpacity(o); }); return grup; };
@@ -834,17 +894,19 @@ window.capaNeu = function (m, op) {
     var ampleGeneral = (general.getElement() && general.getElement().naturalWidth) || 3000;
     var detall = peces.length && ample * Math.min(window.devicePixelRatio || 1, 2) > ampleGeneral * 1.2;
     var totes = true;
-    peces.forEach(function (l, i) {
+    peces.forEach(function (l) {
       if (detall && vista.intersects(l.getBounds())) {
         if (!prepara(l)) { totes = false; return; }
         if (!grup.hasLayer(l)) { grup.addLayer(l); }
-        if (!llest[i]) { totes = false; }
-      } else if (!detall && grup.hasLayer(l)) { grup.removeLayer(l); }
+        if (!l.pintada) { totes = false; }
+      }
     });
     // La imatge general es manté a sota mentre les peces es carreguen
     var gOk = prepara(general);
     if (detall && totes) { if (grup.hasLayer(general)) { grup.removeLayer(general); } }
     else if (gOk && !grup.hasLayer(general)) { grup.addLayer(general); general.bringToBack(); }
+    // En allunyar-se, les peces es treuen quan la general ja es veu
+    if (!detall && general.pintada) { peces.forEach(function (l) { if (grup.hasLayer(l)) { grup.removeLayer(l); } }); }
   }
   function marca() { if (grup._map && !segueix) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
   grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); lligades.forEach(function (l) { l.addTo(mapa); }); };
