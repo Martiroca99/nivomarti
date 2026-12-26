@@ -33,6 +33,7 @@ import sys
 
 import credits
 import cronica as C
+import franges_ha
 import gruix_estacions
 
 ARREL = C.ARREL
@@ -43,8 +44,8 @@ MESOS_TEMPORADA = (11, 12, 1, 2, 3, 4, 5)
 PRIMER_MES = '2026-11'                 # el primer informe publicat
 ZONES = ['Aran - Franja Nord de la Pallaresa', 'Ribagorçana - Vall Fosca', 'Pallaresa', 'Perafita - Puigpedrós',
          'Vessant Nord del Cadí - Moixeró', 'Ter - Freser', 'Prepirineu']
-# Regles de la cota: les mateixes que la portada, panell.html i butlleti.html (cotes, fiable, iniciNeu)
-MIN_PCT_COTA, MIN_R2_COTA, LLINDAR_INICI, COTA_TOP = 2, 0.7, 20, 3100
+# Regles de la cota: les mateixes que la portada, panell.html i butlleti.html (cotes, fiable) i scripts/franges_ha.py (on comença la neu)
+MIN_PCT_COTA, MIN_R2_COTA, COTA_TOP = 2, 0.7, 3100
 MAX_EPISODIS = 6
 NB = '\u00a0'
 f, nf, esc = C.f, C.nf, html.escape
@@ -211,15 +212,12 @@ def dies_mes(mes):
 
 def cotes(z, pf):
     """La mateixa regla que cotes() de butlleti.html i panell.html: 50 % si és fiable; si no, «≈» on comença la neu."""
-    fr = pf['franges']
-    ini = lambda v: next((int(fr[i].split('-')[0]) for i, x in enumerate(v or [])
-                          if int(fr[i].split('-')[0]) < COTA_TOP and x is not None and x >= LLINDAR_INICI), None)
     pct = z.get('pct_nevat')
     if pct is None or pct < MIN_PCT_COTA:
         return {'tot': None, 'N': None, 'S': None}
     fiable = z.get('r2') is None or z['r2'] >= MIN_R2_COTA
     val = lambda c: ['>', COTA_TOP] if c > COTA_TOP else ['', C.js_round(c / 50) * 50]
-    out, c50, ci = {}, z.get('cota') if fiable else None, ini(pf.get('total'))
+    out, c50, ci = {}, z.get('cota') if fiable else None, franges_ha.inici(pf)
     # Neu fins a baix de tot (index.html, neuFinsABaix): la cota queda per sota de 1.000 m
     sota = lambda v: str((v or {}).get('cota_text') or '').startswith('<')
     baix = c50 is None and sota(z) and (fiable or bool(pf.get('total')) and all(v is None or v >= 50 for v in pf['total']))
@@ -227,7 +225,7 @@ def cotes(z, pf):
     out['tot'] = val(c50) if c50 is not None else ['<', 1000] if baix else ['≈', ci] if ci is not None else None
     for o in ('N', 'S'):
         c5 = (z.get('orient') or {}).get(o, {}).get('cota') if fiable and not per_inici else None
-        c = ini(pf.get(o))
+        c = franges_ha.inici(pf, pf[o])
         so = not per_inici and (fiable or baix) and sota((z.get('orient') or {}).get(o))
         out[o] = val(c5) if c5 is not None else ['<', 1000] if so else ['≈', c] if c is not None else None
     return out
@@ -273,7 +271,7 @@ def xifres(D, perfils, mes):
         if v.get('neu_est_ha') is None or (z != TOT and (v.get('pct_sense_dades') or 0) > C.MAX_TAPAT):
             x['zones'][z] = None
             continue
-        pf = dict(zip(perfils['ordre'], pd[z]), franges=perfils['franges'])
+        pf = dict(zip(perfils['ordre'], pd[z]), franges=perfils['franges'], ha=franges_ha.taula().get(z))
         vists = [d for d in clares if d['zones'].get(z, {}).get('neu_est_ha') is not None and (d['zones'][z].get('pct_sense_dades') or 0) <= C.MAX_TAPAT]
         mx = max(vists, key=lambda d: km(d, z))
         x['zones'][z] = {'km2': C.js_round(km(ul, z)), 'pct': v['pct_nevat'], 'max': [C.js_round(km(mx, z)), mx['data']],

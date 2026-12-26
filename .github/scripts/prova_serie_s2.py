@@ -101,6 +101,18 @@ def main():
                 n += 1
                 if not igual(x['serie'], y['serie']) or not igual(x['h'], y['h']) or not igual(x['pos'], y['pos']):
                     errors.append('%s, %s: Python %s %s, navegador %s %s' % (cas['dies'][tall - 1]['data'], z, x['h'], x['pos'], y['h'], y['pos']))
+    # La franja «Normal» ha de contenir el 100 %: amb poques temporades el terç central en podia quedar fora (Aragó, 106–114 %) i un any
+    # just com la mitjana sortia «per sota», o la crònica deia «totes les zones per sobre» amb un 86 %. També a les regions
+    vist = set()
+    for f in ['dades/serie.json'] + ['%s/dades/serie.json' % r for r in ('andorra', 'arago', 'catalunya-nord-arieja', 'luchon-navarra')]:
+        ds = [d for d in json.load(open(os.path.join(ARREL, f), encoding='utf-8'))['dies'] if serie_s2.dins_temporada(d['data'])]
+        for z in ds[-1]['zones']:
+            t = (serie_s2.habitual(ds, ds[-1]['data'], z, 100) or {}).get('terc')
+            vist.add(bool(t))
+            if t and not t[0] <= 100 <= t[1]:
+                errors.append('%s, %s: la franja «Normal» va del %d al %d %% i deixa fora el 100 %%' % (f, z, t[0], t[1]))
+    if True not in vist:
+        errors.append('cap zona té terços: la prova del 100 % no serveix')
     for nom in ('netejaGruix', 'gruixAra'):
         a, b = funcio('comu.js', nom), funcio('panell.html', nom)
         if not a or a != b:

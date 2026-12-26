@@ -85,11 +85,11 @@ def km2(ha):
 
 
 def tercils_pct(v, mitj):
-    """Terç central de les altres temporades a la mateixa data, en % de la mitjana."""
+    """Terç central de les altres temporades a la mateixa data, en % de la mitjana, eixamplat fins al 100 % si la mitjana en queda fora."""
     vk = sorted(x for x in v if x is not None)
     if len(vk) < MIN_TERC or not mitj:
         return None
-    return [round(100 * vk[js_round((len(vk) - 1) / 3)] / mitj), round(100 * vk[js_round(2 * (len(vk) - 1) / 3)] / mitj)]
+    return [min(100, round(100 * vk[js_round((len(vk) - 1) / 3)] / mitj)), max(100, round(100 * vk[js_round(2 * (len(vk) - 1) / 3)] / mitj))]
 
 
 def habitual(dies, data, zona, unitats_ha=1):

@@ -94,6 +94,11 @@ jobs:
       # L'aigua a la neu publicada ha de sortir de la calibració publicada
       - name: Aigua a la neu coherent amb la calibració
         run: python3 .github/scripts/prova_swe_alta.py
+      # Quan gairebé tota la neu és a clapes més avall, no s'ha de dir cap altitud: la mateixa regla a les tres pàgines i en Python
+      - name: On comença la neu
+        run: python3 .github/scripts/prova_inici_neu.py
+      - name: Altitud dels refugis
+        run: python3 .github/scripts/prova_altitud_refugis.py
       # <regió>/index.html surt d'index.html: si es canvia un text o un bloc que el generador busca, s'ha de veure aquí
       - name: Andorra (dades i pàgina generada)
         run: python3 .github/scripts/prova_regions.py

@@ -19,6 +19,7 @@ import sys
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import franges_ha  # noqa: E402
 from targeta import ZONA, font, num, del_dia, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
 from serie_s2 import km2  # noqa: E402
 
@@ -128,16 +129,9 @@ def camins(d):
     return pols
 
 
-def inici_neu(z, llindar=20, sostre=3100):
-    """Primera franja de 100 m amb ≥ 20 % nevat (la regla «On comença la neu» de la portada, index.html iniciNeu)."""
-    pf = z.get('perfil') or {}
-    for fr, v in zip(pf.get('franges') or [], pf.get('total') or []):
-        baix = int(fr.split('-')[0])
-        if baix >= sostre:
-            break
-        if v is not None and v >= llindar:
-            return baix
-    return None
+def inici_neu(z):
+    """«On comença la neu» de la portada (scripts/franges_ha.py), o None."""
+    return franges_ha.inici(z['perfil']) if z.get('perfil') else None
 
 
 def muntanyes(im, y0, alt, cota=None):

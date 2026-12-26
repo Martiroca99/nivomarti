@@ -595,7 +595,7 @@
     var vs = n * (n - 1) * (2 * n + 5) / 18, z = s > 0 ? (s - 1) / Math.sqrt(vs) : s < 0 ? (s + 1) / Math.sqrt(vs) : 0;
     // Interval del 95 % del pendent de Sen (Gilbert 1987): entre les pendents ordenades, a ±1,96·√var(S) del centre
     var ord = pend.slice().sort(function (p, q) { return p - q; }), Cg = 1.96 * Math.sqrt(vs);
-    var m1 = Math.floor((ord.length - Cg) / 2), m2 = Math.floor((ord.length + Cg) / 2);
+    var m1 = Math.floor((ord.length - Cg) / 2), m2 = Math.ceil((ord.length + Cg) / 2);   // m2 amunt: arrodonit avall, l'interval surt massa estret
     var lo = m1 >= 1 ? ord[m1 - 1] : null, hi = m2 < ord.length ? ord[m2] : null;
     return { b: b, a: a, z: z, lo: lo, hi: hi };
   }
