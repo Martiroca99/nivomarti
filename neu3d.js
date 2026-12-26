@@ -661,7 +661,7 @@ function aplicaLlum() {
   rotulLlum();
 }
 // Estil del rètol aquí (i no a estil.css) perquè només el fa servir aquesta pàgina
-{ const st = document.createElement('style'); st.textContent = '.n3-escena-caixa .maplibregl-ctrl-top-right{z-index:3}@media (max-width:700px){.n3-escena-caixa:not(.n3-cmp-on) .n3-sobre{padding-right:3.8rem}}.n3-falta{margin-top:5px;padding:3px .6rem;border-radius:8px;width:fit-content;font-size:.8rem;font-weight:600;color:#1b1405;background:#ffd43b}.n3-falta[hidden]{display:none}.n3-cim-estat.e-passada{background:#8a94a6}.n3-novist{display:block}@media (max-width:700px){.n3-novist-on{display:none}}.n3-llum{display:inline-flex;align-items:center;gap:.35rem;margin-top:5px;padding:2px .55rem 2px .45rem;border-radius:999px;font-size:.78rem;color:#f3e6cf;background:rgba(8,17,32,.45);border:1px solid rgba(255,255,255,.14)}.n3-llum[hidden]{display:none}.n3-llum svg{width:14px;height:14px;flex:none;fill:none;stroke:#ffd27a;stroke-width:1.5;stroke-linecap:round}.n3-llum svg circle{fill:#ffd27a;stroke:none}.n3-llum.nit{color:#d5def0}.n3-llum.nit svg{stroke:none;fill:#c9d6ee}'; document.head.append(st); }
+{ const st = document.createElement('style'); st.textContent = '.n3-escena-caixa .maplibregl-ctrl-top-right{z-index:3}.n3-falta{margin-top:5px;padding:3px .6rem;border-radius:8px;width:fit-content;font-size:.8rem;font-weight:600;color:#1b1405;background:#ffd43b}.n3-falta[hidden]{display:none}.n3-cim-estat.e-passada{background:#8a94a6}.n3-novist{display:block}@media (max-width:700px){.n3-novist-on{display:none}}.n3-llum{display:inline-flex;align-items:center;gap:.35rem;margin-top:5px;padding:2px .55rem 2px .45rem;border-radius:999px;font-size:.78rem;color:#f3e6cf;background:rgba(8,17,32,.45);border:1px solid rgba(255,255,255,.14)}.n3-llum[hidden]{display:none}.n3-llum svg{width:14px;height:14px;flex:none;fill:none;stroke:#ffd27a;stroke-width:1.5;stroke-linecap:round}.n3-llum svg circle{fill:#ffd27a;stroke:none}.n3-llum.nit{color:#d5def0}.n3-llum.nit svg{stroke:none;fill:#c9d6ee}'; document.head.append(st); }
 function rotulLlum() {
   const el = $('n3-llum'); if (!el) { return; }
   const hora = new Intl.DateTimeFormat('ca-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(LLUM.ms));
@@ -956,10 +956,14 @@ function barraActiva() {
     if (ra.right > rc.right) { cont.scrollLeft += ra.right - rc.right + 8; } else if (ra.left < rc.left) { cont.scrollLeft -= rc.left - ra.left + 8; }
   }
 }
-// Les regions amb la imatge d'un altre dia; les del mateix dia, juntes
+// Al mòbil, els botons del mapa van sota el text de dalt, que fa una alçada diferent segons les dates
+new ResizeObserver(() => { const d = $('n3-data'); d.closest('.n3-escena-caixa').style.setProperty('--n3-text', d.offsetTop + d.offsetHeight + 'px'); }).observe($('n3-data'));
+// La data de cada regió quan no són totes del mateix dia: una línia per dia. Si ho són, res
 function datesRegions() {
-  const per = {}; E.regions.filter((g) => g.data !== E.avuiData).forEach((g) => { (per[g.data] = per[g.data] || []).push(tx(g.R.nom)); });
-  return Object.keys(per).sort().map((d) => ' (' + per[d].join(', ') + ': ' + dataCat(d) + ')').join('');
+  const llista = [{ nom: TOT.nom, data: E.avuiData }].concat(E.regions.map((g) => ({ nom: g.R.nom, data: g.data }))), per = {};
+  llista.forEach((x) => { (per[x.data] = per[x.data] || []).push(tx(x.nom)); });
+  const dies = Object.keys(per).sort();
+  return dies.length < 2 ? '' : dies.map((d) => '<span class="n3-data-r"><b>' + dataCat(d) + '</b> · ' + per[d].join(', ') + '</span>').join('');
 }
 // Les peces de neu d'un dia, al treballador. Les altres regions, el seu mapa setmanal més proper a aquell dia (una setmana com a molt)
 function setmanaRegio(g, d) {
@@ -984,7 +988,7 @@ function triaData(d) {
   E.clau = clau; E.setmanal = d.setmanal ? clau : null; oblidaNeu();
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
-    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + datesRegions() + ' · 20\u00a0m'
+    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + (datesRegions() ? '' : dataCat(E.avuiData) + ', ') + '20\u00a0m' + datesRegions()
     : '<b translate="no">' + dataAny(d.d) + '</b> · <span>' + (d.setmanal ? 'mapa setmanal de dies clars (~150\u00a0m)' : 'Sentinel-2 (~70\u00a0m)') + '</span>';
   $('n3-data').insertAdjacentHTML('beforeend', noVist(d));
   $('n3-data').classList.toggle('passat', !d.ara);
