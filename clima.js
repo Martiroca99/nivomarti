@@ -703,10 +703,14 @@
       var tx = m.data ? (Math.abs(Math.round(perDecada)) + ' dies ' + (perDecada < 0 ? 'abans' : 'més tard'))
                       : (num(Math.abs(perDecada), m.dec || (Math.abs(perDecada) < 10 ? 1 : 0)) + ' ' + (m.unitatPendent || m.unitat) + (perDecada < 0 ? ' menys' : ' més'));
       var dec = m.dec || (Math.abs(perDecada) < 10 ? 1 : 0), zero = function (v) { return Number(Math.abs(v).toFixed(m.data ? 0 : dec)) === 0; }, sg = function (v) { return (zero(v) ? '' : v < 0 ? '−' : '+') + num(Math.abs(v), dec); };
+      // Un límit de l'interval que s'arrodoniria a zero surt amb més decimals: «de −18 a 0» semblava que arribés al zero
+      var sgl = function (v) { var q = dec; while (q < dec + 2 && v && Number(Math.abs(v).toFixed(q)) === 0) { q++; } return Number(Math.abs(v).toFixed(q)) === 0 ? '0' : (v < 0 ? '−' : '+') + num(Math.abs(v), q); };
+      // Significativa, però amb l'interval que arriba al zero (l'escrivim just a sota): la frase ho ha de dir, o es contradiuen
+      var tocaZero = tr.lo != null && tr.hi != null && tr.lo * tr.hi <= 0;
       var anys = ' (' + completes[0].a + '–' + (completes[completes.length - 1].a + 1) + ').';
       cap.push(zero(perDecada) ? 'Tendència: pràcticament cap canvi' + anys : 'Tendència: ' + tx + ' per dècada' + anys,
-               clar ? 'És significativa (95\u00a0%), però el període és curt.' : 'No és estadísticament clara: podria no haver-hi cap canvi de fons.');
-      if (tr.lo != null && tr.hi != null) { notes.push('Interval del 95\u00a0% del pendent: de ' + sg(tr.lo * 10) + ' a ' + sg(tr.hi * 10) + (m.data ? ' dies' : ' ' + (m.unitatPendent || m.unitat)) + ' per dècada.'); }
+               clar ? (tocaZero ? 'És significativa (95\u00a0%), però per poc, i el període és curt.' : 'És significativa (95\u00a0%), però el període és curt.') : 'No és estadísticament clara: podria no haver-hi cap canvi de fons.');
+      if (tr.lo != null && tr.hi != null) { notes.push('Interval del 95\u00a0% del pendent: de ' + sgl(tr.lo * 10) + ' a ' + sgl(tr.hi * 10) + (m.data ? ' dies' : ' ' + (m.unitatPendent || m.unitat)) + ' per dècada.'); }
       notes.push(clar ? 'Prova de Mann-Kendall. Amb uns 25 anys no es pot separar d\'oscil·lacions naturals que duren decennis.' : '',
                   m.context || '');
     }
@@ -969,7 +973,8 @@
       var medalla = podi && f.r.complet && pos <= 3 ? ['🥇', '🥈', '🥉'][pos - 1] : f.r.complet ? pos : '–';
       return '<tr data-a="' + f.a + '" class="' + (f.a === triat ? 'triada' : '') + (f.r.complet ? '' : ' en-curs') + '"><td class="n">' + medalla + '</td><td><button type="button">' + nomTemp(f.a) + '</button>' + (f.r.complet ? '' : ' (en curs)') + '</td>' +
         COLS.map(function (x) {
-          var v = f.r[x.k], txt = v == null ? '–' : x.data ? dataCurta(v) : x.f(v), barra = '';
+          // «Meitat fosa» és definitiva quan s'acaba l'hivern: al desembre, una nevada que es fon ja donava data
+          var v = x.data && !f.r.complet ? null : f.r[x.k], txt = v == null ? '–' : x.data ? dataCurta(v) : x.f(v), barra = '';
           if (x.k === col.k && v != null && hi > lo) {
             var vv = val(f), k = Math.max(0, Math.min(1, (vv - lo) / (hi - lo))); // Dies, km², hm³ i mm tenen zero: la barra hi és proporcional. Les dates i les temperatures, no: només ordena
             barra = '<span class="barra-neu" style="width:' + Math.round(x.data || x.k === 't_hivern' ? 6 + 44 * k : 50 * Math.max(0, vv) / hi) + 'px"></span>';
@@ -1162,7 +1167,7 @@
                 y: { title: { display: true, text: 'Dies de neu (MODIS i VIIRS)' } } } }) });
     var nota = ['Cada punt és una temporada completa (' + r.n + ').'];
     if (r.mostra) { nota.push('És el que ha passat des del 2000, no una projecció: els hiverns càlids solen ser també més secs, i la recta barreja totes dues coses.'); }
-    if (ac && ac.t_hivern_fins_ara != null) { nota.push(ac.dies_t < 62 ? 'La línia discontínua és l\'hivern en curs: amb ' + ac.dies_t + ' dies, encara no es pot comparar.' : 'La línia discontínua és la temperatura de l\'hivern en curs fins ara (provisional).'); }
+    if (ac && ac.t_hivern_fins_ara != null) { nota.push(ac.dies_t < 62 ? 'La línia discontínua és la temperatura de l\'hivern en curs: només en tenim ' + ac.dies_t + ' dies dels 90, i encara no es pot comparar.' : 'La línia discontínua és la temperatura de l\'hivern en curs fins ara (provisional).'); }
     frases(document.getElementById('t-grau'), nota);
     var mes = [], sm = g.sup_max_km2, fu = g.fusio;
     if (r.mostra) { mes.push('Correlació r = ' + num(r.r, 2) + ', p ' + pv(r.p) + '.'); mes.push('Interval de confiança del 95\u00a0% del pendent per bootstrap (' + num(r.bootstrap.repliques) + ' rèpliques): entre ' + signe(r.ic95[0], 1) + ' i ' + signe(r.ic95[1], 1) + ' dies per grau.'); }
@@ -1223,7 +1228,7 @@
     textGrafic('g-des', parelles.join('; ') + '.');
     var nota = ['Correlació desembre-abril: ' + r2d(da.r) + ' (Spearman, ' + da.n + ' temporades' + (da.p < 0.05 ? '' : ', no significativa') + ').'];
     if (D.millor_abril && !da.prediu) { nota.push('El mes que més s\'assembla a l\'abril és el ' + MES_FRASE[D.mesos.indexOf(D.millor_abril.mes)] + ' (' + r2d(D.millor_abril.r) + '): els mesos propers sí que s\'assemblen.'); }
-    else if (!da.prediu) { nota.push('Cap mes de novembre a març permet endevinar l\'abril.'); }
+    else if (!da.prediu) { nota.push('Cap mes, de novembre a març, no hi té una relació prou clara per endevinar l\'abril.'); }
     frases(document.getElementById('t-des'), nota);
     var noms = { baix: 'baix', mig: 'mig', alt: 'alt' }, T = D.tercils, TA = D.tercils_anys;
     document.getElementById('des-taula').innerHTML = '<thead><tr><th>Desembre</th><th class="n">Abril baix</th><th class="n">Abril mig</th><th class="n">Abril alt</th></tr></thead><tbody>' +
