@@ -132,7 +132,7 @@
     el.querySelector('.rd-v').innerHTML = valor; el.querySelector('.rd-s').innerHTML = sub;
     var net = document.createElement('div'); net.innerHTML = frase;
     [].forEach.call(net.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
-    el.setAttribute('data-veu', net.textContent.replace(/\s+/g, ' ').trim());
+    el.setAttribute('data-veu', (window.elsDies || String)(net.textContent.replace(/\s+/g, ' ').trim()));
     // La cota de neu ja és a la targeta de just a sota («Cota de neu (50 %)»): aquí no es repeteix; la frase es manté per a «Escolta-ho»
     el.setAttribute('translate', 'no'); el.hidden = id === 'rd-cota'; el.classList.remove('esq-k');
     equilibra();
