@@ -489,6 +489,13 @@
   }
 
   // ---------- Allaus (BPA) ----------
+  // El butlletí només és en català: els problemes d'allaus es diuen amb els mateixos termes que a la resta del web (i18n)
+  var PROBLEMES = {
+    'Neu recent': { es: 'Nieve reciente', en: 'New snow' }, 'Neu ventada': { es: 'Nieve venteada', en: 'Wind slab' },
+    'Capes febles persistents': { es: 'Capas débiles persistentes', en: 'Persistent weak layers' }, 'Capa feble persistent': { es: 'Capa débil persistente', en: 'Persistent weak layer' },
+    'Neu humida': { es: 'Nieve húmeda', en: 'Wet snow' }, 'Lliscaments basals': { es: 'Deslizamientos basales', en: 'Gliding snow' }, 'Lliscament basal': { es: 'Deslizamiento basal', en: 'Gliding snow' }
+  };
+  function problema(t) { return (PROBLEMES[t] || {})[LG] || t; }
   function bpa(dia) { return memo('bpa' + dia, function () { return json(BPA_API + dia + ';1'); }); }
   function bpaZona(zs, nom) { var k = norm(nom).slice(0, 8); return (zs || []).filter(function (x) { return norm(x.nom_zona).slice(0, 8) === k; })[0] || null; }
   // La mateixa regla que l'assistent de sortida: per a un altre dia, només el butlletí que ja diu que hi arriba
@@ -511,7 +518,7 @@
       el.innerHTML = zones.map(function (nom, i) {
         var r = rs[i], z = r && r.z, g = Bpa.grau(z);
         gMax = Math.max(gMax, g);
-        var probs = z ? (z.problems || []).map(function (p) { return esc(p.tipus_situacio); }).filter(Boolean).join(', ') : '';
+        var probs = z ? (z.problems || []).map(function (p) { return esc(problema(p.tipus_situacio)); }).filter(Boolean).join(', ') : '';
         var txt = !r || r.motiu !== undefined ? (r && r.motiu) || T.noBpa : g ? fw(T.grau, g, T.graus[g]) : (z ? T.senseGrau : T.noBpa);
         return '<div class="bpa-z"><span class="grau" style="background:' + (g ? GRAU_COLOR[g] : '#fff') + ';color:' + (g === 5 ? '#fff' : '#1d2330') + '">' + (g || '–') + '</span><span><b>' + esc(nom) + '</b>' +
           (r && r.propi === false ? '<small>' + esc(fw(T.noSurt, dLlarg(DIES[dia]))) + '</small>' : '') + '<small>' + esc(txt) + (probs ? ' · ' + probs : '') + '</small>' + (Bpa.frase(z) ? '<small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
