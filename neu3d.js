@@ -1411,7 +1411,7 @@ $('n3-cams').addEventListener('change', aplicaCams);
 function activaCams() {
   mapa.addImage('cam-4e', iconaCam('#1f6feb'), { pixelRatio: 2 });
   mapa.addImage('cam-enllac', iconaCam('#5b6b82'), { pixelRatio: 2 });
-  mapa.addSource('cams', { type: 'geojson', data: camsGeo() });
+  mapa.addSource('cams', { type: 'geojson', data: camsGeo(), maxzoom: 9 });   // poques peces grans: menys crides de dibuix a cada fotograma
   mapa.addLayer({ id: 'cams', type: 'symbol', source: 'cams', minzoom: 9.6,
     layout: { 'icon-image': ['match', ['get', 'tipus'], '4e', 'cam-4e', 'cam-enllac'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.75, 13, 1],
       'icon-allow-overlap': true, 'icon-ignore-placement': true } });

@@ -95,7 +95,7 @@ export function creaEstacions(c) {
     if (nova !== fonts && mapa.getSource(CAPA)) { mapa.removeLayer(CAPA); mapa.removeSource(CAPA); }
     fonts = nova;
     if (mapa.getSource(CAPA)) { mapa.getSource(CAPA).setData(data); return; }
-    mapa.addSource(CAPA, { type: 'geojson', data, attribution: fonts });
+    mapa.addSource(CAPA, { type: 'geojson', data, attribution: fonts, maxzoom: 9 });   // poques peces grans (7 m de precisió): cada peça és una crida de dibuix a cada fotograma
     // A sobre de tot: MapLibre col·loca primer la capa de dalt, i on un número i el nom d'un cim xoquen es queda el número
     mapa.addLayer({ id: CAPA, type: 'symbol', source: CAPA, layout: { 'icon-image': ['get', 'icona'], 'icon-anchor': 'bottom', 'icon-padding': 2, 'icon-allow-overlap': false, 'symbol-sort-key': ['get', 'ord'],
       'icon-size': ['interpolate', ['linear'], ['zoom'], 8, c.MOBIL ? 0.8 : 0.86, 12, 1] } });
