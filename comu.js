@@ -512,7 +512,11 @@ window.marcaImatge = function (dataISO, arrel) {
     if (!avisos.length && !document.querySelector('[data-img]')) { return; }
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
-      if (a && a.data) { var v = window.dataVista || a.data; window.dataImatge = a.data; window.marcaImatge(v); [].forEach.call(avisos, function (el) { window.avisDada(el, v, !!a.est && v === a.data); }); }
+      if (a && a.data) { var v = window.dataVista || a.data; window.dataImatge = a.data; window.marcaImatge(v); [].forEach.call(avisos, function (el) {
+        // «nova» (portada): la data que compta és la de la imatge més nova, perquè la frase de dalt ja diu de quin dia és la resta
+        if (el.getAttribute('data-avis-dada') === 'nova') { window.avisDada(el, window.dataAvis || (a.est || a).data); return; }
+        window.avisDada(el, v, !!a.est && v === a.data);
+      }); }
     }).catch(function () { /* sense dades: el text de sempre */ });
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', marca); } else { marca(); }
@@ -996,8 +1000,8 @@ window.capaNeu = function (m, op) {
   };
   return grup;
 };
-// Neu de les altres regions (Andorra, Aragó, Catalunya Nord i Arieja) al mapa de la portada, lligada a la capa de neu del
-// Pirineu català. Només es dibuixa: cap xifra de la portada no les compta. gj: dades/regions.geojson, on «neu» diu quines en porten.
+// Neu de les altres regions al mapa de la portada i de cada regió, lligada a la capa de neu de la mateixa pàgina.
+// Només es dibuixa: cap xifra de la pàgina no les compta. gj: dades/regions.geojson, on «neu» diu quines en porten.
 // Si les dades d'una regió no arriben, en queda el contorn. Promesa: les regions dibuixades, [{ nom, href, allaus, geometry, actual }].
 window.neuRegions = function (neu, gj, op) {
   return Promise.all((gj && gj.features || []).filter(function (f) { return f.properties.neu; }).map(function (f) {
@@ -1005,6 +1009,7 @@ window.neuRegions = function (neu, gj, op) {
     return fetch(r.href + 'dades/actual.json').then(function (x) { if (!x.ok) { throw new Error(x.status); } return x.text(); }).then(function (t) {
       var a = JSON.parse(t.replace(/"dades\//g, '"' + r.href + 'dades/')), m = a.mapa;   // els camins són relatius a la regió
       if (!m || !m.capes || !m.limits) { return null; }
+      if (a.est && a.est.mapa) { m = a.est.mapa; }   // les zones de l'est amb una imatge més nova, com a la portada
       neu.afegeix(window.capaNeu(m, L.extend({}, op, { segueix: true })));
       return { nom: r.nom, href: r.href, frase: r.frase, allaus: r.allaus, geometry: f.geometry, actual: a };
     }).catch(function () { return null; });
