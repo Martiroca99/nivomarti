@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=11df4422"></script>
+  <script src="i18n/es.js?v=3b040b48"></script>
   <script src="i18n/idioma.js?v=16"></script>
 <script>/* Regió: les peticions de «dades/…» van a arago/dades/ (el relleu és el mateix per a tot el Pirineu aragonès) */
   (function () {
@@ -173,27 +173,15 @@
     .regions-menu a:hover { background: color-mix(in srgb, var(--neu) 12%, transparent); }
     .regions-menu a[aria-current] { font-weight: 700; }
     /* Una altra regió al mapa: contorn blanc sense omplir (les zones analitzades el tenen taronja) i tota la forma es pot clicar; en
-       passar-hi, s'aclareix una mica. Andorra no porta cap rètol (Martí, 22-XII-2026: es notava massa); el botó de tornada, sí. */
+       passar-hi, s'aclareix una mica. Cap porta un rètol a sobre del mapa (Martí, 22-XII-2026: es notava massa); s'hi va i se'n torna també amb «Altres regions». */
     .regio-contorn { stroke: none; fill: #fff; fill-opacity: 0; transition: fill-opacity .2s; }
     .regio-sobre .regio-contorn { fill-opacity: .15; }
     /* La línia va a part de la forma: a cada frontera n'hi ha una de sola (scripts/contorns_regions.py) */
-    .regio-linia { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: none; transition: stroke-width .2s; filter: drop-shadow(0 0 1.5px rgba(10, 25, 50, .9)); }   /* l'ombra: que es vegi també sobre la neu */
-    .regio-linia.destaca { stroke-width: 2; stroke-dasharray: none; stroke-opacity: 1; }
-    .regio-sobre .regio-linia.destaca { stroke-width: 3; }
-    .regio-nom { width: 0 !important; height: 0 !important; }
-    .regio-nom a { position: absolute; pointer-events: auto; --punta: 50%; left: 0; bottom: 7px; transform: translateX(calc(-1 * var(--punta))); transform-origin: var(--punta) 100%; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 9px;
-      box-sizing: border-box; min-height: 44px; padding: 6px 13px; border: 2px solid #fff; border-radius: 14px; white-space: nowrap; background: linear-gradient(135deg, #12345f, #1f6feb);
-      color: #fff; font-size: 15px; font-weight: 700; line-height: 1.2; text-decoration: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); transition: transform .18s; }
-    .regio-nom a::before { content: ""; position: absolute; left: var(--punta); bottom: -9px; margin-left: -7px; border: solid transparent; border-width: 9px 7px 0; border-top-color: #fff; }   /* punta cap a la regió */
-    .regio-nom a::after { content: ""; grid-column: 2; grid-row: 1; width: 8px; height: 8px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
-    .regio-nom a:hover, .regio-sobre .regio-nom a { transform: translateX(calc(-1 * var(--punta))) scale(1.07); }
-    .regio-nom a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    @media (prefers-reduced-motion: no-preference) { .regio-nom a { animation: regio-entra .5s .3s cubic-bezier(.2, 1.4, .4, 1) backwards; } }   /* un sol cop, en sortir el mapa */
-    @keyframes regio-entra { from { opacity: 0; transform: translateX(calc(-1 * var(--punta))) scale(.6); } }
-    @media (max-width: 700px) { .regio-nom a { --punta: 28%; font-size: 13px; padding: 4px 9px; column-gap: 7px; border-radius: 12px; } }
-    @media (max-width: 360px) { .regio-nom a { --punta: 37%; } .regio-nom a::after { display: none; } }   /* que no arribi al botó 3D */
+    .regio-linia { stroke: #fff; stroke-width: 2; fill: none; transition: stroke-width .2s; filter: drop-shadow(0 0 1.5px rgba(10, 25, 50, .9)); }   /* l'ombra: que es vegi també sobre la neu */
+    .regio-sobre .regio-linia { stroke-width: 3; }
     .regions-menu a[aria-current]::after { content: ""; width: 5px; height: 11px; margin: -3px 4px 0 14px; border: solid var(--neu); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
     @media (max-width: 700px) { .regions-menu { right: auto; left: 0; } }
+    @media (max-width: 600px) { #estat .barra.barra-mapa > .regions { grid-column: 1 / -1; } }
     /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones del Pirineu aragonès */
     a[href*="muntanya.html#punt="], #fz-comparteix, #fz-full { display: none !important; }
   </style>
@@ -861,7 +849,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
-      <span class="peu-mapa" id="mapa-falta" hidden>Una parte no se ve: nubes o fuera de la imagen</span>
+      <span class="peu-mapa" id="mapa-falta" hidden><span>Una parte no se ve: nubes o fuera de la imagen</span><span id="mapa-falta-zones"></span></span>
       <span class="peu-mapa" id="mapa-est" translate="no" hidden></span>
       <span class="peu-mapa" id="mapa-regions" hidden></span>
       <span class="peu-mapa" id="mapa-foto-dia" hidden></span>
@@ -957,9 +945,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <label class="sel-compara">Comparar con: <select id="sel-compara"><option value="">ninguna</option></select></label></div>
   </div>
   <div class="grafics">
-    <div class="grafic"><div class="cap-grafic"><h3>Superficie nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Qué muestra.</b> La superficie nevada de la zona (km²) con cada imagen Sentinel-2 de la temporada, con las subidas y bajadas principales marcadas encima.</p><p><b>Cómo leerlo.</b> Las franjas azules son subidas con nevada y las naranjas, bajadas con fusión: periodos entre dos imágenes en los que la nieve ha ganado o perdido más superficie que el ruido normal entre imágenes. Los números remiten a la lista bajo el gráfico; toca uno para ver el perfil de ese día.</p><p><b>Regla (BETA).</b> Se comparan imágenes consecutivas con al menos la mitad de la zona visible. Es nevada si la superficie crece más que el percentil 90 del ruido de la zona (cambios entre imágenes consecutivas sin nevada ni fusión) y ERA5-Land registra nieve caída (≥ 0,5 mm algún día); es fusión si baja lo mismo y ERA5-Land registra fusión. Cuando la zona tiene estación XEMA, se añade el cambio de espesor medido. La nevada o la fusión son las del modelo ERA5-Land: no quiere decir que sean la única causa del cambio de superficie, que también puede deberse al viento o a la luz de cada imagen.</p><p><b>Atención.</b> Entre dos imágenes pueden pasar cosas que no se ven: una nevada y una fusión seguidas se compensan. La franja marca el periodo entre imágenes, no el día exacto.</p><p><b>Dos fechas.</b> Pon dos dedos sobre el gráfico (o arrastra el ratón por encima) y verás la diferencia entre las dos imágenes más cercanas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#parametres">Todos los parámetros →</a></p></div></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div><p class="g-fonts" data-fonts="s2"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+    <div class="grafic"><div class="cap-grafic"><h3>Superficie nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Qué muestra.</b> La superficie nevada (km²) con cada imagen Sentinel-2 de la temporada.</p><p><b>Cómo leerlo.</b> Cada punto es una imagen: toca uno para ver el perfil por altitudes de ese día. La línea solo une los puntos.</p><p><b>Atención.</b> Entre dos imágenes pueden pasar cosas que no se ven: una nevada y una fusión seguidas se compensan.</p><p><b>Dos fechas.</b> Pon dos dedos sobre el gráfico (o arrastra el ratón por encima) y verás la diferencia entre las dos imágenes más cercanas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#parametres">Todos los parámetros →</a></p></div></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div><p class="g-fonts" data-fonts="s2"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
     <div class="grafic"><div class="cap-grafic"><h3>Cota de nieve (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>Qué muestra.</b> La altitud a partir de la cual más de la mitad del terreno está nevado, calculada con cada imagen Sentinel-2 de la temporada.</p><p><b>Cómo leerlo.</b> Cuanto más abajo está la línea, más abajo llega la nieve. Los botones N, E, S y O muestran cada orientación: en las umbrías (norte) la cota suele ser más baja que en las solanas (sur).</p><p><b>Atención.</b> Solo aparece cuando hay suficiente nieve y la curva se ajusta bien (R² ≥ 0,7). La línea se suaviza un poco para que se lea mejor; si el valor medido es distinto, sale en el recuadro de cada punto. Los puntos vacíos de arriba del todo son días sin cota medible. Entre dos imágenes no se sabe qué ha pasado.</p><p><b>Dos fechas.</b> Pon dos dedos sobre el gráfico (o arrastra el ratón por encima) y verás la diferencia entre las dos imágenes más cercanas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div><div class="xips" data-xips></div></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>Todavía no hay datos de esta temporada.</span></div></div><p class="nota-cota" id="cota-nota" hidden>Punto vacío arriba del todo: ese día no se puede dar una cota de nieve. No significa que la nieve empiece a 3.400 m.</p><p class="g-fonts" data-fonts="s2 dem"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018</p></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Superficie nevada vs. otras temporadas</h3><div class="ajuda" id="aj-comp" hidden><p><b>Qué muestra.</b> La superficie nevada de la temporada (km²), día a día, comparada con las otras temporadas vistas por Sentinel-2.</p><p><b>Cómo leerlo.</b> La línea de color es esta temporada; la discontinua gris, la media; la franja gris va del mínimo al máximo de cada fecha. Si la línea de color está por encima de la media, hay más nieve de lo habitual.</p><p><b>Atención.</b> Sentinel-2 solo tiene temporadas desde 2017, así que «habitual» quiere decir «habitual en los últimos años». Para el largo plazo, mira Clima y tendencias (MODIS, desde 2000).</p><p>Si una temporada pasa más de 15 días sin ninguna imagen despejada, su línea es punteada: esos días no cuentan para la media ni para las franjas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-habitual">Más en el glosario →</a></p></div></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Desliza por encima de las temporadas para verlas en el gráfico</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Temporada para comparar"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p><p class="g-fonts" data-fonts="s2"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Superficie nevada vs. otras temporadas</h3><div class="ajuda" id="aj-comp" hidden><p><b>Qué muestra.</b> La superficie nevada de la temporada (km²), día a día, comparada con las otras temporadas vistas por Sentinel-2.</p><p><b>Cómo leerlo.</b> La línea de color es esta temporada; la discontinua gris, la media; la franja gris va del mínimo al máximo de cada fecha. Si la línea de color está por encima de la media, hay más nieve de lo habitual.</p><p><b>Atención.</b> Aquí solo hay temporadas desde 2017, así que «habitual» quiere decir «habitual en los últimos años».</p><p>Si una temporada pasa más de 15 días sin ninguna imagen despejada, su línea es punteada: esos días no cuentan para la media ni para las franjas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-habitual">Más en el glosario →</a></p></div></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Desliza por encima de las temporadas para verlas en el gráfico</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Temporada para comparar"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p><p class="g-fonts" data-fonts="s2"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% nevado por franja de altitud</h3><div class="ajuda" id="aj-perfil" hidden><p><b>Qué muestra.</b> Para un día concreto, qué porcentaje del terreno está nevado en cada franja de 100 m de altitud.</p><p><b>Cómo leerlo.</b> Las barras crecen con la altitud. Donde la barra pasa del 50 % está la cota de nieve. Los botones N, E, S y O separan las orientaciones.</p><p><b>Atención.</b> En las franjas bajas hay mucho bosque, que esconde parte de la nieve. En las franjas más altas hay poca superficie, y el % puede saltar mucho de un día a otro.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-franja">Más en el glosario →</a></p></div><label class="sel-dia">Día: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>El perfil de esta temporada todavía se está calculando.</span></div></div><p class="nota-grafic">Elige el día en el desplegable o toca un punto de los gráficos de temporada.</p><p class="g-fonts" data-fonts="s2 dem"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018</p></div>
   </div>
   <!-- Més context (plegat): rànquing, satèl·lit vs. estació i la neu des del 2000 (MODIS) -->
@@ -1003,13 +991,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=206" defer></script>
+<script src="comu.js?v=207" defer></script>
 <script src="origen.js?v=15" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=4', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=40', 'terreny.js?v=4', 'xema-mapa.js?v=34',
+window.scriptsDiferits = ['serie-s2.js?v=4', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=41', 'terreny.js?v=4', 'xema-mapa.js?v=34',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -1226,7 +1214,7 @@ quanScripts(function () {
     }
     AREA_TOTA_KM2 = areaDe(serie.dies, ZONA_TOTA) || AREA_TOTA_KM2;
     var selZ = document.getElementById('sel-zona');
-    (serie.zones || [ZONA_TOTA]).forEach(function (z) { selZ.add(new Option(netejaNom(z), z)); });
+    (serie.zones || [ZONA_TOTA]).forEach(function (z) { var o = new Option(netejaNom(z), z); if (z === ZONA_TOTA) { o.label = window.tradueix ? window.tradueix('Tota la regió') : 'Tota la regió'; } selZ.add(o); });
     var temporades = [];
     // El dia de la imatge de l'est, només amb les seves zones: en el total no hi compta (dades/serie.json no el porta)
     if (actual.est && actual.est.zones) { serie.dies.push({ data: actual.est.data, zones: actual.est.zones }); }
@@ -2686,7 +2674,10 @@ quanScripts(function () {
     pintaAbansAra(m, zona);
     posaDataMapa(actual.base ? actual.data : m.data, zona !== ZONA_TOTA ? netejaNom(zona) : '');
     pintaPeuEst(m);
-    document.getElementById('mapa-falta').hidden = !(window.partNoVista && window.partNoVista(actual, zona));   // el mapa no hi pinta res: es diu
+    // On no es veu el terreny, el mapa no hi pinta res: es diu, i quines zones són les que queden gairebé buides
+    var falta = document.getElementById('mapa-falta'), quines = document.getElementById('mapa-falta-zones'), tapades = zona !== ZONA_TOTA ? [] : Object.keys(actual.zones).filter(function (k) { return k !== ZONA_TOTA && actual.zones[k].pct_sense_dades > 50; });
+    falta.hidden = !(window.partNoVista && window.partNoVista(actual, zona));
+    quines.innerHTML = tapades.length ? '. <span>Zones amb menys de la meitat visible:</span> ' + tapades.map(function (k) { return '<span>' + netejaNom(k) + '</span>'; }).join(', ') : '';
     if (m.capes && m.limits && window.L) {
       document.getElementById('mapa-int').hidden = false;
       document.getElementById('mapa-enllac').hidden = true;
@@ -3041,40 +3032,25 @@ quanScripts(function () {
         window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
           if (!rs.length) { return; }
           rs.forEach(function (r) { limRegions.extend(r.actual.mapa.limits); }); limitaMobil();
-          var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data || sencer().est || window.partNoVista(r.actual); }), peu = document.getElementById('mapa-regions');
+          var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data || sencer().est || r.actual.est || window.partNoVista(r.actual); }), peu = document.getElementById('mapa-regions');
           peu.hidden = !altres.length;
-          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>' + (window.partNoVista(r.actual) ? ' (<span>una part no es veu</span>)' : ''); }).join(' · ');
+          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>' + (window.partNoVista(r.actual) ? ' (<span>una part no es veu</span>)' : r.actual.est ? ' (<span>a l\'est,</span> <span>' + dataLlarga(r.actual.est.data) + '</span>)' : ''); }).join(' · ');
         });
       };
       if (window.neuRegions && gj.features.some(function (f) { return f.properties.neu; })) { if (window.requestIdleCallback) { requestIdleCallback(posaNeu, { timeout: 2500 }); } else { setTimeout(posaNeu, 800); } }
       L.geoJSON(gj, { style: { className: 'regio-contorn' }, onEachFeature: function (f, capa) {
         var r = f.properties, cap = window.I18N ? I18N.idioma + '/' + r.href.replace('./', '') : r.href;   // a es/ i en/, la regió en el mateix idioma
-        // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió (o que el mapa sigui lluny: n'hi ha que no hi caben)
-        var entra = function () { return (r.retol === false && mapaL.getZoom() <= 9.5) || mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
+        // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi tota la regió (o que el mapa sigui lluny: n'hi ha que no hi caben)
+        var entra = function () { return mapaL.getZoom() <= 9.5 || mapaL.getBounds().contains(capa.getBounds()); };
         var sobre = function (si) { return function () { caixa.classList.toggle('regio-sobre', si && entra()); }; };
         capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(cap, document.baseURI).href; } });
         capa.on('mouseover', sobre(true)); capa.on('mouseout', sobre(false));
-        if (r.retol === false) {   // sense botó: amb ratolí, una etiqueta diu on porta
-          if (window.matchMedia('(hover: hover)').matches) {
-            capa.bindTooltip('<b>' + r.frase + '</b>', { sticky: true, className: 'tt-zona-caixa' });
-            capa.on('tooltipopen', function () { if (!entra()) { capa.closeTooltip(); } });
-          }
-          return;
-        }
-        var a = document.createElement('a');
-        a.href = cap; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase; if (r.punta) { a.style.setProperty('--punta', r.punta); }   // el nom accessible és el text que es veu
-        a.addEventListener('mouseenter', sobre(true)); a.addEventListener('mouseleave', sobre(false));
-        L.DomEvent.disableClickPropagation(a);
-        var boto = L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(mapaL);
-        // Si amb aquesta mida de mapa el lloc cau fora, o tan a la vora que el botó es tallaria o toparia amb els de dalt, el botó entra el que cal
-        var mida = mapaL.getSize(), ample = a.offsetWidth, lloc = mapaL.latLngToContainerPoint(r.punt);
-        if (ample && mida.x > ample + 20) {
-          var part = ample * (parseFloat(getComputedStyle(a).getPropertyValue('--punta')) || 50) / 100;
-          var dins = L.point(Math.max(part + 8, Math.min(mida.x - (ample - part) - 8, lloc.x)), Math.max(a.offsetHeight + 68, Math.min(mida.y - 34, lloc.y)));
-          if (!dins.equals(lloc)) { r.punt = mapaL.containerPointToLatLng(dins); boto.setLatLng(r.punt); }
+        if (window.matchMedia('(hover: hover)').matches) {   // amb ratolí, una etiqueta diu on porta
+          capa.bindTooltip('<b>' + r.frase + '</b>', { sticky: true, className: 'tt-zona-caixa' });
+          capa.on('tooltipopen', function () { if (!entra()) { capa.closeTooltip(); } });
         }
       } }).addTo(mapaL).bringToBack();
-      L.geoJSON(gj.linies || [], { interactive: false, style: function (f) { return { className: 'regio-linia' + (f.properties.retol ? '' : ' destaca') }; } }).addTo(mapaL);
+      L.geoJSON(gj.linies || [], { interactive: false, style: { className: 'regio-linia' } }).addTo(mapaL);
     }).catch(function () {});   // sense el contorn, queda el botó
     carrega('dades/zones.geojson').then(function (gj) {
       zonesGeo = gj;
@@ -3248,9 +3224,35 @@ quanScripts(function () {
     }
     p.appendChild(document.createTextNode((tit ? ' ' : '') + t.join(' ')));
     p.hidden = false;
+    encaixaTitular();
     // Els km² ja són a la frase: sota el mapa només es veuen si aquí no s'han pogut dir
     document.getElementById('resum-ara').classList.toggle('km-dalt', !!veredicte);
   }
+  // Al mòbil, el titular també va justificat, i si una paraula no hi cap per poc, les altres queden massa separades («Més neu de l'habitual
+  // per / l'època»). La lletra es fa una mica més petita, el mínim perquè cada línia que no sigui l'última quedi plena
+  var tela = null;
+  function encaixaTitular() {
+    var b = document.querySelector('#resposta-curta .rc-v');
+    if (!b) { return; }
+    b.style.fontSize = '';
+    var ample = b.clientWidth, cs = getComputedStyle(b), mida = parseFloat(cs.fontSize);
+    if (!ample || window.innerWidth > 600) { return; }
+    tela = tela || document.createElement('canvas').getContext('2d');
+    tela.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var junt = parseFloat(cs.letterSpacing) || 0, llarg = function (t) { return tela.measureText(t).width + junt * t.length; };
+    var mots = b.textContent.split(' ').map(llarg), espai = llarg(' '), millor = [0, 1];
+    for (var k = 1; k >= 0.8; k -= 0.01) {
+      var linia = 0, pitjor = 1;
+      mots.forEach(function (w) {   // com omple les línies el navegador amb la lletra a k vegades la mida
+        if (linia && (linia + espai + w) * k > ample) { pitjor = Math.min(pitjor, linia * k / ample); linia = w; } else { linia += (linia ? espai : 0) + w; }
+      });
+      if (pitjor > millor[0]) { millor = [pitjor, k]; }
+      if (pitjor >= 0.95) { break; }
+    }
+    if (millor[1] < 1) { b.style.fontSize = (mida * millor[1]).toFixed(2) + 'px'; }
+  }
+  window.addEventListener('resize', encaixaTitular);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(encaixaTitular); }
   function pintaResum(zona, z) {
     var caixa = document.getElementById('resum-ara');
     if (!caixa) { return; }

@@ -267,11 +267,19 @@
       // Zona amb una imatge més nova, que només cobreix l'est (scripts/est.py): la neu, el perfil i la data són els d'aquella
       var est = o.zona && actual && actual.est;
       if (est && est.zones[o.zona]) { actual = Object.assign({}, actual, { mapa: est.mapa, zones: est.zones }); o.data = est.data; }
-      // Mapa de la portada: en un punt d'una altra regió, la neu és la de la seva imatge (window.regionsNeu, comu.js neuRegions)
+      // En un punt d'una altra regió, la neu és la de la seva imatge (window.regionsNeu, comu.js neuRegions)
       if (!o.zona && window.regionsNeu) {
         o.regio = window.regionsNeu.filter(function (g) { return zonaDe({ features: [{ geometry: g.geometry, properties: g }] }, lat, lon); })[0] || null;
         if (o.regio) { actual = o.regio.actual; o.data = actual.mapa.data; }
       }
+      // El Pirineu català vist des d'una altra regió: si la zona del punt té una imatge més nova (l'est), és aquella
+      var estR = o.regio && actual.est;
+      return estR ? un(o.regio.href + 'dades/zones.geojson').then(function (z) {
+        if (estR.zones[zonaDe(z, lat, lon)]) { actual = Object.assign({}, actual, { mapa: estR.mapa }); o.data = estR.data; }
+        return acaba(o, rel, actual);
+      }) : acaba(o, rel, actual);
+    });
+    function acaba(o, rel, actual) {
       if (rel) {
         o.alt = Math.round(rel.alt);
         if (rel.pend != null) {
@@ -299,7 +307,7 @@
         if (!o.zona || (o.neu !== 'sense' && o.neu !== 'clapes')) { return o; }
         return bosc(lat, lon).then(function (b) { o.bosc = b; return o; });
       });
-    });
+    }
   }
 
   function html(o, op) {
@@ -313,7 +321,7 @@
         if (o.pmax >= 30) { t += '<div class="punt-pend-info"><span>Pendent de ' + nf(o.pmax) + '° a prop (30° o més). Per al perill d\'allaus:</span></div>' +
           // Qualsevol cosa sobre allaus remet a les fonts oficials (ICGC): el butlletí de perill i el Geoíndex d'allaus.
           // Una altra regió porta la seva font oficial (window.regioAllaus): les de l'ICGC només cobreixen Catalunya
-          '<div class="punt-pend-ref">' + ((o.regio && o.regio.allaus) || window.regioAllaus || '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí d\'allaus (BPA)</a> · <a href="' + window.URL_GEOINDEX + '" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a>') + '</div>'; }
+          '<div class="punt-pend-ref">' + ((o.regio ? o.regio.allaus : window.regioAllaus) || '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí d\'allaus (BPA)</a> · <a href="' + window.URL_GEOINDEX + '" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a>') + '</div>'; }
       }
     } else {
       t += '<div class="punt-rel"><span>Fora del relleu d\'alta muntanya (sense altitud)</span></div>';
