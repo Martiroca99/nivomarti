@@ -301,6 +301,14 @@ def revisa_coherencia():
                 probl.append(f'«{nom}»: la posició entre temporades d\'avui.json ({a["posicio"]}) no surt de serie.json')
     except Exception as e:
         probl.append(f'no es pot comprovar la posició entre temporades: {e}')
+    # Zones de l'est amb una imatge més nova (actual.est): el giny de la zona (avui.est) ha de dir la mateixa xifra i el mateix dia
+    try:
+        from serie_s2 import avui_est
+        if avui.get('data') == act.get('data') == ultim and avui.get('est') != avui_est(act, serie['dies']):
+            probl.append(f'avui.json i actual.json no diuen el mateix de les zones de l\'est ({(avui.get("est") or {}).get("data")} i '
+                         f'{(act.get("est") or {}).get("data")}): python scripts/avui_est.py')
+    except Exception as e:
+        probl.append(f'no es poden comprovar les zones de l\'est d\'avui.json: {e}')
     h = avui.get('habitual')
     if h is not None and not (0 <= h <= 500):
         probl.append(f'% de l\'habitual fora de rang: {h}')
