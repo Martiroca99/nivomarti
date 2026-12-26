@@ -7,7 +7,7 @@ El giny, el laboratori, el panell general i l'estat de les dades diuen la mateix
 
 Ús:  python .github/scripts/prova_est_web.py     (cal playwright)
 """
-import datetime as dt, functools, http.server, json, os, re, sys, threading
+import datetime as dt, functools, http.server, json, os, re, sys, threading, time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -79,7 +79,11 @@ def altres_pagines(br, B, ara, a):
         pg = obre(pre + 'com-funciona.html#estat-dades')
         pg.p.wait_for_function("() => ['neu', 'llocs'].every((k) => { const f = document.querySelector('[data-font=\"' + k + '\"]'); return f && /\\d/.test(f.textContent); })", timeout=60000)
         for k in ('neu', 'llocs'):
-            ok(dies_a(text(pg, '[data-font="%s"]' % k))[:2] == [VELL, NOU], l + ': l\'estat de les dades (%s) diu les dues imatges' % k, text(pg, '[data-font="%s"]' % k))
+            t, fins = '', time.time() + 15      # «Sentinel-2» ja porta una xifra: l'espera de dalt no vol dir que la fila tingui les dades
+            while dies_a(t)[:2] != [VELL, NOU] and time.time() < fins:
+                pg.p.wait_for_timeout(200)
+                t = text(pg, '[data-font="%s"]' % k)
+            ok(dies_a(t)[:2] == [VELL, NOU], l + ': l\'estat de les dades (%s) diu les dues imatges' % k, t)
         pg.ctx.close()
         ok(not errors, l + ': giny, laboratori, panell i estat sense errors de JavaScript', errors)
     # Sense imatge parcial, cap d'aquestes pàgines en parla
