@@ -114,13 +114,15 @@
       q.px = px;
       var l = q.lim, x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * px.w;
       var y = (mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * px.h;
-      var n = 0, cl = 0, nv = 0, fo = 0, tot = 0;
+      var n = 0, cl = 0, nv = 0, fo = 0, tot = 0, ple = -1;
       for (var j = -1; j <= 1; j++) {
         for (var i = -1; i <= 1; i++) {
           var X = Math.floor(x) + i, Y = Math.floor(y) + j; if (X < 0 || Y < 0 || X >= px.w || Y >= px.h) { continue; }
           var k = (Y * px.w + X) * 4, r = px.d[k], g = px.d[k + 1], b = px.d[k + 2], a = px.d[k + 3];
           tot++;
-          if (a > 40) {
+          // No es va veure i el mapa hi pinta la neu d'una imatge anterior (scripts/omple.py): el vermell diu quina, i el verd, per què
+          if (a > 40 && r >= 33 && r <= 81 && b > 210 && b < 222 && g > 74 && g < 90) { nv++; if (g > 82) { fo++; } if (!i && !j) { ple = Math.round((r - 36) / 6); } }
+          else if (a > 40) {
             if (b > r + 40) { if (r < 100) { n++; } else { cl++; } }
             else if (r > 150 && g > 120 && b < 140) { nv++; if (r < 225) { fo++; } }   // (200, 170, 120): on la imatge no arriba
           }
@@ -129,7 +131,7 @@
       if (!tot) { return null; }
       if (n / tot >= 0.45) { return 'neu'; }
       if ((n + cl) / tot >= 0.3) { return 'clapes'; }
-      if (nv / tot >= 0.45) { return fo > nv / 2 ? 'fora' : 'nuvol'; }
+      if (nv / tot >= 0.45) { return (fo > nv / 2 ? 'fora' : 'nuvol') + (ple >= 0 && (m.capes.omple || [])[ple] ? '+' + m.capes.omple[ple] : ''); }
       return 'sense';
     });
   }
@@ -266,16 +268,17 @@
       var o = { lat: lat, lon: lon, zona: zonaDe(r[1], lat, lon), data: actual && actual.mapa ? actual.mapa.data : actual && actual.data };
       // Zona amb una imatge més nova, que només cobreix l'est (scripts/est.py): la neu, el perfil i la data són els d'aquella
       var est = o.zona && actual && actual.est;
-      if (est && est.zones[o.zona]) { actual = Object.assign({}, actual, { mapa: est.mapa, zones: est.zones }); o.data = est.data; }
+      if (est && est.zones[o.zona]) { actual = Object.assign({}, actual, { mapa: est.mapa, zones: est.zones }); o.data = est.zones[o.zona].data || est.data; }
       // En un punt d'una altra regió, la neu és la de la seva imatge (window.regionsNeu, comu.js neuRegions)
       if (!o.zona && window.regionsNeu) {
         o.regio = window.regionsNeu.filter(function (g) { return zonaDe({ features: [{ geometry: g.geometry, properties: g }] }, lat, lon); })[0] || null;
         if (o.regio) { actual = o.regio.actual; o.data = actual.mapa.data; }
       }
-      // El Pirineu català vist des d'una altra regió: si la zona del punt té una imatge més nova (l'est), és aquella
+      // Si la zona del punt té una imatge més nova que la de la seva regió (l'est del Pirineu català, o parcials_regio.py), és aquella
       var estR = o.regio && actual.est;
       return estR ? un(o.regio.href + 'dades/zones.geojson').then(function (z) {
-        if (estR.zones[zonaDe(z, lat, lon)]) { actual = Object.assign({}, actual, { mapa: estR.mapa }); o.data = estR.data; }
+        var e = estR.zones[zonaDe(z, lat, lon)];
+        if (e) { actual = Object.assign({}, actual, { mapa: estR.mapa }); o.data = e.data || estR.data; }
         return acaba(o, rel, actual);
       }) : acaba(o, rel, actual);
     });
@@ -289,9 +292,11 @@
         }
       }
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
-      return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { 
+      return Promise.all([neu(actual, lat, lon), sol]).then(function (q) {
         // Fora de les zones la capa és buida perquè no s'hi ha mirat, no perquè no hi hagi neu: null = «Fora del mapa de neu»
-        o.neu = !o.zona && !o.regio && q[0] === 'sense' ? null : q[0];
+        var s = String(q[0] || '').split('+');   // «nuvol+2026-12-15»: no es veu, i la neu que hi pinta el mapa és la d'aquell dia
+        o.neu = !o.zona && !o.regio && s[0] === 'sense' ? null : s[0] || null;
+        if (s[1]) { o.vist = { data: s[1], neu: 'neu' }; }
         if (o.neu === 'fora') { o.neu = 'nuvol'; o.foraImatge = true; }   // tampoc no es veu, però no per un núvol
         if (q[1]) { o.sol = q[1].sol; }
         if (o.zona && o.alt != null) {
@@ -301,7 +306,7 @@
         // Una regió pot quedar a mitges fora de la passada. Si la capa no ho distingeix (mapa.fora_color), no se sap si era un núvol
         var fora = actual && actual.fora || {};
         o.potserFora = !(actual && actual.mapa && actual.mapa.fora_color) && (o.zona ? fora[o.zona] >= 1 : Object.keys(fora).length > 0);
-        if (o.zona && o.neu === 'nuvol') {
+        if (o.zona && o.neu === 'nuvol' && !o.vist) {
           return vist(lat, lon).catch(function () { return null; }).then(function (v) { if (v && v.data < o.data) { o.vist = v; } return o; });
         }
         if (!o.zona || (o.neu !== 'sense' && o.neu !== 'clapes')) { return o; }

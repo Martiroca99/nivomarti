@@ -78,6 +78,9 @@ jobs:
       - name: Zones de l'est amb una imatge més nova que la del total
         if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_est_web.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_est_web.py; }
+      - name: Regions amb zones de dies diferents i neu sota els núvols
+        if: matrix.part == 'gruix i foto'
+        run: pip install -q -c requirements.txt pillow && { python3 .github/scripts/prova_parcials_web.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_parcials_web.py; }; }
       - name: «Des d'ahir…» a la portada (canvis reals, cap canvi, sensors i fonts caigudes)
         if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_ahir.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_ahir.py; }
