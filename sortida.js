@@ -298,7 +298,7 @@
         '<text x="60" y="58" text-anchor="middle" class="m-pct">' + esc(e.pct) + '</text></svg><div><p class="m-frase">' + esc(e.frase) + '</p><p class="m-explica">' + esc(e.explica) + '</p></div></div>';
     }
     // Al mòbil: xifra sense valor o amb explicació llarga, tota la fila; les curtes, de dues en dues (com a la fitxa)
-    var xs = (e.xifres || []).map(function (x) { return !bpaVal && (x[3] === 'bpa' || /\bBPA\b/.test(x[0])) ? [x[0], 'Caducat', 'Consulta bpa.icgc.cat'] : x; });
+    var xs = (e.xifres || []).map(function (x) { return !bpaVal && String(x[1]).trim() !== '–' && (x[3] === 'bpa' || /\bBPA\b/.test(x[0])) ? [x[0], 'Caducat', 'Consulta bpa.icgc.cat'] : x; });
     var amples = xs.map(function (x) { return String(x[1]).trim() === '–' || String(x[2] || '').trim().length > 55; });
     var soles = amples.map(function (a, i) { return a ? -1 : i; }).filter(function (i) { return i >= 0; });
     if (soles.length % 2) { amples[soles[soles.length - 1]] = true; }
@@ -324,6 +324,13 @@
   function htmlBpa(e, val, desatEl) {
     var a = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>';
     if (!e.bpa) { return '<p><span>No s\'hi va desar cap butlletí d\'allaus. Consulta</span> ' + a + '.</p>'; }
+    // Fora de les zones de l'ICGC, o si el butlletí no va carregar, no se'n va desar cap: ni «Butlletí de l'ICGC desat» ni «va caducar»
+    if (!e.bpaFins) {
+      var c = document.createElement('div'); c.innerHTML = e.bpa;
+      if (!c.querySelector('.bpa-grau') && !Array.prototype.some.call(c.querySelectorAll('.num'), function (n) { return /\d/.test(n.textContent); })) {
+        return !c.querySelector('.ruta-bpa-z') && c.querySelector('a[href*="meteo.ad"]') ? c.innerHTML : '<p><span>No s\'hi va desar cap butlletí d\'allaus. Consulta</span> ' + a + '.</p>';
+      }
+    }
     if (!val) { return '<p><b>' + (e.bpaFins ? 'El butlletí desat va caducar ' + dEl('el', dataCat(e.bpaFins)) : 'El butlletí desat era ' + dEl('del', dataCat(desatEl)) + ' i ja no serveix') + '</b> · <span>Consulta el d\'avui a</span> ' + a + '.</p>'; }
     var d = document.createElement('div'); d.innerHTML = e.bpa;
     if (e.tipus === 'ruta') { d.querySelectorAll('p.peu:not(.ruta-bpa-fora)').forEach(function (p) { p.remove(); }); }   // hi deia «d'avui» i l'enllaç

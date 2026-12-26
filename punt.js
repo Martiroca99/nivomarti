@@ -313,7 +313,7 @@
         if (o.pmax >= 30) { t += '<div class="punt-pend-info"><span>Pendent de ' + nf(o.pmax) + '° a prop (30° o més). Per al perill d\'allaus:</span></div>' +
           // Qualsevol cosa sobre allaus remet a les fonts oficials (ICGC): el butlletí de perill i el Geoíndex d'allaus.
           // Una altra regió porta la seva font oficial (window.regioAllaus): les de l'ICGC només cobreixen Catalunya
-          '<div class="punt-pend-ref">' + ((o.regio && o.regio.allaus) || window.regioAllaus || '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí d\'allaus (BPA)</a> · <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a>') + '</div>'; }
+          '<div class="punt-pend-ref">' + ((o.regio && o.regio.allaus) || window.regioAllaus || '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí d\'allaus (BPA)</a> · <a href="' + window.URL_GEOINDEX + '" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a>') + '</div>'; }
       }
     } else {
       t += '<div class="punt-rel"><span>Fora del relleu d\'alta muntanya (sense altitud)</span></div>';

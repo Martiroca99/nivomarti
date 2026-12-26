@@ -42,6 +42,7 @@ Object.keys(real.temporades).map(Number).forEach((any) => {
 assert(quants > 0, 'cap dia');
 
 // ---------- Càmera del vol ----------
+globalThis.window = globalThis.window || { URL_GEOINDEX: 'https://www.icgc.cat/geoindex' };   // el posa comu.js
 const { cami, altura, durada, FRACCIONS } = await import(path.join(arrel, 'neu3d-moviment.js'));
 const PAS = 25, punt = (x, y, alt) => ({ lat: 42.4 + y / 110574, lon: 2.1 + x / (111320 * Math.cos(42.4 * Math.PI / 180)), alt });
 // Una muntanya de mentida: carenes i valls de 700 m de desnivell cada 3 km

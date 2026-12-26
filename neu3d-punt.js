@@ -2,7 +2,7 @@
 // Una sola veritat: l'altitud, l'orientació i la neu són les de la fitxa del punt dels mapes 2D (Punt.info, punt.js), i el gruix,
 // el del píxel que pinta el mapa «Gruix de neu» (Gruix.imatge().punt, gruix.js). Aquí no es calcula res: només s'escriu.
 // El pendent no hi surt expressament: al costat del gruix, un número petit es podria llegir com «per aquí es pot passar».
-const BPA = 'https://bpa.icgc.cat/', GEO = 'https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus';
+const BPA = 'https://bpa.icgc.cat/', GEO = window.URL_GEOINDEX;
 const TXT = {
   ca: { cara: { N: 'Cara nord', NE: 'Cara nord-est', E: 'Cara est', SE: 'Cara sud-est', S: 'Cara sud', SO: 'Cara sud-oest', O: 'Cara oest', NO: 'Cara nord-oest' }, pla: 'Terreny pla', senseAlt: 'Sense altitud', punt: 'Punt del mapa',
     neu: 'El satèl·lit hi veu', estat: { neu: 'Neu', clapes: 'Clapes', sense: 'Sense neu', nuvol: 'No es veu: núvol', nuvolFora: 'No es veu: núvol o fora de la imatge', passada: 'La imatge no hi arriba', falla: 'Ara no es pot llegir' }, fora: 'Fora de l\'àrea que analitzem', mira: 'Mirant la neu…', setm: 'mapa setmanal',
@@ -54,7 +54,7 @@ export function creaPunt(c) {
   let torn = 0, pop = null, marca = null, codi = null, regions = null;
   // punt.js es baixa amb el primer toc
   const carregaPunt = () => codi || (codi = window.Punt ? Promise.resolve() : new Promise((ok, ko) => {
-    const s = document.createElement('script'); s.src = 'punt.js?v=39'; s.onload = ok; s.onerror = ko; document.head.append(s);
+    const s = document.createElement('script'); s.src = 'punt.js?v=40'; s.onload = ok; s.onerror = ko; document.head.append(s);
   }).catch((e) => { codi = null; throw e; }));
   // Les altres regions (Andorra, Aragó, Catalunya Nord i Arieja), com als mapes 2D (comu.js, neuRegions): només si el punt no és al Pirineu català
   const carregaRegions = () => regions || (regions = c.json('dades/regions.geojson').then((gj) => Promise.all(gj.features.filter((f) => f.properties.neu).map((f) => {

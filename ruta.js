@@ -769,7 +769,7 @@
   function pintaTrams(r) {
     // Mai un «✓»: que el relleu de 30 m no marqui cap tram no vol dir que la ruta sigui segura
     var falta = r.senseRel > 0 ? '<p><b>No hi ha dades de pendent en ' + km(Math.max(10, r.senseRel)) + '\u00a0km de la ruta: no se sap si hi ha terreny de 30° o més.</b></p>' : '';
-    var fonts = '<p><span>Per al perill d\'allaus:</span> ' + A_BPA + 'Butlletí d\'allaus (BPA)</a> · <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a></p>';
+    var fonts = '<p><span>Per al perill d\'allaus:</span> ' + A_BPA + 'Butlletí d\'allaus (BPA)</a> · <a href="' + window.URL_GEOINDEX + '" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a></p>';
     var el = $('ruta-trams'), curts = r.m.some(function (p) { return p.pmax >= 30; });
     if (!r.trams.length) {
       el.innerHTML = '<h4>Trams per terreny d\'allaus (30° o més)</h4>' + falta +
@@ -786,11 +786,13 @@
     }).join('') + '</ol><p class="peu">Es compta el pendent de la ruta i el dels 60\u00a0m del voltant: una allau pot venir del vessant de sobre. El relleu és de 30\u00a0m: les canals estretes i les cornises no hi surten.</p>' + fonts;
   }
 
+  // Fora de les zones de l'ICGC, cada territori té el seu butlletí oficial (també a muntanya.js i full-sortida.html)
+  var BPA_VEINS = '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Andorra (meteo.ad)</a> · <a href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">França (Météo-France)</a> · <a href="https://www.aemet.es/es/eltiempo/prediccion/montana/boletin_peligro_aludes" target="_blank" rel="noopener">Aragó (AEMET)</a>';
   function pintaBpa(r) {
     var el = $('ruta-bpa'), dia = Bpa.avui(), enllac = '<p class="peu">' + A_BPA + 'Butlletí complet a bpa.icgc.cat →</a></p>';
     if (!r.zones.length) {
       el.innerHTML = zones ? '<p><span>Aquesta ruta queda fora de les zones del butlletí de l\'ICGC. Consulta el butlletí oficial del territori per on passes:</span> ' +
-        '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Andorra (meteo.ad)</a> · <a href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">França (Météo-France)</a></p>'
+        BPA_VEINS + '</p>'
         : '<p>No s\'ha pogut saber a quines zones del butlletí cau la ruta.</p>' + enllac;
       return;
     }
@@ -810,7 +812,7 @@
         var probs = z ? (z.problems || []).map(function (p) { return esc(p.tipus_situacio); }).join(', ') : '';
         return '<div class="ruta-bpa-z"><span class="num" style="background:' + (g ? GRAUS[g][1] : '#cfd6e0') + ';color:' + (g === 5 ? '#fff' : '#111') + '">' + (g || '–') + '</span>' +
           '<span><b>' + esc(nom) + '</b><br><span>' + (g ? 'Perill ' + GRAUS[g][0].toLowerCase() : z ? 'Sense grau' : b && b.motiu ? '<span translate="no">' + esc(b.motiu) + '</span>' : b && b.length ? 'Aquesta zona no surt al butlletí d\'avui' : 'No s\'ha pogut carregar el butlletí') + '</span>' + (probs ? ' · <span>' + probs + '</span>' : '') + (Bpa.frase(z) ? '<br><small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
-      }).join('') + (r.foraZona >= 100 ? '<p class="peu ruta-bpa-fora">' + km(r.foraZona) + '\u00a0km de la ruta són fora de les zones d\'allaus que cobreix el web.</p>' : '') +
+      }).join('') + (r.foraZona >= 100 ? '<p class="peu ruta-bpa-fora">' + km(r.foraZona) + '\u00a0km de la ruta són fora de les zones del butlletí de l\'ICGC, i el grau de sobre no hi val. <span>Butlletins oficials dels territoris veïns:</span> ' + BPA_VEINS + '</p>' : '') +
         (hiHa ? '<p class="peu"><span>Perill d\'allaus d\'avui a les zones per on passa la ruta.</span> <span translate="no">' + esc(Bpa.emissio(r.zones.map(function (nom) { return perClau[norm(nom).slice(0, 8)]; }))) + '</span></p>' : '') + enllac;
     });
   }

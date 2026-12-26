@@ -85,6 +85,13 @@ e = {'enviats': {}, 'bpa': {'data': '2026-12-21', 'grau': 3, 'abans': 2}}       
 mira('avís: l\'estat antic no fa repetir l\'avís', avisa(PER_DIA, '2026-12-21', e), [])
 
 
+# El Geoíndex de l'ICGC, en la llengua de cada pàgina: les traduïdes no poden enviar a la pàgina en català
+GEO_CA = '/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex'
+mira('Geoíndex: cap pàgina en castellà o anglès enllaça amb la catalana', [os.path.relpath(os.path.join(d, f), ARREL) for i in ('es', 'en') for d, _, fs in os.walk(os.path.join(ARREL, i))
+     for f in fs if f.endswith('.html') and GEO_CA in open(os.path.join(d, f), encoding='utf-8').read()][:5], [])
+mira('Geoíndex: els scripts fan servir window.URL_GEOINDEX', [f for f in sorted(os.listdir(ARREL)) if f.endswith('.js') and f != 'comu.js' and GEO_CA in open(os.path.join(ARREL, f), encoding='utf-8').read()], [])
+
+
 # ---------- 2. Pàgines ----------
 class Silenci(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -190,6 +197,71 @@ with sync_playwright() as pw:
         return obre('offline.html', b, dia, '() => true', 'body', fes=fes)
     mira('full de sortida: segon dia, grau 3', full(PER_DIA, '2026-12-21'), te('3', 'per dilluns', EMES))
     mira('full de sortida: butlletí caducat', full(PER_DIA, '2026-12-23'), lambda v: 'va caducar el 21 de desembre' in v and 'arcat' not in v and 'emès' not in v)
+
+    # Fora de les zones de l'ICGC: el butlletí oficial de cada territori, i cap grau (ni cap «butlletí de l'ICGC desat»)
+    def full_fora(zones, fora, idioma='ca'):
+        d = {'v': 1, 'nom': 'Prova', 'data': '2026-12-15', 'dist': 2000, 'puja': 300, 'baixa': 0, 'min': 1900, 'max': 2200, 'neu': 1, 'clapes': 0, 'sense': 0,
+             'nuvol': 0, 'fora': 0, 'dret': 0, 'dretNeu': 0, 'zones': zones, 'foraZona': fora, 'calca': None, 'trams': [], 'pend': None, 'mapa': None,
+             'm': [[42.70 + i * .001, .95, 1900 + 10 * i, 0, 10, 60 * i] for i in range(30)]}
+
+        def fes(ctx, p):
+            p.evaluate("d => localStorage.setItem('full-sortida', d)", json.dumps(d))
+            p.goto(BASE + 'full-sortida.html?idioma=' + idioma, wait_until='load')
+            p.wait_for_selector('#bpa .bpa-z, #bpa .cap-tram', timeout=15000)
+            return text(p, '#bpa')
+        return obre('offline.html', PER_DIA, '2026-12-21', '() => true', 'body', fes=fes)
+    mira('full de sortida: tram fora de les zones', full_fora([CURT['aran']], 1040), te('1,04 km', 'el grau no hi val', 'meteo.ad', 'Météo-France', 'AEMET (Aragó)'))
+    mira('full de sortida en anglès: tram fora', full_fora([CURT['aran']], 1040, 'en'), te('the level does not apply there', 'AEMET (Aragon)'))
+    mira('full de sortida: tota la ruta fora', full_fora([], 2000), lambda v: 'AEMET (Aragó)' in v and 'arcat' not in v)
+
+    def gpx(*punts):
+        return {'name': 'prova.gpx', 'mimeType': 'application/gpx+xml', 'buffer': ('<?xml version="1.0"?><gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Prova</name><trkseg>'
+                + ''.join('<trkpt lat="%.5f" lon="%.5f"/>' % p for p in punts) + '</trkseg></trk></gpx>').encode()}
+    recta = lambda a, b, n=40: [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
+
+    def importa(*punts):
+        def fes(ctx, p):
+            p.set_input_files('#ruta-fitxer', gpx(*punts))
+            p.wait_for_function("() => /meteo\\.ad/.test(document.getElementById('ruta-bpa').innerHTML)", timeout=25000)
+            p.set_viewport_size({'width': 320, 'height': 700})     # amb la pantalla més estreta, el paràgraf passa de 3 línies
+            p.evaluate("() => document.getElementById('ruta-trams').scrollIntoView()")
+            p.wait_for_timeout(1500)
+            enllacos = p.evaluate("() => [...document.querySelectorAll('#ruta-bpa a')].map(a => a.textContent + '=' + a.href).join(' ')")
+            # Només la classe del mateix paràgraf: el del costat (la data del butlletí) sí que es pot plegar si no hi cap
+            plec = p.evaluate("() => [...document.querySelectorAll('#ruta-trams p.peu, .ruta-bpa-fora')].map(e => e.className + ' ' + e.textContent).join(' | ')")
+            return p.locator('#ruta-bpa').text_content() + ' ## ' + enllacos + ' ## ' + plec
+        return fes
+    AEMET = 'https://www.aemet.es/es/eltiempo/prediccion/montana/boletin_peligro_aludes'
+    ULLDETER, FRANCA = (42.4200, 2.2330), (42.4550, 2.2450)
+    ENTRADA = '() => window.Bpa && document.getElementById("ruta-fitxer")'
+    for idi, frase in (('', 'el grau de sobre no hi val'), ('es/', 'el grado de arriba no vale allí'), ('en/', 'the level above does not apply there')):
+        r = obre(idi + 'muntanya.html', PER_HORA, '2026-01-18', ENTRADA, '#ruta-bpa', fes=importa(*recta(ULLDETER, FRANCA)))
+        mira('planificador (%s): ruta que passa a França' % (idi or 'ca'), r, te(frase, 'AEMET', AEMET, 'meteofrance.com'))
+        mira('planificador (%s): el límit del relleu i l\'avís de fora de zona no queden plegats' % (idi or 'ca'), r.split(' ## ')[-1],
+             lambda v: re.search('una allau pot venir|un alud puede venir|an avalanche can come', v) and 'pl-tallat' not in v)
+    mira('planificador: ruta tota a França', obre('muntanya.html', PER_HORA, '2026-01-18', ENTRADA, '#ruta-bpa', fes=importa(*recta((42.4700, 2.2450), (42.4900, 2.2500)))),
+         lambda v: 'queda fora de les zones del butlletí' in v and AEMET in v and 'fort' not in v)
+    mira('fitxa: lloc de l\'Aragó, sense grau i amb la font d\'allà', obre('muntanya.html#punt=42.6320,0.6500', PER_DIA, '2026-12-21', FITXA[0].replace('/bpa/', '/BPA/'), '#f-bpa',
+         fes=lambda ctx, p: p.locator('#f-bpa').inner_html()), te('no en donem cap grau', AEMET, 'Aragó (AEMET)'))
+
+    # Sortida desada: si no se'n va desar cap butlletí, no es diu que n'hi ha un de l'ICGC desat ni que ha caducat
+    def desada(html, fins, dia='2026-12-21'):
+        e = {'v': 2, 'id': 'prova', 'tipus': 'ruta', 'nom': 'Prova', 'desat': '2026-12-21T08:00:00Z', 'bpaFins': fins, 'bbox': [[42.4, 2.2], [42.5, 2.3]], 'mapa': None,
+             'punts': [[42.42, 2.23, 2200, 1, 10, 0], [42.45, 2.24, 2400, 1, 10, 3400]], 'calca': None, 'recta': 0, 'trams': [], 'avisos': [], 'xifres': [], 'tramsHtml': '', 'bpa': html}
+
+        def fes(ctx, p):
+            p.evaluate("d => localStorage.setItem('sortides', d)", json.dumps([e]))
+            p.goto(BASE + 'sortida.html#prova', wait_until='load')
+            p.wait_for_selector('.ruta-bpa', state='attached', timeout=15000)
+            return p.locator('.ruta-bpa').first.text_content()
+        return obre('offline.html', PER_DIA, dia, '() => true', 'body', fes=fes)
+    FORA = '<p><span>Aquesta ruta queda fora de les zones del butlletí de l\'ICGC.</span> <a href="https://www.meteo.ad/estatneu">Andorra (meteo.ad)</a></p>'
+    zona = lambda g: '<div class="ruta-bpa-z"><span class="num">%s</span><span><b>Ter-Freser</b></span></div>' % g
+    for dia in ('2026-12-21', '2026-12-24'):
+        mira('sortida desada fora de les zones (%s)' % dia, desada(FORA, None, dia), lambda v: 'fora de les zones' in v and 'desat' not in v and 'caduc' not in v)
+    mira('sortida desada sense butlletí', desada(zona('–'), None), lambda v: 'No s\'hi va desar cap butlletí' in v and 'ICGC desat' not in v)
+    mira('sortida desada amb butlletí', desada(zona('3'), '2026-12-22'), te('3', 'Butlletí de l\'ICGC desat', 'vàlid fins'))
+    mira('sortida desada, butlletí caducat', desada(zona('3'), '2026-12-22', '2026-12-24'), lambda v: 'va caducar' in v and 'Ter-Freser' not in v)
 
     # ---------- 3. sw.js: un avís només pot obrir pàgines nostres ----------
     p = br.new_page()
