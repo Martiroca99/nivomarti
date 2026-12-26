@@ -25,6 +25,7 @@
       km: function (k, n) { return k > 0 && k < 1 ? "menys d'1" + NB + 'km²' : n(k) + NB + 'km²'; },
       sup: function (o, n, e, k) {
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': el màxim va ser de *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
+        if (o.cec) { return maj(e(o.data)) + ' no es veia el *' + n(o.cec) + NB + '%* de la zona: els *' + k(o.km) + '* de neu són una estimació i no es comparen amb els altres dies.'; }
         var t = maj(e(o.data)) + (o.km > 0 ? ' hi havia *' + k(o.km) + '* de neu' : ' *no hi havia neu*');
         if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', gairebé la mateixa que ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' menys' : ' més') + '* que ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' És el màxim de la temporada fins ara.' : '') : ' El màxim de la temporada, fins ara: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
@@ -32,6 +33,7 @@
       cota: function (o, n, e) {
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': la cota més baixa va ser ' + (o.min.baix ? 'de *1.000' + NB + 'm o menys*' : 'cap als *' + n(o.min.cota) + NB + 'm*') + ', ' + e(o.min.data, true) + '.'; }
         var alt = function (c) { return c.baix ? '1.000' + NB + 'm o menys' : n(c.cota) + NB + 'm'; };
+        if (o.cec) { return maj(e(o.data)) + ' no es veia el *' + n(o.cec) + NB + '%* de la zona: ' + (o.motiu ? 'amb el terreny que es veia no es pot dir cap cota de neu.' : 'la cota de neu, *' + alt(o) + '*, és només la del terreny que es veia.'); }
         if (!o.motiu) { return maj(e(o.data)) + (o.baix ? ', la neu cobria més de la meitat del terreny *ja des dels 1.000' + NB + 'm*.' : ', la neu cobria més de la meitat del terreny a partir dels *' + n(o.cota) + NB + 'm*.'); }
         return maj(e(o.data)) + ' *no hi havia cota de neu*: ' + { gairebe: 'gairebé no hi havia neu', mai: 'la neu no cobria la meitat del terreny a cap altitud', clapes: 'la neu només cobria la meitat del terreny en algunes altituds' }[o.motiu] + '.' +
           (o.ultima ? " L'última que es va poder mesurar: " + alt(o.ultima) + ', ' + e(o.ultima.data) + '.' : '');
@@ -56,6 +58,7 @@
       km: function (k, n) { return k > 0 && k < 1 ? 'menos de 1' + NB + 'km²' : n(k) + NB + 'km²'; },
       sup: function (o, n, e, k) {
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': el máximo fue de *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
+        if (o.cec) { return maj(e(o.data)) + ' no se veía el *' + n(o.cec) + NB + '%* de la zona: los *' + k(o.km) + '* de nieve son una estimación y no se comparan con los otros días.'; }
         var t = maj(e(o.data)) + (o.km > 0 ? ' había *' + k(o.km) + '* de nieve' : ' *no había nieve*');
         if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', casi la misma que ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' menos' : ' más') + '* que ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' Es el máximo de la temporada hasta ahora.' : '') : ' El máximo de la temporada, hasta ahora: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
@@ -63,6 +66,7 @@
       cota: function (o, n, e) {
         if (!o.enCurs) { return 'Temporada ' + o.temp + ': la cota más baja estuvo ' + (o.min.baix ? 'a *1.000' + NB + 'm o menos*' : 'hacia los *' + n(o.min.cota) + NB + 'm*') + ', ' + e(o.min.data, true) + '.'; }
         var alt = function (c) { return c.baix ? '1.000' + NB + 'm o menos' : n(c.cota) + NB + 'm'; };
+        if (o.cec) { return maj(e(o.data)) + ' no se veía el *' + n(o.cec) + NB + '%* de la zona: ' + (o.motiu ? 'con el terreno que se veía no se puede dar ninguna cota de nieve.' : 'la cota de nieve, *' + alt(o) + '*, es solo la del terreno que se veía.'); }
         if (!o.motiu) { return maj(e(o.data)) + (o.baix ? ', la nieve cubría más de la mitad del terreno *ya desde los 1.000' + NB + 'm*.' : ', la nieve cubría más de la mitad del terreno a partir de los *' + n(o.cota) + NB + 'm*.'); }
         return maj(e(o.data)) + ' *no había cota de nieve*: ' + { gairebe: 'casi no había nieve', mai: 'la nieve no cubría la mitad del terreno a ninguna altitud', clapes: 'la nieve solo cubría la mitad del terreno en algunas altitudes' }[o.motiu] + '.' +
           (o.ultima ? ' La última que se pudo medir: ' + alt(o.ultima) + ', ' + e(o.ultima.data) + '.' : '');
@@ -87,6 +91,7 @@
       km: function (k, n) { return k > 0 && k < 1 ? 'less than 1' + NB + 'km²' : n(k) + NB + 'km²'; },
       sup: function (o, n, e, k) {
         if (!o.enCurs) { return 'Season ' + o.temp + ': the maximum was *' + k(o.max.km) + '*, ' + e(o.max.data, true) + '.'; }
+        if (o.cec) { return maj(e(o.data)) + ' *' + n(o.cec) + NB + '%* of the zone could not be seen: the *' + k(o.km) + '* of snow are an estimate and are not compared with the other days.'; }
         var t = maj(e(o.data)) + (o.km > 0 ? ' there were *' + k(o.km) + '* of snow' : ' *there was no snow*');
         if (o.ant) { var v = dif(o.km, o.ant.km); t += !v ? ', almost the same as ' + e(o.ant.data) : ', *' + k(Math.abs(v)) + (v < 0 ? ' less' : ' more') + '* than ' + e(o.ant.data); }
         return t + '.' + (o.max.data === o.data ? (o.km > 0 ? ' This is the season maximum so far.' : '') : ' Season maximum so far: ' + k(o.max.km) + ', ' + e(o.max.data) + '.');
@@ -94,6 +99,7 @@
       cota: function (o, n, e) {
         if (!o.enCurs) { return 'Season ' + o.temp + ': the lowest snow line was ' + (o.min.baix ? 'at *' + n(1000) + NB + 'm or below*' : 'around *' + n(o.min.cota) + NB + 'm*') + ', ' + e(o.min.data, true) + '.'; }
         var alt = function (c) { return c.baix ? n(1000) + NB + 'm or below' : n(c.cota) + NB + 'm'; };
+        if (o.cec) { return maj(e(o.data)) + ' *' + n(o.cec) + NB + '%* of the zone could not be seen: ' + (o.motiu ? 'the ground that was visible gives no snow line.' : 'the snow line, *' + alt(o) + '*, is only that of the ground that was visible.'); }
         if (!o.motiu) { return maj(e(o.data)) + (o.baix ? ', snow covered more than half of the terrain *from ' + n(1000) + NB + 'm upwards*.' : ', snow covered more than half of the terrain above *' + n(o.cota) + NB + 'm*.'); }
         return maj(e(o.data)) + ' *there was no snow line*: ' + { gairebe: 'there was almost no snow', mai: 'snow did not cover half of the terrain at any altitude', clapes: 'snow covered half of the terrain only at some altitudes' }[o.motiu] + '.' +
           (o.ultima ? ' The last one that could be measured: ' + alt(o.ultima) + ', ' + e(o.ultima.data) + '.' : '');
