@@ -4,7 +4,7 @@ name: Prova de fum (errors JS i 404)
 # del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_ahir.py', '.github/scripts/prova_est_web.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_planificador.py', '.github/scripts/prova_zoom_neu.py', '.github/scripts/prova_foto_dia.py', 'img/foto-dia/llista.json', '.github/scripts/prova_revisio.py', '.github/scripts/prova_gruix_punt.py', '.github/scripts/prova_viirs.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', '.github/scripts/prova_parts.py', 'scripts/avisos.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_ahir.py', '.github/scripts/prova_est_web.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_planificador.py', '.github/scripts/prova_zoom_neu.py', '.github/scripts/prova_canvi_pagina.py', '.github/scripts/prova_foto_dia.py', 'img/foto-dia/llista.json', '.github/scripts/prova_revisio.py', '.github/scripts/prova_gruix_punt.py', '.github/scripts/prova_viirs.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', '.github/scripts/prova_parts.py', 'scripts/avisos.py', '.github/workflows/fum.yml']
   workflow_call:          # publica.yml la passa abans de cada publicació, sobre el commit que es publicarà
     inputs:
       ref:
@@ -99,6 +99,9 @@ jobs:
       - name: Zoom al mapa (la neu no balla ni desapareix)
         if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_zoom_neu.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_zoom_neu.py; }
+      - name: Canvi de pàgina al mòbil (sense vel blanc ni salts, pestanya marcada a l'instant)
+        if: matrix.part == 'mòbil i retorn'
+        run: python3 .github/scripts/prova_canvi_pagina.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_canvi_pagina.py; }
       - name: Foto del satèl·lit (tot el Pirineu, les dates i la neu que s'amaga i torna)
         if: matrix.part == 'gruix i foto'
         run: pip install -q -c requirements.txt numpy && { python3 .github/scripts/prova_foto_dia.py --web || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_foto_dia.py --web; }; }

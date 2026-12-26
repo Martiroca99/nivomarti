@@ -2385,24 +2385,26 @@ td.estat-buit { display: table-cell; }
 
 /* ===== Web de 10: fluïdesa ===== */
 /* 1. Transicions entre pàgines (navegadors amb View Transitions entre documents: Chrome, Edge, Safari 18.2+).
-   La capçalera amb les muntanyes es queda quieta i el contingut entra amb un fos suau. Els altres navegadors, igual que abans. */
+   La capçalera amb les muntanyes es queda quieta i el contingut nou surt a sobre del vell. Els altres navegadors, igual que abans. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   /* La capçalera canvia de cop (el cel i les muntanyes són iguals a totes les pàgines; així els dos títols no es
-     barregen mai l'un sobre l'altre). El fons de muntanyes de la pàgina tampoc es mou. */
+     barregen mai l'un sobre l'altre).
+     Cap altre element de darrere no ha de tenir nom (view-transition-name): el navegador el pintaria a SOBRE del contingut
+     mentre dura la transició. Passava amb el fons de muntanyes (body::before): la pàgina es quedava blanquinosa mig segon o més. */
   header { view-transition-name: capcalera; }
-  body::before { view-transition-name: fons-pagina; }
-  ::view-transition-group(capcalera), ::view-transition-group(fons-pagina),
-  ::view-transition-old(capcalera), ::view-transition-new(capcalera),
-  ::view-transition-old(fons-pagina), ::view-transition-new(fons-pagina) { animation: none; }
-  ::view-transition-old(capcalera), ::view-transition-old(fons-pagina) { opacity: 0; }
-  /* El contingut fa un «fos a través», com les apps natives: el vell marxa ràpid i el nou entra just darrere
-     amb un lleuger desplaçament. Total ~0,28 s: prou per notar-lo, mai prou per fer esperar. */
-  ::view-transition-old(root) { animation: vt-surt .1s cubic-bezier(.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: vt-entra .22s .06s cubic-bezier(0, 0, .2, 1) both; }
+  ::view-transition-group(capcalera), ::view-transition-old(capcalera), ::view-transition-new(capcalera) { animation: none; }
+  ::view-transition-old(capcalera) { opacity: 0; }
+  /* El contingut nou s'encén sobre el vell, que no s'apaga: si l'ordinador va carregat no queda mai la pàgina a mig esvair */
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: vt-entra .16s cubic-bezier(0, 0, .2, 1) both; }
+  /* Al mòbil, com a les apps: la pàgina nova surt de cop i sencera (la mateixa condició que l'app a comu.js) */
+  @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+    ::view-transition-old(root) { opacity: 0; }
+    ::view-transition-new(root) { animation: none; }
+  }
 }
-@keyframes vt-surt { to { opacity: 0; } }
-@keyframes vt-entra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes vt-entra { from { opacity: 0; } }
 /* 2. Barres que s'omplen quan apareixen (comu.js posa .vista); sense JS o amb «reduir moviment», plenes de seguida */
 html.anima-barres .omple .ple { transition: width 1.1s cubic-bezier(.2, .8, .2, 1) .15s; }
 html.anima-barres .omple .franja { transition: opacity .6s ease .9s; }
@@ -2419,6 +2421,8 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .mapa-neu.espera .mapa-int { animation: none; } }
 /* Vista prèvia de la capa de neu (blanca) mentre es carrega el mapa: fons fosc com l'ortofoto perquè la neu es vegi */
 .mapa-neu.espera .mapa-int:has(.mapa-previa) { background: #2f3a33; animation: none; }
+/* Entre que arriben les dades i es crea el mapa, el fons es queda fosc: si no, feia un parpelleig gris clar darrere la neu */
+.mapa-int:not(.leaflet-container):has(.mapa-previa) { background: #2f3a33; }
 .mapa-int { position: relative; }
 .mapa-int .mapa-previa { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; pointer-events: none; z-index: 500; transition: opacity .4s; }
 .mapa-int .mapa-previa.fora { opacity: 0; }
@@ -3565,7 +3569,7 @@ html.app-mobil .barra-app { gap: 0; margin: 0; grid-template-columns: repeat(5, 
 @media (max-height: 500px) and (orientation: landscape) { html.app-mobil:has(.tria-clima) { scroll-padding-top: 56px; } }
 /* Portada (comu.js amb defer): el menú de dalt s'amaga i es reserva lloc per a la barra des del primer dibuix, sense salts */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
-  html.js header nav .pagines { display: none; }
+  html.js header nav :is(.pagines, .et-seccions) { display: none; }
   html.js body:has(header nav .pagines) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 }
 /* Alt contrast de Windows (colors forçats) */
@@ -3585,7 +3589,7 @@ html.app-mobil .barra-app { gap: 0; margin: 0; grid-template-columns: repeat(5, 
 
 /* App al mòbil: la fila de pàgines de la capçalera s'amaga des del primer pintat (abans saltava quan arribava comu.js) */
 @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
-  html.js header nav .pagines { display: none; }
+  html.js header nav :is(.pagines, .et-seccions) { display: none; }
   html.js header { padding-top: calc(18px + env(safe-area-inset-top)); }
 }
 /* QA mòbil: la barra de pestanyes d'eines (A la muntanya) no hi cap sencera i l'última pestanya quedava tallada en sec:
@@ -3896,7 +3900,9 @@ html.cr-obert, html.cr-obert body { overflow: hidden; }
 .cr-n { font-weight: 600; font-size: 1rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-n mark { color: inherit; background: none; font-weight: 800; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--neu) 55%, transparent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .cr-m { font-size: .82rem; color: var(--suau); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cr-pct { flex: none; display: inline-flex; align-items: center; gap: 7px; font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--xifra); }
+.cr-pct { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: .86rem; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--xifra); }
+.cr-px { display: inline-flex; align-items: center; gap: 7px; }
+.cr-dia { font-size: .78rem; font-weight: 400; color: var(--suau); }
 .cr-pct i { width: 34px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--neu) 16%, transparent); position: relative; overflow: hidden; }
 .cr-pct i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: var(--neu); }
 .cr-buit { padding: 28px 18px 30px; text-align: center; color: var(--suau); }
@@ -4816,6 +4822,14 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
   #estat .barra.barra-mapa > .boto-gruix:not([hidden]), #estat .regions summary { display: flex; justify-content: center; width: 100%; min-height: 44px; padding-inline: 8px; font-size: .92rem; white-space: nowrap; }
   #estat .regions-menu { left: auto; right: 0; }
 }
+/* Mòbil girat i tauleta dreta: el títol i, a sota, els tres controls en una fila («Altres regions» quedava tot sol en una altra) */
+@media (min-width: 601px) and (max-width: 960px) {
+  #estat .barra.barra-mapa { display: flex; flex-wrap: nowrap; gap: 12px; padding-top: 34px; position: relative; }
+  #estat .barra.barra-mapa > h2 { position: absolute; top: 0; left: 0; margin: 0; }
+  #estat .barra.barra-mapa > label { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 6px; }
+  #estat .barra.barra-mapa > label select { flex: 1; min-width: 0; }
+  #estat .barra.barra-mapa > .boto-gruix, #estat .barra.barra-mapa > .regions { flex: none; margin: 0; }
+}
 @media (max-width: 350px) { #estat .barra.barra-mapa > .boto-gruix:not([hidden]), #estat .regions summary { gap: 5px; padding-inline: 4px; font-size: .8rem; } }
 /* La llegenda va sempre sota el mapa, perquè no tapi cap zona ni la fitxa d'un punt; a pantalla completa, a dins */
 .gx-caixa { max-width: min(330px, calc(100vw - 40px)); }
@@ -5036,6 +5050,8 @@ main .m-h3, main .resposta-dia h3, main .ll-vista h3, main .ll-pag > h3 { font-s
 #estat .resposta-curta .rc-v { margin-bottom: var(--esp-2); font-size: var(--t-resposta); line-height: 1.02; font-weight: 750; letter-spacing: -.015em; }
 .ra-x b { font-size: var(--t-xifra); line-height: 1.05; }
 /* Al mòbil la mida segueix l'amplada: «Molta menys neu de l'habitual» omple just una línia i el text justificat no deixa forats */
+/* Mòbil girat i tauleta: la resposta cap en una línia. En dues, la primera s'estirava de punta a punta amb forats entre paraules */
+@media (min-width: 601px) and (max-width: 1200px) { #estat .resposta-curta .rc-v { font-size: min(var(--t-resposta), calc((100vw - 100px) / 22)); } }
 @media (max-width: 600px) { #estat .resposta-curta { font-size: 1.02rem; } #estat .resposta-curta .rc-v { font-size: clamp(1.35rem, calc((100vw - 42px) / 12.1), 2.6rem); line-height: 1.08; } .ra-x b { font-size: 1.45rem; } }
 
 /* Fitxes de xifra: panell gris sense marc */
