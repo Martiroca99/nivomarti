@@ -1,0 +1,42 @@
+name: Foto del satèl·lit
+
+# La capa «Foto del satèl·lit» dels mapes (img/foto-dia/, scripts/foto_dia.py): es refà quan alguna zona té una imatge nova.
+# Va després dels robots que porten la neu nova; si cap imatge no ha canviat, acaba en uns segons. Sense Google Earth Engine.
+on:
+  workflow_run:
+    workflows: ["Actualitza el mantell nival", "Neu d'Andorra"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: foto-dia
+  cancel-in-progress: false
+
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -c requirements.txt numpy pillow rasterio scipy
+      - run: python scripts/foto_dia.py
+      - run: python .github/scripts/prova_foto_dia.py --dades
+      - name: Desa
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A img/foto-dia
+          git diff --cached --quiet && exit 0
+          git commit -m "Foto del satèl·lit dels mapes ($(date -u +%F))"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1

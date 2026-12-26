@@ -2357,6 +2357,7 @@ html.mapa-gran-obert .barra-app{visibility: hidden}
 .mg-avis{position: absolute;z-index: 1001;left: 50%;top: calc(16px + env(safe-area-inset-top));transform: translate(-50%,-8px);max-width: calc(100% - 140px);padding: 8px 14px;border-radius: 999px;background: rgba(5,14,30,.82);color: #fff;font-size: .9rem;font-weight: 600;text-align: center;opacity: 0;pointer-events: none;transition: opacity .2s,transform .2s}
 .mg-avis.si{opacity: 1;transform: translate(-50%,0)}
 .leaflet-interactive.mg-jo{filter: drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.capa-dies{display: block;font-size: .85em;opacity: .75}
 html.app-mobil .leaflet-control-layers-expanded label:not(:has(input[type="range"])){display: flex;align-items: center;min-height: 40px}
 html.app-mobil .leaflet-control-layers-expanded label > span,html.app-mobil .leaflet-control-layers-expanded label > div{display: flex;align-items: center;gap: 6px}
 html.app-mobil .leaflet-control-layers-expanded :is(input[type="radio"],input[type="checkbox"]){width: 20px;height: 20px;margin: 0 6px 0 0;flex: none}

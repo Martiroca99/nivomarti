@@ -756,17 +756,20 @@ window.mascaraAmbit = function (mapa, gj) {
 // s'han pintat i el navegador està lliure, a sobre les d'un nivell més de detall (4 vegades més rajoles). Mentre es mou el
 // mapa, les HD esperen que s'aturi (updateWhenIdle); sota sempre hi ha les normals, així mai no es veu el mapa en blanc.
 // Entre rajola i rajola no s'hi ha de veure cap ratlla: amb zooms o pantalles de mida no entera, si només es toquen, s'hi
-// endevina el que hi ha a sota. Cadascuna fa mig píxel de més i tapa la vora de la del costat.
+// endevina el que hi ha a sota. Cadascuna fa mig píxel de més i tapa la vora de la del costat. Més a prop de l'últim nivell que
+// hi ha, les rajoles s'amplien i aquest mig píxel creixeria amb elles (un graó a la foto): --vora el deixa en mig píxel de pantalla.
 window.senseRatlles = function (capa) {
   // Sense arrodonir la posició de cada nivell a píxels sencers, com fa Leaflet: en fer zoom, la foto i la neu van juntes
   capa._setZoomTransform = function (nivell, centre, zoom) {
     var e = this._map.getZoomScale(zoom, nivell.zoom);
     L.DomUtil.setTransform(nivell.el, nivell.origin.multiplyBy(e).subtract(this._map._getNewPixelOrigin(centre, zoom)), e);
+    var vora = e >= 2 ? 0.5 / Math.pow(2, Math.floor(Math.log2(e))) : 0.5;
+    if (nivell.vora !== vora) { nivell.vora = vora; nivell.el.style.setProperty('--vora', vora + 'px'); }
   };
   var fa = capa._initTile;
   capa._initTile = function (t) {
     fa.call(capa, t);
-    t.style.width = parseFloat(t.style.width) + 0.5 + 'px'; t.style.height = parseFloat(t.style.height) + 0.5 + 'px'; t.style.mixBlendMode = 'normal';
+    t.style.width = 'calc(' + t.style.width + ' + var(--vora, .5px))'; t.style.height = 'calc(' + t.style.height + ' + var(--vora, .5px))'; t.style.mixBlendMode = 'normal';
   };
   return capa;
 };
@@ -803,6 +806,47 @@ window.fonsRegions = function (mapa, orto) {
     mapa.on('baselayerchange', posa); posa();
     return capes;
   }).catch(function () { return null; });   // sense la foto pròpia, queda la de l'ICGC
+};
+// Foto de Sentinel-2 en color real de tot el Pirineu (img/foto-dia/, scripts/foto_dia.py): cada zona hi surt amb la imatge del dia
+// de la seva neu. És una capa del mapa que no baixa res fins que s'activa. llista(): promesa de llista.json, amb la data de cada
+// zona. Si no arriba, la capa fa l'avís «falla». Va per sobre del vel del fons i per sota de la neu, les zones i els punts.
+window.fotoDia = function (mapa, op) {
+  var carpeta = 'img/foto-dia/', grup = L.layerGroup([]), capa = null, opac = 1, p = null;
+  if (!mapa.getPane('foto-dia')) { var pla = mapa.createPane('foto-dia'); pla.style.zIndex = 380; pla.style.pointerEvents = 'none'; }
+  var Capa = L.TileLayer.extend({ _isValidTile: function (c) { return !!this.options.hi[c.z + '/' + c.x + '/' + c.y] && L.TileLayer.prototype._isValidTile.call(this, c); } });
+  grup.llista = function () {
+    p = p || fetch(carpeta + 'llista.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
+    p.catch(function () { p = null; });   // la propera vegada es torna a provar
+    return p;
+  };
+  grup.on('add', function () {
+    grup.llista().then(function (ll) {
+      if (capa) { return; }
+      var hi = {}, zs = Object.keys(ll.rajoles).map(Number);
+      zs.forEach(function (z) { ll.rajoles[z].forEach(function (t) { hi[z + '/' + t] = true; }); });
+      capa = window.senseRatlles(new Capa(carpeta + '{z}/{x}/{y}.webp?v=' + encodeURIComponent(ll.v), L.extend({ hi: hi, pane: 'foto-dia', opacity: opac,
+        minNativeZoom: Math.min.apply(null, zs), maxNativeZoom: Math.max.apply(null, zs), maxZoom: 18 }, op)));
+      grup.addLayer(capa);
+    }).catch(function () { grup.fire('falla'); });
+  });
+  grup.setOpacity = function (o) { opac = o; if (capa) { capa.setOpacity(o); } return grup; };
+  return grup;
+};
+// De quin dia és la foto a cada lloc, en HTML: primer el dia que surt a més zones. Una regió amb un sol dia es diu pel seu nom.
+// nom(zona): el nom curt d'una zona del Pirineu català; data(iso): la data escrita.
+window.fotoDia.text = function (ll, nom, data) {
+  var REGIO = { andorra: 'Andorra', arago: 'Aragó', 'catalunya-nord-arieja': 'Catalunya Nord i Arieja', 'luchon-navarra': 'De Luchon a Navarra' };
+  var dies = {}, n = {}, sp = function (t) { return '<span>' + t + '</span>'; };
+  Object.keys(ll.dies).forEach(function (r) {
+    var ds = Object.keys(ll.dies[r]);
+    ds.forEach(function (d) {
+      dies[d] = (dies[d] || []).concat(ds.length === 1 ? sp(REGIO[r] || r) : ll.dies[r][d].map(function (z) { return sp(REGIO[r] ? z : nom(z)); }));
+      n[d] = (n[d] || 0) + ll.dies[r][d].length;
+    });
+  });
+  return sp('Foto del satèl·lit:') + ' ' + Object.keys(dies).sort(function (a, b) { return n[b] - n[a] || (a < b ? 1 : -1); }).map(function (d) {
+    return sp(data(d)) + ' (' + dies[d].join(', ') + ')';
+  }).join(' · ') + '. ' + sp('Cada zona porta la foto del dia de la seva neu; si aquell dia era sota els núvols, la d\'una altra imatge.');
 };
 // Als mapes de prop, els noms del mapa es llegeixen a través de la neu: la capa va en un pla propi que es barreja amb el
 // fons (estil.css, .leaflet-neu-noms-pane) en lloc de tapar-lo. Sota les línies i els punts. Torna el nom del pla.
