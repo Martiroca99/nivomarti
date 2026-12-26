@@ -30,3 +30,8 @@ Si s'atura:
 
 `_config.yml` deixa fora del web les carpetes que cap pàgina no baixa. Continuen al repositori i els robots les fan servir igual.
 Abans d'afegir-n'hi una, cal comprovar que cap pàgina ni servei no en baixa res des de laneuenxifres.cat.
+
+## El que creix amb cada imatge
+
+La foto del satèl·lit dels mapes (`img/foto-dia/`, `scripts/foto_dia.py`) fa 3,7 MB. Quan una zona té una imatge nova, només
+canvien les rajoles que la toquen. No s'ha de refer a mà si cap imatge no ha canviat.

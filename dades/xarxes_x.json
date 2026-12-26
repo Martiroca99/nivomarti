@@ -15,6 +15,13 @@
    "14:00": "ruta-montsent-sallente",
    "17:30": "landsat-2005-01-11",
    "20:30": "sabies-fusio-1500"
+  },
+  "2026-12-26": {
+   "09:00": "gruix-2026-12-26",
+   "11:30": "zona-extensio-Ribagorçana",
+   "14:00": "cim-pica-estats",
+   "17:30": "mapa-any-2025",
+   "20:30": "sabies-nevada-2021-12-02"
   }
  },
  "historial": {
@@ -25,6 +32,10 @@
   "zona-vessants-Aran": "2026-12-25",
   "ruta-montsent-sallente": "2026-12-25",
   "landsat-2005-01-11": "2026-12-25",
-  "sabies-fusio-1500": "2026-12-25"
+  "sabies-fusio-1500": "2026-12-25",
+  "zona-extensio-Ribagorçana": "2026-12-26",
+  "cim-pica-estats": "2026-12-26",
+  "mapa-any-2025": "2026-12-26",
+  "sabies-nevada-2021-12-02": "2026-12-26"
  }
 }

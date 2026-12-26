@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/en.js?v=434b4950"></script>
+  <script src="i18n/en.js?v=bc300029"></script>
   <script src="i18n/idioma.js?v=16"></script>
 <script>/* Regió: les peticions de «dades/…» van a arago/dades/ (el relleu és el mateix per a tot el Pirineu aragonès) */
   (function () {
@@ -70,7 +70,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=b6abb26f">
+  <link rel="stylesheet" href="estil.min.css?v=fa952039">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu aragonès» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -864,6 +864,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="peu-mapa" id="mapa-falta" hidden>Part of it is not visible: clouds or outside the image</span>
       <span class="peu-mapa" id="mapa-est" translate="no" hidden></span>
       <span class="peu-mapa" id="mapa-regions" hidden></span>
+      <span class="peu-mapa" id="mapa-foto-dia" hidden></span>
       <span class="peu-mapa" id="mapa-cercles" hidden><span>The numbers are centimetres of snow.</span> <span class="gx-canvi-peu">The numbers are centimetres: how much each station has changed in 24 h.</span> <span id="mapa-rodones">Circles: the depth measured at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span class="ll-int"><i class="m-zona"></i> Zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Station (XEMA or Andorra): depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Site with one reading a day (cm)</span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and, to zoom, pinch with two fingers or use + / − (on a phone they appear with the map in full screen). Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
@@ -1002,7 +1003,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=205" defer></script>
+<script src="comu.js?v=206" defer></script>
 <script src="origen.js?v=15" defer></script>
 
 <script>
@@ -2740,7 +2741,6 @@ quanScripts(function () {
     obs.observe(lloc);
   }
   function creaMapa(m) {
-    var v = '?v=' + encodeURIComponent(m.v || m.data);
     // dosDits: false = al mòbil es mou amb un dit, arribi quan arribi comu.js (si arribava abans que el mapa, li posava els dos dits)
     mapaL = L.map('mapa-int', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15, attributionControl: true, dosDits: false,
       renderer: L.svg({ padding: 1 }) });   // els contorns, dibuixats una pantalla més enllà: en arrossegar el mapa no desapareixen
@@ -2756,14 +2756,14 @@ quanScripts(function () {
       attribution: window.credit('osm', 'otm') });
     orto.addTo(mapaL);   // de fons, l'ortofoto: la neu es pinta en blanc a sobre (comu.js colorNeuSegonsFons)
     if (window.fonsRegions) { window.fonsRegions(mapaL, orto); }
-    var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: window.credit('s2') });   // opcional, apagada per defecte
+    var rgb = window.fotoDia(mapaL, { attribution: window.credit('s2') });   // la foto del satèl·lit: opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
     var neu = capaNeu(sencer().est && sencer().est.mapa || m, { opacity: 0.9, grup: true, className: 'capa-neu', attribution: window.credit('s2') });
     neu.color('blanc').addTo(mapaL);
     var previa = document.querySelector('#mapa-int .mapa-previa');
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
     var ctrlCapes = L.control.layers({ 'Topogràfic (ICGC)': gris, 'Ortofoto (ICGC)': orto, 'OpenTopoMap': topo },
-                     { 'Imatge Sentinel-2 del dia': rgb, 'Neu detectada': neu }, { collapsed: true }).addTo(mapaL);
+                     { 'Foto del satèl·lit': rgb, 'Neu detectada': neu }, { collapsed: true }).addTo(mapaL);
     // Opacitat de les capes (100 = opaca), dins del mateix botó de capes
     var llista = ctrlCapes.getContainer().querySelector('.leaflet-control-layers-list');
     var opac = document.createElement('div');
@@ -2776,7 +2776,37 @@ quanScripts(function () {
       L.DomEvent.disableClickPropagation(inp);
       inp.addEventListener('input', function () { (inp.getAttribute('data-capa') === 'neu' ? neu : rgb).setOpacity(inp.value / 100); });
     });
-    mapaL.on('overlayadd', function (e) { if (e.layer === rgb) { neu.bringToFront(); } });
+    // La foto es mira sense la neu pintada a sobre, que la taparia: en activar-la, la neu detectada s'apaga, i en treure-la torna.
+    // Si es torna a marcar amb la foto posada, es veuen totes dues (en blau, per comparar-les)
+    var neuAbansFoto = false;
+    // Torna la neu que havia amagat una altra capa; amb la foto posada, s'espera que la treguin
+    var tornaNeu = function () { if (mapaL.hasLayer(rgb)) { neuAbansFoto = true; } else if (!mapaL.hasLayer(neu)) { mapaL.addLayer(neu); } };
+    ctrlCapes.getContainer().addEventListener('click', function (e) {   // abans que Leaflet llegeixi les caselles
+      var i = e.target, c = i && i.type === 'checkbox' && i.checked && ctrlCapes._getLayer(i.layerId);
+      if (!c || c.layer !== rgb || !mapaL.hasLayer(neu)) { return; }
+      neuAbansFoto = true;
+      ctrlCapes._layerControlInputs.forEach(function (x) { if (ctrlCapes._getLayer(x.layerId).layer === neu) { x.checked = false; } });
+    }, true);
+    // Els dies de la foto, també sota el nom de la capa: amb el mapa a pantalla completa, el peu no es veu
+    var diesCapa = function (ll) {
+      var ds = {}; Object.keys(ll.dies).forEach(function (r) { Object.keys(ll.dies[r]).forEach(function (d) { ds[d] = 1; }); });
+      var c = ctrlCapes._layers.filter(function (x) { return x.layer === rgb; })[0];
+      c.name = '<span>Foto del satèl·lit</span><small class="capa-dies">' + Object.keys(ds).sort().map(function (d) { return '<span>' + dataLlarga(d).replace(/ \d{4}$/, '') + '</span>'; }).join(' · ') + '</small>';
+      ctrlCapes._update();
+    };
+    var diaFoto = function (html) { var e = document.getElementById('mapa-foto-dia'); e.innerHTML = html; e.hidden = !html; };
+    mapaL.on('overlayadd', function (e) {
+      if (e.layer === neu) { neuAbansFoto = false; }
+      if (e.layer === rgb) { rgb.llista().then(function (ll) { if (mapaL.hasLayer(rgb)) { diaFoto(window.fotoDia.text(ll, nomCurt, dataLlarga)); diesCapa(ll); } }).catch(function () {}); }
+    });
+    mapaL.on('overlayremove', function (e) {
+      if (e.layer !== rgb) { return; }
+      diaFoto('');
+      if (!neuAbansFoto) { return; }
+      neuAbansFoto = false;
+      setTimeout(function () { if (!gruixOn && ![rgb, tSol, gAnom].some(function (c) { return c && mapaL.hasLayer(c); })) { tornaNeu(); } ctrlCapes._update(); }, 0);
+    });
+    rgb.on('falla', function () { mapaL.removeLayer(rgb); diaFoto("<span>No s'ha pogut carregar la foto del satèl·lit.</span>"); });
     var pintaLlegNeu = function () { document.getElementById('mapa-neu').classList.toggle('neu-blanca', neu.colorActual() === 'blanc'); };
     window.colorNeuSegonsFons(mapaL, neu, [orto], [rgb]);
     mapaL.on('baselayerchange overlayadd overlayremove', pintaLlegNeu);
@@ -2865,7 +2895,7 @@ quanScripts(function () {
         var s = mapaL.hasLayer(tSol), html = '';
         if (s) {
           html += '<b>Hores de sol el 21 de desembre</b><div class="terreny-lleg">' + Terreny.llegenda('sol') + '</div>' +
-            '<p>Sol directe en un dia serè, amb les ombres de les muntanyes. A les obagues la neu aguanta més.</p>';
+            '<p class="terreny-nota">Sol directe en un dia serè, amb les ombres de les muntanyes. A les obagues la neu aguanta més.</p>';
           if (mapaL.getZoom() < Terreny.ZMIN) { html += '<p class="terreny-apropa">Apropa\'t al mapa per veure-la.</p>'; }
           html += '<a class="terreny-mes" href="en/com-funciona.html#terreny">Com es calcula</a>';
         }
@@ -2880,7 +2910,7 @@ quanScripts(function () {
       });
       mapaL.on('overlayremove', function (e) {
         // Després que Leaflet acabi de llegir les caselles (si no, la tornaria a treure perquè la seva casella és buida)
-        if (e.layer === tSol && neuAbansSol) { neuAbansSol = false; setTimeout(function () { if (!mapaL.hasLayer(tSol) && !mapaL.hasLayer(neu)) { mapaL.addLayer(neu); } ctrlCapes._update(); }, 0); }
+        if (e.layer === tSol && neuAbansSol) { neuAbansSol = false; setTimeout(function () { if (!mapaL.hasLayer(tSol)) { tornaNeu(); } ctrlCapes._update(); }, 0); }
         pintaLleg();
       });
       // Les capes que no es poden veure juntes s'han de desmarcar abans que Leaflet llegeixi les caselles: si no, en tornaria a posar una
@@ -2904,7 +2934,7 @@ quanScripts(function () {
     if (botoGruix && window.XemaMapa) {
       var gruixJs = null, gruixOn = false, neuDespres = false;
       var gruixBoto = function (on) { gruixOn = on; botoGruix.setAttribute('aria-pressed', String(on)); document.getElementById('mapa-neu').classList.toggle('mapa-gruix', on); };
-      var gruixFora = function (torna) { gruixBoto(false); botoGruix.removeAttribute('aria-busy'); if (window.Gruix) { window.Gruix.atura(); } if (torna && !mapaL.hasLayer(neu)) { mapaL.addLayer(neu); } };
+      var gruixFora = function (torna) { gruixBoto(false); botoGruix.removeAttribute('aria-busy'); if (window.Gruix) { window.Gruix.atura(); } if (torna) { tornaNeu(); } };
       // Enllaç compartit: #gruix obre el mapa del gruix d'ara; #gruix=AAAA-MM-DD, el d'aquell dia
       var gruixDia = (location.hash.match(/^#gruix(?:=(\d{4}-\d\d-\d\d))?$/) || [])[1];
       botoGruix.addEventListener('click', function () {
@@ -2927,7 +2957,7 @@ quanScripts(function () {
       mapaL.on('overlayremove', function (e) {
         if (!neuDespres || [tSol, gAnom].indexOf(e.layer) < 0) { return; }
         neuDespres = false;
-        setTimeout(function () { if (!gruixOn && ![tSol, gAnom, neu].some(function (c) { return c && mapaL.hasLayer(c); })) { mapaL.addLayer(neu); } ctrlCapes._update(); }, 0);
+        setTimeout(function () { if (!gruixOn && ![tSol, gAnom, neu].some(function (c) { return c && mapaL.hasLayer(c); })) { tornaNeu(); } ctrlCapes._update(); }, 0);
       });
     }
     L.control.scale({ imperial: false }).addTo(mapaL);
@@ -3006,9 +3036,6 @@ quanScripts(function () {
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
       limRegions.extend(L.geoJSON(gj).getBounds()); limitaMobil();   // de seguida, sense esperar la seva neu
-      // La foto Sentinel-2 del dia també arriba a les altres regions, i allà la neu pot ser d'un altre dia: es diu de quin dia és la foto
-      var diaFoto = function () { var e = document.getElementById('mapa-foto-dia'); if (e) { e.hidden = !mapaL.hasLayer(rgb); } };
-      mapaL.on('overlayadd overlayremove', diaFoto);
       // La neu de les altres regions, quan el mapa ja té la del Pirineu aragonès. Si la seva imatge és d'un altre dia, es diu al peu
       var posaNeu = function () {
         window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
@@ -3016,9 +3043,7 @@ quanScripts(function () {
           rs.forEach(function (r) { limRegions.extend(r.actual.mapa.limits); }); limitaMobil();
           var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data || sencer().est || window.partNoVista(r.actual); }), peu = document.getElementById('mapa-regions');
           peu.hidden = !altres.length;
-          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>' + (window.partNoVista(r.actual) ? ' (<span>una part no es veu</span>)' : ''); }).join(' · ') +
-            '<span id="mapa-foto-dia" hidden> · <span>Foto del satèl·lit, tota del mateix dia:</span> <span>' + dataLlarga(m.data) + '</span></span>';
-          diaFoto();
+          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>' + (window.partNoVista(r.actual) ? ' (<span>una part no es veu</span>)' : ''); }).join(' · ');
         });
       };
       if (window.neuRegions && gj.features.some(function (f) { return f.properties.neu; })) { if (window.requestIdleCallback) { requestIdleCallback(posaNeu, { timeout: 2500 }); } else { setTimeout(posaNeu, 800); } }

@@ -2122,6 +2122,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .terreny-caixa b + .beta, .terreny-caixa b + a.beta { margin-left: 2px; }
 .terreny-caixa > b:not(:first-child) { display: inline-block; margin-top: 6px; }
 .mapa-gran .terreny-dins { max-width: min(250px, calc(100vw - 148px)); }   /* al mòbil, entre els botons de les dues bandes: no els tapa */
+.mapa-gran:has(.anom-caixa) .terreny-dins .terreny-nota { display: none; }   /* amb la llegenda d'«On falta la neu» a sobre, totes dues senceres taparien més d'un terç del mapa */
 .terreny-lleg { display: flex; flex-wrap: wrap; gap: 2px 9px; margin-top: 4px; }
 .terreny-lleg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
 .terreny-rampa { display: block; width: 100%; height: 10px; border-radius: 5px; border: 1px solid rgba(0,0,0,.12); }
@@ -3773,6 +3774,7 @@ html.mapa-gran-obert .barra-app { visibility: hidden; }
   border-radius: 999px; background: rgba(5, 14, 30, .82); color: #fff; font-size: .9rem; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .mg-avis.si { opacity: 1; transform: translate(-50%, 0); }
 .leaflet-interactive.mg-jo { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45)); }
+.capa-dies { display: block; font-size: .85em; opacity: .75; }
 /* Capes: files més altes per al dit */
 html.app-mobil .leaflet-control-layers-expanded label:not(:has(input[type="range"])) { display: flex; align-items: center; min-height: 40px; }
 html.app-mobil .leaflet-control-layers-expanded label > span, html.app-mobil .leaflet-control-layers-expanded label > div { display: flex; align-items: center; gap: 6px; }
