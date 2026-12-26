@@ -1,0 +1,104 @@
+08:00  STORY  story1_bon_dia.jpg
+
+
+09:00  POST  post4_sabies_que.jpg
+Sabies que el Nadal més blanc al Prepirineu des del 2000 va ser el del 2001?
+
+Aquell 25 de desembre hi havia neu al 61 % del terreny per sobre dels 1.000 m. El menys blanc, el 2015: només un 3 %. La mitjana de tots aquests anys és del 19 %, i 16 dels 26 Nadals van quedar per sota.
+
+Les dades són del satèl·lit MODIS de la NASA, que passa cada dia però a 500 m de resolució: és una eina per comparar molts anys, no per mirar un vessant concret. Les xifres del dia al web són de Sentinel-2, a 10 m.
+
+I tu, quin Nadal recordes amb més neu?
+.
+#pirineu #muntanya #curiositats #meteorologia #nadal
+
+10:00  STORY  story2_zona_del_dia.jpg
+
+
+12:00  STORY  story3_estacions.jpg
+
+
+13:00  REEL  reel1_cim.mp4
+Quin cim és? Tens 9 segons i dues pistes. ⏱️
+
+Quantes pistes t'han calgut? Digues-ho als comentaris: 0, 1 o 2.
+
+La resposta: Montardo d'Aran, de 2.833 m, a la zona Aran-Franja Nord de la Pallaresa. La foto és del satèl·lit Sentinel-2, del 15 de desembre de 2026, amb el nord a dalt. La neu que es veu blava és a l'ombra.
+
+Quin cim vols que busquem a la pròxima?
+
+📷 Copernicus Sentinel-2
+
+#LaNeuEnXifres #Pirineu #Muntanya #Cims #Endevina
+
+14:00  STORY  story4_ruta_del_dia.jpg
+
+
+15:00  STORY  story5_arxiu.jpg
+
+
+16:00  CARRUSEL  carrusel_1.jpg
+El mateix lloc, cinc hiverns. Cada cop que llisques, més neu. ❄️
+
+Això és l'Aran i l'Alta Ribagorça:
+· 31 de gener de 1989: 20 %
+· 19 de febrer de 1990: 49 %
+· 5 de febrer de 1985: 57 %
+· 9 de març de 2014: 69 %
+· 29 de gener de 1994: 81 %
+
+Les fotos van de menys a més neu, no per ordre d'anys. A l'última imatge tens les 28 fotos que hem mesurat, com a molt una per hivern.
+
+Cada foto és un sol dia, no la mitjana de l'hivern, i no marca cap tendència. El percentatge és de la zona Ribagorçana-Vall Fosca.
+
+Quin any vols veure de prop?
+
+📷 Landsat (USGS/NASA)
+
+#LaNeuEnXifres #Pirineu #Muntanya #Neu #Landsat
+
+17:00  STORY  story6_cims.jpg
+
+
+18:00  REEL  reel2_09_Guanya_altitud.mp4
+A quina altitud diries que la neu ja cobria més de la meitat del terreny? 🏔️
+
+Pugem pel Pirineu a salts de 400 metres. A cada parada mirem una franja de 100 metres d’altitud i calculem quina part estava nevada.
+
+1.800–1.900 m → 4,1 %
+2.200–2.300 m → 37,7 %
+2.600–2.700 m → 44,9 %
+3.000–3.100 m → 81,0 %
+
+M’ha sorprès especialment la tercera parada. Fins i tot entre els 2.600 i els 2.700 metres hi havia més terreny sense neu que amb neu.
+
+Són dades del conjunt de l’àrea estudiada. Dins d’una mateixa franja, el panorama canvia molt d’una vall a l’altra.
+
+De quina zona vols que fem aquesta mateixa pujada?
+
+🛰️ La neu en xifres · Sentinel-2 · 15/12/2026
+
+#LaNeuEnXifres #AltaMuntanya #Pirineu #EsquíDeMuntanya #Neu
+
+19:00  STORY  story7_joc.jpg
+
+
+20:00  STORY  story8_resposta.jpg
+
+
+21:00  REEL  reel3_cortina.mp4
+El mateix lloc, gairebé les mateixes dates. I no sembla la mateixa serralada.
+
+Això és la Cerdanya i el Cadí, vist des del satèl·lit.
+
+31 de gener de 1989: 16 % del terreny amb neu.
+31 de gener de 2018: 57 %.
+
+No és cap tendència: són dos dies concrets de dos hiverns diferents, i ensenyen com pot canviar el Pirineu d'un any a l'altre. El percentatge és del vessant nord del Cadí-Moixeró.
+
+Quin dels dos hiverns recordes?
+
+📷 Landsat (USGS/NASA)
+
+#LaNeuEnXifres #Pirineu #Muntanya #Neu #Landsat
+

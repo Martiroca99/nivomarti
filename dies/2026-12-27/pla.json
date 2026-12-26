@@ -1,0 +1,97 @@
+{
+ "dia": "2026-12-27",
+ "imatge": "2026-12-15",
+ "tria": {
+  "ruta": "tossa-plana-lles",
+  "zona": "Aran - Franja Nord de la Pallaresa",
+  "cim": "balandrau",
+  "postal": false,
+  "any": "2018",
+  "arxiu": "mauberme",
+  "curiositat": "fusio-1500",
+  "joc": "nadal-Aran"
+ },
+ "peces": [
+  {
+   "hora": "08:00",
+   "tipus": "story",
+   "fitxer": "story1_bon_dia.jpg"
+  },
+  {
+   "hora": "09:00",
+   "tipus": "post",
+   "fitxer": "post1_gruix_de_neu.jpg",
+   "text": "Quanta neu hi ha ara mateix al Pirineu?\n\nLes estacions automàtiques del Meteocat a més de 1.400 m marcaven això el 26 de desembre a les 17 h:\n· Sasseuva (2.226 m, Val d'Aran): 54 cm\n· Bonaigua (2.262 m, Pallars Sobirà): 44 cm\n· Certascan (2.398 m, Pallars Sobirà): 28 cm\n· Boí (2.537 m, Alta Ribagorça): 24 cm\n· Lac Redon (2.245 m, Val d'Aran): 24 cm\n\nCompte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: 532 km² a la imatge del 15 de desembre, la 8a de 8 temporades, de més a menys neu, per aquestes dates i el 31 % de l'habitual.\n\nTotes les estacions, sobre el mapa: enllaç a la bio.\n.\n#pirineus #snow #esquidemuntanya #gruixdeneu #meteocat"
+  },
+  {
+   "hora": "10:00",
+   "tipus": "story",
+   "fitxer": "story2_zona_del_dia.jpg"
+  },
+  {
+   "hora": "12:00",
+   "tipus": "story",
+   "fitxer": "story3_rutes.jpg"
+  },
+  {
+   "hora": "13:00",
+   "tipus": "reel",
+   "fitxer": "reel1_cim.mp4",
+   "fitxers": [
+    "reel1_cim.mp4"
+   ],
+   "text": "Des de baix el reconeixeries. I des de l'espai? 🛰️\n\nHi has pujat? Explica'ns per on.\n\nLa resposta: Bastiments, de 2.881 m, al Ter-Freser. La foto és del satèl·lit Sentinel-2, del 24 de desembre de 2026, amb el nord a dalt. La neu que es veu blava és a l'ombra.\n\nQuin cim vols que busquem a la pròxima?\n\n📷 Copernicus Sentinel-2\n\n#LaNeuEnXifres #Pirineu #Muntanya #Cims #Endevina",
+   "portada_ms": 5500
+  },
+  {
+   "hora": "14:00",
+   "tipus": "story",
+   "fitxer": "story4_ruta_del_dia.jpg"
+  },
+  {
+   "hora": "15:00",
+   "tipus": "story",
+   "fitxer": "story5_arxiu.jpg"
+  },
+  {
+   "hora": "17:00",
+   "tipus": "story",
+   "fitxer": "story6_cims.jpg"
+  },
+  {
+   "hora": "18:00",
+   "tipus": "reel",
+   "fitxer": "reel_18_nevada.mp4",
+   "text": "El gruix de neu ha pujat 38 cm a Sasseuva (2.226 m) en set dies.\n\nA Malniu (2.229 m), gairebé a la mateixa altitud, ha pujat 14 cm.\n\nÉs el canvi del gruix que mesura el sensor, no tota la neu que ha caigut: la neu nova s'assenta i el vent la mou.\n\nCom l'has trobada, si hi has anat aquests dies?\n\nGruix: estacions automàtiques del Meteocat, dades provisionals (26 de desembre de 2026, 2.00 h). Fotos: satèl·lit NOAA-20, NASA.\n.\n#pirineus #snow #esquidemuntanya #gruixdeneu #catalunya",
+   "portada_ms": 1950
+  },
+  {
+   "hora": "19:00",
+   "tipus": "story",
+   "fitxer": "story7_joc.jpg"
+  },
+  {
+   "hora": "20:00",
+   "tipus": "story",
+   "fitxer": "story8_resposta.jpg"
+  },
+  {
+   "hora": "21:00",
+   "tipus": "reel",
+   "fitxer": "reel3_cortina.mp4",
+   "fitxers": [
+    "reel3_cortina.mp4"
+   ],
+   "text": "Mateixa muntanya, mateixa època. Què ha canviat?\n\nAixò és el Pirineu català, vist des del satèl·lit.\n\n15 de març de 1987: 33 % del terreny amb neu.\n14 de març de 2010: 67 %.\n\nNo és cap tendència: són dos dies concrets de dos hiverns diferents, i ensenyen com pot canviar el Pirineu d'un any a l'altre. El percentatge és del Pirineu català.\n\nQuin dels dos hiverns recordes?\n\n📷 Landsat (USGS/NASA)\n\n#LaNeuEnXifres #Pirineu #Muntanya #Neu #Landsat",
+   "portada_ms": 8000
+  }
+ ],
+ "descartades": [
+  {
+   "fitxer": "carrusel_1.jpg",
+   "errors": [
+    "text fora de la imatge o del marge: «Imatges Copernicus Sentinel-2, 15 de desembre de 2026, 24 de desembre de 2026»"
+   ]
+  }
+ ]
+}

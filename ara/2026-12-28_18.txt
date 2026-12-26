@@ -1,0 +1,21 @@
+reel
+https://raw.githubusercontent.com/Martiroca99/nivomarti/instagram-diari/dies/2026-12-28/reel2_corba.mp4
+3000
+Tots els hiverns des del 2017 en un sol gràfic.
+
+Cada línia és una temporada: els quilòmetres quadrats de neu al Pirineu de Catalunya, setmana a setmana, de novembre a maig. La blava és la d'aquest hivern, que ara és a 532 km² (imatge del 15 de desembre).
+
+Què hi pots llegir:
+· El màxim de l'hivern no té data fixa: ha arribat tan aviat com el 19 de desembre (2021-22) i tan tard com el 29 de març (2019-20).
+· El màxim més alt és el de la temporada 2017-18, amb 3.191 km²; el més baix, el de la 2019-20, amb 1.664 km².
+· Les pujades són verticals i les baixades, lentes: una sola nevada pot doblar la neu en una setmana, i després la fosa se l'emporta a poc a poc.
+
+De les 8 temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l'any, aquesta és la que en té menys en aquest punt de l'hivern. La més nevada va ser la 2024-25, amb 2.451 km²; la que menys, la 2018-19, amb 846 km².
+
+Una precisió: amb aquestes 10 temporades es veu la variabilitat d'un any a l'altre, no la tendència del clima. Per a això calen sèries de trenta anys o més.
+
+Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.
+
+Totes les temporades, setmana a setmana, al web: enllaç a la bio.
+.
+#pirineo #nieve #canviclimatic #abansiara #catalunya

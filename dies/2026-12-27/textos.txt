@@ -1,0 +1,82 @@
+08:00  STORY  story1_bon_dia.jpg
+
+
+09:00  POST  post1_gruix_de_neu.jpg
+Quanta neu hi ha ara mateix al Pirineu?
+
+Les estacions automàtiques del Meteocat a més de 1.400 m marcaven això el 26 de desembre a les 17 h:
+· Sasseuva (2.226 m, Val d'Aran): 54 cm
+· Bonaigua (2.262 m, Pallars Sobirà): 44 cm
+· Certascan (2.398 m, Pallars Sobirà): 28 cm
+· Boí (2.537 m, Alta Ribagorça): 24 cm
+· Lac Redon (2.245 m, Val d'Aran): 24 cm
+
+Compte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: 532 km² a la imatge del 15 de desembre, la 8a de 8 temporades, de més a menys neu, per aquestes dates i el 31 % de l'habitual.
+
+Totes les estacions, sobre el mapa: enllaç a la bio.
+.
+#pirineus #snow #esquidemuntanya #gruixdeneu #meteocat
+
+10:00  STORY  story2_zona_del_dia.jpg
+
+
+12:00  STORY  story3_rutes.jpg
+
+
+13:00  REEL  reel1_cim.mp4
+Des de baix el reconeixeries. I des de l'espai? 🛰️
+
+Hi has pujat? Explica'ns per on.
+
+La resposta: Bastiments, de 2.881 m, al Ter-Freser. La foto és del satèl·lit Sentinel-2, del 24 de desembre de 2026, amb el nord a dalt. La neu que es veu blava és a l'ombra.
+
+Quin cim vols que busquem a la pròxima?
+
+📷 Copernicus Sentinel-2
+
+#LaNeuEnXifres #Pirineu #Muntanya #Cims #Endevina
+
+14:00  STORY  story4_ruta_del_dia.jpg
+
+
+15:00  STORY  story5_arxiu.jpg
+
+
+17:00  STORY  story6_cims.jpg
+
+
+18:00  REEL  reel_18_nevada.mp4
+El gruix de neu ha pujat 38 cm a Sasseuva (2.226 m) en set dies.
+
+A Malniu (2.229 m), gairebé a la mateixa altitud, ha pujat 14 cm.
+
+És el canvi del gruix que mesura el sensor, no tota la neu que ha caigut: la neu nova s'assenta i el vent la mou.
+
+Com l'has trobada, si hi has anat aquests dies?
+
+Gruix: estacions automàtiques del Meteocat, dades provisionals (26 de desembre de 2026, 2.00 h). Fotos: satèl·lit NOAA-20, NASA.
+.
+#pirineus #snow #esquidemuntanya #gruixdeneu #catalunya
+
+19:00  STORY  story7_joc.jpg
+
+
+20:00  STORY  story8_resposta.jpg
+
+
+21:00  REEL  reel3_cortina.mp4
+Mateixa muntanya, mateixa època. Què ha canviat?
+
+Això és el Pirineu català, vist des del satèl·lit.
+
+15 de març de 1987: 33 % del terreny amb neu.
+14 de març de 2010: 67 %.
+
+No és cap tendència: són dos dies concrets de dos hiverns diferents, i ensenyen com pot canviar el Pirineu d'un any a l'altre. El percentatge és del Pirineu català.
+
+Quin dels dos hiverns recordes?
+
+📷 Landsat (USGS/NASA)
+
+#LaNeuEnXifres #Pirineu #Muntanya #Neu #Landsat
+
