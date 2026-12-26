@@ -102,7 +102,7 @@
       if (!millor) { return 0; }
       s += millor;
     }
-    if (item.clau.indexOf(frase) === 0) { s += 3; }
+    if (item.claus.some(function (c) { return c.indexOf(frase) === 0; })) { s += 3; }
     return s + item.boost;
   }
 
@@ -114,7 +114,7 @@
     var noms = [o.nom].concat(o.alies || []);
     var toks = [];
     noms.forEach(function (n) { tokens(n).forEach(function (t) { if (toks.indexOf(t) < 0) { toks.push(t); } }); });
-    o.toks = toks; o.clau = norm(o.nom); o.boost = o.boost || 0;
+    o.toks = toks; o.clau = norm(o.nom); o.claus = noms.map(norm); o.boost = o.boost || 0;
     return o;
   }
   function tipusOsm(t) {
@@ -129,6 +129,8 @@
     return 'lloc';
   }
   var ORDRE_TIPUS = ['inici', 'aparcament', 'tren', 'esqui', 'bus', 'poble', 'coll', 'paratge', 'refugi', 'lloc'];
+  // Llocs que tothom coneix amb un altre nom que el d'OSM
+  var ALIES = { nuria: ['Vall de Núria', 'Santuari de Núria'] };
   // Mateix nom i a menys d'1,5 km: el mateix punt de sortida (OSM en porta diversos per a Núria, Vallter…)
   function afegeixSortida(llista, p, perNom) {
     var k = norm(p.nom), mateixos = perNom[k] || (perNom[k] = []);
@@ -173,7 +175,7 @@
         afegeixSortida(l, { nom: s[0], lat: s[1], lon: s[2], alt: isFinite(ele) && ele > 0 ? ele : null, tipus: t, acces: !!ACCES[t] }, perNom);
       });
       (r[1].refugis || []).forEach(function (s) { afegeixSortida(l, { nom: s[0], lat: s[1], lon: s[2], alt: s[3], tipus: 'refugi', acces: false, id: s[5] || null }, perNom); });
-      D.sortides = l.map(function (p) { p.boost = p.tipus === 'inici' || p.rutes ? 1 : 0; return item(p); });
+      D.sortides = l.map(function (p) { p.boost = p.tipus === 'inici' || p.rutes ? 1 : 0; p.alies = ALIES[norm(p.nom)]; return item(p); });
       return D.sortides;
     });
   }
@@ -512,14 +514,13 @@
           var ic = x.ruta ? 'ruta' : (x.p.tipus === 'inici' ? 'ruta' : x.p.tipus);
           return '<li><button type="button" class="rd-prop' + (x.ruta ? ' rd-op-classica' : '') + '" data-i="' + i + '" aria-pressed="false">' + svg(ic) +
             '<span class="rd-op-text"><span class="rd-nom">' + esc(x.p.nom) + '</span><span class="rd-meta">' + meta(x) + '</span></span></button></li>';
-        }).join('') + '<li><button type="button" class="rd-prop rd-prop-gps" data-gps="1">' + svg('gps') + '<span class="rd-op-text"><span class="rd-nom">Comença on soc</span><span class="rd-meta"><span>Fa servir la ubicació del mòbil</span></span></span></button></li></ul>';
+        }).join('') + '</ul>';
         if (r.auto.length) {
           h += '<p class="rd-prop-peu"><a class="beta" href="com-funciona.html#estat-validacio">BETA</a> <span>Propostes automàtiques: punts de sortida coneguts a menys de 12\u00a0km, ordenats pel temps de pujada estimat (DIN 33466); els refugis, després dels llocs amb accés per carretera. Distància aproximada. No comprova si la carretera és oberta ni l\'estat de la neu.</span></p>';
         }
         prop.innerHTML = h + '</details>';
         prop.querySelectorAll('.rd-prop').forEach(function (bt) {
           bt.addEventListener('click', function () {
-            if (bt.getAttribute('data-gps')) { gps(); return; }
             tria(camps.inici, l[Number(bt.getAttribute('data-i'))], false);
           });
         });

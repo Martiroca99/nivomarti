@@ -40,7 +40,7 @@
   function initAllaus() {
     var avui = Bpa.avui(), falla = '';
     var mapa = L.map('al-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
-    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
+    var topo = new window.TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, vel gris (comu.js)
     if (window.opcioOrto) { window.opcioOrto(mapa, topo); }   // topogràfic o ortofoto (comu.js)
     Promise.all([json('dades/zones.geojson'), json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); }).catch(function (e) { falla = Bpa.motiu(e); return []; })]).then(function (r) {
@@ -66,7 +66,8 @@
         .sort(function (a, b) { return b.g - a.g; })[0];
       if (pitjor) { zonaBpa(pitjor.nom, pitjor.z); }
       // Sense butlletí, l'avís va al lloc del seu text; la rosa de neu (Sentinel-2) s'hi queda
-      if (!bpa.length) { var av = $('al-zona').querySelector('.carregant') || $('al-zona'); av.outerHTML = '<p class="carregant error">' + (falla ? '<span translate="no">' + esc(falla) + '</span>' : 'No s\'ha pogut carregar el butlletí.') + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
+      if (!bpa.length) { var av = $('al-zona').querySelector('.carregant') || $('al-zona'); av.outerHTML = '<p class="carregant error">' + (falla.indexOf('bpa.icgc.cat') >= 0 ? '<span translate="no">' + esc(falla).replace('bpa.icgc.cat', '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>') + '</span>'
+        : (falla ? '<span translate="no">' + esc(falla) + '</span>' : 'No s\'ha pogut carregar el butlletí.') + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.') + '</p>'; }
     }).catch(function () {   // sense els límits de les zones no hi ha res per tocar: enllaç al butlletí oficial
       $('al-zona-t').textContent = 'Perill d\'allaus per zona'; $('al-zona').classList.remove('espera');
       $('al-zona').innerHTML = '<p class="carregant error">No s\'han pogut carregar les zones del mapa. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
@@ -122,6 +123,7 @@
   function rosaNival(nom) {
     if (!rnDades) { rnDades = json('dades/actual.json').catch(function () { return null; }); }
     rnDades.then(function (act) {
+      act = act && window.vistaZona(act, nom);   // les zones de l'est poden tenir una imatge més nova: xifres i data, de la mateixa
       $('al-zona').classList.remove('espera');
       var el = document.querySelector('.rosa-nival[data-zona="' + nom.replace(/"/g, '\\"') + '"]');
       var z = act && act.zones && act.zones[nom];

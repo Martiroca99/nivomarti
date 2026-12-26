@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=bc300029"></script>
+  <script src="i18n/en.js?v=b8d6b588"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Where there is snow in the Pyrenees: peaks, routes and resorts</title>
@@ -39,7 +39,7 @@
     var m = a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
   }).catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=fa952039">
+  <link rel="stylesheet" href="estil.min.css?v=db4812cd">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/muntanya.html#pagina", "url": "https://laneuenxifres.cat/en/muntanya.html", "name": "In the mountains", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/muntanya.html#molla"}, "description": "Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "In the mountains", "item": "https://laneuenxifres.cat/en/muntanya.html"}]}]}</script>
@@ -681,7 +681,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>More details</summary><p class="intro-clima">We'll tell you how many kilometres are on snow, at what elevation continuous snow begins (where you'll put on skis or crampons), the elevation gain and which stretches cross slopes of 30° or more, with today's avalanche danger in each zone. The file never leaves your device.</p></details>
   <div id="ruta-desti"></div>
   <div class="ruta-entrada">
-    <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 20c0-4 3-5 6-6s6-3 6-7M5 20h.01M17 4h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Draw it on the map</button>
+    <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7M6 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4M18 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Draw the route</button>
     <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,.kmz,.tcx,.fit,.geojson,.json,.gz,.zip,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz"><span class="ic" aria-hidden="true">📂</span><b>Upload a track</b><span>GPX, KML, FIT… from Strava, Wikiloc, Komoot or your GPS</span></label>
     <button type="button" class="m-comparteix" id="ruta-exemple">Try an example (Núria – Puigmal)</button>
   </div>
@@ -690,6 +690,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="ruta-estat" id="ruta-estat" hidden></p>
   <div class="ruta-mapa" id="ruta-mapa"></div>
   <div id="ruta-res" hidden>
+    <div class="ruta-llegenda ruta-ll-mapa"><span><i style="background:#1d4ed8"></i>Snow</span><span data-ll="clapes"><i style="background:#93c5fd"></i>Patchy snow</span><span><i style="background:#b08560"></i>No snow</span><span data-ll="nuvol"><i style="background:#f4d561"></i>Cloud: not visible</span><span data-ll="fora"><i style="background:#8a94a6"></i>Outside the study area</span><span class="ruta-ll-pend"><span>Slope</span><span><i class="q" style="background:#eac81e"></i>30–35°</span><span><i class="q" style="background:#f58c14"></i>35–40°</span><span><i class="q" style="background:#e12828"></i>40–45°</span><span><i class="q" style="background:#8c3cc8"></i>45° o més</span></span></div>
     <h3 class="m-h3" id="ruta-nom"></h3>
     <div class="estat">
       <div class="xifra"><span class="etiqueta">Distance</span><span class="valor" id="ruta-dist">–</span><span class="detall" id="ruta-dist-d"></span></div>
@@ -702,17 +703,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-gpx"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> GPX with the snow</button><span>The track with the snow and 30°+ stretches marked, and where continuous snow starts, to open on your phone or GPS.</span></p>
     <div class="grafics">
       <div class="grafic ample"><h3>Route profile</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Elevation profile of the route, coloured by snow"></canvas></div>
-        <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Snow</span><span><i style="background:#93c5fd"></i>Patchy snow</span><span><i style="background:#b08560"></i>No snow</span><span><i style="background:#f4d561"></i>Cloud: not visible</span><span><i style="background:#8a94a6"></i>Outside the study area</span><span><i class="fr"></i>Slope of 30° or more</span></div>
+        <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Snow</span><span data-ll="clapes"><i style="background:#93c5fd"></i>Patchy snow</span><span><i style="background:#b08560"></i>No snow</span><span data-ll="nuvol"><i style="background:#f4d561"></i>Cloud: not visible</span><span data-ll="fora"><i style="background:#8a94a6"></i>Outside the study area</span><span><i class="fr"></i>Slope of 30° or more</span></div>
         <div id="ruta-gruix" class="ruta-gruix" hidden><h4>Estimated snow depth <a class="beta" href="en/com-funciona.html#gruix-estimat" title="An estimate with a large error, not a measurement. See how it is computed.">BETA</a></h4>
           <p id="ruta-gruix-t" aria-live="polite"></p>
           <div class="lloc" hidden><canvas id="ruta-gruix-g" role="img" aria-label="Estimated snow depth along the route, with the margin of error"></canvas></div>
-          <div class="ruta-llegenda" hidden><span><i style="background:#2560cc"></i>Estimated depth</span><span><i class="mg"></i>Where 8 out of 10 cases fall</span></div></div><p class="g-fonts" data-fonts="dem s2"><a href="en/com-funciona.html#dades">Sources</a>: relief Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 · contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
+          <div class="ruta-llegenda" hidden><span><i style="background:#2560cc"></i>Estimated depth</span><span><i class="mg"></i>Where 8 out of 10 cases fall</span></div></div><p class="g-fonts" data-fonts="dem s2 xema smn mf"><a href="en/com-funciona.html#dades">Sources</a>: relief Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 · contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA) · Andorran National Meteorological Service · Météo-France (Licence Ouverte 2.0)</p></div>
       <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div><p class="g-fonts" data-fonts="dem s2"><a href="en/com-funciona.html#dades">Sources</a>: relief Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 · contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
       <div class="grafic"><h3>Avalanche danger on the route</h3><div id="ruta-bpa" class="ruta-bpa"></div><p class="g-fonts" data-fonts="icgc-info"><a href="en/com-funciona.html#dades">Sources</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
     </div>
   </div>
   <details class="plec"><summary>Sources and details</summary>
-  <p class="peu">Slopes: yellow 30–35°, orange 35–40°, red 40–45°, purple over 45°. It is an aid to plan your outing: it does not replace the avalanche bulletin or your own judgement in the mountains.</p>
+  <p class="peu">Times come from the Munter method on skis and the DAV rule (DIN 33466) on foot, with no breaks counted. It is an aid to plan your outing: it does not replace the avalanche bulletin or your own judgement in the mountains.</p>
   </details>
 </section>
 
@@ -762,7 +763,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><h3>Avalanche danger by zone</h3><div class="m-mapa-lloc" id="al-mapa"></div>
       <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Low</span><span><i style="background:#ffff00"></i>2 Moderate</span><span><i style="background:#ff9900"></i>3 Considerable</span><span><i style="background:#ff0000"></i>4 High</span><span><i style="background:#000"></i>5 Very high</span><span><i style="background:#cfd6e0"></i>No rating</span></div><p class="g-fonts" data-fonts="icgc-info"><a href="en/com-funciona.html#dades">Sources</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
-    <div class="grafic"><h3 id="al-zona-t">Tap a zone on the map</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Loading the bulletin…</p></div><p class="g-fonts" data-fonts="icgc-info"><a href="en/com-funciona.html#dades">Sources</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC)</p></div>
+    <div class="grafic"><h3 id="al-zona-t">Tap a zone on the map</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Loading the bulletin…</p></div><p class="g-fonts" data-fonts="icgc-info s2"><a href="en/com-funciona.html#dades">Sources</a>: Institut Cartogràfic i Geològic de Catalunya (ICGC) · contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
     <div class="grafic ample"><h3>Snow depth over the last 10 days (XEMA stations ≥ 1,800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
       <p class="peu">XEMA open data (Meteocat), every 30 minutes. Tap the legend to hide or show stations.</p><p class="g-fonts" data-fonts="xema"><a href="en/com-funciona.html#dades">Sources</a>: Catalan Meteorological Service (XEMA)</p></div>
   </div>
@@ -874,14 +875,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="raco.js?v=23" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=3" defer></script>
-<script src="muntanya.js?v=101" defer></script>
-<script src="muntanya-seccions.js?v=42" defer></script>
-<script src="simulador.js?v=17" defer></script>
+<script src="topo-net.js?v=1" defer></script>
+<script src="muntanya.js?v=102" defer></script>
+<script src="muntanya-seccions.js?v=43" defer></script>
+<script src="simulador.js?v=18" defer></script>
 <script src="ruta-analisi.js?v=4" defer></script>
-<script src="ruta-traca.js?v=7" defer></script>
-<script src="ruta-desti.js?v=11" defer></script>
+<script src="ruta-traca.js?v=8" defer></script>
+<script src="ruta-desti.js?v=12" defer></script>
 <script src="ruta-capes.js?v=5" defer></script>
-<script src="ruta.js?v=70" defer></script>
+<script src="ruta.js?v=71" defer></script>
 <script src="fusio.js?v=12" defer></script>
 <script src="parcs.js?v=3" defer></script>
 <script src="sortida.js?v=30" defer></script>
