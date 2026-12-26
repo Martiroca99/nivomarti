@@ -86,7 +86,7 @@ jobs:
           # Cada script desa tots els seus fitxers o cap: si falla a mig fer, es torna a l'estat d'abans d'executar-lo
           pas() {
             git add -A
-            if python "scripts/$1.py"; then return 0; fi
+            if python "scripts/$1.py" "${@:2}"; then return 0; fi
             git checkout -q -- . && git clean -fdq
             return 1
           }
@@ -101,6 +101,7 @@ jobs:
             fi
             pas passades || echo "::warning::No s'han pogut calcular les properes passades del satèl·lit"
             pas neu_blanca || echo "::warning::No s'han pogut fer les capes de neu blanques"
+            pas est --local || echo "::warning::No s'han pogut tornar a posar les zones de l'est amb la imatge parcial (dades/est/)"
             pas timelapse_ara || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
             pas gruix_dies || echo "::warning::No s'ha pogut desar el gruix d'ahir de les estacions (dades/gruix/dies/)"
             pas gruix_vist || echo "::warning::No s'han pogut partir els mapes setmanals de l'hivern passat (dades/gruix/vist/)"

@@ -165,7 +165,10 @@
   document.addEventListener('zona-triada', function (e) { canviaZona(e.detail); });
 
   // ---------- 1. Cota de neu ----------
+  // Una zona amb una imatge més nova que la de tota l'àrea porta la seva (index.html vistaZona, actual.est)
+  function vista(a) { return window.vistaZona ? window.vistaZona(a, zona) : a; }
   function cota(a) {
+    a = vista(a);
     var z = a.zones && a.zones[zona]; if (!z) { return; }
     var ajust = z.r2 == null || z.r2 >= 0.7, zCota = ajust ? z.cota : null;   // amb un ajust dolent no es dona cap cota
     var o = z.orient || {}, c = function (k) { return ajust && o[k] && o[k].cota != null ? o[k].cota : null; };
@@ -246,13 +249,17 @@
         pintaAhir();
         if (nomesAhir) { return; }
         dades.seques = {};
+        // Les zones de l'est, des de la seva imatge. Amb una de fa menys de 36 hores no es diu res
+        var zEst = a.est && a.est.zones, iniE = zEst && new Date(a.est.data + 'T11:00:00Z').getTime();
+        dades.estNova = !!zEst && Date.now() - iniE < 1.5 * 86400000;
         est.forEach(function (e) {
           var s = netejaGruix(per[e.codi_estacio] || []);
           if (s.length < 4 || s[0].x - ini.getTime() > 12 * 3600000 || Date.now() - s[s.length - 1].x > 12 * 3600000) { return; }
           var p0 = s[0].y, p1 = s[s.length - 1].y;
           var zE = zonaDe(gj, Number(e.latitud), Number(e.longitud));
           if (p0 < 1 && p1 < 1) { dades.seques[zE] = true; return; }   // sense neu ni abans ni ara: no compta a la mediana, però l'estació funciona
-          canvis.push({ nom: nomEstacio(e), d: Math.round(p1 - p0), zona: zE });
+          var pE = zEst && zEst[zE] ? s.filter(function (q) { return q.x >= iniE; })[0] : null;
+          canvis.push({ nom: nomEstacio(e), d: Math.round(p1 - p0), dEst: pE && pE.x - iniE < 12 * 3600000 ? Math.round(p1 - pE.y) : null, zona: zE });
         });
         dades.canvis = canvis; pintaDesDe();
       });
@@ -276,7 +283,11 @@
     return r;
   }
   function pintaDesDe() {
-    var a = dades.actual, canvis = dades.canvis.filter(function (c) { return zona === TOTA || c.zona === zona; });
+    var a = vista(dades.actual), canvis = dades.canvis.filter(function (c) { return zona === TOTA || c.zona === zona; });
+    if (a !== dades.actual) {
+      if (dades.estNova) { $('rd-desde').hidden = true; if ($('rd-desfas')) { $('rd-desfas').hidden = true; } equilibra(); return; }
+      canvis = canvis.filter(function (c) { return c.dEst != null; }).map(function (c) { return { nom: c.nom, d: c.dEst, zona: c.zona }; });
+    }
     if ($('rd-desfas')) { $('rd-desfas').hidden = true; }
     if (zona !== TOTA && !dades.zonesOk) { $('rd-desde').hidden = true; equilibra(); return; }   // no se sap de quina zona és cada estació
     if (zona === TOTA && canvis.length < 3) { $('rd-desde').hidden = true; equilibra(); return; }

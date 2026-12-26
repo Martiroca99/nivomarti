@@ -50,7 +50,7 @@ def dades_del(dia, zona=None):
 
 
 def full(br, B, slug, l, ara, dades=None, ample=1280):
-    d = {'nzvn-apee': lectures(ara), 'yqwd-vj5e': json.dumps(XEMA)}
+    d = {'nzvn-apee': lectures(ara), 'yqwd-vj5e': json.dumps(XEMA), 'dades/actual.json': json.dumps(ACTUAL)}     # ACTUAL, sense les zones de l'est (prova_est_web.py)
     d.update(dades or {})
     pg = Pagina(br, B, 'panell.html?zona=%s&idioma=%s' % (slug, l), ara, dades=d, ample=ample)
     pg.p.wait_for_selector('.full.fz')
@@ -118,7 +118,7 @@ def main():
     with sync_playwright() as pw:
         br = pw.chromium.launch(**({'executable_path': CHROMIUM} if os.path.exists(CHROMIUM) else {}))
         # Xifres: la fitxa de zona de la portada, zona per zona
-        ini = Pagina(br, B, 'index.html', FA3)
+        ini = Pagina(br, B, 'index.html', FA3, dades={'dades/actual.json': json.dumps(ACTUAL)})
         ini.p.wait_for_function("() => window.obreZona && window.racoHabZona && document.querySelector('#ra-km').textContent")
         for slug, z in SLUGS.items():
             h = ini.p.evaluate('(z) => { const h = window.racoHabZona(z); return { r: h.r, poca: h.poca, posicio: h.posicio, km: h.kmMitj }; }', z)

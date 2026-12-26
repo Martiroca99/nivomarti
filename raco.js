@@ -101,6 +101,8 @@
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     return pre || fetch('dades/actual.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
   }
+  // Una zona amb una imatge més nova que la de tota l'àrea (actual.est): la seva xifra i la seva data (index.html vistaZona)
+  function vista(act, zona) { return window.vistaZona ? window.vistaZona(act, zona) : act; }
   function mostraPortada() {
     var a = document.getElementById('rd-raco'); if (!a) { return; }
     var r = llegeix();
@@ -114,6 +116,7 @@
     actualP().then(function (act) { grafPortada(r, act); return act; }).catch(function () { pintaGraf(a, null); });
     actualP().then(function (act) {
       if (r.t === 'zona') {
+        act = vista(act, r.id);
         var z = (act.zones || {})[r.id];
         if (!z || z.pct_nevat == null) { v.textContent = '–'; s.textContent = ''; return; }
         v.textContent = pctZona(z) + '\u00a0%';     // el mateix format que la fitxa de zona
@@ -198,7 +201,7 @@
   function grafPortada(r, act) {
     var a = document.getElementById('rd-raco');
     if (r.t === 'zona') {
-      var fes = function () { if (mateix(r, llegeix()) && window.racoHabZona) { var h = window.racoHabZona(r.id); if (h) { pintaGraf(a, grafZona(h, act.data)); return true; } } return false; };
+      var fes = function () { if (mateix(r, llegeix()) && window.racoHabZona) { var h = window.racoHabZona(r.id); if (h) { pintaGraf(a, grafZona(h, vista(act, r.id).data)); return true; } } return false; };
       if (!fes()) { document.addEventListener('serie-carregada', fes, { once: true }); }
       return;
     }
@@ -231,6 +234,7 @@
   function fresca(u, siNo) { return window.dadesFresques ? window.dadesFresques(u) : siNo(); }
   function dadesStory(r) {
     return fresca('dades/actual.json', actualP).then(function (act) {
+      if (r.t === 'zona') { act = vista(act, r.id); }
       var zs = act.zones || {};
       var d = { nom: nomRaco(r), dataImg: act.data, xifres: [] };
       function ambZona(zn, propi) {

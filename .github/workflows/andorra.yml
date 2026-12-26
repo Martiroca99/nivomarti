@@ -1,7 +1,7 @@
 name: Neu d'Andorra
 
 # Les altres regions (/andorra, /arago, /luchon-navarra i /catalunya-nord-arieja): busca imatges noves de Sentinel-2 i calcula la neu sense
-# Google Earth Engine. Una feina per regió: si una falla, les altres es publiquen igual. El nom és el que esperen publica.yml
+# Google Earth Engine, i «est»: les zones de l'est del Pirineu català quan una passada només cobreix l'est (scripts/est.py). Una feina per regió: si una falla, les altres es publiquen igual. El nom és el que esperen publica.yml
 # i rellotge.yml.
 # Les imatges arriben als arxius públics unes 3 hores després del pas del satèl·lit (cap a les 11 UTC).
 on:
@@ -67,4 +67,40 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Neu de la regió $REGIO ($(date -u +%F))"
           for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1
+
+  est:
+    if: ${{ !inputs.regio }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -c requirements.txt numpy pillow rasterio
+      - uses: actions/cache@v5
+        with:
+          path: ~/est-cau
+          key: est-capes-${{ hashFiles('dades/zones.geojson', 'qualitat/recalcul/motor.py') }}
+      - name: Zones de l'est amb una imatge més nova
+        run: python scripts/est.py --cau ~/est-cau
+      - run: python .github/scripts/prova_est.py
+      - name: Desa
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/est && if [ -d dades/est ]; then cp -r dades/est /tmp/est; fi
+          for i in 1 2 3 4 5; do
+            # Si mentrestant ha canviat actual.json, el bloc es torna a posar sobre la versió nova (o es treu si ja no toca)
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+            rm -rf dades/est && if [ -d /tmp/est ]; then cp -r /tmp/est dades/est; fi
+            python scripts/est.py --local
+            git add dades/est dades/actual.json 2>/dev/null || git add -A dades
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Zones de l'est amb la imatge parcial ($(date -u +%F))"
+            git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
           exit 1

@@ -100,7 +100,8 @@ def main():
     if '--calcul' in sys.argv:
         return 0 if all(res) else 1
     from playwright.sync_api import sync_playwright
-    from prova_estats import CHROMIUM, FA3, Pagina, Silenci
+    from prova_estats import ACTUAL, CHROMIUM, FA3, Pagina, Silenci
+    una_data = {'dades/actual.json': json.dumps(ACTUAL)}     # avui.json és tot de la mateixa imatge
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     B = 'http://127.0.0.1:%d/' % srv.server_port
@@ -132,7 +133,7 @@ def main():
                 mira(br, 'panell.html?idioma=' + l, '#fulls .xifres', 'panell')
                 if zona:
                     z = avui['zones'][zona]
-                    pg = Pagina(br, B, pre + 'index.html#zona=' + zona.replace(' ', '%20'), FA3)
+                    pg = Pagina(br, B, pre + 'index.html#zona=' + zona.replace(' ', '%20'), FA3, dades=una_data)
                     pg.p.wait_for_function("() => window.obreZona && document.querySelector('#ra-km').textContent")
                     pg.p.evaluate('(z) => window.obreZona(z)', zona)
                     t = pg.cru('.fz-xifres', textos(z['posicio'], l).split(' ')[0]).replace('\u00a0', ' ')

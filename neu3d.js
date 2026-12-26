@@ -960,7 +960,8 @@ function barraActiva() {
 new ResizeObserver(() => { const d = $('n3-data'); d.closest('.n3-escena-caixa').style.setProperty('--n3-text', d.offsetTop + d.offsetHeight + 'px'); }).observe($('n3-data'));
 // La data de cada regió quan no són totes del mateix dia: una línia per dia. Si ho són, res
 function datesRegions() {
-  const llista = [{ nom: TOT.nom, data: E.avuiData }].concat(E.regions.map((g) => ({ nom: g.R.nom, data: g.data }))), per = {};
+  const est = E.actual && E.actual.est;   // est: zones amb una imatge més nova, que només cobreix l'est (scripts/est.py)
+  const llista = [{ nom: TOT.nom, data: E.avuiData }].concat(est ? [{ nom: 'Est del Pirineu català', data: est.data }] : [], E.regions.map((g) => ({ nom: g.R.nom, data: g.data }))), per = {};
   llista.forEach((x) => { (per[x.data] = per[x.data] || []).push(tx(x.nom)); });
   const dies = Object.keys(per).sort();
   return dies.length < 2 ? '' : dies.map((d) => '<span class="n3-data-r"><b>' + dataCat(d) + '</b> · ' + per[d].join(', ') + '</span>').join('');
@@ -1493,7 +1494,7 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=3';
+const JS_PUNT = './neu3d-punt.js?v=4';
 let punt = null, puntVol = 0;
 async function obrePunt(ll) {
   const torn = ++puntVol;
@@ -1561,8 +1562,8 @@ if (!suportaWebGL()) {
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
     avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB), espera: ESPERA_GRA });
     E.actual = actual; E.regions = regions.filter(Boolean);
-    const m = actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
-    E.avuiData = m.data;
+    E.avuiData = actual.mapa.data;
+    const m = (actual.est && actual.est.mapa) || actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);   // amb les zones de l'est, si en tenen, de la imatge més nova
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
     capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })).concat(...E.regions.map((g) => g.parts)), suau: false }; enviaCapa('avui');
     // L'última és la del mapa de tot el web, a 20 m; les altres, anteriors

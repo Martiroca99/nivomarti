@@ -631,6 +631,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <details class="plec mf"><summary><h3 id="metodologia">El mètode, pas a pas</h3> <span>De la imatge del satèl·lit a la cota de neu, amb les fórmules i els llindars.</span></summary>
   <ol class="passos-simples revela">
     <li><strong>El satèl·lit fa la foto</strong><span>Els satèl·lits europeus Sentinel-2 fotografien cada punt de la Terra cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), amb un detall de 10 a 20 metres. Veuen la llum visible i també l'infraroig, que l'ull humà no veu.</span></li>
+    <li id="est">Una de les dues òrbites només cobreix l'est. Quan la seva imatge és més nova que l'última de tot el Pirineu català, les zones que hi surten senceres i es veuen almenys a mitges (Perafita - Puigpedrós, el vessant nord del Cadí, Ter - Freser i Prepirineu) en porten la xifra i la data. El total i les altres zones es queden amb l'última imatge sencera. Aquestes xifres surten del nostre càlcul a partir de la imatge original, el mateix que fem servir a Andorra i a les altres regions, i no de Google Earth Engine: en dies clars les dues maneres difereixen de 0,4 punts de mitjana, i com a màxim de 3,8 en una zona sola. De novembre a gener, amb el sol baix, aquesta òrbita pot veure neu falsa als boscos obacs del Cadí: si hi surt neu en més del 3 % del terreny per sota de 1.600 m, el vessant nord del Cadí es queda amb la imatge d'abans.</li>
     <li><strong>Es treuen els núvols</strong><span>Els núvols s'assemblen molt a la neu, i les seves ombres l'amaguen. Un model de Google (Cloud Score+) marca quins píxels són clars i quins no, i els tapats no es compten. Només es fan servir els dies amb almenys la meitat de l'àrea visible.</span></li>
     <li><strong>Es busca la neu</strong><span>La neu és molt brillant en llum visible però molt fosca a l'infraroig d'ona curta. Comparant les dues bandes (l'índex NDSI) es pot saber, píxel a píxel, si hi ha neu.</span></li>
     <li><strong>Es reparteix per altituds</strong><span>Amb un model del terreny de 5 m (mostrejat a 30 m per a les xifres diàries), el territori es divideix en franges de 100 m d'altitud, per zona nivoclimàtica, per orientació (N, E, S, O) i en bosc o terreny obert. Per a cada franja es calcula quin % està nevat.</span></li>
@@ -1195,7 +1196,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=201"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=202"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

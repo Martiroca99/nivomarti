@@ -149,12 +149,13 @@
     if (vt.length) { cap.appendChild(el('span', 'or-det', vt.join(' · '))); }
     c.appendChild(cap);
     var s2 = clau !== 'gruix' && clau !== 'viirs';
-    if (s2 && a) { c.appendChild(imatge(a, clau)); }
+    if (a && clau !== 'habitual' && window.vistaZona) { a = window.vistaZona(a, zonaClau()); }   // zona amb imatge pròpia, de l'est: no en tenim la foto de la zona
+    if (s2 && a && !a.base) { c.appendChild(imatge(a, clau)); }
     var dl = el('dl', 'or-dl');
     if (clau !== 'habitual' && clau !== 'gruix') { fila(dl, T.zona, zonaTriada()); }
     if (s2 && a) {
       fila(dl, T.data, dataLlarga(a.data));
-      if (a.mapa && a.mapa.data && a.mapa.data !== a.data) { fila(dl, '', T.antiga.replace('{a}', dataLlarga(a.data)).replace('{b}', dataLlarga(a.mapa.data))); }
+      if (!a.base && a.mapa && a.mapa.data && a.mapa.data !== a.data) { fila(dl, '', T.antiga.replace('{a}', dataLlarga(a.data)).replace('{b}', dataLlarga(a.mapa.data))); }
       if (clau === 'data' || clau === 'sup') { fila(dl, T.vis, parts('e-vis')); }
     }
     if (clau === 'gruix') { fila(dl, T.estacio, [txt('g-alt'), txt('g-info')].filter(Boolean).join(' · ')); }
