@@ -167,6 +167,9 @@ def dates(p, base, cap):
     et = pg.evaluate("() => [...document.querySelectorAll('#avui .quan-img')].map((e) => e.textContent)")
     if len(et) < 2 or any('15' not in e or '24' not in e for e in et):
         cap('les etiquetes de les llistes no diuen les dues dates: %s' % et)
+    # En obrir un lloc, la pàgina torna sola a la fitxa durant 3 s si l'usuari no ha tocat res (muntanya.js). Aquí es fa una tecla
+    # abans de baixar, com faria ell: sense, segons la velocitat de la màquina, la pàgina tornava amunt i el mapa no es carregava mai
+    pg.keyboard.press('Shift')
     pg.locator('#al-mapa').scroll_into_view_if_needed()
     pg.wait_for_selector('.rosa-nival .peu', timeout=30000)
     n = pg.evaluate("(nom) => fetch('dades/zones.geojson').then((r) => r.json()).then((g) => g.features.findIndex((f) => f.properties.nom === nom))", ZONA)
