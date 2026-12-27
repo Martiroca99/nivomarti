@@ -47,6 +47,7 @@ T = {
         'k_pistes': 'On miren les pistes', 'k_pistes_d': '{0}\u00a0% de les pistes', 'k_cota_zona': 'Cota de neu a la zona',
         'hab': {'molt_mes': 'molta més neu que de costum', 'mes': 'més neu que de costum', 'normal': 'una quantitat normal', 'menys': 'menys neu que de costum',
                 'molt_menys': 'molta menys neu que de costum', 'poca_base': 'normalment encara no n\'hi ha'},
+        'k_hab_franja': '. En aquesta data, el normal va del {0} al {1}\u00a0%',
         'hab_curt': {'molt_mes': 'Molt per sobre', 'mes': 'Per sobre', 'normal': 'Normal', 'menys': 'Per sota', 'molt_menys': 'Molt per sota', 'poca_base': 'Sense referència'},
         'anys': 'temporades {0} a {1}',
         'g_temp': 'La neu aquesta temporada vs. altres anys', 'g_temp_peu': '% del terreny nevat a la zona entre {0} i {1}\u00a0m{2}, a cada imatge Sentinel-2. Ombra fosca: terç central de les {3}; ombra clara: de la temporada amb menys neu a la que més; línies fines: cada temporada; línia discontínua: la mitjana.',
@@ -104,6 +105,7 @@ T = {
         'k_pistes': 'Hacia dónde miran las pistas', 'k_pistes_d': '{0}\u00a0% de las pistas', 'k_cota_zona': 'Cota de nieve en la zona',
         'hab': {'molt_mes': 'mucha más nieve de lo habitual', 'mes': 'más nieve de lo habitual', 'normal': 'una cantidad normal', 'menys': 'menos nieve de lo habitual',
                 'molt_menys': 'mucha menos nieve de lo habitual', 'poca_base': 'normalmente aún no hay'},
+        'k_hab_franja': '. En esta fecha, lo normal va del {0} al {1}\u00a0%',
         'hab_curt': {'molt_mes': 'Muy por encima', 'mes': 'Por encima', 'normal': 'Normal', 'menys': 'Por debajo', 'molt_menys': 'Muy por debajo', 'poca_base': 'Sin referencia'},
         'anys': 'temporadas {0} a {1}',
         'g_temp': 'La nieve esta temporada vs. otros años', 'g_temp_peu': '% del terreno nevado en la zona entre {0} y {1}\u00a0m{2}, en cada imagen Sentinel-2. Sombra oscura: tercio central de las {3}; sombra clara: de la temporada con menos nieve a la que más; líneas finas: cada temporada; línea discontinua: la media.',
@@ -161,6 +163,7 @@ T = {
         'k_pistes': 'Where the pistes face', 'k_pistes_d': '{0}\u00a0% of the pistes', 'k_cota_zona': 'Snow line in the zone',
         'hab': {'molt_mes': 'much more snow than usual', 'mes': 'more snow than usual', 'normal': 'about the usual amount', 'menys': 'less snow than usual',
                 'molt_menys': 'much less snow than usual', 'poca_base': 'usually still no snow'},
+        'k_hab_franja': '. On this date, normal ranges from {0} to {1}\u00a0%',
         'hab_curt': {'molt_mes': 'Well above', 'mes': 'Above', 'normal': 'Normal', 'menys': 'Below', 'molt_menys': 'Well below', 'poca_base': 'No reference'},
         'anys': 'seasons {0} to {1}',
         'g_temp': 'Snow this season vs. other years', 'g_temp_peu': '% of snow-covered ground in the zone between {0} and {1}\u00a0m{2}, at each Sentinel-2 image. Dark shading: middle third of the {3}; light shading: from the least to the snowiest season; thin lines: each season; dashed line: the mean.',
@@ -341,7 +344,7 @@ def plantilla(l):
     tema = re.search(r'<script>document\.documentElement\.classList.*?</script>', s).group(0)
     cap = s[s.index('<meta name="theme-color"'):s.index('<link rel="stylesheet" href="vendor/leaflet')]
     # Sense la petició avançada de la capa de neu: aquí el mapa es fa quan t'hi acostes (llocs.js) i a l'arrencada no cal
-    cap = re.sub(r'<script>\s*// La capa de neu del mapa es demana.*?</script>\s*', '', cap, count=1, flags=re.S)
+    cap = re.sub(r'<script>(?:(?!</script>).)*?\.capes\.neu(?:(?!</script>).)*</script>\s*', '', cap, count=1, flags=re.S)
     estil = re.search(r'<link rel="stylesheet" href="estil\.min\.css\?v=\w+">', s).group(0)
     i18n = ''.join(re.findall(r'<script src="i18n/[^"]+"></script>\s*', s))
     bloc_idi = re.search(r'<style>\.idiomes.*?</style>', s).group(0)
@@ -1062,6 +1065,13 @@ def xifra_cota(c, l, z, cara, t):
     return xifra(f(t['k_cota'], cara), cota_v, cota_d)
 
 
+def franja_normal(h, t):
+    """«Normal» amb un 81 % quan la mitjana és el 52 % només s'entén si es diu fins on arriba el normal (el terç central)."""
+    if h['judici'] != 'normal' or not h['terc'] or h['mitjana'] / 2 < h['avui'] < h['mitjana'] * 1.5:
+        return ''
+    return f(t['k_hab_franja'], h['terc'][0], h['terc'][1])
+
+
 def xifra_habitual(t, h, pct, a0, cara, data, l):
     """Com va respecte a l'habitual (cims i refugis). Si la xifra d'avui és la del veredicte (mateixa franja i cara), no es repeteix;
     si no ho és, s'ha de dir quina es compara."""
@@ -1069,7 +1079,7 @@ def xifra_habitual(t, h, pct, a0, cara, data, l):
         det = f(t['k_hab_curt'], h['mitjana'], anys_txt(h, l))
     else:
         det = f(t['k_hab_d'], nf(a0, l), nf(a0 + 100, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l))
-    return xifra(t['k_hab'], t['hab_curt'][h['judici']], e(det))
+    return xifra(t['k_hab'], t['hab_curt'][h['judici']], e(det + franja_normal(h, t)))
 
 
 def pagina_cim(P, r, l, idd, c):
@@ -1306,7 +1316,7 @@ def pagina_est(P, r, l, idd, c):
         o = max(c['orient'], key=c['orient'].get)
         ks.append(xifra(t['k_pistes'], t['or'][o].capitalize() if l != 'en' else t['or'][o].capitalize(), e(f(t['k_pistes_d'], c['orient'][o], t['or'][o]))))
     if h:
-        ks.append(xifra(t['k_hab_est'], t['hab_curt'][h['judici']], e(f(t['k_hab_est_d'], h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
+        ks.append(xifra(t['k_hab_est'], t['hab_curt'][h['judici']], e(f(t['k_hab_est_d'], h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)) + franja_normal(h, t))))
     if c.get('cota_zona'):
         ks.append(xifra(t['k_cota_zona'], nf(cota50(c['cota_zona']), l) + '\u00a0m', e(f(t['k_cota_d'], z))))
     barres = []

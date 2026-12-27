@@ -75,7 +75,10 @@ frases()
 for d in ('cims', 'refugis', 'estacions', 'rutes'):
     for pre in ('', 'es/', 'en/'):
         for p in (ARREL / pre / d).glob('*.html'):
-            t = re.search(r'<title>(.*?)</title>', p.read_text(encoding='utf-8')).group(1)
+            s = p.read_text(encoding='utf-8')
+            # La capçalera ve de muntanya.html, però sense la petició avançada de la capa de neu (100 kB): aquí es demana quan t'acostes al mapa (27-12-2026)
+            ok('.capes.neu' not in s[:s.index('</head>')], '%s%s/%s: la capçalera demana la capa de neu abans d\'hora, com muntanya.html' % (pre, d, p.name))
+            t = re.search(r'<title>(.*?)</title>', s).group(1)
             ok(') (' not in t, '%s%s/%s: «%s»' % (pre, d, p.name, t))
 
 for x in mal:
