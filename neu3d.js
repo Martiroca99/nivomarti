@@ -1232,14 +1232,14 @@ const TR_RUTA = {
   es: { 'El fitxer no és un GPX vàlid.': 'El archivo no es un GPX válido.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No he encontrado ningún track (hacen falta al menos dos puntos).',
     'Analitzant la ruta…': 'Analizando la ruta…', 'La ruta és massa llarga (més de 100\u00a0km).': 'La ruta es demasiado larga (más de 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'No se ha podido analizar la ruta.',
     'La teva ruta': 'Tu ruta', 'Distància': 'Distancia', 'Desnivell positiu': 'Desnivel positivo', 'Altitud màxima': 'Altitud máxima', 'Per neu': 'Por nieve',
-    'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'del que es veu': 'de lo que se ve', 'no es veu': 'no se ve', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del', 'Neu de la imatge del': 'Nieve de la imagen del',
+    'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'no se sap': 'no se sabe', 'sense dades de': 'sin datos de', 'del que es veu': 'de lo que se ve', 'no es veu': 'no se ve', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del', 'Neu de la imatge del': 'Nieve de la imagen del',
     'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'El mapa 3D tarda más de lo normal: el servidor del relieve o del mapa de fondo va lento.', 'Mostra\'l igualment': 'Muéstralo igualmente', 'Torna-ho a provar': 'Vuelve a probar',
     'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'De un día pasado, solo se calcula desde noviembre de 2021.', 'Una part no es veu: núvols o fora de la imatge': 'Una parte no se ve: nubes o fuera de la imagen', 'Una part no es veu: s\'hi pinta la neu vista un altre dia': 'Una parte no se ve: se pinta la nieve vista otro día', 'la imatge no hi arriba': 'la imagen no llega', 'Fora de l\'àmbit o de la imatge': 'Fuera del ámbito o de la imagen' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
     'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100\u00a0km).': 'The route is too long (over 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
-    'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'del que es veu': 'of the visible part', 'no es veu': 'not visible', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of', 'Neu de la imatge del': 'Snow from the image of',
+    'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'no se sap': 'unknown', 'sense dades de': 'no data for', 'del que es veu': 'of the visible part', 'no es veu': 'not visible', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of', 'Neu de la imatge del': 'Snow from the image of',
     'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'The 3D map is taking longer than usual: the terrain or base map server is slow.', 'Mostra\'l igualment': 'Show it anyway', 'Torna-ho a provar': 'Try again',
     'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'For a past day, it is only calculated from November 2021 onwards.', 'Una part no es veu: núvols o fora de la imatge': 'Part of it is not visible: clouds or outside the image', 'Una part no es veu: s\'hi pinta la neu vista un altre dia': 'Part of the ground is not visible: snow seen on another day is shown there', 'la imatge no hi arriba': 'outside the image', 'Fora de l\'àmbit o de la imatge': 'Outside the study area or the image' }
@@ -1316,7 +1316,7 @@ function posaPunts(cursor) {
   mapa.getSource('ruta-punts').setData({ type: 'FeatureCollection', features: fs });
 }
 function resumRuta() {
-  const m = ruta.m; let puja = 0, max = -1, neu = 0, vist = 0, dret = 0, dretNeu = 0;
+  const m = ruta.m; let puja = 0, max = -1, neu = 0, vist = 0, dret = 0, dretNeu = 0, sap = 0;
   const suau = m.map((p, i) => { let s = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(m.length - 1, i + 2); k++) { if (m[k].alt != null) { s += m[k].alt; n++; } } return n ? s / n : null; });
   for (let i = 1; i < m.length; i++) {
     const p = m[i], dd = p.d - m[i - 1].d;
@@ -1325,13 +1325,15 @@ function resumRuta() {
     const ambNeu = p.neu === 'neu' || p.neu === 'clapes';
     if (ambNeu) { neu += dd; }
     if (ambNeu || p.neu === 'sense') { vist += dd; }   // el que no es veu no és «sense neu»: no compta, i es diu
+    if (p.pmax != null) { sap += dd; }
     if ((p.pmax || 0) >= 30) { dret += dd; if (ambNeu) { dretNeu += dd; } }
   }
-  const tot = m[m.length - 1].d;
+  // El pendent que no s'ha pogut calcular no és «cap tram»: es diu
+  const tot = m[m.length - 1].d, ignora = (tot - sap) / tot >= 0.01 ? ' <small>' + t('sense dades de') + ' ' + kmTxt(tot - sap) + '</small>' : '';
   $('n3-ruta-nom').textContent = ruta.nom || t('La teva ruta');
   $('n3-ruta-xifres').innerHTML = [
     [t('Distància'), kmTxt(tot)], [t('Desnivell positiu'), nf(puja) + '\u00a0m'], [t('Altitud màxima'), max > 0 ? nf(max) + '\u00a0m' : '–'],
-    [t('Per neu'), vist ? nf(neu / vist * 100) + '\u00a0%' + ((tot - vist) / tot >= 0.05 ? ' <small>' + t('del que es veu') + ' (' + kmTxt(vist) + ')</small>' : '') : '– <small>' + t('no es veu') + '</small>'], [t('Terreny de 30° o més'), dret ? kmTxt(dret) + (dretNeu ? ' <small>' + kmTxt(dretNeu) + ' ' + t('amb neu') + '</small>' : '') : t('cap tram')]
+    [t('Per neu'), vist ? nf(neu / vist * 100) + '\u00a0%' + ((tot - vist) / tot >= 0.05 ? ' <small>' + t('del que es veu') + ' (' + kmTxt(vist) + ')</small>' : '') : '– <small>' + t('no es veu') + '</small>'], [t('Terreny de 30° o més'), dret ? kmTxt(dret) + (dretNeu ? ' <small>' + kmTxt(dretNeu) + ' ' + t('amb neu') + '</small>' : '') + ignora : sap ? t('cap tram') + ignora : '– <small>' + t('no se sap') + '</small>']
   ].map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('');
   $('n3-ruta-data').textContent = ruta.clau === 'avui' ? t('Neu de l\'última imatge clara') + ' (Sentinel-2, ' + dataCat(E.avuiData) + ')' : t(E.setmanal === ruta.clau ? 'Neu del mapa setmanal del' : 'Neu de la imatge del') + ' ' + dataCat(ruta.clau) + ' ' + ruta.clau.slice(0, 4);
   // Fora de l'àmbit i fora de la passada comparteixen el gris de «sense dades» (COL_NEU.fora): la llegenda ho diu quan toca
