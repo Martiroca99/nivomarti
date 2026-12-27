@@ -10,6 +10,7 @@ l'ortofoto, retallada exactament a la frontera: el canvi de foto cau a sota de l
     entorn    la resta del voltant, a 28 m, que s'esvaeix cap a fora
 
     python scripts/fons_regions.py <catalunya.gml>
+    python scripts/fons_regions.py --pedacos      només els núvols, sobre les rajoles que ja hi ha
 
 El GML és el límit oficial de Catalunya (ICGC, WFS de divisions administratives, capa divisions_administratives_provincies_50000).
 S'ha de tornar a fer només si canvien els límits.
@@ -186,7 +187,58 @@ def main(gml):
         print(nom, sum(map(len, llista[nom].values())), 'rajoles, %.1f MB' % (pes / 1e6), flush=True)
     with open(os.path.join(DESTI, 'llista.json'), 'w', encoding='utf-8') as f:
         json.dump(llista, f, separators=(',', ':'))
+    pedacos()
+
+
+# Núvols petits, amb la seva ombra, que hi havia el 28-VII-2026: de prop semblaven congestes sota el mapa sense neu. S'hi posa el mateix terreny
+# d'un altre dia clar, amb els tons del voltant i la vora difuminada: (lat, lon, radi en m)
+PEDACOS = ('30/T/YN/2023/8/S2B_30TYN_20230808_0_L2A', ((42.6586, 0.0340, 1650), (42.5450, 0.3515, 2050), (42.5085, 0.3265, 1650), (42.6500, -0.0560, 1500)))
+
+
+def pedacos():
+    """Tapa els núvols de PEDACOS a les rajoles ja fetes de la capa «regions». Només es tornen a desar les que en toquen algun."""
+    base = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/' + PEDACOS[0] + '/'
+    cami = lambda z, x, y: os.path.join(DESTI, 'regions', str(z), str(x), '%d.webp' % y)
+    pas = 2 * M / 2 ** Z1 / COSTAT
+    for lat, lon, radi in PEDACOS[1]:
+        px = ((lon + 180) / 360 * 2 ** Z1 * COSTAT, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * 2 ** Z1 * COSTAT)
+        r = radi / COS / pas
+        x0, y0, x1, y1 = (int((px[0] - 2 * r) // COSTAT), int((px[1] - 2 * r) // COSTAT), int((px[0] + 2 * r) // COSTAT) + 1, int((px[1] + 2 * r) // COSTAT) + 1)
+        x0, y0 = x0 // 16 * 16, y0 // 16 * 16        # alineat amb el nivell 8, per poder-lo reduir nivell a nivell
+        x1, y1 = -(-x1 // 16) * 16, -(-y1 // 16) * 16
+        forma = ((y1 - y0) * COSTAT, (x1 - x0) * COSTAT)
+        fila, col = np.ogrid[:forma[0], :forma[1]]
+        d = np.hypot(col - (px[0] - x0 * COSTAT), fila - (px[1] - y0 * COSTAT)) / r
+        pes = np.clip((1 - d) / 0.25, 0, 1).astype('float32')        # sencer fins a tres quarts del radi
+        vell = np.zeros(forma + (4,), 'uint8')
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if os.path.exists(cami(Z1, x, y)) and abs(x + .5 - px[0] / COSTAT) < 2 * r / COSTAT + 1 and abs(y + .5 - px[1] / COSTAT) < 2 * r / COSTAT + 1:
+                    vell[(y - y0) * COSTAT:(y - y0 + 1) * COSTAT, (x - x0) * COSTAT:(x - x0 + 1) * COSTAT] = np.asarray(Image.open(cami(Z1, x, y)).convert('RGBA'))
+        T, nou = Affine(pas, 0, x0 * COSTAT * pas - M, 0, -pas, M - y0 * COSTAT * pas), np.zeros(forma + (3,), 'float32')
+        lum = vell[..., :3] @ np.array([.3, .59, .11])
+        anell = (d > 1) & (d < 1.8) & (vell[..., 3] > 250) & (lum > 25) & (lum < 200)
+        for i, banda in enumerate(('B04', 'B03', 'B02')):
+            a = np.zeros(forma, 'float32')
+            with rasterio.open('/vsicurl/' + base + banda + '.tif') as s:
+                reproject(rasterio.band(s, 1), a, dst_transform=T, dst_crs='EPSG:3857', resampling=Resampling.bilinear, num_threads=4)
+            q = np.linspace(0, 100, 51)
+            nou[..., i] = np.interp(a, np.maximum.accumulate(np.percentile(a[anell], q)) + np.arange(51) * 1e-3, np.percentile(vell[..., i][anell], q))
+        for z in range(Z1, CAPES['regions'][0] - 1, -1):
+            for y in range(y0, y1):
+                for x in range(x0, x1):
+                    t = np.s_[(y - y0) * COSTAT:(y - y0 + 1) * COSTAT, (x - x0) * COSTAT:(x - x0 + 1) * COSTAT]
+                    if not pes[t].any() or not os.path.exists(cami(z, x, y)):
+                        continue
+                    im = np.asarray(Image.open(cami(z, x, y)).convert('RGBA')).copy()
+                    p = pes[t][..., None]
+                    im[..., :3] = (im[..., :3] * (1 - p) + nou[t] * p).round().clip(0, 255).astype('uint8')
+                    Image.fromarray(im, 'RGBA').save(cami(z, x, y), quality=80 if z == Z1 else 70, alpha_quality=80, method=6)
+                    print('núvol tapat:', z, x, y, flush=True)
+            mig = lambda a: (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
+            pes, nou = mig(pes), np.dstack([mig(nou[..., i]) for i in range(3)])
+            x0, y0, x1, y1 = x0 // 2, y0 // 2, x1 // 2, y1 // 2
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    pedacos() if sys.argv[1] == '--pedacos' else main(sys.argv[1])
