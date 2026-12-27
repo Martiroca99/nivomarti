@@ -236,6 +236,51 @@ async function texturaOrto(z, x, y, T) {
 // ±5 % de detall de l'ortofoto → ±5 % de brillantor a la neu de prop (z ≥ 14), menys a z13: de més lluny, el gra
 // de l'ortofoto ja no es veu com a gra sinó com a taques, i podria semblar neu a clapes on n'hi ha tota.
 const forcaTextura = (z) => (z >= 14 ? 1 : 0.4), BASE_TEXTURA = 0.97;
+// ---------- La foto de fora de Catalunya, amb detall (capa «foto-fina») ----------
+// Els colors són els de la foto pròpia de Sentinel-2 (14 m, un dia sense neu, igualada a l'ortofoto) i el detall, el de l'ortofoto de l'ICGC: la
+// lluminositat de cada píxel dividida per la mitjana de la seva cel·la de 28 m. No s'inventa res: on l'ortofoto no té detall, queda la foto de 14 m
+const fotosPropies = {};
+let llistaPropia = null;
+function fotoPropia(nom, z, x, y) {
+  const k = nom + '/' + z + '/' + x + '/' + y;
+  if (!fotosPropies[k]) {
+    llistaPropia = llistaPropia || fetch(new URL('img/fons-regions/llista.json', BASE), { signal: AbortSignal.timeout(25000) }).then((r) => { if (!r.ok) { throw new Error('llista ' + r.status); } return r.json(); });
+    llistaPropia.catch(() => { llistaPropia = null; });
+    fotosPropies[k] = llistaPropia.then((l) => (((l[nom] || {})[z] || []).includes(x + '/' + y)
+      ? fetch(new URL('img/fons-regions/' + k + '.webp', BASE), { signal: AbortSignal.timeout(25000) }).then((r) => { if (!r.ok) { throw new Error('foto ' + r.status); } return r.blob(); }).then((b) => createImageBitmap(b)) : null));
+    fotosPropies[k].catch(() => { delete fotosPropies[k]; });
+    const claus = Object.keys(fotosPropies);
+    if (claus.length > 24) { const vell = fotosPropies[claus[0]]; delete fotosPropies[claus[0]]; vell.then((b) => b && setTimeout(() => b.close(), 10000), () => {}); }
+  }
+  return fotosPropies[k];
+}
+async function tesselaFina(url) {
+  const [z, x, y] = url.slice('fina://'.length).split('/').map(Number), T = 256;
+  const FONTS = [['entorn', 11], ['regions', 12], ['andorra', 12]];
+  const [im, ...fotos] = await Promise.all([
+    fetch(ORTO.replace('{z}', z).replace('{x}', x).replace('{y}', y), { signal: AbortSignal.timeout(25000) }).then((r) => { if (!r.ok) { throw new Error('orto ' + r.status); } return r.blob(); }).then((b) => createImageBitmap(b)),
+    ...FONTS.map(([nom, zf]) => fotoPropia(nom, zf, x >> (z - zf), y >> (z - zf)))]);
+  const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(im, 0, 0, T, T); im.close();
+  const d = cx.getImageData(0, 0, T, T).data;
+  cx.clearRect(0, 0, T, T); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  fotos.forEach((f, i) => { if (f) { const k = z - FONTS[i][1], q = f.width / 2 ** k; cx.drawImage(f, (x - ((x >> k) << k)) * q, (y - ((y >> k) << k)) * q, q, q, 0, 0, T, T); } });
+  const R = cx.getImageData(0, 0, T, T), o = R.data;
+  // Mitjana de cada cel·la de 28 m. La graella és la mateixa a totes les peces, i així el detall casa d'una a l'altra
+  const n = Math.max(2, T >> (z - 12)), P = T / n, M = new Float32Array(n * n), lum = new Float32Array(T * T);
+  for (let q = 0; q < T * T; q++) { lum[q] = 0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6; M[((q / T | 0) / P | 0) * n + ((q % T) / P | 0)] += lum[q] / (P * P); }
+  for (let j = 0; j < T; j++) {
+    const v = Math.min(n - 1, Math.max(0, (j + 0.5) / P - 0.5)), a = Math.floor(v), b = Math.min(n - 1, a + 1), fv = v - a;
+    for (let i = 0; i < T; i++) {
+      const u = Math.min(n - 1, Math.max(0, (i + 0.5) / P - 0.5)), e = Math.floor(u), g = Math.min(n - 1, e + 1), fu = u - e, q = j * T + i;
+      if (d[q * 4 + 3] < 255) { continue; }
+      const m = (M[a * n + e] * (1 - fu) + M[a * n + g] * fu) * (1 - fv) + (M[b * n + e] * (1 - fu) + M[b * n + g] * fu) * fv, r = Math.min(1.7, Math.max(0.45, lum[q] / m));
+      o[q * 4] *= r; o[q * 4 + 1] *= r; o[q * 4 + 2] *= r;   // la matriu ja talla a 255
+    }
+  }
+  cx.putImageData(R, 0, 0);
+  return { bm: c.transferToImageBitmap() };
+}
 async function tesselaNeu(url) {
   const m = url.match(/^neu:\/\/([^/]+)\/([a-z]+)\d*(?:@(-?[\d.]+),(-?[\d.]+))?\/(\d+)\/(\d+)\/(\d+)/);
   const capa = m && capes[m[1]], mode = m ? m[2] : 'real', pal = COLORS[mode] || COLORS.real;
@@ -509,7 +554,7 @@ self.onmessage = async (e) => {
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {
-      const r = d.url.startsWith('dem:') ? await tesselaRelleu(d.url) : await tesselaNeu(d.url);
+      const r = d.url.startsWith('dem:') ? await tesselaRelleu(d.url) : d.url.startsWith('fina:') ? await tesselaFina(d.url) : await tesselaNeu(d.url);
       self.postMessage({ id: d.id, bm: r.bm, faltaGra: r.faltaGra, faltaNeu: r.faltaNeu, faltaRelleu: r.faltaRelleu }, [r.bm]);
     } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
   }

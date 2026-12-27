@@ -199,7 +199,7 @@ const avisaTots = (m) => { if (m.tipus === 'config') { configura = m; } treballa
 function seguent(T) {
   while (T.marxa < alaVegada && T.cua.length) {
     // Primer el relleu: sense ell no es dibuixa res, i la neu també el necessita per a la llum
-    const i = T.cua.findIndex((q) => q.url.startsWith('dem:')), q = T.cua.splice(Math.max(0, i), 1)[0];
+    const i = T.cua.findIndex((q) => q.url.startsWith('dem:')), j = i < 0 ? T.cua.findIndex((q) => !q.url.startsWith('fina:')) : i, q = T.cua.splice(Math.max(0, j), 1)[0];   // el detall de la foto, l'últim
     q.T = T; q.missatge = { tipus: 'tessel·la', id: q.id, url: q.url };
     T.marxa++; pendents.set(q.id, q); T.w.postMessage(q.missatge);
   }
@@ -260,12 +260,26 @@ async function tesselaNeuAra(params, abort) {
 }
 ml.addProtocol('neu', tesselaNeuAra);
 ml.addProtocol('dem', demanaTessela);
+ml.addProtocol('fina', demanaTessela);
 // Foto de fons pròpia de fora de Catalunya (scripts/fons_regions.py), la mateixa que al mapa de la portada: tapa els graons
 // quadrats on s'acaba l'ortofoto de l'ICGC. Només es demanen les rajoles que hi ha (llista.json); on no n'hi ha, transparent.
-// De prop s'esvaeix: té 14 m per píxel i, a tocar de la frontera, la de l'ICGC té molt més detall
+// Té 14 m per píxel: de prop, el detall el posa la capa «foto-fina», feta al treballador amb l'ortofoto de l'ICGC i els colors d'aquesta foto. Abans
+// la foto s'esvaïa entre els zooms 12,8 i 13,8: fins llavors tapava l'ortofoto bona, i després en sortia una altra de més fosca i amb el granit
+// de la Maladeta tan blanc que semblava neu
 const FOTOS = { entorn: [7, 11], regions: [8, 12], andorra: [8, 12] };
-const FOTO_OPACITAT = ['interpolate', ['linear'], ['zoom'], 12.8, 1, 13.8, 0];
-const idFoto = (nom) => 'foto-' + nom, IDS_FOTO = Object.keys(FOTOS).map(idFoto);
+const idFoto = (nom) => 'foto-' + nom, IDS_FOTO = [...Object.keys(FOTOS).map(idFoto), 'foto-fina'];
+// On l'ortofoto té detall de debò i on la foto pròpia la tapa sencera (scripts/fons_fina.py): cel·les del zoom 12
+const cella = { detall: null, opac: null };
+const aCella = (files, z, x, y) => { const k = z - 12, f = k >= 0 && files && files[y >> k]; return !!f && f.some(([a, b]) => (x >> k) >= a && (x >> k) <= b); };
+json('img/fons-regions/fina.json').then((f) => { Object.assign(cella, f); if (mapa) { triaPeces(); mapa.triggerRepaint(); } }).catch(() => { /* sense la llista, la foto de 14 m sola */ });
+// Cada font només demana les peces que es veuran: la fina, on hi ha detall; l'ortofoto, on no queda tapada
+const FILTRES = { 'foto-fina': (z, x, y) => aCella(cella.detall, z, x, y), orto: (z, x, y) => !aCella(cella.opac, z, x, y), 'orto-hd': (z, x, y) => !aCella(cella.opac, z, x, y) };
+function triaPeces() {
+  Object.keys(FILTRES).forEach((id) => {
+    const f = mapa.getSource(id); if (!f || f.filtrada) { return; }
+    const abans = f.hasTile.bind(f); f.filtrada = true; f.hasTile = (t) => abans(t) && FILTRES[id](t.canonical.z, t.canonical.x, t.canonical.y);
+  });
+}
 let llistaFotos = null;
 async function rajolaFoto(params, control) {
   const [nom, z, x, y] = params.url.slice('foto://'.length).split('/');
@@ -396,6 +410,7 @@ function estil(limits) {
       topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 18, attribution: window.credit('icgc-mapa') },
       ...Object.fromEntries(Object.keys(FOTOS).map((nom) => [idFoto(nom), { type: 'raster', tiles: ['foto://' + nom + '/{z}/{x}/{y}'], tileSize: 256,
         minzoom: FOTOS[nom][0], maxzoom: FOTOS[nom][1], attribution: ATR_NEU }])),
+      'foto-fina': { type: 'raster', tiles: ['fina://{z}/{x}/{y}'], tileSize: 128, minzoom: 14, maxzoom: 19, attribution: window.credit('icgc-orto') },
       // 512 px per tessel·la de 256: neu nítida a les pantalles d'alta densitat; fins al zoom 15. La forma és sempre la dels píxels
       // de 20 m del satèl·lit: el zoom de més només evita que la vora s'emboiri de prop
       neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 15, bounds: boundsNeu, attribution: ATR_NEU },
@@ -411,7 +426,7 @@ function estil(limits) {
       { id: 'altitud', type: 'color-relief', source: 'demo', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
         0, '#86965f', 900, '#8e9b63', 1600, '#99a06f', 2100, '#a39d84', 2600, '#a8a195', 3200, '#b0aca6'] } },
       ...['orto-prop', 'orto'].map((id) => ({ id, type: 'raster', source: id, layout: { visibility: 'none' } })),
-      ...IDS_FOTO.map((id) => ({ id, type: 'raster', source: id, maxzoom: 13.8, layout: { visibility: 'none' }, paint: { 'raster-opacity': FOTO_OPACITAT } })),
+      ...IDS_FOTO.map((id) => ({ id, type: 'raster', source: id, layout: { visibility: 'none' } })),
       { id: 'topo', type: 'raster', source: 'topo', layout: { visibility: 'none' }, paint: { 'raster-saturation': -1 } },
       { id: 'neu', type: 'raster', source: 'neu', paint: { 'raster-fade-duration': 0 } },
       { id: 'terreny', type: 'raster', source: 'ter', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.95 } },
@@ -453,7 +468,7 @@ function creaMapa(inici) {
   });
   rotulsSencers(mapa.painter.context.gl);
   // Cada peça de noms de cims guarda la seva imatge amb tots els rètols (fins a 50 MB): fora de la vista, només les dues últimes
-  mapa.on('style.load', () => { const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 2; } });
+  mapa.on('style.load', () => { triaPeces(); const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 2; } });
   // Al mòbil, els botons + i − sobren (es pellisca) i tapaven rètols: només la brúixola
   mapa.addControl(new ml.NavigationControl({ visualizePitch: false, showZoom: !MOBIL }), 'top-right');
   mapa.addControl(new ml.FullscreenControl({ container: document.querySelector('.n3-escena-caixa') }), 'top-right');
@@ -677,7 +692,7 @@ function ajustaHD() {
 function muntaHD() {
   if (mapa.getSource('orto-hd')) { return; }
   mapa.addSource('orto-hd', { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 64, minzoom: 12, maxzoom: 19, attribution: window.credit('icgc-orto') });
-  mapa.getSource('orto-hd').calculateTileZoom = zoomHD;
+  mapa.getSource('orto-hd').calculateTileZoom = zoomHD; triaPeces();
   mapa.addLayer({ id: 'orto-hd', type: 'raster', source: 'orto-hd', paint: { 'raster-fade-duration': 0 } }, mapa.getLayer(IDS_FOTO[0]) ? IDS_FOTO[0] : 'topo');
   aplicaLlum();
 }
@@ -776,9 +791,9 @@ function vigilaFluidesa() {
 }
 // ---------- El que no ha pogut arribar ----------
 // MapLibre no torna a demanar mai una peça que ha fallat mentre és a la vista: després d'un tall de cobertura quedaven el relleu a 0 m i la foto
-// a trossos. Es tornen a demanar només les que han fallat, de 24 en 24 i cada cop més espaiades si el servidor continua sense respondre;
+// a trossos. Es tornen a demanar només les que han fallat, 24 alhora i cada cop més espaiades si el servidor continua sense respondre;
 // quan torna la connexió, de seguida. La neu té els seus propis reintents (avisNeu)
-const ESPERES_PECES = [3, 10, 30, 90], ORDRE_PECES = ['dem', 'demo', 'orto-prop', 'orto', 'topo', 'orto-hd'], refer = { temps: 0, cops: 0 };
+const ESPERES_PECES = [3, 10, 30, 90], ORDRE_PECES = ['dem', 'demo', 'orto-prop', 'foto-entorn', 'foto-regions', 'foto-andorra', 'orto', 'topo', 'foto-fina', 'orto-hd'], refer = { temps: 0, cops: 0 };
 const errada = (id, peca) => { const c = peca.tileID.canonical; return peca.state === 'errored' || (/^demo?$/.test(id) && provisionals.has(c.z + '/' + c.x + '/' + c.y)); };
 function errades() {
   const l = [], ordre = (id) => (ORDRE_PECES.indexOf(id) + ORDRE_PECES.length + 1) % (ORDRE_PECES.length + 1);   // les que no hi són, al final
@@ -791,8 +806,12 @@ function refesErrades() {
     const l = errades(); $('n3-avis').hidden = !l.some((x) => x.id === 'dem');
     if (!l.length) { refer.temps = 0; refer.cops = 0; return; }
     if (!document.hidden && navigator.onLine !== false) {
-      const r = await Promise.all(l.slice(0, 24).map((x) => x.g._reloadTile(x.peca.tileID.key, x.peca.state === 'errored' ? 'loading' : 'expired').then(() => !errada(x.id, x.peca), () => false)));
-      if (r.some(Boolean)) { refer.cops = 0; }
+      // Una cua de 24: una peça que triga no atura les altres. Si les 24 primeres fallen, el tall continua i es deixa per més tard
+      let be = 0, mal = 0;
+      const una = (x) => Promise.race([x.g._reloadTile(x.peca.tileID.key, x.peca.state === 'errored' ? 'loading' : 'expired').then(() => !errada(x.id, x.peca), () => false), new Promise((ok) => setTimeout(ok, 12000, false))]);
+      const fila = async () => { while (l.length && (be || mal < 24)) { if (await una(l.shift())) { be++; } else { mal++; } } };
+      await Promise.all(Array.from({ length: 24 }, fila));
+      if (be) { refer.cops = 0; }
     }
     refer.temps = 0; refesErrades();
   }, refer.cops ? ESPERES_PECES[Math.min(refer.cops - 1, ESPERES_PECES.length - 1)] * 1000 : 800);
@@ -1235,7 +1254,7 @@ async function obreCompara(inici) {
   if (E.capa !== 'cap') { const q = document.querySelector('input[name="n3-capa"][value="cap"]'); q.checked = true; E.capa = 'cap'; aplicaCapa(); }
   let nova = null;
   try {
-    const m = await import('./neu3d-compara.js?v=4');
+    const m = await import('./neu3d-compara.js?v=5');
     await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
     if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
@@ -1263,7 +1282,7 @@ $('n3-cmp').addEventListener('change', (e) => { if (!e.target.checked) { treuCom
 // ---------- L'hivern en moviment i el vol sobre la ruta (neu3d-moviment.js) ----------
 let mou = null, demanantMou = null;
 function moviment() {
-  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=11', import.meta.url).href).then((M) => {
+  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=12', import.meta.url).href).then((M) => {
     mou = M.crea({ E, caixa: document.querySelector('.n3-escena-caixa'), reduit, MOBIL, LANG, ml, nf: nfMou, COL_NEU, mapa: () => mapa, ruta: () => ruta, urlNeu, posaDia, oblida, oblidaNeu, noVist, incompletes, aturaDetall, demanaDetall, demanaPerfil, desaURL, dataDe: (p) => revisaRotul(null, p), barraActiva, datesRegions,
       dataAny, mes: (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(LOCAL, { month: 'short', timeZone: 'UTC' }).replace(/^(de |d['’])/, '').replace(/\.$/, ''),
       pendents: neuPendent, llumFilm, pintaLlum,
