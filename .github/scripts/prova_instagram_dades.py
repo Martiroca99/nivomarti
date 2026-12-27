@@ -52,6 +52,8 @@ def main():
         for cid, c in cims.items():
             if 'Cadí' in c['nom'] and 'Cadí' not in F.on_es(cid, c):
                 errors.append('%s: la pista diu «%s»' % (c['nom'], F.on_es(cid, c)))
+            if c['nom'].replace('Pic de ', '').replace('Tuc de ', '').split()[0] in F.on_es(cid, c):
+                errors.append('%s: la pista «%s» ja diu la resposta' % (c['nom'], F.on_es(cid, c)))
         bons = {"a l'Aran", 'a la Ribagorçana', 'a la Pallaresa', 'a Perafita-Puigpedrós', 'al Cadí-Moixeró', 'al Ter-Freser', 'al Prepirineu'}
         errors += ['zona mal escrita: «%s»' % x for x in {F.I.de_zona(z) for z in F.I.CURT} ^ bons]
         for z in F.I.J('dades/timelapse/index.json')['temporades'].values():
