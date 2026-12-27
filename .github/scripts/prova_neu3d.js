@@ -359,6 +359,13 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
     assert(/no se sap/.test(resum([null, null, null])) && !/cap tram/.test(resum([null, null, null])));
     assert(/cap tram/.test(resum([10, 10, 10])) && !/sense dades/.test(resum([10, 10, 10])));
     assert(/cap tram <small>sense dades de 25 m/.test(resum([10, 10, null])) && /<b>25 m .*sense dades de 25 m/.test(resum([10, 35, null])));
+    // El gra de la neu: si alguna peça no ha tingut l'ortofoto a temps es torna a demanar, però no per sempre
+    { const mon = (falta) => { const E = { film: false, mode: 'real', capa: 'cap' }, gra = { falta: true, posant: false, cops: 0 }, esperes = []; let refets = 0;
+        const f = new Function('E', 'gra', 'ESPERA_GRA', 'avisaTots', 'refesNeu', tros('function posaGra', '\n}\n') + '\n}\nreturn posaGra;')(E, gra, 150, (m) => esperes.push(m.espera), () => { refets++; gra.falta = falta(refets); });
+        for (let i = 0; i < 12; i++) { f(); } return { refets, gra, ultima: esperes.pop(), E, f }; };
+      let m = mon(() => false); assert(m.refets === 1 && !m.gra.posant && m.ultima === 150, 'tot a la primera: un sol cop');
+      m = mon((n) => n < 2); assert(m.refets === 2 && !m.gra.posant && !m.gra.falta && m.ultima === 150, 'les peces de neu que no tenien el gra a temps es quedaven llises');
+      m = mon(() => true); assert(m.refets === 4 && !m.gra.posant && m.ultima === 150, 'sense ortofoto no s\'ha de demanar per sempre'); }
     // iPhone a pantalla completa: ni el títol ni els botons no poden quedar sota la mossa o la barra d'inici
     { const css = /st\.textContent = '(\.n3-escena-caixa\.maplibregl-pseudo-fullscreen [^']+)'/.exec(s);
       assert(css && ['top', 'right', 'bottom', 'left'].every((x) => css[1].includes('env(safe-area-inset-' + x + ')')), 'pantalla completa sense els marges segurs de l\'iPhone');

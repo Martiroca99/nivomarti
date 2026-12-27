@@ -179,7 +179,7 @@ const pendents = new Map();
 const provisionals = new Set();   // peces de relleu (z/x/y) fetes sense tot el que calia, perquè ha fallat una baixada: es tornen a demanar (refesErrades)
 let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
-const ESPERA_GRA = 150, gra = { falta: false, posant: false };
+const ESPERA_GRA = 150, gra = { falta: false, posant: false, cops: 0 };
 const treballadors = Array.from({ length: N_TREB }, () => {
   const T = { w: null, cua: [], marxa: 0, viu: false, intents: 0, espera: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
@@ -224,10 +224,12 @@ function neuSencera() {   // amb el mapa quiet i tot carregat
   if (!faltaNeu.falta && !faltaNeu.temps) { faltaNeu.cops = 0; $('n3-falta').hidden = true; }
 }
 function posaGra() {
-  if (gra.posant) { gra.posant = false; gra.falta = false; avisaTots({ tipus: 'espera', espera: ESPERA_GRA }); return; }   // ja està
-  if (!gra.falta || E.film || E.mode !== 'real' || E.capa !== 'cap') { return; }
-  gra.falta = false; gra.posant = true;
-  avisaTots({ tipus: 'espera', espera: 4000 }); refesNeu();
+  const cal = gra.falta && !E.film && E.mode === 'real' && E.capa === 'cap';
+  // Les peces que no tenien l'ortofoto a temps quedaven llises per sempre, amb una vora recta al costat de les altres: es repeteixen, fins a tres cops
+  if (gra.posant && !(cal && gra.cops < 3)) { gra.posant = false; gra.falta = false; avisaTots({ tipus: 'espera', espera: ESPERA_GRA }); return; }   // ja està
+  if (!cal) { return; }
+  gra.cops = gra.posant ? gra.cops + 1 : 0; gra.falta = false; gra.posant = true;
+  avisaTots({ tipus: 'espera', espera: 4000 * (gra.cops + 1) }); refesNeu();
 }
 // La neu i el relleu d'un mateix lloc, sempre al mateix treballador (la neu aprofita el relleu ja calculat). Les vistes de
 // lluny, totes al primer: necessiten les imatges senceres de totes les peces i només cal tenir-les un cop a la memòria
