@@ -79,6 +79,9 @@ for (const f of fs.readdirSync(dies).sort()) {
   faltaven = falten;
 }
 if (faltaven.length) { mal++; console.error('estacions que no surten a cap dia de la temporada en curs', faltaven); }
+// L'herba que alguns sensors compten com a neu surt del mapa d'ara els mateixos mesos que dels dies passats (scripts/gruix_sensors.py)
+const herbaPy = Object.fromEntries([...fs.readFileSync(path.join(arrel, 'scripts/gruix_sensors.py'), 'utf8').match(/^HERBA = \{(.*)\}$/m)[1].matchAll(/'(\w+)': \(([\d, ]+)\)/g)].map(m => [m[1], m[2].split(',').filter(x => x.trim()).map(Number)]));
+if (JSON.stringify(herbaPy) !== JSON.stringify(G.HERBA) || !G.esHerba('CG', '2027-05-01') || G.esHerba('CG', '2027-04-30') || G.esHerba('ZC', '2027-05-01')) { mal++; console.error("l'herba no es treu igual a gruix.js i a gruix_sensors.py", herbaPy, G.HERBA); }
 // Cims i estacions d'esquí del laboratori (scripts/llocs.py): les coordenades, la zona i la neu vista a cada imatge setmanal
 const L = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix/llocs.json'))), llocs = Object.entries(L.llocs);
 if (llocs.length < 20 || !L.imatges.length) { mal++; console.error('llocs.json incomplet'); }
