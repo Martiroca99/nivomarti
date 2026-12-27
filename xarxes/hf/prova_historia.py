@@ -64,6 +64,11 @@ def un_tram(dies):
     if len(parelles) != len(set(parelles)):
         dolents += 1
         linies.append('::error::una comparació ha sortit dos cops')
+    for d, e in historial.items():
+        abans = set().union(*(historial[q]['codis'] for q in (H.dies_enrere(d, k) for k in range(1, H.DESCANS + 1)) if q in historial))
+        if e['clau'] == 'contrast' and abans & set(e['codis']):
+            dolents += 1
+            linies.append('::error::%s: la comparació repeteix una estació dels dies abans' % d)
     return historial, linies, dolents
 
 
