@@ -294,8 +294,9 @@ class Zoom:
 
 def on_es(cid, c):
     """On és el cim, per a les pistes i les respostes. El Vulturó és a la carena del Cadí, just al costat sud del límit entre
-    zones: la seva zona és el Prepirineu, però la solució en diu «Vulturó (Cadí)» i la pista ha de portar al mateix lloc."""
-    return 'a la serra del Cadí' if cid == 'vulturo' else nom_zona(c['zona'])
+    zones: la seva zona és el Prepirineu, però la solució en diu «Vulturó (Cadí)» i la pista ha de portar al mateix lloc. El
+    Puigpedrós dona nom a la seva zona, i dir-la seria dir la resposta."""
+    return {'vulturo': 'a la serra del Cadí', 'puigpedros': 'a la Cerdanya, tocant a França'}.get(cid) or nom_zona(c['zona'])
 
 
 def nom_zona(z):
