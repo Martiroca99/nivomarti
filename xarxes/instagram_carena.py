@@ -306,9 +306,12 @@ def carrusel_cims(D, out, cims):
         d.text((MARGE, y + 80), str(i + 1), font=T(100), fill=ALBA[2], anchor='ls')
         d.text((170, y + 80), c['nom'], font=T(mida), fill=TINTA, anchor='ls')
         d.text((W - MARGE, y + 80), '%s m' % I.num(c['alt']), font=T(72, 650), fill=ALBA[2], anchor='rs')
-    dates = sorted({I.J('dades/cims_foto.json')[c]['data'] for c in cims})
+    dates = 'Imatges Copernicus Sentinel-2, ' + I.llista_dates(I.J('dades/cims_foto.json')[c]['data'] for c in cims)
+    mida = 28
+    while d.textlength(dates, font=cos(mida)) > W - 2 * MARGE and mida > 22:
+        mida -= 1
     d.text((MARGE, 900), "Envia-ho a qui diu que se'ls sap tots.", font=cos(34, 'SemiBold'), fill=TINTA)
-    d.text((MARGE, 952), 'Imatges Copernicus Sentinel-2, %s' % ', '.join(I.dllarga(x) for x in dates), font=cos(28), fill=ALBA[2])
+    d.text((MARGE, 952), dates, font=cos(mida), fill=ALBA[2])
     return errors + F.desa(im, out, 'carrusel_6.jpg')
 
 
