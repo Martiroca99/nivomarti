@@ -446,9 +446,10 @@ function estil(limits) {
       // de 20 m del satèl·lit: el zoom de més només evita que la vora s'emboiri de prop
       neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 15, bounds: boundsNeu, attribution: ATR_NEU },
       ter: { type: 'raster', tiles: [urlTer()], tileSize: 256, minzoom: 10, maxzoom: 15, bounds, attribution: ATR_TER },
-      // El rètol es posa a l'altitud del relleu de la seva peça: amb peces de zoom 9 (un punt cada 110 m) els cims esmolats quedaven 100 m avall, i el
-      // Gran Encantat, dins de la muntanya i amagat. A l'11 és un punt cada 28 m, amb 7 peces més a la vista d'entrada
-      cims: { type: 'geojson', maxzoom: 11, data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
+      // MapLibre posa el rètol a l'altitud del relleu de la peça on és. Amb peces grans (zoom 9) agafava un relleu tan groller que els cims esmolats
+      // quedaven cent metres avall, i el Gran Encantat, dins de la muntanya i amagat. Amb les del 13 cada peça troba el seu relleu de veritat;
+      // girant, són de 2 a 16 crides de dibuix més per fotograma (de 57 a 59 al mòbil, de 125 a 141 a l'ordinador)
+      cims: { type: 'geojson', maxzoom: 13, data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
       ruta: { type: 'geojson', data: BUIT },
       'ruta-punts': { type: 'geojson', data: BUIT },
       llum: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-3, 40], [5, 40], [5, 45], [-3, 45], [-3, 40]]] } } }
@@ -500,8 +501,8 @@ function creaMapa(inici) {
     attributionControl: { compact: true }, locale: ML[LANG] || {}, fadeDuration: 300, pixelRatio: resolucio.quiet
   });
   rotulsSencers(mapa.painter.context.gl); posaAire(mapa.painter.context.gl);
-  // Cada peça de noms de cims guarda la seva imatge amb tots els rètols (fins a 50 MB): fora de la vista, només les dues últimes
-  mapa.on('style.load', () => { triaPeces(); const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 2; } });
+  // Cada peça de noms de cims guarda la seva imatge amb tots els rètols (fins a 50 MB): fora de la vista, només les sis últimes
+  mapa.on('style.load', () => { triaPeces(); const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 6; } });
   // Al mòbil, els botons + i − sobren (es pellisca) i tapaven rètols: només la brúixola
   mapa.addControl(new ml.NavigationControl({ visualizePitch: false, showZoom: !MOBIL }), 'top-right');
   mapa.addControl(new ml.FullscreenControl({ container: document.querySelector('.n3-escena-caixa') }), 'top-right');
@@ -629,8 +630,9 @@ function zonesLliures() {
   mira();
 }
 // Un cim que queda darrere d'una carena es dibuixava mig transparent, com una taca sobre la neu: MapLibre hi deixa una part del
-// rètol si la carena és poc més a prop que el cim. Ara surt o no surt. Es canvia una línia del seu programa de la targeta gràfica: no costa res
-const TRASPUA = 'return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;', NO_TRASPUA = 'return smoothstep(0.3,0.5,(d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0);';
+// rètol si la carena és poc més a prop que el cim. Ara surt o no surt. Es canvia una línia del seu programa de la targeta gràfica: no costa res.
+// I es mira uns 6 píxels per sobre del punt, no 3: un cim esmolat es tapava ell mateix, perquè el punt cau un pèl darrere de l'aresta
+const TRASPUA = 'return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;', NO_TRASPUA = 'return smoothstep(0.3,0.5,(d+depthOpacity(frag+vec3(0.0,0.022,0.0)))/2.0);';
 function rotulsSencers(gl) {
   const posa = gl.shaderSource;
   gl.shaderSource = function (o, codi) { return posa.call(this, o, codi.replace(TRASPUA, NO_TRASPUA)); };
@@ -947,7 +949,7 @@ function aplicaCims() { ['refugis', ...NIVELLS.map((n, k) => 'cims' + k)].filter
 async function activaRefugis() {
   try { refugis = (await json('dades/refugis.json')).refugis; } catch (e) { return; }
   if (!mapa || !mapa.getLayer('cims0') || mapa.getSource('refugis')) { return; }
-  mapa.addSource('refugis', { type: 'geojson', maxzoom: 11, attribution: ATR_OSM, data: { type: 'FeatureCollection', features: refugis.map((r, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r[2], r[1]] }, properties: { i } })) } });
+  mapa.addSource('refugis', { type: 'geojson', maxzoom: 13, attribution: ATR_OSM, data: { type: 'FeatureCollection', features: refugis.map((r, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r[2], r[1]] }, properties: { i } })) } });
   mapa.addLayer({ id: 'refugis', type: 'symbol', source: 'refugis', minzoom: 11.2, layout: { 'icon-image': ['concat', 'ref:', ['to-string', ['get', 'i']]], 'icon-anchor': 'bottom', 'icon-padding': MOBIL ? 8 : 12 } }, 'cims0');
   mapa.on('click', 'refugis', (e) => {
     const f = e.features && e.features[0], a = mou && mou.actiu(); if (!f || (estacions && estacions.sota(e.point))) { return; }
@@ -1808,9 +1810,10 @@ async function obreCim(f, ref) {
   if (estacions) { estacions.tanca(); }
   if (ambFull()) {
     window.fullApp.obre(el, { titol: L ? L.nom : (emblema(c) || c)[0], classe: 'fa-full-cim', enTancar: desaURL });
-    // El cim, a la part de dalt del mapa: que no quedi sota el full
+    // El cim, a la part de dalt del mapa: que no quedi sota el full. Mirat molt de cantó, pujar-lo 100 píxels volia dir recular uns quants
+    // quilòmetres i quedava amagat darrere d'una altra muntanya: per això s'inclina menys
     const h = caixa.clientHeight;
-    if (!reduit) { mapa.easeTo({ center: [lon, lat], offset: [0, -h * 0.18], duration: 650 }); }
+    if (!reduit) { mapa.easeTo({ center: [lon, lat], pitch: Math.min(mapa.getPitch(), 58), offset: [0, -h * 0.18], duration: 650 }); }
   } else {
     popCim = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop', maxWidth: '300px', offset: 22, focusAfterOpen: false }).setLngLat([lon, lat]).setDOMContent(el).addTo(mapa);
     popCim.on('close', () => { if (popCim && !popCim.isOpen()) { popCim = null; } });
