@@ -25,7 +25,7 @@
         var inf = F.inf[i]; if (!inf) { continue; }
         var q = Math.round((F.alt[i] - ALTITUDS[0]) / 300); if (q < 0 || q >= n || Math.abs(F.alt[i] - ALTITUDS[q]) > FRANJA) { continue; }
         var k = (inf & 15) * n + q; a[k] += w;
-        if (inf >> 4 === 3) { continue; }
+        if ((inf >> 4 & 3) === 3) { continue; }
         v[k] += w; if (val[i]) { m[k] += w; s[k] += w * val[i]; }
       }
     }

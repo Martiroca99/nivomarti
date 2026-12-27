@@ -7,11 +7,14 @@ gruix.js). Es comprova amb els mapes d'aquí i lectures inventades (les de prova
   - Gruix.htmlPunt (la fitxa del mapa): el mateix text avui i en dies passats, en gruix total, canvi i neu nova;
   - Gruix.punt (d'on surt «Com ha evolucionat», gruix-evolucio.js): el mateix gruix, altitud, orientació i patró, i el botó a la fitxa;
   - Gruix.ruta (el gràfic del planificador): el mateix a cada punt de les rutes publicades, que hi podien diferir fins a 42 cm;
+  - quan unes zones tenen una imatge més nova (actual.est, scripts/est.py), cada punt es retalla amb la de la seva zona, també a la ratlla,
+    i el mapa, la ruta i el mòbil hi coincideixen. El cas és fabricat: serveix per a qualsevol dia i qualsevol zona;
   - que la fitxa oberta amb un toc no torna a dir «Calculant…» quan el mapa es recol·loca (Leaflet hi reescriu el text del principi);
   - que sense xarxa el mòbil diu el valor del píxel pintat i no es queda «Calculant…».
 
 python3 .github/scripts/prova_gruix_punt.py   (cal: pip install playwright && playwright install chromium)
 """
+import datetime as dt
 import functools
 import glob
 import http.server
@@ -95,6 +98,58 @@ RUTES = """async (rutes) => {
   return { surt, ample: matchMedia('(max-width: 800px)').matches };
 }"""
 
+# Tres mapes: el de tota l'àrea (vell), el mateix amb la data nova a tot arreu (nou), i el de la regla (est). Com que la capa de neu és
+# la mateixa, l'únic que canvia és des de quin dia es compta el que ha nevat allà on la imatge no veia neu
+ZONES_EST = ('Ter - Freser', 'Prepirineu')
+EST = """async ([zones, n, petit, data, traces]) => {
+  const m = (await (await fetch('dades/actual.json')).json()).mapa, l = m.limits, geo = await (await fetch('dades/zones.geojson')).json();
+  const est = { data, zones: Object.fromEntries(zones.map((z) => [z, {}])), mapa: { ...m, data } }, y = (g) => Math.log(Math.tan(Math.PI / 4 + g * Math.PI / 360));
+  const te = Gruix.nucli.deZonesNoves(geo, est), vell = { ...m, data: '%s' }, fet = { est: [], te: [] };
+  let s = 7; const sort = () => (s = s * 16807 %% 2147483647) / 2147483647, punts = [];
+  for (let i = 0; i < n; i++) { punts.push([l[0][0] + sort() * (l[1][0] - l[0][0]), 1.2 + sort() * (l[1][1] - 1.2)]); }
+  for (const p of punts) { fet.te.push(te(y(p[0]), p[1])); }
+  const im = await Gruix.imatge({ mapa: vell, est, petit });
+  for (const p of punts) { const v = await im.punt(...p); fet.est.push(v && [v.g, v.data, v.vist]); }
+  if (traces) { fet.rutes = {}; for (const k in traces) { const [a, b, c] = [await Gruix.ruta(vell.data, traces[k], est), await Gruix.ruta(vell.data, traces[k]), await Gruix.ruta(data, traces[k])]; fet.rutes[k] = [a.g, a.dates, b.g, c.g]; } }
+  return fet;
+}"""
+SOL = """async ([n, data]) => {
+  const m = (await (await fetch('dades/actual.json')).json()).mapa, l = m.limits, im = await Gruix.imatge({ mapa: { ...m, data }, petit: false }), v = [];
+  let s = 7; const sort = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const p = [l[0][0] + sort() * (l[1][0] - l[0][0]), 1.2 + sort() * (l[1][1] - 1.2)], x = await im.punt(...p); v.push(x && [x.g, x.data, x.vist]); }
+  return v;
+}"""
+
+
+def prova_est(p, base, dades, mal):
+    # Les lectures de prova pugen 6 cm les últimes 12 hores i fa vuit dies que n'hi ha: les dates han de quedar una a cada banda de la nevada
+    avui = dt.datetime.now(dt.timezone.utc).date()
+    vell, nou, n = str(avui - dt.timedelta(days=6)), str(avui), 2500
+
+    def obre(fes, arg):
+        br, pg = pagina(p, base, dades, 1200, 844, mal, 'zones amb una imatge més nova')
+        pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<body></body>'))
+        pg.goto(base + 'buida.html')
+        for js in ('xema-mapa.js', 'gruix.js'):
+            pg.add_script_tag(url=base + js)
+        try:
+            return pg.evaluate(fes, arg)
+        finally:
+            br.close()
+    A, B = obre(SOL, [n, vell]), obre(SOL, [n, nou])
+    gran, petita = (obre(EST % vell, [list(ZONES_EST), n, petit, nou, None if petit else rutes()]) for petit in (False, True))
+    esperat = [b if te else a for a, b, te in zip(A, B, gran['te'])]
+    canvien = sum(1 for a, b, te in zip(A, B, gran['te']) if te and a and a[0] != b[0])
+    dif, mob = [x for x in zip(esperat, gran['est']) if x[0] != x[1]], [x for x in zip(gran['est'], petita['est']) if x[0] != x[1]]
+    print('zones amb una imatge més nova: %d punts, %d hi canvien; %d de diferents del que toca, %d al mòbil' % (sum(map(bool, A)), canvien, len(dif), len(mob)))
+    if canvien < 30 or dif or mob:
+        mal.append('zones amb una imatge més nova: %d punts hi canvien; mal calculats: %s; al mòbil: %s' % (canvien, dif[:3], mob[:3]))
+    punts = [q for g, d, a, b in gran['rutes'].values() for q in zip(g, d, a, b)]
+    dif = [q for q in punts if q[0] != (q[3] if q[1] == nou else q[2])]
+    print('rutes amb zones de dues dates: %d punts de la nova i %d de l\'altra, %d de mal calculats' % (sum(q[1] == nou for q in punts), sum(q[1] == vell for q in punts), len(dif)))
+    if dif or not any(q[1] == nou and q[2] != q[3] for q in punts) or not any(q[1] == vell for q in punts):
+        mal.append('rutes amb zones de dues dates: %d punts mal calculats: %s' % (len(dif), dif[:3]))
+
 
 def rutes():
     """Un de cada tres punts de les rutes publicades, com els dona ruta.js. La neu és inventada: n'hi ha a partir de 2.000 m."""
@@ -141,6 +196,8 @@ def main():
             if r['neu'] < 100 or r['nova'] > 0.1 * r['neu'] or r['vella'] > 0.1 * r['sense']:
                 mal.append('3D, %s: el gruix contradiu la neu que es pinta: %s' % (cas[0], r))
         br.close()
+
+        prova_est(p, base, dades, mal)
 
         surt, traces = [], rutes()
         for amplada in (1366, 390):

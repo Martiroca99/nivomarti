@@ -1140,7 +1140,7 @@
   var gruixCodi = null;
   function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
     if (!gruixCodi) {
-      gruixCodi = ['xema-mapa.js?v=36', 'gruix.js?v=40'].reduce(function (p, src) {
+      gruixCodi = ['xema-mapa.js?v=36', 'gruix.js?v=41'].reduce(function (p, src) {
         return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
       }, Promise.resolve());
       gruixCodi.catch(function () { gruixCodi = null; });
@@ -1195,7 +1195,7 @@
       dibuixa('g-lab-zf', { type: 'line', data: { datasets: zz.map(function (x, i) { return { label: nomZ(x.z), data: cs[i].filter(function (p) { return p.x >= ref; }), borderColor: x.col, backgroundColor: x.col, pointRadius: 3, borderWidth: 2, spanGaps: true, cubicInterpolationMode: 'default', tension: 0 }; }) }, options: opcions('m', 0) });
     });
     carregaGruix().then(function () {
-      return Promise.all(ll.map(function (x) { return window.Gruix.llocs(L.data, x.o.lat, x.o.lon, [x.o.p], x.o.alt).catch(function () { return null; }); }).concat(window.Gruix.evolucio(L, ids).catch(function () { return null; })));
+      return Promise.all(ll.map(function (x) { return window.Gruix.llocs(L.data, x.o.lat, x.o.lon, [x.o.p], x.o.alt, L.est).catch(function () { return null; }); }).concat(window.Gruix.evolucio(L, ids).catch(function () { return null; })));
     }).then(function (r) {
       if (tornZ !== torn.z) { return; }
       var ev = r[2], avui = iso(new Date()), files = [];

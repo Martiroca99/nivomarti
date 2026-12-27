@@ -396,7 +396,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=49" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=50" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
@@ -587,7 +587,7 @@ def gruix_desat(r, traces):
     tots = [('%s/%s' % (k, i), c) for k in ('cims', 'refugis', 'estacions', 'rutes') for i, c in (r.get(k) or {}).items() if c.get('_gx')]
     try:
         centre = lambda k, c: traces[k[6:]]['mostres'][-1][1:3] if k.startswith('rutes/') else (c['lat'], c['lon'])     # el mateix que LLOC.lat i lon
-        entrada = {'data': r['data'], 'llocs': {k: dict(zip(('lat', 'lon'), centre(k, c)), p=c['_gx']) for k, c in tots}}
+        entrada = {'data': r['data'], 'est': r.get('data_est'), 'llocs': {k: dict(zip(('lat', 'lon'), centre(k, c)), p=c['_gx']) for k, c in tots}}
         p = subprocess.run(['node', os.path.join(ARREL, 'scripts', 'gruix_llocs.js')], input=json.dumps(entrada), capture_output=True, text=True, timeout=300, check=True)
         s = json.loads(p.stdout)
         for k, c in tots:
@@ -645,7 +645,7 @@ def xifra_gruix(c, l, tipus):
         cs += [casella % ('gx-c', ' data-canvi="%s"' % q, e(tc[q]), '<span>–</span>', e(t['espera'])) for q in ('dia', 'set')]
     compara = ' · <a href="%slaboratori.html#m=z&amp;la=%s">%s</a>' % (pre(l), c['_id'], e(tc['compara'])) if tipus == 'cim' and c.get('_id') else ''
     nova = ''
-    if tipus == 'refugi' and gd and not c.get('data') and c['pct'] is not None and c['pct'] < 5 and cm_gruix(c)[-1] >= 10:     # la mateixa regla que llocs.js
+    if tipus == 'refugi' and gd and c['pct'] is not None and c['pct'] < 5 and cm_gruix(c)[-1] >= 10:     # la mateixa regla que llocs.js
         nova = e(t['nova'])
     return '%s<div class="ll-gx" id="ll-gruix"%s><h3>%s</h3><div class="gx-g%s">%s</div><p class="gx-peu"><span class="gx-nova">%s</span>%s %s <a href="%scom-funciona.html#gruix-estimat">%s</a>%s</p></div>\n  ' % (
         GRUIX_CSS, ' data-dia="%s"' % gd['dia'] if gd else '', e(t['h']), ' gx-3' if len(cs) == 3 else '', ''.join(cs), nova, e(t['peu'][tipus]), e(t['peu2']), pre(l), e(t['com']), compara)
@@ -679,11 +679,13 @@ def dades_gruix(r, c, l, tipus):
     src = open(os.path.join(ARREL, 'index.html'), encoding='utf-8').read()
     t = TGX[l]
     canvi = {'alt': c['alt'], 'canvi': {k: t['canvi'][k] for k in ('clar', 'poc', 'marge', 'falta')}} if tipus in ('cim', 'refugi') else {}      # el canvi en 24 h i en 7 dies, als llocs d'un sol punt
-    if r.get('data_tot'):       # la fitxa és d'una imatge de l'est: el gruix surt de la de tota l'àrea, com el mapa de gruix (llocs.py)
+    if r.get('data_tot'):       # la fitxa és d'una imatge de l'est; gx.data és la de tota l'àrea, i gx.est, la dels punts que surten de la nova (llocs.py)
         canvi['data'] = r['data_tot']
+    if r.get('data_est') and any(p[2] == 2 for g in c['_gx'] for p in g):
+        canvi['est'] = r['data_est']
     return {**zona, 'gx': {**canvi, 'p': c['_gx'], 'js': [re.search(x + r'\.js\?v=\d+', src).group(0) for x in ('xema-mapa', 'gruix')],
                    't': {**{k: t[k] for k in ('est', 'mes', 'marge', 'gens', 'falla', 'sense', 'a_est', 'lloc')}, 'dies': t['canvi']['mes'], 'zero': t['canvi']['zero'],
-                         **({'nova': t['nova']} if tipus == 'refugi' and not r.get('data_tot') else {})}}}
+                         **({'nova': t['nova']} if tipus == 'refugi' else {})}}}
 
 
 def inici_temporada(data):

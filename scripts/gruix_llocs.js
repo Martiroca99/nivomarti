@@ -2,7 +2,7 @@
 // Gruix estimat de cada cim, estació i ruta amb les lectures del migdia de l'últim dia desat, per escriure'l a l'HTML de les fitxes
 // (scripts/llocs.py). Al navegador, llocs.js hi posa a sobre el d'ara. Executa el mateix Gruix.llocs() de gruix.js, sense cap còpia del
 // càlcul: aquí només es canvia d'on surten les lectures (dades/gruix/dies/, scripts/gruix_dies.py) i els fitxers es llegeixen del disc.
-// Entrada (stdin): {"data": data de la imatge, "llocs": {clau: {"lat", "lon", "p": grups de punts}}}
+// Entrada (stdin): {"data": data de la imatge de tota l'àrea, "est": la de les zones de l'est, si n'hi ha, "llocs": {clau: {"lat", "lon", "p": grups de punts}}}
 // Sortida: {"dia": "AAAA-MM-DD", "llocs": {clau: {grups: [{g, p10, p90}, ...], mes: l'estació més propera, mesurada}}}, o {} si no hi ha lectures de fa 2 dies com a molt
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const arrel = path.join(__dirname, '..'), MIN_ESTACIONS = 12, MAX_DIES = 2;
@@ -33,7 +33,7 @@ async function main() {
   vm.runInNewContext(fs.readFileSync(path.join(arrel, 'gruix.js'), 'utf8'), { window, fetch, document, console, setTimeout }, { filename: 'gruix.js' });
   const llocs = {};
   for (const [k, x] of Object.entries(entrada.llocs)) {
-    const { grups, mes } = await window.Gruix.llocs(entrada.data, x.lat, x.lon, x.p);
+    const { grups, mes } = await window.Gruix.llocs(entrada.data, x.lat, x.lon, x.p, null, entrada.est);
     llocs[k] = { grups, mes: mes && { codi: mes.codi, nom: mes.nom, alt: mes.alt, km: mes.km, g: mes.g } };
   }
   console.log(JSON.stringify({ dia: L.dia, llocs }));

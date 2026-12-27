@@ -75,16 +75,21 @@ class Silenci(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-# Un píxel amb gruix pintat, com més al mig millor, dins d'una zona i sense cap botó a sobre (el contorn d'Andorra porta a la seva pàgina): [x, y] de la pantalla
-PUNT_PINTAT = """() => {
+# Un píxel amb gruix pintat, com més al mig millor, dins d'una zona i sense cap botó a sobre (el contorn d'Andorra porta a la seva pàgina): [x, y] de la pantalla.
+# Amb el mapa sencer a la vista, un píxel fa uns 450 m: al punt exacte pot no haver-hi neu. «n» tria el següent, a 12 px o més dels anteriors
+PUNT_PINTAT = """(n) => {
   const cv = document.querySelector('.leaflet-gruix-pane canvas'), r = cv.getBoundingClientRect(), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, l = [];
   for (let y = 60; y < innerHeight - 60; y += 6) for (let x = 20; x < innerWidth - 20; x += 6) {
     const a = Math.floor((x - r.left) / r.width * cv.width), b = Math.floor((y - r.top) / r.height * cv.height);
     if (a > 0 && b > 0 && a < cv.width && b < cv.height && d[(b * cv.width + a) * 4 + 3]) l.push([Math.hypot(x - innerWidth / 2, y - innerHeight / 2), x, y]);
   }
   l.sort((p, q) => p[0] - q[0]);
-  const bo = l.find(([, x, y]) => { const e = document.elementFromPoint(x, y); return e && e.closest('path.zona-contorn'); });
-  return [bo[1], bo[2]];
+  const bons = [];
+  for (const [, x, y] of l) {
+    const e = document.elementFromPoint(x, y);
+    if (e && e.closest('path.zona-contorn') && bons.every(([a, b]) => Math.hypot(a - x, b - y) >= 12) && bons.push([x, y]) > n) { break; }
+  }
+  return bons[n];
 }"""
 
 
@@ -136,8 +141,8 @@ def fitxa(base, dades, cas):
         p.evaluate("document.getElementById('boto-gruix').click()")
         p.wait_for_selector('.anom-fora .ga')
         p.evaluate("document.getElementById('mapa-int').scrollIntoView({block: 'center'})")
-        for _ in range(5):     # el primer clic obre la zona, i el mapa s'hi mou; el següent, el punt
-            p.mouse.click(*p.evaluate(PUNT_PINTAT))
+        for n in range(5):     # el primer clic obre la zona, i el mapa s'hi mou; el següent, el punt
+            p.mouse.click(*p.evaluate(PUNT_PINTAT, n))
             p.wait_for_timeout(1500)
             if p.query_selector('.leaflet-popup [data-ge]'):
                 break
@@ -269,7 +274,15 @@ def un(base, dades, cas):
         p.wait_for_selector('.fa-full', state='detached')
         # Un punt amb neu: la seva evolució, i tornar a la fitxa (a partir de 700 px el toc també mou el mapa: ho mira fitxa())
         if w <= 700:
-            p.mouse.click(*p.evaluate(PUNT_PINTAT))
+            for n in range(5):
+                p.mouse.click(*p.evaluate(PUNT_PINTAT, n))
+                p.wait_for_selector('.fa-full.si .punt-neu')
+                p.wait_for_function("document.querySelector('.fa-full [data-ge]') || !document.querySelector('.fa-full [data-gx-punt]')")
+                # Només pot no tenir evolució un punt sense neu a la imatge ni gruix, o que cau just a l'altra banda del límit
+                if p.query_selector('.fa-full [data-ge]') or not p.query_selector('.fa-full .p-sense, .fa-full .p-fora'):
+                    break
+                p.go_back()
+                p.wait_for_selector('.fa-full', state='detached')
             p.wait_for_selector('.fa-full.si [data-ge]')
             p.wait_for_timeout(450)
             p.click('.fa-full [data-ge]')

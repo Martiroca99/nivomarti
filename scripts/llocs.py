@@ -226,13 +226,46 @@ class Punts(list):
     on = ()
 
 
+class ZonesNoves:
+    """Si un punt surt de la imatge més nova de les zones de l'est (scripts/est.py): el seu píxel i els vuit del voltant són dins
+    d'aquelles zones. La mateixa regla, i la mateixa graella, que deZonesNoves a gruix.js (.github/scripts/prova_gruix_est.py)."""
+
+    W, H = 3000, 1720       # mapa_neu_capa.png
+
+    def __init__(self, zones, limits):
+        (s, self.w), (n, e) = limits
+        self.kx, self.y1, self.pols, self.files = self.W / (e - self.w), merc(n), [], {}
+        self.ky = self.H / (self.y1 - merc(s))
+        for f in llegeix('dades', 'zones.geojson')['features']:
+            if f['properties']['nom'] in zones:
+                g = f['geometry']
+                for p in [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']:
+                    self.pols.append([[((c[0] - self.w) * self.kx, (self.y1 - merc(c[1])) * self.ky) for c in a] for a in p])
+
+    def fila(self, y):
+        if y not in self.files:
+            r, c = bytearray(self.W), y + .5
+            for p in self.pols:
+                t = sorted(a[0] + (c - a[1]) / (b[1] - a[1]) * (b[0] - a[0]) for l in p for a, b in zip(l, l[1:]) if (a[1] <= c) != (b[1] <= c))
+                for x0, x1 in zip(t[::2], t[1::2]):
+                    i, j = max(0, math.ceil(x0 - .5)), min(self.W, max(0, math.ceil(x1 - .5)))
+                    r[i:j] = b'\1' * max(0, j - i)
+            self.files[y] = r
+        return self.files[y]
+
+    def te(self, lat, lon):
+        x, y = math.floor((lon - self.w) * self.kx), math.floor((self.y1 - merc(lat)) * self.ky)
+        return 1 <= x < self.W - 1 and 1 <= y < self.H - 1 and all(all(self.fila(j)[x - 1:x + 2]) for j in (y - 1, y, y + 1))
+
+
 class Gruix:
-    """Punts per al gruix estimat de cada fitxa (gruix.js, funció llocs): altitud, índex d'orientació x 100, si la imatge hi veia
-    neu i el píxel de patro_2000.webp (qualitat/gruix/v6/mapa_web.py), de la mateixa graella i amb la mateixa lectura que el mapa «Gruix de neu» de la portada."""
+    """Punts per al gruix estimat de cada fitxa (gruix.js, funció llocs): altitud, índex d'orientació x 100, què hi veia la
+    imatge (1 neu; 0 sense neu; 2 sense neu, a la imatge més nova de les zones de l'est) i el píxel de patro_2000.webp (qualitat/gruix/v6/mapa_web.py), de la mateixa graella i amb la mateixa lectura que el mapa «Gruix de neu» de la portada."""
 
     MAX = 36     # punts per grup: prou per a la mitjana d'uns 500 m
 
-    def __init__(self, mapa):
+    def __init__(self, mapa, zones_est=()):
+        self.nou = ZonesNoves(zones_est, mapa['limits']) if zones_est else None
         self.rel = Image.open(ruta('dades', 'gruix', 'relleu_2000.webp')).convert('RGB').load()
         self.w, self.h = Image.open(ruta('dades', 'gruix', 'relleu_2000.webp')).size
         self.patro = Image.open(ruta('dades', 'gruix', 'patro_2000.webp')).convert('RGB').load()
@@ -252,9 +285,10 @@ class Gruix:
         r, g, b = self.rel[x, y]
         if not 1 <= b <= 7:
             return None
-        X, Y = self.xy(*self.centre(x, y), self.nl, self.nw, self.nh)
-        dins = 0 <= X < self.nw and 0 <= Y < self.nh
-        return [570 + 10 * (r - 1), g - 128, int(dins and self.neu[X, Y][3] > 40), *self.patro[x, y]]
+        c = self.centre(x, y)
+        X, Y = self.xy(*c, self.nl, self.nw, self.nh)
+        vist = 0 <= X < self.nw and 0 <= Y < self.nh and self.neu[X, Y][3] > 40
+        return [570 + 10 * (r - 1), g - 128, 1 if vist else 2 if self.nou and self.nou.te(*c) else 0, *self.patro[x, y]]
 
     def tria(self, claus):
         """Punts únics de la graella, repartits si n'hi ha massa."""
@@ -567,11 +601,12 @@ def calcula(actual=None):
     vista = Vista(actual)
     mapa = vista.mapa
     zones, rel, hab = Zones(), Relleu(), Habitual(vista)
-    # El gruix es queda amb la imatge de tota l'àrea, com el mapa de gruix de la portada (gruix.js): el que ha nevat després ja hi
-    # surt amb les lectures de les estacions des d'aquella data
-    neu, gen, gx = Neu20(mapa), NeuGeneral(mapa), Gruix(vista.base)
+    # El gruix es retalla punt per punt amb la imatge de cada zona, com el mapa de gruix de la portada (gruix.js)
+    neu, gen, gx = Neu20(mapa), NeuGeneral(mapa), Gruix(mapa, vista.est)
     L = llocs()
     res = {'data': vista.data, 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}, 'refugis': {}}
+    if vista.est:
+        res['data_est'] = vista.data_est
     bosc, webs = Bosc(), llegeix('dades', 'refugis.json')['refugis']
 
     for ll in [x for x in L if x['tipus'] in ('cim', 'refugi')]:      # els refugis, amb la mateixa regla que els cims
@@ -802,7 +837,7 @@ def gruix_llocs(r):
     t = llegeix('dades', 'timelapse', 'index.json')
     any_ = int(r['data'][:4]) - (int(r['data'][5:7]) < 8)
     fotos = [f for f in t['temporades'].get(str(any_), []) if f.get('f') and not f.get('amaga')]
-    out = {'data': r['data'], 'temporada': any_, 'imatges': [f['d'] for f in fotos], 'llocs': {}}
+    out = {'data': r['data'], **({'est': r['data_est']} if r.get('data_est') else {}), 'temporada': any_, 'imatges': [f['d'] for f in fotos], 'llocs': {}}
     triats = [(i, 'cim', c, c['_gx'][-1]) for i, c in r['cims'].items() if c.get('_gx')]
     triats += [(i, 'estacio', c, c['_gx'][-1]) for i, c in r['estacions'].items() if c.get('_gx')]
     for i, tipus, c, p in triats:
@@ -865,7 +900,7 @@ if __name__ == '__main__':
         for k in ('estacions', 'rutes'):       # núvols a la imatge nova: val més la xifra d'abans, amb la seva data (ruta.js, igual)
             for i, c in r[k].items():
                 if c.get('data') and c['pct'] is None and tot[k][i]['pct'] is not None:
-                    r[k][i] = tot[k][i]
+                    r[k][i] = {**tot[k][i], '_gx': c['_gx']}       # el gruix, sempre com el mapa
         public = amb_est(lleuger(tot), lleuger(r))
     else:
         public = lleuger(r)

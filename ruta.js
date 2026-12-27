@@ -759,7 +759,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=40'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=41'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -780,15 +780,15 @@
     lloc.hidden = lloc.nextElementSibling.hidden = true; txt.innerHTML = '<span>Es calcula amb les lectures d\'ara de les estacions…</span>';
     var veia;
     codiGruix().then(function () {
-      // El gruix surt sempre de la imatge de tota l'àrea, com el mapa de gruix de la portada, encara que la ruta en porti una de més nova
-      return r.data === N.data ? null : carregaPecesNeu(r.m, N.peces);
+      // El gruix es retalla, com al mapa de la portada, amb la imatge de cada zona, encara que la ruta passi per zones de dates diferents
+      return !NE || r.data === NE.data ? null : carregaPecesNeu(r.m, NE.peces);
     }).then(function () {
-      veia = r.m.map(function (p) { return r.data !== N.data && p.zona && neuA(N.peces, p.lat, p.lon) || p.neu; });
+      veia = r.m.map(function (p) { return NE && r.data !== NE.data && p.zona && neuA(NE.peces, p.lat, p.lon) || p.neu; });
       return window.Gruix.ruta(N.data, r.m.map(function (p, i) {
         return { lat: p.lat, lon: p.lon, alt: p.neu === 'fora' ? null : p.alt, neu: veia[i] === 'nuvol' ? null : veia[i] === 'sense' ? 0 : 1 };
-      }));
+      }), NE && { data: NE.data, zones: NE.zones, mapa: NE.mapa });
     }).then(function (x) {
-      r.gx = x; x.veia = veia.map(function (v, i) { return v === 'sense' && r.m[i].neu === 'sense' ? 'sense' : 'neu'; }); x.s = suavitza(x.g); x.nova = !x.vella && r.m.some(function (p, i) { return veia[i] === 'sense' && x.g[i] >= 1; });
+      r.gx = x; x.veia = veia.map(function (v, i) { return v === 'sense' && r.m[i].neu === 'sense' ? 'sense' : 'neu'; }); x.s = suavitza(x.g); x.nova = x.vella ? null : x.dates.filter(function (d, i) { return veia[i] === 'sense' && x.g[i] >= 1; }).sort()[0];
       if (ruta === r) { dibuixaGruix(r); }
     }).catch(function (e) {
       if (window.console) { console.warn('gruix de la ruta', e); }
@@ -805,7 +805,7 @@
     LA.forEach(function (q) { m.p10 += q.p10 / LA.length; m.p90 += q.p90 / LA.length; });
     var mitj = amb.reduce(function (a, b) { return a + b; }, 0) / amb.length, n5 = function (v) { return v < 10 ? 'menys de 10' : 'uns ' + Math.round(v / 5) * 5; };
     txt.innerHTML = '<span>On hi ha neu, ' + n5(mitj) + '\u00a0cm de mitjana.</span> <span>En un punt concret, 8 de cada 10 vegades n\'hi ha entre ' + nf(Math.round(m.p10 / 5) * 5) + ' i ' + nf(Math.round(m.p90 / 5) * 5) + '\u00a0cm.</span> ' +
-      (x.nova ? '<span>Inclou la neu que ha caigut des de la imatge ' + dEl('del', dataCurta(N.data)) + ', quan una part de la ruta encara no en tenia.</span> ' : '') +
+      (x.nova ? '<span>Inclou la neu que ha caigut des de la imatge ' + dEl('del', dataCurta(x.nova)) + ', quan una part de la ruta encara no en tenia.</span> ' : '') +
       '<span>Surt de les estacions, no s\'ha mesurat a la ruta, i no diu res del perill d\'allaus.</span>';
     if (typeof Chart === 'undefined') { return; }
     lloc.hidden = false; lloc.nextElementSibling.hidden = false;

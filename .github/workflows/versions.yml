@@ -85,6 +85,11 @@ jobs:
       # El mapa del gruix estimat es calcula al navegador: ha de donar el mateix que la calibració validada
       - name: Gruix estimat igual que la calibració
         run: node .github/scripts/prova_gruix.js
+      # Quan unes zones tenen una imatge més nova, el mapa i les fitxes han d'estar d'acord en quins punts en surten
+      - name: Gruix retallat amb la imatge de cada zona
+        run: |
+          pip install -q -c requirements.txt pillow
+          python3 .github/scripts/prova_gruix_est.py
       # L'encert publicat ha de comparar cada estació amb un càlcul que no l'ha fet servir, i «On és més fiable» amb el que s'ha mesurat
       - name: Encert del mapa de gruix
         run: python3 .github/scripts/prova_encert.py
