@@ -96,6 +96,7 @@ class Dia:
         self.fi = max(l['data_lectura'] for l in lectures)[:19] if lectures else None
         self._g = {}
         self.vistes = []        # parelles d'estacions comparades fa poc
+        self.repetides = set()  # estacions protagonistes dels últims dies, de qualsevol història
         self.zones_vistes = {}  # dies que fa que va sortir cada zona (h_zona)
         self.fa_nevada = 999
         self.fotos = {x['data']: x for x in I.J('dades/modis_diari.json')['dies']}
@@ -344,7 +345,7 @@ def h_baixada(X):
 def h_contrast(X):
     L = [e for e in X.canvis(7) if e['alt'] >= 1700]
     P_ = [(a['ara'] - b['ara'], a, b) for a in L for b in L if abs(a['alt'] - b['alt']) <= 60 and a['ara'] >= 25 and b['ara'] <= a['ara'] * .45
-          and abs(a['p'][0] - b['p'][0]) > 200 and {a['codi'], b['codi']} not in X.vistes]
+          and abs(a['p'][0] - b['p'][0]) > 200 and {a['codi'], b['codi']} not in X.vistes and not {a['codi'], b['codi']} & X.repetides]
     if not P_:
         return None
     dif, a, b = max(P_, key=lambda q: q[0])
@@ -566,6 +567,8 @@ DE_IMATGE = {'imatge', 'hiverns', 'repartiment', 'orientacio', 'altitud'}
 # ---------------------------------------------------------------- tria i munta
 ESPERA = {'nevada': 3, 'baixada': 6, 'dues_fotos': 6, 'contrast': 8, 'rang': 5, 'zona': 2}       # dies que han de passar per repetir la mena d'història
 
+DESCANS = 3        # dies que una estació protagonista no torna a sortir en una comparació
+
 
 def ajusta(h, dia, img, historial):
     """Els punts de la història, o None si s'assembla massa a una que ha sortit fa poc."""
@@ -600,6 +603,8 @@ def recorda(X, historial):
             continue
         if x['clau'] == 'contrast':
             X.vistes.append(set(x['codis']))
+        if fa <= DESCANS:
+            X.repetides |= set(x.get('codis') or [])
         if x['clau'] == 'zona':
             X.zones_vistes[x['zona']] = min(fa, X.zones_vistes.get(x['zona'], 999))
         if x['clau'] == 'nevada':
