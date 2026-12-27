@@ -771,7 +771,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=40'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=41'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 // Un dia es calcula un sol cop, per a la capa i per a la fitxa d'un punt: el valor que es llegeix és el del píxel que es pinta.
 // Gruix.imatge només en pot fer un alhora (fan cua). El d'ara es refà als 10 minuts; dels altres dies se'n guarden dos
@@ -782,7 +782,7 @@ function calculaGruix(clau) {
   const ja = gxDies.get(clau); if (ja && (clau !== 'avui' || Date.now() - ja.t < 6e5)) { return ja.p; }
   // El dia triat a la barra pinta la seva imatge o el mapa de la seva setmana (diesHivern): el gruix es retalla amb aquell mateix mapa
   const q = clau === 'avui' ? null : E.dates.find((x) => x.d === clau && !x.ara), foto = q && { fins: q.setmana || q.d, url: q.setmana ? null : q.url };
-  const p = gxCua.then(codiGruix).then(() => window.Gruix.imatge({ mapa: E.actual.mapa, petit: MOBIL, dia: clau === 'avui' ? null : clau, foto }));
+  const p = gxCua.then(codiGruix).then(() => window.Gruix.imatge({ mapa: E.actual.mapa, est: E.actual.est, petit: MOBIL, dia: clau === 'avui' ? null : clau, foto }));
   gxCua = p.catch(() => {}); gxDies.delete(clau); gxDies.set(clau, { t: Date.now(), p });
   p.catch(() => { if ((gxDies.get(clau) || {}).p === p) { gxDies.delete(clau); } });
   const vells = [...gxDies.keys()].filter((k) => k !== 'avui'); if (vells.length > 2) { gxDies.delete(vells[0]); }
@@ -1140,7 +1140,7 @@ function moviment() {
       pendents: neuPendent, llumFilm, pintaLlum,
       triaAra: () => triaData(E.ara), rutaAra: () => (E.clau === 'avui' ? Promise.resolve() : triaData(E.ara)),
       nomesNeu: () => { aturaGir(); gra.posant = false; avisaTots({ tipus: 'espera', espera: ESPERA_GRA }); if (E.capa !== 'cap') { E.capa = 'cap'; document.querySelector('input[name="n3-capa"][value="cap"]').checked = true; aplicaCapa(); } },
-      gruixRuta: (m) => codiGruix().then(() => window.Gruix.ruta(E.avuiData, m.map((p) => ({ lat: p.lat, lon: p.lon, alt: p.neu === 'fora' ? null : p.alt, neu: p.neu === 'nuvol' || p.neu === 'passada' ? null : p.neu === 'sense' ? 0 : 1 })))),
+      gruixRuta: (m) => codiGruix().then(() => window.Gruix.ruta(E.avuiData, m.map((p) => ({ lat: p.lat, lon: p.lon, alt: p.neu === 'fora' ? null : p.alt, neu: p.neu === 'nuvol' || p.neu === 'passada' ? null : p.neu === 'sense' ? 0 : 1 })), E.actual.est)),
       zones: zonesDe });
     return mou;
   }).catch((e) => { demanantMou = null; throw e; }));
@@ -1590,7 +1590,7 @@ async function gruixCim(L, lat, lon) {
   if (L) {
     await codiGruix();
     const d = await (llocsGruix || (llocsGruix = json('dades/gruix/llocs.json').catch((e) => { llocsGruix = null; throw e; }))), x = d.llocs[L.id];
-    if (x) { const g = (await window.Gruix.llocs(d.data, x.lat, x.lon, [x.p])).grups[0]; return { ...g, g: Math.round(g.g / 5) * 5, pagina: true }; }
+    if (x) { const g = (await window.Gruix.llocs(d.data, x.lat, x.lon, [x.p], null, d.est)).grups[0]; return { ...g, g: Math.round(g.g / 5) * 5, pagina: true }; }
   }
   return (await calculaGruix('avui')).punt(lat, lon);
 }

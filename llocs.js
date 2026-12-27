@@ -102,7 +102,7 @@
     };
     var vaGruix = function () {
       var t = L0.gx.t, est = gx.querySelectorAll('.gx-e'), tc = L0.gx.canvi;
-      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.gx.data || L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt); }).then(function (r) {
+      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.gx.data || L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt, L0.gx.est); }).then(function (r) {
         var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), txt = v.map(function (x) { return x ? '≈\u00a0' + x + '\u00a0cm' : t.gens; }), ara = quan(r.t);
         [].forEach.call(est, function (c, i) {
           c.querySelector('.valor').textContent = txt[i];

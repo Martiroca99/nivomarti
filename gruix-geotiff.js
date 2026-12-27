@@ -7,13 +7,13 @@
   function mercY(lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
   function xml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-  // e: Gruix (dadesTif). Torna les tres bandes
+  // e: Gruix (dadesTif). Torna les tres bandes. inf i vella: com imatgeDe i vistDe, a gruix.js
   function bandes(e) {
     var n = e.w * e.h, g = new Int16Array(n).fill(BUIT), a = new Int16Array(n).fill(BUIT), b = new Int16Array(n).fill(BUIT), m = [];
     for (var i = 0; i < n; i++) {
       var inf = e.inf[i], v = e.val[i]; if (!inf || e.alt[i] < e.zMin) { continue; }
       g[i] = v;
-      if (!v || (!(inf >> 4) && !e.vella[(inf & 15) >= e.par ? 1 : 0])) { continue; }
+      if (!v || (!(inf >> 4 & 3) && !e.vella[inf & 64 ? 2 : (inf & 15) >= e.par ? 1 : 0])) { continue; }
       var q = m[v] || (m[v] = e.interval(v)); a[i] = Math.round(q.p10); b[i] = Math.round(q.p90);
     }
     return [g, a, b];
