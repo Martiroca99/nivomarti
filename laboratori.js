@@ -1228,7 +1228,8 @@
     var h = neuS2.habitual(diesDe(z), z, tempTxt(actualS2()));
     return h && h.darrer ? { r: h.poca ? null : h.r, terc: h.terc || [85, 115], pos: h.posicio, n: h.vals.length } : null;
   }
-  function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
+  var JUDICIS = { molt_menys: 'molt per sota de l\'habitual', molt_mes: 'molt per sobre de l\'habitual', menys: 'per sota de l\'habitual', mes: 'per sobre de l\'habitual', normal: 'dins del que és habitual' };
+  function judici(h) { return !h || h.r == null ? '' : F(JUDICIS[neuS2.judici(h.r, h.terc)]); }
   // Sense «≈»: a tot el web aquest signe vol dir «on comença la neu» (20 %), no la línia del 50 %
   function cotaTxt(c) { return num(window.cota50(c)) + '\u00a0m'; }
   // Sense cota: gairebé sense neu, neu a clapes (ajust bo, però cap altitud no arriba al 50 %) o ajust poc fiable

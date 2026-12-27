@@ -121,6 +121,14 @@ def area_ha(dies, zona):
     return 100 * b['neu_est_ha'] / b['pct_nevat'] if b else None
 
 
+def judici(pc, terc=None):
+    """Com és un % de l'habitual, la mateixa regla a tot el web (serie-s2.js, judici): dins del terç central de les altres temporades
+    (85–115 % si n'hi ha menys de 5) sempre és «normal»; fora, «molt» si a més és el 50 % o menys o el 150 % o més de la mitjana.
+    Fins al 26-12-2026 el 50 i el 150 % manaven sols, i una 4a temporada de 8 podia sortir «Molt per sobre» (Vulturó: terç, 50–158 %)."""
+    lo, hi = terc if terc else (85, 115)
+    return ('molt_menys' if pc <= 50 else 'menys') if pc < lo else ('molt_mes' if pc >= 150 else 'mes') if pc > hi else 'normal'
+
+
 def posicio(dies, data, zona):
     """Lloc de la temporada entre les que es poden comparar el dia de la imatge «data» (1 = la que té més neu): {lloc, de} o None."""
     ara = next((d['zones'].get(zona) for d in dies if d['data'] == data), None)

@@ -112,9 +112,11 @@
     if (c) { c.rang = anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4); c.posicio = posicio(dies, zona, c); }
     return c;
   }
+  // Dins del terç central de les altres temporades, sempre «normal». Fora, «molt» si a més és el 50 % o menys (150 % o més) de la mitjana.
+  // La mateixa regla que scripts/serie_s2.py (judici). Sense prou temporades, el terç és 85–115 %.
   function judici(r, terc) {
     var lo = terc ? terc[0] : 85, hi = terc ? terc[1] : 115;
-    return r <= 50 ? 'molt_menys' : r >= 150 ? 'molt_mes' : r < lo ? 'menys' : r > hi ? 'mes' : 'normal';
+    return r < lo ? (r <= 50 ? 'molt_menys' : 'menys') : r > hi ? (r >= 150 ? 'molt_mes' : 'mes') : 'normal';
   }
 
   window.neuS2 = { N: N, MAX_TAPAT: MAX_TAPAT, MIN_MITJANA: MIN_MITJANA, dinsTemporada: dinsTemporada, temporadaDe: temporadaDe, diaUtil: diaUtil, interpola: interpola,
