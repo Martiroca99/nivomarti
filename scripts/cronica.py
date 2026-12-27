@@ -28,7 +28,7 @@ from xml.sax.saxutils import escape
 
 import gruix_estacions
 import serie_s2
-from serie_s2 import MAX_FORAT as MAX_FORAT_S2, MAX_TAPAT, N_DIES as N_S2, dins_temporada as dins_temporada_s2, js_round, km2 as km2_sencers, temporada as temporada_s2
+from serie_s2 import judici, MAX_FORAT as MAX_FORAT_S2, MAX_TAPAT, N_DIES as N_S2, dins_temporada as dins_temporada_s2, js_round, km2 as km2_sencers, temporada as temporada_s2
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -534,13 +534,6 @@ def hab_txt(pct, e, l):
     if pct == 0 and (e.get('km2') or e.get('pct')):
         return {'ca': "menys de l'1", 'es': 'menos del 1', 'en': 'less than 1'}[l]
     return str(pct)
-
-
-def judici(pc, terc=None):
-    """La mateixa regla que la portada (index.html, judiciHabitual): molt per sota ≤ 50 %, molt per sobre ≥ 150 %;
-    per sota / per sobre = fora del terç central de les altres temporades (85–115 % si encara no n'hi ha prou)."""
-    lo, hi = terc if terc else (85, 115)
-    return 'molt_menys' if pc <= 50 else 'molt_mes' if pc >= 150 else 'menys' if pc < lo else 'mes' if pc > hi else 'normal'
 
 
 def cims_de(D, imatge, previ):

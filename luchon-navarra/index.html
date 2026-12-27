@@ -1140,13 +1140,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=217" defer></script>
+<script src="comu.js?v=218" defer></script>
 <script src="origen.js?v=17" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=4', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=36',
+window.scriptsDiferits = ['serie-s2.js?v=5', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=36',
   'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=4', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -3145,7 +3145,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=39'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=40'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3407,9 +3407,8 @@ quanScripts(function () {
 
   // --- Fitxa d'una zona: en tocar-la al mapa, l'estat actual i la temporada respecte a l'habitual (Sentinel-2)
   var fitxaOberta = null, fitxaFocus = null;
-  // Com és la neu respecte a l'habitual (la mateixa regla a tot el web): molt per sota < 50 %, molt per sobre > 150 %;
-  // per sota / per sobre = fora del terç central de les altres temporades a la mateixa data (terc, en % de la mitjana).
-  // Si encara no hi ha prou temporades per als terços, 85 % i 115 %.
+  // Com és la neu respecte a l'habitual (la mateixa regla a tot el web, serie-s2.js): dins del terç central de les altres temporades
+  // a la mateixa data (terc, en % de la mitjana; 85–115 % si encara no n'hi ha prou), normal; fora, «molt» amb el 50 % o menys o el 150 % o més.
   var judiciHabitual = neuS2.judici;
   var tercilsPct = neuS2.tercilsPct;      // terç central (com la franja «Normal per aquesta data» de la portada)
   // Resum de dalt del mapa: les xifres d'avui en una línia, amb els canvis i la posició dins les temporades anteriors.

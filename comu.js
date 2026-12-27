@@ -3593,7 +3593,7 @@ document.addEventListener('click', function (e) {
   // scroll-behavior: smooth) i el mapa que es mirava quedava fora de la vista: es torna de cop on era
   function aLloc() { window.scrollTo({ top: scrollY0, left: 0, behavior: 'instant' }); }
   window.addEventListener('popstate', function () {
-    if (despres) { var f = despres; despres = null; aLloc(); f(); return; }
+    if (despres) { var f = despres; despres = null; aLloc(); requestAnimationFrame(function () { aLloc(); f(); }); return; }   // el desplaçament del navegador arrenca després del popstate
     if (tornant) { tornant = false; aLloc(); requestAnimationFrame(aLloc); return; }
     if (obert && !(history.state && history.state.mg) && !(history.state && history.state.fa)) { tanca(true); aLloc(); requestAnimationFrame(aLloc); }
   });
