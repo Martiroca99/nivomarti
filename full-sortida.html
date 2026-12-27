@@ -68,7 +68,7 @@
   th, td { padding: 2.4px 4px; border-bottom: 1px solid var(--vora); text-align: left; vertical-align: top; }
   thead th { color: var(--suau); font-weight: 600; font-size: 6.9pt; line-height: 1.15; vertical-align: bottom; }
   td.n, th.n { text-align: right; white-space: nowrap; }
-  td.km { white-space: nowrap; }
+  td.km { white-space: nowrap; } td.km small { display: block; font-size: 6.6pt; line-height: 1.1; color: var(--suau); }
   .num { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; border-radius: 50%; text-align: center; font-weight: 800; font-size: 7.5pt; color: #fff; }
   .num.amb-neu { background: #e11d48; } .num.sense { background: #d97706; } .num.nd { background: #64748b; }
   .et-neu { font-size: 6.8pt; font-weight: 700; padding: 0 5px; border-radius: 7px; line-height: 13px; display: inline-block; white-space: nowrap; }
@@ -138,7 +138,7 @@
     ca: { marca: 'La neu en xifres · Full de sortida', desa: 'Imprimeix o desa en PDF', carregant: 'Carregant el mapa…', torna: '← Planifica la sortida',
       dia: 'Sortida', dies: ['Avui', 'Demà'], ruta: 'La teva ruta', imatge: 'Neu: Sentinel-2, imatge del {0}', fa: 'fa {0}', fa1: '1 dia', faN: '{0} dies', fet: 'Fet el {0}, {1}\u00a0h',
       k: { dist: 'Distància', desn: 'Desnivell', temps: 'Temps estimat', neu: 'Per neu', calca: 'Neu continuada des de', calcaT: 'Primer tram llarg de neu des de', dret: 'Terreny de 30° o més' },
-      distD: 'de {0} a {1}\u00a0m', desnD: 'baixada −{0}\u00a0m', nomesPuja: 'només de pujada', tEsqui: 'amb esquís', tPeu: 'a peu', tPauses: 'sense pauses', tAnada: 'només l\'anada', neuD: '{0}\u00a0% del recorregut amb dades', nuvol: '{0}\u00a0km sota núvols', senseDades: 'sense dades de neu', calcaD: 'al km {0}', calcaTD: 'al km {0}; més endavant torna a haver-hi trams sense neu ({1}\u00a0% del que queda)', calcaNo: 'no és continuada en cap tram llarg', senseNeu: 'no hi ha neu a la ruta', calcaNd: 'cap a la part amb dades',
+      distD: 'de {0} a {1}\u00a0m', desnD: 'baixada −{0}\u00a0m', nomesPuja: 'només de pujada', tEsqui: 'amb esquís', tPeu: 'a peu', tPauses: 'sense pauses', deTorn: 'tornada:', tAnada: 'només l\'anada', neuD: '{0}\u00a0% del recorregut amb dades', nuvol: '{0}\u00a0km sota núvols', senseDades: 'sense dades de neu', calcaD: 'al km {0}', calcaTD: 'al km {0}; més endavant torna a haver-hi trams sense neu ({1}\u00a0% del que queda)', calcaNo: 'no és continuada en cap tram llarg', senseNeu: 'no hi ha neu a la ruta', calcaNd: 'cap a la part amb dades',
       dretD: '{0}\u00a0km amb neu', dretNo: 'el relleu de 30\u00a0m no n\'hi marca', dretSense: 'sense neu a la imatge', neuNd: '{0}\u00a0km sense dades de neu', pendNd: '{0}\u00a0km sense dades de pendent',
       mapa: 'Mapa de la ruta', ll: { neu: 'neu', clapes: 'clapes', sense: 'sense neu', nuvol: 'núvol', fora: 'sense dades (fora de l\'àrea)', pend: 'pendent 30 / 35 / 40 / 45° o més', inici: 'inici', final: 'final', calca: 'on comença la neu', capa: 'neu (Sentinel-2)', tram: 'tram ≥\u00a030° (amb neu / poca o gens / no se sap)' },
       perfil: 'Perfil i neu', perfilPeu: 'Línia pintada segons la neu de l\'última imatge. Franges vermelles: el pendent arriba a 30° o més a menys de 60\u00a0m de la ruta.',
@@ -158,7 +158,7 @@
     es: { marca: 'La nieve en cifras · Hoja de salida', desa: 'Imprimir o guardar en PDF', carregant: 'Cargando el mapa…', torna: '← Planifica la salida',
       dia: 'Salida', dies: ['Hoy', 'Mañana'], ruta: 'Tu ruta', imatge: 'Nieve: Sentinel-2, imagen del {0}', fa: 'hace {0}', fa1: '1 día', faN: '{0} días', fet: 'Hecho el {0}, {1}\u00a0h',
       k: { dist: 'Distancia', desn: 'Desnivel', temps: 'Tiempo estimado', neu: 'Por nieve', calca: 'Nieve continua desde', calcaT: 'Primer tramo largo de nieve desde', dret: 'Terreno de 30° o más' },
-      distD: 'de {0} a {1}\u00a0m', desnD: 'bajada −{0}\u00a0m', nomesPuja: 'solo de subida', tEsqui: 'con esquís', tPeu: 'a pie', tPauses: 'sin pausas', tAnada: 'solo la ida', neuD: '{0}\u00a0% del recorrido con datos', nuvol: '{0}\u00a0km bajo nubes', senseDades: 'sin datos de nieve', calcaD: 'en el km {0}', calcaTD: 'en el km {0}; más adelante vuelve a haber tramos sin nieve ({1}\u00a0% de lo que queda)', calcaNo: 'no es continua en ningún tramo largo', senseNeu: 'no hay nieve en la ruta', calcaNd: 'ninguna en la parte con datos',
+      distD: 'de {0} a {1}\u00a0m', desnD: 'bajada −{0}\u00a0m', nomesPuja: 'solo de subida', tEsqui: 'con esquís', tPeu: 'a pie', tPauses: 'sin pausas', deTorn: 'vuelta:', tAnada: 'solo la ida', neuD: '{0}\u00a0% del recorrido con datos', nuvol: '{0}\u00a0km bajo nubes', senseDades: 'sin datos de nieve', calcaD: 'en el km {0}', calcaTD: 'en el km {0}; más adelante vuelve a haber tramos sin nieve ({1}\u00a0% de lo que queda)', calcaNo: 'no es continua en ningún tramo largo', senseNeu: 'no hay nieve en la ruta', calcaNd: 'ninguna en la parte con datos',
       dretD: '{0}\u00a0km con nieve', dretNo: 'el relieve de 30\u00a0m no marca ninguno', dretSense: 'sin nieve en la imagen', neuNd: '{0}\u00a0km sin datos de nieve', pendNd: '{0}\u00a0km sin datos de pendiente',
       mapa: 'Mapa de la ruta', ll: { neu: 'nieve', clapes: 'manchas', sense: 'sin nieve', nuvol: 'nube', fora: 'sin datos (fuera del área)', pend: 'pendiente 30 / 35 / 40 / 45° o más', inici: 'inicio', final: 'final', calca: 'donde empieza la nieve', capa: 'nieve (Sentinel-2)', tram: 'tramo ≥\u00a030° (con nieve / poca o nada / no se sabe)' },
       perfil: 'Perfil y nieve', perfilPeu: 'Línea pintada según la nieve de la última imagen. Franjas rojas: la pendiente llega a 30° o más a menos de 60\u00a0m de la ruta.',
@@ -178,7 +178,7 @@
     en: { marca: 'Snow in Numbers · Trip sheet', desa: 'Print or save as PDF', carregant: 'Loading the map…', torna: '← Plan your outing',
       dia: 'Trip', dies: ['Today', 'Tomorrow'], ruta: 'Your route', imatge: 'Snow: Sentinel-2, image from {0}', fa: '{0} ago', fa1: '1 day', faN: '{0} days', fet: 'Made on {0}, {1}',
       k: { dist: 'Distance', desn: 'Ascent', temps: 'Estimated time', neu: 'On snow', calca: 'Continuous snow from', calcaT: 'First long stretch of snow from', dret: 'Terrain of 30° or more' },
-      distD: 'from {0} to {1}\u00a0m', desnD: 'descent −{0}\u00a0m', nomesPuja: 'ascent only', tEsqui: 'on skis', tPeu: 'on foot', tPauses: 'without breaks', tAnada: 'one way only', neuD: '{0}\u00a0% of the route with data', nuvol: '{0}\u00a0km under clouds', senseDades: 'no snow data', calcaD: 'at km {0}', calcaTD: 'at km {0}; further on there are bare stretches again ({1}\u00a0% of what remains)', calcaNo: 'not continuous over any long stretch', senseNeu: 'no snow on the route', calcaNd: 'none in the part with data',
+      distD: 'from {0} to {1}\u00a0m', desnD: 'descent −{0}\u00a0m', nomesPuja: 'ascent only', tEsqui: 'on skis', tPeu: 'on foot', tPauses: 'without breaks', deTorn: 'return:', tAnada: 'one way only', neuD: '{0}\u00a0% of the route with data', nuvol: '{0}\u00a0km under clouds', senseDades: 'no snow data', calcaD: 'at km {0}', calcaTD: 'at km {0}; further on there are bare stretches again ({1}\u00a0% of what remains)', calcaNo: 'not continuous over any long stretch', senseNeu: 'no snow on the route', calcaNd: 'none in the part with data',
       dretD: '{0}\u00a0km with snow', dretNo: 'none in the 30\u00a0m terrain model', dretSense: 'no snow in the image', neuNd: '{0}\u00a0km with no snow data', pendNd: '{0}\u00a0km with no slope data',
       mapa: 'Route map', ll: { neu: 'snow', clapes: 'patchy', sense: 'no snow', nuvol: 'cloud', fora: 'no data (outside the area)', pend: 'slope 30 / 35 / 40 / 45° or more', inici: 'start', final: 'end', calca: 'where the snow starts', capa: 'snow (Sentinel-2)', tram: 'stretch ≥\u00a030° (snow / little or none / unknown)' },
       perfil: 'Profile and snow', perfilPeu: 'Line coloured by snow in the latest image. Red bands: the slope reaches 30° or more within 60\u00a0m of the route.',
@@ -311,7 +311,7 @@
     '<table><thead><tr><th>' + T.tc.n + '</th><th>' + T.tc.km + '</th><th class="n">' + T.tc.alt + '</th><th class="n">' + T.tc.p + '</th><th>' + T.tc.or + '</th><th>' + T.tc.neu + '</th></tr></thead><tbody>' +
     taula.map(function (t) {
       var altT = t.a0 == null ? '–' : nf(r10(t.a0)) + (t.a1 - t.a0 > 20 ? '–' + nf(r10(t.a1)) : '') + '\u00a0m';
-      return '<tr><td><span class="num ' + t.cl + '">' + t.k + '</span></td><td class="km">' + km(t.d0) + (t.d1 - t.d0 > 50 ? '–' + km(t.d1) : '') + '</td><td class="n">' + altT + '</td><td class="n">' + Math.round(t.p) + '°</td><td>' +
+      return '<tr><td><span class="num ' + t.cl + '">' + t.k + '</span></td><td class="km">' + km(t.d0) + (t.d1 - t.d0 > 50 ? '–' + km(t.d1) : '') + (t.t ? '<small>' + esc(T.deTorn) + ' ' + t.t.map(function (q) { return km(q[0]) + (q[1] - q[0] > 50 ? '–' + km(q[1]) : ''); }).join(', ') + '</small>' : '') + '</td><td class="n">' + altT + '</td><td class="n">' + Math.round(t.p) + '°</td><td>' +
         (t.or.length ? t.or.map(or).join(', ') : '–') + '</td><td>' + neuTram(t).map(function (x) { return '<span class="et-neu ' + (t.neu ? 'si' : 'no') + '">' + esc(x) + '</span>'; }).join(' ') + '</td></tr>';
     }).join('') + '</tbody></table>' + (falten.length ? '<p class="falten">' + esc(fw(T.mes, falten.length, falten.map(function (t) { return t.k; }).join(', '), Math.round(Math.max.apply(null, falten.map(function (t) { return t.p; }))), falten.filter(function (t) { return t.neu || t.nn > 0; }).length || T.cap, falten.filter(function (t) { return t.cl === 'nd'; }).length || T.cap)) + '</p>' : ''));
   }
@@ -456,8 +456,8 @@
       afterDatasetsDraw: function (ch) {
         var x = ch.scales.x, y = ch.scales.y, cx = ch.ctx;
         cx.save();
-        trams.forEach(function (t) {
-          var px = x.getPixelForValue(t.d0 / 1000), py = y.top + 9;
+        trams.reduce(function (l, t) { return l.concat([t.d0].concat((t.t || []).map(function (q) { return q[0]; })).map(function (d) { return { d: d, k: t.k, cl: t.cl }; })); }, []).forEach(function (t) {
+          var px = x.getPixelForValue(t.d / 1000), py = y.top + 9;
           cx.beginPath(); cx.arc(px, py, 7.5, 0, 2 * Math.PI); cx.fillStyle = { 'amb-neu': '#e11d48', nd: '#64748b', sense: '#d97706' }[t.cl]; cx.fill();
           cx.lineWidth = 1.5; cx.strokeStyle = '#fff'; cx.stroke();
           cx.fillStyle = '#fff'; cx.font = '800 9px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(String(t.k), px, py + 0.5);

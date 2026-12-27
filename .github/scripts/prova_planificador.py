@@ -14,6 +14,7 @@ Errors trobats el 26-12-2026 que no han de tornar:
   - dibuixant amb el mapa a tota la pantalla no es veia la distància ni es podia desfer o analitzar, i en tancar-lo la pàgina saltava;
   - una traça pujada només donava el temps amb esquís, i el full no portava el temps;
   - les carreteres locals del topogràfic de l'ICGC es veien en verd fosforit;
+  - en una anada i tornada, cada tram de 30° sortia dues vegades i la neu «deixava de ser continuada» en baixar pel mateix camí;
   - la rosa de neu d'una zona de l'est deia la data i les xifres de la imatge vella, i l'avís de dada antiga no canviava de lloc.
 Les fonts externes es tallen: només es prova el que és nostre.
 
@@ -24,6 +25,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -57,9 +59,9 @@ class Silenci(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
 
-def obre(p, base, w, h, cap):
+def obre(p, base, w, h, cap, moviment='reduce'):
     b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-    c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700, reduced_motion='reduce',
+    c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700, reduced_motion=moviment,
                       locale='ca-ES', timezone_id='Europe/Madrid', service_workers='block')
     c.route('**/*', lambda r: r.continue_() if r.request.url.startswith((base, 'data:', 'blob:')) else r.abort())
     c.route('**/dades/actual.json*', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(ACTUAL)))
@@ -226,6 +228,33 @@ def desti(p, base, cap):
     b.close()
 
 
+def tornada(p, base, cap):
+    """Ordinador: una anada i tornada pel mateix camí té els mateixos trams que l'anada; una llaçada no és una tornada."""
+    b, pg = obre(p, base, 1280, 900, cap)
+    pg.goto(base + 'muntanya.html#ruta')
+    pg.wait_for_function("() => window.planificaFins", timeout=30000)
+    gpx = open(os.path.join(ARREL, 'dades', 'relleu', 'exemple-nuria-puigmal.gpx'), encoding='utf-8').read()
+    punts = re.findall(r'<trkpt lat="([\d.]+)" lon="([\d.]+)"', gpx)
+    vist = {}
+    for nom, l in (('anada', punts), ('anada i tornada', punts + punts[-2::-1])):
+        cos = '<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><name>%s</name><trkseg>%s</trkseg></trk></gpx>' % (
+            nom, ''.join('<trkpt lat="%s" lon="%s"/>' % q for q in l))
+        pg.locator('#ruta-fitxer').set_input_files({'name': 'ruta.gpx', 'mimeType': 'application/gpx+xml', 'buffer': cos.encode()})
+        pg.wait_for_function("(n) => !document.querySelector('#ruta-res').hidden && document.querySelector('#ruta-nom').textContent === n", arg=nom, timeout=30000)
+        vist[nom] = pg.evaluate("""() => { const r = rutaMuntanya(); return { n: r.trams.length, repetits: r.trams.filter((t) => t.torna).length, dret: r.dret, talls: r.talls, calca: r.calca && Math.round(r.calca.d),
+          max: Math.max(0, ...r.trams.map((t) => t.pmax)), ultim: r.trams.length ? r.trams[r.trams.length - 1].fi.d : 0, dist: r.dist }; }""")
+    a, t = vist['anada'], vist['anada i tornada']
+    if a['repetits'] or not a['n']:
+        cap('una anada sola té trams de tornada, o cap tram: %s' % a)
+    if t['n'] != a['n'] or not t['repetits'] or abs(t['max'] - a['max']) > 1:
+        cap('l\'anada i tornada no té els mateixos trams que l\'anada: %s / %s' % (a, t))
+    if t['calca'] != a['calca'] or abs(t['talls'] - a['talls']) > 3:
+        cap('la neu continuada canvia amb la tornada: %s / %s' % (a, t))
+    if abs(t['dret'] - 2 * a['dret']) > 0.05 * t['dret'] + 60:
+        cap('els km de 30° o més han de comptar els dos passos: %s / %s' % (a, t))
+    b.close()
+
+
 def lent(p, base, cap):
     """Mòbil amb poca cobertura: el que es toca abans d'hora es fa quan es pot."""
     b, pg = obre(p, base, 390, 844, cap)
@@ -261,20 +290,28 @@ def lent(p, base, cap):
 
 def gran(p, base, cap):
     """Mòbil: dibuixar amb el mapa a tota la pantalla, i les carreteres del topogràfic."""
-    b, pg = obre(p, base, 390, 844, cap)
-    pg.goto(base + 'muntanya.html#ruta')
-    pg.locator('#ruta-dibuixa').click()
-    pg.wait_for_selector('#ruta-mapa.rt-dibuixant.mg-pot', timeout=30000)
-    pg.wait_for_timeout(1500)
-    y0 = pg.evaluate('() => scrollY')
-    pg.locator('#ruta-mapa .mg-obre').click()
-    pg.wait_for_selector('#ruta-mapa.mapa-gran .mg-tanca')
-    pg.wait_for_timeout(500)
-    pg.locator('#ruta-mapa .mg-tanca').click()
-    pg.wait_for_timeout(1500)
-    y1 = pg.evaluate('() => scrollY')
-    if abs(y1 - y0) > 5:
-        cap('en tancar el mapa gran, la pàgina salta de %d a %d px' % (y0, y1))
+    b, pg = obre(p, base, 390, 844, cap, 'no-preference')   # amb el desplaçament suau que té tothom: amb «reduir moviment» el salt no es veu
+    # En tancar-lo, amb el botó o amb una acció (Analitza, o triar un lloc del mapa), la pàgina ha de ser on era. Cada cas, amb la
+    # pàgina acabada de carregar: el navegador només se'n va cap a #ruta el primer cop que es torna enrere
+    for acc in (True, False):
+        pg.goto('about:blank')
+        pg.goto(base + 'muntanya.html#ruta')
+        pg.locator('#ruta-dibuixa').click()
+        pg.wait_for_selector('#ruta-mapa.rt-dibuixant.mg-pot', timeout=30000)
+        pg.wait_for_timeout(1500)
+        y0 = pg.evaluate('() => scrollY')
+        pg.locator('#ruta-mapa .mg-obre').click()
+        pg.wait_for_selector('#ruta-mapa.mapa-gran .mg-tanca')
+        pg.wait_for_timeout(500)
+        if acc:
+            pg.evaluate('() => { mapaGran.tanca(() => { window.FET = 1; }); }')
+            pg.wait_for_function('() => window.FET', timeout=5000)
+        else:
+            pg.locator('#ruta-mapa .mg-tanca').click()
+        pg.wait_for_timeout(1500)
+        y1 = pg.evaluate('() => scrollY')
+        if abs(y1 - y0) > 5:
+            cap('en tancar el mapa gran%s, la pàgina salta de %d a %d px' % (' amb una acció' if acc else '', y0, y1))
     pg.locator('#ruta-mapa .mg-obre').click()
     pg.wait_for_timeout(800)
     for x, y in ((150, 395), (190, 430), (190, 480)):
@@ -324,7 +361,7 @@ def main():
         return cas.__name__, errors
     mal = 0
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
-        for nom, errors in ex.map(fes, [c for c in (ruta, gran, desti, lent, cerca, compartida, dates) if len(sys.argv) < 2 or c.__name__ in sys.argv[1:]]):
+        for nom, errors in ex.map(fes, [c for c in (ruta, gran, desti, tornada, lent, cerca, compartida, dates) if len(sys.argv) < 2 or c.__name__ in sys.argv[1:]]):
             print(('ERROR ' if errors else 'ok    ') + nom)
             for e in errors:
                 print('      ' + e)
