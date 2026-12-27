@@ -1337,7 +1337,9 @@
   function textPunt(v, mode, passat, o) {   // el dia i el que es mirava en tocar: mentre arriba la peça es poden haver canviat
     if (!v) { return ''; }
     if (v.v24 != null && mode !== 'total') { return punt24(v.v24, mode, passat); }
-    if (!v.g) { return '<b><span>Gruix estimat' + (passat ? ' ' + dEl('el', diaAny(passat)) : '') + ':</span> <span>' + (v.vist ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
+    // La fitxa diu si hi ha neu amb la imatge de cada zona, que pot ser més nova que la que retalla el gruix: no s'han de contradir (filaGruix, neu3d-punt.js)
+    var veu = !passat && (o.neu === 'neu' || o.neu === 'clapes');
+    if (!v.g) { return '<b><span>Gruix estimat' + (passat ? ' ' + dEl('el', diaAny(passat)) : '') + ':</span> <span>' + (v.vist || veu ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
     var mot = motiuPunt(o.lat, o.lon, v.alt), cap = '<b><span>Gruix estimat' + (passat ? ' ' + dEl('el', diaAny(passat)) : '') + ':</span> <span>' + rodo(v.g) + '</span></b> ' + BETA + '<br><small>';
     if (v.nou) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge ' + dEl('del', dia(v.data))) + '</span></small>'; }
     return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(v.p10) + ' i ' + nf(v.p90) + '\u00a0cm</span>' +

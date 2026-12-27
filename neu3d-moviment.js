@@ -4,23 +4,28 @@
 //   Vol sobre la ruta: la càmera segueix la traça i es veuen l'altitud i el gruix estimat del punt on passa.
 // Res no arrenca sol. Tot es pot aturar, i si el sistema demana menys animacions no hi ha vol: s'avança a salts, tocant.
 // Els textos són aquí en els tres idiomes (translate="no": el traductor del web no els ha de tornar a tocar).
-const TXT = {
+export const TXT = {
   ca: { play: 'Reprodueix', pausa: 'Pausa', torna: 'Torna a començar', seg: 'Avança', tanca: 'Tanca', film: "L'hivern en moviment", vol: 'Vol sobre la ruta', data: 'Dia de la imatge', punt: 'Punt de la ruta',
     nevats: 'nevats', on: ' al Pirineu català', carrega: 'Carregant la neu…', ko: "No s'ha pogut carregar aquesta imatge.", alt: 'Altitud', gruix: 'Gruix estimat', calc: 'calculant…', gko: 'ara no es pot calcular', fora: "fora de l'àrea", sense: 'sense neu', sensedada: 'sense dada',
-    menys: 'menys de 10\u00a0cm', uns: 'uns {0}\u00a0cm', entre: 'entre {0} i {1}\u00a0cm', de: '{0} de {1}\u00a0km',
+    menys: 'menys de 10\u00a0cm', quasi: 'menys de 5\u00a0cm', uns: 'uns {0}\u00a0cm', entre: 'entre {0} i {1}\u00a0cm', de: '{0} de {1}\u00a0km',
     nova: 'El gruix inclou la neu caiguda després de la imatge.',
     avis: 'El vol no diu si la ruta és segura. Abans de sortir, mira el {bpa} i el {geo}.', bpa: "butlletí de perill d'allaus", geo: "Geoíndex d'allaus de l'ICGC" },
   es: { play: 'Reproducir', pausa: 'Pausa', torna: 'Volver a empezar', seg: 'Avanzar', tanca: 'Cerrar', film: 'El invierno en movimiento', vol: 'Vuelo sobre la ruta', data: 'Día de la imagen', punt: 'Punto de la ruta',
     nevats: 'nevados', on: ' en el Pirineo catalán', carrega: 'Cargando la nieve…', ko: 'No se ha podido cargar esta imagen.', alt: 'Altitud', gruix: 'Espesor estimado', calc: 'calculando…', gko: 'ahora no se puede calcular', fora: 'fuera del área', sense: 'sin nieve', sensedada: 'sin dato',
-    menys: 'menos de 10\u00a0cm', uns: 'unos {0}\u00a0cm', entre: 'entre {0} y {1}\u00a0cm', de: '{0} de {1}\u00a0km',
+    menys: 'menos de 10\u00a0cm', quasi: 'menos de 5\u00a0cm', uns: 'unos {0}\u00a0cm', entre: 'entre {0} y {1}\u00a0cm', de: '{0} de {1}\u00a0km',
     nova: 'El espesor incluye la nieve caída después de la imagen.',
     avis: 'El vuelo no dice si la ruta es segura. Antes de salir, mira el {bpa} y el {geo}.', bpa: 'boletín de peligro de aludes', geo: 'Geoíndex de aludes del ICGC' },
   en: { play: 'Play', pausa: 'Pause', torna: 'Play again', seg: 'Move on', tanca: 'Close', film: 'The winter in motion', vol: 'Flight over the route', data: 'Image date', punt: 'Point on the route',
     nevats: 'of snow', on: ' in the Catalan Pyrenees', carrega: 'Loading the snow…', ko: 'This image could not be loaded.', alt: 'Altitude', gruix: 'Estimated depth', calc: 'calculating…', gko: 'not available right now', fora: 'outside the area', sense: 'no snow', sensedada: 'no data',
-    menys: 'under 10\u00a0cm', uns: 'about {0}\u00a0cm', entre: '{0} to {1}\u00a0cm', de: '{0} of {1}\u00a0km',
+    menys: 'under 10\u00a0cm', quasi: 'under 5\u00a0cm', uns: 'about {0}\u00a0cm', entre: '{0} to {1}\u00a0cm', de: '{0} of {1}\u00a0km',
     nova: 'The depth includes snow that fell after the image.',
     avis: 'The flight does not tell you whether the route is safe. Before you go, check the {bpa} and the {geo}.', bpa: 'avalanche bulletin', geo: 'ICGC avalanche Geoíndex' }
 };
+// El gruix en paraules, amb la regla de la fitxa del punt d'aquest mapa (filaGruix, a neu3d-punt.js): el model no dona menys de 5 cm, i
+// allà on la imatge que es veu té neu, o no s'hi veu, el terra no es pot donar per pelat
+export function textGruix(g, neu, T) {
+  return g < 1 ? (neu === 'sense' ? T.sense : T.quasi) : g < 10 ? T.menys : posa(T.uns, Math.round(g / 5) * 5);
+}
 const URL_BPA = 'https://bpa.icgc.cat/', URL_GEO = window.URL_GEOINDEX;
 const ICONES = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>',
@@ -304,9 +309,8 @@ export function crea(ctx) {
       if (tram !== V.tram) { V.tram = tram; ctx.dataDe(p); }   // la data de la imatge del lloc on passa, cada 250 m
       hAlt.textContent = p.alt == null ? '–' : nf(Math.round(p.alt / 10) * 10) + '\u00a0m'; hKm.textContent = posa(T.de, km(V.s), km(n - 1));
       let t, mg = '';
-      if (V.gko) { t = '–'; mg = T.gko; } else if (!V.gx) { t = '–'; mg = T.calc; } else if (V.gx.fora[i]) { t = '–'; mg = T.fora; } else if (g == null) { t = '–'; mg = T.sensedada; } else if (g < 1) { t = T.sense; } else {
-        const q = V.gx.interval(i, g); t = g < 10 ? T.menys : posa(T.uns, r5(g)); mg = posa(T.entre, r5(q.p10), r5(q.p90));
-      }
+      if (V.gko) { t = '–'; mg = T.gko; } else if (!V.gx) { t = '–'; mg = T.calc; } else if (V.gx.fora[i]) { t = '–'; mg = T.fora; } else if (g == null) { t = '–'; mg = T.sensedada; } else { t = textGruix(g, p.neu, T); }
+      if (t !== '–' && g >= 1) { const q = V.gx.interval(i, g); mg = posa(T.entre, r5(q.p10), r5(q.p90)); }
       hGx.textContent = t; hMarge.textContent = mg;
       B.rang.value = i; B.rang.setAttribute('aria-valuetext', hKm.textContent + ', ' + hAlt.textContent + ', ' + T.gruix.toLowerCase() + ': ' + (t === '–' ? mg : t));
     }

@@ -759,7 +759,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=39'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=40'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -788,7 +788,7 @@
         return { lat: p.lat, lon: p.lon, alt: p.neu === 'fora' ? null : p.alt, neu: veia[i] === 'nuvol' ? null : veia[i] === 'sense' ? 0 : 1 };
       }));
     }).then(function (x) {
-      r.gx = x; x.s = suavitza(x.g); x.nova = !x.vella && r.m.some(function (p, i) { return veia[i] === 'sense' && x.g[i] >= 1; });
+      r.gx = x; x.veia = veia.map(function (v, i) { return v === 'sense' && r.m[i].neu === 'sense' ? 'sense' : 'neu'; }); x.s = suavitza(x.g); x.nova = !x.vella && r.m.some(function (p, i) { return veia[i] === 'sense' && x.g[i] >= 1; });
       if (ruta === r) { dibuixaGruix(r); }
     }).catch(function (e) {
       if (window.console) { console.warn('gruix de la ruta', e); }
@@ -823,7 +823,7 @@
       options: {
         maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: false }, tooltip: { filter: function (it) { return it.datasetIndex === 0; },
-          callbacks: { title: function (it) { return it.length ? 'Km ' + nf(it[0].parsed.x, 2) : ''; }, label: function (it) { return 'Gruix estimat: ' + (it.parsed.y < 1 ? 'sense neu' : n5(it.parsed.y) + '\u00a0cm'); } } } },
+          callbacks: { title: function (it) { return it.length ? 'Km ' + nf(it[0].parsed.x, 2) : ''; }, label: function (it) { return 'Gruix estimat: ' + (it.parsed.y < 1 ? (x.veia[it.dataIndex] === 'sense' ? 'sense neu' : 'menys de 5\u00a0cm') : n5(it.parsed.y) + '\u00a0cm'); } } } },
         scales: {
           x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c, callback: function (v) { return nf(v, v % 1 ? 1 : 0); } }, grid: { color: gr } },
           y: { min: 0, max: Math.max(20, Math.ceil(maxY / pas) * pas), title: { display: true, text: 'cm', color: c }, ticks: { color: c, stepSize: pas }, grid: { color: gr }, afterFit: eixIgual }
