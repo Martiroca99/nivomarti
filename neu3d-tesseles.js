@@ -361,15 +361,15 @@ async function tesselaNeu(url) {
 // De lluny, versions reduïdes del relleu (scripts/relleu_nivells.py): amb les peces de 30 m, una sola tessel·la de zoom
 // 8-10 les feia baixar gairebé totes (69 fitxers, 7,6 MB) en obrir la pàgina. El factor és el que deixa el relleu amb
 // un pas semblant al de la tessel·la (z 12: 28 m · z 11: 56 m · z 10: 113 m · z 8: 453 m).
-function factorRel(z) {
+function factorRel(z, I) {
   const f = z >= 12 ? 1 : z === 11 ? 2 : z >= 9 ? 4 : 16;
-  return f > 1 && idxRel.nivells && idxRel.nivells[f] ? f : 1;
+  return f > 1 && I.nivells && I.nivells[f] ? f : 1;
 }
-// Peça k (fila_columna) del relleu original (f = 1) o reduït f vegades
-function pecaRel(k, f = 1) {
-  const nom = (f > 1 ? 'n' + f : 'r') + '_' + k, fitxer = 'dades/relleu/' + nom + '.webp';
+// Peça k (fila_columna) del relleu original (f = 1) o reduït f vegades. I: l'índex d'on surt (el principal, o un dels de fora: idxRel.altres)
+function pecaRel(k, f = 1, I = idxRel) {
+  const nom = ((I && I.dir) || '') + (f > 1 ? 'n' + f : 'r') + '_' + k, fitxer = 'dades/relleu/' + nom + '.webp';
   if (pecesRel[nom] !== undefined) { return pecesRel[nom]; }
-  if (!idxRel || (f > 1 ? idxRel.nivells[f] : idxRel.peces).indexOf(k) < 0) { return (pecesRel[nom] = Promise.resolve(null)); }
+  if (!I || (f > 1 ? I.nivells[f] : I.peces).indexOf(k) < 0) { return (pecesRel[nom] = Promise.resolve(null)); }
   return (pecesRel[nom] = bitmap(fitxer).then((im) => {
     const c = new OffscreenCanvas(im.width, im.height), cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(im, 0, 0);
@@ -390,15 +390,16 @@ async function awsPixels(z, x, y) {
 async function pixelsRelleu(z, x, y) {
   const T = T_DEM, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN);
   let falten = T * T, falta = false;
-  if (idxRel) {
-    const P = idxRel.peca, F = factorRel(z), lon = (i) => (x + i / T) / n * 360 - 180;
+  for (const I of idxRel ? [idxRel, ...(idxRel.altres || [])] : []) {   // cada índex omple només el que els d'abans no tenen
+    if (!falten) { break; }
+    const P = I.peca, F = factorRel(z, I), lon = (i) => (x + i / T) / n * 360 - 180;
     const lat = (j) => { const my = Math.PI * (1 - 2 * (y + j / T) / n); return (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI; };
-    const gx = (lo) => (lo - idxRel.oest) / idxRel.pas_lon / F, gy = (la) => (idxRel.nord - la) / idxRel.pas_lat / F;
+    const gx = (lo) => (lo - I.oest) / I.pas_lon / F, gy = (la) => (I.nord - la) / I.pas_lat / F;
     const x0 = Math.floor(gx(lon(0)) / P), x1 = Math.floor(gx(lon(T)) / P), y0 = Math.floor(gy(lat(0)) / P), y1 = Math.floor(gy(lat(T)) / P);
     const ks = [];
     for (let b = y0; b <= y1; b++) { for (let a = x0; a <= x1; a++) { if (a >= 0 && b >= 0) { ks.push(b + '_' + a); } } }
-    const ps = await Promise.all(ks.map((k) => pecaRel(k, F)));
-    falta = ps.some((p) => p === FALLADA);
+    const ps = await Promise.all(ks.map((k) => pecaRel(k, F, I)));
+    falta = ps.some((p) => p === FALLADA) || falta;
     if (ps.some((p) => p && p !== FALLADA)) {
       falten = 0;
       const GX = new Float32Array(T), GY = new Float64Array(T);
@@ -419,6 +420,7 @@ async function pixelsRelleu(z, x, y) {
       for (let j = 0; j < T; j++) {
         const Y = GY[j], Yb = Math.floor(Y), fy = Y - Yb, fila = (Yb - Y0) * w;
         for (let i = 0; i < T; i++) {
+          if (!isNaN(out[j * T + i])) { continue; }
           const X = GX[i], Xb = Math.floor(X), fx = X - Xb, o = fila + Xb - X0;
           const a = A[o], b = A[o + 1], c = A[o + w], d = A[o + w + 1];
           const v = (isNaN(b) || isNaN(c) || isNaN(d)) ? a : a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;

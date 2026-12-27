@@ -1,5 +1,5 @@
 // Pàgina «Neu en 3D» (neu3d.html): mapa 3D de tot el Pirineu amb navegació lliure (MapLibre GL).
-//   Relleu: Terrain Tiles (AWS Open Data, a Europa EU-DEM de Copernicus), en peces que es baixen segons on miris
+//   Relleu: Copernicus GLO-30, en peces pròpies (dades/relleu, també regions/ i oest/); més enllà, Terrain Tiles (AWS Open Data)
 //   Neu d'avui: les mateixes peces de 20 m (dades/neu/neu_*.png) que tots els mapes d'avui, tallades en
 //     tessel·les al navegador (protocol neu://) i dibuixades píxel a píxel, sense difuminar
 //   Dies anteriors: les imatges clares de cada hivern, amb els fotogrames HD del timelapse (~70 m)
@@ -296,6 +296,10 @@ async function rajolaFoto(params, control) {
 }
 ml.addProtocol('foto', rajolaFoto);
 let versioNeu = 0;
+// Índexs del relleu propi: el rectangle de Catalunya i, per omplir el que en queda fora, l'Aragó, França i Navarra. Amb el d'AWS, el Mont Perdut
+// sortia 126 m massa baix i hi havia un graó a 2 km de l'Aneto
+const relleuPropi = () => Promise.all([json('dades/relleu/index.json'), json('dades/relleu/regions/index.json'), json('dades/relleu/oest/index.json')].map((p, i) => p.then((x) => Object.assign(x, { dir: ['', 'regions/', 'oest/'][i] }), () => null)))
+  .then(([a, ...altres]) => (a ? Object.assign(a, { altres: altres.filter(Boolean) }) : null));
 const urlNeu = (clau) => 'neu://' + clau + '/' + E.mode + versioNeu + (E.mode === 'real' ? '@' + LLUM.az.toFixed(1) + ',' + LLUM.h.toFixed(1) : '') + '/{z}/{x}/{y}';
 
 // =================== CAPES DE RELLEU (ter://tipus/clau/versió/z/x/y) ===================
@@ -1447,7 +1451,7 @@ async function carregaRuta(text, quiet) {
   let pf, clau;
   try { do { clau = E.clau; pf = await perfilRuta(m, clau); } while (clau !== E.clau && toc === tocRuta); } catch (e) { if (toc === tocRuta) { est.hidden = false; est.textContent = t('No s\'ha pogut analitzar la ruta.'); } return; }
   if (toc !== tocRuta) { return; }
-  m.forEach((p, i) => { Object.assign(p, pf[i]); if (p.alt == null && mapa) { const a = mapa.queryTerrainElevation([p.lon, p.lat]); p.alt = a != null ? a : null; } p.neu = p.neu || 'fora'; });
+  m.forEach((p, i) => { Object.assign(p, pf[i]); if (p.alt == null && mapa) { const a = mapa.queryTerrainElevation([p.lon, p.lat]); p.alt = a != null ? a / ((mapa.getTerrain() || {}).exaggeration || 1) : null; } p.neu = p.neu || 'fora'; });
   ruta = { nom: g.nom, m, clau, text };
   pintaRuta(); resumRuta(); est.hidden = true;
   if (quiet) { return; }
@@ -1836,7 +1840,7 @@ if (!suportaWebGL()) {
   if (u.capa && (window.Terreny || u.capa === 'gruix')) { E.capa = u.capa; const r = document.querySelector('input[name="n3-capa"][value="' + u.capa + '"]'); if (r) { r.checked = true; } }
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   posaNom(u.nom || tx('Pirineu català'), u);
-  Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
+  Promise.all([json('dades/actual.json'), carregaDates(), relleuPropi(), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
     avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB), espera: -1 });   // sense gra fins al primer repòs (posaGra)
     E.actual = actual; E.regions = regions.filter(Boolean);
     E.avuiData = actual.mapa.data;

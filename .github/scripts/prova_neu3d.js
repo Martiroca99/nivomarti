@@ -23,6 +23,13 @@ async function altitud(lat, lon) {
   return im.data[q] * 256 + im.data[q + 1] + im.data[q + 2] / 256 - 32768;
 }
 
+// ---------- Interns de MapLibre: resolució, reintents i memòria ----------
+{ const lib = llegeix('vendor/maplibre/maplibre-gl.mjs'), n3 = llegeix('neu3d.js');
+  ['_overridePixelRatio', '_resizeInternal(', '_reloadTile(', '_inViewTiles', 'rttObjects', '_maxTileCacheSize', 'webglcontextrestored', 'calculateAnchoredCameraOptions'].forEach((x) =>
+    assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaResolucio, refesErrades i recuperant a neu3d.js'));
+  assert(!/mapa\.setPixelRatio\(/.test(n3), 'setPixelRatio atura la càmera: tallava el gest a mig arrossegar (posaResolucio)');
+  assert(/addProtocol\('neu', tesselaNeuAra\)/.test(n3), 'la neu que arriba tard ha de ser de la data del rètol'); }
+
 // ---------- Cua ----------
 const s = llegeix('neu3d.js'), ini = s.indexOf('const NUCLIS = '), fi = s.indexOf('const demanaPerfil = ');
 assert(ini > 0 && fi > ini, 'no trobo la cua de tessel·les a neu3d.js');
@@ -132,6 +139,14 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
   assert.strictEqual((await vm.runInContext('demImatge' + mig, cx)).pla, true); vm.runInContext('awsPixels = awsBo;', cx);
   assert.strictEqual((await vm.runInContext('demImatge' + mig, cx)).pla, undefined, 'el relleu pla no s\'ha de guardar');
 
+  // Fora del rectangle de Catalunya, el relleu surt dels altres índexs propis i AWS no es demana
+  { const abans = cx.demanades; vm.runInContext("idxRel.altres = [{ ...idxRel, oest: 2.4, dir: 'oest/' }]", cx);
+    assert.strictEqual((await vm.runInContext('demImatge' + mig.replace('12,', '12, 0 +'), cx)).pla, undefined); const a = await altitud(42.4262, 2.44);
+    assert(a > 1000 && a < 1512 && cx.demanades === abans, 'el relleu de dades/relleu/oest ha d\'omplir el que falta (' + a + ', AWS ' + (cx.demanades - abans) + ')'); vm.runInContext('delete idxRel.altres', cx); }
+  // «foto-fina»: només on l'ortofoto té detall, i l'ortofoto de sota, només on no queda tapada
+  { const fina = JSON.parse(llegeix('img/fons-regions/fina.json')), hi = (l, lat, lon) => (l[Math.floor(ty(lat))] || []).some(([a, b]) => tx(lon) >= a && tx(lon) < b + 1);
+    [[42.6311, 0.6567, 'Aneto', 1, 0], [42.6759, 0.0346, 'Mont Perdut', 1, 1], [42.519, 2.4565, 'Canigó', 0, 1], [42.2395, 1.7015, 'Pedraforca', 0, 0]].forEach(([la, lo, n, d]) => {
+      assert.strictEqual(hi(fina.detall, la, lo), !!d, n + ': detall'); }); assert(!hi(fina.opac, 42.2395, 1.7015), 'a Catalunya, l\'ortofoto de l\'ICGC'); }
   assert.strictEqual(obrers.length, 3);
   const res = [], demana = (u) => { const a = new AbortController(); q3.demana({ url: u }, a).then((r) => res.push([u, r.data]), (e) => res.push([u, e.name])); return a; };
   const urls = Array.from({ length: 12 }, (_, i) => 'neu://avui/real0/10/' + i + '/0'), ctl = urls.map(demana);
