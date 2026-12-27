@@ -96,7 +96,7 @@ export function posaRetall(mapa, retall) {
 }
 
 // ---------- La comparació ----------
-// c: el que cal de neu3d.js (mapa, caixa, E, capes, enviaCapa, oblida, urlNeu, pendents, incompletes, viu, lleuger, detall, canviant, LANG, MOBIL, reduit,
+// c: el que cal de neu3d.js (mapa, caixa, E, capes, enviaCapa, oblida, urlNeu, pendents, incompletes, viu, lleuger, detall, LANG, MOBIL, reduit,
 // dataL, nfL, nota, canvia). Torna null si no es pot comparar i false si s'ha tancat mentre es baixava la neu
 export async function creaCompara(c, inici) {
   const { mapa, caixa, E, capes, LANG } = c, T = TXT[LANG] || TXT.ca, idx = capes._tl;
@@ -310,9 +310,8 @@ export async function creaCompara(c, inici) {
 
   // ----- Mentre el mapa es mou, una sola data -----
   // La cortina torna un moment després de parar, perquè no faci pampallugues entre dos gestos seguits
-  // (canviar la resolució també dispara movestart i moveend: aquests no compten, canviant)
   let espera = 0;
-  const comenca = () => { if (c.canviant()) { return; } clearTimeout(espera); deixaEsperar(); retall.nomes = true; escena.classList.add('n3-cmp-nomes'); };
+  const comenca = () => { clearTimeout(espera); deixaEsperar(); retall.nomes = true; escena.classList.add('n3-cmp-nomes'); };
   // Si en parar encara falten trossos de la data de l'esquerra, s'esperen (12 s com a màxim): a mig carregar semblaria terreny sense neu
   let esperant = false;
   const deixaEsperar = () => { if (esperant) { esperant = false; if (vol.a === tria.a && vol.b === tria.b) { carregant(false); } } };
@@ -322,7 +321,7 @@ export async function creaCompara(c, inici) {
     if ((c.pendents(q.clau) || !mapa.isSourceLoaded(q.id)) && performance.now() - t0 < 12000) { if (!esperant) { esperant = true; carregant(true); } espera = setTimeout(torna, 100, t0); return; }
     deixaEsperar(); retall.nomes = false; escena.classList.remove('n3-cmp-nomes'); mapa.triggerRepaint();
   };
-  const para = () => { if (retall.nomes && !c.canviant()) { clearTimeout(espera); espera = setTimeout(torna, 300, performance.now()); } };
+  const para = () => { if (retall.nomes) { clearTimeout(espera); espera = setTimeout(torna, 300, performance.now()); } };
   mapa.on('movestart', comenca); mapa.on('moveend', para);
 
   // ----- Un moviment curt, el primer cop, perquè es vegi que la línia es mou -----

@@ -12,8 +12,22 @@ const pecesRel = {};
 const cauDem = new Map();   // les dues fonts de relleu (terreny i ombrejat) demanen les mateixes tessel·les
 let MAX_CAU = 400;   // amb uns quants treballadors, cadascun en guarda la seva part (config.cau)
 
+const TEMPS = 25000;   // una baixada encallada (canvi de xarxa) no pot ocupar un lloc de la cua per sempre
 const mercY = (lat) => { const r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); };
-const bitmap = (u) => imatges[u] || (imatges[u] = fetch(new URL(u, BASE)).then((r) => { if (!r.ok) { throw new Error(r.status); } return r.blob(); }).then((b) => createImageBitmap(b)).catch((e) => { delete imatges[u]; throw e; }));
+const bitmap = (u) => imatges[u] || (imatges[u] = fetch(new URL(u, BASE), { signal: AbortSignal.timeout(TEMPS) }).then((r) => { if (!r.ok) { throw new Error(r.status); } return r.blob(); }).then((b) => createImageBitmap(b)).catch((e) => { delete imatges[u]; throw e; }));
+
+// De lluny (z < 12) cal la imatge sencera de cada peça, uns 20 MB, i no es deixava anar mai: mirar tot el Pirineu en deixava més de 300 MB
+// ocupats. Al cap de 15 s sense fer-la servir s'allibera; si torna a caldre, surt de la memòria cau del navegador
+const usades = {}; let neteja = 0;
+function imatgeLluny(u) {
+  usades[u] = performance.now();
+  neteja = neteja || setInterval(() => {
+    const ara = performance.now();
+    for (const k in usades) { if (ara - usades[k] > 15000) { const p = imatges[k]; delete usades[k]; delete imatges[k]; if (p) { p.then((b) => b.close(), () => {}); } } }
+    if (!Object.keys(usades).length) { clearInterval(neteja); neteja = 0; }
+  }, 5000);
+  return bitmap(u);
+}
 
 // ---------- Neu ----------
 // Sempre a 512 px (també de lluny): a les pantalles d'alta densitat una tessel·la de 256 es veu tova.
@@ -54,7 +68,10 @@ async function llumNeu(z, x, y, SOL) {
   const d = im.data, W = T_DEM, n = Math.pow(2, zd);
   const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / Math.pow(2, z)))) ;
   const res = 40075016.686 * Math.cos(lat) / n / W;
-  const e = (i, j) => { i = i < 0 ? 0 : i > W - 1 ? W - 1 : i; j = j < 0 ? 0 : j > W - 1 ? W - 1 : j; const q = (j * W + i) * 4; return d[q] * 256 + d[q + 1] + d[q + 2] / 256; };
+  // Fora de la tessel·la s'allarga el pendent de la vora. Repetint-hi l'últim píxel, el pendent quedava a la meitat i cada vora hi dibuixava una ratlla clara
+  const e0 = (i, j) => { const q = (j * W + i) * 4; return d[q] * 256 + d[q + 1] + d[q + 2] / 256; };
+  const ex = (i, j) => (i < 0 ? e0(0, j) + (e0(1, j) - e0(0, j)) * i : i > W - 1 ? e0(W - 1, j) + (e0(W - 1, j) - e0(W - 2, j)) * (i - W + 1) : e0(i, j));
+  const e = (i, j) => (j < 0 ? ex(i, 0) + (ex(i, 1) - ex(i, 0)) * j : j > W - 1 ? ex(i, W - 1) + (ex(i, W - 1) - ex(i, W - 2)) * (j - W + 1) : ex(i, j));
   const S = s + 2, L = new Float32Array(S * S);
   for (let j = -1; j <= s; j++) {
     for (let i = -1; i <= s; i++) {
@@ -233,7 +250,7 @@ async function tesselaNeu(url) {
     // De lluny (cada píxel de pantalla cobreix més d'un píxel de dades), el navegador ja en fa la mitjana bé.
     // De prop, mostreig HD (campsHD).
     // Tot el que cal, demanat alhora: les peces de neu i el relleu de la llum s'esperaven l'una a l'altra, i a cada espera la xarxa s'aturava
-    capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z >= 12 ? classesPeca : bitmap)(p.url).catch(() => {}); } });
+    capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z >= 12 ? classesPeca : imatgeLluny)(p.url).catch(() => {}); } });
     if (mode === 'real' && z >= 9) { const k = Math.max(0, z - 13); demImatge(z - k, x >> k, y >> k).catch(() => {}); }
     let hd = null;
     if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T); }
@@ -243,7 +260,7 @@ async function tesselaNeu(url) {
       for (const p of capa.parts) {
         const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
         if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
-        let im; try { im = await bitmap(p.url); } catch (e) { faltaNeu = true; continue; }
+        let im; try { im = await imatgeLluny(p.url); } catch (e) { faltaNeu = true; continue; }
         const W = im.width, H = im.height;
         const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
         const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
@@ -285,7 +302,7 @@ async function tesselaNeu(url) {
             const O = LL.ombra, C = LL.clar;   // el color de la neu (o de les clapes) tenyit per la llum
             R = O[0] + (C[0] * R / 255 - O[0]) * t; G = O[1] + (C[1] * G / 255 - O[1]) * t; B = O[2] + (C[2] * B / 255 - O[2]) * t;
           }
-          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; } else if (neu && faltaGra) { R *= BASE_TEXTURA; G *= BASE_TEXTURA; B *= BASE_TEXTURA; }
+          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; } else if (neu && mode === 'real') { R *= BASE_TEXTURA; G *= BASE_TEXTURA; B *= BASE_TEXTURA; }
           px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = c3 * cob;
         }
       }
@@ -315,10 +332,11 @@ function pecaRel(k, f = 1) {
     for (let i = 0; i < alt.length; i++) { alt[i] = d[i * 4] * 256 + d[i * 4 + 1]; }
     delete imatges[fitxer];
     return { w: c.width, h: c.height, alt };
-  }, () => null));
+  }, () => { delete pecesRel[nom]; return FALLADA; }));   // ha fallat, no és que no n'hi hagi: es tornarà a demanar
 }
+const FALLADA = { fallada: true, w: 0, h: 0, alt: [] };
 async function awsPixels(z, x, y) {
-  const r = await fetch(DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y));
+  const r = await fetch(DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y), { signal: AbortSignal.timeout(TEMPS) });
   if (!r.ok) { throw new Error('dem ' + r.status); }
   const bm = await createImageBitmap(await r.blob()), c = new OffscreenCanvas(T_DEM, T_DEM), cx = c.getContext('2d', { willReadFrequently: true });
   cx.drawImage(bm, 0, 0, T_DEM, T_DEM);
@@ -326,7 +344,7 @@ async function awsPixels(z, x, y) {
 }
 async function pixelsRelleu(z, x, y) {
   const T = T_DEM, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN);
-  let falten = T * T;
+  let falten = T * T, falta = false;
   if (idxRel) {
     const P = idxRel.peca, F = factorRel(z), lon = (i) => (x + i / T) / n * 360 - 180;
     const lat = (j) => { const my = Math.PI * (1 - 2 * (y + j / T) / n); return (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI; };
@@ -335,7 +353,8 @@ async function pixelsRelleu(z, x, y) {
     const ks = [];
     for (let b = y0; b <= y1; b++) { for (let a = x0; a <= x1; a++) { if (a >= 0 && b >= 0) { ks.push(b + '_' + a); } } }
     const ps = await Promise.all(ks.map((k) => pecaRel(k, F)));
-    if (ps.some(Boolean)) {
+    falta = ps.some((p) => p === FALLADA);
+    if (ps.some((p) => p && p !== FALLADA)) {
       falten = 0;
       const GX = new Float32Array(T), GY = new Float64Array(T);
       for (let i = 0; i < T; i++) { GX[i] = gx(lon(i + 0.5)) - 0.5; GY[i] = gy(lat(i + 0.5)) - 0.5; }
@@ -364,6 +383,7 @@ async function pixelsRelleu(z, x, y) {
     }
   }
   const im = new ImageData(T, T), d = im.data;
+  if (falta) { im.pla = true; }   // provisional: no es desa i la pàgina el tornarà a demanar
   if (falten === T * T) { d.set(await awsPixels(z, x, y)); return im; }
   let aws = null;
   if (falten) { try { aws = await awsPixels(z, x, y); } catch (e) { aws = null; } }

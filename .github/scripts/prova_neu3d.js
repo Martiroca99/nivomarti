@@ -214,7 +214,7 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
       const { creaCompara } = vm.runInContext(llegeix('neu3d-compara.js').replace(/^export /gm, '') + '\nposaRetall = () => () => {}; ({ creaCompara })', ctx);
       const setm = ['2024-12-15', '2025-12-14', '2026-12-13'].map((d) => ({ d, f: d + '.png', neu_ha: 1000 })), f = (sources) => sources.forEach((id) => carregades.add(id));
       const nova = creaCompara({ mapa, caixa: el(), E: { capa: 'cap', clau: 'avui', regions: [] }, capes: { _tl: { temporades: { t: setm }, limits: [] } }, LANG: 'ca', minVist: 0.9, enviaCapa() {}, oblida() {}, urlNeu: (k) => 'neu://' + k, pendents: () => false, incompletes: new Set(), viu: () => estat.viu,
-        lleuger() {}, detall() {}, canviant: () => false, dataL: String, nfL: String, nota: el(), canvia() {} }, {});
+        lleuger() {}, detall() {}, dataL: String, nfL: String, nota: el(), canvia() {} }, {});
       const espera = (ms) => new Promise((ok) => setTimeout(ok, ms)), noves = () => Object.keys(fonts).filter((q) => q.startsWith('cmp-'));
       await pas({ nova, estat, visibles, noves, f, espera, falla: (id) => (oients.error || []).forEach((g) => g({ sourceId: id, error: 'x' })), capes });
     };
@@ -272,7 +272,7 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
     let mou = true, foto = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
     for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
     const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
-    const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, setPixelRatio() {} };
+    const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, _resizeInternal() {} };
     const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => foto });
     vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto };', f);
     const id = { isChildOf: () => false };

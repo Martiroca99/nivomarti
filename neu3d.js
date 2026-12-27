@@ -16,7 +16,7 @@ const dataCat = (iso) => { const p = String(iso).slice(0, 10).split('-'); return
 // Si una dada pròpia no respon en 20 s, es dona per perduda (comu.js ho fa amb les de fora): el mapa no es pot quedar esperant-la
 const json = (u) => {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
-  return fetch(u, { signal: c.signal }).then((r) => { clearTimeout(t); if (!r.ok) { throw new Error(r.status); } return r.json(); }, (e) => { clearTimeout(t); throw e; });
+  return fetch(u, { signal: c.signal }).then((r) => { if (!r.ok) { throw new Error(r.status); } return r.json(); }).finally(() => clearTimeout(t));
 };
 const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOBIL = Math.min(screen.width, screen.height) < 700;
@@ -173,21 +173,35 @@ const capes = {};   // clau -> { parts: [{url, limits}], suau }
 const NUCLIS = navigator.hardwareConcurrency || 4, N_TREB = NUCLIS <= 2 ? 1 : MOBIL || NUCLIS < 6 ? 2 : 3;
 let alaVegada = 24;   // peces en marxa per treballador; la resta fa cua aquí. Mentre s'obre, gairebé totes: esperen la xarxa. Després, 8: en moure't, el que ja no es veu no ha de fer nosa
 const pendents = new Map();
+const provisionals = new Set();   // peces de relleu (z/x/y) fetes sense tot el que calia, perquè ha fallat una baixada: es tornen a demanar (refesErrades)
 let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
 const ESPERA_GRA = 150, gra = { falta: false, posant: false };
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=18', import.meta.url)), cua: [], marxa: 0 };
+  const T = { w: null, cua: [], marxa: 0, viu: false, intents: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
-  T.w.onmessage = (e) => { if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.faltaNeu) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith(compara ? 'neu://cmp-' : 'neu://' + E.clau + '/')) { avisNeu(); } } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
-  return T;
+  const llegeix = (e) => { T.viu = true; const deRelleu = /^dem:\/\/(.+)/.exec((pendents.get(e.data.id) || {}).url); if (deRelleu) { provisionals[e.data.faltaRelleu ? 'add' : 'delete'](deRelleu[1]); }
+    if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.faltaNeu || (e.data.error && p.tessela && p.url.startsWith('neu:'))) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith(compara ? 'neu://cmp-' : 'neu://' + E.clau + '/')) { avisNeu(); } } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
+  // Si el codi del treballador no es baixa (tall de xarxa), el mapa es quedava esperant-lo per sempre: es torna a engegar dos cops
+  const engega = () => {
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=19', import.meta.url)); T.w.onmessage = llegeix;
+    T.w.onerror = (e) => {
+      if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
+      if (e.preventDefault) { e.preventDefault(); }
+      if (++T.intents > 2) { [...pendents].filter(([, p]) => p.T === T).forEach(([id]) => acaba(id, (p) => p.ko(new Error('treballador')))); return; }
+      setTimeout(() => { engega(); if (configura) { T.w.postMessage(configura); } Object.keys(capes).forEach((clau) => T.w.postMessage(missatgeCapa(clau))); pendents.forEach((p) => { if (p.T === T) { T.w.postMessage(p.missatge); } }); }, 1500 * T.intents);
+    };
+  };
+  engega(); return T;
 });
-const avisaTots = (m) => treballadors.forEach((T) => T.w.postMessage(m));
+let configura = null;   // l'última configuració, per si s'ha de tornar a engegar algun treballador
+const avisaTots = (m) => { if (m.tipus === 'config') { configura = m; } treballadors.forEach((T) => T.w.postMessage(m)); };
 function seguent(T) {
   while (T.marxa < alaVegada && T.cua.length) {
     // Primer el relleu: sense ell no es dibuixa res, i la neu també el necessita per a la llum
     const i = T.cua.findIndex((q) => q.url.startsWith('dem:')), q = T.cua.splice(Math.max(0, i), 1)[0];
-    T.marxa++; pendents.set(q.id, q); T.w.postMessage({ tipus: 'tessel·la', id: q.id, url: q.url });
+    q.T = T; q.missatge = { tipus: 'tessel·la', id: q.id, url: q.url };
+    T.marxa++; pendents.set(q.id, q); T.w.postMessage(q.missatge);
   }
 }
 // Si una peça de neu no es pot baixar, el terreny hi surt pelat, com si no hi hagués neu: es diu sobre el mapa i es torna a demanar
@@ -230,9 +244,21 @@ function demanaTessela(params, abort) {
     T.cua.push(q); seguent(T);
   });
 }
-const demanaPerfil = (punts, clau) => new Promise((ok, ko) => { const id = ++idTessela; pendents.set(id, { ok, ko }); treballadors[0].w.postMessage({ tipus: 'perfil', id, punts, clau }); });
-function enviaCapa(clau) { const c = capes[clau]; if (c) { avisaTots({ tipus: 'capa', clau, parts: c.parts, suau: c.suau }); } }
-ml.addProtocol('neu', demanaTessela);
+const demanaPerfil = (punts, clau) => new Promise((ok, ko) => { const id = ++idTessela, T = treballadors[0], missatge = { tipus: 'perfil', id, punts, clau }; pendents.set(id, { ok, ko, T, missatge }); T.w.postMessage(missatge); });
+function missatgeCapa(clau) { const c = capes[clau]; return { tipus: 'capa', clau, parts: c.parts, suau: c.suau }; }
+function enviaCapa(clau) { if (capes[clau]) { avisaTots(missatgeCapa(clau)); } }
+// Canviant de data de pressa, MapLibre es queda amb l'última resposta que arriba, no amb l'última que ha demanat: hi podia quedar pintada la
+// neu d'un altre dia sota el rètol del nou. Una peça que arriba tard es torna a demanar amb la data que hi ha posada
+async function tesselaNeuAra(params, abort) {
+  for (let url = params.url; ;) {
+    const r = await demanaTessela({ ...params, url }, abort);
+    if (E.film || compara || url.startsWith('neu://cmp-')) { return r; }   // l'hivern en moviment i la cortina porten les seves dates
+    const ara = urlNeu(E.clau).replace('{z}/{x}/{y}', '');
+    if (url.startsWith(ara)) { return r; }
+    url = ara + /\d+\/\d+\/\d+$/.exec(url)[0];
+  }
+}
+ml.addProtocol('neu', tesselaNeuAra);
 ml.addProtocol('dem', demanaTessela);
 // Foto de fons pròpia de fora de Catalunya (scripts/fons_regions.py), la mateixa que al mapa de la portada: tapa els graons
 // quadrats on s'acaba l'ortofoto de l'ICGC. Només es demanen les rajoles que hi ha (llista.json); on no n'hi ha, transparent.
@@ -300,8 +326,9 @@ function cimsGeo(llista) {
   return { type: 'FeatureCollection', features: tria };
 }
 let cimsLlista = [];
-// Rètol prim i translúcid (nom + altitud), dibuixat a 3× perquè sigui nítid a qualsevol pantalla
-const RET_DPR = 3, RET_ESCALA = MOBIL ? 0.8 : 0.95;
+// Rètol prim i translúcid (nom + altitud), dibuixat a la densitat de la pantalla. MapLibre els ajunta en imatges enormes: sempre a 3×, passaven
+// de 4.096 píxels de costat (moltes gràfiques de mòbil no n'admeten més) i el mapa s'aturava mig segon a cada canvi de zoom
+const RET_DPR = Math.min(2.5, Math.max(2, window.devicePixelRatio || 1)), RET_ESCALA = MOBIL ? 0.8 : 0.95;
 function retol(nom, ele) {
   const dpr = RET_DPR, fN = 12 * dpr, fA = 10.5 * dpr, pad = 5.5 * dpr, punta = 4 * dpr;
   const cv = document.createElement('canvas'), cx = cv.getContext('2d');
@@ -323,7 +350,10 @@ function retol(nom, ele) {
 
 // =================== MAPA ===================
 const caixa = $('n3-escena');
-function suportaWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+// MapLibre demana WebGL 2, i els treballadors, OffscreenCanvas: sense això el mapa sortia pla i sense neu, o deia que fallava la neu
+function suportaWebGL() {
+  try { const g = typeof OffscreenCanvas !== 'undefined' && document.createElement('canvas').getContext('webgl2'); if (!g) { return false; } const x = g.getExtension('WEBGL_lose_context'); if (x) { x.loseContext(); } return true; } catch (e) { return false; }
+}
 
 // Sota l'ortofoto fina, sempre una altra foto: en moure't, la fina triga a arribar i sense res a sota s'hi veia el relleu pelat.
 //   orto-lluny  tot el Pirineu en un sol fitxer de menys de 100 kB (scripts/foto_pirineu.py): un cop baixat, hi és sempre
@@ -339,6 +369,16 @@ function posaFotoPirineu() {
 // La foto de tot el Pirineu ja ha baixat
 const fotoASota = () => { const f = mapa.getSource('orto-lluny'); return !!f && f.loaded(); };
 let mapa = null;
+// Mentre el sistema no torna la memòria gràfica només es veu el cel: es diu, i si triga es pot tornar a carregar
+let esperaMemoria = 0;
+function recuperant(si) {
+  const c = $('n3-carrega'); clearTimeout(esperaMemoria); c.hidden = !si; if (!si) { return; }
+  c.innerHTML = '<span>' + t('Recuperant el mapa…') + '</span>';
+  esperaMemoria = setTimeout(() => {
+    const re = document.createElement('button'); re.type = 'button'; re.className = 'reintenta'; re.textContent = t('Torna-ho a provar');
+    re.addEventListener('click', () => location.reload()); c.append(re);
+  }, 8000);
+}
 const BUIT = { type: 'FeatureCollection', features: [] };
 function estil(limits) {
   const caixaDe = (l) => [l[0][1], l[0][0], l[1][1], l[1][0]], bounds = caixaDe(limits);
@@ -406,11 +446,14 @@ function creaMapa(inici) {
   const vora = (i, k, f) => f(...tots.map((l) => l[i][k]));   // l'escena arriba fins a la regió de més enllà
   mapa = new ml.Map({
     container: caixa, style: estil(lim), center: [inici.lon, inici.lat], zoom: inici.zm, bearing: inici.b, pitch: inici.p,
-    maxPitch: 75, minZoom: 7.5, maxZoom: 16.5,
+    maxPitch: 75, minZoom: 7.5, maxZoom: 16.5, rotateSpeed: 0.4, pitchSpeed: -0.3,   // graus per píxel de ratolí: amb els de fàbrica (0,8 i −0,5) el mapa saltava
+    maxTileCacheZoomLevels: MOBIL ? 2 : 3,   // peces guardades fora de la vista: amb 5, les textures passaven de 800 MB en un minut
     maxBounds: [[vora(0, 1, Math.min) - 0.6, vora(0, 0, Math.min) - 0.4], [vora(1, 1, Math.max) + 0.6, vora(1, 0, Math.max) + 0.4]],
     attributionControl: { compact: true }, locale: ML[LANG] || {}, fadeDuration: 300, pixelRatio: resolucio.quiet
   });
   rotulsSencers(mapa.painter.context.gl);
+  // Cada peça de noms de cims guarda la seva imatge amb tots els rètols (fins a 50 MB): fora de la vista, només les dues últimes
+  mapa.on('style.load', () => { const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 2; } });
   // Al mòbil, els botons + i − sobren (es pellisca) i tapaven rètols: només la brúixola
   mapa.addControl(new ml.NavigationControl({ visualizePitch: false, showZoom: !MOBIL }), 'top-right');
   mapa.addControl(new ml.FullscreenControl({ container: document.querySelector('.n3-escena-caixa') }), 'top-right');
@@ -457,11 +500,46 @@ function creaMapa(inici) {
   // Els colors d'altitud ja no calen quan el fons és sencer
   mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); demanaDetall(); });
   mapa.on('moveend', desaURL);
+  // El sistema pren la memòria gràfica (telèfon: canviar d'app). Les textures del relleu ja no valen: si no es deixen anar aquí,
+  // MapLibre les recicla amb la targeta nova i els trossos surten verds o amb la foto d'un altre lloc
+  mapa.on('webglcontextlost', () => {
+    clearTimeout(detall.espera); clearTimeout(detall.limit); clearInterval(detall.tic); detall.actiu = detall.carrega = false; repinta.cua.clear();
+    if (mapa.terrain) { Object.values(mapa.terrain.tileManager._tiles).forEach((t) => { t.rttObjects.length = 0; }); }
+    detall.max = Math.min(detall.max, 2);   // l'aparell va just de memòria
+    recuperant(true);
+  });
+  mapa.on('webglcontextrestored', () => {
+    // La capa fina torna sense la seva tria de zoom (és una funció, i MapLibre només en desa les dades): es treu i es torna a muntar quan cal
+    const net = () => { if (mapa.getLayer('orto-hd')) { mapa.removeLayer('orto-hd'); } if (mapa.getSource('orto-hd')) { mapa.removeSource('orto-hd'); } };
+    if (mapa.style && mapa.style._loaded) { net(); } else { mapa.once('style.load', net); }
+    mapa.once('idle', () => { recuperant(false); revisaLlum(); demanaDetall(); });
+  });
+  mapa.on('error', (e) => { if (e.tile) { refesErrades(); } });
   mapa.on('idle', neuSencera); mapa.on('idle', posaGra); mapa.on('idle', pintaDetall);
-  mapa.on('moveend', revisaNom); mapa.on('moveend', revisaRotul);
-  vigilaFluidesa();
+  mapa.on('moveend', revisaPosant); mapa.on('moveend', revisaNom); mapa.on('moveend', revisaRotul);
+  vigilaFluidesa(); ajustaGestos();
   ['dragstart', 'wheel', 'touchstart', 'mousedown'].forEach((ev) => mapa.on(ev, (e) => { if (e.originalEvent) { aturaGir(); } }));
 }
+// ---------- Gestos ----------
+function ajustaGestos() {
+  // Es gira al voltant del punt que s'agafa. Al voltant del centre, el sentit s'invertia si el cursor era a la meitat de dalt
+  mapa.dragRotate.enable({ around: 'pointer' });
+  mapa.scrollZoom.setWheelZoomRate(1 / 300);   // de tot el Pirineu a un vessant, 25 osques de roda en lloc de 36
+  // La roda que ja venia fent córrer la pàgina no l'agafa el mapa: baixant, la pàgina s'encallava aquí i el mapa s'allunyava sol
+  let pagina = -1e9; window.addEventListener('scroll', () => { pagina = performance.now(); }, { passive: true });
+  caixa.addEventListener('wheel', (e) => { if (!e.ctrlKey && !document.fullscreenElement && performance.now() - pagina < 250) { e.stopPropagation(); } }, { capture: true, passive: true });
+  // Doble clic: el lloc on s'ha clicat es queda sota el cursor. MapLibre l'ancora a l'altura del centre i es desviava uns 50 px
+  mapa.on('dblclick', (e) => {
+    clearTimeout(esperaToc); e.preventDefault();
+    const zoom = Math.max(mapa.getMinZoom(), Math.min(mapa.getMaxZoom(), mapa.getZoom() + (e.originalEvent.shiftKey ? -1 : 1)));
+    const camera = mapa.calculateAnchoredCameraOptions({ anchorLocation: e.lngLat, anchorScreenPoint: e.point, zoom });
+    setTimeout(() => mapa.easeTo({ ...camera, duration: reduit ? 0 : 300, freezeElevation: true }, { originalEvent: e.originalEvent }), 0);   // fora de l'esdeveniment: en acabar-lo, MapLibre atura la càmera
+  });
+  mapa.on('movestart', () => clearTimeout(esperaToc));
+}
+// Un toc o un clic obre una fitxa, però pot ser el primer d'un doble toc, que apropa el mapa: s'espera un moment abans d'obrir res
+let esperaToc = 0;
+function unToc(fes) { clearTimeout(esperaToc); esperaToc = setTimeout(fes, 300); }
 // ---------- Rètols, números i webcams: només on es poden llegir ----------
 // Els textos i els botons del mapa (la data, la brúixola, les dades del vol, l'hivern en moviment…) són a sobre del dibuix, i MapLibre no
 // en sap res: hi col·locava rètols i números a sota, que hi traspuaven. Ara, el que toca un d'aquests rectangles no es
@@ -525,13 +603,13 @@ const fluid = { nivell: 1, lleuger: false };
 try { const v = parseInt(localStorage.getItem(CLAU_NIVELL), 10); if (v >= 1) { fluid.nivell = Math.min(v, NIVELLS_MOU.length - 1); } } catch (e) { /* sense emmagatzematge */ }
 // El canvi es fa en un fotograma propi (mai dins del dibuix de MapLibre) i es redibuixa al moment: si no, el llenç
 // redimensionat sortiria un instant en blanc
-let resPendent = 0, canviant = false;
+let resPendent = 0;
 function posaResolucio(pr) {
   resPendent = pr;
   requestAnimationFrame(() => {
     const v = resPendent; if (!v || Math.abs(v - resolucio.actual) < 0.01) { return; }
-    // setPixelRatio dispara movestart/moveend propis: no els prenem per un moviment de l'usuari
-    resolucio.actual = v; canviant = true; mapa.setPixelRatio(v); canviant = false; mapa.redraw();
+    // setPixelRatio() passa per resize(), que atura el gest que hi ha en marxa: el mapa s'escapava del dit just quan anava lent
+    resolucio.actual = v; mapa._overridePixelRatio = v; mapa._resizeInternal(false); mapa.redraw();
   });
 }
 // La malla de MapLibre és fixa (meshSize) i la desa a _meshCache: en guardem una per mida i només es canvia de l'una a l'altra
@@ -660,10 +738,11 @@ const mediana = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.l
 function vigilaFluidesa() {
   resolucio.actual = resolucio.quiet;
   let ant = 0, mostres = [], suma = 0, sobrats = 0, calen = 1, sobrat = false, torna = 0, anim = false;
+  let prova = null, inutil = 0, pas = 1000;   // pas: el fotograma més curt que s'ha vist, és a dir, el ritme de la pantalla
   const canvia = (n) => { fluid.nivell = n; posaNivell(n); try { localStorage.setItem(CLAU_NIVELL, String(n)); } catch (e) { /* sense emmagatzematge */ } };
   aprimaTerreny(); mapa.on('terrain', aprimaTerreny);
   mapa.on('movestart', (e) => {
-    if (canviant || (E.vola && ant)) { return; }   // el vol mou la càmera a cada fotograma: és un sol moviment
+    if (E.vola && ant) { return; }   // el vol mou la càmera a cada fotograma: és un sol moviment
     anim = !e.originalEvent;   // vol o gir automàtic (no el dit): es dibuixa sense parar
     clearTimeout(torna); aturaDetall(); ant = 0; mostres = []; suma = 0;
     // Cada cop que un nivell més alt no aguanta, calen el doble de gestos bons abans de tornar-lo a provar
@@ -672,7 +751,6 @@ function vigilaFluidesa() {
   });
   // Un moment després de parar (no entre dos gestos seguits): tot sencer
   mapa.on('moveend', () => {
-    if (canviant) { return; }
     clearTimeout(torna); torna = setTimeout(() => { if (!mapa.isMoving() && !E.vola) { posaNivell(0); demanaDetall(); mapa.triggerRepaint(); } }, 300);
   });
   mapa.on('render', () => {
@@ -680,18 +758,51 @@ function vigilaFluidesa() {
     if (!mapa.isMoving() && !E.vola) { ant = 0; return; }
     const ara = performance.now(), dt = ara - ant; ant = ara;
     if (dt > (anim ? 1000 : 250)) { return; }   // una pausa del dit o del ratolí no és un fotograma lent
+    if (dt > 4) { pas = Math.min(pas, dt); }
     mostres.push(dt); suma += dt;
     if (mostres.length < 10 && !(suma > 500 && mostres.length >= 3)) { return; }   // 10 fotogrames o mig segon
     suma = 0;
     const m = mediana(mostres); mostres = [];
+    // Si baixar de nivell no ha servit de res (el navegador va a 30 per estalviar bateria, o el fre és el processador), es torna on era i no
+    // s'hi insisteix: el mapa quedava borrós, igual de lent, i també a la visita següent
+    if (prova) { const p = prova; prova = null; if (m > p.m * 0.9) { inutil = p.m; canvia(p.nivell); return; } }
+    if (inutil && m < inutil * 0.75) { inutil = 0; }
+    if (inutil && m < inutil * 1.3) { return; }
     if (m > 22 && fluid.nivell < NIVELLS_MOU.length - 1) {
-      sobrat = false; sobrats = 0; calen = Math.min(32, calen * 2);
+      sobrat = false; sobrats = 0; calen = Math.min(32, calen * 2); prova = { nivell: fluid.nivell, m };
       canvia(Math.min(NIVELLS_MOU.length - 1, fluid.nivell + (m > 33 ? 2 : 1)));
-    } else if (m < 18) { sobrat = true; }
+    } else if (m < Math.max(18, Math.min(22, pas * 1.15))) { sobrat = true; }
   });
 }
-let avisat = false;
-function avisRelleu() { if (avisat) { return; } avisat = true; $('n3-avis').hidden = false; }
+// ---------- El que no ha pogut arribar ----------
+// MapLibre no torna a demanar mai una peça que ha fallat mentre és a la vista: després d'un tall de cobertura quedaven el relleu a 0 m i la foto
+// a trossos. Es tornen a demanar només les que han fallat, de 24 en 24 i cada cop més espaiades si el servidor continua sense respondre;
+// quan torna la connexió, de seguida. La neu té els seus propis reintents (avisNeu)
+const ESPERES_PECES = [3, 10, 30, 90], ORDRE_PECES = ['dem', 'demo', 'orto-prop', 'orto', 'topo', 'orto-hd'], refer = { temps: 0, cops: 0 };
+const errada = (id, peca) => { const c = peca.tileID.canonical; return peca.state === 'errored' || (/^demo?$/.test(id) && provisionals.has(c.z + '/' + c.x + '/' + c.y)); };
+function errades() {
+  const l = [], ordre = (id) => (ORDRE_PECES.indexOf(id) + ORDRE_PECES.length + 1) % (ORDRE_PECES.length + 1);   // les que no hi són, al final
+  Object.entries((mapa && mapa.style && mapa.style.tileManagers) || {}).forEach(([id, g]) => { if (g._inViewTiles) { g._inViewTiles.getAllTiles().forEach((peca) => { if (errada(id, peca)) { l.push({ id, g, peca, o: ordre(id) }); } }); } });
+  return l.sort((a, b) => a.o - b.o);
+}
+function refesErrades() {
+  if (refer.temps) { return; }
+  refer.temps = setTimeout(async () => {
+    const l = errades(); $('n3-avis').hidden = !l.some((x) => x.id === 'dem');
+    if (!l.length) { refer.temps = 0; refer.cops = 0; return; }
+    if (!document.hidden && navigator.onLine !== false) {
+      const r = await Promise.all(l.slice(0, 24).map((x) => x.g._reloadTile(x.peca.tileID.key, x.peca.state === 'errored' ? 'loading' : 'expired').then(() => !errada(x.id, x.peca), () => false)));
+      if (r.some(Boolean)) { refer.cops = 0; }
+    }
+    refer.temps = 0; refesErrades();
+  }, refer.cops ? ESPERES_PECES[Math.min(refer.cops - 1, ESPERES_PECES.length - 1)] * 1000 : 800);
+  refer.cops++;
+}
+function avisRelleu() { $('n3-avis').hidden = false; refesErrades(); }
+window.addEventListener('online', () => {
+  clearTimeout(refer.temps); Object.assign(refer, { temps: 0, cops: 0 }); refesErrades();
+  if (faltaNeu.temps) { clearTimeout(faltaNeu.temps); Object.assign(faltaNeu, { temps: 0, cops: 0, falta: false }); refesNeu(); }
+});
 
 // ---------- Opcions ----------
 let fonsSencer = false;
@@ -720,7 +831,7 @@ function aplicaLlum() {
   rotulLlum();
 }
 // Estil del rètol aquí (i no a estil.css) perquè només el fa servir aquesta pàgina
-{ const st = document.createElement('style'); st.textContent = '.n3-escena-caixa .maplibregl-ctrl-top-right{z-index:3}.n3-falta{margin-top:5px;padding:3px .6rem;border-radius:8px;width:fit-content;font-size:.8rem;font-weight:600;color:#1b1405;background:#ffd43b}.n3-falta[hidden]{display:none}.n3-cim-estat.e-passada{background:#8a94a6}.n3-novist{display:block}.n3-data-lloc{color:#e6eef8;white-space:nowrap}.n3-data-mes{pointer-events:auto;display:inline-flex;align-items:center;gap:.3rem;min-height:26px;margin:5px 6px 0 0;padding:2px .6rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(8,17,32,.5);color:#e6eef8;font:inherit;font-size:.78rem;cursor:pointer}.n3-data-mes[hidden],.amb-mou .n3-data-mes,.n3-cmp-on .n3-data-mes{display:none}.n3-data-mes svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.n3-data-mes[aria-expanded="true"] svg{transform:rotate(180deg)}.n3-data-mes:focus-visible{outline:2px solid #fff;outline-offset:1px}@media (max-width:360px){.n3-data-font{display:none}}@media (max-width:700px){.n3-llum-de,.n3-data-res{display:none}.n3-data-mes{min-height:32px}}.n3-llum{display:inline-flex;vertical-align:bottom;align-items:center;gap:.35rem;margin-top:5px;padding:2px .55rem 2px .45rem;border-radius:999px;font-size:.78rem;color:#f3e6cf;background:rgba(8,17,32,.45);border:1px solid rgba(255,255,255,.14)}.n3-llum[hidden]{display:none}.n3-llum svg{width:14px;height:14px;flex:none;fill:none;stroke:#ffd27a;stroke-width:1.5;stroke-linecap:round}.n3-llum svg circle{fill:#ffd27a;stroke:none}.n3-llum.nit{color:#d5def0}.n3-llum.nit svg{stroke:none;fill:#c9d6ee}'; document.head.append(st); }
+{ const st = document.createElement('style'); st.textContent = '.n3-escena-caixa .maplibregl-ctrl-top-right{z-index:3}.n3-falta{margin-top:5px;padding:3px .6rem;border-radius:8px;width:fit-content;font-size:.8rem;font-weight:600;color:#1b1405;background:#ffd43b}.n3-falta[hidden]{display:none}.n3-posant{color:#e6eef8;background:rgba(8,17,32,.7)}.n3-cim-estat.e-passada{background:#8a94a6}.n3-novist{display:block}.n3-data-lloc{color:#e6eef8;white-space:nowrap}.n3-data-mes{pointer-events:auto;display:inline-flex;align-items:center;gap:.3rem;min-height:26px;margin:5px 6px 0 0;padding:2px .6rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(8,17,32,.5);color:#e6eef8;font:inherit;font-size:.78rem;cursor:pointer}.n3-data-mes[hidden],.amb-mou .n3-data-mes,.n3-cmp-on .n3-data-mes{display:none}.n3-data-mes svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.n3-data-mes[aria-expanded="true"] svg{transform:rotate(180deg)}.n3-data-mes:focus-visible{outline:2px solid #fff;outline-offset:1px}@media (max-width:360px){.n3-data-font{display:none}}@media (max-width:700px){.n3-llum-de,.n3-data-res{display:none}.n3-data-mes{min-height:32px}}.n3-llum{display:inline-flex;vertical-align:bottom;align-items:center;gap:.35rem;margin-top:5px;padding:2px .55rem 2px .45rem;border-radius:999px;font-size:.78rem;color:#f3e6cf;background:rgba(8,17,32,.45);border:1px solid rgba(255,255,255,.14)}.n3-llum[hidden]{display:none}.n3-llum svg{width:14px;height:14px;flex:none;fill:none;stroke:#ffd27a;stroke-width:1.5;stroke-linecap:round}.n3-llum svg circle{fill:#ffd27a;stroke:none}.n3-llum.nit{color:#d5def0}.n3-llum.nit svg{stroke:none;fill:#c9d6ee}'; document.head.append(st); }
 function rotulLlum() {
   const el = $('n3-llum'); if (!el) { return; }
   const hora = new Intl.DateTimeFormat('ca-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(LLUM.ms));
@@ -737,11 +848,12 @@ function rotulLlum() {
 function llumFilm(si) { if (si && LLUM.h < 14) { LLUM = calculaLlum('12:30'); } else if (!si) { LLUM = calculaLlum(); } }
 function pintaLlum() { mapa.setSky(celLlum()); mapa.setPaintProperty('ombra', 'hillshade-illumination-direction', Math.round(LLUM.az) % 360); aplicaLlum(); }
 // Si tornes a la pàgina més d'una hora després, la llum es posa al dia (d'un cop, sense animació)
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !mapa || E.film || new URLSearchParams(location.search).has('hora') || Date.now() - LLUM.calculat < 3600000) { return; }
+document.addEventListener('visibilitychange', revisaLlum);
+function revisaLlum() {
+  if (document.hidden || !mapa || !mapa.style || E.film || new URLSearchParams(location.search).has('hora') || Date.now() - LLUM.calculat < 3600000) { return; }
   LLUM = calculaLlum();
   refesNeu(); pintaLlum();
-});
+}
 document.querySelectorAll('input[name="n3-fons"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { E.fons = r.value; aplicaFons(); if (mapa && !mapa.isMoving()) { demanaDetall(); } desaURL(); } }));
 $('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); if (mou && mou.actiu() && mou.actiu().relleu) { mou.actiu().relleu(); } } });
 $('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); aplicaLlum(); });
@@ -856,16 +968,30 @@ document.querySelectorAll('.v3d-mira button').forEach((b) => {
 });
 function aturaGir() {
   if (mou && mou.actiu() && mou.actiu().tipus === 'vol') { mou.actiu().deixa(); }   // la càmera és de qui mou el mapa
-  if (E.gira) { cancelAnimationFrame(E.gira); E.gira = null; desaURL(); }
+  if (E.gira) { E.gira = null; desaURL(); }
   $('n3-gira').setAttribute('aria-pressed', 'false');
 }
 $('n3-gira').addEventListener('click', () => {
-  if (E.gira) { aturaGir(); return; }
+  if (E.gira) { deixaDeGirar(); return; }
   $('n3-gira').setAttribute('aria-pressed', 'true');
-  let t0 = performance.now();
-  const pas = (t) => { if (!mapa) { return; } mapa.setBearing(mapa.getBearing() + (t - t0) * 0.006); t0 = t; E.gira = requestAnimationFrame(pas); };
-  E.gira = requestAnimationFrame(pas);
+  if (!mapa) { return; }
+  // Trams de 90° d'una animació de MapLibre: qualsevol botó, tecla o gest l'atura, i la vigilància de fluïdesa la veu com un sol moviment. Movent la
+  // càmera a cada fotograma, els botons no responien i, a tocar d'una paret, la inclinació s'anava perdent a cada volta
+  const pitch = mapa.getPitch(), zoom = mapa.getZoom();
+  const tram = () => {
+    const fi = mapa.getBearing() + 90, meu = E.gira = { fi };
+    mapa.easeTo({ bearing: fi, pitch, zoom, duration: 15000, easing: (x) => x, essential: true });
+    mapa.once('moveend', () => {
+      if (E.gira !== meu) { return; }
+      if (Math.abs(((mapa.getBearing() - fi + 540) % 360) - 180) < 0.5) { tram(); } else { aturaGir(); }
+    });
+  };
+  tram();
 });
+// Fora de la pantalla o amb la pestanya amagada, no es gasta bateria girant
+function deixaDeGirar() { if (E.gira) { aturaGir(); mapa.stop(); } }
+new IntersectionObserver((x) => { if (!x[x.length - 1].isIntersecting) { deixaDeGirar(); } }).observe(caixa);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { deixaDeGirar(); } });
 
 // ---------- Vistes ----------
 // Vol de càmera suau: s'allunya poc (curve baixa) perquè el relleu no s'hagi de tornar a carregar sencer pel camí,
@@ -1084,12 +1210,15 @@ async function revisaRotul(e, p) {
   rotul.lloc = l; rotulAra();
 }
 $('n3-data-mes').addEventListener('click', () => { rotul.obert = !rotul.obert; rotulAra(); });
+let datesMirades = [];
 function triaData(d) {
   if (!d) { return Promise.resolve(); }
   if (compara) { compara.posaData('b', d.setmana || d.d); return Promise.resolve(); }   // mentre es compara, tocar una barra canvia la data de la dreta
   const clau = posaDia(d);
   E.clau = clau; E.setmanal = d.setmanal ? clau : null; oblidaNeu();
-  if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
+  // Les tres últimes dates es guarden, per anar i tornar de pressa; les altres es deixen anar (uns 9 MB cadascuna i a cada treballador)
+  datesMirades = datesMirades.filter((c) => c !== clau).concat(clau); while (datesMirades.length > 3) { oblida(datesMirades.shift()); }
+  if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); revisaPosant(); }
   if (d.ara) { rotulAra(); revisaRotul(); } else {
     $('n3-data').innerHTML = '<b translate="no">' + dataAny(d.d) + '</b> · <span>' + (d.setmanal ? 'mapa setmanal de dies clars (~150\u00a0m)' : 'Sentinel-2 (~70\u00a0m)') + '</span>' + noVist(d); $('n3-data-mes').hidden = true;
   }
@@ -1110,7 +1239,7 @@ async function obreCompara(inici) {
     await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
     if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
-    comparaFent = m.creaCompara({ mapa, caixa, E, capes, enviaCapa, oblida: (clau) => avisaTots({ tipus: 'oblida', clau }), urlNeu, pendents: neuPendent, incompletes, viu: () => torn === comparaVol, lleuger: (si) => posaNivell(si ? fluid.nivell : 0), detall: detallCompara, canviant: () => canviant, LANG, MOBIL, reduit,
+    comparaFent = m.creaCompara({ mapa, caixa, E, capes, enviaCapa, oblida: (clau) => avisaTots({ tipus: 'oblida', clau }), urlNeu, pendents: neuPendent, incompletes, viu: () => torn === comparaVol, lleuger: (si) => posaNivell(si ? fluid.nivell : 0), detall: detallCompara, LANG, MOBIL, reduit,
       dataL, nfL, nota: $('n3-cmp-nota'), canvia: (data) => { if (data) { oblidaNeu(); barraActiva(); } desaURL(); }, minVist: 0.9 }, inici || { a: abans === 'avui' ? null : abans }).catch((e) => { console.warn('compara 3D', e); return null; });
     nova = await comparaFent;
   } catch (e) { console.warn('compara 3D', e); if (torn !== comparaVol) { return; } }
@@ -1167,9 +1296,9 @@ async function triaHivern(any) {
   const s = $('n3-hivern'), b = $('n3-barres'); s.value = any; b.setAttribute('aria-busy', 'true');
   let l; try { l = any === anyHivern(E.ara.d) ? E.datesAra : await carregaHivern(any); } catch (e) { l = null; }
   if (Number(s.value) !== any) { return; }   // mentrestant se n'ha triat un altre
+  if (!l) { b.removeAttribute('aria-busy'); s.value = E.hivern; return; }
+  if (mou && E.hivern !== any) { await mou.tanca(); if (Number(s.value) !== any) { return; } }
   b.removeAttribute('aria-busy');
-  if (!l) { s.value = E.hivern; return; }
-  if (mou && E.hivern !== any) { await mou.tanca(); }
   E.hivern = any; E.dates = l; $('n3-play').disabled = l.length < 2; pintaBarres();
 }
 $('n3-hivern').addEventListener('change', (e) => triaHivern(Number(e.target.value)));
@@ -1205,7 +1334,7 @@ $('n3-comparteix').addEventListener('click', () => {
 function llegeixURL() {
   const p = {}; location.hash.slice(1).split('&').forEach((kv) => { const i = kv.indexOf('='); if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* enllaç tallat */ } } });
   const out = { zm: MOBIL ? 11.8 : 12.2, b: 0, p: 62 };
-  if (p.ll) { const a = p.ll.split(',').map(Number); if (a.length === 2 && a.every(isFinite)) { out.lat = a[0]; out.lon = a[1]; } }
+  if (p.ll) { const a = p.ll.split(',').map(Number); if (a.length === 2 && /\d.*,.*\d/.test(p.ll) && a.every(isFinite) && Math.abs(a[0]) <= 85 && Math.abs(a[1]) <= 180) { out.lat = a[0]; out.lon = a[1]; } }
   if (p.z) {
     const l = LLOCS.concat(LLOCS_REGIONS).find((x) => x.zona === p.z);
     if (l) { out.lat = l.lat; out.lon = l.lon; out.nom = tx(l.nom); out.b = l.b || 0; if (l.zm && l.zm < 12) { out.zm = zoomVista(l); out.p = l.p; } } else { out.lat = TOT.lat; out.lon = TOT.lon; out.zm = zoomVista(TOT); out.p = TOT.p; out.nom = tx('Pirineu català'); }   // tot el Pirineu
@@ -1233,20 +1362,31 @@ const TR_RUTA = {
     'Analitzant la ruta…': 'Analizando la ruta…', 'La ruta és massa llarga (més de 100\u00a0km).': 'La ruta es demasiado larga (más de 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'No se ha podido analizar la ruta.',
     'La teva ruta': 'Tu ruta', 'Distància': 'Distancia', 'Desnivell positiu': 'Desnivel positivo', 'Altitud màxima': 'Altitud máxima', 'Per neu': 'Por nieve',
     'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'del que es veu': 'de lo que se ve', 'no es veu': 'no se ve', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del', 'Neu de la imatge del': 'Nieve de la imagen del',
-    'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área',
+    'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área', 'Recuperant el mapa…': 'Recuperando el mapa…', 'Posant-hi la neu…': 'Añadiendo la nieve…',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'El mapa 3D tarda más de lo normal: el servidor del relieve o del mapa de fondo va lento.', 'Mostra\'l igualment': 'Muéstralo igualmente', 'Torna-ho a provar': 'Vuelve a probar',
     'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'De un día pasado, solo se calcula desde noviembre de 2021.', 'Una part no es veu: núvols o fora de la imatge': 'Una parte no se ve: nubes o fuera de la imagen', 'Una part no es veu: s\'hi pinta la neu vista un altre dia': 'Una parte no se ve: se pinta la nieve vista otro día', 'la imatge no hi arriba': 'la imagen no llega', 'Fora de l\'àmbit o de la imatge': 'Fuera del ámbito o de la imagen' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
     'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100\u00a0km).': 'The route is too long (over 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
     'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'del que es veu': 'of the visible part', 'no es veu': 'not visible', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of', 'Neu de la imatge del': 'Snow from the image of',
-    'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area',
+    'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area', 'Recuperant el mapa…': 'Restoring the map…', 'Posant-hi la neu…': 'Adding the snow…',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'The 3D map is taking longer than usual: the terrain or base map server is slow.', 'Mostra\'l igualment': 'Show it anyway', 'Torna-ho a provar': 'Try again',
     'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'For a past day, it is only calculated from November 2021 onwards.', 'Una part no es veu: núvols o fora de la imatge': 'Part of it is not visible: clouds or outside the image', 'Una part no es veu: s\'hi pinta la neu vista un altre dia': 'Part of the ground is not visible: snow seen on another day is shown there', 'la imatge no hi arriba': 'outside the image', 'Fora de l\'àmbit o de la imatge': 'Outside the study area or the image' }
 };
 const t = (x) => (TR_RUTA[LANG] && TR_RUTA[LANG][x]) || x;
+// Mentre la neu del lloc on arribes es calcula, el terreny surt pelat: es diu, perquè no sembli que no n'hi ha
+{ const el = document.createElement('div'); el.id = 'n3-posant'; el.className = 'n3-falta n3-posant'; el.hidden = true; el.setAttribute('role', 'status'); el.textContent = t('Posant-hi la neu…'); $('n3-data').after(el); }
+let esperaPosant = 0;
+function revisaPosant() {
+  clearTimeout(esperaPosant);
+  esperaPosant = setTimeout(() => {
+    const falta = E.capa === 'cap' && !E.film && !compara && neuPendent(E.clau);
+    $('n3-posant').hidden = !falta || $('n3-carrega').hidden === false; if (falta) { revisaPosant(); }
+  }, $('n3-posant').hidden ? 700 : 250);
+}
 { const el = document.createElement('div'); el.id = 'n3-falta'; el.className = 'n3-falta'; el.hidden = true; el.setAttribute('role', 'status'); el.textContent = t('Falta part de la neu: no s\'ha pogut carregar'); $('n3-data').after(el); }
 function distM(a, b) { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.sqrt(x * x + y * y) * 6371000; }
+const esLloc = (p) => Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;   // fals també si no és un número
 function llegeixGpx(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length) { throw new Error(t('El fitxer no és un GPX vàlid.')); }
@@ -1254,9 +1394,9 @@ function llegeixGpx(text) {
   // Un GPX pot dur la mateixa ruta més d'un cop (el «GPX amb la neu» d'aquest web hi afegeix els trams nevats): només la primera traça
   const trk = doc.querySelector('trk');
   let pts = trk ? [...trk.querySelectorAll('trkpt')] : []; if (!pts.length) { pts = [...doc.querySelectorAll('rtept')]; }
-  let l = pts.map((p) => ({ lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')) })).filter((p) => isFinite(p.lat) && isFinite(p.lon));
+  let l = pts.map((p) => ({ lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')) })).filter(esLloc);
   if (!l.length) {   // KML: <coordinates>lon,lat,alt …</coordinates>
-    [...doc.getElementsByTagName('coordinates')].forEach((e) => e.textContent.trim().split(/\s+/).forEach((t) => { const v = t.split(',').map(Number); if (v.length >= 2 && isFinite(v[0]) && isFinite(v[1])) { l.push({ lat: v[1], lon: v[0] }); } }));
+    [...doc.getElementsByTagName('coordinates')].forEach((e) => e.textContent.trim().split(/\s+/).forEach((t) => { const v = t.split(',').map(Number); if (v.length >= 2 && esLloc({ lat: v[1], lon: v[0] })) { l.push({ lat: v[1], lon: v[0] }); } }));
   }
   if (l.length < 2) { throw new Error(t('No hi he trobat cap traça (calen almenys dos punts).')); }
   return { nom: n ? n.textContent.trim() : '', punts: l };
@@ -1442,7 +1582,7 @@ function iconaCam(color) {
   cx.fillStyle = color; cx.strokeStyle = '#fff'; cx.lineWidth = 2 * d;
   cx.beginPath(); cx.arc(o, o, R, 0, Math.PI * 2); cx.fill(); cx.stroke();
   cx.fillStyle = '#fff';   // càmera: cos + objectiu
-  cx.beginPath(); cx.roundRect(o - 7 * d, o - 4.5 * d, 14 * d, 10 * d, 2 * d); cx.fill();
+  cx.beginPath(); cx[cx.roundRect ? 'roundRect' : 'rect'](o - 7 * d, o - 4.5 * d, 14 * d, 10 * d, 2 * d); cx.fill();
   cx.fillRect(o - 3 * d, o - 6.5 * d, 6 * d, 2.5 * d);
   cx.fillStyle = color; cx.beginPath(); cx.arc(o, o + 0.5 * d, 3.2 * d, 0, Math.PI * 2); cx.fill();
   return cx.getImageData(0, 0, c.width, c.height);
@@ -1481,7 +1621,7 @@ function activaCams() {
   mapa.addLayer({ id: 'cams', type: 'symbol', source: 'cams', minzoom: 9.6,
     layout: { 'icon-image': ['match', ['get', 'tipus'], '4e', 'cam-4e', 'cam-enllac'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.75, 13, 1],
       'icon-overlap': 'cooperative', 'icon-ignore-placement': true } });   // a sobre de tot, però mai sota els textos (zonesLliures)
-  mapa.on('click', 'cams', (e) => { if (e.features && e.features[0] && !(estacions && estacions.sota(e.point))) { aturaGir(); obreCam(e.features[0]); } });
+  mapa.on('click', 'cams', (e) => { if (e.features && e.features[0] && !(estacions && estacions.sota(e.point))) { const f = e.features[0]; aturaGir(); unToc(() => obreCam(f)); } });
   mapa.on('mouseenter', 'cams', () => { mapa.getCanvas().style.cursor = 'pointer'; });
   mapa.on('mouseleave', 'cams', () => { mapa.getCanvas().style.cursor = ''; });
   aplicaCams();
@@ -1613,22 +1753,18 @@ async function obrePunt(ll) {
 }
 function activaTocPunt() {
   const damunt = ['cams', ...NIVELLS.map((n, k) => 'cims' + k)];
-  let espera = 0;
   mapa.on('click', (e) => {
-    clearTimeout(espera);
     // El número d'una estació passa davant de tot. Fa de mal encertar amb el dit: si no hi ha res més a sota, també val just al costat
-    const just = estacions && estacions.sota(e.point); if (just) { obreEstacio(just); return; }
+    const just = estacions && estacions.sota(e.point); if (just) { unToc(() => obreEstacio(just)); return; }
     if (mapa.queryRenderedFeatures(e.point, { layers: damunt.filter((id) => mapa.getLayer(id)) }).length) { return; }   // un cim o una webcam ja tenen la seva fitxa
-    const prop = estacions && estacions.sota(e.point, MOBIL ? 11 : 3); if (prop) { obreEstacio(prop); return; }
+    const prop = estacions && estacions.sota(e.point, MOBIL ? 11 : 3); if (prop) { unToc(() => obreEstacio(prop)); return; }
     // El cel no és cap punt: el lloc que en surt no torna a caure on s'ha tocat
     const q = mapa.project(e.lngLat); if (Math.hypot(q.x - e.point.x, q.y - e.point.y) > 24) { return; }
     aturaGir();
     // Amb la ruta volant, el toc només la para; amb l'hivern en moviment, el para i obre la fitxa del dia que es veu
     const a = mou && mou.actiu(); if (a) { if (a.tipus === 'vol') { return; } a.para(); }
-    // Al mòbil, un moment d'espera: si és un doble toc, el mapa s'apropa i no s'obre cap fitxa
-    if (ambFull()) { espera = setTimeout(() => obrePunt(e.lngLat), 300); } else { obrePunt(e.lngLat); }
+    unToc(() => obrePunt(e.lngLat));
   });
-  mapa.on('dblclick', () => clearTimeout(espera)); mapa.on('movestart', () => clearTimeout(espera));
 }
 // ---------- El gruix mesurat a les estacions, amb números (neu3d-estacions.js) ----------
 let estacions = null;
@@ -1649,7 +1785,7 @@ function activaTocCims() {
     if (!e.features || !e.features[0]) { return; }
     if (mapa.getLayer('cams') && mapa.queryRenderedFeatures(e.point, { layers: ['cams'] }).length) { return; }   // la webcam, a sobre
     if (estacions && estacions.sota(e.point)) { return; }
-    aturaGir(); obreCim(e.features[0]);
+    const f = e.features[0]; aturaGir(); unToc(() => obreCim(f));
   });
   if (!MOBIL) {
     mapa.on('mouseenter', capesC, () => { mapa.getCanvas().style.cursor = 'pointer'; carregaLlocs(); });
@@ -1709,5 +1845,5 @@ window.addEventListener('hashchange', () => {
   const k = compara && compara.estat, dia = u.clau && u.clau !== E.avuiData ? u.clau : 'avui';
   if (dia !== E.clau || (u.capa || 'cap') !== E.capa || (u.fons || 'orto') !== E.fons || (u.cmp ? u.cmp.a + u.cmp.b : '') !== (k ? k.a + k.b : '')) { location.reload(); return; }
   const c = mapa.getCenter();
-  if (Math.abs(u.lat - c.lat) > 1e-3 || Math.abs(u.lon - c.lng) > 1e-3) { mapa.jumpTo({ center: [u.lon, u.lat], zoom: u.zm, bearing: u.b, pitch: u.p }); if (u.nom) { posaNom(u.nom, u); } }
+  if (Math.abs(u.lat - c.lat) > 1e-3 || Math.abs(u.lon - c.lng) > 1e-3 || Math.abs(u.zm - mapa.getZoom()) > 0.05 || Math.abs(((u.b - mapa.getBearing()) % 360 + 540) % 360 - 180) > 1 || Math.abs(u.p - mapa.getPitch()) > 1) { mapa.jumpTo({ center: [u.lon, u.lat], zoom: u.zm, bearing: u.b, pitch: u.p }); if (u.nom) { posaNom(u.nom, u); } }
 });

@@ -125,6 +125,7 @@ export function crea(ctx) {
   const { E, caixa, reduit, MOBIL, LANG, ml, nf } = ctx, T = TXT[LANG] || TXT.ca;
   const st = document.createElement('style'); st.textContent = ESTIL; document.head.append(st);
   const sobre = caixa.querySelector('.n3-sobre'), dada = document.getElementById('n3-data');
+  let demanat = 0;   // l'última reproducció demanada: si mentre se n'espera una se'n demana una altra, guanya l'última
   let tancant = Promise.resolve();   // el darrer tancament: fins que no s'acaba, no se n'obre cap més
   let actiu = null;   // el que hi ha obert: { para(), tanca() }
 
@@ -160,7 +161,7 @@ export function crea(ctx) {
   const RITME = 1300, LIMIT = 30000;
   async function hivern(llista, llancador) {
     if (actiu) { actiu.tanca(); }
-    await tancant;
+    const torn = ++demanat; await tancant; if (torn !== demanat) { return; }
     const mapa = ctx.mapa(), d0 = llista[0].d, D = Math.max(1, dies(d0, llista[llista.length - 1].d)), pos = llista.map((x) => dies(d0, x.d));
     const F = { i: -1, juga: false, torn: 0, davant: 'neu', prep: null, velles: [], tancat: false };
     const clau = (k) => (llista[k].ara ? 'avui' : llista[k].d);
@@ -273,8 +274,10 @@ export function crea(ctx) {
   // =================== VOL SOBRE LA RUTA ===================
   async function vol(llancador) {
     if (actiu) { actiu.tanca(); }
-    await tancant;
+    const torn = ++demanat; await tancant;
     await ctx.rutaAra();   // el gruix és el d'ara: la neu, la de l'última imatge
+    if (torn !== demanat) { return; }
+    if (actiu) { actiu.tanca(); await tancant; if (torn !== demanat) { return; } }
     const mapa = ctx.mapa(), ruta = ctx.ruta(); if (!ruta || ruta.m.length < 12) { return; }
     const m = ruta.m, n = m.length, metres = (n - 1) * PAS, ENRERE = MOBIL ? 1700 : 1500, AMUNT = MOBIL ? 800 : 660;
     const V = { s: 0, llest: false, juga: false, raf: 0, ant: 0, tancat: false, barreja: null, gx: null, gko: false, hud: 0, usuari: true };
