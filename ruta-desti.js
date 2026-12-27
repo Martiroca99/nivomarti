@@ -25,7 +25,7 @@
   var RADI_MAX = 12000;        // m en línia recta (la ruta clàssica més llarga en fa 8.300)
   var DIN_H = 4000, DIN_V = 300, DIN_B = 500;   // DIN 33466: m/h en horitzontal, de pujada i de baixada
   var MAX_RES = 8;
-  var AMBIT = { oest: 0.63, est: 2.42, nord: 42.87, sud: 42.11 };   // el mateix que dades/relleu/index.json
+  var AMBIT = { oest: 0.63, est: 2.4198, nord: 42.8698, sud: 42.11 };   // just per dins de dades/relleu/index.json
   var STOP = { de: 1, del: 1, dels: 1, d: 1, l: 1, la: 1, les: 1, el: 1, els: 1, es: 1, era: 1, dera: 1, des: 1, i: 1, a: 1 };
   var ACCES = { aparcament: 1, tren: 1, bus: 1, coll: 1, poble: 1, esqui: 1, paratge: 1, lloc: 1, inici: 1 };
   var TIPUS = {

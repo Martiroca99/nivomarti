@@ -158,6 +158,12 @@ jobs:
         run: |
           pip install -q numpy Pillow
           python3 scripts/relleu_nivells.py --comprova
+      # Tot el relleu era mig píxel fora de lloc (15 m al nord i 11 m a l'est o a l'oest) i no es veia: es compara amb les fulles originals
+      - name: Relleu al seu lloc
+        run: |
+          pip install -q numpy Pillow
+          python3 .github/scripts/prova_relleu.py --prova
+          python3 .github/scripts/prova_relleu.py
       # Cap enllaç intern trencat: fitxers que no existeixen o #àncores que no hi són (ca, es, en, cims, estacions, rutes)
       - name: Enllaços interns
         run: python3 .github/scripts/comprova_enllacos.py
