@@ -130,6 +130,7 @@ def calcula(data, c, actual):
     b = neu_blanca.blanca(capes['neu'])
     if b:
         capes['neu_blanc'] = b
+        capes.update(neu_blanca.lluny(b, m['limits']))
     for p in m['capes']['neu_parts']:
         q = {'fitxer': compon(p['fitxer'], p['limits']), 'limits': p['limits']}
         b = neu_blanca.blanca(q['fitxer'])

@@ -25,7 +25,7 @@
       desc: 'Snow from the Sentinel-2 image of {0} (Snow in Numbers). Approximate track: it does not replace your judgement or the avalanche bulletin.',
       nd: 'No snow data for {0} km of the route.', ndp: 'No slope data for {0} km of the route.', recta: 'Straight-line legs because no path was found: {0}. This is not an itinerary.' }
   };
-  function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); }
+  function f(t) { var a = arguments; t = t.replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); return window.elsDies ? window.elsDies(t) : t; }   // «de l'1 de gener», no «del 1» (comu.js)
   function x(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]; }); }
   function c5(v) { return (Math.round(v * 1e6) / 1e6).toFixed(6); }
   function ambNeu(p) { return p.neu === 'neu' || p.neu === 'clapes'; }
