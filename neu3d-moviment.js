@@ -205,6 +205,9 @@ export function crea(ctx) {
         if (!meva()) { return false; }
         ctx.posaDia(x);
         ctx.incompletes.delete(c);
+        // Les peces d'un altre dia que encara es calculen caurien en aquesta mateixa capa: primer, que s'acabin
+        while (meva() && llista.some((q, i) => i !== F.i && i !== k && ctx.pendents(clau(i)))) { await espera(50); }
+        if (!meva()) { return false; }
         const id = F.davant === 'neu' ? 'neu2' : 'neu'; let t0 = performance.now();
         mapa.getSource(id).setTiles([ctx.urlNeu(c)]);
         // Mai a mitges: un tros que no ha arribat semblaria terra sense neu, i amb la data d'una imatge de veritat
@@ -237,7 +240,8 @@ export function crea(ctx) {
       const torn = ++F.torn; if (k === F.i) { if (!F.juga) { detall(true); } return true; }
       detall(false);
       const lent = setTimeout(() => { if (torn === F.torn && viu()) { B.nota.textContent = T.carrega; } }, 900);
-      try { while (!(await prepara(k)) && torn === F.torn && viu()) { /* s'ha de tornar a preparar */ } } catch (e) { if (torn === F.torn && viu()) { para(); detall(true); F.prep = null; B.nota.textContent = T.ko; } return false; } finally { clearTimeout(lent); }
+      try { while (!(await prepara(k)) && torn === F.torn && viu()) { if (F.prep && F.prep.k === k) { F.prep = null; } await espera(50); } }   // s'ha de tornar a preparar (sense la pausa, la pestanya es penjava)
+      catch (e) { if (torn === F.torn && viu()) { para(); detall(true); F.prep = null; B.nota.textContent = T.ko; } return false; } finally { clearTimeout(lent); }
       if (torn !== F.torn || !viu()) { return false; }
       canvia(k); if (!F.juga) { detall(true); } return true;
     }
@@ -264,7 +268,7 @@ export function crea(ctx) {
         if (dada.innerHTML === vell) { dada.innerHTML = nou; }
       }
       opaca('neu', 1); ctx.pintaLlum(); if (mapa.getLayer('neu2')) { mapa.removeLayer('neu2'); mapa.removeSource('neu2'); }
-      detall(true); E.film = false;   // ara sí que s'hi pot posar el gra: abans, tornaria a demanar la neu a mig canvi
+      detall(true); E.film = false; ctx.rotulLlum();   // ara sí que s'hi pot posar el gra: abans, tornaria a demanar la neu a mig canvi
       F.velles.forEach((c) => { if (c !== 'avui' && c !== E.clau) { ctx.oblida(c); } });
     }
     actiu = { tipus: 'hivern', para, tanca, ves: (k) => { para(); ves(k); }, llista, refes: () => { F.prep = null; mapa.getSource(F.davant).setTiles([ctx.urlNeu(E.clau)]); }, estat: () => ({ i: F.i, juga: F.juga, davant: F.davant }) };
@@ -330,7 +334,7 @@ export function crea(ctx) {
     let zc = C.z.map((z) => z + AMUNT);
     // Si l'usuari mou el mapa, el vol s'atura i la càmera és seva; en reprendre'l, hi torna
     const deixa = () => { if (V.tancat) { return; } para(); V.usuari = true; mapa.setCenterClampedToGround(true); };
-    const gest = (e) => { if (e.originalEvent) { deixa(); } }, GESTOS = ['dragstart', 'rotatestart', 'pitchstart', 'zoomstart', 'wheel'];
+    const gest = (e) => { if (e.originalEvent) { deixa(); } }, GESTOS = ['movestart', 'dragstart', 'rotatestart', 'pitchstart', 'zoomstart', 'wheel'];
     GESTOS.forEach((x) => mapa.on(x, gest));
     B.icona(reduit ? 'seg' : 'play'); B.obre(llancador); perfil(); xifres();
     actiu = { tipus: 'vol', para, tanca, deixa, relleu: () => { if (V.llest && !V.juga && !V.usuari) { pinta(); } }, estat: () => ({ s: V.s, n, juga: V.juga, gx: !!V.gx, gko: V.gko, llest: V.llest }) };

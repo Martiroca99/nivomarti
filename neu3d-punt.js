@@ -148,8 +148,8 @@ export function creaPunt(c) {
     const full = c.ambFull();
     if (full) {
       // En tancar el full (creu, lliscant o tirant enrere), fora la marca
-      window.fullApp.obre(el, { titol: T.punt, classe: 'fa-full-cim', enTancar: () => { if (meu === torn) { tanca(); } c.desaURL(); } });
-      if (!c.reduit) { mapa.easeTo({ center: ll, offset: [0, -mapa.getContainer().clientHeight * 0.18], duration: 650 }); }
+      window.fullApp.obre(el, { titol: T.punt, classe: 'fa-full-cim', enTancar: () => { if (meu === torn) { tanca(); } c.tancaFull(); } });
+      c.mostraAlFull(ll.lng, ll.lat);
     } else {
       pop = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop n3-punt-pop', maxWidth: c.dates().length === 2 ? '340px' : '310px', offset: 14, focusAfterOpen: false }).setLngLat(ll).setDOMContent(el).addTo(mapa);
       pop.on('close', () => { if (meu === torn) { tanca(); } });

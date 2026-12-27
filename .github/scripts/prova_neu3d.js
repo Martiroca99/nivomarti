@@ -332,10 +332,38 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
     const grans = trossos.filter((q) => g2.x.midaTros(q) > 1024).length; assert(grans >= 1 && grans <= 6, 'textures grans: ' + grans);
     assert.strictEqual(soltes.at(-1), 'memoria'); assert.strictEqual(mapa.painter._rttObjectRecyclePool.length, 1);
     // Cap peça de la capa fina més grollera que les que es demanen: taparia la foto bona amb una de borrosa
-    { const font = {}; let rang = null; Object.assign(mapa, { getSource: () => font, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); g2.x.ajustaHD();
-      const vol = Math.round(g2.x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15); }
+    { const font = {}; let rang = null, opac = false; g2.FILTRES = { 'orto-hd': () => !opac }; Object.assign(mapa, { getSource: () => font, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); g2.x.ajustaHD();
+      const vol = Math.round(g2.x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15);
+      opac = true; assert(!font.hasTile({ canonical: { z: vol } }), 'sota la foto pròpia, la capa fina no es demana'); }
     g2.x.aturaDetall(); assert.strictEqual(g2.x.detall.actiu, false);
     assert(/function demanaDetall\(\) \{[\s\S]{0,300}\|\| comparant \|\|/.test(s) && /const FORA = \{ 'orto-hd': 1/.test(fs.readFileSync('neu3d-compara.js', 'utf8')), 'amb la cortina oberta no hi ha d\'haver detall en repòs');
   }
+  // ---------- El que va trobar la segona auditoria (27-12-2026) ----------
+  { const T3 = llegeix('neu3d-tesseles.js'), M3 = llegeix('neu3d-moviment.js'), noms = JSON.parse(llegeix('dades/refugis.json')).refugis.map((r) => r[0]);
+    assert(!/AbortSignal\.timeout/.test(T3), 'AbortSignal.timeout compta la baixada sencera (amb poca cobertura la tallava) i no existeix al Chrome 94-102: baixa()');
+    // Una baixada lenta però viva s'acaba; una d'encallada es talla
+    const temps = new Map(); let id = 0, ara = 0; const avanca = (ms) => { ara += ms; for (const [k, [quan, f]] of [...temps]) { if (quan <= ara) { temps.delete(k); f(); } } };
+    const xarxa = (trossos, cada) => (u, { signal }) => Promise.resolve({ ok: true, headers: { get: () => 'x' }, body: { getReader: () => ({ read: () => { if (signal.aborted) { return Promise.reject(new Error('tallada')); } avanca(cada); return signal.aborted ? Promise.reject(new Error('tallada')) : Promise.resolve(trossos-- > 0 ? { value: new Uint8Array(10) } : { done: true }); } }) } });
+    const v = vm.createContext({ self: {}, URL, console, AbortController, Blob, setTimeout: (f, ms) => { temps.set(++id, [ara + ms, f]); return id; }, clearTimeout: (k) => temps.delete(k) }); vm.runInContext(T3, v);
+    v.fetch = xarxa(20, 10000); assert.strictEqual((await vm.runInContext("baixa('a')", v)).size, 200, 'una baixada de 200 s que no s\'atura ha d\'arribar sencera');
+    v.fetch = xarxa(20, 30000); await assert.rejects(vm.runInContext("baixa('a')", v), 'sense rebre res durant 25 s, es talla');
+    // Una peça del treballador que no arrenca es torna a provar sempre: mai no es dona per morta
+    assert(/Math\.min\(30000, 1500 \* 2 \*\* T\.intents\+\+\)/.test(s) && !/T\.intents > 2/.test(s));
+    const tros = (de, fins) => { const i = s.indexOf(de); assert(i > 0, 'no trobo ' + de); return s.slice(i, s.indexOf(fins, i)); };
+    const nomRefugi = vm.runInNewContext(tros('const nomRefugi = ', '\n') + '\nnomRefugi'), curts = noms.map((n) => nomRefugi(n));
+    for (const n of ['Besines', 'Cortalets', 'Restanca', 'Colomèrs', "L'Arp", 'Ardericó', 'Rasos de Peguera']) { assert(curts.includes(n), 'refugi «' + n + '»: ' + curts.join(', ')); }
+    assert(curts.every((n) => /^[\p{Lu}\d]/u.test(n) && !/^S |[«»]/.test(n)));
+    // Una ruta sense dades de pendent no pot dir «cap tram»
+    const resum = (pmax) => { const el = {}, $ = (k) => (el[k] = el[k] || { querySelector: () => null }), r = vm.createContext({ $, t: (x) => x, nf: (x) => String(Math.round(x)), kmTxt: (x) => x + ' m', E: { avuiData: '2026-12-24' }, dataCat: (x) => x, dibuixaPerfil() {}, ruta: { nom: 'x', clau: 'avui', m: pmax.map((p, i) => ({ d: i * 25, alt: 2000, neu: 'neu', pmax: p })) } });
+      vm.runInContext(tros('function resumRuta', '\nfunction dibuixaPerfil') + '\nresumRuta()', r); return el['n3-ruta-xifres'].innerHTML.split('Terreny de 30° o més')[1]; };
+    assert(/no se sap/.test(resum([null, null, null])) && !/cap tram/.test(resum([null, null, null])));
+    assert(/cap tram/.test(resum([10, 10, 10])) && !/sense dades/.test(resum([10, 10, 10])));
+    assert(/cap tram <small>sense dades de 25 m/.test(resum([10, 10, null])) && /<b>25 m .*sense dades de 25 m/.test(resum([10, 35, null])));
+    // L'aire, els rètols i les fitxes
+    { const lib = llegeix('vendor/maplibre/maplibre-gl.mjs'), F = /const AIRE_F = '([^']+)', AIRE_V = '([^']+)';/.exec(s); assert(F && [F[1], F[2], 'in vec2 v_texture_pos;', 'out vec2 v_texture_pos;', 'releaseAllRTT(){', 'setMaxParallelImageRequests'].every((x) => lib.includes(x)), 'MapLibre ha canviat per dins: mira posaAire i aprimaTerreny a neu3d.js'); }
+    assert(/if \(im === null && estat === 'sense'\) \{ estat = null; \}/.test(s), 'fora d\'on es mira la neu, la fitxa no pot dir «Sense neu»');
+    assert(/gruixCim\(ref \? null : L,/.test(s), 'el refugi de Certascan agafava el gruix del pic de Certascan');
+    assert(/abast\(e\.point\) > 3 \? \{ zoom \}/.test(s) && /> 1 \? \{ around: 'center', movement: 'linear' \}/.test(s), 'a l\'horitzó, ni el gir ni el doble clic no s\'ancoren al punt');
+    assert(/E\.film = false; ctx\.rotulLlum\(\);/.test(M3) && /ctx\.pendents\(clau\(i\)\)/.test(M3)); }
   console.log('Mapa 3D, relleu, cua de tessel·les, cortina i fluïdesa: correcte');
 })().catch((e) => { console.error(e); process.exit(1); });

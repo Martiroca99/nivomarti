@@ -149,8 +149,8 @@ export function creaEstacions(c) {
     c.tanca(); tanca();
     const el = document.createElement('div'); el.className = 'n3-cim n3-est'; el.innerHTML = html(e);
     if (c.ambFull()) {
-      window.fullApp.obre(el, { titol: e.nom, classe: 'fa-full-cim', enTancar: c.desaURL });
-      if (!c.reduit) { mapa.easeTo({ center: [e.lon, e.lat], offset: [0, -mapa.getContainer().clientHeight * 0.18], duration: 650 }); }
+      window.fullApp.obre(el, { titol: e.nom, classe: 'fa-full-cim', enTancar: c.tancaFull });
+      c.mostraAlFull(e.lon, e.lat);
       return;
     }
     pop = new c.ml.Popup({ className: 'n3-cam-pop n3-cim-pop', maxWidth: '300px', offset: 30, focusAfterOpen: false }).setLngLat([e.lon, e.lat]).setDOMContent(el).addTo(mapa);
