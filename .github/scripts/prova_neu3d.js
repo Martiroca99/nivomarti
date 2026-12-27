@@ -94,7 +94,8 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
   const cat = llista('cims.json'), tots = cat.concat(llista('cims_regions.json')), t0 = Date.now(), punts = geo(tots).features, ms = Date.now() - t0;
   const surt = (nom, lluny) => { const f = punts.find((x) => tots[x.properties.i][0] === nom); assert(f, 'falta el nom de ' + nom); assert.strictEqual(f.properties.niv === 3, lluny, nom); };
   for (const n of ["Tuca d'Aneto", 'Tuca de Posets', 'Mont Perdut', 'Vignemale', "Pic du Midi d'Ossau", 'Pic du Midi de Bigorre', 'Peña Collarada', 'Punta Bisaurín', "Pic d'Anie", 'Orhi', 'Canigó']) { surt(n, true); }   // de lluny, també els que no arriben a 3.000 m però manen al seu entorn
-  assert(punts.filter((f) => f.properties.niv === 3).length < 130, 'massa rètols de lluny');
+  assert(punts.filter((f) => f.properties.niv === 3).length < 140, 'massa rètols de lluny');   // 23 hi són perquè la gent els busca (EMBLEMES)
+  const nivell = (nom) => punts.find((x) => tots[x.properties.i][0] === nom).properties.niv; for (const n of ['Pollegó Superior', 'Gran Encantat']) { assert.strictEqual(nivell(n), 3, n); }
   const c0 = geo(cat).features.map((f) => f.properties.i), c1 = punts.filter((f) => f.properties.i < cat.length).map((f) => f.properties.i);
   assert(c0.filter((i) => !c1.includes(i)).length < 40, 'els noms de les altres regions en tapen massa del Pirineu català');   // només els de la ratlla de la frontera
   assert(ms < 500, 'triar els noms ha trigat ' + ms + ' ms');
