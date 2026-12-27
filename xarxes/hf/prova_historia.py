@@ -53,7 +53,7 @@ def un_tram(dies):
     for d, lectures, estacions in dies:
         hs = un_dia(d, lectures, estacions, historial)
         for h in hs:
-            if h['errors'] or not 20 <= h['durada'] <= 35:
+            if h['errors'] or not 14 <= h['durada'] <= 30:
                 dolents += 1
                 linies.append('::error::%s %s (%.1f s): %s' % (d, h['clau'], h['durada'], '; '.join(h['errors'])))
         v = [h for h in hs if H.ajusta((h['punts'], h['clau']), d, None, historial) is not None]

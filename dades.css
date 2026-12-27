@@ -155,11 +155,11 @@ details.plec.obre-ja::details-content, details.mes-context.obre-ja::details-cont
   .taula-dades td:nth-child(4) { min-width: 8.5em; }
 }
 
-/* Mòbil: el veredicte de Validació i la nota tècnica de Com funciona no es pleguen a 3 línies (comu.js «Llegeix més»):
+/* Mòbil: els veredictes, el titular de les grans nevades i la nota tècnica de Com funciona no es pleguen a 3 línies (comu.js «Llegeix més»):
    són la conclusió i l'enllaç al PDF, i el farciment de la caixa deixava veure mitja quarta línia */
-html.app-mobil :is(.v-veredicte, .ind-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; max-height: none; overflow: visible; }
-html.app-mobil :is(.v-veredicte, .ind-titular, .lab-veredicte).plega-p + .plega-boto, html.app-mobil .nota-tecnica.plega-p + .plega-boto { display: none; }
-@supports (-webkit-touch-callout: none) { html.app-mobil :is(.v-veredicte, .ind-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { text-align: justify; } }
+html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; max-height: none; overflow: visible; }
+html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p + .plega-boto, html.app-mobil .nota-tecnica.plega-p + .plega-boto { display: none; }
+@supports (-webkit-touch-callout: none) { html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { text-align: justify; } }
 
 /* Hidrologia · «Quants embassaments hi caben»: els 4 més grans a la vista, la resta plegada */
 .m-comp-mes > summary { margin-top: 6px; }
@@ -221,6 +221,12 @@ html.app-mobil :is(.v-veredicte, .ind-titular, .lab-veredicte).plega-p + .plega-
 .ind-xifra .detall { display: block; font-size: .85rem; color: var(--suau); margin-top: 3px; }
 .ind-titular { margin: 6px 0 8px; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .ind-titular:empty { display: none; }
+/* Atles: lloc guardat mentre arriben les dades (atles.js posa i treu «espera»), perquè la pàgina no salti sota el dit */
+#atles.espera .m-atles { height: 425px; }
+#atles.espera .ind-titular:empty { display: block; min-height: 1.4em; }
+@media (max-width: 640px) { #atles.espera .ind-titular:empty { min-height: 2.8em; } }
+@media (max-width: 380px) { #atles.espera .ind-titular:empty { min-height: 4.2em; } }
+@media (max-width: 480px) { #atles.espera #a-setm-frase:empty { min-height: 4.2em; } }
 .ind-titular .sem-font { font-weight: 400; font-size: .8rem; color: var(--suau); }
 .semafor { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 4px 14px; font-size: .84rem; }
 .semafor li { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 2px 0; }

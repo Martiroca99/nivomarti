@@ -294,6 +294,43 @@
     }
     return { puja: puja, baixa: baixa };
   }
+  // Tornada pel mateix camí (el que grava un GPS en una anada i tornada): per a cada mostra, la de l'anada per on ja s'havia passat,
+  // o -1. Només si es desfà el camí 500 m seguits o més a menys de 45 m: les llaçades d'una pujada no hi compten
+  function tornada(m) {
+    var A = 200, PROP = 45, out = m.map(function () { return -1; }), graella = {}, posats = 0, G = 0.0006, ini = -1, darrer = -1;
+    function tanca(fi) { if (ini >= 0 && m[fi].d - m[ini].d < 500) { for (var k = ini; k <= fi; k++) { out[k] = -1; } } ini = -1; darrer = -1; }
+    m.forEach(function (p, i) {
+      while (posats < i && p.d - m[posats].d > A) { var q = m[posats], c = Math.floor(q.lat / G) + '_' + Math.floor(q.lon / G); (graella[c] || (graella[c] = [])).push(posats); posats++; }
+      var y = Math.floor(p.lat / G), x = Math.floor(p.lon / G), millor = -1, dm = PROP;
+      for (var a = -1; a <= 1; a++) { for (var b = -1; b <= 1; b++) {
+        (graella[(y + a) + '_' + (x + b)] || []).forEach(function (j) {
+          if (darrer >= 0 && (j > darrer + 4 || j < darrer - 12)) { return; }   // es va enrere, sense salts
+          var d = dist(m[j], p); if (d < dm) { dm = d; millor = j; }
+        });
+      } }
+      if (millor < 0) { if (ini >= 0) { tanca(i - 1); } return; }
+      out[i] = millor; if (ini < 0) { ini = i; } darrer = millor;
+    });
+    if (ini >= 0) { tanca(m.length - 1); }
+    return out;
+  }
+  // Un tram de la tornada que ja surt a l'anada no es repeteix a la llista: s'hi apunta («i a la tornada»). El que no hi surt, es queda
+  function ajuntaTornada(trams, torna) {
+    var out = [];
+    trams.forEach(function (t) {
+      var js = []; for (var i = t.i0; i <= t.i1; i++) { if (torna[i] >= 0) { js.push(torna[i]); } }
+      if (js.length < 0.8 * (t.i1 - t.i0 + 1)) { out.push(t); return; }
+      var dins = out.filter(function (o) { return js.filter(function (j) { return j >= o.i0 - 2 && j <= o.i1 + 2; }).length >= 0.8 * js.length; })[0];
+      if (!dins) { out.push(t); return; }
+      (dins.torna = dins.torna || []).push([t.ini.d, t.fi.d]);
+      // mana sempre el pitjor dels dos passos
+      dins.pmax = Math.max(dins.pmax, t.pmax); dins.ambNeu = dins.ambNeu || t.ambNeu; dins.neuNd = !dins.ambNeu && (dins.neuNd || t.neuNd);
+      dins.neu += t.neu; dins.nd += t.nd; dins.n += t.n;
+      if (t.altMin != null) { dins.altMin = dins.altMin == null ? t.altMin : Math.min(dins.altMin, t.altMin); dins.altMax = dins.altMax == null ? t.altMax : Math.max(dins.altMax, t.altMax); }
+    });
+    return out;
+  }
+
   function resumeix(m) {
     var R0 = { m: m, dist: m[m.length - 1].d, puja: 0, baixa: 0, max: -1, min: 1e9, neu: 0, clapes: 0, sense: 0, nuvol: 0, fora: 0, dret: 0, dretNeu: 0, dretNd: 0, senseRel: 0, foraZona: 0 };
     var dn = desnivellDe(m); R0.puja = dn.puja; R0.baixa = dn.baixa;
@@ -308,13 +345,15 @@
       }
     }
     // On es troba la neu de manera continuada: primer punt des del qual almenys el 70 % dels 400 m següents són neu
-    var finestra = Math.round(400 / PAS);
+    // En una anada i tornada pel mateix camí, fins al punt on es gira: la tornada passa per la mateixa neu
+    var finestra = Math.round(400 / PAS), torna = tornada(m), gira = m.length;
+    while (gira > 1 && torna[gira - 1] >= 0) { gira--; }
     R0.calca = null; R0.talls = 0;   // talls: % sense neu del que queda, si no es pot dir «continuada»
     for (var a = 0; a < m.length - 1; a++) {
       if (m[a].neu !== 'neu') { continue; }
       var n = 0, t = 0;
       for (var b = a; b < Math.min(m.length, a + finestra); b++) { t++; if (m[b].neu === 'neu' || m[b].neu === 'clapes') { n++; } }
-      if (t >= Math.min(finestra, Math.round(200 / PAS)) && n / t >= 0.7) { R0.calca = m[a]; R0.talls = tallsDe(m.slice(a)); break; }
+      if (t >= Math.min(finestra, Math.round(200 / PAS)) && n / t >= 0.7) { R0.calca = m[a]; R0.talls = tallsDe(m.slice(a, Math.max(gira, a + 2))); break; }
     }
     // Trams on la ruta passa per terreny de 30° o més (dins o a tocar), agrupats
     var trams = [], cur = null;
@@ -335,6 +374,7 @@
       t.neuNd = !t.ambNeu && (t.neu + t.nd) / t.n >= 0.4;   // no se sap: amb els punts sense dades podria arribar al 40 %
       return t;
     });
+    R0.trams = ajuntaTornada(R0.trams, torna);
     var zs = {};
     m.forEach(function (p) { if (p.zona) { zs[p.zona] = true; } });
     R0.zones = Object.keys(zs);
@@ -447,6 +487,7 @@
     // S'obre amb tot l'àmbit a la vista: les 7 zones senceres i una mica de marge (abans un zoom fix que tallava l'Aran i el Ripollès)
     var ambit = zones && zones.features ? L.geoJSON(zones).getBounds() : L.latLngBounds([[42.2, 0.6], [42.95, 3.2]]);
     mapa.fitBounds(ambit, { padding: [14, 14] });
+    if (window.mapaGran) { window.mapaGran.encaixa(mapa, ambit); }
     if (zones && zones.features) {   // contorn de les zones, com a la portada
       L.geoJSON(zones, { interactive: false, className: 'zona-contorn', style: { color: '#c2410c', weight: 1.6, opacity: 0.85, fill: false } }).addTo(mapa);
     }
@@ -509,7 +550,7 @@
       v: 2, nom: r.nom || '', data: r.data, dist: r.dist, puja: r.puja, baixa: r.baixa, min: r.min, max: r.max,
       neu: r.neu, clapes: r.clapes, sense: r.sense, nuvol: r.nuvol, fora: r.fora, dret: r.dret, dretNeu: r.dretNeu, dretNd: r.dretNd, temps: tm ? { t: window.RutaAnalisi.formataHores(tm.total), peu: r.activitat === 'peu', anada: anadaSola(r) } : null, senseRel: r.senseRel, foraZona: r.foraZona, recta: r.recta || 0, zones: r.zones,
       calca: r.calca ? [r.calca.lat, r.calca.lon, r.calca.alt, r.calca.d] : null, talls: r.talls,
-      trams: r.trams.map(function (t) { return { d0: t.ini.d, d1: t.fi.d, a0: t.altMin, a1: t.altMax, p: t.pmax, or: t.or, neu: t.ambNeu, nn: t.neu, nd: t.nd, n: t.n, lat: t.ini.lat, lon: t.ini.lon }; }),
+      trams: r.trams.map(function (t) { return { d0: t.ini.d, d1: t.fi.d, a0: t.altMin, a1: t.altMax, p: t.pmax, or: t.or, neu: t.ambNeu, nn: t.neu, nd: t.nd, n: t.n, t: t.torna || null, lat: t.ini.lat, lon: t.ini.lon }; }),
       m: m.map(function (p) { return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5, p.alt == null ? null : Math.round(p.alt), Math.max(0, CODI.indexOf(p.neu)), p.pmax == null ? null : Math.round(p.pmax), Math.round(p.d)]; }),
       pend: pendFull(m),
       mapa: mp && mp.capes ? { parts: (mp.capes.neu_parts && mp.capes.neu_parts.length) ? mp.capes.neu_parts.map(function (p) { return { fitxer: p.fitxer, limits: p.limits }; }) : [{ fitxer: mp.capes.neu, limits: mp.limits }] } : null
@@ -718,7 +759,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=38'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=36', 'gruix.js?v=39'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -805,7 +846,7 @@
     }
     el.innerHTML = '<h4>Trams de 30° o més</h4>' + falta + '<ol>' + r.trams.map(function (t) {
       var alt = t.altMin == null ? '–' : nf(Math.round(t.altMin / 10) * 10) + (t.altMax - t.altMin > 20 ? '–' + nf(Math.round(t.altMax / 10) * 10) : '') + '\u00a0m';
-      return '<li class="' + (t.ambNeu ? 'amb-neu' : '') + '"><b>Km ' + km(t.ini.d) + (t.fi.d - t.ini.d > 50 ? '–' + km(t.fi.d) : '') + '</b> · <span>' + alt +
+      return '<li class="' + (t.ambNeu ? 'amb-neu' : '') + '"><b>Km ' + km(t.ini.d) + (t.fi.d - t.ini.d > 50 ? '–' + km(t.fi.d) : '') + '</b>' + (t.torna ? ' <span>i a la tornada</span>, ' + t.torna.map(function (q) { return 'km ' + km(q[0]) + (q[1] - q[0] > 50 ? '–' + km(q[1]) : ''); }).join(', ') : '') + ' · <span>' + alt +
         '</span> · <span>fins a ' + Math.round(t.pmax) + '°</span> · <span>vessant</span> ' + (t.or.length ? t.or.map(function (o) { return '<span>' + o + '</span>'; }).join(', ') : '–') +
         ' · ' + textNeu(t).map(function (x) { return '<span class="ruta-et">' + x + '</span>'; }).join(' · ') + '</li>';
     }).join('') + '</ol><p class="peu">Es compta el pendent de la ruta i el dels 60\u00a0m del voltant: una allau pot venir del vessant de sobre. El relleu és de 30\u00a0m: les canals estretes i les cornises no hi surten.</p>' + fonts;

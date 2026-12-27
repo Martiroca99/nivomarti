@@ -113,6 +113,20 @@ def main():
                 errors.append('%s, %s: la franja «Normal» va del %d al %d %% i deixa fora el 100 %%' % (f, z, t[0], t[1]))
     if True not in vist:
         errors.append('cap zona té terços: la prova del 100 % no serveix')
+    # «Molt per sobre / molt per sota» només fora del terç central: el Vulturó deia «Molt per sobre» i era la 4a temporada de 8 (26-12-2026).
+    # La mateixa regla al navegador i en Python, i cap altra còpia
+    casos_j = [(pc, t) for t in (None, [50, 158], [0, 200], [81, 110], [35, 160], [20, 45]) for pc in range(0, 260, 5)]
+    r = subprocess.run(['node', '-e', "global.window = global; require(process.argv[1]); console.log(JSON.stringify(JSON.parse(process.argv[2]).map((c) => neuS2.judici(c[0], c[1]))))",
+                        os.path.join(ARREL, 'serie-s2.js'), json.dumps(casos_j)], capture_output=True, text=True)
+    js = json.loads(r.stdout) if r.returncode == 0 else [None] * len(casos_j)
+    for (pc, t), b in zip(casos_j, js):
+        lo, hi = t or (85, 115)
+        x = serie_s2.judici(pc, t)
+        if x != b or (x == 'normal') != (lo <= pc <= hi) or (x.startswith('molt') and 50 < pc < 150):
+            errors.append('judici del %d %% amb el terç %s: Python %s, navegador %s' % (pc, t, x, b))
+    for f in ('scripts/llocs.py', 'scripts/cronica.py', 'laboratori.js', 'index.html', 'full-zona.js'):
+        if re.search(r"<= 50 (\?|else) *'?molt|'molt_menys' if", open(os.path.join(ARREL, f), encoding='utf-8').read()):
+            errors.append('%s torna a tenir una còpia de la regla «molt per sota»: ha de fer servir judici de serie_s2' % f)
     for nom in ('netejaGruix', 'gruixAra'):
         a, b = funcio('comu.js', nom), funcio('panell.html', nom)
         if not a or a != b:
