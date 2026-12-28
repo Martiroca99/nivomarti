@@ -90,7 +90,7 @@
    "Perafita - Puigpedrós": 2,
    "Vessant Nord del Cadí - Moixeró": 2,
    "Ter - Freser": 1,
-   "Prepirineu": 2
+   "Prepirineu": 1
   }
  },
  "raco_s2": {
@@ -98,11 +98,37 @@
   "Aran - Franja Nord de la Pallaresa": "2026-12-15",
   "Ribagorçana - Vall Fosca": "2026-12-15",
   "Pallaresa": "2026-12-15",
-  "Perafita - Puigpedrós": "2026-12-15",
-  "Vessant Nord del Cadí - Moixeró": "2026-12-15",
-  "Ter - Freser": "2026-12-15",
-  "Prepirineu": "2026-12-15"
+  "Perafita - Puigpedrós": "2026-12-24",
+  "Vessant Nord del Cadí - Moixeró": "2026-12-24",
+  "Ter - Freser": "2026-12-24",
+  "Prepirineu": "2026-12-24"
  },
  "pendents": [],
- "neu_mesurada": {}
+ "neu_mesurada": {},
+ "raco_est": {
+  "Perafita - Puigpedrós": {
+   "neu_est_ha": 12985,
+   "pct_nevat": 48.1,
+   "pct_sense_dades": 0.8,
+   "data": "2026-12-24"
+  },
+  "Vessant Nord del Cadí - Moixeró": {
+   "neu_est_ha": 2845,
+   "pct_nevat": 21.3,
+   "pct_sense_dades": 6.3,
+   "data": "2026-12-24"
+  },
+  "Ter - Freser": {
+   "neu_est_ha": 6641,
+   "pct_nevat": 15.3,
+   "pct_sense_dades": 0.8,
+   "data": "2026-12-24"
+  },
+  "Prepirineu": {
+   "neu_est_ha": 5113,
+   "pct_nevat": 10.0,
+   "pct_sense_dades": 22.0,
+   "data": "2026-12-24"
+  }
+ }
 }
