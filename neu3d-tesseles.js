@@ -427,15 +427,16 @@ async function pixelsRelleu(z, x, y) {
     const P = I.peca, F = factorRel(z, I), lon = (i) => (x + i / T) / n * 360 - 180;
     const lat = (j) => { const my = Math.PI * (1 - 2 * (y + j / T) / n); return (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI; };
     const gx = (lo) => (lo - I.oest) / I.pas_lon / F, gy = (la) => (I.nord - la) / I.pas_lat / F;
-    const x0 = Math.floor(gx(lon(0)) / P), x1 = Math.floor(gx(lon(T)) / P), y0 = Math.floor(gy(lat(0)) / P), y1 = Math.floor(gy(lat(T)) / P);
+    const GX = new Float32Array(T), GY = new Float64Array(T);
+    for (let i = 0; i < T; i++) { GX[i] = gx(lon(i + 0.5)) - 0.5; GY[i] = gy(lat(i + 0.5)) - 0.5; }
+    // Les peces que toca la finestra que es llegeix, amb el píxel del costat que demana la interpolació: a la vora d'una peça pot ser de la següent
+    const x0 = Math.floor(Math.floor(GX[0]) / P), x1 = Math.floor((Math.floor(GX[T - 1]) + 1) / P), y0 = Math.floor(Math.floor(GY[0]) / P), y1 = Math.floor((Math.floor(GY[T - 1]) + 1) / P);
     const ks = [];
     for (let b = y0; b <= y1; b++) { for (let a = x0; a <= x1; a++) { if (a >= 0 && b >= 0) { ks.push(b + '_' + a); } } }
     const ps = await Promise.all(ks.map((k) => pecaRel(k, F, I)));
     falta = ps.some((p) => p === FALLADA) || falta;
     if (ps.some((p) => p && p !== FALLADA)) {
       falten = 0;
-      const GX = new Float32Array(T), GY = new Float64Array(T);
-      for (let i = 0; i < T; i++) { GX[i] = gx(lon(i + 0.5)) - 0.5; GY[i] = gy(lat(i + 0.5)) - 0.5; }
       // Les altituds que toquen, copiades de les peces a una finestra contigua (NaN on no n'hi ha): buscar la peça a cada
       // un dels quatre veïns de cada píxel era la meitat de tota la feina del treballador
       const X0 = Math.floor(GX[0]), Y0 = Math.floor(GY[0]), w = Math.floor(GX[T - 1]) + 2 - X0, h = Math.floor(GY[T - 1]) + 2 - Y0;

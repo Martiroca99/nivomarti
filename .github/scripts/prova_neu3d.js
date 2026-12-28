@@ -125,6 +125,10 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
   const dins = await altitud(42.4262, 2.2329), col = (2.2329 - 0.63) * 3600 + 0.5;
   assert(Math.abs(dins - (1000 + (col % 512))) < 2, 'dins de les peces, l\'altitud ha de ser la de la peça');
 
+  // Una tessel·la que s'acaba just abans de la vora d'una peça també necessita la primera fila de la següent: sense ella anava a buscar un fitxer
+  // de fora (125 kB) per a una sola fila. 13/4118/3022 s'acaba a 42,58544° i la peça, a 42,58542°
+  { const abans = cx.demanades; await vm.runInContext('pixelsRelleu(13, 4118, 3022)', cx); assert.strictEqual(cx.demanades, abans, 'dins del relleu propi no s\'ha de demanar res a fora'); }
+
   // El que no s'ha pogut baixar es diu: ni «sense neu», ni «fora de l'àrea», ni terreny pla sense avís
   cx.fetch = () => Promise.resolve({ ok: false, status: 503 });
   vm.runInContext("capes.x = { parts: [{ url: 'x.png', limits: [[42, 1], [43, 2]] }] };", cx);
