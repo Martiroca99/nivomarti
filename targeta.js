@@ -17,7 +17,7 @@
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
       web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real vist des del sud, alçades exagerades · en blanc, la neu detectada; fora de les zones, sense dades',
       novist: 'Una part no es veu: núvols o fora de la imatge', nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}',
-      raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Aquesta temporada',
+      raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sTot: ['Última imatge de tot el Pirineu · {0} · {1}', 'Última imatge de tota l\'àrea · {0} · {1}'], sTemp: 'La temporada', sMeva: 'Aquesta temporada',
       gCim: 'nevat a l\'altitud del cim', gLloc: 'nevat a l\'altitud del lloc', gPistes: 'de les pistes amb neu',
       sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real vist des del sud, alçades exagerades · en blanc, la neu detectada; fora de les zones, sense dades', loc: 'ca-ES'
     },
@@ -28,7 +28,7 @@
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve visto desde el sur, alturas exageradas · en blanco, la nieve detectada; fuera de las zonas, sin datos',
       novist: 'Una parte no se ve: nubes o fuera de la imagen', nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
-      raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen despejada de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
+      raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen despejada de Sentinel-2 · {0}', sTot: ['Última imagen de todo el Pirineo · {0} · {1}', 'Última imagen de toda el área · {0} · {1}'], sTemp: 'La temporada', sMeva: 'Esta temporada',
       gCim: 'nevado a la altitud de la cima', gLloc: 'nevado a la altitud del lugar', gPistes: 'de las pistas con nieve',
       sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve visto desde el sur, alturas exageradas · en blanco, la nieve detectada; fuera de las zonas, sin datos', loc: 'es-ES'
     },
@@ -39,7 +39,7 @@
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
       web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief seen from the south, heights exaggerated · in white, the detected snow; no data outside the zones',
       novist: 'Part of it is not visible: cloud or outside the image', nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}',
-      raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sTemp: 'The season', sMeva: 'This season',
+      raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sTot: ['Latest image of the whole Pyrenees · {0} · {1}', 'Latest image of the whole area · {0} · {1}'], sTemp: 'The season', sMeva: 'This season',
       gCim: 'snow-covered at summit altitude', gLloc: 'snow-covered at this altitude', gPistes: 'of the pistes with snow',
       sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief seen from the south, heights exaggerated · in white, the detected snow; no data outside the zones', loc: 'en-GB'
     }
@@ -157,6 +157,8 @@
   // Neu: la capa del mapa. 1 neu, 0.5 clapes, 0 sense, -1 núvol (mateixos colors que punt.js)
   // nom: la zona de la targeta. Si té una imatge més nova que la de tota l'àrea (actual.est), se'n dibuixa aquesta
   function mapaDe(a, nom) { return a.est && nom && a.est.zones[nom] ? a.est.mapa : a.mapa; }
+  // El dia d'una imatge del total, si algunes zones en tenen una de més nova (d.notaEst, comu.js notaEst): es diuen tots dos
+  function quanTot(d, dataNeu) { return T.sTot[window.regio ? 1 : 0].replace('{0}', dataLlarga(dataNeu)).replace('{1}', d.notaEst.curta); }
   function neu(caixa, nom) {
     return fresc('dades/actual.json').then(function (a) {
       var m = mapaDe(a, nom), v = '?v=' + encodeURIComponent(m.v || m.data);
@@ -184,7 +186,7 @@
           }
           return 0;
         };
-        return { data: m.data, neu: neuDe };
+        return { data: m.data, neu: neuDe, nota: nom === 'Tota l\'àrea' && window.notaEst ? window.notaEst(a) : null };
       });
     });
   }
@@ -368,7 +370,8 @@
     var M = 72;
     marca(x, M, 82, 32);
     x.fillStyle = 'rgba(214,230,250,.85)'; x.font = '500 26px ' + FONT;
-    x.fillText(T.vist + ' · ' + dataLlarga(dataNeu), M, 132);
+    var qT = d.notaEst ? quanTot(d, dataNeu) : T.vist + ' · ' + dataLlarga(dataNeu);
+    encaixa(x, qT, 26, '500', W - 2 * M); x.fillText(qT, M, 132);
     var mNom = encaixa(x, d.nom, 92, '800', W - 2 * M);
     x.fillStyle = '#fff'; x.font = '800 ' + mNom + 'px ' + FONT;
     x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18;
@@ -523,7 +526,7 @@
     var avui = window.diesDes ? window.diesDes(dataNeu) === 0 : false;
     y += 52; x.font = '600 28px ' + FONT;
     x.fillStyle = avui ? 'rgba(214,230,250,.9)' : '#ffd36b';
-    var q = (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
+    var q = d.notaEst ? quanTot(d, dataNeu) : (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
     encaixa(x, q, 28, '600', W - 2 * M); x.fillText(q, M, y);
 
     // Relleu i neu
@@ -733,7 +736,7 @@
     linies(x, window.credit.text('s2 dem') + ' · laneuenxifres.cat', maxW).reverse().forEach(function (t) { x.fillText(t, M, y); y -= 34; });
     y -= 22;
     var avui = window.diesDes ? window.diesDes(dataNeu) === 0 : false;
-    var q2 = (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
+    var q2 = d.notaEst ? quanTot(d, dataNeu) : (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
     x.fillStyle = avui ? 'rgba(214,230,250,.92)' : '#ffd36b'; encaixa(x, q2, 32, '600', maxW); x.fillText(q2, M, y);
     y -= 62;
     if (d.novist) { x.fillStyle = 'rgba(214,230,250,.92)'; encaixa(x, T.novist, 32, '600', maxW); x.fillText(T.novist, M, y); y -= 62; }
@@ -771,6 +774,7 @@
               // Sense color, el terreny no vist sembla terreny sense neu: es diu en paraules, com al mapa
               var zz = (r[2].zones || {})[nom || 'Tota l\'àrea'];
               d.novist = !!zz && zz.pct_sense_dades >= 5;
+              d.notaEst = tot && window.notaEst ? window.notaEst(r[2]) : null;
               return dibuixaFons(d, rr[0], rr[1].neu, anells, v, mida, mapaDe(r[2], nom).data);
             });
           });
@@ -891,6 +895,7 @@
     var tot = { oest: cx.oest, est: cx.est, sud: capes[capes.length - 1].sud, nord: capes[0].nord };
     return Promise.all([relleu(tot), neu(tot, d.zonaMapa || d.zona), document.fonts ? document.fonts.ready : null]).then(function (r) {
       var pan = panorama(r[0], r[1].neu, cx, capes, 540);
+      d.notaEst = r[1].nota;
       return (dib || dibuixa)(d, pan, r[1].data);
     });
   }

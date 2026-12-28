@@ -166,11 +166,12 @@ def altres_pagines(br, B, ara, a):
             pg = Pagina(br, B, url, ara, dades=dd)
             pg.p.on('pageerror', lambda e: errors.append(str(e)))
             return pg
-        for zona, xifra, dia in (('ter', 77, NOU), ('pallaresa', km, VELL), ('tot', AVUI['zones']["Tota l'àrea"]['km2'], VELL)):
+        # El total, amb la seva data i la nota de l'est; una zona, només amb la seva
+        for zona, xifra, dies in (('ter', 77, [NOU]), ('pallaresa', km, [VELL]), ('tot', AVUI['zones']["Tota l'àrea"]['km2'], [VELL, NOU])):
             pg = obre('widget.html?zona=%s&idioma=%s' % (zona, l))
             pg.p.wait_for_function("() => /km²/.test(document.getElementById('w').textContent)")
             t = text(pg, '#w')
-            ok(re.search(r'(?<!\d)%d km²' % xifra, re.sub(r'(?<=\d)[.,](?=\d{3})', '', t)) and dies_a(t) == [dia], l + ': el giny de «%s», la xifra i la data de la portada' % zona, t)
+            ok(re.search(r'(?<!\d)%d km²' % xifra, re.sub(r'(?<=\d)[.,](?=\d{3})', '', t)) and dies_a(t) == dies, l + ': el giny de «%s», la xifra i la data de la portada' % zona, t)
             pg.ctx.close()
         pg = obre(pre + 'laboratori.html#m=z&za=6&zb=3')
         pg.p.wait_for_function("() => document.querySelectorAll('#z-fitxes .lab-zona').length === 2 && /%/.test(document.getElementById('z-veredicte').textContent)")

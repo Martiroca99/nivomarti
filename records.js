@@ -30,20 +30,21 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
 
   // Barra: tot va de 0 al valor més gran (+12 % de marge), perquè la llargada sigui proporcional a la xifra
-  function barra(c, id, curt) {
+  // dia: la data de la imatge, en lloc d'«Última imatge», quan alguna zona en té una de més nova (actual.est)
+  function barra(c, id, curt, dia) {
     var dalt = alt(id), max = Math.max(c.ara, c.abans) * 1.12 || 1;
     var quan = c.abans_temp || c.abans_any;
     var etAbans = c.tipus === 'des' ? (dalt ? L.desMax : L.desMin) : (dalt ? (curt ? L.abansMaxCurt : L.abansMax) : L.abansMin);
     var b = el('span', 'rv-barra');
     b.setAttribute('role', 'img');
-    b.setAttribute('aria-label', f(L.aria, L.ara, num(c.ara, c.unitat), etAbans, quan, num(c.abans, c.unitat)));
+    b.setAttribute('aria-label', f(L.aria, dia || L.ara, num(c.ara, c.unitat), etAbans, quan, num(c.abans, c.unitat)));
     var pista = el('span', 'rv-pista');
     var ple = el('span', 'rv-ple' + (dalt ? '' : ' rv-baix'));
     var tic = el('span', 'rv-tic');
     tic.style.left = (100 * c.abans / max) + '%';
     pista.appendChild(ple); pista.appendChild(tic);
     var et = el('span', 'rv-et');
-    var a = el('span', 'rv-et-ara'); a.appendChild(el('i', '', L.ara + ' ')); a.appendChild(el('b', '', num(c.ara, c.unitat)));
+    var a = el('span', 'rv-et-ara'); a.appendChild(el('i', '', (dia || L.ara) + ' ')); a.appendChild(el('b', '', num(c.ara, c.unitat)));
     var r = el('span', 'rv-et-abans'); r.appendChild(el('i', '', etAbans + ' · ' + quan + ' ')); r.appendChild(el('b', '', num(c.abans, c.unitat)));
     et.appendChild(a); et.appendChild(r);
     b.appendChild(pista); b.appendChild(et);
@@ -76,7 +77,7 @@
     io.observe(linia);
   }
 
-  window.recordsViu = function (linia, v) {
+  window.recordsViu = function (linia, v, dia) {
     if (!linia || !v || !v.length || linia.querySelector('.rv-ins')) { return; }
     var r0 = v[0], dalt = alt(r0.id);
     linia.classList.add('rv', dalt ? 'rv-alt' : 'rv-baix');
@@ -91,7 +92,7 @@
     var c = v.filter(function (x) { return x.compara && x.compara.ara != null && x.compara.abans != null; })[0];
     var b = null;
     if (c) {
-      b = barra(c.compara, c.id, c.temporades != null && c.temporades < 20);
+      b = barra(c.compara, c.id, c.temporades != null && c.temporades < 20, dia);
       b.setAttribute('translate', 'no');
       linia.appendChild(b);
     }
