@@ -900,7 +900,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Para cada píxel y temporada, la racha más larga de semanas seguidas con nieve, con los mapas semanales del timelapse. Aparece en <a href="es/muntanya.html#fusio">«¿Cuándo se fundirá la nieve?»</a>, por zona, altitud y orientación.</p>
   <ul>
     <li><b>Qué corta una racha:</b> dos semanas seguidas o más sin nieve. Una sola semana sin nieve entre dos con nieve no la corta: en las estaciones de la XEMA, en 29 de 56 casos había 5&nbsp;cm o más y era un error de detección. Tampoco un hueco de nubes de dos semanas o menos.</li>
-    <li><b>Qué es la cifra:</b> la mediana de los píxeles de cada franja de 200&nbsp;m y orientación (relieve de 30&nbsp;m), y después la mediana de las 9 temporadas. Hace falta 1&nbsp;km² de terreno y 5 temporadas como mínimo.</li>
+    <li><b>Qué es la cifra:</b> la mediana de los píxeles de cada franja de 200&nbsp;m y orientación (relieve de 30&nbsp;m), en semanas enteras, y después la mediana de las 9 temporadas. Hace falta 1&nbsp;km² de terreno y 5 temporadas como mínimo.</li>
     <li><b>Bosque denso:</b> no cuenta, porque bajo los árboles el satélite pierde nieve y las rachas saldrían más cortas. Entre 1.800 y 2.000&nbsp;m, si se contara, la umbría pasaría de 77 a 49 días.</li>
     <li><b>Validación:</b> en 15 estaciones (86 inviernos), el satélite cuenta 7 días más de media, con un error medio de 44 días y r = 0,48. Las diferencias grandes están en puntos concretos: en Malniu el satélite cuenta muchos menos que la estación, y en Ulldeter y Núria, muchos más.</li>
     <li><b>Limitaciones:</b> la resolución es semanal, no hay mapas de junio a octubre y 9 temporadas no son una climatología. Método completo: <code>scripts/persistencia.py</code>.</li>
