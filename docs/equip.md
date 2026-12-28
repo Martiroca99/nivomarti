@@ -6,7 +6,7 @@ decideixi el responsable del web.
 
 | Paper | Quan (hora de Madrid) | Què fa |
 |---|---|---|
-| Guardià | cada dia, 6.41 | Comprova que les dades s'han actualitzat, engega el que falti, mira els errors i avisa si una estació comença a donar lectures estranyes ([regles](../revisio/estacions.py)) |
+| Guardià | cada dia, 6.41 | Comprova que les dades s'han actualitzat, engega el que falti, mira els errors, avisa si una estació comença a donar lectures estranyes ([regles](../revisio/estacions.py)) i si Instagram va rebutjar alguna publicació d'ahir ([com](#publicacions-rebutjades-per-instagram)) |
 | Revisor de xifres | dimarts, 10.17 | Recalcula xifres publicades per un altre camí i busca contradiccions |
 | Provador | dijous, 10.17 | Fa servir el web al mòbil i a l'ordinador, en els tres idiomes |
 | Redactor i encarregat | dilluns, 12.47 | Repassa la crònica i els textos, i envia un sol resum de la setmana |
@@ -80,8 +80,30 @@ mateix dia i proposa la solució. No l'aplica.
 ## Quan pregunta
 
 - **El mateix dia**, només si és urgent: el web no funciona, les dades no s'actualitzen i no ho pot resoldre, una xifra
-  publicada és falsa, o hi ha un error amb el perill d'allaus.
+  publicada és falsa, hi ha un error amb el perill d'allaus o Instagram ha rebutjat una publicació.
 - **Dilluns**, tota la resta, en un sol resum. Mentrestant, la proposta es queda preparada.
+
+## Publicacions rebutjades per Instagram
+
+L'escenari de Make que publica cada hora acaba en «success» encara que Instagram no accepti la peça: el 26 de desembre
+de 2026 el reel de les 18 h no va sortir i ningú no se'n va assabentar. Per això el guardià mira cada matí el dia
+abans. Només llegeix: no gasta operacions de Make.
+
+1. Llista les execucions d'ahir de l'escenari que publica, de 7 a 23 h de Madrid (Make dona les hores en UTC).
+2. De les de les 9, 13, 16, 18 i 21 h, llegeix la **sortida** del mòdul que publica: el 2 (post), el 4 (reel) o el 5
+   (carrusel).
+
+| Què hi ha | Què vol dir |
+|---|---|
+| `{"id": "…"}` i prou | Publicada |
+| `"status_code": "ERROR"` (també porta un `id`) | Rebutjada. El motiu és a `status` |
+| L'execució té error i cap altra de la mateixa hora no ha publicat la peça | No ha sortit |
+| Cap mòdul de publicar: només ha corregut l'1 | No hi havia peça preparada per a aquella hora |
+
+3. De les stories (la resta d'hores) només mira que l'execució, o un reintent de la mateixa hora, no hagi acabat amb
+   error. Si Buffer la rebutja més tard, aquesta comprovació no ho veu.
+
+Si una peça no ha sortit, avisa el mateix dia: quina era, a quina hora i per què. No la torna a publicar sense permís.
 
 ## Com s'atura
 
