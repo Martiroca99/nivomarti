@@ -661,7 +661,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="neu3d">
-  <div class="avis" data-avis-dada hidden></div>
   <p class="intro-clima">La neu que ha vist el satèl·lit Sentinel-2, posada sobre el relleu de tot el Pirineu.</p>
 
   <div class="n3-barra">
@@ -684,6 +683,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <button type="button" class="n3-gira" id="n3-gira" aria-pressed="false">⟳ Gira sola</button>
     </div>
   </div>
+  <div class="avis" data-avis-dada hidden></div>
   <p class="nota-grafic" id="n3-avis" hidden>No s'ha pogut carregar part del relleu: algunes zones poden sortir planes.</p>
   <details class="plec"><summary>Com llegir-ho</summary><p class="intro-clima">Mou-te on vulguis: arrossega per desplaçar-te, gira i inclina amb dos dits (o amb el botó dret del ratolí) i apropa't fins a veure cada vessant. A sota pots veure com ha canviat la neu durant l'hivern.</p></details>
 
@@ -734,7 +734,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="n3-dates">
     <div class="n3-dates-cap"><h3>Com ha canviat la neu</h3><label class="n3-tria n3-tria-hivern"><span>Hivern</span> <select id="n3-hivern" translate="no"></select></label><button type="button" class="boto-play" id="n3-play">▶ Mira-ho en moviment</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic">Cada barra és un dia amb una imatge clara de Sentinel-2. L'alçada és la superfície nevada del Pirineu català entre 1.000 i 3.200 m, sense comptar-hi les altres regions, la mateixa xifra que a la portada. Toca-la per veure aquell dia en 3D.</p>
+    <p class="nota-grafic">Cada barra és un dia amb una imatge clara de Sentinel-2. L'alçada és la superfície nevada del Pirineu català entre 1.000 i 3.200 m, sense comptar-hi les altres regions, la mateixa xifra que a la portada. Toca-la per veure aquell dia en 3D; l'última obre el mapa d'ara, amb la imatge més nova de cada zona.</p>
   </div>
 
   <details class="parametres">
