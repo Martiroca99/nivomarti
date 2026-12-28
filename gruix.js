@@ -265,7 +265,7 @@
 
   // Les dues imatges de satèl·lit: la de les zones del Pirineu català (1-7) i la d'Andorra (parròquies, 8-14). La pàgina d'Andorra
   // només en necessita la seva; a la portada, si la d'Andorra no arriba, el mapa surt igualment sense Andorra.
-  var PAR = 8, AND = window.regio === 'andorra', RELLEU = 7;   // RELLEU: versió de relleu_*, patro_* i peces/ (es puja si es refan)
+  var PAR = 8, AND = window.regio === 'andorra', RELLEU = 8;   // RELLEU: versió de relleu_*, patro_* i peces/ (es puja si es refan)
   function llegeixImatge(carpeta, m) {
     return (m ? Promise.resolve(m) : json(carpeta + 'actual.json').then(function (a) { return a.mapa; })).then(function (m) {
       var u = m.capes.neu.replace(/^dades\//, carpeta) + '?v=' + encodeURIComponent(m.v || m.data);
@@ -710,7 +710,7 @@
   var MOTIUS = { 2: 'Entre 2.300 i 2.700\u00a0m hi ha carenes on el vent s\'emporta la neu: allà el mapa en posa de més.', 3: 'Cap estació no és en un pendent tan costerut: aquí no s\'ha pogut comprovar.',
     4: 'Dins del bosc dens no hi ha cap estació: aquí no s\'ha pogut comprovar.', 5: 'Per sobre de 2.700\u00a0m no hi ha cap estació per comprovar-ho.', 6: 'Per sota de 1.400\u00a0m no s\'ha comprovat.' };
   function demanaMascara() {
-    return mascaraP || (mascaraP = Promise.all([pixels('./dades/gruix/fiable.webp?v=1'), json('./dades/cota/hipsometria.json')]).then(function (r) {
+    return mascaraP || (mascaraP = Promise.all([pixels('./dades/gruix/fiable.webp?v=2'), json('./dades/cota/hipsometria.json')]).then(function (r) {
       var l = r[1].limits; mascara = { w: r[0].w, h: r[0].h, d: r[0].d, l: l, y1: mercY(l[1][0]), y0: mercY(l[0][0]) };
     }).catch(function (e) { mascaraP = null; throw e; }));
   }

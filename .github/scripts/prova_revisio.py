@@ -305,7 +305,8 @@ def punt_vei(br, base):
     p.wait_for_function('window.regionsNeu && window.Punt', timeout=30000)
     cat = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
     est = cat.get('est') or {}
-    for lloc, lat, lon, zona, font in (('Puigmal', 42.36, 2.13, 'Ter - Freser', 'icgc'), ('nord d\'Andorra', 42.60, 1.50, None, 'meteo.ad')):
+    # Els dos punts han de tenir a prop un pendent clarament per sobre de 30° (37°): la font d'allaus només surt en terreny així.
+    for lloc, lat, lon, zona, font in (('Puigmal', 42.375, 2.11, 'Ter - Freser', 'icgc'), ('nord d\'Andorra', 42.60, 1.50, None, 'meteo.ad')):
         data, html = p.evaluate('([a, o]) => Punt.info(a, o).then(q => [q.data, Punt.html(q)])', [lat, lon])
         vol = json.load(open(os.path.join(ARREL, 'andorra', 'dades', 'actual.json'), encoding='utf-8'))['mapa']['data'] if not zona else est['data'] if zona in est.get('zones', {}) else cat['mapa']['data']
         ok(data == vol, 'punt a %s des de la Catalunya Nord: diu la imatge del %s i és la del %s' % (lloc, data, vol))

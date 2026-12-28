@@ -14,7 +14,7 @@
   var CLAU = 'ruta-capes-v1';
 
   // Graella de les teselles de camins = la del relleu (dades/relleu/index.json; format a scripts/camins_ruta.py)
-  var GRAELLA = { oest: 0.63, nord: 42.87, pas: 1 / 3600, peca: 512 };
+  var GRAELLA = { oest: 0.63 - 0.5 / 3600, nord: 42.87 - 0.5 / 3600, pas: 1 / 3600, peca: 512 };
 
   function llegeixEstat() { try { return JSON.parse(localStorage.getItem(CLAU)) || {}; } catch (e) { return {}; } }
   function desaEstat(e) { try { localStorage.setItem(CLAU, JSON.stringify(e)); } catch (x) { /* sense espai: no passa res */ } }

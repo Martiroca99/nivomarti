@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-26T15:58Z",
+ "generat": "2026-12-27T21:16Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -3126,7 +3126,7 @@
    "amb_neu_estacio": 24
   },
   "desnivell_pixel_modis": {
-   "n_cel_les": 10971,
+   "n_cel_les": 10978,
    "mida_m": 500,
    "alt_min": 1500,
    "mediana_m": 257,
@@ -3141,7 +3141,7 @@
   "franges": [
    {
     "franja": "1000-1800 m",
-    "superficie_pct": 49.3,
+    "superficie_pct": 49.2,
     "parelles_pct": 20.3,
     "n": 983,
     "pod": 0.47,
