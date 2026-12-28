@@ -670,7 +670,7 @@ def text_tal_dia(D, w, km_a, km_b):
     g = variant(D, 'Tal dia com avui, fa %s.' % (xs[fa - 1] if 0 < fa <= 10 else '%d anys' % fa),
                 'Abans i ara: la temporada %s contra aquesta.' % temporada(w['d']))
     r = km_b / km_a if km_a else 0
-    comp = 'el %d %% d\'aquella superfície' % round(100 * r) if r and not .8 <= r <= 1.25 else 'una xifra semblant'
+    comp = ('%s vegades menys' % coma(1 / r) if r and r < .8 else '%s vegades més' % coma(r) if r > 1.25 else 'una xifra semblant')
     t = [g, "A %s del %d hi havia %s km² de neu al Pirineu de Catalunya. A l'última imatge d'aquest hivern n'hi ha %s km²: %s."
          % (epoca(D.dia).lower(), a, num(km_a), num(km_b), comp)]
     rg = rang_hiverns(D, km_b)

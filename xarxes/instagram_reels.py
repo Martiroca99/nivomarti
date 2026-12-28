@@ -242,7 +242,7 @@ def text_mateix_dia(D, ep):
     if rang:
         t.append(rang)
     if H and min(k for _, k in H) > 0:
-        t.append("En la mateixa setmana del calendari, l'hivern més nevat d'aquesta llista tenia %s vegades la superfície nevada del menys nevat. "
+        t.append("Entre l'hivern més nevat i el menys nevat d'aquesta llista hi ha %s vegades més neu en la mateixa setmana del calendari. "
                  "Aquesta variabilitat d'un any a l'altre és normal al Pirineu: tot depèn de quan arriben les nevades grans "
                  "i de quant dura el fred després." % I.coma(max(k for _, k in H) / min(k for _, k in H)))
     t += ["Una precisió: un sol hivern no fa tendència. Per parlar de clima calen sèries de trenta anys o més; aquesta comparació "

@@ -583,14 +583,14 @@ def text_cim(D, k, cid):
           "Envia-ho a qui diu que se'ls sap tots."][k % 3]
     # la pista pot ser vaga («a l'Aran o al nord del Pallars»); la resposta, no
     zona = 'a la zona %s' % c['zona'].replace(' - ', '-') if ' o ' in nom_zona(c['zona']) else on_es(cid, c)
-    return ('%s\n\n%s\n\nLa resposta: %s, de %s m, %s. La foto és del satèl·lit Sentinel-2, %s, amb el nord a dalt. '
+    return ('%s\n\n%s\n\nLa resposta: %s, de %s m, %s. La foto és del satèl·lit Sentinel-2, del %s, amb el nord a dalt. '
             "La neu que es veu blava és a l'ombra.\n\nQuin cim vols que busquem a la pròxima?\n\n📷 Copernicus Sentinel-2"
-            % (ganxo, fi, c['nom'], I.num(c['alt']), zona, V.del_(data)))
+            % (ganxo, fi, c['nom'], I.num(c['alt']), zona, dia_(data)))
 
 
 def text_carrusel_cims(D, cims):
     dates = sorted({I.J('dades/cims_foto.json')[c]['data'] for c in cims})
-    quan = 'Totes les fotos són %s' % V.del_(dates[0]) if len(dates) == 1 else 'Les fotos són dels dies %s' % I.llista_dates(dates)
+    quan = 'Totes les fotos són del %s' % dia_(dates[0]) if len(dates) == 1 else 'Les fotos són del %s al %s' % (dia_(dates[0]), dia_(dates[-1]))
     return ("4 cims, 4 fotos des de l'espai. Quants n'encertes sense mirar la solució? 👀\n\n"
             'Apunta les respostes i llisca fins al final. Si en fas quatre de quatre, digues-ho als comentaris.\n\n'
             "%s, amb el nord a dalt. La neu que es veu blava és a l'ombra.\n\nEnvia-ho a qui diu que se'ls sap tots.\n\n📷 Copernicus Sentinel-2" % quan)
