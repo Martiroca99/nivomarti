@@ -26,9 +26,9 @@
     "en": "The maps are weekly, but the calculation sometimes gave half a week. It now always gives whole weeks."
    },
    "abast": {
-    "ca": "«Quants dies seguits dura la neu», a la pàgina A la muntanya. No canvia cap valor típic.",
-    "es": "«Cuántos días seguidos dura la nieve», en la página En la montaña. No cambia ningún valor típico.",
-    "en": "“How many days in a row snow lasts”, on the In the mountains page. No typical value changes."
+    "ca": "«Quants dies seguits dura la neu», a la pàgina A la muntanya, on es veu el màxim; el mínim només surt al fitxer de dades. No canvia cap valor típic.",
+    "es": "«Cuántos días seguidos dura la nieve», en la página En la montaña, donde se ve el máximo; el mínimo solo sale en el archivo de datos. No cambia ningún valor típico.",
+    "en": "“How many days in a row snow lasts”, on the In the mountains page, which shows the maximum; the minimum is only in the data file. No typical value changes."
    }
   },
   {
