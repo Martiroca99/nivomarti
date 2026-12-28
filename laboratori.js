@@ -25,6 +25,7 @@
     '{0}, {1}: {2}, {3} menys que l\'habitual.': ['{0}, {1}: {2}, {3} menos que lo habitual.', '{0}, {1}: {2}, {3} below normal.'],
     '{0}, {1}: {2}, com l\'habitual.': ['{0}, {1}: {2}, como lo habitual.', '{0}, {1}: {2}, about normal.'],
     '{0}, {1}: {2}.': ['{0}, {1}: {2}.', '{0}, {1}: {2}.'],
+    'imatge del {0}': ['imagen del {0}', 'image of {0}'],
     '{0}, a la mateixa data: {1}.': ['{0}, en la misma fecha: {1}.', '{0}, on the same date: {1}.'],
     '{0}: màxim de {1} ({2}).': ['{0}: máximo de {1} ({2}).', '{0}: peak of {1} ({2}).'],
     '{0}: mitjana de {1}.': ['{0}: media de {1}.', '{0}: average of {1}.'],
@@ -599,9 +600,13 @@
     if (r) {
       var u = r.p[r.p.length - 1], n = nom(r), d = dataLlarga(u.d), y = val(r, u.y), h = habitual(r.c), m = h && r.v.f !== 's2' ? h.f(u.d) : null;
       var pc = r.v.hab === 's2' ? pctHabitual(zones[r.c.z]) : null;
+      // Tot el Pirineu amb Sentinel-2: la xifra és de l'última imatge sencera; si l'est en té una de més nova, es diu al costat
+      var ne = r.v.f === 's2' && zones[r.c.z] === ZONA_TOTA && window.notaEst && window.notaEst(D.actual);
+      if (ne && ne.data > u.d) { d = F('imatge del {0}', d); } else { ne = null; }
       out.push(pc && pc.r != null ? F('{0}, {1}: {2}, el {3}\u00a0% de l\'habitual.', n, d, y, (r.c.v === 's2_km2' && window.pctPetit(pc.r, u.y)) || num(pc.r))
         : m == null ? F('{0}, {1}: {2}.', n, d, y) : nul(r, u.y - m) ? F('{0}, {1}: {2}, com l\'habitual.', n, d, y)
           : F(u.y > m ? '{0}, {1}: {2}, {3} més que l\'habitual.' : '{0}, {1}: {2}, {3} menys que l\'habitual.', n, d, y, dif(r, u.y - m)));
+      if (ne) { out.push(ne.frase); }
       ll.filter(function (q) { return q !== r; }).slice(0, 2).forEach(function (q) {
         var w = valorDia(q.p, u.x), e = tt(etiquetaCurta(q.c, corbes)), prop = null;
         // Sense cap valor fiable aquell dia: la dada més propera, amb la seva data, si és a 15 dies o menys
@@ -1015,11 +1020,21 @@
   }
   ['g-dia', 'g-dia2', 'g-zona'].forEach(function (id) {
     // Si la pestanya encara no té les dades (es carreguen en obrir-la), no es toca res: abans saltava un error
-    $(id).addEventListener('change', function () { if (!D.perfils) { return; } E.gd = $('g-dia').value; E.gd2 = $('g-dia2').value || null; E.gz = Number($('g-zona').value); pintaGruix(); });
+    $(id).addEventListener('change', function () {
+      if (!D.perfils) { return; }
+      var nou = $('g-dia').value === diesGruix(E.gz)[0];   // hi havia l'última imatge: en canviar de zona, l'última de la nova zona
+      E.gz = Number($('g-zona').value); E.gd = id === 'g-zona' && nou ? diesGruix(E.gz)[0] : $('g-dia').value; E.gd2 = $('g-dia2').value || null; pintaGruix();
+    });
   });
+  // Els dies amb perfil d'una zona, el més nou primer: els de tota l'àrea i, a les zones de l'est, el de la seva imatge (D.est)
+  function diesGruix(k) {
+    var dies = Object.keys(D.perfils.dies).sort().reverse(), z = zones[k || 0];
+    if (D.est && (D.est.zones[z] || {}).perfil && dies.indexOf(D.est.data) < 0) { dies = dies.concat(D.est.data).sort().reverse(); }
+    return dies;
+  }
   function pintaGruix() {
     var tornG = ++torn.g;
-    var dies = Object.keys(D.perfils.dies).sort().reverse();
+    var dies = diesGruix(E.gz);
     if (!E.gd || dies.indexOf(E.gd) < 0) { E.gd = dies[0]; }
     if (E.gd2 && (dies.indexOf(E.gd2) < 0 || E.gd2 === E.gd)) { E.gd2 = null; }   // el mateix dia dues vegades no compara res
     $('g-dia').innerHTML = dies.map(function (d) { return '<option value="' + d + '">' + dataLlarga(d) + '</option>'; }).join('');
@@ -1441,7 +1456,7 @@
   Promise.all([dadesNeu.resum(), dadesNeu.serie(),
     carrega('dades/swe_alta.json').catch(function () { return null; }), carrega('dades/validacio.json').catch(function () { return null; }),
     carrega('dades/actual.json').catch(function () { return null; })]).then(function (r) {
-    D.resum = r[0]; D.serie = r[1]; D.alta = r[2] && r[2].temporades && Object.keys(r[2].temporades).length ? r[2] : null; D.valid = r[3];
+    D.resum = r[0]; D.serie = r[1]; D.alta = r[2] && r[2].temporades && Object.keys(r[2].temporades).length ? r[2] : null; D.valid = r[3]; D.actual = r[4];
     zones = (D.serie.zones || D.resum.zones).map(netejaNom);
     // La imatge de l'est, només amb les seves zones: en el total no hi compta (com a la portada)
     var est = r[4] && r[4].est, uS = D.serie.dies[D.serie.dies.length - 1];

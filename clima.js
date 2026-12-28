@@ -7,7 +7,7 @@
   var ORIENT = [['N', '#4429e0'], ['E', '#3ea368'], ['S', '#e0292f'], ['O', '#e9850c']];
   function colorOr(o) { return o[0] === 'N' && fosc() ? '#784de6' : o[1]; }   // el lila fosc no es veu sobre el fons fosc
   var NOMS_BONS = { 'Ribagor�ana': 'Ribagorçana', 'Puigpedr�s': 'Puigpedrós', 'Cad�': 'Cadí', 'Moixer�': 'Moixeró' };
-  var resum, esperaS2 = true, esperaAlta = true, serieS2 = null, alta = null, temporades = {}, grafics = {}, orientActives = {}, metrica = 'dies_neu';
+  var resum, esperaS2 = true, esperaAlta = true, serieS2 = null, actS2 = null, alta = null, temporades = {}, grafics = {}, orientActives = {}, metrica = 'dies_neu';
   var ordre = { col: 'dies_neu', desc: true }, desaTria = null;
 
   // ---------- utilitats
@@ -242,7 +242,12 @@
     pintaXipsMetrica();
     pintaXips();
     pinta();
-    dadesNeu.serie().then(function (s) { serieS2 = s && s.dies ? s : null; }).catch(function () {}).then(function () {
+    // Amb el dia de la imatge de l'est (actual.est) per a les seves zones, com la portada i Hidrologia: la mateixa xifra i la mateixa data
+    Promise.all([dadesNeu.serie(), carrega('dades/actual.json').catch(function () { return null; })]).then(function (x) {
+      var s = x[0], est = x[1] && x[1].est; actS2 = x[1];
+      serieS2 = s && s.dies ? s : null;
+      if (est && est.zones && serieS2 && serieS2.dies.length && est.data > serieS2.dies[serieS2.dies.length - 1].data) { serieS2.dies.push({ data: est.data, zones: est.zones }); }
+    }).catch(function () {}).then(function () {
       esperaS2 = false; pintaTemporada(); pintaNotaS2(selZ.value);
       if (metrica === 'sup_max_km2') { pintaHistoria(selZ.value, Number(selT.value)); }      // hi va la mateixa nota
     });
@@ -305,12 +310,20 @@
     if (!pinta.fet) { pinta.fet = true; historia(); historia = function () {}; }
     passosAnys([historia, function () { pintaRanquing(zona, a); }]);
   }
+  // L'avís «Dada del…» segueix la imatge de la zona triada, com a Hidrologia i a la portada (comu.js llegeix dataVista i zonaAvis)
+  function pintaAvis(zona) {
+    if (!actS2 || !actS2.data || !window.avisDada || !window.vistaZona) { return; }
+    var est = actS2.est;
+    window.dataVista = window.vistaZona(actS2, zona).data; window.zonaAvis = !!est && zona !== ZONA_TOTA;
+    [].forEach.call(document.querySelectorAll('[data-avis-dada]'), function (el) { window.avisDada(el, window.dataVista, window.zonaAvis ? 'zona' : est && est.data); });
+  }
   // Només els blocs de la temporada triada: són els que canvien quan arriben Sentinel-2 i l'aigua a la neu
   function pintaTemporada() {
     // Els indicadors també: el seu eix depèn de l'última dada de la temporada (ultimaDada), que no se sap fins que es baixa
     var indicadors = function () { if (ind) { pintaInd(); } };
     if (typeof Chart === 'undefined' || !resum) { return; }
     var a = Number(selT.value), zona = selZ.value;
+    pintaAvis(zona);
     var peticio = temporada(a), cont = document.getElementById('contingut'), meu = pintaTemporada.n = (pintaTemporada.n || 0) + 1;
     // Mentre es baixa una altra temporada, el que es veu encara és de l'anterior: s'esvaeix
     var rellotge = setTimeout(function () { if (meu === pintaTemporada.n) { cont.classList.add('espera-temporada'); } }, 250);
@@ -392,6 +405,12 @@
       // Estimació BETA (Sentinel-2 + estacions): la mateixa xifra i el mateix arrodoniment que Hidrologia
       document.getElementById('k-swe').innerHTML = (aa.hm3 <= 0 ? '0' : aa.hm3 < 0.5 ? '&lt; 1' : '≈\u00a0' + fmtAprox(aa.hm3)) + '<span class="unitat">hm³</span>';
       document.getElementById('k-swe-d').textContent = 'Estimació BETA (Sentinel-2 + estacions), ' + dataCurta(aa.data) + ' · només l\'ordre de magnitud';
+      // Si la imatge de la zona (o la de l'est) és més nova que l'estimació, es diu: «66 km² de neu» i «0 hm³» no es contradiuen
+      var nv = window.notaEst && window.notaEst(actS2), dv = zona === ZONA_TOTA ? nv && nv.data : s2 && s2.data;
+      if (dv && dv > aa.data) {
+        var av = document.createElement('span'); av.textContent = 'anterior a la imatge ' + (zona === ZONA_TOTA ? 'de l\'est ' : '') + dEl('del', dataCurta(dv));
+        document.getElementById('k-swe-d').appendChild(document.createTextNode(' · ')); document.getElementById('k-swe-d').appendChild(av);
+      }
     } else if (enCurs && esperaAlta) {
       document.getElementById('k-swe').textContent = '–'; document.getElementById('k-swe-d').textContent = 'Carregant…';
     } else if (enCurs && iw >= 0) {
