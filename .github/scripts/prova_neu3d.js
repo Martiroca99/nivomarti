@@ -116,6 +116,13 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
   const i0 = s.indexOf('function interval('), interval = vm.runInNewContext("const dataCat = (d) => ({ a: '15 des.', b: '25 des.', c: '3 gen.' })[d];\n" + s.slice(i0, s.indexOf('\n', i0)) + '\ninterval');
   assert.deepStrictEqual([interval('a', 'a'), interval('a', 'b'), interval('b', 'c')], ['15 des.', '15–25 des.', '25 des. – 3 gen.']); }
 
+// A Safari, les peces mig transparents arriben a la targeta gràfica sense premultiplicar: la neu a clapes hi sortia com a neu sencera
+{ const fals = { getContext: () => ({ putImageData: (d) => { fals.d = d; } }), transferToImageBitmap: () => fals.d }; cx.fals = fals;
+  const surt = (premul) => [...vm.runInContext("PREMUL = " + premul + "; { const q = new ImageData(2, 1); q.data.set([240, 245, 252, 150, 255, 255, 255, 255]); imatgeDe(fals, q); }", cx).data];
+  assert.deepStrictEqual(surt(false), [240, 245, 252, 150, 255, 255, 255, 255]); assert.deepStrictEqual(surt(true), [141, 144, 148, 150, 255, 255, 255, 255]); vm.runInContext('PREMUL = false', cx);
+  const pf = s.slice(s.indexOf('function premulCal('), s.indexOf('function rotulsSencers(')), gl = (v) => new Proxy({}, { get: (_, k) => (k === 'readPixels' ? (...a) => a[6].set([v, v, v, 128]) : () => 1) });
+  const pc = vm.runInNewContext(pf + 'premulCal', { OffscreenCanvas: class { getContext() { return { putImageData() {} }; } transferToImageBitmap() { return { close() {} }; } }, ImageData, Uint8Array, Uint8ClampedArray });
+  assert.strictEqual(pc(gl(255)), true); assert.strictEqual(pc(gl(128)), false); assert.strictEqual(pc(null), false); }
 // Les capes buides (ruta sense obrir, vel de la llum al migdia) han d'estar amagades: si no, cada fotograma en calcula les peces, i al mòbil es nota
 for (const id of ['llum', 'ruta-vora', 'ruta', 'ruta-punts']) { assert(new RegExp("\\{ id: '" + id + "', type[^\\n]*visibility: 'none'").test(s), id + ': ha de començar amagada'); }
 assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mostraCapa('ruta-punts', fs.length > 0)") && s.includes("['ruta-vora', 'ruta'].forEach((id) => mostraCapa(id, true))"));

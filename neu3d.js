@@ -516,6 +516,7 @@ function creaMapa(inici) {
     maxBounds: [[vora(0, 1, Math.min) - 0.6, vora(0, 0, Math.min) - 0.4], [vora(1, 1, Math.max) + 0.6, vora(1, 0, Math.max) + 0.4]],
     attributionControl: { compact: true }, locale: ML[LANG] || {}, fadeDuration: 300, pixelRatio: resolucio.quiet
   });
+  if (premulCal(mapa.painter.context.gl)) { avisaTots({ ...configura, premul: true }); }   // abans de demanar cap peça
   rotulsSencers(mapa.painter.context.gl); posaAire(mapa.painter.context.gl);
   // Cada peça de noms de cims guarda la seva imatge amb tots els rètols (fins a 50 MB): fora de la vista, només les sis últimes
   mapa.on('style.load', () => { triaPeces(); const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 6; } });
@@ -675,6 +676,18 @@ function zonesLliures() {
 // rètol si la carena és poc més a prop que el cim. Ara surt o no surt. Es canvia una línia del seu programa de la targeta gràfica: no costa res.
 // I es mira uns 6 píxels per sobre del punt, no 3: un cim esmolat es tapava ell mateix, perquè el punt cau un pèl darrere de l'aresta
 const TRASPUA = 'return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;', NO_TRASPUA = 'return smoothstep(0.3,0.5,(d+depthOpacity(frag+vec3(0.0,0.022,0.0)))/2.0);';
+// Les peces de neu arriben a la targeta gràfica amb els colors multiplicats per l'opacitat? A Safari, no (imatgeDe, a neu3d-tesseles.js).
+// Es prova amb un píxel blanc mig transparent: n'ha de sortir la meitat
+function premulCal(gl) {
+  try {
+    const c = new OffscreenCanvas(1, 1); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray([255, 255, 255, 128]), 1, 1), 0, 0);
+    const im = c.transferToImageBitmap(), t = gl.createTexture(), f = gl.createFramebuffer(), p = new Uint8Array(4);
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, null); gl.deleteFramebuffer(f); gl.deleteTexture(t); im.close();
+    return p[3] > 100 && p[3] < 156 && p[0] > 200;
+  } catch (e) { return false; }
+}
 function rotulsSencers(gl) {
   const posa = gl.shaderSource;
   gl.shaderSource = function (o, codi) { return posa.call(this, o, codi.replace(TRASPUA, NO_TRASPUA)); };

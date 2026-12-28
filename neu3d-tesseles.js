@@ -270,6 +270,15 @@ function fotoPropia(nom, z, x, y) {
 const ortoICGC = (z, x, y) => baixa(ORTO.replace('{z}', z).replace('{x}', x).replace('{y}', y)).then((b) => createImageBitmap(b));
 // Mitjana de lluminositat de cada cel·la de 28 m d'una peça de zoom 14 de l'ortofoto (64 × 64). Surt sempre d'aquí, sigui quin sigui el zoom, i es
 // llegeix a través de les vores: calculada dins de cada peça, de prop s'hi veien quadrats de fins a un 19 % més clars o més foscos
+// A Safari, la targeta gràfica rep aquestes imatges sense multiplicar els colors per l'opacitat, i la neu a clapes (mig transparent) es veia blanca
+// del tot, com la neu sencera. La pàgina ho comprova (premulCal, a neu3d.js) i llavors es multipliquen aquí. createImageBitmap també ho
+// arreglava, però al WebKit hi sortien peces de soroll i peces d'un altre lloc
+let PREMUL = false;
+function imatgeDe(c, d) {
+  if (PREMUL) { const p = d.data; for (let k = 0; k < p.length; k += 4) { const a = p[k + 3]; if (a && a < 255) { p[k] = p[k] * a / 255; p[k + 1] = p[k + 1] * a / 255; p[k + 2] = p[k + 2] * a / 255; } } }
+  c.getContext('2d').putImageData(d, 0, 0);
+  return c.transferToImageBitmap();
+}
 const graelles = new Map();
 function graella(x, y) {
   const k = x + '/' + y; let g = graelles.get(k);
@@ -312,8 +321,7 @@ async function tesselaFina(url) {
       o[q * 4] *= s; o[q * 4 + 1] *= s; o[q * 4 + 2] *= s;
     }
   }
-  cx.putImageData(R, 0, 0);
-  return { bm: c.transferToImageBitmap() };
+  return { bm: imatgeDe(c, R) };
 }
 async function tesselaNeu(url) {
   const m = url.match(/^neu:\/\/([^/]+)\/([a-z]+)\d*(?:@(-?[\d.]+),(-?[\d.]+))?\/(\d+)\/(\d+)\/(\d+)/);
@@ -321,7 +329,7 @@ async function tesselaNeu(url) {
   const LL = m && m[3] != null ? llumHora(Number(m[3]), Number(m[4])) : LLUM_FIXA;
   const z = m ? Number(m[5]) : 0, T = T_NEU;
   const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
-  let faltaGra = false, faltaNeu = false;   // faltaNeu: alguna peça no s'ha pogut baixar, i allà «sense neu» no vol dir res
+  let fets = null, faltaGra = false, faltaNeu = false;   // faltaNeu: alguna peça no s'ha pogut baixar, i allà «sense neu» no vol dir res
   if (capa) {
     const x = Number(m[6]), y = Number(m[7]), n = Math.pow(2, z);
     const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180;
@@ -385,10 +393,10 @@ async function tesselaNeu(url) {
           px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = c3 * cob;
         }
       }
-      cx.putImageData(d, 0, 0);
+      fets = d;
     }
   }
-  return { bm: c.transferToImageBitmap(), faltaGra, faltaNeu };
+  return { bm: fets ? imatgeDe(c, fets) : c.transferToImageBitmap(), faltaGra, faltaNeu };
 }
 
 // ---------- Relleu ----------
@@ -580,7 +588,7 @@ function oblida(clau) {
 
 self.onmessage = async (e) => {
   const d = e.data;
-  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; ESPERA = d.espera || 0; return; }
+  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; ESPERA = d.espera || 0; PREMUL = !!d.premul; return; }
   if (d.tipus === 'perfil') {
     try { self.postMessage({ id: d.id, perfil: await perfil(d.punts, d.clau) }); } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
     return;
