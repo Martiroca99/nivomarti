@@ -234,11 +234,11 @@
     try { history.replaceState(null, '', z === TOT ? location.pathname : '#zona=' + encodeURIComponent(z)); } catch (e) {}
     pintaTot();
   }
-  // L'avís «Dada del…» segueix la imatge de la zona triada, com a la portada (comu.js llegeix dataVista)
+  // L'avís «Dada del…» segueix la imatge de la zona triada, com a la portada (comu.js llegeix dataVista i zonaAvis)
   function pintaAvis() {
     if (!E.act || !E.act.data || !window.avisDada || !window.vistaZona) { return; }
-    window.dataVista = window.vistaZona(E.act, E.zona).data;
-    [].forEach.call(document.querySelectorAll('[data-avis-dada]'), function (el) { window.avisDada(el, window.dataVista, !!E.act.est && E.zona === TOT); });
+    window.dataVista = window.vistaZona(E.act, E.zona).data; window.zonaAvis = !!E.act.est && E.zona !== TOT;
+    [].forEach.call(document.querySelectorAll('[data-avis-dada]'), function (el) { window.avisDada(el, window.dataVista, window.zonaAvis ? 'zona' : E.act.est && E.act.est.data); });
   }
   function pintaTot() { pintaAvis(); pintaReserva(); pintaAlta(); pintaTemporada(); pintaConques(); pintaHistoric(); }
   function pintaTemporada() {
@@ -282,6 +282,8 @@
   function fmtV(v) { return '≈\u00a0' + fmtAprox(v); }   // ordre de magnitud, la mateixa regla que la targeta de dalt (fmtAprox)
   function fmtZ(v) { return v < 0.5 ? '< 1' : '≈\u00a0' + fmtAprox(v); }   // volum d'una zona (BETA): també només l'ordre de magnitud
   function diaMes(iso) { var d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
+  // Amb tot el Pirineu, l'estimació de l'aigua pot ser anterior a la imatge de l'est (actual.est): es diu amb la data
+  function anteriorEst(dia) { var n = window.notaEst && window.notaEst(E.act); return n && n.data > dia ? 'anterior a la imatge de l\'est ' + dEl('del', diaMes(n.data)) : ''; }
   function pintaReserva() {
     temporada(E.actual).then(function (t) {
       var s = estat(t, E.zona), a = ultimAlta(E.actual), s2 = araS2(E.zona), hm3 = 0, q = '';
@@ -300,6 +302,11 @@
         if (abans) {
           var pr = document.createElement('span'); pr.textContent = 'Estimació anterior a la imatge ' + dEl('del', diaMes(s2.data)) + ': els canvis de després no hi surten';
           $('k-alta-d').appendChild(document.createTextNode(' · ')); $('k-alta-d').appendChild(pr);
+        }
+        var ne = E.zona === TOT && anteriorEst(a.d);
+        if (ne) {
+          var pe = document.createElement('span'); pe.textContent = ne;
+          $('k-alta-d').appendChild(document.createTextNode(' · ')); $('k-alta-d').appendChild(pe);
         }
         q = hm3 <= 0 ? (abans ? 'La setmana ' + dEl('del', diaMes(a.d)) + ', pràcticament no hi havia aigua guardada a la neu.' : 'Pràcticament no hi ha aigua guardada a la neu.') : hm3 < 0.5 ? 'La neu guarda menys d\'1\u00a0hm³ d\'aigua (estimació BETA).' : 'La neu guarda de l\'ordre de ' + fmtAprox(hm3) + '\u00a0hm³ d\'aigua (estimació BETA).';
       } else if (s) {
@@ -494,6 +501,8 @@
       var em = estat(t, TOT), ub = ultimAlta(E.actual, TOT);
       $('n-mapa').textContent = em ? 'Model ERA5-Land, ' + em.data.getDate() + ' ' + MESOS[em.data.getMonth()] + ' ' + em.data.getFullYear() : '';
       $('n-barres').textContent = ub ? 'Millor estimació, setmana ' + dEl('del', diaMes(ub.d)) : '';
+      var nb = ub && anteriorEst(ub.d);
+      if (nb) { var sb = document.createElement('span'); sb.textContent = nb; $('n-barres').appendChild(document.createTextNode(' · ')); $('n-barres').appendChild(sb); }
       // Les conclusions del mapa i de les barres: les mateixes xifres que hi ha pintades
       var amb = f.filter(function (r) { return r.pc != null; }), baix = amb.filter(function (r) { return r.pc < 75; }).length, alt = amb.filter(function (r) { return r.pc >= 125; }).length;
       conclusio('f-mapa', !amb.length ? ['Per aquestes dates hi sol haver massa poca neu per comparar les zones.'] : [

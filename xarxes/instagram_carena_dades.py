@@ -43,14 +43,14 @@ def barres_llista(d, files, y, pas):
     return y
 
 
-def quan(D):
-    return 'Imatge Sentinel-2 del %s' % I.dllarga(D.img, False)
+def quan(D, data=None):
+    return 'Imatge Sentinel-2 ' + I.nota_est.del_dia(data or D.img, 'ca')
 
 
 # ---------------------------------------------------------------- stories
 def story_bon_dia(D, out):
     z, p = D.z[I.TOT], D.z[I.TOT].get('posicio')
-    y0 = 840
+    y0 = 880 if D.nota else 840                      # la nota de les zones amb una imatge més nova fa una línia més
     h = H - y0
     m = C.to_mapa(D.rgb())
     f = m.crop((60, 60, 60 + round(1500 * W / h), 1560)).resize((W, h), Image.LANCZOS)
@@ -65,6 +65,8 @@ def story_bon_dia(D, out):
     s = quan(D) + '.'
     if p:
         s = 'Lloc %d de %d temporades, de més a menys neu, per aquestes dates. ' % (p['lloc'], p['de']) + s
+    if D.nota:
+        s += ' ' + D.nota
     I.paragraf(d, MARGE, y + 6, s, cos(30), AMPLE, DIA[2], 42)
     return F.desa(im, out, 'story1_bon_dia.jpg')
 
@@ -74,7 +76,9 @@ TERRA = (44, 38, 35)                                 # terra sense imatge: fora 
 
 def enquadra(D, zona, w, h, dalt, marge=1.14):
     """La zona sencera, amb el contorn, en una imatge w x h. Els primers «dalt» píxels queden darrere de la carena: la zona va a sota."""
-    m, an = C.to_mapa(D.rgb()), D.anells(zona)
+    m, an = D.rgb_zona(zona), D.anells(zona)
+    if m is D.rgb():
+        m = C.to_mapa(m)
     P = [[D.xy(la, lo, *m.size) for lo, la in a] for a in an]
     xs, ys = [q[0] for a in P for q in a], [q[1] for a in P for q in a]
     k = max((max(xs) - min(xs)) * marge / w, (max(ys) - min(ys)) * marge / (h - dalt), .8)
@@ -100,7 +104,7 @@ def enquadra(D, zona, w, h, dalt, marge=1.14):
 
 
 def story_zona(D, out, zona):
-    z, y0 = D.z[zona], 790
+    z, dia, y0 = D.ultima[zona], D.dia_zona(zona), 790
     im, d = lamina(DIA, enquadra(D, zona, W, H - y0, 130), H, y0, 130)
     signa(d, DIA, Y1)
     titol(d, MARGE, 236, [I.CURT[zona]], 170, TINTA)
@@ -111,13 +115,13 @@ def story_zona(D, out, zona):
     L = []
     if z.get('cota'):
         L.append('Neu contínua cap als %s m.' % I.num(int(z['cota'] / 50 + .5) * 50))
-    hab = (D.cronica.get('zones') or {}).get(zona, {}).get('hab') if D.cronica.get('imatge') == D.img else None
+    hab = (D.cronica.get('zones') or {}).get(zona, {}).get('hab') if D.cronica.get('imatge') == dia else None
     if hab is not None:
         L.append('És %s de la neu habitual per aquestes dates.' % ('el %d %%' % hab if hab >= 1 else "menys de l'1 %"))
-    cims = sorted([v for v in D.llocs['cims'].values() if v['zona'] == zona and v['pct'] is not None], key=lambda v: -v['pct'])[:3]
+    cims = sorted([v for v in D.llocs['cims'].values() if v['zona'] == zona and v['data'] == dia and v['pct'] is not None], key=lambda v: -v['pct'])[:3]
     if len(cims) == 3:
         L.append('Els cims més nevats: %s, %s i %s.' % tuple(v['nom'] for v in cims))
-    I.paragraf(d, MARGE, 596, ' '.join(L + [quan(D) + '.']), cos(32), AMPLE, DIA[2], 44)
+    I.paragraf(d, MARGE, 596, ' '.join(L + [quan(D, dia) + '.']), cos(32), AMPLE, DIA[2], 44)
     return F.desa(im, out, 'story2_zona_del_dia.jpg')
 
 
@@ -130,25 +134,31 @@ def story_llista(out, nom, linia, files, nota):
     return F.desa(im, out, nom)
 
 
-def primers(vs, nom, n=12):
-    return [(nom(v), v['pct']) for v in sorted((v for v in vs if v['pct'] is not None), key=lambda v: -v['pct'])[:n]]
+def primers(vs, n=12):
+    return sorted((v for v in vs if v['pct'] is not None), key=lambda v: -v['pct'])[:n]
+
+
+def files(vs, nom=lambda v: v['nom']):
+    return [(nom(v), v['pct']) for v in vs]
 
 
 def story_estacions(D, out):
-    return story_llista(out, 'story3_estacions.jpg', 'Quines pistes tenen neu?', primers(D.llocs['estacions'].values(), lambda v: v['nom']),
-                        "Part de les pistes de cada estació amb neu. %s, sobre el traçat d'OpenStreetMap. Estimació BETA." % quan(D))
+    vs = primers(D.llocs['estacions'].values())
+    return story_llista(out, 'story3_estacions.jpg', 'Quines pistes tenen neu?', files(vs),
+                        "Part de les pistes amb neu, sobre el traçat d'OpenStreetMap. Estimació BETA. %s." % I.peu_dates(vs, 'estació'))
 
 
 def story_rutes(D, out):
-    return story_llista(out, 'story3_rutes.jpg', 'Les rutes més nevades', primers(D.llocs['rutes'].values(), lambda v: v['nom']),
+    vs = primers(D.llocs['rutes'].values())
+    return story_llista(out, 'story3_rutes.jpg', 'Les rutes més nevades', files(vs),
                         "Part del recorregut amb neu. %s. Traçats aproximats: consulta sempre el butlletí de perill d'allaus (BPA) de l'ICGC."
-                        % quan(D))
+                        % I.peu_dates(vs, 'ruta'))
 
 
 def story_cims(D, out):
-    return story_llista(out, 'story6_cims.jpg', 'Els cims més nevats',
-                        primers(D.llocs['cims'].values(), lambda v: '%s, %s m' % (v['nom'], I.num(v['alt']))),
-                        'Part del voltant de cada cim amb neu. %s. Cada cim té la seva fitxa al web.' % quan(D))
+    vs = primers(D.llocs['cims'].values())
+    return story_llista(out, 'story6_cims.jpg', 'Els cims més nevats', files(vs, lambda v: '%s, %s m' % (v['nom'], I.num(v['alt']))),
+                        'Part del voltant de cada cim amb neu. %s. Cada cim té la seva fitxa al web.' % I.peu_dates(vs, 'cim'))
 
 
 ESTAT = {'n': (NEU, 'neu'), 'c': ((196, 208, 224), 'clapes'), 's': ((112, 100, 92), 'sense neu')}
@@ -203,7 +213,7 @@ def story_ruta(D, out, rid, h=H, terra=1340, y1=Y1, desa=None, quin=''):
     if l.get('calca'):
         d.text((MARGE, y), 'Neu contínua a partir dels %s m' % I.num(l['calca']['alt']), font=T(54, 700), fill=NEU)
         y += 74
-    I.paragraf(d, MARGE, y, "%s. Traçat aproximat: no substitueix el mapa ni el butlletí de perill d'allaus (BPA) de l'ICGC." % quan(D),
+    I.paragraf(d, MARGE, y, "%s. Traçat aproximat: no substitueix el mapa ni el butlletí de perill d'allaus (BPA) de l'ICGC." % quan(D, l['data']),
                cos(28), AMPLE, NIT[2], 40)
     return desa(im) if desa else F.desa(im, out, 'story4_ruta_del_dia.jpg')
 
@@ -408,9 +418,9 @@ def reel_mateix_dia(D, cami):
             hg = 190 * P[j][1] / mx * (V.ease(u / .4) if j == i else 1)
             x = MARGE + j * ample
             d.rectangle((x, base - max(4, hg), x + ample - 8, base), fill=NEU if j == i else (74, 112, 176))
-            d.text((x + (ample - 8) / 2, base + 12), 'ara' if j == len(P) - 1 else P[j][0][2:], font=T(34, 650),
+            d.text((x + (ample - 8) / 2, base + 12), (I.temporada(D.img) if j == len(P) - 1 else P[j][0])[2:], font=T(34, 650),
                    fill=NEU if j == i else NIT[2], anchor='ma')
-        cel = K(i, xifra(P[i][0] + (', a ' + ep if i < len(P) - 1 else ''), P[i][1], 'de neu al Pirineu català, segons Sentinel-2'))
+        cel = K(i, xifra(P[i][0] + (', a ' + ep if i < len(P) - 1 else ', ' + V.el(D.img, False)), P[i][1], 'de neu al Pirineu català, segons Sentinel-2'))
         return K.posa(im, cel)
     seg = round(1.5 * FPS)
     for i in range(len(P)):

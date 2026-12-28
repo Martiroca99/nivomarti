@@ -369,7 +369,10 @@ def fila_zones(X, camp, unitat):
 
 def prou_vist(X):
     """La imatge clara encara explica la neu d'ara: és recent i, des d'aquell dia, el gruix no ha canviat gaire enlloc.
-    Després d'una nevada, dir que és l'hivern amb menys neu seria enganyós encara que hi posem la data."""
+    Després d'una nevada, dir que és l'hivern amb menys neu seria enganyós encara que hi posem la data. I si alguna zona ja té una
+    imatge més nova, la del total no val ni per comparar zones ni per dir com va l'hivern."""
+    if X.D.est:
+        return False
     dies = (dt.date.fromisoformat(X.fi[:10]) - dt.date.fromisoformat(X.D.img)).days
     if dies > 16:
         return False
@@ -382,7 +385,7 @@ def h_imatge(X):
     D = X.D
     S = [w for w in D.tl['temporades'][max(D.tl['temporades'])] if V.compta(w) and w['d'] < D.img]
     edat = (dt.date.fromisoformat(X.dia) - dt.date.fromisoformat(D.img)).days
-    if edat > 3 or not S or D.z[I.TOT].get('visible', 0) < 90:
+    if edat > 3 or D.est or not S or D.z[I.TOT].get('visible', 0) < 90:
         return None
     ant = max(S, key=lambda w: w['d'])
     km, k0 = D.z[I.TOT]['km2'], round(ant['neu_ha'] / 100)
@@ -514,7 +517,7 @@ def h_dues_fotos(X):
          esc_mapa(X, bloc(xifra=[0, X.D.z[I.TOT]['km2'], 'km²'], sub="de neu a l'última imatge clara\ndel Sentinel-2, %s" % V.el(X.D.img, False), nota='El Sentinel-2 hi veu més detall i és el que fem servir\nper mesurar la superfície'), 6), tanca(X)]
     peu = ['El mateix Pirineu, %s: la segona foto, amb %s neu.' % (dues_dates(a, b), 'més' if mes else 'menys'),
            'Són fotos en color real. Els dies de núvols, el blanc que es veu entremig no sempre és neu.',
-           "Quina vall has mirat primer?", FONT_FOTO + ' ' + FONT_S2 % V.del_(X.D.img)]
+           "Quina vall has mirat primer?", (FONT_FOTO + ' ' + FONT_S2 % V.del_(X.D.img) + ' ' + X.D.nota).strip()]
     return 50 + min(25, dif), 'dues_fotos', s, [], 0, peu, ('abansiara', '#catalunya')
 
 

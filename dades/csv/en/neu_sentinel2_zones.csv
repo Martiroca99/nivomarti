@@ -40,6 +40,7 @@
 # Notes: Aspect snow lines carry no r2; their flag only says why they are empty (ok = computed).
 # Notes: Area derived from the same data (median of neu_estimada_ha / nevat_pct); it varies by a few tenths each day with the image edges.
 # Notes: The same area is 3,746 km² with Sentinel-2 and 3,716.3 km² with MODIS: the difference comes mainly from the pixel size (30 m or 500 m) along the zone edges.
+# Notes: Only images of the whole area are listed here. Some zones already have a newer one (perafita 2026-12-24, cadi 2026-12-24, ter 2026-12-24, prepirineu 2026-12-24): their figures are in the "est" block of https://laneuenxifres.cat/dades/actual.json.
 # Empty cell = no data.
 data,zona_id,zona,visible_pct,neu_observada_ha,neu_estimada_ha,nevat_pct,sense_dades_pct,qualitat,cota_neu_m,cota_flag,r2,cota_N_m,cota_N_flag,cota_E_m,cota_E_flag,cota_S_m,cota_S_flag,cota_O_m,cota_O_flag
 2017-11-07,tot,Tota l'àrea,100,163399,163417,43.6,0.1,A,1906,ok,1.0,1875,ok,1952,ok,1932,ok,1881,ok

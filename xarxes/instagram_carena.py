@@ -178,6 +178,8 @@ def post_neu(D, out):
     s = 'Sentinel-2, %s.' % I.dllarga(D.img)
     if p:
         s = 'Lloc %d de %d temporades, de més a menys neu, per aquestes dates. ' % (p['lloc'], p['de']) + s
+    if D.nota:
+        s += ' ' + D.nota
     I.paragraf(d, MARGE, 446, s, cos(32), W - 2 * MARGE, DIA[2], 44)
     return F.desa(im, out, 'post1_neu_avui.jpg')
 

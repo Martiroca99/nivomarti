@@ -155,7 +155,8 @@
     var dl = el('dl', 'or-dl');
     if (clau !== 'gruix') { fila(dl, T.zona, zonaTriada()); }
     if (s2 && a) {
-      fila(dl, T.data, dataLlarga(a.data));
+      var nota = window.notaEst && zonaClau() === 'Tota l\'àrea' ? window.notaEst(a) : null;
+      fila(dl, T.data, dataLlarga(a.data) + (nota ? ' · ' + nota.curta : ''));
       if (!a.base && a.mapa && a.mapa.data && a.mapa.data !== a.data) { fila(dl, '', dies11(T.antiga.replace('{a}', dataLlarga(a.data)).replace('{b}', dataLlarga(a.mapa.data)))); }
       if (clau === 'data' || clau === 'sup') { fila(dl, T.vis, parts('e-vis')); }
     }

@@ -21,10 +21,12 @@ import subprocess
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ARREL, 'xarxes'))
+sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+import nota_est  # noqa: E402
 import silueta  # noqa: E402
 import instagram_revisio as R  # noqa: E402  (registra cada text dibuixat per revisar-lo)
 
@@ -278,6 +280,29 @@ def noms_propis(D):
     return set(R.paraules(' '.join(t)))
 
 
+# ---------------------------------------------------------------- l'última imatge de cada lloc
+def ultims(L):
+    """llocs.json amb cada cim, estació, refugi i ruta tal com surt a la seva última imatge, i la data d'aquesta imatge a «data»."""
+    e = L.get('est') or {}
+    for g in ('cims', 'estacions', 'refugis', 'rutes'):
+        nous = e.get(g) or {} if e.get('data', '') > L['data'] else {}
+        for k, v in (L.get(g) or {}).items():
+            v['data'] = L['data']
+            if k in nous:
+                v.update(nous[k], data=nous[k].get('data') or e['data'])
+    return L
+
+
+def peu_dates(vs, que):
+    """El peu d'una llista: «Imatge Sentinel-2 del 15 de desembre» o, si els llocs que hi surten no són tots del mateix dia,
+    «Cada cim, a la seva última imatge Sentinel-2: 15 o 24 de desembre»."""
+    ds = sorted({v['data'] for v in vs})
+    if len(ds) == 1:
+        return 'Imatge Sentinel-2 ' + nota_est.del_dia(ds[0], 'ca')
+    t = [dllarga(d, False) if i + 1 == len(ds) or d[:7] != ds[i + 1][:7] else str(int(d[8:10])) for i, d in enumerate(ds)]
+    return 'Cada %s, a la seva última imatge Sentinel-2: %s o %s' % (que, ', '.join(t[:-1]), t[-1])
+
+
 # ---------------------------------------------------------------- mapes
 def my(lat):
     return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
@@ -289,8 +314,11 @@ class Dades:
         self.n = dt.date.fromisoformat(dia).toordinal()
         self.avui = J('dades/avui.json')
         self.img = self.avui['data']
-        self.z = self.avui['zones']
-        self.llocs = J('dades/llocs.json')
+        self.z = self.avui['zones']             # tot de la mateixa data (img): l'únic que es pot comparar entre zones o amb el total
+        self.est = nota_est.zones(self.avui)    # zones amb una imatge més nova
+        self.ultima = {**self.z, **self.est}    # una zona sola: la seva última imatge, amb la data de dia_zona()
+        self.nota = (nota_est.nota(self.avui) or {}).get('frase', '')       # la frase que acompanya qualsevol total
+        self.llocs = ultims(J('dades/llocs.json'))
         self.tl = J('dades/timelapse/index.json')
         self.lim = self.tl['limits']
         self.rutes = {r['id']: r for r in J('dades/rutes/rutes.json')['rutes']}
@@ -299,8 +327,12 @@ class Dades:
         cr = J('dades/croniques/index.json')
         self.cronica = J('dades/croniques/%s.json' % cr[0]['data'])['xifres'] if cr else {}
         self.xema = json.load(open(xema, encoding='utf-8')) if xema and os.path.exists(xema) else None
-        self._rgb = self._fons = self._buit = None
+        self._rgb = self._fons = self._buit = self._fons_est = None
         self.nova = (dt.date.fromisoformat(dia) - dt.date.fromisoformat(self.img)).days <= 1
+
+    def dia_zona(self, zona):
+        """La data de la imatge de self.ultima[zona]."""
+        return nota_est.dia(self.avui, zona)
 
     def etiqueta(self):
         """«avui» només si la imatge és d'avui (la regla del web)."""
@@ -311,13 +343,35 @@ class Dades:
             self._rgb = ImageEnhance.Contrast(Image.open(os.path.join(ARREL, 'dades/mapa_rgb.jpg')).convert('RGB')).enhance(1.08)
         return self._rgb
 
+    def rgb_zona(self, zona):
+        """El mapa per ensenyar una zona amb les seves xifres. Amb una imatge més nova només n'hi ha la neu (dades/est), no pas la foto
+        en color: es pinta sobre el relleu, perquè la foto de l'altra data no ensenyi una neu que no és la que diu la xifra."""
+        if zona not in self.est:
+            return self.rgb()
+        if self._fons_est is None:
+            b = Image.open(os.path.join(ARREL, 'dades/timelapse/fons_hd.jpg')).convert('RGB').resize(self.rgb().size, Image.LANCZOS)
+            a = Image.open(os.path.join(ARREL, 'dades/est/mapa_neu_capa_blanc.webp')).convert('RGBA').resize(b.size, Image.LANCZOS).getchannel('A')
+            m = Image.new('L', b.size, 0)           # les altres zones són d'un altre dia: queden fosques, com el que és fora de l'àmbit
+            for z in self.est:
+                for r in self.anells(z):
+                    ImageDraw.Draw(m).polygon([self.xy(la, lo, *b.size) for lo, la in r], fill=255)
+            for z in set(CURT) - set(self.est):
+                for r in self.anells(z):
+                    q = [self.xy(la, lo, *b.size) for lo, la in r]
+                    t = Image.new('L', b.size, 0)
+                    ImageDraw.Draw(t).polygon(q, fill=255)
+                    b.paste(ImageEnhance.Brightness(b).enhance(.5), (0, 0), t)
+            b.paste(Image.new('RGB', b.size, (238, 245, 255)), (0, 0), ImageChops.multiply(a.point(lambda v: int(v * .96)), m))
+            self._fons_est = b
+        return self._fons_est
+
     def xy(self, lat, lon, W, H):
         (s, w), (n, e) = self.lim
         return (lon - w) / (e - w) * W, (my(n) - my(lat)) / (my(n) - my(s)) * H
 
-    def retall(self, lat, lon, w, h, contorn=None, on=(.5, .5)):
+    def retall(self, lat, lon, w, h, contorn=None, on=(.5, .5), mapa=None):
         """Retall a mida real (sense ampliar) de la imatge en color real, amb el punt (lat, lon) a la posició «on»."""
-        m = self.rgb()
+        m = mapa or self.rgb()
         x, y = self.xy(lat, lon, *m.size)
         x0 = int(min(max(0, x - w * on[0]), m.width - w))
         y0 = int(min(max(0, y - h * on[1]), m.height - h))
@@ -579,8 +633,9 @@ def rang_hiverns(D, km_ara):
 
 
 def zones_frase(D):
+    """Buida si alguna zona ja té una imatge més nova: l'ordre d'una data no és el d'avui."""
     zs = [(k, v) for k, v in D.z.items() if k != TOT and v.get('km2') is not None and v.get('visible', 0) >= 90]
-    if len(zs) < 3 or not D.z[TOT].get('km2'):
+    if D.est or len(zs) < 3 or not D.z[TOT].get('km2'):
         return ''
     zs.sort(key=lambda x: -x[1]['km2'])
     (k1, a), (k2, b) = zs[0], zs[-1]
@@ -625,7 +680,7 @@ def text_neu(D):
     p = pos_frase(D)
     t = [g, "El satèl·lit veu %s km² de neu al Pirineu de Catalunya %s, el %s %% del terreny.%s És el %d %% del que és habitual "
          "en aquesta data (mitjana de les temporades anteriors des del 2017)." % (num(z['km2']), quan, coma(z['pct_nevat']), ' És ' + p + '.' if p else '', hab)]
-    for f in (record_frase(D), zones_frase(D)):
+    for f in (D.nota, record_frase(D), zones_frase(D)):
         if f:
             t.append(f)
     t += [METODE_S2, "Mapa zona per zona, cims, estacions i rutes: enllaç a la bio."]
@@ -642,7 +697,8 @@ def text_gruix(D, E):
         % (dllarga(t.strftime('%Y-%m-%d'), False), t.hour, ll),
         "Compte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu "
         "al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: "
-        "%s km² a la imatge del %s, %sel %d %% de l'habitual." % (num(z['km2']), dllarga(D.img, False), pos_frase(D) + ' i ' if pos_frase(D) else '', hab),
+        "%s km² a la imatge del %s, %sel %d %% de l'habitual.%s" % (num(z['km2']), dllarga(D.img, False), pos_frase(D) + ' i ' if pos_frase(D) else '', hab,
+                                                                 ' ' + D.nota if D.nota else ''),
         'Totes les estacions, sobre el mapa: enllaç a la bio.'])
 
 
@@ -650,7 +706,7 @@ def text_cim(D, cim, j):
     h = cim.get('habitual') or {}
     g = variant(D, 'Cim del dia: %s.' % cim['nom'], "%s, vist des de l'espai." % cim['nom'], 'Des del satèl·lit: %s.' % cim['nom'])
     t = [g, "%s (%s m, %s). A la imatge Sentinel-2 del %s, %s. %s"
-         % (cim['nom'], num(cim['alt']), CURT.get(cim['zona'], cim['zona']), dllarga(D.img, False),
+         % (cim['nom'], num(cim['alt']), CURT.get(cim['zona'], cim['zona']), dllarga(cim['data'], False),
             'els núvols tapaven el cim i no se sap quanta neu hi ha' if cim['pct'] is None else 'el %d %% del voltant del cim té neu' % cim['pct'], j)]
     if h.get('mitjana') is not None and h.get('n', 0) >= 4:
         f = 'Per aquestes dates, de mitjana, en té el %d %% (%d hiverns, %d-%d).' % (round(h['mitjana']), h['n'], h['des_de'], h['fins'])
@@ -750,7 +806,7 @@ def post_cim(D, out, cid, postal):
     signatura(ImageDraw.Draw(im))
     pin(im, round(sx), round(sy), cim['nom'], '%s m' % num(cim['alt']))
     j = JUDICI.get((cim.get('habitual') or {}).get('judici'), '')
-    titol_baix(im, 1270, 'CIM DEL DIA · IMATGE SENTINEL-2 DEL %s' % dcurta(D.img).upper(), [cim['nom']],
+    titol_baix(im, 1270, 'CIM DEL DIA · IMATGE SENTINEL-2 DEL %s' % dcurta(cim['data']).upper(), [cim['nom']],
                (('' if cim['pct'] is None else '%d %% del voltant del cim amb neu. ' % cim['pct']) + j).strip())
     text = text_cim(D, cim, j)
     return desa(im, out, 'post2_cim_del_dia.jpg'), text, ('cim', LLOC_ZONA.get(cim['zona']))
@@ -806,9 +862,9 @@ def story_zona(D, out, zona):
     lon = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2
     lat = (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
     c = Image.new('RGB', (1080, 1920), CLAR)
-    c.paste(D.retall(lat, lon, 1080, 820, an)[0], (0, 0))
-    z = D.z[zona]
-    d, y = panell(c, 740, 'ZONA DEL DIA · SENTINEL-2 · %s' % dcurta(D.img).upper(), CURT[zona])
+    c.paste(D.retall(lat, lon, 1080, 820, an, mapa=D.rgb_zona(zona))[0], (0, 0))
+    z = D.ultima[zona]
+    d, y = panell(c, 740, 'ZONA DEL DIA · SENTINEL-2 · %s' % dcurta(D.dia_zona(zona)).upper(), CURT[zona])
     caps = [('%d %%' % round(z['pct_nevat']), 'del terreny amb neu'), ('%s km²' % num(z['km2']), 'de neu'),
             ('%s m' % num(int(z['cota'] / 50 + .5) * 50) if z.get('cota') else '—', 'cota de neu')]
     for i, (v, t) in enumerate(caps):
@@ -824,7 +880,7 @@ def story_zona(D, out, zona):
         for v in cims:
             fila(d, 70, y, 940, '%s · %s m' % (v['nom'], num(v['alt'])), v['pct'])
             y += 86
-    hab = (D.cronica.get('zones') or {}).get(zona, {}).get('hab') if D.cronica.get('imatge') == D.img else None
+    hab = (D.cronica.get('zones') or {}).get(zona, {}).get('hab') if D.cronica.get('imatge') == D.dia_zona(zona) else None
     peu(d, y + 18, ('El %d %% de la neu habitual a la zona per aquestes dates. ' % hab if hab is not None else '')
         + ('Als cims, part del voltant amb neu.' if cims else ''))
     return desa(c, out, 'story2_zona_del_dia.jpg')
@@ -835,11 +891,11 @@ def story_estacions(D, out):
     b = e.get('baqueira') or next(iter(e.values()))
     c = Image.new('RGB', (1080, 1920), CLAR)
     c.paste(D.retall(b['lat'] - .02, b['lon'] + .03, 1080, 520)[0], (0, 0))
-    d, y = panell(c, 440, "ESTACIONS D'ESQUÍ · %s" % dcurta(D.img).upper(), 'Pistes amb neu')
+    d, y = panell(c, 440, "ESTACIONS D'ESQUÍ", 'Pistes amb neu')
     for v in sorted((v for v in e.values() if v['pct'] is not None), key=lambda v: -v['pct'])[:12]:
         fila(d, 70, y, 940, v['nom'], v['pct'])
         y += 81
-    peu(d, y + 14, "Part de les pistes de cada estació amb neu segons l'última imatge Sentinel-2, sobre el traçat d'OpenStreetMap. Estimació BETA.")
+    peu(d, y + 14, "Part de les pistes amb neu, sobre el traçat d'OpenStreetMap. Estimació BETA. %s." % peu_dates(e.values(), 'estació'))
     return desa(c, out, 'story3_estacions.jpg')
 
 
@@ -848,12 +904,12 @@ def story_rutes(D, out):
     r0 = D.rutes[max(D.llocs['rutes'], key=lambda k: D.llocs['rutes'][k]['pct'])]['mostres'][-1]
     c = Image.new('RGB', (1080, 1920), CLAR)
     c.paste(D.retall(r0[1], r0[2], 1080, 520)[0], (0, 0))
-    d, y = panell(c, 440, 'ESQUÍ DE MUNTANYA · %s' % dcurta(D.img).upper(), 'Les rutes més nevades', 84)
+    d, y = panell(c, 440, 'ESQUÍ DE MUNTANYA', 'Les rutes més nevades', 84)
     for v in rs:
         fila(d, 70, y, 940, v['nom'], v['pct'])
         y += 81
-    peu(d, y + 14, "Part del recorregut amb neu segons l'última imatge Sentinel-2. Traçats aproximats: consulta sempre el butlletí "
-                   "de perill d'allaus (BPA) de l'ICGC.")
+    peu(d, y + 14, "Part del recorregut amb neu. %s. Traçats aproximats: consulta sempre el butlletí "
+                   "de perill d'allaus (BPA) de l'ICGC." % peu_dates(rs, 'ruta'))
     return desa(c, out, 'story3_rutes.jpg')
 
 
@@ -905,7 +961,7 @@ def story_ruta(D, out, rid):
         d.text((70, y), 'Neu contínua a partir dels %s m' % num(l['calca']['alt']), font=F('Inter-SemiBold', 40), fill=(255, 255, 255))
         y += 70
     peu(d, y, "Neu al llarg del recorregut segons la imatge Sentinel-2 del %s. Traçat aproximat: no substitueix el mapa ni el "
-              "butlletí de perill d'allaus (BPA) de l'ICGC." % dllarga(D.img, False), True)
+              "butlletí de perill d'allaus (BPA) de l'ICGC." % dllarga(l['data'], False), True)
     return desa(c, out, 'story4_ruta_del_dia.jpg')
 
 
@@ -954,11 +1010,11 @@ def story_cims(D, out):
     cims = sorted((v for v in D.llocs['cims'].values() if v['pct'] is not None), key=lambda v: -v['pct'])[:12]
     c = Image.new('RGB', (1080, 1920), CLAR)
     c.paste(D.retall(cims[0]['lat'], cims[0]['lon'], 1080, 520)[0], (0, 0))
-    d, y = panell(c, 440, 'CIMS · SENTINEL-2 · %s' % dcurta(D.img).upper(), 'Els cims més nevats')
+    d, y = panell(c, 440, 'CIMS · SENTINEL-2', 'Els cims més nevats')
     for v in cims:
         fila(d, 70, y, 940, '%s · %s m' % (v['nom'], num(v['alt'])), v['pct'])
         y += 81
-    peu(d, y + 14, "Part del voltant de cada cim amb neu segons l'última imatge Sentinel-2. Cada cim té la seva fitxa a la web.")
+    peu(d, y + 14, "Part del voltant de cada cim amb neu. %s. Cada cim té la seva fitxa al web." % peu_dates(cims, 'cim'))
     return desa(c, out, 'story6_cims.jpg')
 
 

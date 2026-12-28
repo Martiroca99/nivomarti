@@ -659,6 +659,8 @@ def calcula(actual=None):
                 'nom': e['nom'], 'lat': e['lat'], 'lon': e['lon'], 'zona': z['nom'], 'mena': mena, 'pct': None, 'neu': None, 'clapes': None,
                 'nuvol': 0, 'alt_min': None, 'alt_max': None, 'ha_pistes': 0, 'n_pistes': 0, 'orient': {}, 'bandes': [], 'habitual': None,
                 'corba': None, 'contorn': [[round(e['lat'] - 0.012, 4), round(e['lon'] - 0.016, 4)], [round(e['lat'] + 0.012, 4), round(e['lon'] + 0.016, 4)]]}
+            if vista.dia(z['nom']) != vista.data:       # sense %, però el mapa i la data de la pàgina són els de la seva zona
+                res['estacions'][e['id']]['data'] = vista.dia(z['nom'])
             continue
         if len(mostres) < 30:
             print('Sense prou pistes a OSM:', e['nom'], len(mostres), file=sys.stderr)
@@ -900,7 +902,7 @@ if __name__ == '__main__':
         for k in ('estacions', 'rutes'):       # núvols a la imatge nova: val més la xifra d'abans, amb la seva data (ruta.js, igual)
             for i, c in r[k].items():
                 if c.get('data') and c['pct'] is None and tot[k][i]['pct'] is not None:
-                    r[k][i] = {**tot[k][i], '_gx': c['_gx']}       # el gruix, sempre com el mapa
+                    r[k][i] = {**tot[k][i], '_gx': c['_gx'], '_tapada': c['data']}       # el gruix, sempre com el mapa
         public = amb_est(lleuger(tot), lleuger(r))
     else:
         public = lleuger(r)

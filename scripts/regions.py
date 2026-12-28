@@ -237,8 +237,7 @@ class Pagina:
 
 def xifres(r, p):
     """La xifra del dia escrita a l'HTML, amb les mateixes frases que la portada."""
-    with open(os.path.join(ARREL, r['carpeta'], 'dades', 'avui.json'), encoding='utf-8') as f:
-        x = xifra_portada.textos(json.load(f), 'ca')
+    x = xifra_portada.textos(xifra_portada.llegeix_avui(r['carpeta']), 'ca', True)
     p.h = xifra_portada._posa(p.h, x or xifra_portada.BUIT)
 
 
@@ -443,8 +442,7 @@ def tradueix(ca, carpeta, idioma):
     """La pàgina de la regió en castellà o en anglès, amb el diccionari i les funcions de scripts/idiomes.py."""
     with open(os.path.join(ARREL, 'i18n', idioma + '.json'), encoding='utf-8') as f:
         tr = idiomes.Traductor(json.load(f))
-    with open(os.path.join(ARREL, carpeta, 'dades', 'avui.json'), encoding='utf-8') as f:
-        avui = json.load(f)
+    avui = xifra_portada.llegeix_avui(carpeta)
     with open(os.path.join(ARREL, idioma, 'index.html'), encoding='utf-8') as f:
         i18n = re.search(r'  <script src="i18n/%s\.js\?v=\w+"></script>\n  <script src="i18n/idioma\.js\?v=\w+"></script>\n' % idioma, f.read())[0]
     tr.idioma, pag, nom = idioma, carpeta + '/', idiomes.IDIOMES[idioma]
@@ -454,7 +452,7 @@ def tradueix(ca, carpeta, idioma):
     h = re.sub(r'\s*<!-- idiomes:inici.*?<!-- idiomes:fi -->|\n[ \t]*<!-- idiomes:selector -->.*?<!-- /idiomes:selector -->', '', ca, flags=re.S)
     h = credits.posa(idiomes.tradueix_html(credits.buida(xifra_portada.neutre(h)), tr), idioma)
     h = idiomes.enllacos(h, pag, idioma, idiomes.pagines())
-    h = xifra_portada.aplica(h, idioma, avui)
+    h = xifra_portada.aplica(h, idioma, avui, True)
     p = Pagina(h)
     p.canvia('<html lang="ca"', '<html lang="%s"' % idioma)
     p.canvia('  <base href="../">\n', '  <base href="../../">\n' + i18n)

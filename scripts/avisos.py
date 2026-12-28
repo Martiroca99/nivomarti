@@ -16,6 +16,7 @@ TEMA-z<i>-<idioma> (z0 = tot el Pirineu, z1..z7 = ZONES), i no surten a la llist
      regla que les nevades del gràfic de la portada) i algun dia de l'interval el model (Open-Meteo, hores ja passades,
      no previsió) hi dóna >= 0,5 cm de neu a 2.000 m (el mateix llindar que ERA5-Land a la portada; ERA5-Land arriba
      amb una setmana de retard). Si les estacions ja han avisat d'aquella nevada, el satèl·lit no hi torna.
+     Compta també la imatge que només veu algunes zones (el bloc «est» de dades/actual.json), per a aquelles zones.
 De nit (22-7 h) no s'envia res.
 L'estat (què s'ha avisat) es desa a dades/avisos.json; així no es repeteix cap avís.
 
@@ -36,6 +37,7 @@ from zoneinfo import ZoneInfo
 
 import avisos_servidor
 import neu_mesurada
+import nota_est
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -344,8 +346,17 @@ def llegeix_json(*cami):
         return json.load(fh)
 
 
-def imatges_s2(serie, zona, avui):
-    """Les dues últimes imatges Sentinel-2 de la temporada amb almenys la meitat de la zona visible: (a, b) o None."""
+def serie_amb_est():
+    """dades/serie.json amb, al final, el dia de cada zona que té una imatge més nova que la de tota l'àrea (només aquelles zones)."""
+    serie, act = llegeix_json('dades', 'serie.json'), llegeix_json('dades', 'actual.json')
+    serie['dies'] = serie['dies'] + [{'data': nota_est.dia(act, nom), 'est': True, 'zones': {nom: z}} for nom, z in nota_est.zones(act).items()]
+    return serie
+
+
+def imatges_s2(serie, zona, avui, vista=None):
+    """Les dues últimes imatges Sentinel-2 de la temporada amb almenys la meitat de la zona visible: (a, b) o None.
+    vista: la imatge parcial de què ja es va avisar (estat['raco_est']). Quan arriba la de tota l'àrea ja no és enlloc, i sense ella la
+    mateixa nevada tornaria a sortir com a nova."""
     def temporada(d):
         return d.year if d.month >= 8 else d.year - 1
     ok = []
@@ -357,6 +368,8 @@ def imatges_s2(serie, zona, avui):
         if z.get('pct_sense_dades') is not None and z['pct_sense_dades'] > S2_MAX_NUVOLS:
             continue
         ok.append((d['data'], z))
+    if vista and temporada(dt.date.fromisoformat(vista['data'])) == temporada(avui) and vista['data'] not in [x[0] for x in ok]:
+        ok.append((vista['data'], vista))
     ok.sort(key=lambda x: x[0])
     return (ok[-2], ok[-1]) if len(ok) >= 2 else None
 
@@ -364,13 +377,13 @@ def imatges_s2(serie, zona, avui):
 def dies_s2(estat):
     """Quants dies enrere cal la previsió (per confirmar la neu de l'interval entre les dues últimes imatges)."""
     try:
-        serie = llegeix_json('dades', 'serie.json')
+        serie = serie_amb_est()
     except OSError:
         return 0
     avui = dt.date.today()
     mes = 0
     for z in ZONES_RACO:
-        p = imatges_s2(serie, z[0], avui)
+        p = imatges_s2(serie, z[0], avui, estat.get('raco_est', {}).get(z[0]))
         if p and p[1][0] > estat.get('raco_s2', {}).get(z[0], ''):
             mes = max(mes, (avui - dt.date.fromisoformat(p[0][0])).days + 1)
     return mes
@@ -423,22 +436,28 @@ def racons(estat, n):
     i_ = lambda l: IDI.index(l)
     # 5. Neu nova vista per Sentinel-2 (BETA)
     try:
-        serie = llegeix_json('dades', 'serie.json')
+        serie = serie_amb_est()
         soroll = llegeix_json('dades', 'validacio_productes.json')['soroll_superficie']['zones']
     except (OSError, KeyError, ValueError) as e:
         print('Avís: sense sèrie Sentinel-2 per als avisos del racó (%s)' % e)
         return nous
     avui = dt.date.today()
     vistes = estat.setdefault('raco_s2', {})
+    estrena = 'raco_est' not in estat       # la primera vegada que es miren les imatges parcials, la que ja hi ha només es desa
+    parcials = estat.setdefault('raco_est', {})
+    noves = {(d['data'], nom) for d in serie['dies'] if d.get('est') for nom in d['zones']}
     for k, z in enumerate(ZONES_RACO):
-        p = imatges_s2(serie, z[0], avui)
+        p = imatges_s2(serie, z[0], avui, parcials.get(z[0]))
         if not p:
             continue
         (da, a), (db, b) = p
+        parcial = (db, z[0]) in noves
         if db <= vistes.get(z[0], ''):
             continue
-        primera, abans = z[0] not in vistes, vistes.get(z[0])
+        primera, abans = z[0] not in vistes or parcial and estrena, vistes.get(z[0])
         vistes[z[0]] = db
+        if parcial:
+            parcials[z[0]] = {k_: b.get(k_) for k_ in ('neu_est_ha', 'pct_nevat', 'pct_sense_dades')} | {'data': db}
         if primera or (avui - dt.date.fromisoformat(db)).days > S2_DIES:   # la primera vegada només es desa
             continue
         # Si les estacions ja han avisat d'aquesta nevada (després de la primera imatge), el satèl·lit no hi torna

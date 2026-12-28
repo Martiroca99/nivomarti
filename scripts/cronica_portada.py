@@ -13,6 +13,7 @@ També fa les versions lleugeres del relleu de fons (dades/timelapse/fons_<empre
 
 Ús: python scripts/cronica_portada.py
 """
+import datetime as dt
 import glob
 import hashlib
 import html as H
@@ -72,7 +73,6 @@ def curta(iso, l):
 
 
 def dia_set(iso, l):
-    import datetime as dt
     return T[l]['dies'][dt.date.fromisoformat(iso).weekday()]
 
 
@@ -134,11 +134,13 @@ def aplica(html, l):
     film = FILM_BUIT
     if m:
         dia = '%s %s' % (dia_set(c['data'], l), curta(c['data'], l)) + ('' if m['d'] == c['data'] else ' <small>· %s</small>' % t['nova'])
+        # Un sol mapa de la setmana i l'est amb un de més nou: sense la data de la crònica, com pinta() de cronica.js
+        amaga = (c.get('xifres') or {}).get('est') and m['d'] <= (dt.date.fromisoformat(c['data']) - dt.timedelta(7)).isoformat()
         film = ('<figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc">%s'
                 '<img class="cr-film-capa vis" fetchpriority="low" src="%s" alt="" decoding="async">'
-                '<span class="cr-film-dia%s">%s</span><span class="cr-film-font">%s</span><span class="cr-film-ll"><i></i>%s</span>'
+                '<span class="cr-film-dia%s"%s>%s</span><span class="cr-film-font">%s</span><span class="cr-film-ll"><i></i>%s</span>'
                 '</div><div class="cr-film-reserva"></div></figure>') % (
-            fons(), H.escape(m['f']), '' if m['d'] == c['data'] else ' vell', dia, t['img'].format(curta(m['d'], l)), t['neu'])
+            fons(), H.escape(m['f']), '' if m['d'] == c['data'] else ' vell', ' hidden' if amaga else '', dia, t['img'].format(curta(m['d'], l)), t['neu'])
     return posa(html, unitats.html(cap), film)
 
 

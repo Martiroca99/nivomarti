@@ -20,6 +20,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from targeta import ZONA, font, logo, num, del_dia, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
+import nota_est  # noqa: E402
 import franges_ha  # noqa: E402  (de scripts/: el camí l'afegeix targeta.py, que ha d'anar abans)
 from serie_s2 import km2  # noqa: E402
 
@@ -294,7 +295,12 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     text(dr, (X1, 150), 'Copernicus Sentinel-2', f('m', 26), SUAU, 'rm')
 
     text(dr, (X0, 250), t['ull'].upper(), f('b', 30), BLAU_CLAR, espai=4)
-    text(dr, (X0, 302), del_dia(t['img'], act['data'], ll), f('m', 36), SUAU)
+    n = nota_est.nota(act, ll)
+    quan = del_dia(t['img'], act['data'], ll) + (' (%s)' % n['curta'] if n else '')
+    mida = 36
+    while mida > 24 and dr.textlength(quan, font=f('m', mida)) / S > X1 - X0:
+        mida -= 1
+    text(dr, (X0, 302), quan, f('m', mida), SUAU)
 
     # xifra gran
     km2 = num(z['neu_est_ha'] / 100, ll)
@@ -340,9 +346,10 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         cos = sense_html(recs[0]['text'][ll])
         titol = t['record']
     else:
-        zs = sorted(((ZONES_CURT[n], v['pct_nevat']) for n, v in act['zones'].items() if n in ZONES_CURT and v.get('pct_nevat') is not None),
-                    key=lambda p: -p[1])[:3]
-        cos = ' · '.join(f'{n} {dec(p, ll)} %' for n, p in zs)
+        noves = nota_est.zones(act)          # cada zona, a la seva última imatge; si no són totes del mateix dia, amb la data
+        zs = sorted(((ZONES_CURT[n], v['pct_nevat'], nota_est.dia(act, n)) for n, v in {**act['zones'], **noves}.items()
+                     if n in ZONES_CURT and v.get('pct_nevat') is not None), key=lambda p: -p[1])[:3]
+        cos = ' · '.join(f'{n} {dec(p, ll)} %' + (f' ({nota_est.curta(d, ll)})' if noves else '') for n, p, d in zs)
         titol = t['zones']
     lins = parteix(dr, cos, f('m', 33), X1 - X0 - 68)
     if len(lins) > 3:                                  # massa llarg: tres línies i punts suspensius, mai una frase tallada

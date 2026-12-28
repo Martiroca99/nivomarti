@@ -53,6 +53,7 @@ jobs:
           read -ra d <<< "$DIES"
           python scripts/neu_regio.py "$REGIO" --cau ~/regio-cau ${d:+--refes --dies "${d[@]}"}
           python scripts/parcials_regio.py "$REGIO" --cau ~/regio-cau      # zones amb una imatge més nova i forats de núvol
+          python scripts/avui_est.py "$REGIO"                                # les mateixes zones, a avui.json (la targeta i qui el llegeixi)
           python scripts/regions.py "$REGIO"
       - name: Targeta per compartir
         run: |
