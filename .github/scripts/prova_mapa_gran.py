@@ -105,6 +105,18 @@ def estacions():
 TESELA = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')     # un píxel
 
 
+def punt_quiet(p, n, segons=15):
+    """El punt n de PUNT_PINTAT quan el mapa ja no es mou: en un servidor lent encara s'acostava a la zona, i el clic queia en un enllaç i canviava de pàgina."""
+    abans = None
+    for _ in range(int(segons / 0.3)):
+        ara = p.evaluate("(n) => document.querySelector('.leaflet-gruix-pane canvas') && !document.querySelector('.leaflet-zoom-anim, .leaflet-pan-anim') ? (%s)(n) || null : null" % PUNT_PINTAT, n)
+        if ara and ara == abans:
+            return ara
+        abans = ara
+        p.wait_for_timeout(300)
+    raise RuntimeError('cap punt amb gruix pintat i el mapa quiet en %d s: %s' % (segons, p.evaluate("[location.pathname, !!document.querySelector('.leaflet-gruix-pane canvas'), !!document.querySelector('.leaflet-zoom-anim, .leaflet-pan-anim')].join(' ')")))
+
+
 def pagina(pw, base, dades, w, h, errors, nom, mobil=True):
     lect, est = dades
 
@@ -142,7 +154,7 @@ def fitxa(base, dades, cas):
         p.wait_for_selector('.anom-fora .ga')
         p.evaluate("document.getElementById('mapa-int').scrollIntoView({block: 'center'})")
         for n in range(5):     # el primer clic obre la zona, i el mapa s'hi mou; el següent, el punt
-            p.mouse.click(*p.evaluate(PUNT_PINTAT, n))
+            p.mouse.click(*punt_quiet(p, n))
             p.wait_for_timeout(1500)
             if p.query_selector('.leaflet-popup [data-ge]'):
                 break
@@ -275,7 +287,7 @@ def un(base, dades, cas):
         # Un punt amb neu: la seva evolució, i tornar a la fitxa (a partir de 700 px el toc també mou el mapa: ho mira fitxa())
         if w <= 700:
             for n in range(5):
-                p.mouse.click(*p.evaluate(PUNT_PINTAT, n))
+                p.mouse.click(*punt_quiet(p, n))
                 p.wait_for_selector('.fa-full.si .punt-neu')
                 p.wait_for_function("document.querySelector('.fa-full [data-ge]') || !document.querySelector('.fa-full [data-gx-punt]')")
                 # Només pot no tenir evolució un punt sense neu a la imatge ni gruix, o que cau just a l'altra banda del límit
