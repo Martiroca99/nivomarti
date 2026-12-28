@@ -290,15 +290,17 @@
   // Es compara la imatge Sentinel-2 que es veu ara amb la de l'última visita (la mateixa regla d'una sola veritat: les
   // dues xifres de tota l'àrea, la superfície nevada de dades/actual.json i el % de l'habitual de window.habitualS2,
   // que són les mateixes que pinta la portada). La marca es manté tot el dia; la vibració i el so, només el primer cop.
+  // Una imatge que només renova algunes zones (actual.est) no canvia el total: la marca diu quant han canviat aquelles zones.
   var X = {
-    ca: { des: 'des de la teva última visita', img: 'imatge del {0}', pts: ['punt', 'punts'], km: 'km²', mesos: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], loc: 'ca-ES' },
-    es: { des: 'desde tu última visita', img: 'imagen del {0}', pts: ['punto', 'puntos'], km: 'km²', mesos: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], loc: 'es-ES' },
-    en: { des: 'since your last visit', img: '{0} image', pts: ['point', 'points'], km: 'km²', mesos: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], loc: 'en-GB' }
+    ca: { est: ['km² a l\'est', 'km² a les zones amb imatge nova'], des: 'des de la teva última visita', img: 'imatge del {0}', pts: ['punt', 'punts'], km: 'km²', mesos: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], loc: 'ca-ES' },
+    es: { est: ['km² en el este', 'km² en las zonas con imagen nueva'], des: 'desde tu última visita', img: 'imagen del {0}', pts: ['punto', 'puntos'], km: 'km²', mesos: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], loc: 'es-ES' },
+    en: { est: ['km² in the east', 'km² in the zones with a new image'], des: 'since your last visit', img: '{0} image', pts: ['point', 'points'], km: 'km²', mesos: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], loc: 'en-GB' }
   }[LANG];
   function canvisXifres() {
     var eSup = document.getElementById('e-sup'), avT = document.getElementById('avanc-t');
     if (!eSup || !avT) { return; }
-    var CLAU = 'app-xifres', avui = new Date().toLocaleDateString('sv');   // AAAA-MM-DD local
+    // Una clau per regió: amb una de sola, la visita a Andorra es comparava amb la del Pirineu català
+    var CLAU = 'app-xifres-' + (window.regio || 'catala'), avui = new Date().toLocaleDateString('sv');   // AAAA-MM-DD local
     function llegeix(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
     function desa(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     function dataCurta(iso) { var d = String(iso).split('-'); return Number(d[2]) + ' ' + X.mesos[Number(d[1]) - 1]; }
@@ -326,7 +328,7 @@
       estil();
       var sel = document.getElementById('sel-zona'), mSup = null;
       if (m.km) {
-        mSup = marca(document.getElementById('e-pct') || eSup, m.km, X.km, m.dAnt);
+        mSup = marca(document.getElementById('e-pct') || eSup, m.km, m.est ? X.est[window.regio ? 1 : 0] : X.km, m.dAnt);
         var tota = function () { mSup.hidden = !!(sel && sel.value && sel.value !== "Tota l'àrea"); };
         tota(); if (sel) { sel.addEventListener('change', tota); }
       }
@@ -373,19 +375,28 @@
       var a = r[0], h = r[1], z = a.zones && a.zones["Tota l'àrea"];
       if (!a.data || !z) { return; }
       var ara = { d: a.data, km: z.neu_est_ha == null ? null : Math.round(z.neu_est_ha / 100), hab: h && h[3] === a.data ? Math.round(h[0]) : null };
+      var ez = a.est && a.est.data > a.data && a.est.zones, noms = ez ? Object.keys(ez).sort() : [];
+      function suma(zs) { return Math.round(noms.reduce(function (n, k) { return n + ((zs[k] || {}).neu_est_ha || 0); }, 0) / 100); }
+      if (ez) { ara.e = a.est.data; ara.ez = noms.join('|'); ara.ekm = suma(ez); }
       var ant = llegeix(CLAU), m = llegeix(CLAU + ':marca');
       // Ja avisat avui per aquesta imatge: només la marca
-      if (m && m.d === ara.d && m.dia === avui) { pinta(m); return; }
+      if (m && m.d === ara.d && m.e === ara.e && m.dia === avui) { pinta(m); return; }
       if (ant && ant.d && ant.d < ara.d) {
-        var nou = { d: ara.d, dAnt: ant.d, dia: avui,
+        var nou = { d: ara.d, dAnt: ant.d, dia: avui, e: ara.e,
           km: ara.km != null && ant.km != null ? ara.km - ant.km : 0,
           hab: ara.hab != null && ant.hab != null ? ara.hab - ant.hab : 0 };
         desa(CLAU, ara);
         if (nou.km || nou.hab) { desa(CLAU + ':marca', nou); pinta(nou); avisa(); }
         return;
       }
+      if (ant && ant.d === ara.d && ara.e && ara.e > (ant.e || ant.d) && (!ant.e || ant.ez === ara.ez)) {
+        var nouE = { d: ara.d, e: ara.e, est: 1, dAnt: ant.e || ant.d, dia: avui, km: ara.ekm - (ant.e ? ant.ekm : suma(a.zones)), hab: 0 };
+        desa(CLAU, ara);
+        if (nouE.km) { desa(CLAU + ':marca', nouE); pinta(nouE); avisa(); }
+        return;
+      }
       // Primera visita o la mateixa imatge: es desa (completant el % si abans no havia arribat)
-      if (!ant || !ant.d || (ant.d === ara.d && ant.hab == null && ara.hab != null)) { desa(CLAU, ara); }
+      if (!ant || !ant.d || (ant.d === ara.d && (ant.hab == null && ara.hab != null || ant.e !== ara.e))) { desa(CLAU, ara); }
     }).catch(function () {});
   }
   if (X) { if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', canvisXifres); } else { canvisXifres(); } }

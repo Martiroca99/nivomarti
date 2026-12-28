@@ -182,12 +182,14 @@ window.fullZona = function (P) {
     '.eines select{min-height:44px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  // Tot el Pirineu, amb l'est d'una imatge més nova (act.est): es diu; una altra zona, que la data és la seva
+  var nouE = esTot && act.est && act.est.data > im ? act.est.data : null;
   var cf = P.confianca(im, esTot ? act.visible : z.pct_sense_dades == null ? null : 100 - z.pct_sense_dades);
   var mapa = act.mapa && act.mapa.data === im && (esTot ? act.mapa.fitxer : (act.mapa.zones || {})[zona]);
   var rang = h ? h.rang : anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '';
   var url = P.web + 'panell.html?zona=' + P.slug + (L === 'ca' ? '' : '&idioma=' + L);
   document.getElementById('fulls').innerHTML = '<section class="full fz">' +
-    '<div class="cap"><h1 class="marca"><small>' + X.titol + ' · ' + a0 + '-' + String(a0 + 1).slice(-2) + '</small>' + nom + '</h1><div class="dates"><b>' + fw(T.imatge, P.dt(im, true)) + '</b><br><span class="conf ' + cf.nivell + '">' + T.c.conf + ' ' + T.conf[cf.nivell] + '</span></div></div>' + P.edat(im, cf.dies) +
+    '<div class="cap"><h1 class="marca"><small>' + X.titol + ' · ' + a0 + '-' + String(a0 + 1).slice(-2) + '</small>' + nom + '</h1><div class="dates"><b>' + fw(T.imatge, P.dt(im, true)) + (nouE ? ' · ' + fw(T.aEst, P.curta(nouE)) : '') + '</b><br><span class="conf ' + cf.nivell + '">' + T.c.conf + ' ' + T.conf[cf.nivell] + '</span></div></div>' + P.edat(im, cf.dies, esTot ? nouE : act.est && im !== act.est.data && 'zona') +
     '<p class="fz-frase">' + (veredicte ? '<b>' + veredicte + '.</b> ' : '') + html(dadaKm) + (fraseCota ? ' ' + html(fraseCota) : '') + '</p>' +
     '<div class="xifres">' + xifres.map(function (q) { return '<div class="xifra"><span class="et">' + q[0] + '</span><b class="' + q[3] + '">' + html(q[1]) + '</b><span class="d">' + html(q[2]) + '</span></div>'; }).join('') + '</div>' +
     '<div class="fz-graf"><h2>' + X.g + ' <span style="font-weight:400;color:var(--suau)">(' + X.gE + ')</span></h2><div class="fz-llegenda"><span><i class="l1"></i>' + X.enguany + '</span><span><i class="l4"></i>' + X.imatge + '</span><span><i class="l2"></i>' + fw(X.mitj, rang) + '</span><span><i class="l3"></i>' + X.rang + '</span></div><div id="fz-graf">' + grafic(735, 138, 10.6, CLAR, 'a4') + grafic(360, 230, 12, CLAR, 'mobil') + '</div></div>' +
@@ -274,7 +276,7 @@ window.fullZona = function (P) {
     var d = { fes: imatge, nom: nom, titol: X.comp, text: X.titol + ' · ' + nom, url: 'https://' + url, fitxer: 'hivern-' + P.slug + '-' + im + '.jpg' };
     if (window.TargetaNeu) { window.TargetaNeu.obre(d); return; }
     bC.disabled = true;
-    var sc = document.createElement('script'); sc.src = 'targeta.js?v=31';
+    var sc = document.createElement('script'); sc.src = 'targeta.js?v=32';
     sc.onload = function () { bC.disabled = false; window.TargetaNeu.obre(d); }; sc.onerror = function () { bC.disabled = false; sc.remove(); };
     document.head.appendChild(sc);
   });

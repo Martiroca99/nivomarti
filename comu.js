@@ -216,7 +216,7 @@ if (!window.requestIdleCallback) {
         var c = z.cota != null && z.pct_nevat != null && z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) ? z.cota
           : z.pct_nevat != null && z.pct_nevat < 2 ? 3300 : z.cota == null ? 3100 : null, sense = c !== z.cota;   // 3300 i 3100 només són per dibuixar
         if (c == null) { return; }
-        try { localStorage.setItem('cap-cota-v1', JSON.stringify({ cota: c, data: a.data, sense: sense })); } catch (e) { /* res */ }
+        try { localStorage.setItem('cap-cota-v1', JSON.stringify({ cota: c, data: a.data, sense: sense, est: !window.regio && window.notaEst && (window.notaEst(a) || {}).data || undefined })); } catch (e) { /* res */ }
         window.neuCapcalera(c);
       }).catch(function () { /* sense xarxa: la neu que ja hi havia */ });
     };
@@ -423,21 +423,46 @@ window.estatDada = function (dataISO) {
 var AVIS_DADA = {
   ca: { mesos: ['de gener', 'de febrer', 'de març', 'd\'abril', 'de maig', 'de juny', 'de juliol', 'd\'agost', 'de setembre', 'd\'octubre', 'de novembre', 'de desembre'],
     data: function (d, m, a) { return d + ' ' + m + ' de ' + a; }, del: function (d, t) { return (d === 1 || d === 11 ? 'de l\'' : 'del ') + t; },
-    tot: ['clara que tenim', 'clara que tenim de tot el Pirineu català'],
+    tot: ['clara que tenim', 'clara que tenim de tot el Pirineu català'], zona: 'clara que tenim d\'aquesta zona', est: 'Les zones de l\'est ja en tenen una {del}.',
+    curts: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'],
+    nota: ['a l\'est, {c}', 'A les zones de l\'est n\'hi ha una de més nova, {del}.', 'Més nou: {z}.'],
     vella: ['Dada {del}, de fa {n} dies.', 'És l\'última imatge clara que tenim. Des d\'aleshores la neu pot haver canviat molt.'],
     fora: ['Fora de temporada.', 'El seguiment diari va de l\'1 de novembre a l\'1 de juny. Les xifres del satèl·lit són {del}, no d\'avui.'] },
   es: { mesos: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
     data: function (d, m, a) { return d + ' de ' + m + ' de ' + a; }, del: function (d, t) { return 'del ' + t; },
-    tot: ['despejada que tenemos', 'despejada que tenemos de todo el Pirineo catalán'],
+    tot: ['despejada que tenemos', 'despejada que tenemos de todo el Pirineo catalán'], zona: 'despejada que tenemos de esta zona', est: 'Las zonas del este ya tienen una {del}.',
+    curts: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'],
+    nota: ['en el este, {c}', 'En las zonas del este hay una más reciente, {del}.', 'Más reciente: {z}.'],
     vella: ['Dato {del}, de hace {n} días.', 'Es la última imagen despejada que tenemos. Desde entonces la nieve puede haber cambiado mucho.'],
     fora: ['Fuera de temporada.', 'El seguimiento diario va del 1 de noviembre al 1 de junio. Las cifras del satélite son {del}, no de hoy.'] },
   en: { mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     data: function (d, m, a) { return d + ' ' + m + ' ' + a; }, del: function (d, t) { return 'from ' + t; },
-    tot: ['clear image we have', 'clear image we have of the whole Catalan Pyrenees'],
+    tot: ['clear image we have', 'clear image we have of the whole Catalan Pyrenees'], zona: 'clear image we have of this zone', est: 'The eastern zones already have one {del}.',
+    curts: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'],
+    nota: ['east, {c}', 'The eastern zones have a newer one, {del}.', 'Newer: {z}.'],
     vella: ['Data {del}, {n} days ago.', 'This is the latest clear image we have. The snow may have changed a lot since then.'],
     fora: ['Out of season.', 'Daily monitoring runs from 1 November to 1 June. The satellite figures are {del}, not from today.'] }
 };
-// tot: la data és la de l'última imatge sencera, però alguna zona en té una de més nova (actual.est)
+// La frase «hi ha zones amb una imatge més nova», igual a tot el web i en la llengua de la pàgina (l'element porta translate="no").
+//   Torna null si cap zona no en té. curta: «a l'est, 24 des.» · frase: «A les zones de l'est n'hi ha una de més nova, del 24 de desembre.»
+//   A les altres regions (window.regio) cada zona pot ser d'un dia: «Més nou: Jacetània, 25 des.; Alt Gàllego, 23 des.» a totes dues.
+//   scripts/nota_est.py diu el mateix al que s'escriu amb Python
+window.notaEst = function (a) {
+  a = a && a.base || a;
+  var e = a && a.est;
+  if (!e || !e.zones || !Object.keys(e.zones).length || !(e.data > a.data)) { return null; }
+  var L = AVIS_DADA[(document.documentElement.lang || 'ca').slice(0, 2)] || AVIS_DADA.ca;
+  var curta = function (iso) { var p = iso.split('-'); return Number(p[2]) + '\u00a0' + L.curts[Number(p[1]) - 1]; };
+  if (window.regio) {
+    var z = Object.keys(e.zones).map(function (n) { return [n, e.zones[n].data || e.data]; }).sort(function (x, y) { return x[1] < y[1] ? 1 : x[1] > y[1] ? -1 : 0; });
+    var t = L.nota[2].replace('{z}', z.map(function (x) { return x[0] + ', ' + curta(x[1]); }).join('; ')).replace(/\.+$/, '');
+    return { data: e.data, curta: t, frase: t + '.' };
+  }
+  return { data: e.data, curta: L.nota[0].replace('{c}', curta(e.data)), frase: L.nota[1].replace('{del}', delDia(L, e.data)) };
+};
+function delDia(L, iso) { var p = iso.split('-'), d = Number(p[2]), m = L.mesos[Number(p[1]) - 1]; return L.del(d, L === AVIS_DADA.es ? d + ' de ' + m : d + ' ' + m); }
+// tot: true si la data és la de l'última imatge sencera; si hi ha zones amb una de més nova (actual.est), la data d'aquesta, i l'avís
+// també ho diu. 'zona': la data és la d'una zona o un lloc (n'hi pot haver de més noves en un altre lloc)
 window.avisDada = function (el, dataISO, tot) {
   var e = window.estatDada(dataISO);
   if (!el || !e) { return; }
@@ -450,7 +475,12 @@ window.avisDada = function (el, dataISO, tot) {
   el.setAttribute('translate', 'no'); el.setAttribute('role', 'status'); el.setAttribute('data-estat', e.estat);
   el.textContent = '';
   var b = document.createElement('b'); b.textContent = omple(L[e.estat][0]);
-  el.appendChild(b); el.appendChild(document.createTextNode(' ' + omple(tot && e.estat === 'vella' ? L.vella[1].replace(L.tot[0], L.tot[1]) : L[e.estat][1])));
+  el.appendChild(b); var t = omple(L[e.estat][1]);
+  if (tot && e.estat === 'vella') {
+    t = t.replace(L.tot[0], tot === 'zona' ? L.zona : L.tot[1]);
+    if (typeof tot === 'string' && tot > dataISO && tot !== 'zona') { t += ' ' + L.est.replace('{del}', delDia(L, tot)); }
+  }
+  el.appendChild(document.createTextNode(' ' + t));
 };
 // Percentatges molt petits: si hi ha neu, mai «0 %». q és la quantitat (km² o ha) i pas, el graó de l'arrodoniment (1 o 0,1).
 window.pctPetit = function (pct, q, pas) {
@@ -515,7 +545,7 @@ window.marcaImatge = function (dataISO, arrel) {
     [].forEach.call(document.querySelectorAll('[data-avis-dada]'), function (el) {
       // «nova» (portada): la data que compta és la de la imatge més nova, perquè la frase de dalt ja diu de quin dia és la resta
       if (el.getAttribute('data-avis-dada') === 'nova') { window.avisDada(el, window.dataAvis || (a.est || a).data); return; }
-      window.avisDada(el, v, !!a.est && v === a.data);
+      window.avisDada(el, v, window.zonaAvis ? 'zona' : a.est && v === a.data ? a.est.data : v !== a.data && 'zona');
     });
     return v;
   };
@@ -524,7 +554,7 @@ window.marcaImatge = function (dataISO, arrel) {
     var cap = document.querySelector('.ll-pag > .ll-cap');
     if (!cap || !window.LLOC || !window.LLOC.data || (cap.nextElementSibling && cap.nextElementSibling.classList.contains('avis'))) { return; }
     var av = document.createElement('div'); av.className = 'avis'; av.hidden = true;
-    window.avisDada(av, window.LLOC.data);
+    window.avisDada(av, window.LLOC.data, !window.LLOC.tapada && 'zona');
     if (!av.hidden) { cap.parentNode.insertBefore(av, cap.nextSibling); }
   };
   var marca = function () {
@@ -598,7 +628,7 @@ window.vistaZona = window.vistaZona || function (a, zona) {
 };
 // dades/llocs.json porta tots els llocs amb la imatge de tota l'àrea i, a «est», el que canvia als de les zones de l'est (scripts/llocs.py,
 // amb_est). llocsVista els ajunta: aquells llocs porten la seva data a c.data
-window.llocsVista = function (d) {
+window.llocsVista = window.llocsVista || function (d) {
   if (!d || !d.est) { return d; }
   var r = Object.assign({}, d);
   ['cims', 'estacions', 'refugis', 'rutes'].forEach(function (k) {
@@ -4329,7 +4359,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=9'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=10'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

@@ -102,9 +102,17 @@ def menys_d_un(br, base):
 
     def poca(r):
         d = r.fetch().json()
+        d.pop('est', None)      # sense cap zona amb una imatge més nova: la fila surt de la imatge de tot el Pirineu
         d['zones']['Ter - Freser'].update({'neu_est_ha': 56, 'neu_obs_ha': 56, 'pct_nevat': 0.1})
         r.fulfill(json=d)
     ctx.route('**/dades/actual.json*', poca)
+
+    def sense_est(r):
+        d = r.fetch().json()
+        if isinstance(d, dict):
+            d.get('xifres', {}).pop('est', None)
+        r.fulfill(json=d)
+    ctx.route('**/dades/croniques/*.json*', sense_est)
     p = ctx.new_page()
     for nom in ('panell.html', 'butlleti.html'):
         p.goto(base + nom, wait_until='load', timeout=45000)

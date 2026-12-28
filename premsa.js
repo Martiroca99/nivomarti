@@ -21,6 +21,8 @@
       posa('px-data', d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }));
       posa('px-data-h', d.toLocaleDateString(loc, { day: 'numeric', month: 'long' }));
     }
+    var n = window.notaEst && window.notaEst(a);   // les zones amb una imatge més nova que aquest total
+    if (n) { posa('px-nota', '. ' + n.frase.replace(/\.$/, '')); }
   }).catch(function () {});
 
   // Validació amb el gruix de neu de la XEMA (dades/validacio.json, com validacio.html)

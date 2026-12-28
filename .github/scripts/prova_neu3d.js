@@ -79,14 +79,33 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
 // ---------- Dates del rètol ----------
 // Una línia per dia: el 26-12-2026 anaven totes seguides, passaven per sota de la brúixola i no se sabia de quin dia era cada regió
 { const i0 = s.indexOf('function datesRegions'), codi = s.slice(i0, s.indexOf('\n}\n', i0) + 3); assert(i0 > 0, 'no trobo datesRegions a neu3d.js');
-  let est; const mira = (avui, ...r) => { const c = vm.createContext({ TOT: { nom: 'Cat' }, tx: (x) => x, dataCat: (d) => d, E: { avuiData: avui, actual: { est }, regions: r.map(([nom, data, zones]) => ({ data, zones: zones || {}, R: { nom } })) } });
+  let est; const mira = (avui, ...r) => { const c = vm.createContext({ TOT: { nom: 'Cat' }, TOTA: 'Tota', tx: (x) => x, dataCat: (d) => d, E: { avuiData: avui, actual: { est }, regions: r.map(([nom, data, zones]) => ({ data, zones: zones || {}, R: { nom } })) } });
     return vm.runInContext(codi + 'datesRegions()', c).split('</span>').filter(Boolean).map((l) => l.replace(/<[^>]+>/g, '')); };
   assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15'], ['Luchon', '2026-12-25'], ['Nord', '2026-12-24']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Andorra, Nord', '2026-12-25 · Luchon']);
   assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-15']), []);
   est = { data: '2026-12-24' };   // les zones de l'est, amb una imatge més nova que la resta de Catalunya
-  assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15']), ['2026-12-15 · Cat, Aragó', '2026-12-24 · Est del Pirineu català, Andorra']);
+  assert.deepStrictEqual(mira('2026-12-15', ['Andorra', '2026-12-24'], ['Aragó', '2026-12-15']), ['2026-12-15 · Resta del Pirineu català, Aragó', '2026-12-24 · Est del Pirineu català, Andorra']);   // «Pirineu català» sol faria creure que l'est també és del 15
   est = null;   // a l'Aragó, cada zona pot ser d'un dia (scripts/parcials_regio.py)
-  assert.deepStrictEqual(mira('2026-12-15', ['Aragó', '2026-12-15', { Sobrarb: {}, 'Alt Gàllego': { data: '2026-12-23' }, 'Jacetània': { data: '2026-12-25' } }]), ['2026-12-15 · Cat, Aragó', '2026-12-23 · Alt Gàllego', '2026-12-25 · Jacetània']); }
+  assert.deepStrictEqual(mira('2026-12-15', ['Aragó', '2026-12-15', { Tota: {}, Sobrarb: {}, 'Alt Gàllego': { data: '2026-12-23' }, 'Jacetània': { data: '2026-12-25' } }]), ['2026-12-15 · Cat, Sobrarb', '2026-12-23 · Alt Gàllego', '2026-12-25 · Jacetània']);
+  assert.deepStrictEqual(mira('2026-12-15', ['Aragó', '2026-12-15', { Tota: {}, Sobrarb: {} }]), []); }
+// L'avís «Dada del…» i la data de la ruta són els del lloc (28-12-2026: deien el 15 també a Núria i a la Jacetània, que tenen la imatge del 24 i del 25)
+(async () => {
+  const troba = (ini) => { const i = s.indexOf(ini); assert(i > 0, 'no trobo «' + ini + '» a neu3d.js'); return s.slice(i, s.indexOf('\n}\n', i) + 3); };
+  const avis = (est, l) => { let r; const c = vm.createContext({ E: { actual: { data: '2026-12-15', est } }, document: { querySelectorAll: () => [1] }, l }); c.window = c; c.avisDada = (el, data, tot) => { r = [data, tot || null]; };
+    vm.runInContext(troba('function avisLloc(') + 'avisLloc(l)', c); return r.concat(c.dataVista || null, c.zonaAvis); };
+  const est = { data: '2026-12-24' };
+  assert.deepStrictEqual(avis(est, { data: '2026-12-24' }), ['2026-12-24', 'zona', '2026-12-24', true]);
+  assert.deepStrictEqual(avis(est, { data: '2026-12-15' }), ['2026-12-15', 'zona', '2026-12-15', true]);
+  assert.deepStrictEqual(avis(est, null), ['2026-12-15', '2026-12-24', null, false], 'de lluny, tot dos dies');
+  assert.deepStrictEqual(avis(undefined, { data: '2026-12-15' }), ['2026-12-15', null, '2026-12-15', false], 'sense cap zona més nova, com sempre');
+  const ruta = (imatgeA, n) => vm.runInNewContext(troba('async function diesRuta(') + 'diesRuta(m)', { PAS_RUTA: 25, imatgeA, m: Array.from({ length: n }, (_, i) => ({ lat: i, lon: 0 })) }).then((x) => [...x]);
+  assert.deepStrictEqual(await ruta(async () => ({ data: '2026-12-24' }), 300), ['2026-12-24']);
+  assert.deepStrictEqual(await ruta(async (i) => (i < 5 ? null : { data: i < 2000 ? '2026-12-24' : '2026-12-15' }), 4000), ['2026-12-15', '2026-12-24']);
+  assert.deepStrictEqual(await ruta(async () => { throw new Error('zones'); }, 50), [], 'sense els límits de les zones, cap data inventada');
+  assert(!/Sentinel-2, ' \+ dataCat\(E\.avuiData\)/.test(s), 'la ruta no pot portar sempre la data de la imatge sencera');
+  // Al mapa 3D l'avís va sota el mapa: a dalt, en sortir o treure's, el mapa saltava mentre es movia
+  const h = llegeix('neu3d.html'); assert(h.indexOf('data-avis-dada') > h.indexOf('id="n3-escena"'), 'l\'avís «Dada del…» ha d\'anar sota el mapa');
+})().catch((e) => { console.error(e); process.exit(1); });
 
 // ---------- Noms dels cims ----------
 // El 26-12-2026 el mapa no tenia cap nom de l'Aneto a Navarra: el fitxer s'acabava a 0,63° E
@@ -309,6 +328,8 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     const R = { idx: { temporades: { 2026: [{ d: '2026-12-13', f: 'a' }, { d: '2026-12-20', f: 'b' }, { d: '2026-12-24', f: 'c' }, { d: '2026-12-26', f: 'd', amaga: 1 }] } } };
     assert.deepStrictEqual(['2026-12-25', '2026-12-19', '2026-12-31', '2027-01-01'].map((d) => (mapaRegio(R, d) || {}).f), ['c', 'b', 'c', undefined]);
     assert.strictEqual(mapaRegio({}, '2026-12-25') || null, null);
+    const nova = (tria, est, dies) => vm.runInNewContext('(' + /const mesNova = (.*);/.exec(t)[1] + ')()', { tria, ultima: '2026-12-15', E: { actual: { est }, regions: [{ dies }] } });
+    assert.deepStrictEqual([nova({ a: '2025-12-14', b: '2026-12-15' }, { data: '2026-12-24' }, []), nova({ a: '2025-12-14', b: '2026-12-15' }, null, ['2026-12-25']), nova({ a: '2025-12-14', b: '2026-12-06' }, { data: '2026-12-24' }, []), nova({ a: '2025-12-14', b: '2026-12-15' }, null, ['2026-12-15'])], [true, true, false, false]);
   }
   // Fluïdesa: mentre et mous, malla de 64 i repintats espaiats; en parar, tot sencer i res pendent
   {
@@ -406,7 +427,7 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     for (const n of ['Besines', 'Cortalets', 'Restanca', 'Colomèrs', "L'Arp", 'Ardericó', 'Rasos de Peguera']) { assert(curts.includes(n), 'refugi «' + n + '»: ' + curts.join(', ')); }
     assert(curts.every((n) => /^[\p{Lu}\d]/u.test(n) && !/^S |[«»]/.test(n)));
     // Una ruta sense dades de pendent no pot dir «cap tram»
-    const resum = (pmax) => { const el = {}, $ = (k) => (el[k] = el[k] || { querySelector: () => null }), r = vm.createContext({ $, t: (x) => x, nf: (x) => String(Math.round(x)), kmTxt: (x) => x + ' m', E: { avuiData: '2026-12-24' }, dataCat: (x) => x, dibuixaPerfil() {}, ruta: { nom: 'x', clau: 'avui', m: pmax.map((p, i) => ({ d: i * 25, alt: 2000, neu: 'neu', pmax: p })) } });
+    const resum = (pmax) => { const el = {}, $ = (k) => (el[k] = el[k] || { querySelector: () => null }), r = vm.createContext({ $, t: (x) => x, nf: (x) => String(Math.round(x)), kmTxt: (x) => x + ' m', E: { avuiData: '2026-12-24' }, dataCat: (x) => x, dibuixaPerfil() {}, ruta: { nom: 'x', clau: 'avui', dies: [], m: pmax.map((p, i) => ({ d: i * 25, alt: 2000, neu: 'neu', pmax: p })) } });
       vm.runInContext(tros('function resumRuta', '\nfunction dibuixaPerfil') + '\nresumRuta()', r); return el['n3-ruta-xifres'].innerHTML.split('Terreny de 30° o més')[1]; };
     assert(/no se sap/.test(resum([null, null, null])) && !/cap tram/.test(resum([null, null, null])));
     assert(/cap tram/.test(resum([10, 10, 10])) && !/sense dades/.test(resum([10, 10, 10])));

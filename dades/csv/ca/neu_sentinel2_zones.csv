@@ -40,6 +40,7 @@
 # Notes: Les cotes per orientació no porten r2; la seva marca només diu per què són buides (ok = calculada).
 # Notes: Àrea derivada de les mateixes dades (mediana de neu_estimada_ha / nevat_pct); varia unes dècimes cada dia segons les vores de la imatge.
 # Notes: La mateixa àrea dona 3.746 km² amb Sentinel-2 i 3.716,3 km² amb MODIS: la diferència ve sobretot de la mida del píxel (30 m o 500 m) a les vores de les zones.
+# Notes: Aquí només hi ha les imatges de tota l'àrea. Algunes zones ja en tenen una de més nova (perafita 2026-12-24, cadi 2026-12-24, ter 2026-12-24, prepirineu 2026-12-24): les seves xifres són al bloc «est» de https://laneuenxifres.cat/dades/actual.json.
 # Cel·la buida = sense dada.
 data,zona_id,zona,visible_pct,neu_observada_ha,neu_estimada_ha,nevat_pct,sense_dades_pct,qualitat,cota_neu_m,cota_flag,r2,cota_N_m,cota_N_flag,cota_E_m,cota_E_flag,cota_S_m,cota_S_flag,cota_O_m,cota_O_flag
 2017-11-07,tot,Tota l'àrea,100,163399,163417,43.6,0.1,A,1906,ok,1.0,1875,ok,1952,ok,1932,ok,1881,ok

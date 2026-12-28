@@ -134,8 +134,11 @@
 
   // La imatge que toca a la zona triada: les de l'est en poden tenir una de més nova (actual.est, comu.js vistaZona)
   function vista() { return window.vistaZona(actual, S.zona); }
+  // Amb tota l'àrea, el mapa ensenya l'est de la seva imatge, com a la portada; el total és d'una sola i en diu la data (xifres)
+  function notaTot() { return S.zona === TOT && window.notaEst ? window.notaEst(actual) : null; }
+  function mapaReal() { return actual && (notaTot() && actual.est.mapa || window.mapaDeZona(actual, S.zona)); }
   function capaRealOnOff() {
-    var m = actual && window.mapaDeZona(actual, S.zona);
+    var m = mapaReal(), nota = notaTot();
     if (capaReal && capaReal.deMapa !== m) { mapa.removeLayer(capaReal); capaReal = null; }
     if (S.real && !capaReal && m) {
       capaReal = window.capaNeu(m, { opacity: 0.85, className: 'capa-neu', attribution: window.credit('s2') });
@@ -143,8 +146,13 @@
     }
     if (capaReal) { if (S.real) { capaReal.addTo(mapa); } else { mapa.removeLayer(capaReal); } }
     document.querySelector('.sim-ll-real').hidden = !S.real;
-    if (m) { $('sim-data-real').textContent = dataCat(m.data || actual.data); }
+    if (m) { $('sim-data-real').textContent = dataCat(nota ? actual.data : m.data || actual.data); }
+    posaNota($('sim-data-real'), nota && '; ' + nota.curta);
     $('sim-mapa').classList.toggle('amb-real', S.real);
+  }
+
+  function posaNota(el, nota) {   // en un <span> a part: la resta del text la tradueix i18n/idioma.js
+    if (nota) { var n = document.createElement('span'); n.setAttribute('translate', 'no'); n.textContent = nota; el.appendChild(n); }
   }
 
   function triaZona(nom, cota) {
@@ -204,10 +212,12 @@
     $('sim-pct').innerHTML = nf(pct, pct < 10 ? 1 : 0) + '<span class="unitat"> %</span>';
     $('sim-pct-d').textContent = 'de ' + km2(s.tot) + '\u00a0km² ' + (S.zona === TOT ? 'de tot el Pirineu català' : 'de la zona');
     var a = vista(), o = a && a.zones && a.zones[S.zona];
-    if (capaReal && capaReal.deMapa !== window.mapaDeZona(actual, S.zona)) { capaRealOnOff(); }
+    if (capaReal) { capaRealOnOff(); }   // la capa i la data de la zona triada
     if (o && o.neu_obs_ha != null) {
       $('sim-obs').innerHTML = km2(o.neu_obs_ha) + '<span class="unitat"> km²</span>';
-      $('sim-obs-d').textContent = 'nevats ' + dEl('el', dataCat(a.data)) + (o.cota ? ', cota ' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
+      var nota = notaTot();   // el total no és el del mapa, que porta l'est nou: la frase sencera
+      $('sim-obs-d').textContent = 'nevats ' + (nota ? 'a la imatge ' + dEl('del', dataCat(a.data)) : dEl('el', dataCat(a.data))) + (o.cota ? ', cota ' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '') + (nota ? '.' : '');
+      posaNota($('sim-obs-d'), nota && ' ' + nota.frase);
     } else {
       $('sim-obs').textContent = '–'; $('sim-obs-d').textContent = '';
     }

@@ -163,9 +163,14 @@ def xifres_zona(z, pos, visible=None):
 
 def avui_est(act, dies):
     """Bloc «est» de dades/avui.json: les zones de l'est quan tenen una imatge més nova que la de tota l'àrea (actual.est,
-    scripts/est.py), amb la seva data. None si no n'hi ha. La resta del fitxer no canvia: és tota de la imatge sencera."""
+    scripts/est.py), amb la seva data. None si no n'hi ha. La resta del fitxer no canvia: és tota de la imatge sencera.
+    En una altra regió (scripts/parcials_regio.py) cada zona pot ser d'un dia: porta la seva «data», i la posició és la d'aquell dia."""
     e = act.get('est')
     if not e or not e.get('zones') or e['data'] <= act['data']:
         return None
-    dd = dins_dies(dies + [{'data': e['data'], 'zones': e['zones']}])
-    return {'data': e['data'], 'zones': {nom: xifres_zona(z, posicio(dd, e['data'], nom)) for nom, z in e['zones'].items()}}
+    zones = {}
+    for nom, z in e['zones'].items():
+        d = z.get('data') or e['data']
+        dd = dins_dies([x for x in dies if x['data'] != d] + [{'data': d, 'zones': {nom: z}}])
+        zones[nom] = dict(xifres_zona(z, posicio(dd, d, nom)), **({'data': d} if z.get('data') else {}))
+    return {'data': e['data'], 'zones': zones}

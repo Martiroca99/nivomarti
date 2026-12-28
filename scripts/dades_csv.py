@@ -18,6 +18,8 @@ import re
 import statistics
 import sys
 
+import nota_est
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADES = os.path.join(ARREL, 'dades')
 SORTIDA = os.path.join(DADES, 'csv')
@@ -255,6 +257,14 @@ def sentinel2(arees_modis_tot):
     ]
     if s2_tot and arees_modis_tot:
         notes.append({l: T[l]['dif_area'].format(s2=num_local(s2_tot, l, 0), modis=num_local(arees_modis_tot, l)) for l in IDIOMES})
+    act = llegeix('actual.json')
+    noves = nota_est.zones(act)
+    if noves:       # no s'hi barregen: cada fila d'aquí és d'una imatge de tota l'àrea
+        quines = ', '.join('%s %s' % (ZONA_ID[z], nota_est.dia(act, z)) for z in noves)
+        on = WEB + 'dades/actual.json'
+        notes.append(d3('Aquí només hi ha les imatges de tota l\'àrea. Algunes zones ja en tenen una de més nova (%s): les seves xifres són al bloc «est» de %s.' % (quines, on),
+                        'Aquí solo están las imágenes de toda el área. Algunas zonas ya tienen una más reciente (%s): sus cifras están en el bloque «est» de %s.' % (quines, on),
+                        'Only images of the whole area are listed here. Some zones already have a newer one (%s): their figures are in the "est" block of %s.' % (quines, on)))
     font = d3('Copernicus Sentinel-2 (ESA) processat amb Google Earth Engine; NDSI ≥ %s (%s al bosc), píxel %s m' % (p['ndsi'], p.get('ndsiBosc'), p.get('escala_m')),
               'Copernicus Sentinel-2 (ESA) procesado con Google Earth Engine; NDSI ≥ %s (%s en el bosque), píxel %s m' % (p['ndsi'], p.get('ndsiBosc'), p.get('escala_m')),
               'Copernicus Sentinel-2 (ESA) processed with Google Earth Engine; NDSI ≥ %s (%s in forest), %s m pixel' % (p['ndsi'], p.get('ndsiBosc'), p.get('escala_m')))
@@ -437,9 +447,9 @@ def parcs(s2_versio):
     per = {p['id']: p for p in P}
     col = [
         ('data', d3('AAAA-MM-DD: diumenge del mapa setmanal, o dia de la imatge a la fila «imatge»', 'AAAA-MM-DD: domingo del mapa semanal, o día de la imagen en la fila «imatge»', 'YYYY-MM-DD: Sunday of the weekly map, or image date in the "imatge" row')),
-        ('tipus', d3('setmanal = última observació clara dels 14 dies anteriors (píxel de ~72 m); imatge = l\'última imatge clara, la de la portada (píxel de ~20 m)',
-                     'setmanal = última observación clara de los 14 días anteriores (píxel de ~72 m); imatge = la última imagen clara, la de la portada (píxel de ~20 m)',
-                     'setmanal = latest clear observation of the previous 14 days (~72 m pixel); imatge = the latest clear image, the one on the home page (~20 m pixel)')),
+        ('tipus', d3('setmanal = última observació clara dels 14 dies anteriors (píxel de ~72 m); imatge = l\'última imatge clara de tota l\'àrea i, si el parc en té una de més nova, també aquesta (píxel de ~20 m)',
+                     'setmanal = última observación clara de los 14 días anteriores (píxel de ~72 m); imatge = la última imagen clara de toda el área y, si el parque tiene una más reciente, también esta (píxel de ~20 m)',
+                     'setmanal = latest clear observation of the previous 14 days (~72 m pixel); imatge = the latest clear image of the whole area and, if the park has a newer one, that one too (~20 m pixel)')),
         ('parc_id', d3('identificador curt del parc: ', 'identificador corto del parque: ', 'short park identifier: ')),
         ('parc', d3('nom del parc (ICGC)', 'nombre del parque (ICGC)', 'park name (ICGC)')),
         ('km2_ambit', d3('part del parc on es calcula la neu: dins de les set zones i a 1.000 m o més (km²)', 'parte del parque donde se calcula la nieve: dentro de las siete zonas y a 1.000 m o más (km²)', 'part of the park where snow is computed: inside the seven zones and at 1,000 m or above (km²)')),
@@ -456,6 +466,10 @@ def parcs(s2_versio):
             files.append([data, 'setmanal', i, per[i]['nom'], a, v, None if v is None else round(v / a * 100, 1)])
     for p in P:
         files.append([d['data'], 'imatge', p['id'], p['nom'], p['km2_ambit'], p.get('neu_km2'), p.get('pct_nevat')])
+    for p in P:         # els parcs que ja tenen una imatge més nova que la de tota l'àrea: una fila més, amb la seva data
+        if p.get('est'):
+            q = {**p, **p['est']}
+            files.append([q['data'], 'imatge', q['id'], q['nom'], q['km2_ambit'], q.get('neu_km2'), q.get('pct_nevat')])
     font = d3('Copernicus Sentinel-2 (ESA); límits: Institut Cartogràfic i Geològic de Catalunya (ICGC, CC BY 4.0)', 'Copernicus Sentinel-2 (ESA); límites: Institut Cartogràfic i Geològic de Catalunya (ICGC, CC BY 4.0)', 'Copernicus Sentinel-2 (ESA); boundaries: Institut Cartogràfic i Geològic de Catalunya (ICGC, CC BY 4.0)')
     titol = d3('Superfície nevada als parcs naturals del Pirineu català, setmana a setmana des del 2017 (novembre a maig)',
                'Superficie nevada en los parques naturales del Pirineo catalán, semana a semana desde 2017 (noviembre a mayo)',

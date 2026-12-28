@@ -87,12 +87,12 @@ const zoomVista = (l) => (!MOBIL || !l.zm || l.zm >= 12 ? l.zm : l === TOT ? 8.3
 const TX = {
   es: { 'Ara no es poden comparar dues dates.': 'Ahora no se pueden comparar dos fechas.', 'Tot Andorra': 'Toda Andorra', 'La neu a Andorra': 'La nieve en Andorra', 'Aragó': 'Aragón', 'Tot el Pirineu aragonès': 'Todo el Pirineo aragonés', 'La neu al Pirineu aragonès': 'La nieve en el Pirineo aragonés',
     'De Luchon a Navarra': 'De Luchon a Navarra', 'Tot el Pirineu de Luchon a Navarra': 'Todo el Pirineo de Luchon a Navarra', 'La neu al Pirineu de Luchon a Navarra': 'La nieve en el Pirineo de Luchon a Navarra',
-    'Catalunya Nord i Arieja': 'Cataluña Norte y Ariège', 'Tota la Catalunya Nord i l\'Arieja': 'Toda la Cataluña Norte y el Ariège', 'La neu a la Catalunya Nord i l\'Arieja': 'La nieve en la Cataluña Norte y el Ariège', 'Ves a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
+    'Catalunya Nord i Arieja': 'Cataluña Norte y Ariège', 'Tota la Catalunya Nord i l\'Arieja': 'Toda la Cataluña Norte y el Ariège', 'La neu a la Catalunya Nord i l\'Arieja': 'La nieve en la Cataluña Norte y el Ariège', 'Ves a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Resta del Pirineu català': 'Resto del Pirineo catalán', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
     'Llum de les': 'Luz de las', nit: 'noche', "trenc d'alba": 'amanecer', capvespre: 'atardecer', 'sol baix del matí': 'sol bajo de la mañana', 'sol baix de la tarda': 'sol bajo de la tarde', 'sol de migdia': 'sol de mediodía', 'sol del matí': 'sol de la mañana', 'sol de la tarda': 'sol de la tarde',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'El relieve y la nieve se iluminan con la posición real del sol a esta hora. La nieve es la de la imagen de satélite; la luz, la de ahora.' },
   en: { 'Ara no es poden comparar dues dates.': 'Two dates cannot be compared right now.', 'Tot Andorra': 'All of Andorra', 'La neu a Andorra': 'Snow in Andorra', 'Aragó': 'Aragon', 'Tot el Pirineu aragonès': 'All of the Aragonese Pyrenees', 'La neu al Pirineu aragonès': 'Snow in the Aragonese Pyrenees',
     'De Luchon a Navarra': 'From Luchon to Navarre', 'Tot el Pirineu de Luchon a Navarra': 'All of the Pyrenees from Luchon to Navarre', 'La neu al Pirineu de Luchon a Navarra': 'Snow in the Pyrenees from Luchon to Navarre',
-    'Catalunya Nord i Arieja': 'Northern Catalonia and Ariège', 'Tota la Catalunya Nord i l\'Arieja': 'All of Northern Catalonia and Ariège', 'La neu a la Catalunya Nord i l\'Arieja': 'Snow in Northern Catalonia and Ariège', 'Ves a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
+    'Catalunya Nord i Arieja': 'Northern Catalonia and Ariège', 'Tota la Catalunya Nord i l\'Arieja': 'All of Northern Catalonia and Ariège', 'La neu a la Catalunya Nord i l\'Arieja': 'Snow in Northern Catalonia and Ariège', 'Ves a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Resta del Pirineu català': 'Rest of the Catalan Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
     'Llum de les': 'Light at', nit: 'night', "trenc d'alba": 'dawn', capvespre: 'dusk', 'sol baix del matí': 'low morning sun', 'sol baix de la tarda': 'low afternoon sun', 'sol de migdia': 'midday sun', 'sol del matí': 'morning sun', 'sol de la tarda': 'afternoon sun',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'Relief and snow are lit by the real position of the sun at this time. The snow is from the satellite image; the light is from now.' }
 };
@@ -1403,9 +1403,9 @@ new ResizeObserver(() => { const fi = Math.max(...['n3-data', 'n3-data-mes', 'n3
 // La data de cada regió quan no són totes del mateix dia: una línia per dia. Si ho són, res
 function datesRegions() {
   const est = E.actual && E.actual.est;   // est: zones amb una imatge més nova, que només cobreix l'est (scripts/est.py)
-  const llista = [{ nom: TOT.nom, data: E.avuiData }].concat(est ? [{ nom: 'Est del Pirineu català', data: est.data }] : [], E.regions.map((g) => ({ nom: g.R.nom, data: g.data }))), per = {};
-  // D'una regió amb zones de dies diferents, cada zona més nova surt pel seu nom
-  E.regions.forEach((g) => Object.keys(g.zones).forEach((z) => { if (g.zones[z].data) { llista.push({ nom: z, data: g.zones[z].data }); } }));
+  const llista = est ? [{ nom: 'Resta del Pirineu català', data: E.avuiData }, { nom: 'Est del Pirineu català', data: est.data }] : [{ nom: TOT.nom, data: E.avuiData }], per = {};
+  // D'una regió amb zones de dies diferents, cada zona surt pel seu nom: amb el de la regió semblaria que tota és del dia més vell
+  E.regions.forEach((g) => { const z = Object.keys(g.zones).filter((n) => n !== TOTA); llista.push(...(z.some((n) => g.zones[n].data) ? z.map((n) => ({ nom: n, data: g.zones[n].data || g.data })) : [{ nom: g.R.nom, data: g.data }])); });
   llista.forEach((x) => { (per[x.data] = per[x.data] || []).push(tx(x.nom)); });
   const dies = Object.keys(per).sort();
   return dies.length < 2 ? '' : dies.map((d) => '<span class="n3-data-r"><b>' + dataCat(d) + '</b> · ' + per[d].join(', ') + '</span>').join('');
@@ -1435,6 +1435,13 @@ function rotulAra() {
   $('n3-data').innerHTML = '<b>' + (window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b> · <b class="n3-data-lloc">' + quan + '</b><span class="n3-data-font"> · Sentinel-2<span class="n3-data-res">, 20\u00a0m</span></span>' +
     (obert ? llista + noVist(E.ara) : !llista ? noVist(E.ara) : !l ? noVist(E.ara, true) : l.tapat >= MIN_TAPAT ? '<span class="n3-novist">' + txtNoVist(l.omplert) + '</span>' : '');
   const b = $('n3-data-mes'); b.hidden = !llista; b.setAttribute('aria-expanded', obert);
+  avisLloc(llista ? l : null);
+}
+// L'avís «Dada del…» (sota el mapa, perquè no el mogui quan surt o se'n va) és el del lloc que es mira: a l'est o a la Jacetània deia el
+// dia de la imatge sencera. De lluny, o amb tot del mateix dia, el de sempre (comu.js, que també llegeix dataVista i zonaAvis)
+function avisLloc(l) {
+  const a = E.actual, est = a.est; window.dataVista = l ? l.data : undefined; window.zonaAvis = !!l && (!!est || l.data !== a.data);
+  document.querySelectorAll('[data-avis-dada]').forEach((el) => window.avisDada(el, l ? l.data : a.data, window.zonaAvis ? 'zona' : est && est.data));
 }
 // «15–25 des.», o «28 des. – 3 gen.» si són de mesos diferents
 function interval(a, b) { const x = dataCat(a), y = dataCat(b), m = x.slice(x.indexOf(' ')); return a === b ? x : y.endsWith(m) ? x.slice(0, -m.length) + '–' + y : x + ' – ' + y; }
@@ -1471,7 +1478,7 @@ async function obreCompara(inici) {
   if (E.capa !== 'cap') { const q = document.querySelector('input[name="n3-capa"][value="cap"]'); q.checked = true; E.capa = 'cap'; aplicaCapa(); }
   let nova = null;
   try {
-    const m = await import('./neu3d-compara.js?v=5');
+    const m = await import('./neu3d-compara.js?v=6');
     await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
     if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
@@ -1654,6 +1661,12 @@ function remostreja(l) {
 function perfilRuta(punts, clau) {
   return demanaPerfil(punts.map((p) => ({ lat: p.lat, lon: p.lon })), clau);
 }
+// De quins dies és la neu per on passa la ruta: cada zona pot tenir la seva imatge. Mira un punt cada 200 m o més; si no se sap, buit
+async function diesRuta(m) {
+  const pas = Math.max(Math.round(200 / PAS_RUTA), Math.ceil(m.length / 200)), punts = m.filter((p, i) => i % pas === 0 || i === m.length - 1);
+  const l = await Promise.all(punts.map((p) => imatgeA(p.lat, p.lon))).catch(() => []);
+  return [...new Set(l.filter(Boolean).map((x) => x.data))].sort();
+}
 const kmTxt = (m) => (m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2)) + '\u00a0km';
 let tocRuta = 0;
 async function carregaRuta(text, quiet) {
@@ -1664,11 +1677,11 @@ async function carregaRuta(text, quiet) {
   if (!quiet && mou) { await mou.tanca(); }
   if (m.length > 4000) { est.textContent = t('La ruta és massa llarga (més de 100\u00a0km).'); return; }
   // Si mentrestant es tria una altra setmana, es torna a mirar: la neu i la data han de ser del mateix dia
-  let pf, clau;
-  try { do { clau = E.clau; pf = await perfilRuta(m, clau); } while (clau !== E.clau && toc === tocRuta); } catch (e) { if (toc === tocRuta) { est.hidden = false; est.textContent = t('No s\'ha pogut analitzar la ruta.'); } return; }
+  let pf, clau, dies;
+  try { do { clau = E.clau; pf = await perfilRuta(m, clau); dies = clau === 'avui' ? await diesRuta(m) : []; } while (clau !== E.clau && toc === tocRuta); } catch (e) { if (toc === tocRuta) { est.hidden = false; est.textContent = t('No s\'ha pogut analitzar la ruta.'); } return; }
   if (toc !== tocRuta) { return; }
   m.forEach((p, i) => { Object.assign(p, pf[i]); if (p.alt == null && mapa) { const a = mapa.queryTerrainElevation([p.lon, p.lat]); p.alt = a != null ? a / ((mapa.getTerrain() || {}).exaggeration || 1) : null; } p.neu = p.neu || 'fora'; });
-  ruta = { nom: g.nom, m, clau, text };
+  ruta = { nom: g.nom, m, clau, text, dies };
   pintaRuta(); resumRuta(); est.hidden = true;
   if (quiet) { return; }
   const b = new ml.LngLatBounds(); m.forEach((p) => b.extend([p.lon, p.lat]));
@@ -1716,7 +1729,7 @@ function resumRuta() {
     [t('Distància'), kmTxt(tot)], [t('Desnivell positiu'), nf(puja) + '\u00a0m'], [t('Altitud màxima'), max > 0 ? nf(max) + '\u00a0m' : '–'],
     [t('Per neu'), vist ? nf(neu / vist * 100) + '\u00a0%' + ((tot - vist) / tot >= 0.05 ? ' <small>' + t('del que es veu') + ' (' + kmTxt(vist) + ')</small>' : '') : '– <small>' + t('no es veu') + '</small>'], [t('Terreny de 30° o més'), dret ? kmTxt(dret) + (dretNeu ? ' <small>' + kmTxt(dretNeu) + ' ' + t('amb neu') + '</small>' : '') + ignora : sap ? t('cap tram') + ignora : '– <small>' + t('no se sap') + '</small>']
   ].map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('');
-  $('n3-ruta-data').textContent = ruta.clau === 'avui' ? t('Neu de l\'última imatge clara') + ' (Sentinel-2, ' + dataCat(E.avuiData) + ')' : t(E.setmanal === ruta.clau ? 'Neu del mapa setmanal del' : 'Neu de la imatge del') + ' ' + dataCat(ruta.clau) + ' ' + ruta.clau.slice(0, 4);
+  $('n3-ruta-data').textContent = ruta.clau === 'avui' ? t('Neu de l\'última imatge clara') + ' (Sentinel-2' + (ruta.dies.length ? ', ' + interval(ruta.dies[0], ruta.dies.at(-1)) : '') + ')' : t(E.setmanal === ruta.clau ? 'Neu del mapa setmanal del' : 'Neu de la imatge del') + ' ' + dataCat(ruta.clau) + ' ' + ruta.clau.slice(0, 4);
   // Fora de l'àmbit i fora de la passada comparteixen el gris de «sense dades» (COL_NEU.fora): la llegenda ho diu quan toca
   const lg = $('n3-ruta-res').querySelector('.ruta-llegenda span:nth-child(5)');
   if (lg) { lg.dataset.t = lg.dataset.t || lg.lastChild.textContent; lg.lastChild.textContent = m.some((p) => p.neu === 'passada') ? t('Fora de l\'àmbit o de la imatge') : lg.dataset.t; }

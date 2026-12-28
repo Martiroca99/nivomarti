@@ -91,18 +91,27 @@
 
   // ---------- Portada: la línia del racó a «Avui al Pirineu» ----------
   var llocsP = null;
+  // Aquest fitxer és async i pot arribar abans que comu.js (defer), d'on surten cota50 i pctPetit: les xifres s'esperen que hi sigui.
+  // Sense esperar-lo, una zona amb cota deia «imatge nova del 15 de des.» en lloc de la seva xifra
+  function comuLlest() {
+    return new Promise(function (ok) {
+      if (window.cota50 || document.readyState === 'complete') { ok(); return; }
+      document.addEventListener('DOMContentLoaded', ok); window.addEventListener('load', ok);
+    });
+  }
   function carregaLlocs() {
-    if (!llocsP) { llocsP = fetch('dades/llocs.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(); } return r.json(); }).then(window.llocsVista); }
+    if (!llocsP) { llocsP = Promise.all([fetch('dades/llocs.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(); } return r.json(); }), comuLlest()]).then(function (r) { return window.llocsVista(r[0]); }); }
     return llocsP;
   }
   // % nevat d'una zona: si hi ha neu però no arriba al 0,1 %, «< 0,1» (comu.js pctPetit, la mateixa regla que la fitxa de zona)
   function pctZona(z) { return window.pctPetit && window.pctPetit(z.pct_nevat, z.neu_est_ha, 0.1) || z.pct_nevat.toLocaleString(T.loc); }
   function actualP() {
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
-    return pre || fetch('dades/actual.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
+    return Promise.all([pre || fetch('dades/actual.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }), comuLlest()]).then(function (r) { return r[0]; });
   }
   // Una zona amb una imatge més nova que la de tota l'àrea (actual.est): la seva xifra i la seva data (index.html vistaZona)
   function vista(act, zona) { return window.vistaZona ? window.vistaZona(act, zona) : act; }
+  function quan(iso) { return ' · ' + dataC(iso).replace(/ /g, '\u00a0'); }   // de quin dia és la imatge de la xifra
   function mostraPortada() {
     var a = document.getElementById('rd-raco'); if (!a) { return; }
     var r = llegeix();
@@ -122,7 +131,7 @@
         v.textContent = pctZona(z) + '\u00a0%';     // el mateix format que la fitxa de zona
         // Cota: la mateixa regla que la fitxa de zona (prou neu i ajust fiable)
         var ok = z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) && z.cota != null;
-        s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
+        s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '') + quan(act.data);
         return;
       }
       var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
@@ -131,15 +140,15 @@
           var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')];
           if (!c || c.pct == null) { throw new Error(); }
           v.textContent = nf(c.pct) + '\u00a0%';
-          s.textContent = k === 'estacions' ? T.pistes : T.nevat;
+          s.textContent = (k === 'estacions' ? T.pistes : T.nevat) + quan(c.data || ll.data || act.data);
         });
       }
       throw new Error('propi');
     }).catch(function () {
       // Punts (o sense llocs.json): la xifra calculada a A la muntanya, si és de la imatge d'avui
       actualP().then(function (act) {
-        act = vista(act, r.zona);
-        if (r.pct != null && r.data === act.data) { v.textContent = nf(r.pct) + '\u00a0%'; s.textContent = T.nevat; }
+        act = vista(act, r.t === 'zona' ? r.id : r.zona);
+        if (r.pct != null && r.data === act.data) { v.textContent = nf(r.pct) + '\u00a0%'; s.textContent = T.nevat + quan(act.data); }
         else { v.textContent = ''; s.textContent = fw(T.nova, dataC(act.data)) + ' · ' + T.obre; }
       }).catch(function () { v.textContent = ''; s.textContent = T.obre; });
     });

@@ -18,6 +18,8 @@ import os
 import re
 import sys
 
+import nota_est
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZONA = "Tota l'àrea"
 PAGINES = {'ca': 'index.html', 'es': 'es/index.html', 'en': 'en/index.html'}
@@ -30,6 +32,8 @@ T = {
         'pct_t': 'del terreny per sobre de 1.000' + NB + 'm',
         'hab_t': "de l'habitual", 'hab_no': "de l'habitual (sense prou temporades)",
         'frase': "A l'última imatge clara del satèl·lit Sentinel-2, {data}, hi ha {km}" + NB + "km² de neu al Pirineu català: {pct}" + NB + "% del terreny per sobre de 1.000" + NB + "m{hab}.",
+        'frase_tot': "A l'última imatge del satèl·lit Sentinel-2 que veu tot el Pirineu, {data}, hi ha {km}" + NB + "km² de neu al Pirineu català: {pct}" + NB + "% del terreny per sobre de 1.000" + NB + "m{hab}.",
+        'desc_tot': "Estat de la neu al Pirineu de Catalunya, última imatge de tot el Pirineu, {data} ({est}): {km} km² de neu ({pct0} % del terreny per sobre de 1.000 m){pos}{hab}. Mapa, cota i gruix de neu estimat.",
         'frase_hab': ' i {hab}' + NB + '% de la superfície nevada habitual per aquesta data',
         'frase_pos': ' Per aquesta data, és la {lloc} més nevada de {de} temporades.', 'frase_posn': ' Per aquesta data, és la menys nevada de {de} temporades.', 'frase_pos1': ' Per aquesta data, és la més nevada de {de} temporades.',
         'desc': "Estat de la neu al Pirineu de Catalunya, imatge {data}: {km} km² de neu ({pct0} % del terreny per sobre de 1.000 m){pos}{hab}. Mapa, cota i gruix de neu estimat.",
@@ -42,6 +46,8 @@ T = {
         'pct_t': 'del terreno por encima de 1.000' + NB + 'm',
         'hab_t': 'de lo habitual', 'hab_no': 'de lo habitual (sin suficientes temporadas)',
         'frase': 'En la última imagen despejada del satélite Sentinel-2, del {data}, hay {km}' + NB + 'km² de nieve en el Pirineo catalán: el {pct}' + NB + '% del terreno por encima de 1.000' + NB + 'm{hab}.',
+        'frase_tot': 'En la última imagen del satélite Sentinel-2 que ve todo el Pirineo, del {data}, hay {km}' + NB + 'km² de nieve en el Pirineo catalán: el {pct}' + NB + '% del terreno por encima de 1.000' + NB + 'm{hab}.',
+        'desc_tot': 'Estado de la nieve en el Pirineo de Cataluña, última imagen de todo el Pirineo, del {data} ({est}): {km} km² de nieve ({pct0} % del terreno por encima de 1.000 m){pos}{hab}. Mapa, cota y espesor de nieve estimado.',
         'frase_hab': ' y el {hab}' + NB + '% de la superficie nevada habitual para esta fecha',
         'frase_pos': ' Para esta fecha, es la {lloc} más nevada de {de} temporadas.', 'frase_posn': ' Para esta fecha, es la menos nevada de {de} temporadas.', 'frase_pos1': ' Para esta fecha, es la más nevada de {de} temporadas.',
         'desc': 'Estado de la nieve en el Pirineo de Cataluña, imagen del {data}: {km} km² de nieve ({pct0} % del terreno por encima de 1.000 m){pos}{hab}. Mapa, cota y espesor de nieve estimado.',
@@ -54,6 +60,8 @@ T = {
         'pct_t': 'of terrain above 1,000' + NB + 'm',
         'hab_t': 'of normal', 'hab_no': 'of normal (not enough seasons)',
         'frase': 'In the latest clear Sentinel-2 satellite image, from {data}, there are {km}' + NB + 'km² of snow in the Catalan Pyrenees: {pct}' + NB + '% of the terrain above 1,000' + NB + 'm{hab}.',
+        'frase_tot': 'In the latest Sentinel-2 satellite image of the whole Pyrenees, from {data}, there are {km}' + NB + 'km² of snow in the Catalan Pyrenees: {pct}' + NB + '% of the terrain above 1,000' + NB + 'm{hab}.',
+        'desc_tot': 'Snow conditions in the Catalan Pyrenees, latest image of the whole Pyrenees, from {data} ({est}): {km} km² of snow ({pct0} % of the terrain above 1,000 m){pos}{hab}. Snow map, snow line and estimated snow depth.',
         'frase_hab': ' and {hab}' + NB + '% of the normal snow-covered area for this date',
         'frase_pos': ' For this date, it is the {lloc} snowiest of {de} seasons.', 'frase_posn': ' For this date, it is the least snowy of {de} seasons.', 'frase_pos1': ' For this date, it is the snowiest of {de} seasons.',
         'desc': 'Snow conditions in the Catalan Pyrenees, image from {data}: {km} km² of snow ({pct0} % of the terrain above 1,000 m){pos}{hab}. Snow map, snow line and estimated snow depth.',
@@ -68,9 +76,20 @@ DESC_CA = ("Hi ha neu al Pirineu? Mira on n'hi ha i a partir de quina cota: mapa
 BUIT = {'km': '–', 'pos': '–', 'pos_t': 'temporades, de més a menys neu', 'pct': '–', 'pct_t': 'del terreny', 'hab': '–', 'hab_t': "de l'habitual", 'frase': '', 'desc': DESC_CA}
 
 
-def llegeix_avui():
-    with open(os.path.join(ARREL, 'dades', 'avui.json'), encoding='utf-8') as fh:
-        return json.load(fh)
+def llegeix_avui(carpeta=''):
+    """avui.json del Pirineu català o d'una regió. Si no porta «est» (les zones amb una imatge més nova), el d'actual.json, si és del mateix total."""
+    def llegeix(nom):
+        with open(os.path.join(ARREL, carpeta, 'dades', nom), encoding='utf-8') as fh:
+            return json.load(fh)
+    avui = llegeix('avui.json')
+    if not avui.get('est'):
+        try:
+            act = llegeix('actual.json')
+        except FileNotFoundError:
+            return avui
+        if act.get('est') and act.get('data') == avui.get('data'):
+            avui['est'] = act['est']
+    return avui
 
 
 def num(x, l):
@@ -92,8 +111,9 @@ def ordinal(n, l):
     return T[l]['ord'] % n
 
 
-def textos(avui, l):
-    """Els textos de la portada en l'idioma l, o None si no hi ha xifra (llavors no es toca res)."""
+def textos(avui, l, regio=False):
+    """Els textos de la portada en l'idioma l, o None si no hi ha xifra (llavors no es toca res). regio: en una altra regió, cada zona
+    amb una imatge més nova pot ser d'un dia diferent (nota_est.py)."""
     z = (avui.get('zones') or {}).get(ZONA) or {}
     data = str(avui.get('data') or '')
     if z.get('km2') is None or z.get('pct_nevat') is None or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', data):
@@ -112,9 +132,13 @@ def textos(avui, l):
     p = z.get('posicio')
     pd = {'lloc': ordinal(p['lloc'], l), 'de': p['de']} if p else {}
 
+    # La xifra és de l'última imatge de tota l'àrea: si hi ha zones amb una de més nova, es diu tot
+    nota = nota_est.nota(avui, l, regio)
+
     def omple(k):
-        return t[k].format(data=quan, km=km, pct=art(pct, l), pct0=pct, pos=t[k + '_pos'].format(**pd) if p and en_temporada and k == 'desc' else '', hab=t[k + '_hab'].format(hab=art(num(hab, l), l)) if amb_hab else '')
-    frase = omple('frase')
+        est = nota['curta'].replace(NB, ' ') if nota else ''
+        return t[k + '_tot' if nota else k].format(est=est[:1].lower() + est[1:], data=quan, km=km, pct=art(pct, l), pct0=pct, pos=t[k + '_pos'].format(**pd) if p and en_temporada and k == 'desc' else '', hab=t[k + '_hab'].format(hab=art(num(hab, l), l)) if amb_hab else '')
+    frase = omple('frase') + (' ' + nota['frase'] if nota else '')
     if p and en_temporada:
         frase += t['frase_pos1' if p['lloc'] == 1 else 'frase_posn' if p['lloc'] == p['de'] else 'frase_pos'].format(**pd)
     return {'km': km, 'pos': t['pos'].format(**pd) if p else '–', 'pos_t': t['pos_t'], 'pct': pct + NB + '%', 'pct_t': t['pct_t'], 'hab': h, 'hab_t': ht, 'frase': frase, 'desc': omple('desc')}
@@ -140,8 +164,8 @@ def neutre(html):
     return _posa(html, BUIT)
 
 
-def aplica(html, l, avui):
-    x = textos(avui, l)
+def aplica(html, l, avui, regio=False):
+    x = textos(avui, l, regio)
     return _posa(html, x) if x else html
 
 

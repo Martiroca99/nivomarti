@@ -275,7 +275,7 @@
         p.neu = neuDe(p, I, c[2]) || 'fora';
       });
       // Gairebé tota sota els núvols a la imatge més nova: val més la d'abans, amb la seva data (scripts/llocs.py, la mateixa regla)
-      if (I !== N && mostres.filter(function (p) { return p.neu !== 'nuvol' && p.neu !== 'fora'; }).length < 0.3 * mostres.length) { return analitza(l, N); }
+      if (I !== N && mostres.filter(function (p) { return p.neu !== 'nuvol' && p.neu !== 'fora'; }).length < 0.3 * mostres.length) { return analitza(l, N).then(function (r) { r.tapada = I.data; return r; }); }
       if (!mostres.some(function (p) { return p.alt != null; })) { var e = new Error('relleu'); e.relleu = relleuFalla ? 'falla' : 'buit'; throw e; }
       var r = resumeix(mostres);
       r.relleuFalla = relleuFalla; r.data = I.data; r.mapa = I.mapa; r.neuFalla = !I.peces.length || !zones || falla(c[1]);
@@ -568,7 +568,7 @@
   function desaGpx() {
     if (!ruta) { return; }
     var r = ruta, fes = function () {
-      window.GpxNeu.desa({ nom: r.nom || 'Ruta', data: r.data, recta: r.recta || 0, calca: r.calca ? { lat: r.calca.lat, lon: r.calca.lon, alt: Math.round(r.calca.alt / 10) * 10, talls: r.talls } : null, fitxer: (String(r.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'ruta') + '-neu-' + (N.data || '') + '.gpx',
+      window.GpxNeu.desa({ nom: r.nom || 'Ruta', data: r.data, recta: r.recta || 0, calca: r.calca ? { lat: r.calca.lat, lon: r.calca.lon, alt: Math.round(r.calca.alt / 10) * 10, talls: r.talls } : null, fitxer: (String(r.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'ruta') + '-neu-' + (r.data || '') + '.gpx',
         punts: r.m.map(function (p) { return { lat: p.lat, lon: p.lon, alt: p.alt, d: p.d, neu: p.neu, pmax: p.pmax }; }) });
     };
     if (window.GpxNeu) { fes(); return; }
@@ -641,6 +641,10 @@
     document.querySelectorAll('#ruta-res [data-ll]').forEach(function (e) { e.hidden = !(r[e.getAttribute('data-ll')] > 0); });
     $('ruta-nom').textContent = r.nom || 'La teva ruta';
     pintaAvisos(r);
+    // L'avís de dada antiga de dalt parla de la imatge de la ruta, com amb un lloc obert (muntanya.js)
+    // («d'aquesta zona» no, si alguna de les seves zones ja en té una de més nova: ruta entre dues dates, o tapada pels núvols)
+    var barreja = NE && r.data !== NE.data && r.zones.some(function (z) { return NE.zones[z]; });
+    if (window.avisDada) { window.avisDada(document.querySelector('[data-avis-dada]'), r.data, NE && !barreja ? 'zona' : false); }
     // Mapa: ruta pintada per trams segons la neu
     capaRuta.clearLayers();
     var m = r.m, ini = 0;
@@ -680,7 +684,7 @@
     var capDada = mesurat < 1, SENSE = 'Sense dades de neu per a aquesta ruta';
     $('ruta-neu').textContent = capDada ? NOSAP : km(neuKm) + NBKM;
     $('ruta-neu-d').innerHTML = capDada ? sp(SENSE) : trossos([Math.round(100 * neuKm / mesurat) + '\u00a0% del recorregut amb dades']
-      .concat(r.nuvol > 0 ? [km(r.nuvol) + '\u00a0km sota núvols'] : [], r.fora >= 10 ? [km(r.fora) + '\u00a0km sense dades de neu'] : [], r.data ? ['neu de la imatge Sentinel-2 ' + dEl('del', dataCurta(r.data))] : []));
+      .concat(r.nuvol > 0 ? [km(r.nuvol) + '\u00a0km sota núvols'] : [], r.fora >= 10 ? [km(r.fora) + '\u00a0km sense dades de neu'] : [], r.data ? ['neu de la imatge Sentinel-2 ' + dEl('del', dataCurta(r.data))] : [], r.tapada ? ['els núvols la tapaven a la ' + dEl('del', dataCurta(r.tapada))] : []));
     $('ruta-calca-et').textContent = r.calca && r.talls ? 'Primer tram llarg de neu des de' : 'Neu continuada des de';
     if (r.calca) {
       $('ruta-calca').textContent = nf(Math.round(r.calca.alt / 10) * 10) + '\u00a0m';

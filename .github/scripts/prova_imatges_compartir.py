@@ -70,7 +70,7 @@ POSTALS = """() => { const o = []; document.querySelectorAll('.postal-t').forEac
 VISOR = """() => { const p = document.querySelector('.pv-pista').getBoundingClientRect(), o = []; if (p.height && p.bottom > innerHeight * .35) o.push('la pista del visor tapa el mig de la foto');
   document.querySelectorAll('.pv-titol span').forEach(s => { if (s.getBoundingClientRect().right > innerWidth) o.push('text tallat al visor: ' + s.textContent); }); return o; }"""
 CRONICA = """() => { const o = [], r = s => document.querySelector(s).getBoundingClientRect(), m = r('.cr-film-marc'), d = r('.cr-film-dia'), x = r('#cr-records'), t = document.getElementById('cr-records');
-  if (d.left < m.left + m.width * .22) o.push('el dia tapa l\\'Aran'); if (d.height > 34) o.push('el dia del mapa, en dues ratlles');
+  if (d.width && d.left < m.left + m.width * .22) o.push('el dia tapa l\\'Aran'); if (d.height > 34) o.push('el dia del mapa, en dues ratlles');
   if (x.height && x.top < m.bottom) o.push('el «Destacat» empeny el mapa'); if (t.scrollHeight > t.clientHeight + 2 || t.querySelector('.plega-mes')) o.push('el «Destacat» no es veu sencer');
   document.querySelectorAll('#av-darrers .av-text').forEach(e => { if (/\\d km²/.test(e.textContent)) o.push('xifra i unitat separables: ' + e.textContent.slice(0, 60)); }); return o; }"""
 
