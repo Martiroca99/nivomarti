@@ -1378,8 +1378,8 @@ function oblida(clau) { if (clau !== 'avui' && capes[clau]) { delete capes[clau]
 const ZOOM_TOTES = 10.2, rotul = { lloc: null, obert: false, torn: 0 };
 function rotulAra() {
   const llista = datesRegions(), l = rotul.lloc, obert = !!llista && rotul.obert, dies = [E.avuiData, E.actual.est && E.actual.est.data, ...E.regions.flatMap((g) => g.dies)].filter(Boolean).sort();
-  const data = l ? l.data : dies[0], quan = l || !llista ? dataCat(data) : interval(dies[0], dies.at(-1));
-  $('n3-data').innerHTML = '<b>' + (window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b> · <b class="n3-data-lloc">' + quan + '</b><span class="n3-data-font"> · Sentinel-2<span class="n3-data-res">, 20\u00a0m</span></span>' +
+  const data = l ? l.data : dies[0], reserva = !!window.imatgeReserva && data === window.imatgeReserva, quan = l || !llista ? dataCat(data) : interval(dies[0], dies.at(-1));
+  $('n3-data').innerHTML = '<b>' + (reserva ? 'Càlcul de reserva' : window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b> · <b class="n3-data-lloc">' + quan + '</b><span class="n3-data-font"> · Sentinel-2<span class="n3-data-res">, 20\u00a0m</span></span>' +
     (obert ? llista + noVist(E.ara) : !llista ? noVist(E.ara) : !l ? noVist(E.ara, true) : l.tapat >= MIN_TAPAT ? '<span class="n3-novist">' + txtNoVist(l.omplert) + '</span>' : '');
   const b = $('n3-data-mes'); b.hidden = !llista; b.setAttribute('aria-expanded', obert);
   avisLloc(llista ? l : null);
@@ -2022,7 +2022,7 @@ if (!suportaWebGL()) {
   u.provisional = !u.nom; posaNom(u.nom || tx('Pirineu català'), u);   // d'un enllaç amb un lloc sense nom: el que hi ha a tocar del centre
   Promise.all([json('dades/actual.json'), carregaDates(), relleuPropi(), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
     avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB), espera: -1 });   // sense gra fins al primer repòs (posaGra)
-    E.actual = actual; E.regions = regions.filter(Boolean);
+    E.actual = actual; if (window.marcaReserva) { window.marcaReserva(actual); } E.regions = regions.filter(Boolean);
     E.avuiData = actual.mapa.data;
     const m = (actual.est && actual.est.mapa) || actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);   // amb les zones de l'est, si en tenen, de la imatge més nova
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];

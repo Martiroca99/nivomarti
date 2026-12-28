@@ -40,7 +40,7 @@ jobs:
         with:
           path: ~/recalcul-cau
           key: recalcul-capes-${{ hashFiles('dades/zones.geojson', 'qualitat/recalcul/motor.py') }}
-      - run: python qualitat/recalcul/prova.py
+      - run: python qualitat/recalcul/prova.py && python qualitat/recalcul/prova_publica.py
       - name: Càlcul de reserva
         if: inputs.reserva
         env:

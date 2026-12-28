@@ -382,6 +382,9 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     desc = desc.replace('{P}', ('%d\u00a0%%' % pct) if pct is not None else ('Share' if l == 'en' else '%'))
     base = '../' if l == 'ca' else '../../'
     url = URL + cami(l, carpeta, idd)
+    reserva = marca_reserva(l, dades_js.get('data')) if scripts is None else ''
+    if reserva:       # al mòbil la línia tècnica de la capçalera no es veu: també sota la resposta
+        cos = re.sub(r'(<p class="m-frase">.*?</p>)', lambda m: m.group(1) + '<p class="m-explica"><b>%s.</b></p>' % e(reserva[3].upper() + reserva[4:]), cos, count=1, flags=re.S)
     alt = ''.join('  <link rel="alternate" hreflang="%s" href="%s">\n' % (x, URL + cami(x, carpeta, idd)) for x in IDIOMES)
     alt += '  <link rel="alternate" hreflang="x-default" href="%s">\n' % (URL + cami('ca', carpeta, idd))
     # Google talla el títol cap als 60-65 caràcters: si amb la marca no hi cap, la marca va fora (ja surt a og:site_name i al WebSite)
@@ -414,7 +417,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
         'scripts/llocs.py (dades de dades/llocs.json)' if scripts is None else 'scripts/fitxes_gruix.py',
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], '' if cim or scripts is not None else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
-        capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
+        capcalera(P, l, carpeta, idd, h1, sub, tec + reserva), cos, P['footer'], P['comu'],
         cua if scripts is None else scripts), l)
     return elisio(pag) if l == 'ca' else pag
 
@@ -826,6 +829,15 @@ def grafic_temporada(corba, l, data, h=None):
     return ''.join(s)
 
 
+def marca_reserva(l, data):
+    """« · càlcul de reserva» si la imatge d'aquest lloc és la de tota l'àrea i s'ha calculat sense Earth Engine (qualitat/recalcul/publica.py).
+    Un lloc de l'est amb una imatge més nova no en porta."""
+    with open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8') as f:
+        a = json.load(f)
+    reserva = a.get('origen') == 'reserva' and a['data'] == data
+    return ' · ' + {'ca': 'càlcul de reserva', 'es': 'cálculo de reserva', 'en': 'backup calculation'}[l] if reserva else ''
+
+
 def postal_de_avui(r):
     """La postal del dia (scripts/postal.py) si és de la mateixa imatge que aquestes pàgines; si no, None."""
     try:
@@ -1021,6 +1033,7 @@ def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
     font = '%s %s %s' % (t['font'], t['del'], data_llarga(d, l))
     if d != r['data']:
         font += ' (%s)' % f(t['vella'], data_curta(r['data'], l))
+    font += marca_reserva(l, r['data'])
     # El gruix d'ara hi arriba amb llocs.js, alhora que a la caixa de sota
     gd = c.get('_gd')
     gx = '' if not c.get('_gx') else '<p class="lh-gx"%s><b>%s</b>%s<i>%s</i></p>' % (

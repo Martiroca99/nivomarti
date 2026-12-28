@@ -18,7 +18,7 @@
     if (a.habitual != null) { posa('px-hab', num(a.habitual) + '<span class="unitat">%</span>'); }
     if (a.data) {
       var d = new Date(a.data + 'T12:00:00');
-      posa('px-data', d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }));
+      posa('px-data', d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + (a.origen === 'reserva' ? ', ' + { ca: 'càlcul de reserva', es: 'cálculo de reserva', en: 'backup calculation' }[lang] : ''));
       posa('px-data-h', d.toLocaleDateString(loc, { day: 'numeric', month: 'long' }));
     }
     var n = window.notaEst && window.notaEst(a);   // les zones amb una imatge més nova que aquest total

@@ -313,6 +313,8 @@ class Dades:
         self.dia = dia
         self.n = dt.date.fromisoformat(dia).toordinal()
         self.avui = J('dades/avui.json')
+        if self.avui.get('origen') == 'reserva':
+            raise SystemExit('Les dades d\'ara són un càlcul de reserva: no es publica res sol a Instagram.')
         self.img = self.avui['data']
         self.z = self.avui['zones']             # tot de la mateixa data (img): l'únic que es pot comparar entre zones o amb el total
         self.est = nota_est.zones(self.avui)    # zones amb una imatge més nova
