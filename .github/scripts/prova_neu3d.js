@@ -344,6 +344,12 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     dif = 'visibleLayers'; assert.strictEqual(rt._stackDifference(), 'visibleLayers'); dif = 'sourceTiles';                           // canviar de capa no espera mai
     tm.releaseRTT(id); f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []);
     ara += 1000; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['p']);
+    // Per lent que vagi, un tros pintat sense la neu passa davant i no s'espera més de 150 ms: semblaria un vessant pelat
+    { f.x.posaRitme(150); const ple = { fingerprint: { _tileKeys: 'neu:a;orto-lluny:b' } }, pelat = { fingerprint: { _tileKeys: 'orto-lluny:b' } }; mapa.style = { tileManagers: { neu: { used: true } } };
+      peces.p.rttObjects = [ple]; peces.q.rttObjects = [pelat]; soltes.length = 0; f.x.repinta.cua.clear(); f.x.repinta.cua.add('p').add('q'); f.x.repinta.ultim = ara; f.x.repinta.seguent = ara + 1200;
+      ara += 100; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []); ara += 60; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q']); ara += 160; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q']);
+      ara += 1200; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q', 'p']); assert(lib.includes('.used=!0'), 'MapLibre ha canviat per dins: mira senseNeu a neu3d.js');
+      f.x.posaRitme(12); mapa.style = null; peces.p.rttObjects = []; peces.q.rttObjects = []; soltes.length = 0; soltes.push('p'); ara += 1000; }
     tm.releaseRTT(id); mou = false; f.x.posaNivell(0); f.x.buidaRepinta();
     assert.deepStrictEqual(soltes, ['p', 'p']); assert.strictEqual(f.x.repinta.cua.size, 0);
     assert.strictEqual(T.meshSize, 128); assert.strictEqual(T._meshCache.m, 1); assert.strictEqual(rt._stackDifference(), 'sourceTiles');

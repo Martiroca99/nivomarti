@@ -789,10 +789,13 @@ function posaTros(mida) {
 // MapLibre pinta cada tros de terreny en una textura de 1.024 píxels, i la torna a pintar sencera cada vegada que hi arriba una
 // rajola o que el conjunt de rajoles visibles canvia: girant, gairebé un cop per fotograma. En una gràfica integrada és el més car.
 // En mode lleuger, com a molt un tros cada ritme.pausa ms: mentrestant es veu la textura que ja hi havia. En parar, es pinta tot.
-const repinta = { cua: new Set(), seguent: 0, fet: false };
+const repinta = { cua: new Set(), seguent: 0, ultim: 0, fet: false };
 const alleujat = () => detall.carrega || (fluid.lleuger && (mapa.isMoving() || E.vola));
 // Un tros pintat abans que arribés cap foto no espera el seu torn: es repinta tan bon punt n'hi ha una, encara que sigui la borrosa
 const senseFoto = (pintats) => E.fons === 'orto' && fotoASota() && pintats.some((o) => o && o.fingerprint && !/(^|;)orto-(lluny|prop):/.test(o.fingerprint._tileKeys));
+// Un tros pintat abans que arribés la neu semblaria un vessant pelat: passa davant dels altres i no s'espera més de PAUSA_REPINTA, per lent que vagi
+const senseNeu = (pintats) => { const g = mapa.style && mapa.style.tileManagers && mapa.style.tileManagers.neu; return !!g && g.used && pintats.some((o) => o && o.fingerprint && !/(^|;)neu:/.test(o.fingerprint._tileKeys)); };
+const quanToca = (pintats) => (senseNeu(pintats) ? Math.min(repinta.seguent, repinta.ultim + PAUSA_REPINTA) : repinta.seguent);
 function aprimaTerreny() {
   const T = mapa.terrain, rt = mapa.painter && mapa.painter.renderToTexture, tm = T && T.tileManager;
   if (!tm || !rt || tm.n3Aprimat || !tm.releaseRTT || !rt._stackDifference) { return; }
@@ -809,7 +812,7 @@ function aprimaTerreny() {
   rt._stackDifference = function (...a) {
     const d = diferencia.apply(this, a);
     if (d !== 'sourceTiles' || !alleujat() || senseFoto([a[1]])) { return d; }
-    if (performance.now() < repinta.seguent) { return 'none'; }
+    if (performance.now() < quanToca([a[1]])) { return 'none'; }
     repinta.fet = true; return d;
   };
 }
@@ -828,11 +831,16 @@ function espaiaFonts() {
 // Després de cada fotograma: solta els trossos que esperaven per repintar-se
 function buidaRepinta() {
   const ara = performance.now(), tm = mapa.terrain && mapa.terrain.tileManager, mou = alleujat();
-  if (repinta.fet) { repinta.fet = false; repinta.seguent = ara + ritme.pausa; }
-  if (!repinta.cua.size || !tm || (mou && ara < repinta.seguent)) { return; }
-  let n = mou ? 1 : 4;
+  if (repinta.fet) { repinta.fet = false; repinta.ultim = ara; repinta.seguent = ara + ritme.pausa; }
+  if (!repinta.cua.size || !tm || (mou && ara < repinta.ultim + PAUSA_REPINTA)) { return; }
+  if (mou) {
+    let k = [...repinta.cua].find((q) => tm._tiles[q] && senseNeu(tm._tiles[q].rttObjects));
+    if (!k) { if (ara < repinta.seguent) { return; } k = repinta.cua.values().next().value; }
+    repinta.cua.delete(k); if (tm._tiles[k]) { tm._tiles[k].releaseRTT(mapa.painter); }
+    repinta.ultim = ara; repinta.seguent = ara + ritme.pausa; mapa.triggerRepaint(); return;
+  }
+  let n = 4;
   for (const k of repinta.cua) { repinta.cua.delete(k); if (tm._tiles[k]) { tm._tiles[k].releaseRTT(mapa.painter); if (!--n) { break; } } }
-  if (mou) { repinta.seguent = ara + ritme.pausa; }
   mapa.triggerRepaint();
 }
 // ---------- Detall: quiet i de prop, el mapa es veu a la resolució de la pantalla ----------
