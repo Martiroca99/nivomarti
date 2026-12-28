@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=57cbd45d"></script>
+  <script src="i18n/es.js?v=4620fb36"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <title>Nieve en la ruta Tuc de Molières desde el Hospital de Vielha</title>
   <meta name="description" content="¿Hay nieve en la ruta Tuc de Molières desde el Hospital de Vielha? Espesor de nieve estimado: de 15 a 35 cm de abajo arriba (27 de diciembre). 52 % del recorrido nevado según el Sentinel-2 el 15 de diciembre de 2026, y dónde se calzan los esquís.">
@@ -504,24 +504,24 @@ else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTi
 var REAL = {
 ca: { b: 'Què és real en aquest paisatge?', t: 'Què és real en aquest paisatge',
 c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta, la claror de la lluna sobre la neu i, a la pantalla d\'entrada, els estels del cel del nord.',
-d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
-s: '<b>Dades</b>: sense cota de neu a la imatge Sentinel-2 {img}, perquè la neu no cobreix la meitat del terreny a cap altitud de manera seguida. La del dibuix només es posa als cims més alts. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
+d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}.{e} Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
+s: '<b>Dades</b>: sense cota de neu a la imatge Sentinel-2 {img}, perquè la neu no cobreix la meitat del terreny a cap altitud de manera seguida.{e} La del dibuix només es posa als cims més alts. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
 i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, els estels de la capçalera i els estels fugaços de les nits de pluja d\'estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
-del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', ult: 'més recent', tanca: 'Tanca',
+del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', est: ' Les zones de l\'est ja tenen imatge del {d}.', ult: 'més recent', tanca: 'Tanca',
 mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'] },
 es: { b: '¿Qué es real en este paisaje?', t: 'Qué es real en este paisaje',
 c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer, la claridad de la luna sobre la nieve y, en la pantalla de entrada, las estrellas del cielo del norte.',
-d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
-s: '<b>Datos</b>: sin cota de nieve en la imagen Sentinel-2 {img}, porque la nieve no cubre la mitad del terreno a ninguna altitud de manera seguida. La del dibujo solo se pone en las cimas más altas. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
+d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}.{e} Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
+s: '<b>Datos</b>: sin cota de nieve en la imagen Sentinel-2 {img}, porque la nieve no cubre la mitad del terreno a ninguna altitud de manera seguida.{e} La del dibujo solo se pone en las cimas más altas. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
 i: '<b>Ilustración</b>: los colores, la forma de las nubes y de la niebla, las estrellas de la cabecera y las fugaces de las noches de lluvia de estrellas. La silueta es el relieve real visto desde el sur, con la altura exagerada unas 6-8 veces; el sol y la luna van en su dirección real, pero más cerca de las crestas.',
-del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', ult: 'más reciente', tanca: 'Cerrar',
+del: 'del {d} ({c}\u00a0m)', dels: 'del {d}', est: ' Las zonas del este ya tienen imagen del {d}.', ult: 'más reciente', tanca: 'Cerrar',
 mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'] },
 en: { b: 'What is real in this landscape?', t: 'What is real in this landscape',
 c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset, the moonlight on the snow and, on the entry screen, the stars of the northern sky.',
-d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
-s: '<b>Data</b>: no snow line in the Sentinel-2 image {img}, because the snow does not steadily cover half of the terrain at any altitude. The snow drawn here is only on the highest peaks. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
+d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}.{e} Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
+s: '<b>Data</b>: no snow line in the Sentinel-2 image {img}, because the snow does not steadily cover half of the terrain at any altitude.{e} The snow drawn here is only on the highest peaks. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
 i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, the stars in the header and the shooting stars on meteor-shower nights. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
-del: 'of {d} ({c}\u00a0m)', dels: 'of {d}', ult: 'most recent', tanca: 'Close',
+del: 'of {d} ({c}\u00a0m)', dels: 'of {d}', est: ' The eastern zones already have an image of {d}.', ult: 'most recent', tanca: 'Close',
 mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
 };
 (function () {
@@ -533,19 +533,21 @@ bt.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="
 pn.className = 'cel-real'; pn.id = 'cel-real'; pn.hidden = true; pn.setAttribute('role', 'region'); pn.setAttribute('aria-label', x.t);
 h.appendChild(bt); h.appendChild(pn);
 function omple() {
-var img = x.ult, dc = null, sense = false;
+var img = x.ult, dc = null, sense = false, nova = '';
+var dia = function (iso) { var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(iso || ''); return m ? +m[3] + ' ' + x.mes[+m[2] - 1] : ''; };
 try { dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); } catch (err) { dc = null; }
 var q = /[?&]cota=(\d{3,4})/.exec(location.search);
 if (q) dc = { cota: +q[1] };
 if (dc && dc.cota) {
-var m = dc.data ? /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dc.data) : null, c = Math.round(dc.cota / 10) * 10;
+var c = Math.round(dc.cota / 10) * 10;
 sense = dc.sense === true || (dc.sense == null && !q && (dc.cota === 3100 || dc.cota === 3300));
-var dt = m ? +m[3] + ' ' + x.mes[+m[2] - 1] : '';
+var dt = dia(dc.data);
+if (dc.est) nova = x.est.replace('{d}', dia(dc.est).replace(/[. ]+$/, ''));
 var cs = String(c).replace(/(\d)(\d{3})$/, '$1' + (l === 'en' ? ',' : '.') + '$2');
 if (sense) { img = dt ? x.dels.replace('{d}', dt) : x.ult; }
 else img = dt ? x.del.replace('{d}', dt).replace('{c}', cs) : '(' + cs + '\u00a0m)';
 }
-pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + (sense ? x.s : x.d).replace('{img}', img) + '</p><p>' + x.i + '</p>' +
+pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + (sense ? x.s : x.d).replace('{img}', img).replace('{e}', nova) + '</p><p>' + x.i + '</p>' +
 '<button type="button" class="cr-tanca" aria-label="' + x.tanca + '">×</button>';
 pn.querySelector('.cr-tanca').addEventListener('click', function () { obre(false); bt.focus(); });
 }
@@ -596,7 +598,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="altres-t">Otras rutas de esquí de montaña</h2>
   <p class="peu">De más cerca a más lejos.</p>
   <nav class="ll-altres ll-rutes" aria-labelledby="altres-t"><a href="es/rutes/comaloforno-cavallers.html" style="--p:44%;--c:var(--neu-p40)"><span>Comaloforno desde Cavallers</span><b style="color:var(--neu-p40)">44 %</b></a><a href="es/rutes/montardo-restanca.html" style="--p:51%;--c:var(--neu-p40)"><span>Montardo por la Restanca</span><b style="color:var(--neu-p40)">51 %</b></a><a href="es/rutes/gran-tuc-colomers.html" style="--p:72%;--c:var(--neu-p70)"><span>Gran Tuc de Colomèrs desde los Banhs de Tredòs</span><b style="color:var(--neu-p70)">72 %</b></a><a href="es/rutes/ratera-amitges.html" style="--p:62%;--c:var(--neu-p40)"><span>Tuc de Ratera por Amitges</span><b style="color:var(--neu-p40)">62 %</b></a><a href="es/rutes/moro-sant-marti.html" style="--p:45%;--c:var(--neu-p40)"><span>Tuc de Moró desde la Vall de Sant Martí</span><b style="color:var(--neu-p40)">45 %</b></a><a href="es/rutes/bassiero-amitges.html" style="--p:48%;--c:var(--neu-p40)"><span>Bassiero por Amitges</span><b style="color:var(--neu-p40)">48 %</b></a><a href="es/rutes/mauberme-bagergue.html" style="--p:42%;--c:var(--neu-p40)"><span>Maubèrme desde Bagergue</span><b style="color:var(--neu-p40)">42 %</b></a><a href="es/rutes/vaciver-beret.html" style="--p:97%;--c:var(--neu-p70)"><span>Tuc de Bacivèr desde el Pla de Beret</span><b style="color:var(--neu-p70)">97 %</b></a><a href="es/rutes/rosari-orri.html" style="--p:96%;--c:var(--neu-p70)"><span>Tuc deth Rosari desde el Orri</span><b style="color:var(--neu-p70)">96 %</b></a><a href="es/rutes/peguera-sant-maurici.html" style="--p:62%;--c:var(--neu-p40)"><span>Peguera desde Sant Maurici</span><b style="color:var(--neu-p40)">62 %</b></a><a href="es/rutes/montsent-sallente.html" style="--p:44%;--c:var(--neu-p40)"><span>Montsent de Pallars desde Sallente</span><b style="color:var(--neu-p40)">44 %</b></a><a href="es/rutes/coma-forn-pleta-prat.html" style="--p:46%;--c:var(--neu-p40)"><span>Pic de la Coma del Forn desde la Pleta del Prat</span><b style="color:var(--neu-p40)">46 %</b></a><a href="es/rutes/campirme-gavas.html" style="--p:19%;--c:var(--neu-p15)"><span>Campirme desde Gavàs</span><b style="color:var(--neu-p15)">19 %</b></a><a href="es/rutes/certascan-graus.html" style="--p:35%;--c:var(--neu-p15)"><span>Certascan desde Graus</span><b style="color:var(--neu-p15)">35 %</b></a><a href="es/rutes/monteixo-pla-selva.html" style="--p:39%;--c:var(--neu-p15)"><span>Monteixo desde el Pla de la Selva</span><b style="color:var(--neu-p15)">39 %</b></a><a href="es/rutes/pica-estats-vallferrera.html" style="--p:55%;--c:var(--neu-p40)"><span>Pica d&#x27;Estats desde la Vallferrera</span><b style="color:var(--neu-p40)">55 %</b></a><a href="es/rutes/colilla-aransa.html" style="--p:96%;--c:var(--neu-p70)"><span>Pic de la Colilla desde Aransa</span><b style="color:var(--neu-p70)">96 %</b></a><a href="es/rutes/tossa-plana-lles.html" style="--p:92%;--c:var(--neu-p70)"><span>Tossa Plana de Lles desde el Cap del Rec</span><b style="color:var(--neu-p70)">92 %</b></a><a href="es/rutes/vulturo-prat-aguilo.html" style="--p:98%;--c:var(--neu-p70)"><span>Vulturó desde el Prat d&#x27;Aguiló</span><b style="color:var(--neu-p70)">98 %</b></a><a href="es/rutes/carabassa-campllong.html" style="--p:78%;--c:var(--neu-p70)"><span>La Carabassa desde el Pla de Campllong</span><b style="color:var(--neu-p70)">78 %</b></a><a href="es/rutes/puigpedros-malniu.html" style="--p:99%;--c:var(--neu-p70)"><span>Puigpedrós desde Malniu</span><b style="color:var(--neu-p70)">99 %</b></a><a href="es/rutes/cap-verd-gosol.html" style="--p:18%;--c:var(--neu-p15)"><span>Cap del Verd desde Gósol</span><b style="color:var(--neu-p15)">18 %</b></a><a href="es/rutes/puigllancada-coll-pal.html" style="--p:98%;--c:var(--neu-p70)"><span>Puigllançada desde el Coll de Pal</span><b style="color:var(--neu-p70)">98 %</b></a><a href="es/rutes/puigmal-fontalba.html" style="--p:75%;--c:var(--neu-p70)"><span>Puigmal desde Fontalba</span><b style="color:var(--neu-p70)">75 %</b></a><a href="es/rutes/puigmal-nuria.html" style="--p:99%;--c:var(--neu-p70)"><span>Puigmal desde Núria</span><b style="color:var(--neu-p70)">99 %</b></a><a href="es/rutes/finestrelles-nuria.html" style="--p:100%;--c:var(--neu-p70)"><span>Pic de Finestrelles desde Núria</span><b style="color:var(--neu-p70)">100 %</b></a><a href="es/rutes/bastiments-vallter.html" style="--p:84%;--c:var(--neu-p70)"><span>Bastiments desde Vallter</span><b style="color:var(--neu-p70)">84 %</b></a><a href="es/rutes/gra-fajol-vallter.html" style="--p:72%;--c:var(--neu-p70)"><span>Gra de Fajol desde Vallter</span><b style="color:var(--neu-p70)">72 %</b></a><a href="es/rutes/pic-dona-vallter.html" style="--p:79%;--c:var(--neu-p70)"><span>Pic de la Dona desde Vallter</span><b style="color:var(--neu-p70)">79 %</b></a></nav>
-  <p class="peu">Las cifras de estas listas son de la imagen del 15 de diciembre; en las zonas del este, de la del 24 de diciembre, más reciente. Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al <a href="https://bpa.icgc.cat/?lg=es" target="_blank" rel="noopener">boletín de peligro de aludes</a> ni al <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC, ni a tu criterio en la montaña. <a href="es/muntanya.html#tria">Mapa de todos los lugares →</a></p>
+  <p class="peu">Las cifras de estas listas son de la imagen del 15 de diciembre; las de los lugares del este, de la del 24 de diciembre, si las nubes no los tapaban. Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al <a href="https://bpa.icgc.cat/?lg=es" target="_blank" rel="noopener">boletín de peligro de aludes</a> ni al <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC, ni a tu criterio en la montaña. <a href="es/muntanya.html#tria">Mapa de todos los lugares →</a></p>
 </section>
 </main>
 
