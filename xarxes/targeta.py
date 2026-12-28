@@ -139,8 +139,19 @@ def interpolada(serie, a0):
     return serie_s2.interpola(serie['dies'], a0, ZONA)
 
 
+# Dia calculat sense Earth Engine (dades/actual.json, origen: 'reserva'): es diu al costat de la data
+RESERVA = {'ca': 'càlcul de reserva', 'es': 'cálculo de reserva', 'en': 'backup calculation'}
+
+
+def amb_reserva(text, act, llengua):
+    return text + ' · ' + RESERVA[llengua] if act.get('origen') == 'reserva' else text
+
+
 def respecte_habitual(serie, data):
-    """El mateix % que la portada: última data de la temporada en curs vs. mitjana de les altres."""
+    """El mateix % que la portada: última data de la temporada en curs vs. mitjana de les altres.
+    Un càlcul de reserva no és a la sèrie, i no es compara."""
+    if serie['dies'] and data > serie['dies'][-1]['data']:
+        return None, None
     h = serie_s2.habitual(serie['dies'], data, ZONA)
     return (h['pct'], h['terc']) if h else (None, None)
 
@@ -202,7 +213,7 @@ def pinta(llengua, act, hab, terc, fons):
     reg.append(('(logo)', q))
     escriu(dr, reg, (q[2] + e(20), e(97)), TITOL[llengua], font('b', e(58)), blanc, anchor='lm')
     n = nota_est.nota(act, llengua)       # el total és d'aquest dia; les zones de l'est ja en tenen una de més nova
-    sub = t['sub'] + ' · ' + del_dia(t['img'], act['data'], llengua) + (' (%s)' % n['curta'] if n else '')
+    sub = t['sub'] + ' · ' + amb_reserva(del_dia(t['img'], act['data'], llengua), act, llengua) + (' (%s)' % n['curta'] if n else '')
     escriu(dr, reg, (e(MARGE + 2), e(140)), sub, encongeix(dr, sub, 'm', 25, ample - e(2)), suau)
 
     caixes = [(num(z['neu_est_ha'] / 100, llengua) + ' km²', t['neu'] + (f" · {str(z['pct_nevat']).replace('.', ',') if llengua != 'en' else z['pct_nevat']} %" if z.get('pct_nevat') is not None else ''))]
@@ -350,7 +361,7 @@ def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
         trossos = [fr['val'].format(p=round(100 * val['exactitud'])), fr['val2'].format(n=num(val['n'], llengua), e=val['estacions'])]
     else:
         n = nota_est.nota(act, llengua)
-        trossos = [fr['img'].format(d=data_curta(act['data'], llengua)) + (' (%s)' % n['curta'] if n else ''), fr['neu'].format(v=num(z['neu_est_ha'] / 100, llengua))]
+        trossos = [amb_reserva(fr['img'].format(d=data_curta(act['data'], llengua)), act, llengua) + (' (%s)' % n['curta'] if n else ''), fr['neu'].format(v=num(z['neu_est_ha'] / 100, llengua))]
         p = (act.get('posicions') or {}).get(ZONA)
         if p:
             trossos.append(fr['pos'].format(p=text_posicio(p, llengua)))
@@ -504,6 +515,7 @@ def prova(carpeta):
         'sense-habitual': (dict(cas(cota=2125, cota_text='2125 m'), posicions={}), None, None),
         'sense-posicio': (dict(cas(cota=2125, cota_text='2125 m'), posicions={}), 39, terc),
         'posicio-llarga': (dict(cas(cota=2125, cota_text='2125 m'), posicions={ZONA: {'lloc': 28, 'de': 30}}), 1250, terc),
+        'reserva': (dict(cas(cota=2125, cota_text='2125 m'), posicions={}, origen='reserva', data='2027-09-30'), None, None),
         'sense-neu': (cas(cota=None, cota_text='dades insuficients', pct_nevat=0.0, neu_est_ha=0), 0, terc),
     }
     errors = []
@@ -517,6 +529,8 @@ def main():
     act, hab, terc, val = llegeix()
     errors = totes(act, hab, terc, val, fons_del_dia(act), os.path.join(ARREL, 'img'))
     avui = {'data': act['data'], 'actualitzat': act.get('actualitzat'), 'habitual': hab, 'zones': {}}
+    if act.get('origen') == 'reserva':
+        avui['origen'] = 'reserva'
     for nom, z in act['zones'].items():
         avui['zones'][nom] = serie_s2.xifres_zona(dict(z, pct_sense_dades=None) if nom == ZONA else z, act['posicions'][nom], act.get('visible'))
     if act['avui_est']:

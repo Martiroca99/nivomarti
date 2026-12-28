@@ -440,6 +440,11 @@ def swe(s2_versio):
 
 
 # ---------------------------------------------------------------- 5. Parcs naturals, setmana a setmana (scripts/parcs.py)
+def llegeix_csv(l, nom):
+    with open(os.path.join(SORTIDA, l, nom), encoding='utf-8', newline='') as f:
+        return f.read()
+
+
 def parcs(s2_versio):
     d = llegeix('parcs.json')
     P = d['parcs']
@@ -475,6 +480,8 @@ def parcs(s2_versio):
                'Superficie nevada en los parques naturales del Pirineo catalán, semana a semana desde 2017 (noviembre a mayo)',
                'Snow-covered area in the natural parks of the Catalan Pyrenees, week by week since 2017 (November to May)')
     nom = 'neu_parcs_naturals.csv'
+    if llegeix('actual.json').get('origen') == 'reserva':      # als CSV només hi va el càlcul habitual (qualitat/recalcul/publica.py)
+        return {nom: {l: llegeix_csv(l, nom) for l in IDIOMES}}
     return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, font, d['data'], s2_versio, d.get('m'), None, col, []), col, files)}
 
 
