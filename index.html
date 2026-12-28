@@ -1218,7 +1218,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (demanat) { return; }
         demanat = true;
         var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=10'; document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = 'presenta.js?v=12';
+        var s = document.createElement('script'); s.src = 'presenta.js?v=13';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
       }
@@ -1227,8 +1227,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=47" async></script>
-  <script src="raco.js?v=24" async></script>
+  <script src="resposta.js?v=48" async></script>
+  <script src="raco.js?v=25" async></script>
   </div>
   <!-- Zona per zona (resposta.js pintaZones): el satèl·lit, amb la data de la imatge de cada zona, i el gruix de les estacions -->
   <div class="zones-avui" id="zones-avui" translate="no" hidden></div>
@@ -1501,8 +1501,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=219" defer></script>
-<script src="origen.js?v=17" defer></script>
+<script src="comu.js?v=220" defer></script>
+<script src="origen.js?v=18" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -4483,7 +4483,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=12" defer></script>
-<script src="diari.js?v=16" defer></script>
-<script src="targeta.js?v=31" defer></script>
+<script src="diari.js?v=17" defer></script>
+<script src="targeta.js?v=32" defer></script>
 </body>
 </html>

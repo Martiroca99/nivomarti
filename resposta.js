@@ -663,7 +663,7 @@
       dades.record = true; mostraRecord();
       // Insígnia animada i barra contra el rècord anterior (records.js, només es baixa quan hi ha rècord)
       var s = document.createElement('script');
-      s.src = 'records.js?v=4'; s.async = true;
+      s.src = 'records.js?v=5'; s.async = true;
       s.onload = function () { if (window.recordsViu) { window.recordsViu($('rd-record'), v.slice(0, 2), window.notaEst && window.notaEst(a) ? new Date(a.data + 'T12:00:00').getDate() + ' ' + mesCurt(new Date(a.data + 'T12:00:00')) : ''); } };
       document.head.appendChild(s);
     }).catch(function () {});
