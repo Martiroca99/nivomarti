@@ -76,7 +76,8 @@ function llumHora(az, h) {
 // Ombra que una muntanya fa sobre la neu del darrere: quina part del sol (0 a 1) arriba a cada cel·la de la tessel·la de relleu zd/x/y. Es fa en una
 // sola passada, des de la banda del sol: l'alçada de l'ombra baixa amb el pendent dels raigs i cada carena la torna a apujar. Es mira fins a una
 // tessel·la més enllà (3,6 km a zoom 13; a migdia de desembre, un cim de 1.000 m fa 2,2 km d'ombra); amb el sol més baix no n'hi hauria prou i
-// l'efecte s'esvaeix. Només a la neu, que és on l'ortofoto no porta ombres, i dins de la mateixa textura: en moure't no costa res
+// l'efecte s'esvaeix. Només a la neu, que és on l'ortofoto no porta ombres, i dins de la mateixa textura: en moure't no costa res. Demana relleu de
+// fora de la vista: mentre el mapa s'obre no es fa, i arriba amb el gra de l'ortofoto (faltaGra)
 const SUAU_OMBRA = 14;   // m d'alçada en què l'ombra s'esvaeix: menys que l'error del relleu
 const ombres = new Map();   // les quatre peces de neu del zoom 14 (i les 16 del 15) fan servir la mateixa
 function solVist(zd, x, y, im, res, SOL) {
@@ -86,7 +87,7 @@ function solVist(zd, x, y, im, res, SOL) {
 }
 async function calculaOmbra(zd, x, y, im, res, SOL) {
   const hor = Math.hypot(SOL[0], SOL[1]), tan = SOL[2] / hor, ex = SOL[0] / hor, ey = -SOL[1] / hor, W = T_DEM, D = 2 * W;
-  const forca = Math.min(1, (Math.atan(tan) * 180 / Math.PI - 7) / 7); if (zd < 11 || forca <= 0) { return null; }
+  const forca = Math.min(1, (Math.atan(tan) * 180 / Math.PI - 7) / 7); if (zd < 12 || forca <= 0) { return null; }
   const vx = ex < 0 ? -1 : 0, vy = ey < 0 ? -1 : 0, n = 2 ** zd, M = new Float32Array(D * D);   // la tessel·la i les tres de la banda del sol
   try {
     await Promise.all([0, 1, 2, 3].map(async (q) => {
@@ -125,7 +126,7 @@ async function llumNeu(z, x, y, SOL) {
   const e0 = (i, j) => { const q = (j * W + i) * 4; return d[q] * 256 + d[q + 1] + d[q + 2] / 256; };
   const ex = (i, j) => (i < 0 ? e0(0, j) + (e0(1, j) - e0(0, j)) * i : i > W - 1 ? e0(W - 1, j) + (e0(W - 1, j) - e0(W - 2, j)) * (i - W + 1) : e0(i, j));
   const e = (i, j) => (j < 0 ? ex(i, 0) + (ex(i, 1) - ex(i, 0)) * j : j > W - 1 ? ex(i, W - 1) + (ex(i, W - 1) - ex(i, W - 2)) * (j - W + 1) : ex(i, j));
-  const S = s + 2, L = new Float32Array(S * S), vist = await solVist(zd, x >> k, y >> k, im, res, SOL), dins = (v) => (v < 0 ? 0 : v > W - 1 ? W - 1 : v);
+  const S = s + 2, L = new Float32Array(S * S), vist = ESPERA < 0 ? undefined : await ambLimit(solVist(zd, x >> k, y >> k, im, res, SOL)), dins = (v) => (v < 0 ? 0 : v > W - 1 ? W - 1 : v);
   for (let j = -1; j <= s; j++) {
     for (let i = -1; i <= s; i++) {
       const I = ox + i, J = oy + j;
@@ -137,7 +138,7 @@ async function llumNeu(z, x, y, SOL) {
       L[q] = vist && l > 0 ? l * (0.2 + 0.8 * vist[dins(J) * W + dins(I)]) : l;   // dins l'ombra hi queda una mica de relleu, com amb la claror del cel
     }
   }
-  return { L, s, S };
+  return { L, s, S, falta: vist === undefined && zd >= 12 };
 }
 // Classe de cada píxel de les peces (mateixos colors que tots els mapes del web): 0 res · 1 clapes · 2 neu. El que no es veu (núvol o fora de
 // la passada) no es pinta: s'hi veu el fons tal com és, i la pàgina ho diu sota la data
@@ -430,7 +431,7 @@ async function tesselaNeu(url) {
     if (res) {
       const llum = mode === 'real' ? await llumNeu(z, x, y, LL.v) : null;
       const tex = mode === 'real' && hd && hd.cob.some((v) => v > 0.4) ? await texturaOrto(z, x, y, T) : null, FT = forcaTextura(z);
-      faltaGra = tex === undefined;
+      faltaGra = tex === undefined || !!(llum && llum.falta);   // sense gra o sense l'ombra de les muntanyes: es posen quan el mapa és quiet
       const d = hd ? new ImageData(T, T) : cx.getImageData(0, 0, T, T), px = d.data;
       for (let j = 0, k = 0; j < T; j++) {
         // fila del relleu (bilineal) per a aquesta fila de la tessel·la
