@@ -118,7 +118,8 @@ def tuit_cronica():
     darrera = max(index, key=lambda c: c['data'])
     cr = llegeix('dades', 'croniques', darrera['data'] + '.json')
     text = f'📅 Crònica de la setmana · {curta(cr["data"])}\n{cr["titol"]["ca"]}\n'
-    for f in frases(cr['paragrafs']['ca'][0]):
+    p = cr['tipus'].index(cr['titol_de']) if cr.get('titol_de') else 0      # el paràgraf d'on surt el titular
+    for f in frases(cr['paragrafs']['ca'][p]):
         if longitud(text + '\n' + f + '\n\n' + ETIQUETES) > MAX:
             break
         text += '\n' + f

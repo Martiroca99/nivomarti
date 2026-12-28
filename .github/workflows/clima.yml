@@ -89,7 +89,7 @@ jobs:
             python scripts/cronica.py
             python scripts/indicadors_neu.py || echo "::warning::No s'han pogut calcular els indicadors climàtics"
             python scripts/nadal.py || echo "::warning::No s'ha pogut actualitzar la neu del dia de Nadal"
-            git add dades/croniques/ cronica.xml dades/clima/indicadors.json dades/clima/nadal.json
+            git add dades/croniques/ cronica.xml es/cronica.xml en/cronica.xml dades/clima/indicadors.json dades/clima/nadal.json
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Crònica setmanal actualitzada ($(date -u +%Y-%m-%d))"
             if git push origin HEAD:main; then exit 0; fi

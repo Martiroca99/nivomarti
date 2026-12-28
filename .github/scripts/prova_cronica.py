@@ -4,8 +4,11 @@
   - Si entre la imatge nova i la que es compara n'hi ha una altra de clara, no es pot dir «la imatge clara anterior».
   - El rànquing MODIS no surt si és d'abans de la imatge o si diu el contrari que Sentinel-2.
   - Gruix: on puja i on baixa a les estacions (mesurat) i als cims (estimat), sense barrejar-ho ni dir-ne el sentit quan no és clar.
+  - Setmana sense cap imatge clara nova: el titular i l'avís del mòbil diuen el que han mesurat les estacions.
+  - Canal RSS: n'hi ha un per idioma, amb els textos i els enllaços d'aquell idioma, i cada pàgina apunta al seu.
 """
 import copy, datetime as dt, json, os, re, subprocess, sys
+import xml.etree.ElementTree as ET
 
 ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
@@ -55,9 +58,14 @@ ZONES = list(C.ZONA_CURT)
 CODIS = [('Z5', 'Certascan'), ('Z2', 'Boí'), ('Z1', 'Bonaigua'), ('Z9', 'Cadí Nord'), ('ZE', 'el Port del Comte'), ('Z7', 'Espot')]
 
 
-def mesurat(*canvis, abans=20):
+def lectures(*canvis, abans=20):
     e = sorted(([c, n, abans, abans + d] for (c, n), d in zip(CODIS, canvis)), key=lambda x: (x[2] - x[3], -x[3], x[1]))
     g = {'dia0': '2026-12-20', 'dia': '2026-12-27', 'n': len(e), 'cm0': abans, 'cm': round(sum(x[3] for x in e) / len(e)), 'est': e}
+    return g
+
+
+def mesurat(*canvis):
+    g = lectures(*canvis)
     return {l: G.frase_mesurat(g, l, C.data_txt).replace('\u00a0', ' ') for l in C.IDI}
 
 
@@ -117,6 +125,30 @@ if C.llegeix('dades', 'gruix', 'llocs.json')['temporada'] == 2026:      # només
         C.PRIMERA_ON = primera
         c = C.cronica(D, dt.date(2026, 12, 21), True)
         mira('crònica del 21-12-2026, amb el text nou des del %s' % primera, [x for x in c['tipus'] if x.startswith('gruix')], espera)
+# --- Titular d'una setmana sense cap imatge clara nova: el que han mesurat les estacions ---
+for nom, g, espera in (('pugen', lectures(17, 16, 10, 2, 0, -1), 'més neu: de 20 a 27'), ('baixen', lectures(-9, -8, -4, 0, 0, -1), 'menys neu: de 20 a 16'),
+                       ('canvi petit', lectures(4, 2, 1, 0, 0, -1), 'gairebé igual'), ('sense neu', lectures(1, 0, 0, 0, 0, 0, abans=0), 'gairebé no mesuren neu')):
+    mira('titular, les estacions %s' % nom, espera in G.titol(g, 'ca').replace('\xa0', ' '), True)
+    mira('titular, les estacions %s: cap forat per omplir' % nom, any('{' in G.titol(g, l) for l in C.IDI), False)
+# 17,4 -> 19,6 cm s'escriuen 17 i 20, però el canvi és de 2,2 cm: no arriba al llindar
+mira('titular: el canvi es mira amb les lectures senceres', 'gairebé igual' in G.titol({'cm0': 17, 'cm': 20, 'est': [['A', 'a', 17, 19], ['B', 'b', 17, 19], ['C', 'c', 18, 20], ['D', 'd', 17, 20], ['E', 'e', 18, 20]]}, 'ca'), True)
+import avisos  # noqa: E402
+bo = G.compara
+# L'última imatge clara de D és del 15-XII: sense les zones de l'est, la crònica del 28 no en té cap de nova
+D.est = None
+for nom, est, espera in (('amb mesures', lectures(17, 16, 10, 2, 0, -1), 'gruix'), ('sense mesures', None, None)):
+    G.compara = lambda *a, est=est, **k: est
+    c = C.cronica(D, dt.date(2026, 12, 28), True)
+    mira('setmana sense imatge, %s: d\'on surt el titular' % nom, c.get('titol_de'), espera)
+    mira('setmana sense imatge, %s: titular' % nom, c['titol']['ca'] == (G.titol(est, 'ca') if est else C.T['ca']['sense']), True)
+    avisos.llegeix_json = lambda *a, c=c: c
+    for l in C.IDI:
+        mira('setmana sense imatge, %s, %s: l\'avís cita el mateix paràgraf' % (nom, l),
+             c['paragrafs'][l][c['tipus'].index(espera) if espera else 0].startswith(avisos.primera_frase('2026-12-28', l) or '?'), True)
+G.compara = bo
+E = copy.copy(D)
+E.s2 = D.s2 + [imatge('2026-12-27', 3)]
+mira('setmana amb imatge clara nova: el titular continua sent la superfície nevada', C.cronica(E, dt.date(2026, 12, 28), True).get('titol_de'), None)
 bo, G.subprocess.run = G.subprocess.run, lambda *a, **k: subprocess.CompletedProcess(a, 1, '', 'prova: no hi ha node')
 mira('si el càlcul falla, la crònica surt sense l\'estimació', G.compara_cims(dt.date(2026, 12, 20)), None)
 G.subprocess.run = bo
@@ -155,7 +187,27 @@ for nom, e, puja in (('dues zones que guanyen neu', est(2, TER, CADI), True), ('
     mira(nom + ': i si «est» passa a ser d\'un dia posterior al dilluns, també', C.cronica(amb(est(3, TER, data='2026-12-29')), DL, True, c) == c, True)
 c = C.cronica(amb(est(2, TER)), dt.date(2026, 12, 21), True)
 mira('una imatge posterior al dilluns no entra a la crònica', 'est' in c['xifres'] or '24 de desembre' in ' '.join(c['paragrafs']['ca']), False)
-mira('sense «est», la crònica és la de sempre', [C.T[l]['sense'] in abans['titol'][l] for l in C.IDI], [True] * 3)
+mira('sense «est», el titular és el de les estacions', [abans['titol'][l] for l in C.IDI], [G.titol(abans['xifres']['gruix'], l) for l in C.IDI])
 mira('els mesos, com els de nota_est.py', [C.data_txt('2026-04-11', l) in nota_est.del_dia('2026-04-11', l) for l in C.IDI], [True] * 3)
+# --- Canal RSS ---
+ix = C.llegeix('dades', 'croniques', 'index.json')[:3]
+cr = {e['data']: C.llegeix('dades', 'croniques', e['data'] + '.json') for e in ix}
+cr[ix[0]['data']]['correccio'] = {l: 'Prova <%s> & prova' % l for l in C.IDI}      # la nota de correcció, també en cada idioma
+guids = set()
+for l in C.IDI:
+    canal = ET.fromstring(C.rss(ix, cr, l).encode()).find('channel')
+    carpeta = C.URL + ('' if l == 'ca' else l + '/')
+    notes = canal.findall('item')
+    guids |= {n.findtext('guid') for n in notes}
+    mira('RSS %s: idioma, pàgina i títols' % l, [canal.findtext('language'), canal.findtext('link')] + [n.findtext('title') for n in notes],
+         [l, carpeta + 'cronica.html'] + [cr[e['data']]['titol'][l] for e in ix])
+    mira('RSS %s: cada crònica enllaça a la pàgina del seu idioma' % l, [n.findtext('link') for n in notes], [carpeta + 'cronica.html#' + e['data'] for e in ix])
+    mira('RSS %s: el text i la correcció' % l, C.escape(cr[ix[0]['data']]['paragrafs'][l][0]) in notes[0].findtext('description')
+         and 'Prova &lt;%s&gt; &amp; prova' % l in notes[0].findtext('description'), True)
+    cami = '' if l == 'ca' else l + '/'
+    pagina = open(os.path.join(ARREL, cami + 'cronica.html'), encoding='utf-8').read()
+    mira('RSS %s: la pàgina apunta al seu canal (capçalera i botó)' % l, re.findall(r'href="([^"]*cronica\.xml)"', pagina), [cami + 'cronica.xml'] * 2)
+    mira('RSS %s: el fitxer hi és' % l, ET.parse(os.path.join(ARREL, cami + 'cronica.xml')).getroot().find('channel').findtext('language'), l)
+mira('RSS: cap identificador repetit entre idiomes, i el català és el de sempre', [len(guids), 'cronica-' + ix[0]['data'] in guids], [3 * len(ix), True])
 print('%d errors' % len(errors))
 sys.exit(1 if errors else 0)

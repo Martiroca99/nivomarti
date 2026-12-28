@@ -636,7 +636,7 @@
   }).catch(function () { errada(); $('cr-arxiu').innerHTML = ''; });
 
   $('cr-copia').addEventListener('click', function () {
-    var u = new URL('cronica.xml', document.baseURI).href, b = this;
+    var u = $('cr-rss').href, b = this;   // el canal de l'idioma de la pàgina
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () {
       var t = b.textContent; b.textContent = L.copiat; setTimeout(function () { b.textContent = t; }, 1800);
     }).catch(function () { window.prompt('RSS', u); });

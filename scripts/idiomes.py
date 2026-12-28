@@ -325,6 +325,7 @@ def genera(idioma, dic, falten):
         nou = nou.replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)
         nou = nou.replace('<meta name="apple-mobile-web-app-title" content="Neu en xifres">', '<meta name="apple-mobile-web-app-title" content="%s">' % IDIOMES[idioma]['app'])
         nou = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url_pagina(pag, idioma), nou)
+        nou = nou.replace('href="cronica.xml"', 'href="%s/cronica.xml"' % idioma)   # canal RSS de la crònica en l'idioma
         nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=%s"></script>' % (*dic_pagina(idioma, pag, src, dic), V_IDIOMA), nou, count=1)
         if pag == 'index.html':
             nou = xifra_portada.aplica(nou, idioma, xifra_portada.llegeix_avui())

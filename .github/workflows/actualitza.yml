@@ -127,7 +127,7 @@ jobs:
             # Si falla, s'esborra dades/web/: les pàgines fan servir els fitxers públics sencers, mai dades antigues
             pas dades_web || { echo "::error::No s'han pogut partir les sèries per a les pàgines (dades/web/)"; rm -rf dades/web; }
             git reset -q                      # es publica només el que hi ha a la llista de sota
-            git add cronica.xml cims estacions refugis rutes gruix es/gruix en/gruix es/cims es/estacions es/refugis es/rutes en/cims en/estacions en/refugis en/rutes sitemap.xml muntanya.html
+            git add cronica.xml es/cronica.xml en/cronica.xml cims estacions refugis rutes gruix es/gruix en/gruix es/cims es/estacions es/refugis es/rutes en/cims en/estacions en/refugis en/rutes sitemap.xml muntanya.html
             git add index.html es/index.html en/index.html clima.html es/clima.html en/clima.html   # només la data del Dataset (dades_csv.py)
             git add cronica.html es/cronica.html en/cronica.html   # l'última crònica ja escrita (cronica_portada.py)
             git add dades/ img/postals/
