@@ -41,6 +41,7 @@ mira('una sola setmana sense neu no talla', tirada('NNsNN'), 5)
 mira('dues setmanes sense neu tallen', tirada('NNNssNN'), 3)
 mira('la tirada bona és la més llarga, no la primera', tirada('NssNNNNss'), 4)
 mira('una setmana sense neu al principi no compta', tirada('sNNNs'), 3)
+mira('mediana: mai mitja setmana, encara que els píxels siguin parells', [int(P.mediana(np.array(v, np.uint8))) for v in ([1, 1, 2, 2], [1, 2, 3], [26, 27], [4, 4])], [1, 2, 26, 4])
 
 # --- Última vegada que es va veure el punt
 dia, cls = np.zeros((1, 4), np.int16), np.full((1, 4), V.MAI, np.uint8)
