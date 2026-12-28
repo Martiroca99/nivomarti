@@ -208,6 +208,8 @@
       }
     }).catch(function () { fig.hidden = true; });
   }
+  // «sense imatge nova»: l'última paraula s'amaga als mòbils estrets (cronica.html), que si no l'etiqueta tapa l'Aran. Igual a scripts/cronica_portada.py
+  function novaCurta(t) { return t.replace(/ (nova|nueva)$/, '<span class="cr-film-nova"> $1</span>'); }
   function pinta(i, directe) {
     var e = FILM.dies[i];
     if (!e || !e.f) { return; }
@@ -215,7 +217,7 @@
     var ll = $('cf-ll');
     if (ll) { ll.value = i; ll.style.setProperty('--p', (FILM.dies.length > 1 ? i / (FILM.dies.length - 1) * 100 : 100) + '%'); }
     Array.prototype.forEach.call(document.querySelectorAll('.cr-film-eix li'), function (li, j) { li.classList.toggle('actiu', j === i); });
-    $('cf-dia').innerHTML = esc(diaSet(e.d) + ' ' + data(e.d)) + (e.nova ? '' : ' <small>· ' + esc(L.nova) + '</small>');
+    $('cf-dia').innerHTML = esc(diaSet(e.d) + ' ' + data(e.d)) + (e.nova ? '' : ' <small>· ' + novaCurta(esc(L.nova)) + '</small>');
     $('cf-dia').classList.toggle('vell', !e.nova);
     $('cf-font').textContent = L.img.replace('{0}', data(e.f.d));
     if (FILM.fCap !== e.f.f) {
@@ -332,7 +334,7 @@
       '.cr-st-zb{display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;font-size:.92rem}' +
       '.cr-st-zb i{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.cr-st-zb i b{display:block;height:100%;background:#5aa2ff;border-radius:5px}' +
       '.cr-st-gb{margin-top:12px}.cr-st-gb i b.baixa{background:#f0a53a}' +
-      '.cr-st-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px 18px}.cr-st-sl.just .cr-st-gb{display:none}.cr-st-sl.just .cr-st-gran{font-size:2.3rem}.cr-st-sl.just .cr-st-vis{margin-bottom:12px}.cr-st-sl.just .cr-st-sub{font-size:.82rem}.cr-st-sl.just .cr-st-text{line-height:1.42}' +
+      '.cr-st-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px 18px}.cr-st-sl.just .cr-st-gran{font-size:2.3rem}.cr-st-sl.just .cr-st-vis{margin-bottom:12px}.cr-st-sl.just .cr-st-sub{font-size:.82rem}.cr-st-sl.just .cr-st-text{line-height:1.42}' +
       '.cr-st-zb em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}' +
       '.cr-st-hb{position:relative;height:12px;margin:14px 0 4px;border-radius:6px;background:rgba(255,255,255,.14)}.cr-st-hb b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#5aa2ff}' +
       '.cr-st-hb i{position:absolute;top:-5px;bottom:-5px;left:50%;width:2px;background:#fff}.cr-st-hb+small{display:flex;justify-content:space-between;font-size:.75rem;color:#b9c6d8}' +
@@ -467,8 +469,8 @@
     var tx = cont.querySelector('.cr-st-text'), mida = 1.12;
     function encongeix() { while (tx && cont.scrollHeight > cont.clientHeight + 1 && mida > 0.86) { mida -= 0.04; tx.style.fontSize = mida.toFixed(2) + 'rem'; } }
     cont.classList.remove('just'); encongeix();
-    // Si encara no hi cap, s'amaguen les barres d'estacions (el text ja diu les mateixes xifres) i la lletra torna a créixer fins on pugui
-    if (tx && cont.scrollHeight > cont.clientHeight + 1) { cont.classList.add('just'); mida = 1.12; tx.style.fontSize = ''; encongeix(); }
+    // Si encara no hi cap, es treuen les barres d'estacions (el text ja diu les mateixes xifres) i la lletra torna a créixer fins on pugui
+    if (tx && cont.scrollHeight > cont.clientHeight + 1) { cont.classList.add('just'); var bg = cont.querySelector('.cr-st-gb'); if (bg) { bg.remove(); } mida = 1.12; tx.style.fontSize = ''; encongeix(); }
     cont.setAttribute('aria-label', ST.story.replace('{0}', i + 1).replace('{1}', s.sl.length));
     Array.prototype.forEach.call(s.el.querySelectorAll('.cr-st-barres i'), function (b, j) {
       b.className = j < i ? 'fet' : j === i ? (h.dur ? 'ara' : 'fet') : '';

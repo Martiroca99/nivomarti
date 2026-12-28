@@ -37,7 +37,8 @@
     @media (max-width: 600px) { .cr-records.reserva:empty { min-height: calc(6 * 1.5em + 1.1rem); } }
     /* El dia, a la dreta: a l'esquerra tapava l'Aran, on hi ha més neu */
     .cr-film-dia { left: auto; right: 10px; } @media (max-width: 600px) { .cr-film-dia { right: 6px; } }
-    @media (max-width: 350px) { .cr-film-dia { font-size: .74rem; padding: 3px 8px; white-space: nowrap; } .cr-film-dia small { font-size: .68rem; } }
+    @media (max-width: 400px) { .cr-film-nova { display: none; } }
+    @media (max-width: 374px) { .cr-film-dia { font-size: .74rem; padding: 3px 8px; white-space: nowrap; } .cr-film-dia small { font-size: .68rem; } }
     #cr-correccio { margin: 1rem 0 0; font-size: .86rem; line-height: 1.5; color: var(--suau); }
     #cr-arxiu .cr-arxiu-data { white-space: nowrap; } @media (min-width: 601px) { #cr-arxiu .cr-arxiu-data { min-width: 13rem; } }
     .cr-st-obre { display: none; }
@@ -677,7 +678,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=18"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=62" defer></script>
+<script src="cronica.js?v=63" defer></script>
 <script src="fitxa-nevada.js?v=6" defer></script>
 </body>
 </html>
