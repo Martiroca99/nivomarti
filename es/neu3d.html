@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=9da36f20"></script>
+  <script src="i18n/es.js?v=57cbd45d"></script>
   <script src="i18n/idioma.js?v=16"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -38,6 +38,8 @@
   <link rel="modulepreload" href="vendor/maplibre/maplibre-gl.mjs?v=6.22.0">
   <link rel="preload" as="fetch" href="dades/actual.json" crossorigin>
   <link rel="preload" as="fetch" href="dades/relleu/index.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/relleu/regions/index.json" crossorigin>
+  <link rel="preload" as="fetch" href="dades/relleu/oest/index.json" crossorigin>
   <link rel="preload" as="fetch" href="dades/web/serie_ara.json" crossorigin>
   <link rel="preload" as="fetch" href="dades/timelapse/index.json" crossorigin>
   <link rel="preload" as="fetch" href="andorra/dades/actual.json" crossorigin>
@@ -678,7 +680,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="n3-titol"><b id="n3-nom">–</b></div>
       <div class="n3-data" id="n3-data"></div>
       <button type="button" class="n3-data-mes" id="n3-data-mes" aria-expanded="false" aria-controls="n3-data" hidden><span>Fechas por región</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
-      <div class="n3-llum" id="n3-llum" hidden></div>
+      <button type="button" class="n3-llum" id="n3-llum" aria-pressed="false" hidden></button>
     </div>
     <div class="n3-controls">
       <div class="v3d-mira" role="group" aria-label="Mira las vertientes orientadas al"><span>Mira las vertientes orientadas al:</span>
@@ -692,22 +694,22 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="n3-opcions">
     <div class="n3-fons" role="radiogroup" aria-label="Fondo del mapa">
       <span>Fondo:</span>
-      <label><input type="radio" name="n3-fons" value="orto" checked> <span>Ortofoto (ICGC)</span></label>
-      <label><input type="radio" name="n3-fons" value="relleu"> <span>Relieve</span></label>
-      <label><input type="radio" name="n3-fons" value="topo"> <span>Topográfico (ICGC)</span></label>
+      <label><input autocomplete="off" type="radio" name="n3-fons" value="orto" checked> <span>Ortofoto (ICGC)</span></label>
+      <label><input autocomplete="off" type="radio" name="n3-fons" value="relleu"> <span>Relieve</span></label>
+      <label><input autocomplete="off" type="radio" name="n3-fons" value="topo"> <span>Topográfico (ICGC)</span></label>
     </div>
     <div class="n3-fons n3-capa" role="radiogroup" aria-label="Capa sobre el relieve">
       <span>Mostrar:</span>
-      <label><input type="radio" name="n3-capa" value="cap" checked> <span>Solo la nieve</span></label>
-      <label><input type="radio" name="n3-capa" value="sol"> <span>Horas de sol en invierno</span></label>
-      <label><input type="radio" name="n3-capa" value="gruix"> <span>Espesor de nieve estimado</span></label>
+      <label><input autocomplete="off" type="radio" name="n3-capa" value="cap" checked> <span>Solo la nieve</span></label>
+      <label><input autocomplete="off" type="radio" name="n3-capa" value="sol"> <span>Horas de sol en invierno</span></label>
+      <label><input autocomplete="off" type="radio" name="n3-capa" value="gruix"> <span>Espesor de nieve estimado</span></label>
     </div>
-    <label><input type="checkbox" id="n3-cmp"> <span>Compara dos fechas</span></label>
-    <label><input type="checkbox" id="n3-mode"> <span>Nieve con los colores del mapa</span></label>
-    <label><input type="checkbox" id="n3-est" checked> <span>Espesor medido</span></label>
-    <label><input type="checkbox" id="n3-cims" checked> <span>Nombres de las cumbres</span></label>
-    <label><input type="checkbox" id="n3-cams" checked> <span>Webcams</span></label>
-    <label><input type="checkbox" id="n3-exag"> <span>Relieve exagerado (×1,5)</span></label>
+    <label><input autocomplete="off" type="checkbox" id="n3-cmp"> <span>Compara dos fechas</span></label>
+    <label><input autocomplete="off" type="checkbox" id="n3-mode"> <span>Nieve con los colores del mapa</span></label>
+    <label><input autocomplete="off" type="checkbox" id="n3-est" checked> <span>Espesor medido</span></label>
+    <label><input autocomplete="off" type="checkbox" id="n3-cims" checked> <span>Cumbres y refugios</span></label>
+    <label><input autocomplete="off" type="checkbox" id="n3-cams" checked> <span>Webcams</span></label>
+    <label><input autocomplete="off" type="checkbox" id="n3-exag"> <span>Relieve exagerado (×1,5)</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
     <div class="v3d-llegenda n3-llegenda n3-est-llegenda" id="n3-est-llegenda" translate="no" hidden></div>
   </div>
@@ -745,9 +747,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. Donde había nubes o la imagen no llega se ve la ortofoto tal cual, y se indica bajo la fecha: ahí no se sabe si hay nieve.</li>
       <li><b>El invierno en movimiento:</b> solo salen los días con una imagen despejada de Sentinel-2 (90 % del terreno visible o más), con una resolución de unos 70 m. Entre dos imágenes no se calcula nada: la fecha da el salto que hubo de verdad. Se ve siempre con luz de mediodía, también de noche. En los inviernos anteriores, si quedaba alguna nube, debajo está la última observación despejada de ese lugar, de 14 días antes como mucho. Si una parte no se ve, también se dice bajo la fecha.</li>
       <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a>, el <a href="es/luchon-navarra/">Pirineo de Luchon a Navarra</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
-      <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
+      <li><b>Relieve:</b> en toda la cordillera, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; más allá, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa; de noche, puedes verlo de día tocando la hora. El terreno lejano se funde con el color del aire, como cuando miras de lejos. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo: la nieve que vale es la capa de Sentinel-2.</li>
-      <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse, primero los más altos; si te acercas, aparecen más.</li>
+      <li><b>Cumbres y refugios:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse: primero las cumbres más conocidas y después las más altas. Si te acercas, aparecen más, y también los refugios, con una casita. Toca uno para ver su nieve.</li>
+      <li><b>Con el teclado:</b> las flechas mueven el mapa, + y − lo acercan y lo alejan, y Mayús con las flechas lo gira y lo inclina.</li>
       <li><b>Toca cualquier punto:</b> sale la altitud, hacia dónde mira la ladera, si el satélite ve nieve y el espesor estimado con su margen, con los mismos valores que los mapas de la portada y de «En la montaña». No dice nada del peligro de aludes: para eso están el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes</a> y el <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC.</li>
       <li><b>Compara dos fechas:</b> la línea separa dos fechas, y puedes arrastrarla mientras giras el mapa. Las dos son mapas semanales, de noviembre a mayo desde 2017, para que la comparación sea entre iguales: por eso la última fecha se ve con menos detalle que en el mapa normal.</li>
       <li><b>Webcams:</b> en azul, las del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA 4.0), con la imagen en directo; en gris, cámaras 360° de Roundshot y de 3Cat, que no tienen licencia abierta y se abren en su web. La posición es aproximada.</li>
@@ -776,7 +779,12 @@ function n3SensePrograma() {
   b.type = 'button'; b.className = 'reintenta'; b.textContent = 'Torna-ho a provar';
   b.addEventListener('click', function () { location.reload(); }); c.appendChild(b);
 }
+// Un navegador que no entén el programa del mapa (error de sintaxi) també deixava «Carregant…» per sempre
+window.addEventListener('error', function n3Antic(e) {
+  if (window.n3Viu || !/SyntaxError/.test(e.message || '') || !/neu3d|maplibre/.test(e.filename || '')) { return; }
+  document.getElementById('n3-carrega').innerHTML = '<span>Aquest navegador és massa antic per al mapa 3D: actualitza\'l (a l\'iPhone, iOS 16.4 o més nou).</span>';
+});
 </script>
-<script type="module" src="neu3d.js?v=101" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=104" onerror="n3SensePrograma()"></script>
 </body>
 </html>

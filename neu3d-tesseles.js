@@ -12,8 +12,35 @@ const pecesRel = {};
 const cauDem = new Map();   // les dues fonts de relleu (terreny i ombrejat) demanen les mateixes tessel·les
 let MAX_CAU = 400;   // amb uns quants treballadors, cadascun en guarda la seva part (config.cau)
 
+// Una baixada encallada (canvi de xarxa) no pot ocupar un lloc de la cua per sempre. Es talla quan fa TEMPS que no arriba res, no quan la baixada és
+// lenta: comptant-la sencera, amb poca cobertura es tallaven les peces a mig baixar i el mapa no s'arribava a obrir
+const TEMPS = 25000;
+async function baixa(u) {
+  const c = new AbortController(); let t = 0; const viu = (ms) => { clearTimeout(t); t = setTimeout(() => c.abort(), ms); };
+  viu(60000);   // fins a la primera resposta també compta la cua del navegador
+  try {
+    const r = await fetch(u, { signal: c.signal }); if (!r.ok) { throw new Error(r.status + ' ' + String(u).split('?')[0].slice(-60)); }
+    if (!r.body || !r.body.getReader) { return await r.blob(); }
+    const l = r.body.getReader(), parts = []; viu(TEMPS);
+    for (;;) { const { done, value } = await l.read(); if (done) { break; } parts.push(value); viu(TEMPS); }
+    return new Blob(parts, { type: r.headers.get('content-type') || '' });
+  } finally { clearTimeout(t); }
+}
 const mercY = (lat) => { const r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); };
-const bitmap = (u) => imatges[u] || (imatges[u] = fetch(new URL(u, BASE)).then((r) => { if (!r.ok) { throw new Error(r.status); } return r.blob(); }).then((b) => createImageBitmap(b)).catch((e) => { delete imatges[u]; throw e; }));
+const bitmap = (u) => imatges[u] || (imatges[u] = baixa(new URL(u, BASE)).then((b) => createImageBitmap(b)).catch((e) => { delete imatges[u]; throw e; }));
+
+// De lluny (z < 12) cal la imatge sencera de cada peça, uns 20 MB, i no es deixava anar mai: mirar tot el Pirineu en deixava més de 300 MB
+// ocupats. Al cap de 15 s sense fer-la servir s'allibera; si torna a caldre, surt de la memòria cau del navegador
+const usades = {}; let neteja = 0;
+function imatgeLluny(u) {
+  usades[u] = performance.now();
+  neteja = neteja || setInterval(() => {
+    const ara = performance.now();
+    for (const k in usades) { if (ara - usades[k] > 15000) { const p = imatges[k]; delete usades[k]; delete imatges[k]; if (p) { p.then((b) => b.close(), () => {}); } } }
+    if (!Object.keys(usades).length) { clearInterval(neteja); neteja = 0; }
+  }, 5000);
+  return bitmap(u);
+}
 
 // ---------- Neu ----------
 // Sempre a 512 px (també de lluny): a les pantalles d'alta densitat una tessel·la de 256 es veu tova.
@@ -54,7 +81,10 @@ async function llumNeu(z, x, y, SOL) {
   const d = im.data, W = T_DEM, n = Math.pow(2, zd);
   const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / Math.pow(2, z)))) ;
   const res = 40075016.686 * Math.cos(lat) / n / W;
-  const e = (i, j) => { i = i < 0 ? 0 : i > W - 1 ? W - 1 : i; j = j < 0 ? 0 : j > W - 1 ? W - 1 : j; const q = (j * W + i) * 4; return d[q] * 256 + d[q + 1] + d[q + 2] / 256; };
+  // Fora de la tessel·la s'allarga el pendent de la vora. Repetint-hi l'últim píxel, el pendent quedava a la meitat i cada vora hi dibuixava una ratlla clara
+  const e0 = (i, j) => { const q = (j * W + i) * 4; return d[q] * 256 + d[q + 1] + d[q + 2] / 256; };
+  const ex = (i, j) => (i < 0 ? e0(0, j) + (e0(1, j) - e0(0, j)) * i : i > W - 1 ? e0(W - 1, j) + (e0(W - 1, j) - e0(W - 2, j)) * (i - W + 1) : e0(i, j));
+  const e = (i, j) => (j < 0 ? ex(i, 0) + (ex(i, 1) - ex(i, 0)) * j : j > W - 1 ? ex(i, W - 1) + (ex(i, W - 1) - ex(i, W - 2)) * (j - W + 1) : ex(i, j));
   const S = s + 2, L = new Float32Array(S * S);
   for (let j = -1; j <= s; j++) {
     for (let i = -1; i <= s; i++) {
@@ -219,13 +249,87 @@ async function texturaOrto(z, x, y, T) {
 // ±5 % de detall de l'ortofoto → ±5 % de brillantor a la neu de prop (z ≥ 14), menys a z13: de més lluny, el gra
 // de l'ortofoto ja no es veu com a gra sinó com a taques, i podria semblar neu a clapes on n'hi ha tota.
 const forcaTextura = (z) => (z >= 14 ? 1 : 0.4), BASE_TEXTURA = 0.97;
+// ---------- La foto de fora de Catalunya, amb detall (capa «foto-fina») ----------
+// Els colors són els de la foto pròpia de Sentinel-2 (14 m, un dia sense neu, igualada a l'ortofoto) i el detall, el de l'ortofoto de l'ICGC: la
+// lluminositat de cada píxel dividida per la mitjana de la seva cel·la de 28 m. No s'inventa res: on l'ortofoto no té detall, queda la foto de 14 m
+const fotosPropies = {};
+let llistaPropia = null;
+function fotoPropia(nom, z, x, y) {
+  const k = nom + '/' + z + '/' + x + '/' + y;
+  if (!fotosPropies[k]) {
+    llistaPropia = llistaPropia || baixa(new URL('img/fons-regions/llista.json', BASE)).then((b) => b.text()).then(JSON.parse);
+    llistaPropia.catch(() => { llistaPropia = null; });
+    fotosPropies[k] = llistaPropia.then((l) => (((l[nom] || {})[z] || []).includes(x + '/' + y)
+      ? baixa(new URL('img/fons-regions/' + k + '.webp', BASE)).then((b) => createImageBitmap(b)) : null));
+    fotosPropies[k].catch(() => { delete fotosPropies[k]; });
+    const claus = Object.keys(fotosPropies);
+    if (claus.length > 72) { delete fotosPropies[claus[0]]; }   // sense tancar-la: una peça que espera l'ortofoto encara la pot necessitar
+  }
+  return fotosPropies[k];
+}
+const ortoICGC = (z, x, y) => baixa(ORTO.replace('{z}', z).replace('{x}', x).replace('{y}', y)).then((b) => createImageBitmap(b));
+// Mitjana de lluminositat de cada cel·la de 28 m d'una peça de zoom 14 de l'ortofoto (64 × 64). Surt sempre d'aquí, sigui quin sigui el zoom, i es
+// llegeix a través de les vores: calculada dins de cada peça, de prop s'hi veien quadrats de fins a un 19 % més clars o més foscos
+// A Safari, la targeta gràfica rep aquestes imatges sense multiplicar els colors per l'opacitat, i la neu a clapes (mig transparent) es veia blanca
+// del tot, com la neu sencera. La pàgina ho comprova (premulCal, a neu3d.js) i llavors es multipliquen aquí. createImageBitmap també ho
+// arreglava, però al WebKit hi sortien peces de soroll i peces d'un altre lloc
+let PREMUL = false;
+function imatgeDe(c, d) {
+  if (PREMUL) { const p = d.data; for (let k = 0; k < p.length; k += 4) { const a = p[k + 3]; if (a && a < 255) { p[k] = p[k] * a / 255; p[k + 1] = p[k + 1] * a / 255; p[k + 2] = p[k + 2] * a / 255; } } }
+  c.getContext('2d').putImageData(d, 0, 0);
+  return c.transferToImageBitmap();
+}
+const graelles = new Map();
+function graella(x, y) {
+  const k = x + '/' + y; let g = graelles.get(k);
+  if (!g) {
+    g = ortoICGC(14, x, y).then((im) => {
+      const cx = new OffscreenCanvas(256, 256).getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0); im.close();
+      const d = cx.getImageData(0, 0, 256, 256).data, M = new Float32Array(4096);
+      for (let q = 0; q < 65536; q++) { M[(q >> 10) * 64 + ((q & 255) >> 2)] += (0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6) / 16; }
+      return M;
+    });
+    graelles.set(k, g); g.catch(() => graelles.delete(k)); if (graelles.size > 200) { graelles.delete(graelles.keys().next().value); }
+  }
+  return g;
+}
+async function tesselaFina(url) {
+  const [z, x, y] = url.slice('fina://'.length).split('/').map(Number), T = 256;
+  const FONTS = [['entorn', 11], ['regions', 12], ['andorra', 12]];
+  const [im, ...fotos] = await Promise.all([
+    ortoICGC(z, x, y),
+    ...FONTS.map(([nom, zf]) => fotoPropia(nom, zf, x >> (z - zf), y >> (z - zf)))]);
+  const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(im, 0, 0, T, T); im.close();
+  const d = cx.getImageData(0, 0, T, T).data;
+  cx.clearRect(0, 0, T, T); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  // Amb dos píxels de marge: sense els veïns, l'ampliació fa un graó a la vora de cada peça
+  fotos.forEach((f, i) => { if (f) { const k = z - FONTS[i][1], q = f.width / 2 ** k, e = T / q; cx.drawImage(f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e); } });
+  const R = cx.getImageData(0, 0, T, T), o = R.data;
+  // La part de la graella de 28 m que toca aquesta peça, amb una cel·la de més a cada costat
+  const F = 64 / 2 ** (z - 14), c0 = (v) => v * F - 0.5, ux = Math.floor(c0(x + 0.5 / T)), uy = Math.floor(c0(y + 0.5 / T)), n = Math.floor(c0(x + 1 - 0.5 / T)) - ux + 2, G = new Float32Array(n * n), G14 = {};
+  await Promise.all([0, 32, n - 1].flatMap((i) => [0, 32, n - 1].map((j) => ((ux + Math.min(i, n - 1)) >> 6) + '/' + ((uy + Math.min(j, n - 1)) >> 6))).filter((k, i, l) => l.indexOf(k) === i).map(async (k) => { G14[k] = await graella(...k.split('/')); }));
+  for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) { const a = ux + i, b = uy + j; G[j * n + i] = G14[(a >> 6) + '/' + (b >> 6)][(b & 63) * 64 + (a & 63)]; } }
+  for (let j = 0; j < T; j++) {
+    const v = c0(y + (j + 0.5) / T) - uy, a = Math.floor(v), fv = v - a;
+    for (let i = 0; i < T; i++) {
+      const u = c0(x + (i + 0.5) / T) - ux, e = Math.floor(u), fu = u - e, q = j * T + i, p = a * n + e;
+      if (d[q * 4 + 3] < 255) { continue; }
+      const m = (G[p] * (1 - fu) + G[p + 1] * fu) * (1 - fv) + (G[p + n] * (1 - fu) + G[p + n + 1] * fu) * fv, r = Math.min(1.7, Math.max(0.45, (0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6) / m));
+      // Els tons molt clars es comprimeixen: el granit de la Maladeta sortia gairebé blanc i semblava neu. La neu és una altra capa i no s'hi toca
+      const l = (0.3 * o[q * 4] + 0.59 * o[q * 4 + 1] + 0.11 * o[q * 4 + 2]) * r, s = l > 150 ? r * (150 + (l - 150) * 0.4) / l : r;
+      o[q * 4] *= s; o[q * 4 + 1] *= s; o[q * 4 + 2] *= s;
+    }
+  }
+  return { bm: imatgeDe(c, R) };
+}
 async function tesselaNeu(url) {
   const m = url.match(/^neu:\/\/([^/]+)\/([a-z]+)\d*(?:@(-?[\d.]+),(-?[\d.]+))?\/(\d+)\/(\d+)\/(\d+)/);
   const capa = m && capes[m[1]], mode = m ? m[2] : 'real', pal = COLORS[mode] || COLORS.real;
   const LL = m && m[3] != null ? llumHora(Number(m[3]), Number(m[4])) : LLUM_FIXA;
   const z = m ? Number(m[5]) : 0, T = T_NEU;
   const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
-  let faltaGra = false, faltaNeu = false;   // faltaNeu: alguna peça no s'ha pogut baixar, i allà «sense neu» no vol dir res
+  let fets = null, faltaGra = false, faltaNeu = false;   // faltaNeu: alguna peça no s'ha pogut baixar, i allà «sense neu» no vol dir res
   if (capa) {
     const x = Number(m[6]), y = Number(m[7]), n = Math.pow(2, z);
     const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180;
@@ -233,7 +337,7 @@ async function tesselaNeu(url) {
     // De lluny (cada píxel de pantalla cobreix més d'un píxel de dades), el navegador ja en fa la mitjana bé.
     // De prop, mostreig HD (campsHD).
     // Tot el que cal, demanat alhora: les peces de neu i el relleu de la llum s'esperaven l'una a l'altra, i a cada espera la xarxa s'aturava
-    capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z >= 12 ? classesPeca : bitmap)(p.url).catch(() => {}); } });
+    capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z >= 12 ? classesPeca : imatgeLluny)(p.url).catch(() => {}); } });
     if (mode === 'real' && z >= 9) { const k = Math.max(0, z - 13); demImatge(z - k, x >> k, y >> k).catch(() => {}); }
     let hd = null;
     if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T); }
@@ -243,7 +347,7 @@ async function tesselaNeu(url) {
       for (const p of capa.parts) {
         const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
         if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
-        let im; try { im = await bitmap(p.url); } catch (e) { faltaNeu = true; continue; }
+        let im; try { im = await imatgeLluny(p.url); } catch (e) { faltaNeu = true; continue; }
         const W = im.width, H = im.height;
         const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
         const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
@@ -285,29 +389,29 @@ async function tesselaNeu(url) {
             const O = LL.ombra, C = LL.clar;   // el color de la neu (o de les clapes) tenyit per la llum
             R = O[0] + (C[0] * R / 255 - O[0]) * t; G = O[1] + (C[1] * G / 255 - O[1]) * t; B = O[2] + (C[2] * B / 255 - O[2]) * t;
           }
-          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; } else if (neu && faltaGra) { R *= BASE_TEXTURA; G *= BASE_TEXTURA; B *= BASE_TEXTURA; }
+          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; } else if (neu && mode === 'real') { R *= BASE_TEXTURA; G *= BASE_TEXTURA; B *= BASE_TEXTURA; }
           px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = c3 * cob;
         }
       }
-      cx.putImageData(d, 0, 0);
+      fets = d;
     }
   }
-  return { bm: c.transferToImageBitmap(), faltaGra, faltaNeu };
+  return { bm: fets ? imatgeDe(c, fets) : c.transferToImageBitmap(), faltaGra, faltaNeu };
 }
 
 // ---------- Relleu ----------
 // De lluny, versions reduïdes del relleu (scripts/relleu_nivells.py): amb les peces de 30 m, una sola tessel·la de zoom
 // 8-10 les feia baixar gairebé totes (69 fitxers, 7,6 MB) en obrir la pàgina. El factor és el que deixa el relleu amb
 // un pas semblant al de la tessel·la (z 12: 28 m · z 11: 56 m · z 10: 113 m · z 8: 453 m).
-function factorRel(z) {
+function factorRel(z, I) {
   const f = z >= 12 ? 1 : z === 11 ? 2 : z >= 9 ? 4 : 16;
-  return f > 1 && idxRel.nivells && idxRel.nivells[f] ? f : 1;
+  return f > 1 && I.nivells && I.nivells[f] ? f : 1;
 }
-// Peça k (fila_columna) del relleu original (f = 1) o reduït f vegades
-function pecaRel(k, f = 1) {
-  const nom = (f > 1 ? 'n' + f : 'r') + '_' + k, fitxer = 'dades/relleu/' + nom + '.webp';
+// Peça k (fila_columna) del relleu original (f = 1) o reduït f vegades. I: l'índex d'on surt (el principal, o un dels de fora: idxRel.altres)
+function pecaRel(k, f = 1, I = idxRel) {
+  const nom = ((I && I.dir) || '') + (f > 1 ? 'n' + f : 'r') + '_' + k, fitxer = 'dades/relleu/' + nom + '.webp';
   if (pecesRel[nom] !== undefined) { return pecesRel[nom]; }
-  if (!idxRel || (f > 1 ? idxRel.nivells[f] : idxRel.peces).indexOf(k) < 0) { return (pecesRel[nom] = Promise.resolve(null)); }
+  if (!I || (f > 1 ? I.nivells[f] : I.peces).indexOf(k) < 0) { return (pecesRel[nom] = Promise.resolve(null)); }
   return (pecesRel[nom] = bitmap(fitxer).then((im) => {
     const c = new OffscreenCanvas(im.width, im.height), cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(im, 0, 0);
@@ -315,30 +419,32 @@ function pecaRel(k, f = 1) {
     for (let i = 0; i < alt.length; i++) { alt[i] = d[i * 4] * 256 + d[i * 4 + 1]; }
     delete imatges[fitxer];
     return { w: c.width, h: c.height, alt };
-  }, () => null));
+  }, () => { delete pecesRel[nom]; return FALLADA; }));   // ha fallat, no és que no n'hi hagi: es tornarà a demanar
 }
+const FALLADA = { fallada: true, w: 0, h: 0, alt: [] };
 async function awsPixels(z, x, y) {
-  const r = await fetch(DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y));
-  if (!r.ok) { throw new Error('dem ' + r.status); }
-  const bm = await createImageBitmap(await r.blob()), c = new OffscreenCanvas(T_DEM, T_DEM), cx = c.getContext('2d', { willReadFrequently: true });
+  const bm = await createImageBitmap(await baixa(DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y))), c = new OffscreenCanvas(T_DEM, T_DEM), cx = c.getContext('2d', { willReadFrequently: true });
   cx.drawImage(bm, 0, 0, T_DEM, T_DEM);
   return cx.getImageData(0, 0, T_DEM, T_DEM).data;
 }
 async function pixelsRelleu(z, x, y) {
-  const T = T_DEM, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN);
-  let falten = T * T;
-  if (idxRel) {
-    const P = idxRel.peca, F = factorRel(z), lon = (i) => (x + i / T) / n * 360 - 180;
+  const T = T_DEM, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN), prop = new Float32Array(T * T).fill(NaN);
+  let falten = T * T, falta = false;
+  for (const I of idxRel ? [idxRel, ...(idxRel.altres || [])] : []) {   // cada índex omple només el que els d'abans no tenen
+    if (!falten) { break; }
+    const P = I.peca, F = factorRel(z, I), lon = (i) => (x + i / T) / n * 360 - 180;
     const lat = (j) => { const my = Math.PI * (1 - 2 * (y + j / T) / n); return (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI; };
-    const gx = (lo) => (lo - idxRel.oest) / idxRel.pas_lon / F, gy = (la) => (idxRel.nord - la) / idxRel.pas_lat / F;
-    const x0 = Math.floor(gx(lon(0)) / P), x1 = Math.floor(gx(lon(T)) / P), y0 = Math.floor(gy(lat(0)) / P), y1 = Math.floor(gy(lat(T)) / P);
+    const gx = (lo) => (lo - I.oest) / I.pas_lon / F, gy = (la) => (I.nord - la) / I.pas_lat / F;
+    const GX = new Float32Array(T), GY = new Float64Array(T);
+    for (let i = 0; i < T; i++) { GX[i] = gx(lon(i + 0.5)) - 0.5; GY[i] = gy(lat(i + 0.5)) - 0.5; }
+    // Les peces que toca la finestra que es llegeix, amb el píxel del costat que demana la interpolació: a la vora d'una peça pot ser de la següent
+    const x0 = Math.floor(Math.floor(GX[0]) / P), x1 = Math.floor((Math.floor(GX[T - 1]) + 1) / P), y0 = Math.floor(Math.floor(GY[0]) / P), y1 = Math.floor((Math.floor(GY[T - 1]) + 1) / P);
     const ks = [];
     for (let b = y0; b <= y1; b++) { for (let a = x0; a <= x1; a++) { if (a >= 0 && b >= 0) { ks.push(b + '_' + a); } } }
-    const ps = await Promise.all(ks.map((k) => pecaRel(k, F)));
-    if (ps.some(Boolean)) {
+    const ps = await Promise.all(ks.map((k) => pecaRel(k, F, I)));
+    falta = ps.some((p) => p === FALLADA) || falta;
+    if (ps.some((p) => p && p !== FALLADA)) {
       falten = 0;
-      const GX = new Float32Array(T), GY = new Float64Array(T);
-      for (let i = 0; i < T; i++) { GX[i] = gx(lon(i + 0.5)) - 0.5; GY[i] = gy(lat(i + 0.5)) - 0.5; }
       // Les altituds que toquen, copiades de les peces a una finestra contigua (NaN on no n'hi ha): buscar la peça a cada
       // un dels quatre veïns de cada píxel era la meitat de tota la feina del treballador
       const X0 = Math.floor(GX[0]), Y0 = Math.floor(GY[0]), w = Math.floor(GX[T - 1]) + 2 - X0, h = Math.floor(GY[T - 1]) + 2 - Y0;
@@ -355,21 +461,23 @@ async function pixelsRelleu(z, x, y) {
       for (let j = 0; j < T; j++) {
         const Y = GY[j], Yb = Math.floor(Y), fy = Y - Yb, fila = (Yb - Y0) * w;
         for (let i = 0; i < T; i++) {
+          if (!isNaN(out[j * T + i])) { continue; }
           const X = GX[i], Xb = Math.floor(X), fx = X - Xb, o = fila + Xb - X0;
           const a = A[o], b = A[o + 1], c = A[o + w], d = A[o + w + 1];
-          const v = (isNaN(b) || isNaN(c) || isNaN(d)) ? a : a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
-          out[j * T + i] = v; if (isNaN(v)) { falten++; }
+          const v = a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
+          out[j * T + i] = v; if (isNaN(v)) { falten++; if (isNaN(prop[j * T + i])) { prop[j * T + i] = a; } }
         }
       }
     }
   }
   const im = new ImageData(T, T), d = im.data;
+  if (falta) { im.pla = true; }   // provisional: no es desa i la pàgina el tornarà a demanar
   if (falten === T * T) { d.set(await awsPixels(z, x, y)); return im; }
   let aws = null;
   if (falten) { try { aws = await awsPixels(z, x, y); } catch (e) { aws = null; } }
   for (let k = 0; k < T * T; k++) {
     let v = out[k];
-    if (isNaN(v)) { if (!aws) { im.pla = true; } v = aws ? aws[k * 4] * 256 + aws[k * 4 + 1] + aws[k * 4 + 2] / 256 - 32768 : 0; }
+    if (isNaN(v)) { if (!aws) { im.pla = true; } v = aws ? aws[k * 4] * 256 + aws[k * 4 + 1] + aws[k * 4 + 2] / 256 - 32768 : prop[k] || 0; }
     const e = v + 32768;
     d[k * 4] = Math.floor(e / 256); d[k * 4 + 1] = Math.floor(e) % 256; d[k * 4 + 2] = Math.floor((e % 1) * 256); d[k * 4 + 3] = 255;
   }
@@ -434,34 +542,35 @@ async function neuEnPeca(p, lat, lon) {
   if (nuvol / tot >= 0.45) { return (passada * 2 >= nuvol ? 'passada' : 'nuvol') + (ple >= 0 ? '+' + ple : ''); }
   return 'sense';
 }
-async function perfil(punts, clau) {
-  const P = idxRel ? idxRel.peca : 512, pc = {};
-  const gx = (lo) => (lo - idxRel.oest) / idxRel.pas_lon, gy = (la) => (idxRel.nord - la) / idxRel.pas_lat;
-  if (idxRel) {
-    const ks = new Set();
-    punts.forEach((p) => { const X = gx(p.lon), Y = gy(p.lat); for (const dy of [-4, 4]) { for (const dx of [-4, 4]) { ks.add(Math.floor((Y + dy) / P) + '_' + Math.floor((X + dx) / P)); } } });
-    const ll = [...ks]; const ps = await Promise.all(ll.map((k) => pecaRel(k))); ll.forEach((k, i) => { pc[k] = ps[i]; });
-  }
+// Altitud i pendent màxim d'un punt, amb les peces de 30 m d'un índex. null: aquest índex no hi arriba
+async function relleuPerfil(I, punts) {
+  const P = I.peca, pc = {}, gx = (lo) => (lo - I.oest) / I.pas_lon, gy = (la) => (I.nord - la) / I.pas_lat, ks = new Set();
+  punts.forEach((p) => { const X = gx(p.lon), Y = gy(p.lat); for (const dy of [-4, 4]) { for (const dx of [-4, 4]) { ks.add(Math.floor((Y + dy) / P) + '_' + Math.floor((X + dx) / P)); } } });
+  await Promise.all([...ks].map(async (k) => { const p = await pecaRel(k, 1, I); if (p && p.fallada) { throw new Error('relleu'); } pc[k] = p; }));
   const alt = (X, Y) => { if (X < 0 || Y < 0) { return null; } const p = pc[Math.floor(Y / P) + '_' + Math.floor(X / P)]; if (!p || X % P >= p.w || Y % P >= p.h) { return null; } const v = p.alt[(Y % P) * p.w + (X % P)]; return v > 0 ? v : null; };
   const pend = (X, Y, lat) => {
     const z = [];
     for (let j = -1; j <= 1; j++) { for (let i = -1; i <= 1; i++) { const v = alt(X + i, Y + j); if (v == null) { return null; } z.push(v); } }
-    const dx = idxRel.pas_lon * 111320 * Math.cos(lat * Math.PI / 180), dy = idxRel.pas_lat * 110574;
+    const dx = I.pas_lon * 111320 * Math.cos(lat * Math.PI / 180), dy = I.pas_lat * 110574;
     const a = ((z[2] + 2 * z[5] + z[8]) - (z[0] + 2 * z[3] + z[6])) / (8 * dx), b = ((z[0] + 2 * z[1] + z[2]) - (z[6] + 2 * z[7] + z[8])) / (8 * dy);
     return Math.atan(Math.sqrt(a * a + b * b)) * 180 / Math.PI;
   };
+  return (p) => {
+    const X = gx(p.lon) - 0.5, Y = gy(p.lat) - 0.5, X0 = Math.floor(X), Y0 = Math.floor(Y), fx = X - X0, fy = Y - Y0;
+    const v = [alt(X0, Y0), alt(X0 + 1, Y0), alt(X0, Y0 + 1), alt(X0 + 1, Y0 + 1)];
+    if (v.some((q) => q == null)) { return null; }
+    let pm = null; const Xc = Math.floor(gx(p.lon)), Yc = Math.floor(gy(p.lat));
+    for (let j = -2; j <= 2; j++) { for (let i = -2; i <= 2; i++) { if (i * i + j * j > 5) { continue; } const s = pend(Xc + i, Yc + j, p.lat); if (s != null && (pm == null || s > pm)) { pm = s; } } }
+    return { alt: v[0] * (1 - fx) * (1 - fy) + v[1] * fx * (1 - fy) + v[2] * (1 - fx) * fy + v[3] * fx * fy, pmax: pm };
+  };
+}
+async function perfil(punts, clau) {
+  const FONTS = idxRel ? await Promise.all([idxRel, ...(idxRel.altres || [])].map((I) => relleuPerfil(I, punts))) : [];
   const capa = capes[clau] || capes.avui, out = [];
   for (const p of punts) {
-    let a = null, pm = null;
-    if (idxRel) {
-      const X = gx(p.lon) - 0.5, Y = gy(p.lat) - 0.5, X0 = Math.floor(X), Y0 = Math.floor(Y), fx = X - X0, fy = Y - Y0;
-      const v = [alt(X0, Y0), alt(X0 + 1, Y0), alt(X0, Y0 + 1), alt(X0 + 1, Y0 + 1)];
-      if (v.every((q) => q != null)) { a = v[0] * (1 - fx) * (1 - fy) + v[1] * fx * (1 - fy) + v[2] * (1 - fx) * fy + v[3] * fx * fy; }
-      const Xc = Math.floor(gx(p.lon)), Yc = Math.floor(gy(p.lat));
-      for (let j = -2; j <= 2; j++) { for (let i = -2; i <= 2; i++) { if (i * i + j * j > 5) { continue; } const s = pend(Xc + i, Yc + j, p.lat); if (s != null && (pm == null || s > pm)) { pm = s; } } }
-    }
+    let r = null; for (const f of FONTS) { r = f(p); if (r) { break; } }
     const q = String(await neuEn(capa, p.lat, p.lon) || '').split('+');   // «nuvol+1»: no es veu, i la neu que s'hi pinta és de la imatge 1
-    out.push({ alt: a, pmax: pm, neu: q[0] || null, ...(q[1] ? { ple: Number(q[1]) } : null) });
+    out.push({ alt: r && r.alt, pmax: r && r.pmax, neu: q[0] || null, ...(q[1] ? { ple: Number(q[1]) } : null) });
   }
   return out;
 }
@@ -479,7 +588,7 @@ function oblida(clau) {
 
 self.onmessage = async (e) => {
   const d = e.data;
-  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; ESPERA = d.espera || 0; return; }
+  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; ESPERA = d.espera || 0; PREMUL = !!d.premul; return; }
   if (d.tipus === 'perfil') {
     try { self.postMessage({ id: d.id, perfil: await perfil(d.punts, d.clau) }); } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
     return;
@@ -489,7 +598,7 @@ self.onmessage = async (e) => {
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {
-      const r = d.url.startsWith('dem:') ? await tesselaRelleu(d.url) : await tesselaNeu(d.url);
+      const r = d.url.startsWith('dem:') ? await tesselaRelleu(d.url) : d.url.startsWith('fina:') ? await tesselaFina(d.url) : await tesselaNeu(d.url);
       self.postMessage({ id: d.id, bm: r.bm, faltaGra: r.faltaGra, faltaNeu: r.faltaNeu, faltaRelleu: r.faltaRelleu }, [r.bm]);
     } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
   }

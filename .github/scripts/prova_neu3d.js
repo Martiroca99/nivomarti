@@ -11,7 +11,7 @@ const cx = vm.createContext({ self: {}, ImageData, URL, console });
 vm.runInContext(llegeix('neu3d-tesseles.js'), cx);
 const FORA = 2784;
 cx.demanades = 0;
-vm.runInContext(`idxRel = { oest: 0.63, nord: 42.87, pas_lon: 1 / 3600, pas_lat: 1 / 3600, peca: 512, peces: [], nivells: {} };
+vm.runInContext(`idxRel = { oest: 0.63 - 0.5 / 3600, nord: 42.87 - 0.5 / 3600, pas_lon: 1 / 3600, pas_lat: 1 / 3600, peca: 512, peces: [], nivells: {} };
   // relleu de mentida: cada píxel val 1000 + la columna; les peces de la columna 12 fan 300 píxels d'ample
   pecaRel = (k) => { const a = Number(k.split('_')[1]); if (a > 12) { return Promise.resolve(null); }
     const w = a === 12 ? 300 : 512, alt = new Int16Array(w * 512); for (let q = 0; q < alt.length; q++) { alt[q] = 1000 + (q % w); } return Promise.resolve({ w, h: 512, alt }); };
@@ -22,6 +22,13 @@ async function altitud(lat, lon) {
   const q = (Math.floor((Y % 1) * 256) * 256 + Math.floor((X % 1) * 256)) * 4;
   return im.data[q] * 256 + im.data[q + 1] + im.data[q + 2] / 256 - 32768;
 }
+
+// ---------- Interns de MapLibre: resolució, reintents i memòria ----------
+{ const lib = llegeix('vendor/maplibre/maplibre-gl.mjs'), n3 = llegeix('neu3d.js');
+  ['_overridePixelRatio', '_resizeInternal(', '_reloadTile(', '_inViewTiles', 'rttObjects', '_maxTileCacheSize', 'webglcontextrestored', 'calculateAnchoredCameraOptions'].forEach((x) =>
+    assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaResolucio, refesErrades i recuperant a neu3d.js'));
+  assert(!/mapa\.setPixelRatio\(/.test(n3), 'setPixelRatio atura la càmera: tallava el gest a mig arrossegar (posaResolucio)');
+  assert(/addProtocol\('neu', tesselaNeuAra\)/.test(n3), 'la neu que arriba tard ha de ser de la data del rètol'); }
 
 // ---------- Cua ----------
 const s = llegeix('neu3d.js'), ini = s.indexOf('const NUCLIS = '), fi = s.indexOf('const demanaPerfil = ');
@@ -87,7 +94,8 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
   const cat = llista('cims.json'), tots = cat.concat(llista('cims_regions.json')), t0 = Date.now(), punts = geo(tots).features, ms = Date.now() - t0;
   const surt = (nom, lluny) => { const f = punts.find((x) => tots[x.properties.i][0] === nom); assert(f, 'falta el nom de ' + nom); assert.strictEqual(f.properties.niv === 3, lluny, nom); };
   for (const n of ["Tuca d'Aneto", 'Tuca de Posets', 'Mont Perdut', 'Vignemale', "Pic du Midi d'Ossau", 'Pic du Midi de Bigorre', 'Peña Collarada', 'Punta Bisaurín', "Pic d'Anie", 'Orhi', 'Canigó']) { surt(n, true); }   // de lluny, també els que no arriben a 3.000 m però manen al seu entorn
-  assert(punts.filter((f) => f.properties.niv === 3).length < 130, 'massa rètols de lluny');
+  assert(punts.filter((f) => f.properties.niv === 3).length < 140, 'massa rètols de lluny');   // 23 hi són perquè la gent els busca (EMBLEMES)
+  const nivell = (nom) => punts.find((x) => tots[x.properties.i][0] === nom).properties.niv; for (const n of ['Pollegó Superior', 'Gran Encantat']) { assert.strictEqual(nivell(n), 3, n); }
   const c0 = geo(cat).features.map((f) => f.properties.i), c1 = punts.filter((f) => f.properties.i < cat.length).map((f) => f.properties.i);
   assert(c0.filter((i) => !c1.includes(i)).length < 40, 'els noms de les altres regions en tapen massa del Pirineu català');   // només els de la ratlla de la frontera
   assert(ms < 500, 'triar els noms ha trigat ' + ms + ' ms');
@@ -108,10 +116,25 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
   const i0 = s.indexOf('function interval('), interval = vm.runInNewContext("const dataCat = (d) => ({ a: '15 des.', b: '25 des.', c: '3 gen.' })[d];\n" + s.slice(i0, s.indexOf('\n', i0)) + '\ninterval');
   assert.deepStrictEqual([interval('a', 'a'), interval('a', 'b'), interval('b', 'c')], ['15 des.', '15–25 des.', '25 des. – 3 gen.']); }
 
+// A Safari, les peces mig transparents arriben a la targeta gràfica sense premultiplicar: la neu a clapes hi sortia com a neu sencera
+{ const fals = { getContext: () => ({ putImageData: (d) => { fals.d = d; } }), transferToImageBitmap: () => fals.d }; cx.fals = fals;
+  const surt = (premul) => [...vm.runInContext("PREMUL = " + premul + "; { const q = new ImageData(2, 1); q.data.set([240, 245, 252, 150, 255, 255, 255, 255]); imatgeDe(fals, q); }", cx).data];
+  assert.deepStrictEqual(surt(false), [240, 245, 252, 150, 255, 255, 255, 255]); assert.deepStrictEqual(surt(true), [141, 144, 148, 150, 255, 255, 255, 255]); vm.runInContext('PREMUL = false', cx);
+  const pf = s.slice(s.indexOf('function premulCal('), s.indexOf('function rotulsSencers(')), gl = (v) => new Proxy({}, { get: (_, k) => (k === 'readPixels' ? (...a) => a[6].set([v, v, v, 128]) : () => 1) });
+  const pc = vm.runInNewContext(pf + 'premulCal', { OffscreenCanvas: class { getContext() { return { putImageData() {} }; } transferToImageBitmap() { return { close() {} }; } }, ImageData, Uint8Array, Uint8ClampedArray });
+  assert.strictEqual(pc(gl(255)), true); assert.strictEqual(pc(gl(128)), false); assert.strictEqual(pc(null), false); }
+// Les capes buides (ruta sense obrir, vel de la llum al migdia) han d'estar amagades: si no, cada fotograma en calcula les peces, i al mòbil es nota
+for (const id of ['llum', 'ruta-vora', 'ruta', 'ruta-punts']) { assert(new RegExp("\\{ id: '" + id + "', type[^\\n]*visibility: 'none'").test(s), id + ': ha de començar amagada'); }
+assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mostraCapa('ruta-punts', fs.length > 0)") && s.includes("['ruta-vora', 'ruta'].forEach((id) => mostraCapa(id, true))"));
+
 (async () => {
   assert(Math.abs(await altitud(42.519, 2.4564) - FORA) < 1, 'el Canigó (fora de les peces) ha de sortir de les Terrain Tiles');
-  const dins = await altitud(42.4262, 2.2329), col = (2.2329 - 0.63) * 3600;
+  const dins = await altitud(42.4262, 2.2329), col = (2.2329 - 0.63) * 3600 + 0.5;
   assert(Math.abs(dins - (1000 + (col % 512))) < 2, 'dins de les peces, l\'altitud ha de ser la de la peça');
+
+  // Una tessel·la que s'acaba just abans de la vora d'una peça també necessita la primera fila de la següent: sense ella anava a buscar un fitxer
+  // de fora (125 kB) per a una sola fila. 13/4118/3022 s'acaba a 42,58544° i la peça, a 42,58542°
+  { const abans = cx.demanades; await vm.runInContext('pixelsRelleu(13, 4118, 3022)', cx); assert.strictEqual(cx.demanades, abans, 'dins del relleu propi no s\'ha de demanar res a fora'); }
 
   // El que no s'ha pogut baixar es diu: ni «sense neu», ni «fora de l'àrea», ni terreny pla sense avís
   cx.fetch = () => Promise.resolve({ ok: false, status: 503 });
@@ -132,6 +155,14 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
   assert.strictEqual((await vm.runInContext('demImatge' + mig, cx)).pla, true); vm.runInContext('awsPixels = awsBo;', cx);
   assert.strictEqual((await vm.runInContext('demImatge' + mig, cx)).pla, undefined, 'el relleu pla no s\'ha de guardar');
 
+  // Fora del rectangle de Catalunya, el relleu surt dels altres índexs propis i AWS no es demana
+  { const abans = cx.demanades; vm.runInContext("idxRel.altres = [{ ...idxRel, oest: 2.4, dir: 'oest/' }]", cx);
+    assert.strictEqual((await vm.runInContext('demImatge' + mig.replace('12,', '12, 0 +'), cx)).pla, undefined); const a = await altitud(42.4262, 2.44);
+    assert(a > 1000 && a < 1512 && cx.demanades === abans, 'el relleu de dades/relleu/oest ha d\'omplir el que falta (' + a + ', AWS ' + (cx.demanades - abans) + ')'); vm.runInContext('delete idxRel.altres', cx); }
+  // «foto-fina»: només on l'ortofoto té detall, i l'ortofoto de sota, només on no queda tapada
+  { const fina = JSON.parse(llegeix('img/fons-regions/fina.json')), hi = (l, lat, lon) => (l[Math.floor(ty(lat))] || []).some(([a, b]) => tx(lon) >= a && tx(lon) < b + 1);
+    [[42.6311, 0.6567, 'Aneto', 1, 0], [42.6759, 0.0346, 'Mont Perdut', 1, 1], [42.519, 2.4565, 'Canigó', 0, 1], [42.2395, 1.7015, 'Pedraforca', 0, 0]].forEach(([la, lo, n, d]) => {
+      assert.strictEqual(hi(fina.detall, la, lo), !!d, n + ': detall'); }); assert(!hi(fina.opac, 42.2395, 1.7015), 'a Catalunya, l\'ortofoto de l\'ICGC'); }
   assert.strictEqual(obrers.length, 3);
   const res = [], demana = (u) => { const a = new AbortController(); q3.demana({ url: u }, a).then((r) => res.push([u, r.data]), (e) => res.push([u, e.name])); return a; };
   const urls = Array.from({ length: 12 }, (_, i) => 'neu://avui/real0/10/' + i + '/0'), ctl = urls.map(demana);
@@ -214,7 +245,7 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
       const { creaCompara } = vm.runInContext(llegeix('neu3d-compara.js').replace(/^export /gm, '') + '\nposaRetall = () => () => {}; ({ creaCompara })', ctx);
       const setm = ['2024-12-15', '2025-12-14', '2026-12-13'].map((d) => ({ d, f: d + '.png', neu_ha: 1000 })), f = (sources) => sources.forEach((id) => carregades.add(id));
       const nova = creaCompara({ mapa, caixa: el(), E: { capa: 'cap', clau: 'avui', regions: [] }, capes: { _tl: { temporades: { t: setm }, limits: [] } }, LANG: 'ca', minVist: 0.9, enviaCapa() {}, oblida() {}, urlNeu: (k) => 'neu://' + k, pendents: () => false, incompletes: new Set(), viu: () => estat.viu,
-        lleuger() {}, detall() {}, canviant: () => false, dataL: String, nfL: String, nota: el(), canvia() {} }, {});
+        lleuger() {}, detall() {}, dataL: String, nfL: String, nota: el(), canvia() {} }, {});
       const espera = (ms) => new Promise((ok) => setTimeout(ok, ms)), noves = () => Object.keys(fonts).filter((q) => q.startsWith('cmp-'));
       await pas({ nova, estat, visibles, noves, f, espera, falla: (id) => (oients.error || []).forEach((g) => g({ sourceId: id, error: 'x' })), capes });
     };
@@ -272,7 +303,7 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
     let mou = true, foto = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
     for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
     const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
-    const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, setPixelRatio() {} };
+    const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, _resizeInternal() {} };
     const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => foto });
     vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto };', f);
     const id = { isChildOf: () => false };
@@ -316,19 +347,50 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
     const grans = trossos.filter((q) => g2.x.midaTros(q) > 1024).length; assert(grans >= 1 && grans <= 6, 'textures grans: ' + grans);
     assert.strictEqual(soltes.at(-1), 'memoria'); assert.strictEqual(mapa.painter._rttObjectRecyclePool.length, 1);
     // Cap peça de la capa fina més grollera que les que es demanen: taparia la foto bona amb una de borrosa
-    { const font = {}; let rang = null; Object.assign(mapa, { getSource: () => font, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); g2.x.ajustaHD();
-      const vol = Math.round(g2.x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15); }
+    { const font = {}; let rang = null, opac = false; g2.FILTRES = { 'orto-hd': () => !opac }; Object.assign(mapa, { getSource: () => font, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); g2.x.ajustaHD();
+      const vol = Math.round(g2.x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15);
+      opac = true; assert(!font.hasTile({ canonical: { z: vol } }), 'sota la foto pròpia, la capa fina no es demana'); }
     g2.x.aturaDetall(); assert.strictEqual(g2.x.detall.actiu, false);
     assert(/function demanaDetall\(\) \{[\s\S]{0,300}\|\| comparant \|\|/.test(s) && /const FORA = \{ 'orto-hd': 1/.test(fs.readFileSync('neu3d-compara.js', 'utf8')), 'amb la cortina oberta no hi ha d\'haver detall en repòs');
   }
-  {
+  // ---------- El que va trobar la segona auditoria (27-12-2026) ----------
+  { const T3 = llegeix('neu3d-tesseles.js'), M3 = llegeix('neu3d-moviment.js'), noms = JSON.parse(llegeix('dades/refugis.json')).refugis.map((r) => r[0]);
+    assert(!/AbortSignal\.timeout/.test(T3), 'AbortSignal.timeout compta la baixada sencera (amb poca cobertura la tallava) i no existeix al Chrome 94-102: baixa()');
+    // Una baixada lenta però viva s'acaba; una d'encallada es talla
+    const temps = new Map(); let id = 0, ara = 0; const avanca = (ms) => { ara += ms; for (const [k, [quan, f]] of [...temps]) { if (quan <= ara) { temps.delete(k); f(); } } };
+    const xarxa = (trossos, cada) => (u, { signal }) => Promise.resolve({ ok: true, headers: { get: () => 'x' }, body: { getReader: () => ({ read: () => { if (signal.aborted) { return Promise.reject(new Error('tallada')); } avanca(cada); return signal.aborted ? Promise.reject(new Error('tallada')) : Promise.resolve(trossos-- > 0 ? { value: new Uint8Array(10) } : { done: true }); } }) } });
+    const v = vm.createContext({ self: {}, URL, console, AbortController, Blob, setTimeout: (f, ms) => { temps.set(++id, [ara + ms, f]); return id; }, clearTimeout: (k) => temps.delete(k) }); vm.runInContext(T3, v);
+    v.fetch = xarxa(20, 10000); assert.strictEqual((await vm.runInContext("baixa('a')", v)).size, 200, 'una baixada de 200 s que no s\'atura ha d\'arribar sencera');
+    v.fetch = xarxa(20, 30000); await assert.rejects(vm.runInContext("baixa('a')", v), 'sense rebre res durant 25 s, es talla');
+    // Una peça del treballador que no arrenca es torna a provar sempre: mai no es dona per morta
+    assert(/Math\.min\(30000, 1500 \* 2 \*\* T\.intents\+\+\)/.test(s) && !/T\.intents > 2/.test(s));
     const tros = (de, fins) => { const i = s.indexOf(de); assert(i > 0, 'no trobo ' + de); return s.slice(i, s.indexOf(fins, i)); };
+    const nomRefugi = vm.runInNewContext(tros('const nomRefugi = ', '\n') + '\nnomRefugi'), curts = noms.map((n) => nomRefugi(n));
+    for (const n of ['Besines', 'Cortalets', 'Restanca', 'Colomèrs', "L'Arp", 'Ardericó', 'Rasos de Peguera']) { assert(curts.includes(n), 'refugi «' + n + '»: ' + curts.join(', ')); }
+    assert(curts.every((n) => /^[\p{Lu}\d]/u.test(n) && !/^S |[«»]/.test(n)));
     // Una ruta sense dades de pendent no pot dir «cap tram»
     const resum = (pmax) => { const el = {}, $ = (k) => (el[k] = el[k] || { querySelector: () => null }), r = vm.createContext({ $, t: (x) => x, nf: (x) => String(Math.round(x)), kmTxt: (x) => x + ' m', E: { avuiData: '2026-12-24' }, dataCat: (x) => x, dibuixaPerfil() {}, ruta: { nom: 'x', clau: 'avui', m: pmax.map((p, i) => ({ d: i * 25, alt: 2000, neu: 'neu', pmax: p })) } });
       vm.runInContext(tros('function resumRuta', '\nfunction dibuixaPerfil') + '\nresumRuta()', r); return el['n3-ruta-xifres'].innerHTML.split('Terreny de 30° o més')[1]; };
     assert(/no se sap/.test(resum([null, null, null])) && !/cap tram/.test(resum([null, null, null])));
     assert(/cap tram/.test(resum([10, 10, 10])) && !/sense dades/.test(resum([10, 10, 10])));
     assert(/cap tram <small>sense dades de 25 m/.test(resum([10, 10, null])) && /<b>25 m .*sense dades de 25 m/.test(resum([10, 35, null])));
-  }
+    // El gra de la neu: si alguna peça no ha tingut l'ortofoto a temps es torna a demanar, però no per sempre
+    { const mon = (falta) => { const E = { film: false, mode: 'real', capa: 'cap' }, gra = { falta: true, posant: false, cops: 0 }, esperes = []; let refets = 0;
+        const f = new Function('E', 'gra', 'ESPERA_GRA', 'avisaTots', 'refesNeu', tros('function posaGra', '\n}\n') + '\n}\nreturn posaGra;')(E, gra, 150, (m) => esperes.push(m.espera), () => { refets++; gra.falta = falta(refets); });
+        for (let i = 0; i < 12; i++) { f(); } return { refets, gra, ultima: esperes.pop(), E, f }; };
+      let m = mon(() => false); assert(m.refets === 1 && !m.gra.posant && m.ultima === 150, 'tot a la primera: un sol cop');
+      m = mon((n) => n < 2); assert(m.refets === 2 && !m.gra.posant && !m.gra.falta && m.ultima === 150, 'les peces de neu que no tenien el gra a temps es quedaven llises');
+      m = mon(() => true); assert(m.refets === 4 && !m.gra.posant && m.ultima === 150, 'sense ortofoto no s\'ha de demanar per sempre'); }
+    // iPhone a pantalla completa: ni el títol ni els botons no poden quedar sota la mossa o la barra d'inici
+    { const css = /st\.textContent = '(\.n3-escena-caixa\.maplibregl-pseudo-fullscreen [^']+)'/.exec(s);
+      assert(css && ['top', 'right', 'bottom', 'left'].every((x) => css[1].includes('env(safe-area-inset-' + x + ')')), 'pantalla completa sense els marges segurs de l\'iPhone');
+      assert(/@media\s*\(pointer:\s*coarse\)/.test(css[1]) , 'els botons del mapa han de ser més grans amb el dit'); }
+    // L'aire, els rètols i les fitxes
+    assert(!/client(Height|Width)|offset(Height|Width)|getBoundingClientRect/.test(tros('function posaAire', '\n}\n')), 'l\'aire es calcula a cada fotograma: no pot demanar mides a la pàgina, que s\'hauria de recalcular sencera');
+    { const lib = llegeix('vendor/maplibre/maplibre-gl.mjs'), F = /const AIRE_F = '([^']+)', AIRE_V = '([^']+)';/.exec(s); assert(F && [F[1], F[2], 'in vec2 v_texture_pos;', 'out vec2 v_texture_pos;', 'releaseAllRTT(){', 'setMaxParallelImageRequests'].every((x) => lib.includes(x)), 'MapLibre ha canviat per dins: mira posaAire i aprimaTerreny a neu3d.js'); }
+    assert(/if \(im === null && estat === 'sense'\) \{ estat = null; \}/.test(s), 'fora d\'on es mira la neu, la fitxa no pot dir «Sense neu»');
+    assert(/gruixCim\(ref \? null : L,/.test(s), 'el refugi de Certascan agafava el gruix del pic de Certascan');
+    assert(/abast\(e\.point\) > 3 \? \{ zoom \}/.test(s) && /> 1 \? \{ around: 'center', movement: 'linear' \}/.test(s), 'a l\'horitzó, ni el gir ni el doble clic no s\'ancoren al punt');
+    assert(/E\.film = false; ctx\.rotulLlum\(\);/.test(M3) && /ctx\.pendents\(clau\(i\)\)/.test(M3)); }
   console.log('Mapa 3D, relleu, cua de tessel·les, cortina i fluïdesa: correcte');
 })().catch((e) => { console.error(e); process.exit(1); });
