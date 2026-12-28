@@ -119,10 +119,11 @@ final class GinyDades {
                 visible = z.optInt("visible", -1);
             } else if (lloc.startsWith("zona:")) {
                 String nom = lloc.substring(5);
-                JSONObject z = zones.getJSONObject(nom);
+                JSONObject nova = nova(avui, "zones", nom);
+                JSONObject z = nova != null ? nova : zones.getJSONObject(nom);
                 v.nom = GinyLlocs.nomCurtZona(nom);
                 v.url += "index.html#zona=" + android.net.Uri.encode(nom);
-                data = avui.getString("data");
+                data = nova != null ? dataNova(avui, nova) : avui.getString("data");
                 double p = z.getDouble("pct_nevat");
                 v.valor = nf(c, p, 1) + "\u00a0%";
                 v.sub = r.getString(R.string.giny_nevat);
@@ -134,14 +135,16 @@ final class GinyDades {
                 boolean cim = lloc.startsWith("cim:");
                 String id = lloc.substring(lloc.indexOf(':') + 1);
                 JSONObject ll = new JSONObject(llocsS);
-                JSONObject o = ll.getJSONObject(cim ? "cims" : "estacions").getJSONObject(id);
+                String grup = cim ? "cims" : "estacions";
+                JSONObject o = ll.getJSONObject(grup).getJSONObject(id), nova = nova(ll, grup, id);
                 v.nom = o.getString("nom");
                 v.url += (cim ? "cims/" : "estacions/") + id + ".html";
-                data = ll.getString("data");
-                v.valor = nf(c, Math.round(o.getDouble("pct")), 0) + "\u00a0%";
+                data = nova != null ? dataNova(ll, nova) : ll.getString("data");
+                v.valor = nf(c, Math.round((nova != null && nova.has("pct") ? nova : o).getDouble("pct")), 0) + "\u00a0%";
                 v.sub = r.getString(cim ? R.string.giny_nevat_cim : R.string.giny_pistes);
-                JSONObject z = zones.optJSONObject(o.optString("zona"));
-                if (z != null && data.equals(avui.optString("data"))) { visible = z.optInt("visible", -1); }
+                String zona = o.optString("zona");
+                JSONObject zn = nova(avui, "zones", zona), z = zn != null ? zn : zones.optJSONObject(zona);
+                if (z != null && data.equals(zn != null ? dataNova(avui, zn) : avui.optString("data"))) { visible = z.optInt("visible", -1); }
             }
             v.img = textImatge(c, data);          // la imatge, en una línia a part (sempre sencera)
             int dies = diesDes(data);
@@ -169,6 +172,23 @@ final class GinyDades {
         String m = mesos[Integer.parseInt(p[1]) - 1];
         String d = Integer.parseInt(p[2]) + "\u00a0" + m;
         return r.getString(R.string.giny_img_data, d);
+    }
+
+    /**
+     * El bloc «est»: les zones i els llocs que tenen una imatge més nova que la de tota l'àrea, només amb els camps que canvien
+     * (comu.js llocsVista). Null si aquest no hi és, i aleshores val la xifra de sempre.
+     */
+    static JSONObject nova(JSONObject dades, String grup, String clau) {
+        JSONObject est = dades.optJSONObject("est");
+        if (est == null || est.optString("data").compareTo(dades.optString("data")) <= 0) { return null; }
+        JSONObject g = est.optJSONObject(grup);
+        return g == null ? null : g.optJSONObject(clau);
+    }
+
+    /** La data de la seva imatge: la pròpia o, si no en porta, la del bloc. */
+    static String dataNova(JSONObject dades, JSONObject nova) {
+        String d = nova.optString("data");
+        return d.isEmpty() ? dades.optJSONObject("est").optString("data") : d;
     }
 
     /** Dies entre la data de la imatge i avui a Madrid (com window.diesDes). */

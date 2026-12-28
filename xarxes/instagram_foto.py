@@ -628,7 +628,7 @@ def peces_del_dia(D):
     """[(clau, argument)]: el cim del migdia, el carrusel i el reel del vespre. Tot surt del dia, no es guarda cap estat."""
     k = (dt.date.fromisoformat(D.dia) - INICI).days
     cims, P = ordre_cims(D), parelles()
-    carrusel = ('carrusel_zones', 0) if D.nova else [('carrusel_cims', quatre_cims(D, k // 2)), ('carrusel_hiverns', k // 2)][k % 2]
+    carrusel = ('carrusel_zones', 0) if D.nova and not D.est else [('carrusel_cims', quatre_cims(D, k // 2)), ('carrusel_hiverns', k // 2)][k % 2]
     vespre = ('hiverns', None) if k % 30 == 0 else ('cortina', P[(k - 1 - k // 30) % len(P)])
     return [('cim', cims[k % len(cims)]), carrusel, vespre]
 

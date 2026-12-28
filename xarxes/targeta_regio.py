@@ -16,6 +16,7 @@ import tempfile
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import targeta as T
+import nota_est  # noqa: E402  (de scripts/: el camí l'afegeix targeta.py)
 from targeta import ALT, AMPLE, E, MARGE, e, font
 
 TXT = {
@@ -105,6 +106,9 @@ def pinta(ll, avui, base):
     T.escriu(dr, reg, (x - e(2), e(84)), titol, T.encongeix(dr, titol, 'b', 62, ample), blanc)
     sub = T.del_dia(t['img'], avui['data'], ll)
     T.escriu(dr, reg, (x + e(2), e(166)), sub, T.encongeix(dr, sub, 'm', 25, ample), suau)
+    n = nota_est.nota(avui, ll, regio=True)      # les zones que ja tenen una imatge més nova que la del total
+    if n:
+        T.escriu(dr, reg, (x + e(2), e(196)), n['frase'], T.encongeix(dr, n['frase'], 'm', 21, ample, 15), suau)
     pct = str(z['pct_nevat']) if ll == 'en' else str(z['pct_nevat']).replace('.', ',')
     files = [(T.num(z['km2'], ll) + ' km²', neu_txt.format(p=pct))]
     if z.get('posicio'):
@@ -113,7 +117,7 @@ def pinta(ll, avui, base):
         files.append(('%d %%' % avui['habitual'], t['hab']))
     if z.get('cota') and len(files) < 3:
         files.append((T.num(round(z['cota'] / 50) * 50, ll) + ' m', t['cota']))
-    y = e(226)
+    y = e(238 if n else 226)
     for v, et in files:
         T.escriu(dr, reg, (x, y), v, T.encongeix(dr, v, 'b', 50, ample), blanc)
         T.escriu(dr, reg, (x + e(2), y + e(60)), et, T.encongeix(dr, et, 'm', 24, ample), neu)

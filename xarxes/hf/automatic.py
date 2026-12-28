@@ -52,8 +52,9 @@ def lectures(dia):
     return json.loads(baixa(XEMA + 'nzvn-apee.json?' + q)), json.loads(baixa(XEMA + 'yqwd-vj5e.json?' + e))
 
 
-def val(historial, d, ara, imatge):
-    """El vídeo que ja hi ha per al dia d encara val?"""
+def val(historial, d, ara, imatge, est=None):
+    """El vídeo que ja hi ha per al dia d encara val? imatge i est: les dates de l'última imatge de tota l'àrea i, si n'hi ha una de més
+    nova d'algunes zones, d'aquesta (dades/avui.json)."""
     entrada = historial.get(d)
     if not entrada:
         return False
@@ -62,7 +63,7 @@ def val(historial, d, ara, imatge):
         return True
     if historial.get(H.dies_enrere(d, 1), {}).get('clau') == entrada['clau']:
         return False
-    return entrada['imatge'] == imatge and (d > avui or entrada['fet'] == avui)
+    return entrada['imatge'] == imatge and entrada.get('est') == est and (d > avui or entrada['fet'] == avui)
 
 
 def fes(X, d, historial, out, clau=None):
@@ -98,9 +99,10 @@ def main():
                                     and not os.path.exists(os.path.join(mon.ARREL, 'xarxes', 'reels-dia', '%s_%s' % (d, H.HORA), 'reel.json'))]
     LE = None
     for d in dies:
-        imatge = json.load(open(os.path.join(mon.ARREL, 'dades', 'avui.json'), encoding='utf-8'))['data']
+        A = json.load(open(os.path.join(mon.ARREL, 'dades', 'avui.json'), encoding='utf-8'))
+        imatge, est = A['data'], (A.get('est') or {}).get('data')
         desti, e = os.path.join(a.out, '%s_%s' % (d, H.HORA)), historial.get(d)
-        if val(historial, d, ara, imatge):
+        if val(historial, d, ara, imatge, est):
             v = baixa(BASE + 'dies/%s/reel_%s_%s.mp4' % (d, H.HORA, e['nom']))
             if v:
                 open(desti + '.mp4', 'wb').write(v)
@@ -116,7 +118,7 @@ def main():
         r = fes(X, d, historial, a.out, a.clau if a.prova else None)
         historial.pop(d, None)
         if r:
-            historial[d] = {k: r[k] for k in ('clau', 'imatge', 'codis', 'zona', 'nom', 'text', 'portada_ms')} | {'fet': ara.date().isoformat()}
+            historial[d] = {k: r[k] for k in ('clau', 'imatge', 'codis', 'zona', 'nom', 'text', 'portada_ms')} | {'fet': ara.date().isoformat(), 'est': est}
             print('%s: %s' % (d, r['clau']), flush=True)
         else:
             print('%s: cap història; surt el reel de sempre' % d, flush=True)

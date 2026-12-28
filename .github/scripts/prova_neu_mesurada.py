@@ -137,13 +137,13 @@ mira('sense XEMA, cap avís i cap error, i la primera execució bona continua pe
 
 # --- El satèl·lit no repeteix una nevada que les estacions ja han avisat
 A.ha_nevat = lambda estat: []
-A.llegeix_json = lambda *cami: {'soroll_superficie': {'zones': {N.TER: {'p90_km2': 5}}}}
+A.llegeix_json = lambda *cami: {'dies': [], 'data': '2020-01-01', 'soroll_superficie': {'zones': {N.TER: {'p90_km2': 5}}}}
 model = [{'zona': A.ZONES[5], 'dies': {A.dt.date.today().isoformat(): 9}}]
 
 
 def satellit(quan, **mes):
     avui = A.dt.date.today()
-    A.imatges_s2 = lambda serie, zona, _: (((avui - A.dt.timedelta(5)).isoformat(), {'neu_est_ha': 10000}), (avui.isoformat(), {'neu_est_ha': 90000, 'pct_nevat': 80.0})) if zona == N.TER else None
+    A.imatges_s2 = lambda serie, zona, *_: (((avui - A.dt.timedelta(5)).isoformat(), {'neu_est_ha': 10000}), (avui.isoformat(), {'neu_est_ha': 90000, 'pct_nevat': 80.0})) if zona == N.TER else None
     e = {'enviats': {}, 'raco_s2': {N.TER: '2020-01-01'}}
     if quan is not None:
         e['neu_mesurada'] = {N.TER: {'quan': N.segons(avui.isoformat() + 'T06:00:00') - quan * 86400, 'gruix': {}, **mes}}
