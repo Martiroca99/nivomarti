@@ -583,10 +583,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple)))
-
-
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, butlleti_ple, butlleti_est, cronica_est)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 
