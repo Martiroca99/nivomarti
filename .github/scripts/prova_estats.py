@@ -14,7 +14,8 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - sense la foto de fons de l'ICGC, el mapa ho diu i el que no és neu no es veu blanc;
   - la pantalla d'entrada surt a la primera visita del dia i no a la segona;
   - un enllaç a una nevada d'un altre hivern l'obre encara que les seves dades arribin després de la crònica (24-12-2026: la crònica
-    esborrava l'enllaç de l'adreça i no s'obria).
+    esborrava l'enllaç de l'adreça i no s'obria);
+  - el butlletí imprès no tapa el peu de cap full, ni amb la setmana amb més text (28-12-2026: una setmana de núvols, el text hi passava per sobre).
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
 Ús:  python .github/scripts/prova_estats.py      (cal: pip install playwright pillow && playwright install chromium)
@@ -387,6 +388,29 @@ def enllac_nevada(br, B, ok):
     ctx.close()
 
 
+
+def butlleti_ple(br, B, ok):
+    """La setmana amb més text (molts núvols i estacions que pugen i baixen), amb frases de mida fixa: no depèn de la crònica del dia."""
+    c = llegeix('dades/croniques/2026-12-28.json')
+    mida = {'setmana': 660, 'zones': 420, 'cota': 170, 'gruix': 600, 'gruix_cims': 760, 'habitual': 600, 'cims': 400, 'aigua': 260}
+    c['tipus'] = list(mida)
+    c['paragrafs'] = {l: [('El gruix de la neu puja i baixa ' * 30)[:n] for n in mida.values()] for l in ('ca', 'es', 'en')}
+    c['xifres']['gruix']['est'] = [['Z6', 'Sasseuva', 35, 52]]
+    ctx = br.new_context(viewport={'width': 703, 'height': 1050}, service_workers='block')      # l'amplada útil d'un A4
+    for l in ('ca', 'es', 'en'):
+        p = ctx.new_page()
+        p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+        p.route('**/dades/croniques/2026-12-28.json*', lambda r: r.fulfill(json=c))
+        p.goto(B + 'butlleti.html?dia=2026-12-28&idioma=' + l)
+        p.wait_for_selector('.full .mapa svg')
+        p.emulate_media(media='print')
+        lliure = p.evaluate("""() => [...document.querySelectorAll('.full')].map(f => Math.round(f.querySelector('.peu-full').getBoundingClientRect().top
+            - Math.max(...[...f.querySelectorAll('p, svg, td')].filter(e => !e.closest('.peu-full')).map(e => e.getBoundingClientRect().bottom))))""")
+        ok(len(lliure) == 2 and min(lliure) >= 0, 'butlletí %s amb molt text: imprès, no tapa el peu de cap full' % l, lliure)
+        p.close()
+    ctx.close()
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -406,7 +430,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, butlleti_ple)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 
