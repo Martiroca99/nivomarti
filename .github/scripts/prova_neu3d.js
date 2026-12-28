@@ -182,6 +182,22 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
   { const fina = JSON.parse(llegeix('img/fons-regions/fina.json')), hi = (l, lat, lon) => (l[Math.floor(ty(lat))] || []).some(([a, b]) => tx(lon) >= a && tx(lon) < b + 1);
     [[42.6311, 0.6567, 'Aneto', 1, 0], [42.6759, 0.0346, 'Mont Perdut', 1, 1], [42.519, 2.4565, 'Canigó', 0, 1], [42.2395, 1.7015, 'Pedraforca', 0, 0]].forEach(([la, lo, n, d]) => {
       assert.strictEqual(hi(fina.detall, la, lo), !!d, n + ': detall'); }); assert(!hi(fina.opac, 42.2395, 1.7015), 'a Catalunya, l\'ortofoto de l\'ICGC'); }
+  // Foto sense neu dels cims (scripts/foto_neta.py): hi és on l'ortofoto vigent en porta de vella, no hi és on no, i el treballador en fa servir els tons
+  { const neta = JSON.parse(llegeix('img/foto-neta/neta.json')), T3 = llegeix('neu3d-tesseles.js'), l = new Set(neta.llista[12]), hi = (lat, lon) => l.has(Math.floor(tx(lon)) + '/' + Math.floor(ty(lat)));
+    assert(hi(42.6, 0.835) && hi(42.63, 0.95) && hi(42.667, 1.397), 'Besiberri, Colomers i la Pica d\'Estats'); assert(!hi(42.2395, 1.7015) && !hi(42.383, 2.122), 'el Pedraforca i el Puigmal, no');
+    assert.deepStrictEqual(Object.keys(neta.llista), ['8', '9', '10', '11', '12']);
+    for (const z in neta.llista) { neta.llista[z].forEach((t) => assert(fs.existsSync('img/foto-neta/' + z + '/' + t + '.webp'), 'falta la foto ' + z + '/' + t)); }
+    neta.to.forEach((c) => { assert.strictEqual(c.length, 256); assert(c.every((v, i) => v >= 0 && v <= 255 && (!i || v >= c[i - 1])), 'els tons han de pujar sempre'); });
+    assert(/'fina:\/\/neta\/' \+ q\.join/.test(s) && /url\.startsWith\('fina:\/\/neta\/'\)/.test(T3) && /nom === 'regions' && l\.has\('neta' \+ lloc\)/.test(s)); }
+  // Ombra projectada: un con de 1.000 m amb el sol del sud a 24° en fa 2,2 km cap al nord, i el pla queda igual que sense
+  { const o = vm.createContext({ self: {}, URL, console, performance, setInterval() {}, clearInterval() {} }); vm.runInContext(llegeix('neu3d-tesseles.js'), o);
+    vm.runInContext(`demImatge = async (z, x, y) => { const d = new Uint8Array(262144); for (let q = 0; q < 65536; q++) { const r = Math.hypot(x * 256 + (q & 255) - 4130 * 256 - 128, y * 256 + (q >> 8) - 3000 * 256 - 128) * 14.1, h = 34768 + Math.max(0, 1000 - r * 1.6); d[q * 4] = h >> 8; d[q * 4 + 1] = h & 255; d[q * 4 + 2] = (h % 1) * 256; } return { data: d }; };`, o);
+    const llum = async (y, alt) => { const r = await vm.runInContext(`llumNeu(13, 4130, ${y}, vecSol(180, ${alt}))`, o); return (j) => r.L[(j + 1) * r.S + 129]; };
+    const nord = await llum(2999, 24), mig = await llum(3000, 24), pla = Math.sin(24 * Math.PI / 180); let fi = 255; while (nord(fi) < pla * 0.6) { fi--; }
+    const km = (256 + 128 - fi) * 14.1 / 1000; assert(km > 2 && km < 2.35, 'ombra de ' + km.toFixed(2) + ' km'); assert(Math.abs(mig(250) - pla) < 0.01 && Math.abs(nord(20) - pla) < 0.01, 'el pla sense ombra no canvia');
+    const baix = await llum(2999, 5); assert(Math.abs(baix(250) - Math.sin(5 * Math.PI / 180)) < 0.01, 'amb el sol molt baix no se\'n fa'); }
+  // Neu de lluny: l'opacitat és la part del píxel que té neu, sense llindar (abans en sortia fins a un 16 % de més)
+  assert(/cob = a \/ 255;/.test(llegeix('neu3d-tesseles.js')) && !/\(a - 60\) \/ 110/.test(llegeix('neu3d-tesseles.js')));
   assert.strictEqual(obrers.length, 3);
   const res = [], demana = (u) => { const a = new AbortController(); q3.demana({ url: u }, a).then((r) => res.push([u, r.data]), (e) => res.push([u, e.name])); return a; };
   const urls = Array.from({ length: 12 }, (_, i) => 'neu://avui/real0/10/' + i + '/0'), ctl = urls.map(demana);
@@ -318,22 +334,43 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
   // Fluïdesa: mentre et mous, malla de 64 i repintats espaiats; en parar, tot sencer i res pendent
   {
     const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
-    ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`'].forEach((x) => {
-      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla i aprimaTerreny a neu3d.js'); });
+    ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`',
+      'this.projectedCamera=e,this.worldCoordinateHelper=t,this.terrain=n,', 'this.tileManagers[n].update(e,t,this.map.terrain)', 'n.size!==e&&(n.texture.update('].forEach((x) => {
+      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla, aprimaTerreny, espaiaFonts i posaTros a neu3d.js'); });
     const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
     let mou = true, foto = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
     for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
     const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
     const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, _resizeInternal() {} };
     const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => foto });
-    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto };', f);
+    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto, ritme, posaRitme, espaiaFonts, senseGrafica, fluid };', f);
     const id = { isChildOf: () => false };
-    assert.strictEqual(f.x.NIVELLS_MOU.at(-1).pr, 0.75);
+    assert.deepStrictEqual(Array.from(f.x.NIVELLS_MOU.slice(-3), (n) => [n.malla, n.pr, n.tros || 1024]), [[64, 0.75, 1024], [32, 0.75, 512], [32, 0.6, 512]]);
+    // Versió lleugera: textures petites en moure's, i en parar es tornen a pintar totes senceres
+    { const N = f.x.NIVELLS_MOU.length - 1; peces.q.rttObjects = [{ size: 512 }]; f.x.posaNivell(N); assert.strictEqual(rt.rttSize, 512); assert.strictEqual(T.meshSize, 32);
+      f.x.posaNivell(0); assert.strictEqual(rt.rttSize, 1024); assert.deepStrictEqual([...f.x.repinta.cua], ['q']); assert.strictEqual(T.meshSize, 128); f.x.repinta.cua.clear(); peces.q.rttObjects = [];
+      // Si va lent, cada font calcula les peces per torns; el relleu, sempre, i en parar, totes
+      const fets = {}, font = (k) => ({ _updated: true, _sourceLoaded: true, update() { fets[k] = (fets[k] || 0) + 1; } });
+      mapa.style = { tileManagers: { dem: font('dem'), neu: font('neu'), orto: font('orto') } }; f.x.espaiaFonts(); f.x.espaiaFonts();
+      const quadres = (n) => { for (const k in fets) { delete fets[k]; } for (let i = 0; i < n; i++) { Object.values(mapa.style.tileManagers).forEach((g) => g.update(1, 2, 3)); f.x.ritme.quadre++; } return [fets.dem, fets.neu, fets.orto]; };
+      f.x.posaNivell(1); f.x.posaRitme(12); assert.deepStrictEqual(quadres(12), [12, 12, 12]); assert.strictEqual(f.x.ritme.pausa, 150);
+      f.x.posaRitme(30); assert.deepStrictEqual(quadres(12), [12, 6, 6]); f.x.posaRitme(60); assert.deepStrictEqual(quadres(12), [12, 4, 4]); assert.strictEqual(f.x.ritme.pausa, 480);
+      assert.strictEqual(mapa.style.tileManagers.neu.projectedCamera, 1); mou = false; assert.deepStrictEqual(quadres(12), [12, 12, 12]); mou = true; f.x.posaRitme(12);
+      // Un ordinador sense targeta gràfica comença amb la versió lleugera; els altres, no
+      const gl = (nom) => ({ getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }), getParameter: () => nom });
+      ['ANGLE (Intel, Intel(R) UHD Graphics (0x9BC4) Direct3D11)', 'ANGLE (NVIDIA, NVIDIA T1000)', 'Apple GPU', 'Adreno (TM) 619', 'Mali-G57'].forEach((n) => { f.x.senseGrafica(gl(n)); assert.strictEqual(f.x.fluid.nivell, 1, n); });
+      f.x.senseGrafica(gl('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))')); assert.strictEqual(f.x.fluid.nivell, N); f.x.fluid.nivell = 1; f.x.posaRitme(12); }
     f.x.posaNivell(1); assert.strictEqual(T.meshSize, 64); assert(!T._meshCache.m);
     assert.strictEqual(rt._stackDifference(), 'sourceTiles'); f.x.buidaRepinta(); assert.strictEqual(rt._stackDifference(), 'none');   // un, i pausa
     dif = 'visibleLayers'; assert.strictEqual(rt._stackDifference(), 'visibleLayers'); dif = 'sourceTiles';                           // canviar de capa no espera mai
     tm.releaseRTT(id); f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []);
     ara += 1000; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['p']);
+    // Per lent que vagi, un tros pintat sense la neu passa davant i no s'espera més de 150 ms: semblaria un vessant pelat
+    { f.x.posaRitme(150); const ple = { fingerprint: { _tileKeys: 'neu:a;orto-lluny:b' } }, pelat = { fingerprint: { _tileKeys: 'orto-lluny:b' } }; mapa.style = { tileManagers: { neu: { used: true } } };
+      peces.p.rttObjects = [ple]; peces.q.rttObjects = [pelat]; soltes.length = 0; f.x.repinta.cua.clear(); f.x.repinta.cua.add('p').add('q'); f.x.repinta.ultim = ara; f.x.repinta.seguent = ara + 1200;
+      ara += 100; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []); ara += 60; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q']); ara += 160; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q']);
+      ara += 1200; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q', 'p']); assert(lib.includes('.used=!0'), 'MapLibre ha canviat per dins: mira senseNeu a neu3d.js');
+      f.x.posaRitme(12); mapa.style = null; peces.p.rttObjects = []; peces.q.rttObjects = []; soltes.length = 0; soltes.push('p'); ara += 1000; }
     tm.releaseRTT(id); mou = false; f.x.posaNivell(0); f.x.buidaRepinta();
     assert.deepStrictEqual(soltes, ['p', 'p']); assert.strictEqual(f.x.repinta.cua.size, 0);
     assert.strictEqual(T.meshSize, 128); assert.strictEqual(T._meshCache.m, 1); assert.strictEqual(rt._stackDifference(), 'sourceTiles');
