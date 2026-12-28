@@ -181,12 +181,14 @@ def comparacio(br, base):
         p = pagina(br, base, idi + 'index.html')
         p.wait_for_function("document.getElementById('sel-temporada').options.length > 5", timeout=30000)
         p.evaluate("document.getElementById('comp-text').scrollIntoView()")
-        t = {}
+        t, cru = {}, ''
         for temp, zona in (('2017-2018', 'Prepirineu'), ('2017-2018', "Tota l'àrea")):
             p.evaluate("""([t, z]) => { for (const [id, v] of [['sel-temporada', t], ['sel-zona', z]]) { const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } }""", [temp, zona])
-            p.wait_for_function("document.getElementById('comp-text').textContent.includes('2018')", timeout=20000)
+            # el text de la zona d'abans també diu «2018»: s'espera que canviï (28-12-2026: amb la màquina carregada es llegia el vell)
+            p.wait_for_function("(v) => { const x = document.getElementById('comp-text').textContent; return x.includes('2018') && x !== v; }", arg=cru, timeout=20000)
             p.wait_for_timeout(700)
-            t[zona] = p.evaluate("document.getElementById('comp-text').textContent").replace('\u00a0', ' ')
+            cru = p.evaluate("document.getElementById('comp-text').textContent")
+            t[zona] = cru.replace('\u00a0', ' ')
         ok('33 km²' in t['Prepirineu'] and '%' not in t['Prepirineu'] and diu in t['Prepirineu'], '%sportada, Prepirineu 2017-18: %s' % (idi, t['Prepirineu']))
         ok('%' in t["Tota l'àrea"] and diu not in t["Tota l'àrea"], '%sportada, tota l\'àrea 2017-18: hi falta el %%: %s' % (idi, t["Tota l'àrea"]))
         p.close()
