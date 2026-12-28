@@ -188,7 +188,7 @@ const treballadors = Array.from({ length: N_TREB }, () => {
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=20', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=21', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
@@ -269,7 +269,7 @@ async function tesselaNeuAra(params, abort) {
 ml.setMaxParallelImageRequests(64);
 ml.addProtocol('neu', tesselaNeuAra);
 ml.addProtocol('dem', demanaTessela);
-ml.addProtocol('fina', demanaTessela);
+ml.addProtocol('fina', (p, abort) => { const q = p.url.slice('fina://'.length).split('/').map(Number); return demanaTessela(aCella(cella.detall, ...q) ? p : { ...p, url: 'fina://neta/' + q.join('/') }, abort); });
 // Foto de fons pròpia de fora de Catalunya (scripts/fons_regions.py), la mateixa que al mapa de la portada: tapa els graons
 // quadrats on s'acaba l'ortofoto de l'ICGC. Només es demanen les rajoles que hi ha (llista.json); on no n'hi ha, transparent.
 // Té 14 m per píxel: de prop, el detall el posa la capa «foto-fina», feta al treballador amb l'ortofoto de l'ICGC i els colors d'aquesta foto. Abans
@@ -278,14 +278,17 @@ ml.addProtocol('fina', demanaTessela);
 const FOTOS = { entorn: [7, 11], regions: [8, 12], andorra: [8, 12] };
 const idFoto = (nom) => 'foto-' + nom, IDS_FOTO = [...Object.keys(FOTOS).map(idFoto), 'foto-fina'];
 // On l'ortofoto té detall de debò i on la foto pròpia la tapa sencera (scripts/fons_fina.py): cel·les del zoom 12
-const cella = { detall: null, opac: null };
+const cella = { detall: null, opac: null, neta: null };   // neta: on l'ortofoto té neu vella i s'hi posa la del 2023 (scripts/foto_neta.py)
+const foraNeta = json('img/foto-neta/neta.json').then((f) => f.llista, () => ({}));   // sense la llista, es veu l'ortofoto vigent
+foraNeta.then((l) => { cella.neta = new Set(l[12]); if (mapa) { triaPeces(); mapa._update(); } });
+const aNeta = (z, x, y) => !!cella.neta && z >= 12 && cella.neta.has((x >> (z - 12)) + '/' + (y >> (z - 12)));
 const aCella = (files, z, x, y) => { const k = z - 12, f = k >= 0 && files && files[y >> k]; return !!f && f.some(([a, b]) => (x >> k) >= a && (x >> k) <= b); };
 let copsFina = 0;
 (function demanaFina() {   // si falla es torna a demanar: sense la llista, tota la sessió amb la foto de 14 m sola. _update: que es tornin a triar les peces encara que el mapa sigui quiet
   json('img/fons-regions/fina.json').then((f) => { Object.assign(cella, f); if (mapa) { triaPeces(); mapa._update(); } }).catch(() => { if (++copsFina < 8) { setTimeout(demanaFina, 5000 * copsFina); } });
 })();
 // Cada font només demana les peces que es veuran: la fina, on hi ha detall; l'ortofoto, on no queda tapada
-const FILTRES = { 'foto-fina': (z, x, y) => aCella(cella.detall, z, x, y), orto: (z, x, y) => !aCella(cella.opac, z, x, y), 'orto-hd': (z, x, y) => !aCella(cella.opac, z, x, y) };
+const FILTRES = { 'foto-fina': (z, x, y) => aCella(cella.detall, z, x, y) || aNeta(z, x, y), orto: (z, x, y) => !aCella(cella.opac, z, x, y), 'orto-hd': (z, x, y) => !aCella(cella.opac, z, x, y) };
 function triaPeces() {
   Object.keys(FILTRES).forEach((id) => {
     const f = mapa.getSource(id); if (!f || f.filtrada) { return; }
@@ -296,16 +299,20 @@ let llistaFotos = null, hiHaFoto = null;   // hiHaFoto: les rajoles de foto prò
 Object.keys(FOTOS).forEach((nom) => { FILTRES[idFoto(nom)] = (z, x, y) => !hiHaFoto || hiHaFoto.has(nom + '/' + z + '/' + x + '/' + y); });
 async function rajolaFoto(params, control) {
   const [nom, z, x, y] = params.url.slice('foto://'.length).split('/');
-  llistaFotos = llistaFotos || json('img/fons-regions/llista.json').then((l) => {
-    const hi = new Set();
+  llistaFotos = llistaFotos || Promise.all([json('img/fons-regions/llista.json'), foraNeta]).then(([l, neta]) => {
+    const hi = new Set(); l = Object.assign({}, l, { neta });
     Object.keys(l).forEach((n) => Object.keys(l[n]).forEach((k) => l[n][k].forEach((t) => hi.add(n + '/' + k + '/' + t))));
     hiHaFoto = hi; return hi;
   }).catch((e) => { llistaFotos = null; throw e; });   // peça fallida: es tornarà a demanar (refesErrades)
-  const clau = nom + '/' + z + '/' + x + '/' + y;
-  if (!(await llistaFotos).has(clau)) { return { data: await createImageBitmap(new ImageData(1, 1)) }; }
-  const r = await fetch('img/fons-regions/' + clau + '.webp', { signal: control.signal });
-  if (!r.ok) { throw new Error('foto ' + r.status); }
-  return { data: await r.arrayBuffer() };
+  const lloc = '/' + z + '/' + x + '/' + y, l = await llistaFotos, que = [];
+  if (l.has(nom + lloc)) { que.push('fons-regions/' + nom); }
+  if (nom === 'regions' && l.has('neta' + lloc)) { que.push('foto-neta'); }   // en la mateixa capa: una font més es paga a cada fotograma
+  if (!que.length) { return { data: await createImageBitmap(new ImageData(1, 1)) }; }
+  const peces = await Promise.all(que.map(async (c) => { const r = await fetch('img/' + c + lloc + '.webp', { signal: control.signal }); if (!r.ok) { throw new Error('foto ' + r.status); } return r; }));
+  if (peces.length < 2) { return { data: await peces[0].arrayBuffer() }; }
+  const [a, b] = await Promise.all(peces.map((r) => r.blob().then((q) => createImageBitmap(q)))), c = new OffscreenCanvas(a.width, a.height), cx = c.getContext('2d');
+  cx.drawImage(a, 0, 0); cx.drawImage(b, 0, 0, a.width, a.height); a.close(); b.close();
+  return { data: await createImageBitmap(c) };   // i no transferToImageBitmap: Safari hi perd la transparència (premulCal)
 }
 ml.addProtocol('foto', rajolaFoto);
 let versioNeu = 0;

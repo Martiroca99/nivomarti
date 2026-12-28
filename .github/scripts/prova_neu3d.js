@@ -163,6 +163,22 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
   { const fina = JSON.parse(llegeix('img/fons-regions/fina.json')), hi = (l, lat, lon) => (l[Math.floor(ty(lat))] || []).some(([a, b]) => tx(lon) >= a && tx(lon) < b + 1);
     [[42.6311, 0.6567, 'Aneto', 1, 0], [42.6759, 0.0346, 'Mont Perdut', 1, 1], [42.519, 2.4565, 'Canigó', 0, 1], [42.2395, 1.7015, 'Pedraforca', 0, 0]].forEach(([la, lo, n, d]) => {
       assert.strictEqual(hi(fina.detall, la, lo), !!d, n + ': detall'); }); assert(!hi(fina.opac, 42.2395, 1.7015), 'a Catalunya, l\'ortofoto de l\'ICGC'); }
+  // Foto sense neu dels cims (scripts/foto_neta.py): hi és on l'ortofoto vigent en porta de vella, no hi és on no, i el treballador en fa servir els tons
+  { const neta = JSON.parse(llegeix('img/foto-neta/neta.json')), T3 = llegeix('neu3d-tesseles.js'), l = new Set(neta.llista[12]), hi = (lat, lon) => l.has(Math.floor(tx(lon)) + '/' + Math.floor(ty(lat)));
+    assert(hi(42.6, 0.835) && hi(42.63, 0.95) && hi(42.667, 1.397), 'Besiberri, Colomers i la Pica d\'Estats'); assert(!hi(42.2395, 1.7015) && !hi(42.383, 2.122), 'el Pedraforca i el Puigmal, no');
+    assert.deepStrictEqual(Object.keys(neta.llista), ['8', '9', '10', '11', '12']);
+    for (const z in neta.llista) { neta.llista[z].forEach((t) => assert(fs.existsSync('img/foto-neta/' + z + '/' + t + '.webp'), 'falta la foto ' + z + '/' + t)); }
+    neta.to.forEach((c) => { assert.strictEqual(c.length, 256); assert(c.every((v, i) => v >= 0 && v <= 255 && (!i || v >= c[i - 1])), 'els tons han de pujar sempre'); });
+    assert(/'fina:\/\/neta\/' \+ q\.join/.test(s) && /url\.startsWith\('fina:\/\/neta\/'\)/.test(T3) && /nom === 'regions' && l\.has\('neta' \+ lloc\)/.test(s)); }
+  // Ombra projectada: un con de 1.000 m amb el sol del sud a 24° en fa 2,2 km cap al nord, i el pla queda igual que sense
+  { const o = vm.createContext({ self: {}, URL, console, performance, setInterval() {}, clearInterval() {} }); vm.runInContext(llegeix('neu3d-tesseles.js'), o);
+    vm.runInContext(`demImatge = async (z, x, y) => { const d = new Uint8Array(262144); for (let q = 0; q < 65536; q++) { const r = Math.hypot(x * 256 + (q & 255) - 4130 * 256 - 128, y * 256 + (q >> 8) - 3000 * 256 - 128) * 14.1, h = 34768 + Math.max(0, 1000 - r * 1.6); d[q * 4] = h >> 8; d[q * 4 + 1] = h & 255; d[q * 4 + 2] = (h % 1) * 256; } return { data: d }; };`, o);
+    const llum = async (y, alt) => { const r = await vm.runInContext(`llumNeu(13, 4130, ${y}, vecSol(180, ${alt}))`, o); return (j) => r.L[(j + 1) * r.S + 129]; };
+    const nord = await llum(2999, 24), mig = await llum(3000, 24), pla = Math.sin(24 * Math.PI / 180); let fi = 255; while (nord(fi) < pla * 0.6) { fi--; }
+    const km = (256 + 128 - fi) * 14.1 / 1000; assert(km > 2 && km < 2.35, 'ombra de ' + km.toFixed(2) + ' km'); assert(Math.abs(mig(250) - pla) < 0.01 && Math.abs(nord(20) - pla) < 0.01, 'el pla sense ombra no canvia');
+    const baix = await llum(2999, 5); assert(Math.abs(baix(250) - Math.sin(5 * Math.PI / 180)) < 0.01, 'amb el sol molt baix no se\'n fa'); }
+  // Neu de lluny: l'opacitat és la part del píxel que té neu, sense llindar (abans en sortia fins a un 16 % de més)
+  assert(/cob = a \/ 255;/.test(llegeix('neu3d-tesseles.js')) && !/\(a - 60\) \/ 110/.test(llegeix('neu3d-tesseles.js')));
   assert.strictEqual(obrers.length, 3);
   const res = [], demana = (u) => { const a = new AbortController(); q3.demana({ url: u }, a).then((r) => res.push([u, r.data]), (e) => res.push([u, e.name])); return a; };
   const urls = Array.from({ length: 12 }, (_, i) => 'neu://avui/real0/10/' + i + '/0'), ctl = urls.map(demana);
