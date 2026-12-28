@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <base href="../../">
   <script src="i18n/en.js?v=c74ee0a9"></script>
-  <script src="i18n/idioma.js?v=16"></script>
+  <script src="i18n/idioma.js?v=a082415a"></script>
 <script>/* Regió: les peticions de «dades/…» van a catalunya-nord-arieja/dades/ (el relleu és el mateix per a tota la Catalunya Nord i l\'Arieja) */
   (function () {
     var R = 'catalunya-nord-arieja/', baixa = window.fetch, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
@@ -999,7 +999,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="peu-mapa" id="mapa-foto-dia" hidden></span>
       <span class="peu-mapa" id="mapa-cercles" hidden><span>The numbers are centimetres of snow.</span> <span class="gx-canvi-peu">The numbers are centimetres: how much each station has changed in 24 h.</span> <span id="mapa-rodones">Circles: the depth measured at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span class="ll-int"><i class="m-zona"></i> Zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Station (XEMA or Andorra): depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Site with one reading a day (cm)</span></span></details>
-      <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and, to zoom, pinch with two fingers or use + / − (on a phone they appear with the map in full screen). Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
+      <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and, to zoom, pinch with two fingers or use + / − (on a phone they appear with the map in full screen). Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency. With the keyboard, the arrow keys move from one station to the next and Enter opens its details.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
   <!-- Les xifres del dia en dos quadres, un per font i cadascun amb el seu dia: el que va veure el satèl·lit a l'última imatge clara i
@@ -1147,7 +1147,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=5', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=36',
+window.scriptsDiferits = ['serie-s2.js?v=5', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=37',
   'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=4', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>

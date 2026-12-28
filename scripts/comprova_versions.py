@@ -9,7 +9,7 @@ sencer (fetch-depth: 0). Surt amb error si en troba cap.
 
 python3 scripts/comprova_versions.py [COMMIT]     (per defecte, HEAD; scripts/fusiona.py hi passa la fusió encara no desada)
 """
-import os, re, subprocess, sys
+import hashlib, os, re, subprocess, sys
 from collections import defaultdict
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,7 @@ def git(*a):
 
 
 def main(rev='HEAD'):
-    refs = defaultdict(set)   # (fitxer, versió) -> pàgines
+    refs, refs_i18n = defaultdict(set), defaultdict(set)   # (fitxer, versió) -> pàgines
     for d, _, fs in os.walk(ARREL):
         if '/.git' in d or '/vendor' in d or '/node_modules' in d:
             continue
@@ -30,8 +30,8 @@ def main(rev='HEAD'):
             if f.endswith(('.html', '.js')):
                 p = os.path.join(d, f)
                 for fit, v in REF.findall(open(p, encoding='utf-8', errors='ignore').read()):
-                    if not fit.startswith('vendor/') and not fit.startswith('i18n/'):
-                        refs[(fit, v)].add(os.path.relpath(p, ARREL))
+                    if not fit.startswith('vendor/'):
+                        (refs_i18n if fit.startswith('i18n/') else refs)[(fit, v)].add(os.path.relpath(p, ARREL))
     dolents = []
     for (fit, v), pags in sorted(refs.items()):
         if not os.path.exists(os.path.join(ARREL, fit)):
@@ -47,8 +47,20 @@ def main(rev='HEAD'):
         print('::error::%s ha canviat després de ?v=%s (%d pàgines encara el demanen així). Puja-li el número. Últim canvi: %s' % (fit, v, n, c))
     if not dolents:
         print('Totes les versions ?v= estan al dia (%d referències).' % len(refs))
-    altres = claus_css() + marques_conflicte()
+    altres = versions_i18n(refs_i18n) + claus_css() + marques_conflicte()
     return 1 if (dolents or altres) else 0
+
+
+def versions_i18n(refs):
+    """Els fitxers d'i18n/ porten de versió un resum del contingut (scripts/idiomes.py): la que demanen les pàgines ha de ser la d'ara."""
+    mal = 0
+    for (fit, v), pags in sorted(refs.items()):
+        p = os.path.join(ARREL, fit)
+        ara = hashlib.md5(open(p, 'rb').read()).hexdigest()[:8] if os.path.exists(p) else None
+        if v != ara:
+            print('::error::%s?v=%s (%d pàgines, p. ex. %s) no és la versió del fitxer (%s). Passa scripts/idiomes.py' % (fit, v, len(pags), min(pags), ara or 'no hi és'))
+            mal += 1
+    return mal
 
 
 def claus_css():
