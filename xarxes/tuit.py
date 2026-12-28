@@ -69,6 +69,8 @@ def longitud(text):
 
 def tuit_imatge(avui=None):
     act = llegeix('dades', 'actual.json')
+    if act.get('origen') == 'reserva':      # només es publica sol el càlcul habitual
+        return None
     serie = llegeix('dades', 'serie.json')
     # Com targeta.py: només 1 de novembre – 1 de juny, perquè el % de l'habitual sigui exactament el de la portada
     serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
@@ -118,7 +120,8 @@ def tuit_cronica():
     darrera = max(index, key=lambda c: c['data'])
     cr = llegeix('dades', 'croniques', darrera['data'] + '.json')
     text = f'📅 Crònica de la setmana · {curta(cr["data"])}\n{cr["titol"]["ca"]}\n'
-    for f in frases(cr['paragrafs']['ca'][0]):
+    p = cr['tipus'].index(cr['titol_de']) if cr.get('titol_de') else 0      # el paràgraf d'on surt el titular
+    for f in frases(cr['paragrafs']['ca'][p]):
         if longitud(text + '\n' + f + '\n\n' + ETIQUETES) > MAX:
             break
         text += '\n' + f

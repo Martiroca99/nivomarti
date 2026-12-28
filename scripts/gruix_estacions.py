@@ -141,6 +141,24 @@ def sg(x):
     return ('+%d' % x) if x > 0 else ('−%d' % -x) if x < 0 else '0'
 
 
+# Titular de la crònica les setmanes sense cap imatge clara nova: el que han mesurat les estacions. {0} cm abans, {1} cm després
+TITOL = {
+    'ca': {'puja': 'Les estacions altes mesuren més neu: de {0} a {1} cm de mitjana', 'baixa': 'Les estacions altes mesuren menys neu: de {0} a {1} cm de mitjana',
+           'igual': 'Gruix gairebé igual a les estacions altes: {1} cm de mitjana', 'cap': 'Les estacions altes gairebé no mesuren neu'},
+    'es': {'puja': 'Las estaciones altas miden más nieve: de {0} a {1} cm de media', 'baixa': 'Las estaciones altas miden menos nieve: de {0} a {1} cm de media',
+           'igual': 'Espesor casi igual en las estaciones altas: {1} cm de media', 'cap': 'Las estaciones altas apenas miden nieve'},
+    'en': {'puja': 'High stations measure more snow: from {0} to {1} cm on average', 'baixa': 'High stations measure less snow: from {0} to {1} cm on average',
+           'igual': 'Snow depth almost unchanged at high stations: {1} cm on average', 'cap': 'High stations measure almost no snow'},
+}
+
+
+def titol(g, l):
+    """g: compara(..., amb_est=True). El canvi es mira amb les lectures senceres: 17 i 20 cm arrodonits poden ser 2 cm de diferència."""
+    dif = sum(b - a for _, _, a, b in g['est']) / len(g['est'])
+    quin = 'cap' if max(g['cm'], g['cm0']) < 3 else 'puja' if dif >= CANVI_CM else 'baixa' if dif <= -CANVI_CM else 'igual'
+    return net(f(TITOL[l][quin], g['cm0'], g['cm']))
+
+
 def frase_mesurat(g, l, data):
     """La frase de sempre (mitjana dels dos dies) i, a continuació, on ha pujat i on ha baixat. g: compara(..., amb_est=True)."""
     from fitxes_gruix import a_lloc      # «a la Bonaigua», «al Cadí Nord»: com la pàgina de cada estació

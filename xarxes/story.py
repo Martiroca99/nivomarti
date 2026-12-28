@@ -19,7 +19,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from targeta import ZONA, font, logo, num, del_dia, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
+from targeta import ZONA, font, logo, num, del_dia, respecte_habitual, posicio, text_posicio, mostra_cota, amb_reserva  # noqa: E402
 import nota_est  # noqa: E402
 import franges_ha  # noqa: E402  (de scripts/: el camí l'afegeix targeta.py, que ha d'anar abans)
 from serie_s2 import km2  # noqa: E402
@@ -296,7 +296,7 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
 
     text(dr, (X0, 250), t['ull'].upper(), f('b', 30), BLAU_CLAR, espai=4)
     n = nota_est.nota(act, ll)
-    quan = del_dia(t['img'], act['data'], ll) + (' (%s)' % n['curta'] if n else '')
+    quan = amb_reserva(del_dia(t['img'], act['data'], ll), act, ll) + (' (%s)' % n['curta'] if n else '')
     mida = 36
     while mida > 24 and dr.textlength(quan, font=f('m', mida)) / S > X1 - X0:
         mida -= 1

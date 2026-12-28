@@ -76,6 +76,11 @@ def al_pct(v):
     return ("a l'" if t.split(' ')[0].split(',')[0] in ('1', '11') else 'al ') + t
 
 
+def el_pct(v):
+    """«el 60 %», «l'11 %»."""
+    return al_pct(v).replace("a l'", "l'").replace('al ', 'el ')
+
+
 def interval(a, b):
     """«del 2 a l'11 de desembre de 2021», «del 25 de març a l'1 d'abril de 2024»."""
     ini = I.dllarga(a, a[:4] != b[:4]) if a[:7] != b[:7] else str(int(a[8:10]))
@@ -362,19 +367,20 @@ def franja_arxiu(D):
             continue
         km_a = w['neu_ha'] / 100
         r = km_a / km_b
-        comp = ('%s vegades més' % I.coma(r) if r >= 1.25 else '%s vegades menys' % I.coma(1 / r) if r <= .8 else 'gairebé el mateix')
+        # percentatge i no «1,7 vegades més», que es pot entendre com 2,7 vegades la superfície
+        comp = ('gairebé com' if .8 < r < 1.25 else '%s de' % el_pct(round(100 / r))) + " la de l'hivern %s" % I.temporada(w['d'])
         mapes.append(Peca('mapa-any-' + str(a), ['El mateix Pirineu, dos hiverns.',
-                                                 '· %s: %s km² de neu\n· %s: %s km²' % (D_(D, w['d'], True), I.num(km_a), D_(D, None, True), I.num(km_b)),
-                                                 "L'hivern %s n'hi havia %s." % (I.temporada(w['d']), comp),
+                                                 '· Setmana %s: %s km² de neu\n· %s: %s km²' % (V.del_(w['d']), I.num(km_a), D_(D, None, True), I.num(km_b)),
+                                                 "La superfície nevada d'aquest hivern és %s." % comp,
                                                  'Un sol hivern no fa tendència. Imatges: Copernicus Sentinel-2'],
                           lambda w=w, km_a=km_a: _mapes(D, w, km_a, km_b)))
     fotos, (p, _) = [], F.hiverns_nets()
     ordre = sorted(p.values(), reverse=True)
     for d in sorted(p, key=lambda x: hash_estable(x)):
         lloc = ordre.index(p[d]) + 1
-        q = ('És una de les més nevades de les %d fotos que tenim, una per hivern.' if lloc <= 5
-             else 'És una de les menys nevades de les %d fotos que tenim, una per hivern.' if lloc > len(ordre) - 5
-             else 'En tenim %d, una per hivern: aquesta és cap a la meitat.') % len(ordre)
+        q = ('És una de les més nevades de les %d fotos netes que tenim, una per hivern.' if lloc <= 5
+             else 'És una de les menys nevades de les %d fotos netes que tenim, una per hivern.' if lloc > len(ordre) - 5
+             else 'De fotos netes en tenim %d, una per hivern: aquesta és cap a la meitat.') % len(ordre)
         fotos.append(Peca('landsat-' + d, ["Així era el Pirineu %s." % el(d, True),
                                            'Neu %s del terreny. %s' % (al_pct(p[d]), q), 'Imatge: Landsat (USGS/NASA)'],
                           lambda d=d: fotografia(NIT, lambda h: C.foto_landsat(d, 'centre', h), [d[:4]],
@@ -411,8 +417,8 @@ def _mapes(D, w, km_a, km_b):
     signa(d, NIT)
     y = titol(d, MARGE, 112, ['%s km² i %s km²' % (I.num(km_a), I.num(km_b))], 110, NEU) + 26
     alt = 420 if D.nota else 470
-    for dia, capa in ((w['d'], w['hd']), (D.img, 'dades/mapa_neu_capa_blanc.webp')):
-        d.text((MARGE, y), D_(D, dia, True), font=T(46, 700), fill=NIT[2])
+    for dia, capa in (('Setmana ' + V.del_(w['d']), w['hd']), (D_(D, None, True), 'dades/mapa_neu_capa_blanc.webp')):
+        d.text((MARGE, y), dia, font=T(46, 700), fill=NIT[2])
         m = D.mapa_neu(capa)
         im.paste(m.resize((W, round(m.height * W / m.width)), Image.LANCZOS).crop((0, 70, W, 70 + alt)), (0, y + 58))
         y += 58 + alt + 18

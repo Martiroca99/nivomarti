@@ -35,13 +35,14 @@ def valors(zones, noms):
 
 def calcula_dia(data, font, c, mapes_a=None):
     """(registre com els de dades/serie.json, perfils com els de dades/perfils.json, km² nevats dins del bosc i fora).
-    mapes_a: carpeta on es fan també els mapes, amb els mateixos píxels que la xifra."""
+    mapes_a: carpeta on es fan també els mapes, amb els mateixos píxels que la xifra; llavors el registre porta els perfils,
+    com a dades/actual.json."""
     im = motor.imatge(data, font, c, extres=('B02',) if mapes_a else ())
     files, vist, neu = motor.calcula(im, c)
     if mapes_a:
         import mapes
         web.desa(os.path.join(mapes_a, 'mapa.json'), mapes.fes_mapes(data, im, vist, neu, c, mapes_a))
-    dia = web.resultat_dia(files, c['noms'], data, float(vist[c['zona'] > 0].mean()))
+    dia = web.resultat_dia(files, c['noms'], data, float(vist[c['zona'] > 0].mean()), amb_perfil=bool(mapes_a))
     bosc = [round(web.resum(web.perfil(files, lambda f, b=b: f['bosc'] == b))['est'] / 100, 1) for b in (1, 0)]
     return dia, web.perfils_dia(files, c['noms']), bosc
 
@@ -83,8 +84,7 @@ def reserva(dies, surt, c, serie):
     ara = {d['data']: d for d in serie}
     for data in dies:
         dia, perfils, _ = calcula_dia(data, 'l1c', c, mapes_a=os.path.join(surt, data))
-        dia['origen'] = 'reserva'
-        web.desa(os.path.join(surt, 'reserva_%s.json' % data), {'dia': dia, 'perfils': perfils})
+        web.desa(os.path.join(surt, 'reserva_%s.json' % data), {'actual': dia, 'perfils': perfils})
         z, w = dia['zones'][TOTA], ara.get(data)
         print('- **%s**, reserva: %.0f km² (%s %% nevat), es veu el %d %% de l\'àrea.%s' % (
             data, z['neu_est_ha'] / 100, z['pct_nevat'], dia['visible'],

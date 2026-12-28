@@ -320,9 +320,10 @@ def avisos(estat, n):
 
 
 def primera_frase(data, l):
-    """La primera frase de la crònica (la mateixa xifra que s'hi llegeix), per al text de l'avís."""
+    """La primera frase del paràgraf d'on surt el titular (la mateixa xifra que s'hi llegeix), per al text de l'avís."""
     try:
-        p = llegeix_json('dades', 'croniques', data + '.json')['paragrafs'][l][0]
+        c = llegeix_json('dades', 'croniques', data + '.json')
+        p = c['paragrafs'][l][c['tipus'].index(c['titol_de']) if c.get('titol_de') else 0]      # el paràgraf d'on surt el titular
     except (OSError, KeyError, IndexError, ValueError):
         return None
     for k in range(len(p) - 2):                   # «1.000 m.» no és un final: cal un espai i una majúscula darrere

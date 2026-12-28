@@ -94,10 +94,14 @@ jobs:
             git fetch -q origin main && git reset -q --hard origin/main
             if [ "$EE" = "no" ]; then
               pas portada || echo "::warning::No s'ha pogut refer el fons de la portada"
-            elif [ -n "$DES" ]; then
-              python scripts/actualitza_neu.py --des "$DES"
             else
-              python scripts/actualitza_neu.py
+              # Si al web hi ha un càlcul de reserva, es treu abans de calcular. Si Earth Engine encara falla, aquí s'acaba
+              # tot sense desar res i la reserva es queda (qualitat/recalcul/publica.py)
+              reserva=$(python -c "import json; print(json.load(open('dades/actual.json')).get('origen') or '')")
+              python qualitat/recalcul/publica.py --treu
+              python scripts/actualitza_neu.py ${DES:+--des "$DES"}
+              if ! python qualitat/recalcul/publica.py --ha-tornat; then git reset -q --hard origin/main; exit 0; fi
+              if [ -n "$reserva" ]; then pas portada || echo "::warning::No s'ha pogut refer el fons de la portada"; fi
             fi
             pas passades || echo "::warning::No s'han pogut calcular les properes passades del satèl·lit"
             pas neu_blanca || echo "::warning::No s'han pogut fer les capes de neu blanques"
@@ -127,7 +131,7 @@ jobs:
             # Si falla, s'esborra dades/web/: les pàgines fan servir els fitxers públics sencers, mai dades antigues
             pas dades_web || { echo "::error::No s'han pogut partir les sèries per a les pàgines (dades/web/)"; rm -rf dades/web; }
             git reset -q                      # es publica només el que hi ha a la llista de sota
-            git add cronica.xml cims estacions refugis rutes gruix es/gruix en/gruix es/cims es/estacions es/refugis es/rutes en/cims en/estacions en/refugis en/rutes sitemap.xml muntanya.html
+            git add cronica.xml es/cronica.xml en/cronica.xml cims estacions refugis rutes gruix es/gruix en/gruix es/cims es/estacions es/refugis es/rutes en/cims en/estacions en/refugis en/rutes sitemap.xml muntanya.html
             git add index.html es/index.html en/index.html clima.html es/clima.html en/clima.html   # només la data del Dataset (dades_csv.py)
             git add cronica.html es/cronica.html en/cronica.html   # l'última crònica ja escrita (cronica_portada.py)
             git add dades/ img/postals/

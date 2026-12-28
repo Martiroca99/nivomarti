@@ -7,7 +7,7 @@ No fa servir Earth Engine: només llegeix dades que el web ja té.
 Escriu:
   dades/croniques/AAAA-MM-DD.json   una per dilluns (data de la crònica)
   dades/croniques/index.json        llista, la més nova primer
-  cronica.xml                       canal RSS (en català) amb les 20 últimes
+  cronica.xml, es/ i en/cronica.xml  canal RSS de cada idioma amb les 20 últimes
 Sentinel-2 sempre per davant (com a tot el web):
   - superfície nevada, cota i «respecte a l'habitual»: Sentinel-2 (dades/serie.json), el mateix càlcul que la portada
     (index.html pintaComparacio) i la targeta per a xarxes (xarxes/targeta.py);
@@ -780,6 +780,9 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         L = T[l]
         if repe and est_nova:
             tit = f(L['est_puja' if est['dif_km2'] > 0 else 'est_baixa'], nf_sig(est['dif_km2'], l)) if est.get('segur') else L['est_nou']
+        elif repe and g and g.get('est'):      # el satèl·lit no ha vist res de nou: el titular és el que han mesurat les estacions
+            tit = gruix_estacions.titol(g, l)
+            out['titol_de'] = 'gruix'        # l'avís del mòbil i el tuit citen aquest paràgraf
         elif repe:
             tit = L['sense']
         elif not ant:
@@ -944,19 +947,37 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
     return out
 
 
-def rss(index, cron):
+RSS = {
+    'ca': ('La neu en xifres · Crònica setmanal', 'Com ha anat la setmana per a la neu al Pirineu català, segons el satèl·lit. Cada dilluns.'),
+    'es': ('La nieve en cifras · Crónica semanal', 'Cómo ha ido la semana para la nieve en el Pirineo catalán, según el satélite. Cada lunes.'),
+    'en': ('Snow in Numbers · Weekly report', 'How the week went for snow in the Catalan Pyrenees, as seen by satellite. Every Monday.'),
+}
+
+
+def rss(index, cron, l='ca'):
+    """Canal RSS d'un idioma: cronica.xml en català, es/cronica.xml i en/cronica.xml."""
+    base = URL if l == 'ca' else URL + l + '/'
+    nom, descripcio = RSS[l]
     items = []
     for e in index[:20]:
         c = cron[e['data']]
-        cos = ''.join('<p>%s</p>' % escape(p) for p in ([c['correccio']['ca']] if c.get('correccio') else []) + c['paragrafs']['ca'])
+        cos = ''.join('<p>%s</p>' % escape(p) for p in ([c['correccio'][l]] if c.get('correccio') else []) + c['paragrafs'][l])
         d = dt.datetime.combine(dt.date.fromisoformat(e['data']), dt.time(8, 0), dt.timezone.utc)
-        items.append('<item><title>%s</title><link>%scronica.html#%s</link><guid isPermaLink="false">cronica-%s</guid><pubDate>%s</pubDate><description>%s</description></item>'
-                     % (escape(c['titol']['ca']), URL, e['data'], e['data'], d.strftime('%a, %d %b %Y %H:%M:%S +0000'), escape(cos)))
+        # El guid català no canvia: si canviés, els lectors tornarien a mostrar com a noves les cròniques ja llegides
+        items.append('<item><title>%s</title><link>%scronica.html#%s</link><guid isPermaLink="false">cronica-%s%s</guid><pubDate>%s</pubDate><description>%s</description></item>'
+                     % (escape(c['titol'][l]), base, e['data'], e['data'], '' if l == 'ca' else '-' + l,
+                        d.strftime('%a, %d %b %Y %H:%M:%S +0000'), escape(cos)))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
-            '<title>La neu en xifres · Crònica setmanal</title><link>%scronica.html</link>'
+            '<title>%s</title><link>%scronica.html</link>'
             '<atom:link href="%scronica.xml" rel="self" type="application/rss+xml"/>'
-            '<description>Com ha anat la setmana per a la neu al Pirineu català, segons el satèl·lit. Cada dilluns.</description>'
-            '<language>ca</language>\n%s\n</channel></rss>\n' % (URL, URL, '\n'.join(items)))
+            '<description>%s</description>'
+            '<language>%s</language>\n%s\n</channel></rss>\n' % (escape(nom), base, base, escape(descripcio), l, '\n'.join(items)))
+
+
+def escriu_rss(index, cron):
+    for l in RSS:
+        with open(os.path.join(ARREL, *([] if l == 'ca' else [l]), 'cronica.xml'), 'w', encoding='utf-8') as fh:
+            fh.write(rss(index, cron, l))
 
 
 def main():
@@ -998,8 +1019,7 @@ def main():
     index = [{'data': k, 'titol': v['titol']} for k, v in sorted(cron.items(), reverse=True)]
     with open(os.path.join(dir_c, 'index.json'), 'w', encoding='utf-8') as fh:
         json.dump(index, fh, ensure_ascii=False, separators=(',', ':'))
-    with open(os.path.join(ARREL, 'cronica.xml'), 'w', encoding='utf-8') as fh:
-        fh.write(rss(index, cron))
+    escriu_rss(index, cron)
     print('Cròniques: %d (última %s).' % (len(index), index[0]['data'] if index else '–'))
 
 

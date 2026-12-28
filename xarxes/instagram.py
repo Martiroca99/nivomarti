@@ -313,6 +313,8 @@ class Dades:
         self.dia = dia
         self.n = dt.date.fromisoformat(dia).toordinal()
         self.avui = J('dades/avui.json')
+        if self.avui.get('origen') == 'reserva':
+            raise SystemExit('Les dades d\'ara són un càlcul de reserva: no es publica res sol a Instagram.')
         self.img = self.avui['data']
         self.z = self.avui['zones']             # tot de la mateixa data (img): l'únic que es pot comparar entre zones o amb el total
         self.est = nota_est.zones(self.avui)    # zones amb una imatge més nova
@@ -726,9 +728,10 @@ def text_tal_dia(D, w, km_a, km_b):
     g = variant(D, 'Tal dia com avui, fa %s.' % (xs[fa - 1] if 0 < fa <= 10 else '%d anys' % fa),
                 'Abans i ara: la temporada %s contra aquesta.' % temporada(w['d']))
     r = km_b / km_a if km_a else 0
-    comp = ('%s vegades menys' % coma(1 / r) if r and r < .8 else '%s vegades més' % coma(r) if r > 1.25 else 'una xifra semblant')
+    pc = round(100 * r)
+    comp = "%s%d %% d'aquella superfície" % ("l'" if pc in (1, 11) else 'el ', pc) if r and not .8 <= r <= 1.25 else 'una xifra semblant'
     t = [g, "A %s del %d hi havia %s km² de neu al Pirineu de Catalunya. A l'última imatge d'aquest hivern n'hi ha %s km²: %s."
-         % (epoca(D.dia).lower(), a, num(km_a), num(km_b), comp)]
+         % (epoca(w['d']).lower(), a, num(km_a), num(km_b), comp)]
     rg = rang_hiverns(D, km_b)
     if rg:
         t.append(rg)
@@ -818,7 +821,7 @@ def post_tal_dia(D, out, any_t):
     c = Image.new('RGB', (1080, 1350), FOSC)
     d = ImageDraw.Draw(c)
     spaced(d, 70, 64, 'LA NEU EN XIFRES', F('Inter-SemiBold', 24), (150, 175, 215))
-    ep = epoca(D.dia)
+    ep = epoca(w['d'])
     titol_dalt(d, 128, 'TAL DIA COM AVUI · SENTINEL-2', ['%s: %s i ara' % (ep, w['d'][:4])], 70)
 
     def mapa(m, y, a, km):
