@@ -116,6 +116,10 @@ assert(/idxRel: ir, [^\n]*espera: -1 \}/.test(s) && /if \(ESPERA < 0\) \{ return
   const i0 = s.indexOf('function interval('), interval = vm.runInNewContext("const dataCat = (d) => ({ a: '15 des.', b: '25 des.', c: '3 gen.' })[d];\n" + s.slice(i0, s.indexOf('\n', i0)) + '\ninterval');
   assert.deepStrictEqual([interval('a', 'a'), interval('a', 'b'), interval('b', 'c')], ['15 des.', '15–25 des.', '25 des. – 3 gen.']); }
 
+// Les capes buides (ruta sense obrir, vel de la llum al migdia) han d'estar amagades: si no, cada fotograma en calcula les peces, i al mòbil es nota
+for (const id of ['llum', 'ruta-vora', 'ruta', 'ruta-punts']) { assert(new RegExp("\\{ id: '" + id + "', type[^\\n]*visibility: 'none'").test(s), id + ': ha de començar amagada'); }
+assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mostraCapa('ruta-punts', fs.length > 0)") && s.includes("['ruta-vora', 'ruta'].forEach((id) => mostraCapa(id, true))"));
+
 (async () => {
   assert(Math.abs(await altitud(42.519, 2.4564) - FORA) < 1, 'el Canigó (fora de les peces) ha de sortir de les Terrain Tiles');
   const dins = await altitud(42.4262, 2.2329), col = (2.2329 - 0.63) * 3600 + 0.5;

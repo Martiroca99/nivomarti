@@ -486,13 +486,13 @@ function estil(limits) {
         'hillshade-illumination-direction': Math.round(LLUM.az) % 360,
         'hillshade-exaggeration': 0.5, 'hillshade-shadow-color': '#33425a', 'hillshade-highlight-color': 'rgba(255,255,255,0.5)' } },
       // Vel de la llum de l'hora: càlid al capvespre, blau fosc de nit, res al migdia. Un sol polígon, sobre el relleu
-      { id: 'llum', type: 'fill', source: 'llum', paint: { 'fill-color': LLUM.vel, 'fill-opacity': 0, 'fill-antialias': false } },
+      { id: 'llum', type: 'fill', source: 'llum', layout: { visibility: 'none' }, paint: { 'fill-color': LLUM.vel, 'fill-opacity': 0, 'fill-antialias': false } },
       // Ruta GPX: taronja, i vermella on passa per terreny de 30° o més
-      { id: 'ruta-vora', type: 'line', source: 'ruta', layout: { 'line-join': 'round', 'line-cap': 'round' },
+      { id: 'ruta-vora', type: 'line', source: 'ruta', layout: { visibility: 'none', 'line-join': 'round', 'line-cap': 'round' },
         paint: { 'line-color': '#0a1628', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 4, 14, 8] } },
-      { id: 'ruta', type: 'line', source: 'ruta', layout: { 'line-join': 'round', 'line-cap': 'round' },
+      { id: 'ruta', type: 'line', source: 'ruta', layout: { visibility: 'none', 'line-join': 'round', 'line-cap': 'round' },
         paint: { 'line-color': ['case', ['get', 'dret'], '#e5383b', '#ff9f1c'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 14, 4.5] } },
-      { id: 'ruta-punts', type: 'circle', source: 'ruta-punts',
+      { id: 'ruta-punts', type: 'circle', source: 'ruta-punts', layout: { visibility: 'none' },
         paint: { 'circle-radius': ['case', ['==', ['get', 't'], 'cursor'], 6, 5], 'circle-color': ['match', ['get', 't'], 'inici', '#2fbf71', 'fi', '#0a1628', '#ffffff'],
           'circle-stroke-color': ['match', ['get', 't'], 'cursor', '#e5383b', '#ffffff'], 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' } },
       ...NIVELLS.map((n, k) => ({ id: 'cims' + k, type: 'symbol', source: 'cims', minzoom: n[0], filter: ['==', ['get', 'niv'], k],
@@ -952,6 +952,11 @@ function aplicaFons() {
   mapa.setPaintProperty('ombra', 'hillshade-exaggeration', f === 'orto' ? 0.12 : f === 'topo' ? 0.35 : 0.5);
   aplicaLlum();
 }
+// Una font amb alguna capa visible fa calcular a cada fotograma quines peces en toquen, encara que sigui buida: les capes que no pinten res, amagades
+function mostraCapa(id, si) {
+  const v = si ? 'visible' : 'none';
+  if (mapa.getLayer(id) && mapa.getLayoutProperty(id, 'visibility') !== v) { mapa.setLayoutProperty(id, 'visibility', v); }
+}
 // Llum de l'hora sobre el mapa. Amb els colors del mapa o les hores de sol (colors de dades, amb llegenda) no es
 // tenyeix res: només el cel canvia
 function aplicaLlum() {
@@ -959,6 +964,7 @@ function aplicaLlum() {
   const dades = E.mode === 'mapa' || E.capa !== 'cap';
   mapa.setPaintProperty('llum', 'fill-color', LLUM.vel);
   mapa.setPaintProperty('llum', 'fill-opacity', dades ? 0 : LLUM.op);
+  mostraCapa('llum', !dades && LLUM.op > 0);
   [...IDS_ORTO, 'orto-hd', 'topo', ...IDS_FOTO].filter((id) => mapa.getLayer(id)).forEach((id) => {
     mapa.setPaintProperty(id, 'raster-brightness-max', dades ? 1 : LLUM.brill);
     if (id !== 'topo') { mapa.setPaintProperty(id, 'raster-saturation', dades ? 0 : LLUM.satur); }
@@ -1613,6 +1619,7 @@ function pintaRuta() {
     cur.geometry.coordinates.push([m[i].lon, m[i].lat]);
   }
   mapa.getSource('ruta').setData({ type: 'FeatureCollection', features: fs });
+  ['ruta-vora', 'ruta'].forEach((id) => mostraCapa(id, true));
   posaPunts(null);
 }
 function posaPunts(cursor) {
@@ -1621,6 +1628,7 @@ function posaPunts(cursor) {
   const fs = m.length ? [pt(m[0], 'inici'), pt(m[m.length - 1], 'fi')] : [];
   if (cursor) { fs.push(pt(cursor, 'cursor')); }
   mapa.getSource('ruta-punts').setData({ type: 'FeatureCollection', features: fs });
+  mostraCapa('ruta-punts', fs.length > 0);
 }
 function resumRuta() {
   const m = ruta.m; let puja = 0, max = -1, neu = 0, vist = 0, dret = 0, dretNeu = 0, sap = 0;
@@ -1695,7 +1703,7 @@ function cursorPerfil(ev) {
 function treuRuta() {
   if (mou && mou.actiu() && mou.actiu().tipus === 'vol') { mou.tanca(); }
   tocRuta++; ruta = null; $('n3-vola').hidden = true; $('n3-ruta-res').hidden = true; $('n3-ruta-treu').hidden = true; $('n3-ruta-estat').hidden = true; $('n3-ruta-fitxer').value = '';
-  if (mapa && mapa.getSource('ruta')) { mapa.getSource('ruta').setData(BUIT); mapa.getSource('ruta-punts').setData(BUIT); }
+  if (mapa && mapa.getSource('ruta')) { mapa.getSource('ruta').setData(BUIT); mapa.getSource('ruta-punts').setData(BUIT); ['ruta-vora', 'ruta', 'ruta-punts'].forEach((id) => mostraCapa(id, false)); }
 }
 $('n3-ruta-fitxer').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) { f.text().then(carregaRuta); } });
 $('n3-ruta-exemple').addEventListener('click', () => { fetch('dades/relleu/exemple-nuria-puigmal.gpx').then((r) => r.text()).then(carregaRuta).catch(() => {}); });
