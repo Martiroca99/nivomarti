@@ -1003,9 +1003,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>Fitxer</th><th>Estat</th><th>Què hi ha</th><th>S'actualitza</th></tr></thead>
     <tbody>
-      <tr><td class="ajusta"><a href="dades/avui.json"><code>avui.json</code></a></td><td><span class="estat-ok">Validada</span></td><td class="ajusta">Les xifres d'avui de cada zona (km² de neu, % nevat, posició entre temporades, cota de neu) i el % de l'habitual. Són exactament les de la portada. Sentinel-2.</td><td class="ajusta">Cada dia, cap a les 7 h</td></tr>
-      <tr><td class="ajusta"><a href="dades/actual.json"><code>actual.json</code></a></td><td><span class="estat-ok">Validada</span></td><td class="ajusta">L'última imatge amb tot el detall: neu vista i estimada, part sense dades, cota per orientació i % nevat per franges de 100 m. Sentinel-2.</td><td class="ajusta">Cada dia, cap a les 7 h</td></tr>
-      <tr><td class="ajusta"><a href="dades/serie.json"><code>serie.json</code></a></td><td><span class="estat-ok">Validada</span></td><td class="ajusta">Totes les imatges Sentinel-2 vàlides des del 2017, amb els mateixos camps per zona que <code>actual.json</code> (sense les franges), i els paràmetres del mètode.</td><td class="ajusta">Cada dia, cap a les 7 h</td></tr>
+      <tr><td class="ajusta"><a href="dades/avui.json"><code>avui.json</code></a></td><td><span class="estat-ok">Validada</span></td><td class="ajusta">Les xifres de cada zona a l'última imatge de tota l'àrea (km² de neu, % nevat, posició entre temporades, cota de neu) i el % de l'habitual. Si algunes zones en tenen una de més nova, són al bloc <code>est</code>. Sentinel-2.</td><td class="ajusta">Cada dia, cap a les 7 h</td></tr>
+      <tr><td class="ajusta"><a href="dades/actual.json"><code>actual.json</code></a></td><td><span class="estat-ok">Validada</span></td><td class="ajusta">L'última imatge de tota l'àrea amb tot el detall (neu vista i estimada, part sense dades, cota per orientació i % nevat per franges de 100 m) i, al bloc <code>est</code>, les zones que en tenen una de més nova. Sentinel-2.</td><td class="ajusta">Cada dia, cap a les 7 h</td></tr>
+      <tr><td class="ajusta"><a href="dades/serie.json"><code>serie.json</code></a></td><td><span class="estat-ok">Validada</span></td><td class="ajusta">Totes les imatges Sentinel-2 vàlides de tota l'àrea des del 2017, amb els mateixos camps per zona que <code>actual.json</code> (sense les franges), i els paràmetres del mètode. Les que només veuen algunes zones no hi són.</td><td class="ajusta">Cada dia, cap a les 7 h</td></tr>
       <tr><td class="ajusta"><a href="dades/clima/resum.json"><code>clima/resum.json</code></a></td><td><span class="estat-ok">Validada</span></td><td class="ajusta">Indicadors de cada temporada des del 2000 i corba habitual de cada dia (temporades acabades des del 2000). MODIS; ERA5-Land només per comparar anys.</td><td class="ajusta">Cada dilluns</td></tr>
       <tr><td class="ajusta"><code>clima/temporada_AAAA.json</code></td><td><span class="estat-ok">Validada</span></td><td class="ajusta">Una temporada dia a dia (AAAA = any d'inici: <a href="dades/clima/temporada_2025.json">2025</a> és la 2025-26). % nevat (MODIS), l'única dada validada del fitxer; albedo (MODIS, BETA); aigua a la neu, neu caiguda, fusió i temperatura (ERA5-Land, font externa) i isoterma de 0 °C (XEMA).</td><td class="ajusta">Cada dilluns (la temporada en curs)</td></tr>
       <tr><td class="ajusta"><a href="dades/clima/indicadors.json"><code>clima/indicadors.json</code></a></td><td><a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></td><td class="ajusta">Indicadors climàtics de la neu per zona: sequera de neu dia a dia (MODIS), quant costa cada grau (MODIS i ERA5-Land), correlacions entre mesos i diferència de cota solana-obaga (Sentinel-2). <a href="#indicadors">Mètode</a>.</td><td class="ajusta">Cada dia</td></tr>
@@ -1035,7 +1035,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>perfil</code></dt><dd><code>franges</code> són les franges de 100 m; <code>total</code>, <code>N</code>, <code>E</code>, <code>S</code> i <code>O</code> donen el % nevat de cada franja.</dd>
     <dt><code>posicio</code></dt><dd>Lloc de la temporada entre les que es poden comparar el mateix dia: <code>lloc</code> (1, la que té més neu) i <code>de</code> (quantes n'hi ha). Val <code>null</code> si no es pot dir.</dd>
     <dt><code>habitual</code> (només a <code>avui.json</code>)</dt><dd>Superfície nevada de tota l'àrea com a % de la mitjana de les altres temporades Sentinel-2 (des del 2017) el mateix dia.</dd>
-    <dt><code>est</code></dt><dd>Només hi és si les zones de l'est tenen una imatge més nova que la de tota l'àrea: la seva <code>data</code> i les xifres d'aquelles zones. La resta del fitxer va tota amb la imatge sencera.</dd>
+    <dt><code>est</code></dt><dd>Només hi és si algunes zones tenen una imatge més nova que la de tota l'àrea: la seva <code>data</code> i les xifres d'aquelles zones. La resta del fitxer va tota amb la imatge sencera, i per això el total de l'àrea no les inclou. Als fitxers d'altres regions cada zona hi pot portar la seva <code>data</code>.</dd>
     <dt><code>m</code>, <code>versio</code></dt><dd>Versió del càlcul. Quan canvia, es recalcula tota la sèrie.</dd>
     <dt><code>swe_mm</code>, <code>hm3</code>, <code>gruix_cm</code></dt><dd>Aigua a la neu en mm (litres per m²), el volum d'aigua en hm³ i el gruix mitjà estimat allà on hi ha neu, en cm. <code>era5_mm</code> i <code>era5_hm3</code> són el mateix segons ERA5-Land, per comparar. <code>vist</code> és la fracció de la conca vista (0–1), i <code>ref_cm</code> el gruix mitjà a les estacions XEMA de referència.</dd>
     <dt>ERA5-Land i XEMA</dt><dd>A <code>clima/temporada_AAAA.json</code>: <code>swe</code>, <code>neu</code> (neu caiguda) i <code>fusio</code> en mm d'aigua, <code>t</code> en °C, <code>isoterma</code> en metres.</dd>
@@ -1045,7 +1045,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 import pandas as pd
 url = 'https://laneuenxifres.cat/dades/avui.json'
 d = json.load(urllib.request.urlopen(url))
-taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
+taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota
+taula['data'] = d['data']
+est = d.get('est')   # zones amb una imatge més nova
+for nom, z in (est['zones'] if est else {}).items():
+    taula.loc[nom] = {**z, 'data': z.get('data', est['data'])}</code></pre>
 </details>
     </details>
     <details class="plec mf"><summary><h3 id="widget">Les xifres d'avui al teu web</h3> <span>Una targeta amb la neu d'avui, que s'actualitza sola.</span></summary>
@@ -1062,7 +1066,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="La neu en xifres"></iframe>
     </details>
     <details class="plec mf"><summary><h3 id="story">La story del dia, per a xarxes</h3> <span>La imatge vertical d'avui, a punt per a Instagram o WhatsApp.</span></summary>
-  <p>Cada dia que hi ha una imatge nova es genera sola una imatge vertical (1080 × 1920) amb la superfície nevada, la posició entre temporades, el % de l'habitual, la cota de neu i el mapa d'avui, a punt per publicar com a story a Instagram o per enviar per WhatsApp.</p>
+  <p>Una imatge vertical (1080 × 1920) que es refà sola amb l'última imatge que veu tot el Pirineu català: la superfície nevada, la posició entre temporades, el % de l'habitual, la cota de neu i el mapa, a punt per publicar com a story a Instagram o per enviar per WhatsApp.</p>
 <p>Les xifres són exactament les de la portada. Si aquell dia hi ha un <a href="#glossari-record">rècord</a>, també hi surt.</p>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 En català</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 En castellano</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
     </details>

@@ -30,6 +30,7 @@ from silueta import fons as fons_silueta
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(ARREL, 'scripts'))
+import nota_est  # noqa: E402
 import serie_s2  # noqa: E402
 from serie_s2 import dia_temporada as dies_des_1nov, temporada  # noqa: E402
 
@@ -200,7 +201,8 @@ def pinta(llengua, act, hab, terc, fons):
     q = logo(im, e(MARGE), e(97), e(68))
     reg.append(('(logo)', q))
     escriu(dr, reg, (q[2] + e(20), e(97)), TITOL[llengua], font('b', e(58)), blanc, anchor='lm')
-    sub = t['sub'] + ' · ' + del_dia(t['img'], act['data'], llengua)
+    n = nota_est.nota(act, llengua)       # el total és d'aquest dia; les zones de l'est ja en tenen una de més nova
+    sub = t['sub'] + ' · ' + del_dia(t['img'], act['data'], llengua) + (' (%s)' % n['curta'] if n else '')
     escriu(dr, reg, (e(MARGE + 2), e(140)), sub, encongeix(dr, sub, 'm', 25, ample - e(2)), suau)
 
     caixes = [(num(z['neu_est_ha'] / 100, llengua) + ' km²', t['neu'] + (f" · {str(z['pct_nevat']).replace('.', ',') if llengua != 'en' else z['pct_nevat']} %" if z.get('pct_nevat') is not None else ''))]
@@ -347,7 +349,8 @@ def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
     if pag == 'validacio' and val:
         trossos = [fr['val'].format(p=round(100 * val['exactitud'])), fr['val2'].format(n=num(val['n'], llengua), e=val['estacions'])]
     else:
-        trossos = [fr['img'].format(d=data_curta(act['data'], llengua)), fr['neu'].format(v=num(z['neu_est_ha'] / 100, llengua))]
+        n = nota_est.nota(act, llengua)
+        trossos = [fr['img'].format(d=data_curta(act['data'], llengua)) + (' (%s)' % n['curta'] if n else ''), fr['neu'].format(v=num(z['neu_est_ha'] / 100, llengua))]
         p = (act.get('posicions') or {}).get(ZONA)
         if p:
             trossos.append(fr['pos'].format(p=text_posicio(p, llengua)))

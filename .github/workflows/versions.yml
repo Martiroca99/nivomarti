@@ -68,6 +68,11 @@ jobs:
       # A les altres regions, les zones amb una imatge més nova i la neu que es pinta sota els núvols (scripts/parcials_regio.py)
       - name: Neu més recent de cada tros de les regions
         run: python3 .github/scripts/prova_parcials.py
+      # El que surt fora del web (Instagram, X, avisos, targetes, CSV): cada zona amb la data de la seva última imatge
+      - name: Canals amb la imatge més nova de cada zona
+        run: |
+          pip install -q -c requirements.txt pillow numpy
+          python3 .github/scripts/prova_canals_est.py
       # Si dos vessants empaten, el text d'una ruta no pot canviar a l'atzar
       - name: Vessants drets de les rutes
         run: |

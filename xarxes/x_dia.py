@@ -97,13 +97,13 @@ def a_lloc(nom):
     return 'a la Bonaigua' if nom == 'Bonaigua' else 'al Lac Redon' if nom == 'Lac Redon' else 'al Cadí Nord' if nom.startswith('Cadí Nord') else 'a ' + nom
 
 
-def nevada_posterior(D):
-    """Si alguna nevada ha acabat després de l'última imatge, la superfície vista ja no és la d'ara: s'ha de dir."""
+def nevada_posterior(D, data=None):
+    """Si alguna nevada ha acabat després de la imatge, la superfície vista ja no és la d'ara: s'ha de dir."""
     try:
         N = I.J('dades/nevades/%s.json' % max(D.tl['temporades']))['nevades']
     except (OSError, ValueError):
         return ''
-    return 'Des de llavors ha tornat a nevar al Pirineu.' if any(n['fi'] > D.img for n in N) else ''
+    return 'Des de llavors ha tornat a nevar al Pirineu.' if any(n['fi'] > (data or D.img) for n in N) else ''
 
 
 def vella(D):
@@ -203,22 +203,24 @@ def zona_mapa(D, zona, tit, sub):
 def franja_zona(D):
     if vella(D):
         return []
-    A = I.J('dades/actual.json')['zones']
-    out, des = [], nevada_posterior(D)
-    hab = (D.cronica.get('zones') or {}) if D.cronica.get('imatge') == D.img else {}
-    font = 'Imatge Sentinel-2 %s' % V.del_(D.img, False)
-    for k, zona in enumerate(I.CURT):
-        z, curt, on = D.z[zona], I.CURT[zona], I.de_zona(zona)
+    act, out = I.J('dades/actual.json'), []
+    A = {**act['zones'], **I.nota_est.zones(act)}       # cada zona, a la seva última imatge
+    for zona in I.CURT:
+        z, curt, on, dia = D.ultima[zona], I.CURT[zona], I.de_zona(zona), D.dia_zona(zona)
+        des, font = nevada_posterior(D, dia), 'Imatge Sentinel-2 %s' % V.del_(dia, False)
+        hab = (D.cronica.get('zones') or {}) if D.cronica.get('imatge') == dia else {}
         if z.get('pct_nevat') is None or z.get('visible', 0) < 90:
             continue
         p, km = al_pct(z['pct_nevat']), ("menys d'1" if A[zona]['neu_est_ha'] < 95 else I.num(z['km2']))
         h = hab.get(zona, {}).get('hab')
         frase_h = '' if h is None else ("És el %d %% de la superfície nevada habitual per aquestes dates." % h if h >= 1
                                         else "És menys de l'1 % de la superfície nevada habitual per aquestes dates.")
+        if h is None and zona in D.est and z.get('posicio'):
+            frase_h = 'És la %da de %d temporades, de més a menys neu, per aquestes dates.' % (z['posicio']['lloc'], z['posicio']['de'])
         out.append(Peca('zona-extensio-' + curt,
-                        ['%s: neu %s del terreny.' % (curt, p), '%s el satèl·lit hi va veure %s km² nevats. %s' % (cap(el(D.img)), km, frase_h), des,
+                        ['%s: neu %s del terreny.' % (curt, p), '%s el satèl·lit hi va veure %s km² nevats. %s' % (cap(el(dia)), km, frase_h), des,
                          'Imatge: Copernicus Sentinel-2'],
-                        lambda zona=zona, curt=curt, p=p, km=km: zona_mapa(D, zona, ['%s: neu' % curt, '%s del terreny' % p],
+                        lambda zona=zona, curt=curt, p=p, km=km, font=font: zona_mapa(D, zona, ['%s: neu' % curt, '%s del terreny' % p],
                                                                            '%s km² nevats. %s.' % (cap(km), font))))
         o = A[zona]['orient']
         cn, cs = o['N'].get('cota'), o['S'].get('cota')
@@ -227,27 +229,28 @@ def franja_zona(D):
             dif = int((cs - cn) / 50 + .5) * 50
             out.append(Peca('zona-vessants-' + curt,
                             ["Obaga o solana? %s la diferència és de %s metres." % (cap(on), I.num(dif)),
-                             '%s, la meitat del terreny era nevat a partir de:\n· Cara nord: %s m\n· Cara sud: %s m' % (cap(el(D.img)), a50(cn), a50(cs)), des],
-                            lambda zona=zona, on=on, cn=cn, cs=cs: zona_mapa(D, zona, ['Nord: %s m' % a50(cn), 'Sud: %s m' % a50(cs)],
+                             '%s, la meitat del terreny era nevat a partir de:\n· Cara nord: %s m\n· Cara sud: %s m' % (cap(el(dia)), a50(cn), a50(cs)), des],
+                            lambda zona=zona, on=on, cn=cn, cs=cs, font=font: zona_mapa(D, zona, ['Nord: %s m' % a50(cn), 'Sud: %s m' % a50(cs)],
                                                                              'Altitud a partir de la qual la meitat del terreny té neu, %s. %s.' % (on, font))))
         elif cn and poca:
             out.append(Peca('zona-vessants-' + curt,
                             ['Obaga i solana, dos mons.', '%s, %s:\n· Cara nord: més de la meitat del terreny nevat a partir dels %s m\n'
-                             '· Cara sud: enlloc no arriba a la meitat' % (cap(on), el(D.img), a50(cn)), des],
-                            lambda zona=zona, on=on, cn=cn: zona_mapa(D, zona, ['Nord: %s m' % a50(cn), 'Sud: enlloc'],
+                             '· Cara sud: enlloc no arriba a la meitat' % (cap(on), el(dia), a50(cn)), des],
+                            lambda zona=zona, on=on, cn=cn, font=font: zona_mapa(D, zona, ['Nord: %s m' % a50(cn), 'Sud: enlloc'],
                                                                       'Altitud a partir de la qual la meitat del terreny té neu, %s. A la cara sud no hi arriba. %s.' % (on, font))))
-    for zona, on in [(I.TOT, 'al Pirineu català')] + [(z, I.de_zona(z)) for z in I.CURT]:
+    for zona, on in ([] if D.est else [(I.TOT, 'al Pirineu català')]) + [(z, I.de_zona(z)) for z in I.CURT]:
         P = A[zona]['perfil']
         B = [(f.split('-')[0], v) for f, v in zip(P['franges'], P['total']) if v is not None and int(f.split('-')[0]) <= 2800]
-        q = dict(B)
-        if D.z[zona].get('visible', 0) < 90 or q.get('2000') is None or q.get('2500') is None or q['2500'] < 5 or q['2500'] - q['2000'] < 8:
+        q, dia = dict(B), D.dia_zona(zona)
+        des, font = nevada_posterior(D, dia), 'Imatge Sentinel-2 %s' % V.del_(dia, False)
+        if D.ultima[zona].get('visible', 0) < 90 or q.get('2000') is None or q.get('2500') is None or q['2500'] < 5 or q['2500'] - q['2000'] < 8:
             continue
         lo, hi = round(q['2000']), round(q['2500'])
         cu = {'barres': [('%s' % I.num(int(a)), v) for a, v in B], 'max': '2.500', 'min': '2.000', 'unitat': ' %', 'cada': 5, 'sufix': ' m'}
         out.append(Peca('zona-altitud-' + I.CURT.get(zona, 'tot'),
-                        ['Pujar 500 metres ho canvia tot.', '%s, %s hi havia neu:\n· A 2.000 m, %s del terreny\n· A 2.500 m, %s' % (cap(on), el(D.img), al_pct(lo), al_pct(hi)),
+                        ['Pujar 500 metres ho canvia tot.', '%s, %s hi havia neu:\n· A 2.000 m, %s del terreny\n· A 2.500 m, %s' % (cap(on), el(dia), al_pct(lo), al_pct(hi)),
                          des, 'Imatge: Copernicus Sentinel-2'],
-                        lambda cu=cu, on=on, lo=lo, hi=hi: grafic(['A 2.000 m, %d %%.' % lo, 'A 2.500 m, %d %%.' % hi],
+                        lambda cu=cu, on=on, lo=lo, hi=hi, font=font: grafic(['A 2.000 m, %d %%.' % lo, 'A 2.500 m, %d %%.' % hi],
                                                                   'Part del terreny amb neu a cada altitud, %s.' % on, cu,
                                                                   '%s. Franges de 100 metres.' % font, DIA)))
     return out
@@ -261,18 +264,18 @@ def enllac(carpeta, ident):
 def franja_lloc(D):
     if vella(D):
         return []
-    out, des = [], nevada_posterior(D)
+    out = []
     fotos = I.J('dades/cims_foto.json')
     for cid in F.ordre_cims(D):
-        c, dia = D.llocs['cims'][cid], fotos[cid]['data']
-        if c['pct'] is None or dia != D.img:            # la foto i la xifra han de ser del mateix dia
+        c = D.llocs['cims'][cid]
+        if c['pct'] is None or fotos[cid]['data'] != c['data']:         # la foto i la xifra han de ser del mateix dia
             continue
         h = c.get('habitual') or {}
         sol = 'Per aquestes dates, és %s.' % JUDICIS[h['judici']] if h.get('judici') in JUDICIS and h.get('n', 0) >= 4 else ''
         p = 'no hi havia neu al voltant del cim' if c['pct'] == 0 else 'hi havia neu %s del voltant del cim' % al_pct(c['pct'])
         nom = 'Vulturó, al Cadí' if cid == 'vulturo' else c['nom']
         out.append(Peca('cim-' + cid, ["%s (%s m), vist des de l'espai." % (nom, I.num(c['alt'])),
-                                       '%s %s. %s' % (cap(el(D.img)), p, sol), des, enllac('cims', cid)],
+                                       '%s %s. %s' % (cap(el(c['data'])), p, sol), nevada_posterior(D, c['data']), enllac('cims', cid)],
                         lambda cid=cid, c=c, p=p: _cim(D, cid, c, p)))
     rutes = []
     for rid in sorted(D.llocs['rutes'], key=lambda r: (hash_estable(r), r)):
@@ -280,12 +283,12 @@ def franja_lloc(D):
         if not r or l.get('pct') is None or (l.get('parts') or {}).get('nuvol', 0) > 10:
             continue
         calca = ', contínua des dels %s m' % I.num(l['calca']['alt']) if l.get('calca') else ''
-        neu = ('%s no hi havia neu al recorregut.' % cap(el(D.img)) if l['pct'] == 0 else
-               '%s hi havia neu %s del recorregut%s.' % (cap(el(D.img)), al_pct(l['pct']), calca))
-        rutes.append(Peca('ruta-' + rid, ['Ruta: %s.' % l['nom'], neu, des.replace(' al Pirineu', ''),
+        neu = ('%s no hi havia neu al recorregut.' % cap(el(l['data'])) if l['pct'] == 0 else
+               '%s hi havia neu %s del recorregut%s.' % (cap(el(l['data'])), al_pct(l['pct']), calca))
+        rutes.append(Peca('ruta-' + rid, ['Ruta: %s.' % l['nom'], neu, nevada_posterior(D, l['data']).replace(' al Pirineu', ''),
                                           "No diu res del perill d'allaus: mira el BPA de l'ICGC.", enllac('rutes', rid)],
                           lambda rid=rid, l=l: G.story_ruta(D, None, rid, HP, 1010, 60, lambda im: im,
-                                                                       '%d %% amb neu %s' % (l['pct'], el(D.img))), cua=None))
+                                                                       '%d %% amb neu %s' % (l['pct'], el(l['data']))), cua=None))
     # un cim, una ruta, un cim, una ruta…
     par = []
     for i in range(max(len(out), len(rutes))):
@@ -300,7 +303,7 @@ def hash_estable(t):
 def _cim(D, cid, c, p):
     y0 = 420
     f, (px, py) = C.foto_cim(cid, HP - y0, 1.0, .5)
-    im = fotografia(DIA, f, [c['nom'], ], '%s m. %s %s. Imatge Sentinel-2, amb el nord a dalt.' % (I.num(c['alt']), cap(el(D.img)), p), y0)
+    im = fotografia(DIA, f, [c['nom'], ], '%s m. %s %s. Imatge Sentinel-2, amb el nord a dalt.' % (I.num(c['alt']), cap(el(c['data'])), p), y0)
     C.anella(ImageDraw.Draw(im), px, y0 + py)
     return im
 
@@ -359,7 +362,7 @@ def franja_arxiu(D):
             continue
         km_a = w['neu_ha'] / 100
         r = km_a / km_b
-        comp = ('%s vegades més que ara' % I.coma(r) if r >= 1.25 else '%s vegades menys que ara' % I.coma(1 / r) if r <= .8 else 'gairebé com ara')
+        comp = ('%s vegades més' % I.coma(r) if r >= 1.25 else '%s vegades menys' % I.coma(1 / r) if r <= .8 else 'gairebé el mateix')
         mapes.append(Peca('mapa-any-' + str(a), ['El mateix Pirineu, dos hiverns.',
                                                  '· %s: %s km² de neu\n· %s: %s km²' % (D_(D, w['d'], True), I.num(km_a), D_(D, None, True), I.num(km_b)),
                                                  "L'hivern %s n'hi havia %s." % (I.temporada(w['d']), comp),
@@ -407,11 +410,14 @@ def _mapes(D, w, km_a, km_b):
     d = ImageDraw.Draw(im)
     signa(d, NIT)
     y = titol(d, MARGE, 112, ['%s km² i %s km²' % (I.num(km_a), I.num(km_b))], 110, NEU) + 26
+    alt = 420 if D.nota else 470
     for dia, capa in ((w['d'], w['hd']), (D.img, 'dades/mapa_neu_capa_blanc.webp')):
         d.text((MARGE, y), D_(D, dia, True), font=T(46, 700), fill=NIT[2])
         m = D.mapa_neu(capa)
-        im.paste(m.resize((W, round(m.height * W / m.width)), Image.LANCZOS).crop((0, 70, W, 540)), (0, y + 58))
-        y += 58 + 470 + 18
+        im.paste(m.resize((W, round(m.height * W / m.width)), Image.LANCZOS).crop((0, 70, W, 70 + alt)), (0, y + 58))
+        y += 58 + alt + 18
+    if D.nota:
+        paragraf(d, MARGE, y + 6, 'Imatges Sentinel-2. ' + D.nota, cos(28), AMPLE, NIT[2], 38)
     return im
 
 

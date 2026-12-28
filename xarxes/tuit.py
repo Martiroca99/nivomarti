@@ -33,6 +33,8 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import targeta  # noqa: E402,F401  (posa scripts/ al camí)
+import nota_est  # noqa: E402
 from targeta import ZONA, mostra_cota, num, posicio, respecte_habitual, text_posicio  # noqa: E402  (les mateixes regles que la targeta)
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -75,6 +77,9 @@ def tuit_imatge(avui=None):
     avui = avui or avui_madrid()
     dies = (avui - date.fromisoformat(act['data'])).days
     cap = "Imatge d'avui de Sentinel-2" if dies <= 0 else f'Última imatge clara de Sentinel-2 · {curta(act["data"])}'
+    n = nota_est.nota(act)
+    if n:                                       # la data que ja tenen algunes zones; el total és el de la imatge de tota l'àrea
+        cap += f' ({n["curta"]})'.replace('\u00a0', ' ')
     linies = [f'❄️ Neu al Pirineu de Catalunya', cap, '']
     pct = f' ({str(z["pct_nevat"]).replace(".", ",")} % del terreny)' if z.get('pct_nevat') is not None else ''
     linies.append(f'· {num(z["neu_est_ha"] / 100, "ca")} km² nevats{pct}')

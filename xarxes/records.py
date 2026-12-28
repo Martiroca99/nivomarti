@@ -49,8 +49,8 @@ ZONES_CURT = {
 }
 F = {
     'ca': {
-        's2_max': 'La superfície nevada més gran per a aquesta època de les {n} temporades comparables amb Sentinel-2 (des del 2017): <b>{v} km²</b>.',
-        's2_min': 'La superfície nevada més petita per a aquesta època de les {n} temporades comparables amb Sentinel-2 (des del 2017): <b>{v} km²</b>.',
+        's2_max': '{e}, la superfície nevada més gran per a aquesta època de les {n} temporades comparables amb Sentinel-2 (des del 2017): <b>{v} km²</b>.',
+        's2_min': '{e}, la superfície nevada més petita per a aquesta època de les {n} temporades comparables amb Sentinel-2 (des del 2017): <b>{v} km²</b>.',
         'm_max': 'Segons MODIS, és la cobertura de neu més alta per a un {d} de tota la sèrie (des del 2000).',
         'm_min': 'Segons MODIS, és la cobertura de neu més baixa per a un {d} de tota la sèrie (des del 2000).',
         'm_max_des': 'Segons MODIS, és la cobertura de neu més alta per a un {d} des del {a}.',
@@ -64,8 +64,8 @@ F = {
         'i': ' i ',
     },
     'es': {
-        's2_max': 'La mayor superficie nevada para esta época de las {n} temporadas comparables con Sentinel-2 (desde 2017): <b>{v} km²</b>.',
-        's2_min': 'La menor superficie nevada para esta época de las {n} temporadas comparables con Sentinel-2 (desde 2017): <b>{v} km²</b>.',
+        's2_max': '{e}, la mayor superficie nevada para esta época de las {n} temporadas comparables con Sentinel-2 (desde 2017): <b>{v} km²</b>.',
+        's2_min': '{e}, la menor superficie nevada para esta época de las {n} temporadas comparables con Sentinel-2 (desde 2017): <b>{v} km²</b>.',
         'm_max': 'Según MODIS, es la cobertura de nieve más alta para un {d} de toda la serie (desde 2000).',
         'm_min': 'Según MODIS, es la cobertura de nieve más baja para un {d} de toda la serie (desde 2000).',
         'm_max_des': 'Según MODIS, es la cobertura de nieve más alta para un {d} desde {a}.',
@@ -79,8 +79,8 @@ F = {
         'i': ' y ',
     },
     'en': {
-        's2_max': 'The largest snow-covered area for this time of year in the {n} comparable Sentinel-2 seasons (since 2017): <b>{v} km²</b>.',
-        's2_min': 'The smallest snow-covered area for this time of year in the {n} comparable Sentinel-2 seasons (since 2017): <b>{v} km²</b>.',
+        's2_max': '{e}, the largest snow-covered area for this time of year in the {n} comparable Sentinel-2 seasons (since 2017): <b>{v} km²</b>.',
+        's2_min': '{e}, the smallest snow-covered area for this time of year in the {n} comparable Sentinel-2 seasons (since 2017): <b>{v} km²</b>.',
         'm_max': 'According to MODIS, the highest snow cover for {d} in the whole record (since 2000).',
         'm_min': 'According to MODIS, the lowest snow cover for {d} in the whole record (since 2000).',
         'm_max_des': 'According to MODIS, the highest snow cover for {d} since {a}.',
@@ -100,6 +100,12 @@ def dia_mes(d, ll):
     if ll == 'en':
         return f'{d.day} {MESOS["en"][d.month - 1]}'
     return f'{d.day} {MESOS[ll][d.month - 1]}'
+
+
+def el_dia(iso, ll):
+    """«El 15 de desembre», «L'11 de desembre», «On 15 December»: la data de la imatge, dins la frase, perquè el rècord és d'aquell dia."""
+    d = date.fromisoformat(iso)
+    return ("On " if ll == 'en' else "L'" if ll == 'ca' and d.day in (1, 11) else 'El ') + dia_mes(d, ll)
 
 
 def num(n, ll):
@@ -148,7 +154,7 @@ def record_s2(serie, data):
     return {'id': clau, 'font': 'Sentinel-2', 'data': data, 'valor_km2': js_round(v), 'temporades': n,
             'compara': {'ara': js_round(v), 'abans': km2(altres[a_ant]), 'abans_temp': f'{a_ant}-{str(a_ant + 1)[2:]}',
                         'unitat': 'km²', 'tipus': 'record'},
-            'text': totes(clau, n=n, v=lambda ll: num(v, ll))}
+            'text': totes(clau, e=lambda ll: el_dia(data, ll), n=n, v=lambda ll: num(v, ll))}
 
 
 # ---------------------------------------------------------------- 2-3. MODIS
