@@ -339,7 +339,9 @@ def genera(idioma, dic, falten):
 _FONTS = None
 
 
-V_IDIOMA = '16'   # versió d'i18n/idioma.js: puja-la quan el canviïs
+# Versió d'i18n/idioma.js: un resum del contingut, com la dels diccionaris. Amb un número pujat a mà, dues branques hi van posar el
+# mateix el 26-12-2026 i qui ja havia vist el web es va quedar amb el fitxer vell
+V_IDIOMA = hashlib.md5(open(os.path.join(ARREL, 'i18n', 'idioma.js'), 'rb').read()).hexdigest()[:8]
 # Pàgines que porten a la capçalera només els textos que necessiten per arrencar (i18n/<idioma>-<pàgina>.js, ~5 KB comprimit
 # en lloc de ~50): al mòbil lent, el diccionari general endarreria més de mig segon el mapa de la crònica
 DIC_CURT = ('cronica.html',)
