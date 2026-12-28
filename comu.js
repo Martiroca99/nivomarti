@@ -3566,7 +3566,7 @@ document.addEventListener('click', function (e) {
     c.classList.add('mapa-gran');
     if (window.mapaDosDitsAplica) { window.mapaDosDitsAplica(m); }
     if (m.dragging && !m.dragging.enabled() && m.options.dragging !== false) { m.dragging.enable(); }
-    history.pushState({ mg: 1 }, '');
+    recorda('manual'); history.pushState({ mg: 1 }, ''); recorda('auto');   // «manual» es queda a l'entrada on es tornarà en tancar (vegeu aLloc)
     requestAnimationFrame(function () { m.invalidateSize({ animate: false }); if (enquadra) { enquadra(); } else { m.setView(centre, zoom, { animate: false }); } });
     var t = c.querySelector('.mg-tanca'); if (t) { t.focus({ preventScroll: true }); }
   }
@@ -3584,18 +3584,25 @@ document.addEventListener('click', function (e) {
     m.closePopup();
     if (window.mapaDosDitsAplica) { window.mapaDosDitsAplica(m); }
     m.invalidateSize({ animate: false }); if (enquadra) { enquadra(); } else { m.setView(centre, zoom, { animate: false }); }
-    window.scrollTo(0, scrollY0);
+    aY0();
     var b = c.querySelector('.mg-obre'); if (b) { b.focus({ preventScroll: true }); }
     if (!desHistorial && history.state && history.state.mg) { despres = typeof fet === 'function' ? fet : null; tornant = !despres; history.back(); }
     else if (typeof fet === 'function') { fet(); }
   }
   // Amb una adreça que porta #secció, en tornar enrere el navegador comença a desplaçar la pàgina fins a la secció (a poc a poc:
-  // scroll-behavior: smooth) i el mapa que es mirava quedava fora de la vista: es torna de cop on era
-  function aLloc() { window.scrollTo({ top: scrollY0, left: 0, behavior: 'instant' }); }
+  // scroll-behavior: smooth) i el mapa que es mirava quedava fora de la vista. Tornar-la on era no n'hi ha prou: el desplaçament
+  // ja en marxa encara la movia uns quants píxels. Amb «manual» no arrenca. Chrome ho mira després del popstate, i el popstate
+  // dels fulls (fullApp) hi torna a posar «auto»: per això es repeteix aquí i no es desfà fins al fotograma següent
+  function recorda(com) { try { history.scrollRestoration = com; } catch (e) {} }
+  function aY0() { window.scrollTo({ top: scrollY0, left: 0, behavior: 'instant' }); }
+  function aLloc(fet) {
+    recorda('manual'); aY0();
+    requestAnimationFrame(function () { aY0(); recorda('auto'); if (fet) { fet(); } });
+  }
   window.addEventListener('popstate', function () {
-    if (despres) { var f = despres; despres = null; aLloc(); requestAnimationFrame(function () { aLloc(); f(); }); return; }   // el desplaçament del navegador arrenca després del popstate
-    if (tornant) { tornant = false; aLloc(); requestAnimationFrame(aLloc); return; }
-    if (obert && !(history.state && history.state.mg) && !(history.state && history.state.fa)) { tanca(true); aLloc(); requestAnimationFrame(aLloc); }
+    if (despres) { var f = despres; despres = null; aLloc(f); return; }
+    if (tornant) { tornant = false; aLloc(); return; }
+    if (obert && !(history.state && history.state.mg) && !(history.state && history.state.fa)) { tanca(true); aLloc(); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && obert && !document.documentElement.classList.contains('fa-obert')) { tanca(); }

@@ -292,8 +292,9 @@ def gran(p, base, cap):
     """Mòbil: dibuixar amb el mapa a tota la pantalla, i les carreteres del topogràfic."""
     b, pg = obre(p, base, 390, 844, cap, 'no-preference')   # amb el desplaçament suau que té tothom: amb «reduir moviment» el salt no es veu
     # En tancar-lo, amb el botó o amb una acció (Analitza, o triar un lloc del mapa), la pàgina ha de ser on era. Cada cas, amb la
-    # pàgina acabada de carregar: el navegador només se'n va cap a #ruta el primer cop que es torna enrere
-    for acc in (True, False):
+    # pàgina acabada de carregar: el navegador només se'n va cap a #ruta el primer cop que es torna enrere. El tercer cop, sense que
+    # la pàgina es recol·loqui: el navegador no s'ha de moure ni un moment, perquè el que ja ha començat s'escapa d'uns quants píxels
+    for acc, sol in ((True, False), (False, False), (False, True)):
         pg.goto('about:blank')
         pg.goto(base + 'muntanya.html#ruta')
         pg.locator('#ruta-dibuixa').click()
@@ -303,6 +304,8 @@ def gran(p, base, cap):
         pg.locator('#ruta-mapa .mg-obre').click()
         pg.wait_for_selector('#ruta-mapa.mapa-gran .mg-tanca')
         pg.wait_for_timeout(500)
+        if sol:
+            pg.evaluate('() => { window.scrollTo = () => {}; }')
         if acc:
             pg.evaluate('() => { mapaGran.tanca(() => { window.FET = 1; }); }')
             pg.wait_for_function('() => window.FET', timeout=5000)
@@ -311,7 +314,7 @@ def gran(p, base, cap):
         pg.wait_for_timeout(1500)
         y1 = pg.evaluate('() => scrollY')
         if abs(y1 - y0) > 5:
-            cap('en tancar el mapa gran%s, la pàgina salta de %d a %d px' % (' amb una acció' if acc else '', y0, y1))
+            cap('en tancar el mapa gran%s, la pàgina salta de %d a %d px' % (' amb una acció' if acc else ' (el navegador se\'n va cap a #ruta)' if sol else '', y0, y1))
     pg.locator('#ruta-mapa .mg-obre').click()
     pg.wait_for_timeout(800)
     for x, y in ((150, 395), (190, 430), (190, 480)):
