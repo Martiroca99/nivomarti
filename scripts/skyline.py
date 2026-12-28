@@ -15,12 +15,14 @@ Escriu l'SVG (i les etiquetes dels cims, només a l'ordinador) dins de <header> 
 pàgines HTML del web en tots tres idiomes. Les fitxes de cims/ i estacions/ copien la capçalera
 de muntanya.html (scripts/llocs_pagines.py), així que també la reben.
 
-Ús:  python scripts/skyline.py
+Ús:  python scripts/skyline.py          (silueta i cel)
+     python scripts/skyline.py --cel    (només el guió de scripts/cel.js; la silueta no es toca)
 """
 import glob
 import json
 import os
 import re
+import sys
 
 import numpy as np
 from PIL import Image
@@ -346,7 +348,22 @@ def escriu(svg, etiquetes):
     return canviats
 
 
+def escriu_cel():
+    """Només el guió del cel (scripts/cel.js), amb la silueta que ja hi ha a cada pàgina: python3 scripts/skyline.py --cel"""
+    nou, n = cel_js(), 0
+    for p in sorted(glob.glob(os.path.join(ARREL, '**', '*.html'), recursive=True)):
+        s = open(p, encoding='utf-8').read()
+        r = re.sub(r'<script id="cel">.*?</script>', lambda m: nou, s, count=1, flags=re.S)
+        if r != s:
+            open(p, 'w', encoding='utf-8').write(r)
+            n += 1
+    return n
+
+
 def main():
+    if '--cel' in sys.argv:
+        print('cel: %d pàgines actualitzades' % escriu_cel())
+        return
     z, ix = carrega()
     svg, etiquetes = svg_i_etiquetes(z, ix)
     n = escriu(svg, etiquetes)

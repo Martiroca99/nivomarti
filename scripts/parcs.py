@@ -17,7 +17,7 @@ MÈTODE
      Si hi ha núvols, cada franja de 100 m fa servir el % nevat de la part vista de la franja; si no es veu més de la
      meitat del parc no es dona cap xifra (el mateix límit que les zones, MAX_TAPAT = 50).
      Si les zones de l'est porten una imatge més nova (actual['est'], scripts/est.py), els parcs que hi són sencers tenen també la
-     xifra d'aquell dia a «est», amb el mateix càlcul; la resta de camps són sempre de la imatge de tota l'àrea.
+     xifra d'aquell dia a «est», amb el mateix càlcul («tapat_est» si els núvols no els deixaven veure); la resta de camps són sempre de la imatge de tota l'àrea.
   3. Comparació: quantes temporades anteriors tenien més, menys o semblant neu al parc a la mateixa data. Els
      mapes setmanals recullen l'última observació clara de 14 dies, i la xifra d'ara és d'un sol dia: la comparació és
      orientativa. Una temporada compta com a «semblant» si la diferència és de 2 km² o menys, o del 10 % o menys de la
@@ -203,6 +203,8 @@ def main():
             nou = resum(i, f, suma_est[i], tria(est['data']))
             if nou.get('neu_km2') is not None:       # si els núvols el tapen, val més la xifra d'abans, amb la seva data
                 r['est'] = {'data': est['data'], **{k: nou.get(k) for k in {**r, **nou} if nou.get(k) != r.get(k)}}
+            else:
+                r['tapat_est'] = est['data']
         out.append(r)
     res = {'versio': VERSIO, 'data': data, 'm': act.get('m'), 'parcs': out,
            'dates_altres': {str(t): v[1][0] for t, v in sorted(triats.items())},

@@ -72,7 +72,7 @@ T = {
         'alpi': 'alpí', 'nordic': 'nòrdic',
         'altres_cims': 'Altres cims', 'altres_est': "Estacions d'esquí", 'mes_est': "Altres estacions d'esquí", 'els_cims': 'Cims', 'mapa_tot': 'Mapa de tots els llocs →',
         'llegir': 'Com llegir-ho',
-        'peu_dates': 'Les xifres d\'aquestes llistes són de la imatge {0}; a les zones de l\'est, de la {1}, més recent.', 'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el {0} ni el {1} de l\'ICGC, ni el teu criteri a la muntanya.', 'peu_bpa': 'butlletí de perill d\'allaus', 'peu_geo': 'Geoíndex d\'allaus',
+        'peu_dates': 'Les xifres d\'aquestes llistes són de la imatge {0}; les dels llocs de l\'est, de la {1}, si els núvols no els tapaven.', 'tapada': ' A la del {0}, més nova, els núvols ho tapaven gairebé tot.', 'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el {0} ni el {1} de l\'ICGC, ni el teu criteri a la muntanya.', 'peu_bpa': 'butlletí de perill d\'allaus', 'peu_geo': 'Geoíndex d\'allaus',
         'pct_neu': 'neu',
         'tip': '{0}: {1}\u00a0% nevat · habitual {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% nevat',
         'zoom_tot': '⤢ Tota la temporada', 'zoom_apropa': '⤡ Apropa a les dades',
@@ -130,7 +130,7 @@ T = {
         'alpi': 'alpino', 'nordic': 'nórdico',
         'altres_cims': 'Otras cumbres', 'altres_est': 'Estaciones de esquí', 'mes_est': 'Otras estaciones de esquí', 'els_cims': 'Cumbres', 'mapa_tot': 'Mapa de todos los lugares →',
         'llegir': 'Cómo leerlo',
-        'peu_dates': 'Las cifras de estas listas son de la imagen {0}; en las zonas del este, de la {1}, más reciente.', 'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al {0} ni al {1} del ICGC, ni a tu criterio en la montaña.', 'peu_bpa': 'boletín de peligro de aludes', 'peu_geo': 'Geoíndex de aludes',
+        'peu_dates': 'Las cifras de estas listas son de la imagen {0}; las de los lugares del este, de la {1}, si las nubes no los tapaban.', 'tapada': ' En la del {0}, más reciente, las nubes lo tapaban casi todo.', 'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al {0} ni al {1} del ICGC, ni a tu criterio en la montaña.', 'peu_bpa': 'boletín de peligro de aludes', 'peu_geo': 'Geoíndex de aludes',
         'pct_neu': 'nieve',
         'tip': '{0}: {1}\u00a0% nevado · habitual {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% nevado',
         'zoom_tot': '⤢ Toda la temporada', 'zoom_apropa': '⤡ Acercar a los datos',
@@ -188,7 +188,7 @@ T = {
         'alpi': 'alpine', 'nordic': 'cross-country',
         'altres_cims': 'Other peaks', 'altres_est': 'Ski resorts', 'mes_est': 'Other ski resorts', 'els_cims': 'Peaks', 'mapa_tot': 'Map of all places →',
         'llegir': 'How to read it',
-        'peu_dates': 'The figures in these lists are from the {0} image; in the eastern zones, from the {1} one, more recent.', 'peu': 'Data updated every day with the latest cloud-free Sentinel-2 image. This page does not replace the ICGC {0} or {1}, or your own judgement in the mountains.', 'peu_bpa': 'avalanche danger bulletin', 'peu_geo': 'avalanche Geoíndex',
+        'peu_dates': 'The figures in these lists are from the {0} image; those for places in the east, from the {1} one, unless clouds hid them.', 'tapada': ' In the newer one, from {0}, clouds hid nearly all of it.', 'peu': 'Data updated every day with the latest cloud-free Sentinel-2 image. This page does not replace the ICGC {0} or {1}, or your own judgement in the mountains.', 'peu_bpa': 'avalanche danger bulletin', 'peu_geo': 'avalanche Geoíndex',
         'pct_neu': 'snow',
         'tip': '{0}: {1}\u00a0% snow-covered · normal {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% snow-covered',
         'zoom_tot': '⤢ Whole season', 'zoom_apropa': '⤡ Zoom to data',
@@ -891,6 +891,11 @@ def peu_allaus(l, r):
     return dates + f(e(t['peu']), a % ('https://bpa.icgc.cat/?lg=' + l, e(t['peu_bpa'])), a % (GEOINDEX[l], e(t['peu_geo'])))
 
 
+def tapada(c, l):
+    """Estació o ruta que a la imatge nova era sota els núvols i surt amb la d'abans (llocs.py): es diu per què."""
+    return f(T[l]['tapada'], data_llarga(c['_tapada'], l)) if c.get('_tapada') else ''
+
+
 def anys_txt(h, l):
     if not h:
         return ''
@@ -1297,7 +1302,7 @@ def pagina_est(P, r, l, idd, c):
     fr = t['fr_est'][classe(pct)] if pct is not None else '–'
     of_min, of_max, of_km, of_n, of_web = OFICIAL.get(idd, (None, None, None, None, None))
     parte = ('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(of_web), e(t['parte']))) if of_web else e(t['parte'])
-    expl = [f(t['expl_est'], data_llarga(data, l)) + (f(t['clapes'], c['neu'], c['clapes']) if c['clapes'] else '') + (f(t['nuvol'], c['nuvol']) if c['nuvol'] >= 5 else ''), f(t['avis_est'], parte)]
+    expl = [f(t['expl_est'], data_llarga(data, l)) + (f(t['clapes'], c['neu'], c['clapes']) if c['clapes'] else '') + (f(t['nuvol'], c['nuvol']) if c['nuvol'] >= 5 else '') + tapada(c, l), f(t['avis_est'], parte)]
     if sp:
         fr = sp['fr']
         expl = [e(de_nom(sp['expl'], c['nom'], l).replace('{1}', data_llarga(data, l))), f(sp['avis'], parte)]
@@ -1650,7 +1655,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
         calca = t['calca_no'] if not cal else f(t[('calca0' if cal['d'] <= 100 else 'calca') + talls], nf(alt10(cal['alt']), l), km_txt(cal['d'], l), cal['nu_pct'])
     # Primer on es calcen els esquís (el que vol saber qui hi va); després com es calcula la xifra
     expl = [calca, f(t['expl'], data_llarga(data, l)) + (f(t['nuvol'], c['parts']['nuvol']) if c['parts']['nuvol'] >= 5 else '') +
-            (f(t['fora_d'], c['parts']['fora']) if c['parts']['fora'] >= 5 else '') + (f(t['apart_d'], c['apart']) if c.get('apart', 0) >= 1 else '')]
+            (f(t['fora_d'], c['parts']['fora']) if c['parts']['fora'] >= 5 else '') + (f(t['apart_d'], c['apart']) if c.get('apart', 0) >= 1 else '') + tapada(c, l)]
     # El nom del cim, el mateix que a la seva pàgina (l'OSM diu «Puigmal d'Err», «Pic de Maubermé»...)
     cim_nom = r['cims'][rt['cim_id']]['nom'] if rt.get('cim_id') in r['cims'] else rt['cim']
     puja = max(rt['puja'], c['cim_alt'] - c['alt_ini'])
@@ -1707,7 +1712,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
     dades = {'tipus': 'ruta', 'id': idd, 'nom': nom, 'pct': pct, 'data': data, 'lat': lat_c, 'lon': lon_c,
              'caixa': [[min(la_), min(lo_)], [max(la_), max(lo_)]],
              'm': [[m[1], m[2]] for m in ms], 'e': c['estat'], 'a': [round(m[3]) for m in ms], 'p': [round(m[4]) for m in ms], 'pas': [m[0] for m in ms],
-             'calca': dict(c['calca'], alt=alt10(c['calca']['alt'])) if c['calca'] else None, 'noms': dict({k: t[v] for k, v in NOM_CLASSE.items()}, dret=t['dret_p']), 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa'], **dades_gruix(r, c, l, 'ruta')}
+             'calca': dict(c['calca'], alt=alt10(c['calca']['alt'])) if c['calca'] else None, 'noms': dict({k: t[v] for k, v in NOM_CLASSE.items()}, dret=t['dret_p']), 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa'], **({'tapada': c['_tapada']} if c.get('_tapada') else {}), **dades_gruix(r, c, l, 'ruta')}
     return pagina(P, l, 'rutes', idd, f(t['title'], nom), f(text_gruix(c, l, 'desc_ruta', t['desc']), nom, data_llarga(data, l)), nom,
                   f(t['sub'], nf(c['alt_ini'], l), nf(c['cim_alt'], l), z), t['tec'], cos, ld, dades)
 
