@@ -78,6 +78,7 @@
     q.appendChild(el('span', 'pr-quan-et', L.imatge + ' · '));
     q.appendChild(el('b', '', ple('e-data')));
     cos.appendChild(q);
+    if (ple('e-est')) { cos.appendChild(el('p', 'pr-conf', ple('e-est'))); }   // zones amb una imatge més nova que la del total
     if (visible('e-vis') && $('e-vis').textContent.trim()) { var v = copia($('e-vis')); v.className = 'pr-conf'; cos.appendChild(v); }
     d.appendChild(cos);
     var m = document.querySelector('header svg.muntanyes');
@@ -91,15 +92,17 @@
     var zona = $('sel-zona') ? $('sel-zona').value : ZONA_TOTA, teZona = !!(m.zones || {})[zona];
     if (act.est && act.est.zones[zona]) { return null; }   // la xifra és d'una imatge més nova, de la qual no hi ha foto de la zona
     var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.v || m.data);
+    // La foto és sempre la de l'última imatge sencera; el peu del mapa de la portada, si l'est en té una de més nova, parla de dues
+    var quan = act.est ? ple('e-data-et') + ' · ' + ple('e-data') : ple('mapa-data') || ple('e-data') || m.data;
     var d = nova('pr-mapa', L.mapa);
     var fig = el('figure', 'pr-mapa-fig');
     var img = el('img');
-    img.alt = L.mapa + ' · ' + (ple('mapa-data') || m.data);
+    img.alt = L.mapa + ' · ' + quan;
     img.decoding = 'async';
     img.setAttribute('data-src', url);
     fig.appendChild(img);
     var peu = el('figcaption', 'pr-mapa-peu');
-    peu.appendChild(el('b', '', L.mapa + ' · ' + (ple('mapa-data') || ple('e-data'))));
+    peu.appendChild(el('b', '', L.mapa + ' · ' + quan));
     var ll = el('span', 'pr-llegenda');
     [['m-neu', L.neu], ['m-clapes', L.clapes], ['m-fora', teZona ? L.foraZ : L.fora]].forEach(function (x) {
       var s = el('span'); s.appendChild(el('i', x[0])); s.appendChild(document.createTextNode(x[1])); ll.appendChild(s);

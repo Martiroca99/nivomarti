@@ -44,9 +44,10 @@
         noGrauV: 'Sense grau', noGrau: 'llegeix la nota del butlletí', tot: 'tot el Pirineu català', resta: 'la resta, sense grau', restaMenys: 'la resta, més baix', restaMixt: 'la resta, més baix o sense grau', falta1: 'falten dades d\'1 zona', falten: 'falten dades de {0} zones', zonesN: '{0} de 7 zones',
         senseV: 'Sense nevades', iso: 'isoterma 0\u00a0°C per sobre de {0}\u00a0m', nevaV: 'Fins a {0}\u00a0cm', neva: 'de neu nova a {0}\u00a0m ({1})', cota: '; cota fins als {0}\u00a0m' },
       avis: 'Des de la imatge del {0} el gruix de neu ha pujat a <b>{1} de {2}</b> estacions XEMA: ara hi pot haver més neu que la que mostra el satèl·lit.',
+      avisResta: 'A les zones que encara tenen la imatge del {0} el gruix de neu ha pujat a <b>{1} de {2}</b> estacions XEMA: ara hi pot haver més neu que la que mostra el satèl·lit.',
       nadalAra: '<b>El Nadal vist per MODIS.</b> Per Nadal, des del 2000, la neu cobreix de mitjana el <b>{2}&nbsp;%</b> del Pirineu català; el {0} n\'hi havia al <b>{1}&nbsp;%</b>. L\'any amb més neu va ser el {3} ({4}&nbsp;%) i el que menys, el {5} ({6}&nbsp;%). MODIS hi veu amb menys detall i mesura diferent: aquests percentatges només es comparen entre ells, no amb els de Sentinel-2.',
       ah: { des: 'Des d\'ahir, ', i: ' i ', sep: '; ', del: function (t, n) { return (n === 1 || n === 11 ? 'de l\'' : 'del ') + t; },
-        img: 'hi ha una imatge nova del satèl·lit, {0}', mes: ', amb <b>{0}\u00a0km²</b> més de neu que la {1}', menys: ', amb <b>{0}\u00a0km²</b> menys de neu que la {1}', imgIgual: ', amb la mateixa neu que la {0}',
+        img: 'hi ha una imatge nova del satèl·lit, {0}', imgEst: 'hi ha una imatge nova del satèl·lit a les zones de l\'est, {0}', mes: ', amb <b>{0}\u00a0km²</b> més de neu que la {1}', menys: ', amb <b>{0}\u00a0km²</b> menys de neu que la {1}', imgIgual: ', amb la mateixa neu que la {0}',
         puja: 'el gruix de neu ha pujat {0}\u00a0cm o més a <b>{1} de les {2}</b> estacions comparables (fins a <b>+{3}\u00a0cm</b> a {4})', baixa: 'el gruix de neu ha baixat {0}\u00a0cm o més a <b>{1} de les {2}</b> estacions comparables (fins a <b>−{3}\u00a0cm</b> a {4})', iBaixa: ' i ha baixat a {0}', iPuja: ' i ha pujat a {0}',
         pujaN: 'el gruix de neu ha pujat {0}', baixaN: 'el gruix de neu ha baixat {0}', cmA: '<b>{0}\u00a0cm</b> a {1}',
         aPuja: 'el perill d\'allaus ha pujat a {0}', aBaixa: 'el perill d\'allaus ha baixat a {0}', aNou: 'el butlletí d\'allaus ja dona grau: {0}', gA: '<b>{0} ({1})</b> a {2}', gTot: '<b>{0} ({1})</b> a tot el Pirineu català', gZ: '<b>{0} ({1})</b>',
@@ -73,9 +74,10 @@
         noGrauV: 'Sin grado', noGrau: 'lee la nota del boletín', tot: 'todo el Pirineo catalán', resta: 'el resto, sin grado', restaMenys: 'el resto, más bajo', restaMixt: 'el resto, más bajo o sin grado', falta1: 'faltan datos de 1 zona', falten: 'faltan datos de {0} zonas', zonesN: '{0} de 7 zonas',
         senseV: 'Sin nevadas', iso: 'isoterma 0\u00a0°C por encima de {0}\u00a0m', nevaV: 'Hasta {0}\u00a0cm', neva: 'de nieve nueva a {0}\u00a0m ({1})', cota: '; cota hasta los {0}\u00a0m' },
       avis: 'Desde la imagen del {0} el espesor de nieve ha subido en <b>{1} de {2}</b> estaciones XEMA: ahora puede haber más nieve de la que muestra el satélite.',
+      avisResta: 'En las zonas que todavía tienen la imagen del {0} el espesor de nieve ha subido en <b>{1} de {2}</b> estaciones XEMA: ahora puede haber más nieve de la que muestra el satélite.',
       nadalAra: '<b>La Navidad vista por MODIS.</b> En Navidad, desde 2000, la nieve cubre de media el <b>{2}&nbsp;%</b> del Pirineo catalán; el {0} la había en el <b>{1}&nbsp;%</b>. El año con más nieve fue {3} ({4}&nbsp;%) y el que menos, {5} ({6}&nbsp;%). MODIS ve con menos detalle y mide de otra forma: estos porcentajes solo se comparan entre ellos, no con los de Sentinel-2.',
       ah: { des: 'Desde ayer, ', i: ' y ', sep: '; ', del: function (t) { return 'del ' + t; },
-        img: 'hay una imagen nueva del satélite, {0}', mes: ', con <b>{0}\u00a0km²</b> más de nieve que la {1}', menys: ', con <b>{0}\u00a0km²</b> menos de nieve que la {1}', imgIgual: ', con la misma nieve que la {0}',
+        img: 'hay una imagen nueva del satélite, {0}', imgEst: 'hay una imagen nueva del satélite en las zonas del este, {0}', mes: ', con <b>{0}\u00a0km²</b> más de nieve que la {1}', menys: ', con <b>{0}\u00a0km²</b> menos de nieve que la {1}', imgIgual: ', con la misma nieve que la {0}',
         puja: 'el espesor de nieve ha subido {0}\u00a0cm o más en <b>{1} de las {2}</b> estaciones comparables (hasta <b>+{3}\u00a0cm</b> en {4})', baixa: 'el espesor de nieve ha bajado {0}\u00a0cm o más en <b>{1} de las {2}</b> estaciones comparables (hasta <b>−{3}\u00a0cm</b> en {4})', iBaixa: ' y ha bajado en {0}', iPuja: ' y ha subido en {0}',
         pujaN: 'el espesor de nieve ha subido {0}', baixaN: 'el espesor de nieve ha bajado {0}', cmA: '<b>{0}\u00a0cm</b> en {1}',
         aPuja: 'el peligro de aludes ha subido a {0}', aBaixa: 'el peligro de aludes ha bajado a {0}', aNou: 'el boletín de aludes ya da grado: {0}', gA: '<b>{0} ({1})</b> en {2}', gTot: '<b>{0} ({1})</b> en todo el Pirineo catalán', gZ: '<b>{0} ({1})</b>',
@@ -102,9 +104,10 @@
         noGrauV: 'No level', noGrau: 'read the bulletin note', tot: 'whole Catalan Pyrenees', resta: 'no level elsewhere', restaMenys: 'lower elsewhere', restaMixt: 'lower or no level elsewhere', falta1: 'no data for 1 zone', falten: 'no data for {0} zones', zonesN: '{0} of 7 zones',
         senseV: 'No snowfall', iso: '0\u00a0°C isotherm above {0}\u00a0m', nevaV: 'Up to {0}\u00a0cm', neva: 'of new snow at {0}\u00a0m ({1})', cota: '; snow line down to {0}\u00a0m' },
       avis: 'Since the {0} image, snow depth has risen at <b>{1} of {2}</b> XEMA stations: there may now be more snow than the satellite shows.',
+      avisResta: 'In the zones that still have the {0} image, snow depth has risen at <b>{1} of {2}</b> XEMA stations: there may now be more snow than the satellite shows.',
       nadalAra: '<b>Christmas as seen by MODIS.</b> At Christmas since 2000, snow has covered on average <b>{2}&nbsp;%</b> of the Catalan Pyrenees; on {0} it covered <b>{1}&nbsp;%</b>. The snowiest year was {3} ({4}&nbsp;%) and the least snowy, {5} ({6}&nbsp;%). MODIS sees less detail and measures differently: compare these percentages only with each other, not with the Sentinel-2 ones.',
       ah: { des: 'Since yesterday, ', i: ' and ', sep: '; ', del: function (t) { return t; },
-        img: 'there is a new satellite image, from {0}', mes: ', with <b>{0}\u00a0km²</b> more snow than the one from {1}', menys: ', with <b>{0}\u00a0km²</b> less snow than the one from {1}', imgIgual: ', with the same snow as the one from {0}',
+        img: 'there is a new satellite image, from {0}', imgEst: 'there is a new satellite image of the eastern zones, from {0}', mes: ', with <b>{0}\u00a0km²</b> more snow than the one from {1}', menys: ', with <b>{0}\u00a0km²</b> less snow than the one from {1}', imgIgual: ', with the same snow as the one from {0}',
         puja: 'snow depth has risen by {0}\u00a0cm or more at <b>{1} of the {2}</b> comparable stations (by up to <b>{3}\u00a0cm</b> at {4})', baixa: 'snow depth has dropped by {0}\u00a0cm or more at <b>{1} of the {2}</b> comparable stations (by up to <b>{3}\u00a0cm</b> at {4})', iBaixa: ' and dropped at {0}', iPuja: ' and risen at {0}',
         pujaN: 'snow depth has risen by {0}', baixaN: 'snow depth has dropped by {0}', cmA: '<b>{0}\u00a0cm</b> at {1}',
         aPuja: 'avalanche danger has risen to {0}', aBaixa: 'avalanche danger has dropped to {0}', aNou: 'the avalanche bulletin now gives a level: {0}', gA: '<b>{0} ({1})</b> in {2}', gTot: '<b>{0} ({1})</b> across the Catalan Pyrenees', gZ: '<b>{0} ({1})</b>',
@@ -396,7 +399,15 @@
     else { t = f(L.igual, canvis.length); v = K.igualV; sub = f(K.igual, canvis.length); }
     tessel('rd-desde', v, sub, f(L.desde, quan, t) + '. ' + L.xema + '.');
     // Si des de la imatge ha nevat a la majoria d'estacions, la xifra del satèl·lit pot haver quedat curta: es diu, sense estimar res
-    if (up.length * 2 > canvis.length && med >= LLINDAR) { linia('rd-desfas', f(L.avis, quan, up.length, canvis.length)); }
+    // A tot el Pirineu, només amb les estacions de les zones que encara tenen aquella imatge: a l'est el mapa ja ensenya la nova
+    var est = zona === TOTA && a.est && a.est.zones;
+    if (est) {
+      if (!dades.zonesOk) { return; }
+      canvis = canvis.filter(function (c) { return c.zona && !est[c.zona]; }); up = canvis.filter(function (c) { return c.d >= LLINDAR; });
+      med = canvis.map(function (c) { return c.d; }).sort(function (p, q) { return p - q; })[Math.floor(canvis.length / 2)];
+      if (canvis.length < 3) { return; }
+    }
+    if (up.length * 2 > canvis.length && med >= LLINDAR) { linia('rd-desfas', f(est ? L.avisResta : L.avis, quan, up.length, canvis.length)); }
   }
 
   // ---------- 1c. Què ha canviat des d'ahir, en una frase ----------
@@ -432,11 +443,14 @@
   function llistaA(v, i) { return v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + i + v[v.length - 1]; }
   // Cada part torna {canvi: text o null, igual: text de «sense canvis» o null}; {} vol dir que no se sap
   function ahirImatge(A) {
-    var a = dades.actual, dies = window.diesDes ? window.diesDes(a.data) : null, c = window.canviImatge;
+    // La imatge que es mira és la de la zona triada; a tot el Pirineu, també la de les zones de l'est si en tenen una de més nova
+    var a = vista(dades.actual), e = zona === TOTA && a.est && a.est.data > a.data ? a.est : null;
+    var dies = window.diesDes ? window.diesDes((e || a).data) : null, c = window.canviImatge;
     if (dies > 2) { return { igual: A.rImg }; }
     // De fa dos dies: es va poder publicar ahir o abans-d'ahir. Amb la zona tapada pels núvols no es compara
-    if (dies == null || dies === 2 || !c || c.zona !== zona || c.tapada) { return {}; }
     var data = function (iso) { var d = new Date(iso + 'T12:00:00'); return A.del(d.getDate() + ' ' + L.mesos[d.getMonth()], d.getDate()); };
+    if (e && dies != null && dies < 2) { return { canvi: f(A.imgEst, data(e.data)) }; }
+    if (dies == null || dies === 2 || !c || c.zona !== zona || c.tapada) { return {}; }
     var t = f(A.img, data(a.data));
     if (c.data) { t += Math.round(Math.abs(c.km)) ? f(c.km > 0 ? A.mes : A.menys, nf(Math.abs(c.km)), data(c.data)) : f(A.imgIgual, data(c.data)); }
     return { canvi: t };
@@ -614,7 +628,9 @@
       var ss = window.speechSynthesis;
       if (ss.speaking) { ss.cancel(); b.textContent = L.escoltaT; b.setAttribute('data-b', 'escolta'); return; }
       var text = [].map.call(document.querySelectorAll('#resposta-dia #rd-cota[data-veu], #resposta-dia .rd-k:not([hidden]):not(.esq-k), #resposta-dia .rd-l:not([hidden]) .rd-t, #rd-record:not([hidden]) .rd-t'), function (el) {
-        if (el.hasAttribute('data-veu')) { return el.getAttribute('data-veu'); }
+        // La cota de tot el Pirineu acaba amb la data de la imatge: si a l'est n'hi ha una de més nova, també es llegeix
+        var nota = el.id === 'rd-cota' && zona === TOTA && window.notaEst ? window.notaEst(dades.actual) : null;
+        if (el.hasAttribute('data-veu')) { return el.getAttribute('data-veu') + (nota ? ' ' + nota.frase : ''); }
         var c = el.cloneNode(true);
         [].forEach.call(c.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
         return c.textContent.replace(/\s+/g, ' ').trim();
@@ -648,7 +664,7 @@
       // Insígnia animada i barra contra el rècord anterior (records.js, només es baixa quan hi ha rècord)
       var s = document.createElement('script');
       s.src = 'records.js?v=4'; s.async = true;
-      s.onload = function () { if (window.recordsViu) { window.recordsViu($('rd-record'), v.slice(0, 2)); } };
+      s.onload = function () { if (window.recordsViu) { window.recordsViu($('rd-record'), v.slice(0, 2), window.notaEst && window.notaEst(a) ? new Date(a.data + 'T12:00:00').getDate() + ' ' + mesCurt(new Date(a.data + 'T12:00:00')) : ''); } };
       document.head.appendChild(s);
     }).catch(function () {});
   }

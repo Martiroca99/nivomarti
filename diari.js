@@ -29,10 +29,16 @@
     Promise.all([json('dades/modis_diari.json'), json('dades/zones.geojson'), json('dades/actual.json').catch(function () { return null; })]).then(function (r) {
       D = r[0]; zones = r[1];
       if (!D.dies || !D.dies.length) { throw new Error('sense dies'); }
-      $('dd-s2').textContent = r[2] && r[2].data ? dataCat(r[2].data) : '–';
+      // La data de la imatge de la zona triada; amb tot el Pirineu, la del total i, si l'est en té una de més nova, també la seva
+      var quinS2 = function () {
+        var a = r[2], z = zonaTriada(), n = a && z === TOT && window.notaEst ? window.notaEst(a) : null;
+        $('dd-s2').textContent = a && a.data ? dataCat(window.vistaZona ? window.vistaZona(a, z).data : a.data) : '–';
+        $('dd-est').textContent = n ? '; ' + n.curta : '';
+      };
+      quinS2();
       esperaLeaflet(function () { creaMapa(); fesDies(); tria(D.dies.length - 1); });
       var sel = $('sel-zona');
-      if (sel) { sel.addEventListener('change', function () { if (mapa) { gz.setStyle(estilZona); enquadra(); } }); }
+      if (sel) { sel.addEventListener('change', function () { quinS2(); if (mapa) { gz.setStyle(estilZona); enquadra(); } }); }
     }).catch(function (e) {
       if (window.console) { console.warn('diari', e); }
       $('dd-foto').innerHTML = '<p class="carregant">Ara mateix no es poden carregar les imatges diàries de VIIRS.</p>';
