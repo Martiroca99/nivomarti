@@ -22,8 +22,8 @@ MÈTODE
      GLO-30 al centre del píxel. El terreny pla (< 4°) només compta a «total».
   4. S'exclou el bosc dens (recobriment >= 60 %, dades/bosc/): sota els arbres el satèl·lit perd neu i les tirades hi
      surten tallades. «amb_bosc» desa la mediana incloent-l'hi, per poder-ho comparar.
-  5. Valor d'una temporada = mediana dels píxels (la meitat del terreny passa d'aquests dies). Típic = mediana de les
-     temporades; mínim i màxim = la temporada més curta i la més llarga. Calen >= 1 km² i >= 5 temporades.
+  5. Valor d'una temporada = mediana dels píxels, en setmanes senceres (la meitat del terreny arriba a aquests dies).
+     Típic = mediana de les temporades; mínim i màxim = la temporada més curta i la més llarga. Calen >= 1 km² i >= 5 temporades.
      «obert» = nombre de temporades en què la tirada de la mediana arriba a l'últim mapa (finals de maig): llavors la neu
      hi dura més del que es pot mesurar i el valor és un mínim. Al web, «o més» si passa en la meitat o més.
   6. Validació: a cada estació XEMA, la tirada més llarga al píxel i la tirada més llarga amb >= 5 cm de gruix els dies
@@ -122,6 +122,12 @@ def tirada(st):
         mx = np.where(m, ara, mx)
         fi[m] = i
     return mx, fi
+
+
+def mediana(setmanes):
+    """Mediana en setmanes senceres. Amb un nombre parell de píxels i dues setmanes diferents al mig, la més curta:
+    la mitjana de totes dues (np.median) donaria mitja setmana, que els mapes setmanals no poden dir."""
+    return np.percentile(setmanes, 50, method='lower')
 
 
 def omple_sola(st):
@@ -223,7 +229,7 @@ def main():
             if area[k].sum() < KM2_MIN:
                 anys.append(None)
                 continue
-            med = float(np.median(mx[k]))
+            med = float(mediana(mx[k]))
             anys.append(int(round(med * 7)))
             obert += bool(med > 0 and fi[k & (mx >= med)].mean() >= 0.5)
         v = [x for x in anys if x is not None]

@@ -896,7 +896,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Per a cada píxel i temporada, la tirada més llarga de setmanes seguides amb neu, amb els mapes setmanals del timelapse. Surt a <a href="muntanya.html#fusio">«Quan es fondrà la neu?»</a>, per zona, altitud i orientació.</p>
   <ul>
     <li><b>Què talla una tirada:</b> dues setmanes seguides o més sense neu. Una sola setmana sense neu entre dues amb neu no la talla: a les estacions de la XEMA, en 29 de 56 casos hi havia 5&nbsp;cm o més i era un error de detecció. Tampoc un forat de núvols de dues setmanes o menys.</li>
-    <li><b>Què és la xifra:</b> la mediana dels píxels de cada franja de 200&nbsp;m i orientació (relleu de 30&nbsp;m), i després la mediana de les 9 temporades. Cal 1&nbsp;km² de terreny i 5 temporades com a mínim.</li>
+    <li><b>Què és la xifra:</b> la mediana dels píxels de cada franja de 200&nbsp;m i orientació (relleu de 30&nbsp;m), en setmanes senceres, i després la mediana de les 9 temporades. Cal 1&nbsp;km² de terreny i 5 temporades com a mínim.</li>
     <li><b>Bosc dens:</b> no hi compta, perquè sota els arbres el satèl·lit perd neu i les tirades hi sortirien més curtes. Entre 1.800 i 2.000&nbsp;m, comptant-l'hi, l'obaga passaria de 77 a 49 dies.</li>
     <li><b>Validació:</b> a 15 estacions (86 hiverns), el satèl·lit en compta 7 dies més de mitjana, amb un error mitjà de 44 dies i r = 0,48. Les diferències grans són en punts concrets: a Malniu el satèl·lit en compta molts menys que l'estació, i a Ulldeter i Núria, molts més.</li>
     <li><b>Limitacions:</b> la resolució és setmanal, no hi ha mapes de juny a octubre i 9 temporades no són una climatologia. Mètode complet: <code>scripts/persistencia.py</code>.</li>

@@ -3,6 +3,35 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2026-12-28",
+   "tipus": "metode",
+   "titol": {
+    "ca": "Dies seguits amb neu a la Ribagorçana - Vall Fosca",
+    "es": "Días seguidos con nieve en la Ribagorçana - Vall Fosca",
+    "en": "Days in a row with snow in Ribagorçana - Vall Fosca"
+   },
+   "abans": {
+    "ca": "Cara nord, de 2.400 a 2.600 m: 186 dies com a màxim. Cara sud, de 1.600 a 1.800 m: 10 dies com a mínim.",
+    "es": "Cara norte, de 2.400 a 2.600 m: 186 días como máximo. Cara sur, de 1.600 a 1.800 m: 10 días como mínimo.",
+    "en": "North face, 2,400 to 2,600 m: 186 days at most. South face, 1,600 to 1,800 m: 10 days at least."
+   },
+   "ara": {
+    "ca": "182 dies com a màxim i 7 com a mínim.",
+    "es": "182 días como máximo y 7 como mínimo.",
+    "en": "182 days at most and 7 at least."
+   },
+   "motiu": {
+    "ca": "Els mapes són setmanals, però de vegades el càlcul donava mitja setmana. Ara sempre dona setmanes senceres.",
+    "es": "Los mapas son semanales, pero a veces el cálculo daba media semana. Ahora siempre da semanas enteras.",
+    "en": "The maps are weekly, but the calculation sometimes gave half a week. It now always gives whole weeks."
+   },
+   "abast": {
+    "ca": "«Quants dies seguits dura la neu», a la pàgina A la muntanya, on es veu el màxim; el mínim només surt al fitxer de dades. No canvia cap valor típic.",
+    "es": "«Cuántos días seguidos dura la nieve», en la página En la montaña, donde se ve el máximo; el mínimo solo sale en el archivo de datos. No cambia ningún valor típico.",
+    "en": "“How many days in a row snow lasts”, on the In the mountains page, which shows the maximum; the minimum is only in the data file. No typical value changes."
+   }
+  },
+  {
    "data": "2026-12-25",
    "tipus": "error",
    "titol": {

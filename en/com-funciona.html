@@ -900,7 +900,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>For each pixel and season, the longest run of consecutive snowy weeks in the weekly timelapse maps. Shown in <a href="en/muntanya.html#fusio">“When will the snow melt?”</a>, by zone, altitude and aspect.</p>
   <ul>
     <li><b>What breaks a run:</b> two or more consecutive snow-free weeks. A single snow-free week between two snowy ones does not: at the XEMA stations, in 29 of 56 cases there were 5&nbsp;cm or more, so it was a detection error. Nor does a cloud gap of two weeks or less.</li>
-    <li><b>What the figure is:</b> the median of the pixels in each 200&nbsp;m band and aspect (30&nbsp;m terrain model), then the median of the 9 seasons. At least 1&nbsp;km² of ground and 5 seasons are required.</li>
+    <li><b>What the figure is:</b> the median of the pixels in each 200&nbsp;m band and aspect (30&nbsp;m terrain model), in whole weeks, then the median of the 9 seasons. At least 1&nbsp;km² of ground and 5 seasons are required.</li>
     <li><b>Dense forest:</b> left out, because the satellite misses snow under trees and the runs would look shorter. Between 1,800 and 2,000&nbsp;m, including it would take north-facing slopes from 77 to 49 days.</li>
     <li><b>Validation:</b> at 15 stations (86 winters), the satellite counts 7 more days on average, with a mean error of 44 days and r = 0.48. The large differences are at particular spots: at Malniu the satellite counts far fewer days than the station, and at Ulldeter and Núria, far more.</li>
     <li><b>Limitations:</b> the resolution is weekly, there are no maps from June to October, and 9 seasons are not a climatology. Full method: <code>scripts/persistencia.py</code>.</li>
