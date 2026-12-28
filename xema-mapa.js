@@ -419,8 +419,60 @@
     setTimeout(tria, 1600);
     return g;
   }
+  // ---------- Teclat ----------
+  // Totes les marques d'un mapa són una sola parada del tabulador (n'hi ha més de quaranta): amb les fletxes es passa a la més
+  // propera cap a aquell costat, amb Retorn se n'obre la fitxa i amb Escapada es tanca. La parada és l'última on s'ha estat o, si no es veu, la més cèntrica.
+  var FLETXES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  function marques(mapa) {
+    var r = [];
+    mapa.eachLayer(function (m) { var el = m.codi && m.getElement && m.getElement(); if (el && el.style.display !== 'none') { r.push({ m: m, el: el, p: onEs(mapa, m) }); } });
+    return r;
+  }
+  // La marca més propera a p dins del quadrant de la direcció d (els de més enllà de 45° són d'una altra fletxa); null si no n'hi ha
+  function seguent(p, d, llista) {
+    var millor = null, dist = Infinity;
+    llista.forEach(function (o) {
+      var x = o.p.x - p.x, y = o.p.y - p.y, endavant = x * d[0] + y * d[1], costat = Math.abs(x * d[1]) + Math.abs(y * d[0]);
+      if (endavant <= 0 || costat > endavant) { return; }
+      if (endavant + costat < dist) { dist = endavant + costat; millor = o; }
+    });
+    return millor;
+  }
+  function unaParada(mapa) {
+    if (mapa.xmParada) { return mapa.xmParada; }
+    var codi = null, cont = mapa.getContainer(), espera = null;
+    function posa() {
+      espera = null;
+      var mida = mapa.getSize(), tots = marques(mapa), es = null, dist = Infinity;
+      tots.forEach(function (o) { if (o.el === document.activeElement) { codi = o.m.codi; } });
+      tots.forEach(function (o) {
+        var dins = o.p.x >= 0 && o.p.y >= 0 && o.p.x <= mida.x && o.p.y <= mida.y;
+        var n = (dins ? 0 : 1e6) + (o.m.codi === codi ? 0 : 1 + Math.hypot(o.p.x - mida.x / 2, o.p.y - mida.y / 2));
+        if (n < dist) { dist = n; es = o; }
+      });
+      mapa.eachLayer(function (m) { var el = m.codi && m.getElement && m.getElement(); if (el) { el.tabIndex = es && el === es.el ? 0 : -1; } });
+    }
+    // Després de les tries d'Andorra i dels punts amb una lectura al dia (30 ms), que amaguen marques
+    function aviat() { if (!espera) { espera = setTimeout(posa, 60); } }
+    mapa.on('estacions moveend overlayadd overlayremove', aviat);
+    setTimeout(aviat, 1650);
+    cont.addEventListener('focusin', function (ev) { if (ev.target.classList.contains('xm-marca')) { aviat(); } });
+    cont.addEventListener('keydown', function (ev) {
+      var ob = ev.key === 'Escape' && marques(mapa).filter(function (o) { return o.m.isPopupOpen(); })[0];
+      if (ob) { ev.stopPropagation(); mapa.closePopup(); ob.el.focus({ preventScroll: true }); return; }   // es tanca la fitxa i es torna a la marca
+      var d = FLETXES[ev.key];
+      if (!d || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || !ev.target.classList.contains('xm-marca')) { return; }
+      ev.preventDefault();   // ni la pàgina ni el mapa es mouen amb la mateixa tecla
+      ev.stopPropagation();
+      var tots = marques(mapa), ara = tots.filter(function (o) { return o.el === ev.target; })[0], o = ara && seguent(ara.p, d, tots);
+      if (o) { o.el.focus({ preventScroll: true }); }   // si és fora, Leaflet hi mou el mapa
+    });
+    mapa.xmParada = { posa: posa };
+    return mapa.xmParada;
+  }
   function crea(mapa, ctrl, op, carrega, nom, mostraCls) {
     op = op || {};
+    unaParada(mapa);
     var g = L.layerGroup(), estat = 'res', mobil = window.matchMedia('(max-width: 600px)').matches;
     var etiqueta = '<span class="xm-etiq"><i class="' + (mostraCls || 'xm-mostra') + '" aria-hidden="true"></i>' + nom + '</span>';
     var darrera = null;
@@ -428,6 +480,8 @@
     function pinta(llista) {
       darrera = llista;
       if (antigues) { llista = antigues.filter(function (e) { return carrega !== carregaVeines && e.alt >= ALT_MIN && !!e.andorra === (carrega === carregaAndorra); }); }
+      var focus = null;   // redibuixar les marques no ha de fer perdre el lloc a qui hi va amb el teclat
+      g.eachLayer(function (m) { if (m.getElement() && m.getElement() === document.activeElement) { focus = m.codi; } });
       g.clearLayers();
       llista.forEach(function (e) {
         if (mode !== 'total' && valor24(e) == null) { return; }
@@ -435,6 +489,7 @@
         m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
         m.alt = e.alt; m.codi = e.codi; m.manual = e.manual; m.font = e.veina;
         g.addLayer(m);
+        if (m.codi === focus && m.getElement()) { m.getElement().focus({ preventScroll: true }); }
       });
       cita(llista);
       mapa.fire('estacions');
@@ -485,5 +540,5 @@
 
   function passat(llista) { if (llista !== antigues) { antigues = llista && llista.slice().sort(function (a, b) { return a.alt - b.alt; }); capes.forEach(function (f) { f(); }); } }
 
-  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, capaVeines: capaVeines, carrega: carrega, carregaAndorra: carregaAndorra, carregaVeines: carregaVeines, aparta: aparta, fitxa: fitxa, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
+  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, capaVeines: capaVeines, carrega: carrega, carregaAndorra: carregaAndorra, carregaVeines: carregaVeines, aparta: aparta, seguent: seguent, fitxa: fitxa, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
 })();

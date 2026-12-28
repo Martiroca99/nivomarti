@@ -27,7 +27,6 @@ ARREL = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=T
 SOL = 'Al dia amb main'      # fusió feta sense que ningú toqui res: .github/scripts/ja_provat.py la reconeix per aquest text
 GENERATS = re.compile(r'^((es|en)/[^/]+\.html|(es|en)/(andorra|arago|luchon-navarra|catalunya-nord-arieja)/.*|i18n/(es|en)(-\w+)?\.js|estil\.min\.css|(andorra|arago|luchon-navarra|catalunya-nord-arieja)/index\.html)$')
 REF = re.compile(r'((?<![\w./-])[\w./-]+\.(?:js|mjs|css)\?v=)([0-9A-Za-z]+(?:\.[0-9]+)*)')
-V_IDIOMA = re.compile(r"(\bV_IDIOMA = ')([0-9]+)")
 CODI = ('*.html', '*.js', '*.mjs', '*.py', ':!.github', ':!vendor', ':!docs')
 
 
@@ -50,13 +49,10 @@ def recurs(ref):
 def versions(rev):
     """{fitxer: número ?v= més alt} d'un commit."""
     v = {}
-    for l in git('grep', '-hE', r'\.(js|mjs|css)\?v=[0-9]|V_IDIOMA = ', rev, '--', *CODI, be=False).stdout.decode('utf-8', 'replace').splitlines():
+    for l in git('grep', '-hE', r'\.(js|mjs|css)\?v=[0-9]', rev, '--', *CODI, be=False).stdout.decode('utf-8', 'replace').splitlines():
         for ref, n in REF.findall(l):
             if n.isdigit():
                 v[recurs(ref)] = max(int(n), v.get(recurs(ref), 0))
-        m = V_IDIOMA.search(l)
-        if m:
-            v['i18n/idioma.js'] = max(int(m.group(2)), v.get('i18n/idioma.js', 0))
     return v
 
 
@@ -71,8 +67,7 @@ def posa_versions(s, finals):
     def rep(m):
         n = finals.get(recurs(m.group(1)))
         return m.group(1) + (str(n) if n and m.group(2).isdigit() else m.group(2))
-    s = REF.sub(rep, s)
-    return V_IDIOMA.sub(lambda m: m.group(1) + str(finals.get('i18n/idioma.js', m.group(2))), s)
+    return REF.sub(rep, s)
 
 
 def ajunta_claus(b, o, t):
@@ -93,7 +88,7 @@ def ajunta_text(b, o, t):
     seves = {}
     for s in (o, t):          # els que no són números (resums del contingut) els refan els generadors: de moment, els de main
         seves.update({r: v for r, v in REF.findall(s)})
-    neutre = lambda s: V_IDIOMA.sub(r'\g<1>0', REF.sub(r'\g<1>@', s))
+    neutre = lambda s: REF.sub(r'\g<1>@', s)
     with tempfile.TemporaryDirectory() as d:
         noms = []
         for n, s in zip('obt', (o, b, t)):

@@ -15,6 +15,9 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - la pantalla d'entrada surt a la primera visita del dia i no a la segona;
   - un enllaç a una nevada d'un altre hivern l'obre encara que les seves dades arribin després de la crònica (24-12-2026: la crònica
     esborrava l'enllaç de l'adreça i no s'obria);
+  - «Abans i ara» hi cap al mòbil amb qualsevol zona triada (24-12-2026: amb el Cadí feia 505 px en una pantalla de 390);
+  - un enllaç directe a una secció la deixa a la vista també a l'ordinador, encara que els blocs de sobre creixin després;
+  - amb el teclat, les estacions del mapa són una sola parada, i s'hi va amb les fletxes, Retorn i Escapada;
   - el butlletí imprès no tapa el peu de cap full, ni amb la setmana amb més text (28-12-2026: una setmana de núvols, el text hi passava per sobre).
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
@@ -411,6 +414,74 @@ def butlleti_ple(br, B, ok):
     ctx.close()
 
 
+def comparador_mobil(br, B, ok):
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    p = ctx.new_page()
+    p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+    p.goto(B + 'index.html')
+    p.wait_for_function("() => document.querySelectorAll('#sel-zona option').length > 6")
+    p.evaluate("() => document.getElementById('comparador-neu').scrollIntoView({ block: 'center' })")
+    p.wait_for_function("() => document.querySelector('#comparador-neu img')?.getAttribute('src')")
+    for zona in p.eval_on_selector_all('#sel-zona option', 'o => o.map(x => x.value)'):
+        p.select_option('#sel-zona', zona)
+        p.wait_for_timeout(400)
+        r = p.evaluate("() => { const r = document.getElementById('comparador-neu').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.width)]; }")
+        ok(r[2] > 250 and r[0] >= 0 and r[1] <= 390, 'mòbil, «Abans i ara» amb «%s»: hi cap' % zona, r)
+    ctx.close()
+
+
+def enllac_seccio(br, B, ok):
+    ctx = br.new_context(viewport={'width': 1440, 'height': 900}, service_workers='block')
+    for url in ('index.html#visor', 'index.html#observacio', 'cronica.html#nevades', 'com-funciona.html#glossari'):
+        p = ctx.new_page()
+        p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+        p.goto(B + url)
+        p.wait_for_timeout(5000)      # els blocs de sobre ja s'han omplert i la pàgina s'ha recol·locat
+        dalt = p.evaluate("id => Math.round(document.getElementById(id).getBoundingClientRect().top)", url.split('#')[1])
+        ok(20 <= dalt <= 200, 'ordinador, enllaç a %s: la secció queda a dalt de la pantalla' % url, dalt)
+        p.close()
+    ctx.close()
+
+
+# Cinc estacions en creu (la del mig, més a prop del centre del mapa), i un parell més a la vora
+CREU = {'Z1': ('Mig', 42.50, 1.20), 'Z2': ('Oest', 42.50, 0.90), 'Z3': ('Est', 42.50, 1.50), 'Z5': ('Nord', 42.70, 1.20), 'Z6': ('Sud', 42.30, 1.20)}
+
+
+def teclat_mapa(br, B, ok):
+    ara = dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None)
+    lectures = [{'codi_estacio': c, 'valor_lectura': '20', 'data_lectura': (ara - dt.timedelta(minutes=30 * i)).isoformat() + '.000', 'codi_estat': 'T'}
+                for c in CREU for i in range(100, 0, -1)]
+    estacions = [{'codi_estacio': c, 'nom_estacio': n, 'altitud': '2200', 'latitud': str(la), 'longitud': str(lo)} for c, (n, la, lo) in CREU.items()]
+
+    def xema(r):
+        u = r.request.url
+        r.fulfill(json=estacions if 'yqwd-vj5e' in u else lectures if 'codi_estat' in u and 'codi_variable%3D' in u else [])
+    ctx = br.new_context(viewport={'width': 1440, 'height': 900}, service_workers='block')
+    p = ctx.new_page()
+    p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+    p.route('https://analisi.transparenciacatalunya.cat/**', xema)
+    p.goto(B + 'index.html')
+    p.wait_for_selector('.xm-marca', state='attached', timeout=20000)
+    p.wait_for_timeout(2500)
+    # Els noms surten al títol de la marca («Mig · 20 cm»). DG i Z9, que sempre hi han de sortir, no hi són perquè la llista d'estacions no les porta
+    parades = "() => [...document.querySelectorAll('.xm-marca')].filter(e => e.tabIndex === 0).map(e => e.title.split(' ')[0])"
+    actiu = "() => (document.activeElement.title || '').split(' ')[0]"
+    ok(p.locator('.xm-marca').count() == 5 and len(p.evaluate(parades)) == 1, 'mapa amb teclat: les estacions són una sola parada', p.evaluate(parades))
+    p.evaluate("() => [...document.querySelectorAll('.xm-marca')].find(e => e.title.startsWith('Mig')).focus()")
+    y = p.evaluate('scrollY')
+    for tecla, on in (('ArrowRight', 'Est'), ('ArrowRight', 'Est'), ('ArrowLeft', 'Mig'), ('ArrowUp', 'Nord'), ('ArrowDown', 'Mig'), ('ArrowDown', 'Sud')):
+        p.keyboard.press(tecla)
+        p.wait_for_timeout(400)
+        ok(p.evaluate(actiu) == on, 'mapa amb teclat: %s porta a «%s»' % (tecla, on), p.evaluate(actiu))
+    ok(p.evaluate(parades) == ['Sud'] and abs(p.evaluate('scrollY') - y) < 2, 'mapa amb teclat: la parada és on s\'ha arribat i la pàgina no es mou', p.evaluate(parades))
+    p.keyboard.press('Enter')
+    p.wait_for_selector('.xm-pop', timeout=5000)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(600)
+    ok(p.locator('.xm-pop').count() == 0 and p.evaluate(actiu) == 'Sud', 'mapa amb teclat: Escapada tanca la fitxa i torna a l\'estació', p.evaluate(actiu))
+    ctx.close()
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -430,7 +501,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, butlleti_ple)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 
