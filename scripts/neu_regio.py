@@ -265,6 +265,13 @@ def classes_dia(data, mida):
     return neu_punt.classes_png(os.path.join(D_DIES, data + '.png'), mida)
 
 
+def primer_dia_classes(avui, ultima):
+    """Des de quin dia es guarden les classes (D_DIES): els últims DIES_CLASSES dies i sempre la finestra de l'última imatge, encara
+    que faci setmanes que no n'arriba cap de clara (28-XII-2026: l'Aragó perdia el 5-XII i prova_regions.py aturava el robot)."""
+    return min((dt.date.fromisoformat(avui) - dt.timedelta(DIES_CLASSES)).isoformat(),
+               (dt.date.fromisoformat(ultima) - dt.timedelta(FINESTRA - 1)).isoformat())
+
+
 def fotogrames(any_, avui, zona, area, idx, serie):
     """Un fotograma per diumenge (com scripts/timelapse_neu.py): l'última observació clara de cada píxel en 14 dies.
     serie: tots els dies calculats. D_DIES només guarda els recents: si a una setmana ja feta li falta algun dia, no es refà,
@@ -408,7 +415,7 @@ def acaba(fets, perfils, fins, fora_ara, c, avui, anys, refes_mapes):
     posa_versio(a['mapa'])
     web.desa(F_ACTUAL, a)
     desa_avui(actual, [fets[d] for d in sorted(fets)])
-    limit = (dt.date.fromisoformat(avui) - dt.timedelta(DIES_CLASSES)).isoformat()
+    limit = primer_dia_classes(avui, max(fets))
     for f in os.listdir(D_DIES):
         if f[:10] < limit:
             os.remove(os.path.join(D_DIES, f))

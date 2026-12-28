@@ -41,7 +41,9 @@
     @media (max-width: 600px) { .cr-records.reserva:empty { min-height: calc(6 * 1.5em + 1.1rem); } }
     /* El dia, a la dreta: a l'esquerra tapava l'Aran, on hi ha més neu */
     .cr-film-dia { left: auto; right: 10px; } @media (max-width: 600px) { .cr-film-dia { right: 6px; } }
-    @media (max-width: 350px) { .cr-film-dia { font-size: .74rem; padding: 3px 8px; white-space: nowrap; } .cr-film-dia small { font-size: .68rem; } }
+    /* Al mòbil, amb la lletra del web (estreta i igual a tot arreu): amb la del sistema, segons el mòbil, també tapava l'Aran */
+    @media (max-width: 600px) { .cr-film-dia { font-family: var(--lletra-t); } }
+    @media (max-width: 374px) { .cr-film-dia { font-size: .74rem; padding: 3px 8px; white-space: nowrap; } .cr-film-dia small { font-size: .68rem; } }
     #cr-correccio { margin: 1rem 0 0; font-size: .86rem; line-height: 1.5; color: var(--suau); }
     #cr-arxiu .cr-arxiu-data { white-space: nowrap; } @media (min-width: 601px) { #cr-arxiu .cr-arxiu-data { min-width: 13rem; } }
     .cr-st-obre { display: none; }
@@ -591,10 +593,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main>
   <article class="cr-article" id="cronica" aria-live="polite">
-    <p class="cr-data" id="cr-data" data-dia="2026-12-21"><span translate="no">Semana del 21 de diciembre de 2026</span></p>
-    <h2 class="cr-titol" id="cr-titol" translate="no">La nieve retrocede: −234 km²</h2>
+    <p class="cr-data" id="cr-data" data-dia="2026-12-28"><span translate="no">Semana del 28 de diciembre de 2026</span></p>
+    <h2 class="cr-titol" id="cr-titol" translate="no">Semana sin imágenes nuevas del satélite</h2>
     <button type="button" id="cr-st-obre" class="m-comparteix cr-st-obre" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5 L15.5 12 L10 15.5 Z" fill="currentColor"/></svg><span>Mírala en stories</span></button>
-    <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/img_2026-12-15.png" alt="" decoding="async"><span class="cr-film-dia vell">lun 21 dic <small>· sin imagen nueva</small></span><span class="cr-film-font">Imagen Sentinel-2 · 15 dic</span><span class="cr-film-ll"><i></i>Nieve</span></div><div class="cr-film-reserva"></div></figure>
+    <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/img_2026-12-15.png" alt="" decoding="async"><span class="cr-film-dia vell">lun 28 dic <small>· sin imagen nueva</small></span><span class="cr-film-font">Imagen Sentinel-2 · 15 dic</span><span class="cr-film-ll"><i></i>Nieve</span></div><div class="cr-film-reserva"></div></figure>
     <div class="cr-rec-lloc" id="cr-rec-lloc"><p class="cr-records reserva" id="cr-records"></p></div>
     <div class="cr-cos" id="cr-cos"></div>
     <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
@@ -681,7 +683,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=18"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=62" defer></script>
+<script src="cronica.js?v=64" defer></script>
 <script src="fitxa-nevada.js?v=6" defer></script>
 </body>
 </html>
