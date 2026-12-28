@@ -3,6 +3,9 @@
 
   python qualitat/gruix/calibra_gruix.py CARPETA_CAU      (numpy, pandas, scipy i Pillow; uns 5 min el primer cop)
 
+  python qualitat/gruix/calibra_gruix.py --relleu         si canvia dades/relleu: refà relleu_*.webp i l'índex d'orientació de cada estació,
+                                                          sense tornar a ajustar res (docs/relleu.md)
+
 CARPETA_CAU: on es desen les lectures baixades (uns 40 MB), fora del repositori.
 Escriu dades/gruix_model.json i dades/gruix/relleu_*.webp (el que llegeix gruix.js) i qualitat/gruix/proves.json (casos per comprovar que gruix.js
 dona el mateix que aquest fitxer: .github/scripts/prova_gruix.js).
@@ -387,5 +390,19 @@ def main(cau):
     json.dump(casos, open(os.path.join(ARREL, 'qualitat/gruix/proves.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
+def nomes_relleu():
+    """El que surt del relleu i prou: ni l'ajust, ni el marge, ni les proves es toquen. S'atura si el salt ja no fos el mateix."""
+    fitxer = os.path.join(ARREL, 'dades/gruix_model.json')
+    m = json.load(open(fitxer, encoding='utf-8'))
+    lloc = json.load(open(os.path.join(ARREL, 'dades/gruix_v6.json'), encoding='utf-8'))['est']
+    rel = relleu()
+    salt = round(m['desnivell_m'] / 2 / n_vessants(rel))
+    if salt != m['salt_m']:
+        raise SystemExit(f"El salt passaria de {m['salt_m']} a {salt} m: cal tornar a calibrar")
+    mapes_relleu(rel)
+    m['nord'] = index_nord(rel, {c: (None, None, lloc[c]['lat'], lloc[c]['lon']) for c in m['nord']})
+    json.dump(m, open(fitxer, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
 if __name__ == '__main__':
-    main(sys.argv[1])
+    nomes_relleu() if sys.argv[1] == '--relleu' else main(sys.argv[1])

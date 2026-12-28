@@ -18,11 +18,11 @@ Hores de sol: per a cada instant (cada 5 minuts, de la sortida a la posta del so
 Posició del sol: declinació -23,44°, hora solar, latitud de cada fila. No es compten els núvols ni la
 refracció atmosfèrica: és el sol que hi arribaria en un dia serè.
 """
-import glob, json, os, sys, time
+import json, os, sys, time
 import numpy as np
-import rasterio
-from rasterio.merge import merge
 from PIL import Image
+
+from relleu_dem import desa_peces, llegeix_dem
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REL = os.path.join(ARREL, 'dades', 'relleu')
@@ -38,11 +38,9 @@ def main(dir_tifs):
     W, H, P = idx['ample'], idx['alt'], idx['peca']
     M = int(round(MARGE / pas))
     oest, nord = idx['oest'] - M * pas, idx['nord'] + M * pas
-    fonts = [rasterio.open(f) for f in sorted(glob.glob(os.path.join(dir_tifs, '*.tif')))]
-    dem, tr = merge(fonts, bounds=(oest, nord - (H + 2 * M) * pas, oest + (W + 2 * M) * pas, nord), res=pas)
-    z = dem[0].astype('float32')
+    mig = pas / 2                                                         # l'índex dona la vora del primer píxel; llegeix_dem vol el centre
+    z, _ = llegeix_dem(dir_tifs, (oest + mig, nord - (H + 2 * M) * pas + mig, oest + (W + 2 * M) * pas + mig, nord + mig))
     z[~np.isfinite(z)] = 0
-    z = z[:H + 2 * M, :W + 2 * M]
     assert z.shape == (H + 2 * M, W + 2 * M), z.shape
     # Comprova que la graella coincideix amb la de r_*.webp
     k = idx['peces'][len(idx['peces']) // 2]
@@ -52,7 +50,7 @@ def main(dir_tifs):
     zz = z[M + fy * P:M + fy * P + rr.shape[0], M + fx * P:M + fx * P + rr.shape[1]]
     dif = np.abs(np.round(zz) - rr)
     print('Diferència amb r_%s: mitjana %.2f m, màx %.1f m' % (k, dif.mean(), dif.max()))
-    assert dif.mean() < 1, 'la graella no coincideix'
+    assert dif.max() < 1, 'la graella no coincideix'
 
     lat = nord - (np.arange(z.shape[0]) + 0.5) * pas                      # latitud de cada fila
     ddy = pas * 110574.0
@@ -122,11 +120,12 @@ def main(dir_tifs):
     hp = np.pad(hores, 1, mode='edge')
     hores = np.median(np.stack([hp[1 + dy:1 + dy + H, 1 + dx:1 + dx + W] for dy in (-1, 0, 1) for dx in (-1, 0, 1)]), axis=0)
     SO = np.clip(np.round(hores * 4), 0, 255).astype('uint8')            # hores de sol, en quarts d'hora
+    fitxers = {}
     for k in idx['peces']:
         fy, fx = map(int, k.split('_'))
         sl = (slice(fy * P, (fy + 1) * P), slice(fx * P, (fx + 1) * P))
-        Image.fromarray(PE[sl], 'L').save(os.path.join(REL, 'p_%s.webp' % k), 'WEBP', lossless=True, quality=100, method=6)
-        Image.fromarray(SO[sl], 'L').save(os.path.join(REL, 's_%s.webp' % k), 'WEBP', lossless=True, quality=100, method=6)
+        fitxers[os.path.join(REL, 'p_%s.webp' % k)], fitxers[os.path.join(REL, 's_%s.webp' % k)] = PE[sl], SO[sl]
+    print('Peces canviades: %d' % desa_peces(fitxers))
     idx['terreny'] = {
         'pendent': 'p_FILA_COL.webp: pendent en graus = valor + 25 (0 = 25° o menys, 30 = 55° o més). Horn (1981), 3 x 3 píxels',
         'sol': 's_FILA_COL.webp: hores de sol directe el 21 de desembre = valor / 4. Cada %d min, ombra projectada fins a %d km, cel serè' % (PAS_MIN, DIST_MAX / 1000)

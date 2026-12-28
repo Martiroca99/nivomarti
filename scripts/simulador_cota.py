@@ -16,16 +16,16 @@ Genera a dades/cota/:
   hipsometria.json  superfície (ha) per franja de PAS m, per zona i orientació,
       calculada a la resolució original (30 m) amb l'àrea real de cada píxel.
 """
-import glob, io, json, os, sys
+import io, json, os, sys
 import numpy as np
-import rasterio
-from rasterio.merge import merge
 from rasterio.features import rasterize
 from rasterio.warp import reproject, Resampling, transform_bounds
 from rasterio.transform import from_bounds
 from shapely.geometry import shape
 from PIL import Image
 from scipy.ndimage import gaussian_filter
+
+from relleu_dem import llegeix_dem
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIDA = os.path.join(ARREL, 'dades', 'cota')
@@ -39,9 +39,7 @@ AMPLADES = (1000, 2000)
 def main(dir_tifs):
     zones = json.load(open(os.path.join(ARREL, 'dades', 'zones.geojson'), encoding='utf-8'))
     noms = [f['properties']['nom'] for f in zones['features']]
-    fonts = [rasterio.open(f) for f in sorted(glob.glob(os.path.join(dir_tifs, '*.tif')))]
-    dem, tr = merge(fonts, bounds=LIMITS)
-    dem = dem[0].astype('float32')
+    dem, tr = llegeix_dem(dir_tifs, LIMITS)
     zid = rasterize([(shape(f['geometry']), i + 1) for i, f in enumerate(zones['features'])],
                     out_shape=dem.shape, transform=tr, fill=0, dtype='uint8')
 

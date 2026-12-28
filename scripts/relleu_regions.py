@@ -7,16 +7,14 @@ S'executa un sol cop (el relleu no canvia):
 El de dades/relleu/ només cobreix el Pirineu català i Andorra. Aquest té el mateix format (peces WebP sense pèrdua, altitud =
 R * 256 + G) i és a dades/relleu/regions/ i a dades/relleu/oest/, cadascun amb el seu index.json. Fora de les zones de les regions i on ja arriba l'altre, val 0.
 """
-import glob
 import json
 import os
 import sys
 
 import numpy as np
-import rasterio
-from PIL import Image
 from rasterio.features import rasterize
-from rasterio.merge import merge
+
+from relleu_dem import desa_peces, llegeix_dem
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Cada relleu: les regions que cobreix i els límits (W S E N). Una regió nova va en un de nou: els altres no s'han de tornar a baixar
@@ -38,8 +36,8 @@ def eixampla(m, n):
 
 def main(dir_tifs, nom):
     sortida, (regions, limits) = os.path.join(ARREL, 'dades', 'relleu', nom), RELLEUS[nom]
-    dem, tr = merge([rasterio.open(f) for f in sorted(glob.glob(os.path.join(dir_tifs, '*.tif')))], bounds=limits)
-    el = np.clip(np.round(dem[0]), 0, 65535).astype('uint16')
+    dem, tr = llegeix_dem(dir_tifs, limits)
+    el = np.clip(np.round(dem), 0, 65535).astype('uint16')
     geoms = []
     for r in regions:
         with open(os.path.join(ARREL, r, 'dades', 'zones.geojson'), encoding='utf-8') as f:
@@ -60,7 +58,7 @@ def main(dir_tifs, nom):
     coberta = ~eixampla(~coberta, MARGE)
     el[~dins | coberta] = 0
     os.makedirs(sortida, exist_ok=True)
-    (h, w), peces, mida = el.shape, [], 0
+    (h, w), peces, fitxers = el.shape, [], {}
     for fy in range(0, h, PECA):
         for cx in range(0, w, PECA):
             t = el[fy:fy + PECA, cx:cx + PECA]
@@ -68,13 +66,13 @@ def main(dir_tifs, nom):
                 continue
             k = '%d_%d' % (fy // PECA, cx // PECA)
             cami = os.path.join(sortida, 'r_%s.webp' % k)
-            Image.fromarray(np.dstack([(t >> 8).astype('uint8'), (t & 255).astype('uint8'), np.zeros(t.shape, 'uint8')])).save(cami, lossless=True, quality=100, method=6)
+            fitxers[cami] = np.dstack([(t >> 8).astype('uint8'), (t & 255).astype('uint8'), np.zeros(t.shape, 'uint8')])
             peces.append(k)
-            mida += os.path.getsize(cami)
+    canvis = desa_peces(fitxers)
     with open(os.path.join(sortida, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump({'font': ix['font'], 'oest': tr.c, 'nord': tr.f, 'pas_lon': tr.a, 'pas_lat': -tr.e, 'ample': w, 'alt': h, 'peca': PECA,
                    'codi': ix['codi'], 'peces': peces}, f, ensure_ascii=False, separators=(',', ':'))
-    print(nom, len(peces), 'peces', round(mida / 1e6, 1), 'MB', tr)
+    print(nom, len(peces), 'peces,', canvis, 'de noves o canviades,', round(sum(map(os.path.getsize, fitxers)) / 1e6, 1), 'MB', tr)
 
 
 if __name__ == '__main__':

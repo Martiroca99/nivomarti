@@ -13,17 +13,16 @@ i es classifica igual que a Sentinel-2 (scripts/actualitza_neu.py): zona, orient
 si el pendent és < 5°) i franja de 100 m. Desa la superfície (ha) de cada combinació a
 dades/modis/graella.npz: així cada dia només cal saber si cada píxel MODIS és neu, terra o núvol.
 """
-import glob
 import json
 import os
 import sys
 
 import numpy as np
-import rasterio
 from rasterio.features import rasterize
-from rasterio.merge import merge
 from scipy.ndimage import gaussian_filter
 from shapely.geometry import shape
+
+from relleu_dem import llegeix_dem
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIDA = os.path.join(ARREL, 'dades', 'modis', 'graella.npz')
@@ -36,9 +35,7 @@ RES_MODIS = 0.5625 / 2 ** 7          # graus per píxel MODIS a GIBS (EPSG:4326,
 
 def main(dir_tifs):
     zones = json.load(open(os.path.join(ARREL, 'dades', 'zones.geojson'), encoding='utf-8'))
-    fonts = [rasterio.open(f) for f in sorted(glob.glob(os.path.join(dir_tifs, '*.tif')))]
-    dem, tr = merge(fonts, bounds=LIMITS)
-    dem = dem[0].astype('float32')
+    dem, tr = llegeix_dem(dir_tifs, LIMITS)
     zid = rasterize([(shape(f['geometry']), i + 1) for i, f in enumerate(zones['features'])],
                     out_shape=dem.shape, transform=tr, fill=0, dtype='uint8')
 

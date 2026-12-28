@@ -2,9 +2,29 @@
  "enviats": {
   "cronica-2026-12-14": "2026-12-14T07:04Z",
   "cronica-2026-12-21": "2026-12-21T06:41Z",
-  "allaus-2026-12-21": "2026-12-21T14:22Z"
+  "allaus-2026-12-21": "2026-12-21T14:22Z",
+  "cronica-2026-12-28": "2026-12-28T06:42Z"
  },
  "darrers": [
+  {
+   "data": "2026-12-28T06:42Z",
+   "tipus": "cronica",
+   "titol": {
+    "ca": "Crònica de la setmana: Setmana sense imatges noves del satèl·lit",
+    "es": "Crónica de la semana: Semana sin imágenes nuevas del satélite",
+    "en": "This week's snow report: A week with no new satellite images"
+   },
+   "text": {
+    "ca": "El 15 de desembre, el satèl·lit Sentinel-2 veia 532 km² nevats al Pirineu català, el 14 % del terreny per sobre dels 1.000 m.",
+    "es": "El 15 de diciembre, el satélite Sentinel-2 veía 532 km² nevados en el Pirineo catalán, el 14 % del terreno por encima de 1.000 m.",
+    "en": "On 15 December, the Sentinel-2 satellite saw 532 km² of snow in the Catalan Pyrenees, 14 % of the ground above 1,000 m."
+   },
+   "click": {
+    "ca": "https://laneuenxifres.cat/cronica.html",
+    "es": "https://laneuenxifres.cat/es/cronica.html",
+    "en": "https://laneuenxifres.cat/en/cronica.html"
+   }
+  },
   {
    "data": "2026-12-21T14:22Z",
    "tipus": "allaus",
@@ -58,10 +78,10 @@
    }
   }
  ],
- "cronica": "2026-12-21",
+ "cronica": "2026-12-28",
  "tema": "neu-en-xifres",
  "bpa": {
-  "data": "2026-12-27",
+  "data": "2026-12-28",
   "grau": 2,
   "zones": {
    "Aran - Franja Nord de la Pallaresa": 2,

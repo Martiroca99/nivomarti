@@ -24,6 +24,8 @@ R = os.path.join(ARREL, 'dades', 'relleu')
 #   'camins+' igual, però amb les grimpades: només on la via normal n'és una (Peguera, Comaloforno, Molières)
 #   'nom'     no és cap punt del traçat, només s'anomena (un estany que la ruta voreja)
 # Un punt sense nom (None) només força el traçat i no surt a la fitxa.
+# Els de Certascan, Bassiero, Ratera i Vulturó fixen la variant contrastada: dues opcions costen gairebé igual i un canvi petit del relleu
+# (docs/relleu.md) en triava una altra, sense camí a sota o per una altra vall.
 # La sortida també pot dur-lo. Els trams que surten del relleu mai no travessen aigua permanent (estanys i embassaments).
 # Rutes contrastades amb guies i ressenyes el desembre del 2026: docs/rutes-contrast.md.
 # Pica d'Estats: del Port de Sotllo NO es puja per la cresta. Es baixa uns metres al vessant francès, es flanqueja per
@@ -38,13 +40,13 @@ RUTES = [
     ['tossa-plana-lles', 'Tossa Plana de Lles des del Cap del Rec', 'Tossa Plana de Lles', ['Refugi del Cap del Rec', 42.4313, 1.6683], [], None],
     ['puigpedros-malniu', 'Puigpedrós des de Malniu', 'Puigpedrós', ['Refugi de Malniu', 42.4644, 1.7860], [], 'puigpedros'],
     ['puigllancada-coll-pal', 'Puigllançada des del Coll de Pal', 'Puigllançada', ['Coll de Pal', 42.3039, 1.9222], [], None],
-    ['vulturo-prat-aguilo', "Vulturó des del Prat d'Aguiló", 'Vulturó', ["Refugi Prat d'Aguiló", 42.2972, 1.7141], [], 'vulturo'],
+    ['vulturo-prat-aguilo', "Vulturó des del Prat d'Aguiló", 'Vulturó', ["Refugi Prat d'Aguiló", 42.2972, 1.7141], [[None, 42.29175, 1.71485]], 'vulturo'],
     ['pica-estats-vallferrera', "Pica d'Estats des de la Vallferrera", "Pica d'Estats", ['Pla de Boet', 42.6178, 1.3910], [['Refugi de Vallferrera', 42.6251, 1.3879, 'camins'], ['Estany de Sotllo', 42.651, 1.38335, 'nom'],
         ["Estany d'Estats", 42.65754, 1.38978, 'nom'], ['Port de Sotllo', 42.66877, 1.39187, 'camins'], ['Coll de Riufred', 42.6708, 1.40223, 'camins']], 'pica-estats'],
     ['monteixo-pla-selva', 'Monteixo des del Pla de la Selva', 'Monteixo', ['Pla de la Selva', 42.6210, 1.3435], [], 'monteixo'],
-    ['certascan-graus', 'Certascan des de Graus', 'Pic de Certascan', ['Masia Bordes de Graus', 42.6706, 1.2351], [['Cabana de Guerossos', 42.69918, 1.25802], ['Coll de Certascan', 42.70591, 1.28116]], 'certascan'],
+    ['certascan-graus', 'Certascan des de Graus', 'Pic de Certascan', ['Masia Bordes de Graus', 42.6706, 1.2351], [['Cabana de Guerossos', 42.69918, 1.25802], [None, 42.69832, 1.27307], ['Coll de Certascan', 42.70591, 1.28116]], 'certascan'],
     ['peguera-sant-maurici', 'Peguera des de Sant Maurici', 'Pic de Peguera', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [['Collada de Monestero', 42.54351, 1.0167, 'camins+']], 'peguera'],
-    ['bassiero-amitges', "Bassiero per Amitges", 'Pics de Bassiero - Punta Brulle', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [["Refugi d'Amitges", 42.5967, 0.9846, 'camins'], ['Canal de la Trampa', 42.60837, 0.99211, 'camins']], 'bassiero'],
+    ['bassiero-amitges', "Bassiero per Amitges", 'Pics de Bassiero - Punta Brulle', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [[None, 42.58936, 0.99078], ["Refugi d'Amitges", 42.5967, 0.9846, 'camins'], ['Canal de la Trampa', 42.60837, 0.99211, 'camins']], 'bassiero'],
     ['gran-tuc-colomers', 'Gran Tuc de Colomèrs des dels Banhs de Tredòs', 'Gran Tuc de Colomèrs', ['Banhs de Tredòs', 42.6480, 0.9350], [['Refugi de Colomèrs', 42.6243, 0.9206, 'camins'],
         [None, 42.59843, 0.94388], [None, 42.59766, 0.94443, 'camins'], ['Portau de Colomèrs', 42.59304, 0.9506, 'camins']], None],
     ['montardo-restanca', 'Montardo per la Restanca', 'Montardo', ['Pònt deth Ressèc', 42.65463, 0.87023, 'camins'], [['Refugi de la Restanca', 42.6347, 0.8547], ['Coret de Uelhicrestada', 42.62621, 0.87546]], 'montardo'],
@@ -61,7 +63,7 @@ RUTES = [
     ['coma-forn-pleta-prat', 'Pic de la Coma del Forn des de la Pleta del Prat', 'Pic de la Coma del Forn', ['Pleta del Prat', 42.67793, 1.21887], [['Estany de Mascarida', 42.6681, 1.1962, 'nom'], ['Estanys de Mascarida de Dalt', 42.6722, 1.1925, 'nom'], [None, 42.66922, 1.19617], [None, 42.67188, 1.19270]], None],
     ['colilla-aransa', "Pic de la Colilla des d'Aransa", 'Pic de la Colilla', ["Estació d'Aransa", 42.42248, 1.63551], [['les Pollineres', 42.4457, 1.6104], ['Refugi dels Estanys de la Pera', 42.4566, 1.5988]], None],
     ['moro-sant-marti', 'Tuc de Moró des de la Vall de Sant Martí', 'Tuc de Moró', ['Aparcament de Sant Martí', 42.50906, 0.87575], [['Passada de Moró', 42.4806, 0.8986]], None],
-    ['ratera-amitges', 'Tuc de Ratera per Amitges', 'Tuc de Ratera', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [["Refugi d'Amitges", 42.5967, 0.9846], ['Port de Ratera', 42.6037, 0.9586]], None],
+    ['ratera-amitges', 'Tuc de Ratera per Amitges', 'Tuc de Ratera', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [[None, 42.58936, 0.99078], ["Refugi d'Amitges", 42.5967, 0.9846], ['Port de Ratera', 42.6037, 0.9586]], None],
     ['rosari-orri', "Tuc deth Rosari des de l'Orri", 'Tuc deth Rosari', ['Orri', 42.7064, 0.95559], [['Coll del Rosari', 42.6989, 1.0087]], None],
     ['carabassa-campllong', 'La Carabassa des del Pla de Campllong', ['la Carabassa', 42.45301, 1.72697, 2736], ['Pla de Campllong', 42.45289, 1.76193], [['Refugi Fontberenella', 42.4489, 1.7493]], None],
 ]
