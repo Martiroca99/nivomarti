@@ -75,6 +75,9 @@ jobs:
       - name: Canviar de zona de pressa a la portada
         if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_canvi_zona.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_canvi_zona.py; }
+      - name: A la muntanya, cada lloc i cada ruta amb la data de la seva imatge
+        if: matrix.part == 'portada i zones'
+        run: python3 .github/scripts/prova_est_muntanya.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_est_muntanya.py; }
       - name: Zones de l'est amb una imatge més nova que la del total
         if: matrix.part == 'portada i zones'
         run: python3 .github/scripts/prova_est_web.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_est_web.py; }

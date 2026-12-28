@@ -216,7 +216,7 @@ if (!window.requestIdleCallback) {
         var c = z.cota != null && z.pct_nevat != null && z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) ? z.cota
           : z.pct_nevat != null && z.pct_nevat < 2 ? 3300 : z.cota == null ? 3100 : null, sense = c !== z.cota;   // 3300 i 3100 només són per dibuixar
         if (c == null) { return; }
-        try { localStorage.setItem('cap-cota-v1', JSON.stringify({ cota: c, data: a.data, sense: sense })); } catch (e) { /* res */ }
+        try { localStorage.setItem('cap-cota-v1', JSON.stringify({ cota: c, data: a.data, sense: sense, est: !window.regio && window.notaEst && (window.notaEst(a) || {}).data || undefined })); } catch (e) { /* res */ }
         window.neuCapcalera(c);
       }).catch(function () { /* sense xarxa: la neu que ja hi havia */ });
     };
@@ -554,7 +554,7 @@ window.marcaImatge = function (dataISO, arrel) {
     var cap = document.querySelector('.ll-pag > .ll-cap');
     if (!cap || !window.LLOC || !window.LLOC.data || (cap.nextElementSibling && cap.nextElementSibling.classList.contains('avis'))) { return; }
     var av = document.createElement('div'); av.className = 'avis'; av.hidden = true;
-    window.avisDada(av, window.LLOC.data, 'zona');
+    window.avisDada(av, window.LLOC.data, !window.LLOC.tapada && 'zona');
     if (!av.hidden) { cap.parentNode.insertBefore(av, cap.nextSibling); }
   };
   var marca = function () {
