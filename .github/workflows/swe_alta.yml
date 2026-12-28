@@ -95,7 +95,7 @@ jobs:
           for intent in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
             python scripts/cronica.py
-            git add dades/croniques/ cronica.xml
+            git add dades/croniques/ cronica.xml es/cronica.xml en/cronica.xml
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Crònica setmanal actualitzada ($(date -u +%Y-%m-%d))"
             if git push origin HEAD:main; then exit 0; fi
