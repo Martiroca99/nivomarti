@@ -192,10 +192,20 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
   // Ombra projectada: un con de 1.000 m amb el sol del sud a 24° en fa 2,2 km cap al nord, i el pla queda igual que sense
   { const o = vm.createContext({ self: {}, URL, console, performance, setInterval() {}, clearInterval() {} }); vm.runInContext(llegeix('neu3d-tesseles.js'), o);
     vm.runInContext(`demImatge = async (z, x, y) => { const d = new Uint8Array(262144); for (let q = 0; q < 65536; q++) { const r = Math.hypot(x * 256 + (q & 255) - 4130 * 256 - 128, y * 256 + (q >> 8) - 3000 * 256 - 128) * 14.1, h = 34768 + Math.max(0, 1000 - r * 1.6); d[q * 4] = h >> 8; d[q * 4 + 1] = h & 255; d[q * 4 + 2] = (h % 1) * 256; } return { data: d }; };`, o);
-    const llum = async (y, alt) => { const r = await vm.runInContext(`llumNeu(13, 4130, ${y}, vecSol(180, ${alt}))`, o); return (j) => r.L[(j + 1) * r.S + 129]; };
+    const llum = async (y, alt) => { const r = await vm.runInContext(`llumNeu(13, 4130, ${y}, vecSol(180, ${alt}))`, o); return (j) => r.L[(j + 1) * r.S + 129] * r.V[(j + 1) * r.S + 129]; };
     const nord = await llum(2999, 24), mig = await llum(3000, 24), pla = Math.sin(24 * Math.PI / 180); let fi = 255; while (nord(fi) < pla * 0.6) { fi--; }
     const km = (256 + 128 - fi) * 14.1 / 1000; assert(km > 2 && km < 2.35, 'ombra de ' + km.toFixed(2) + ' km'); assert(Math.abs(mig(250) - pla) < 0.01 && Math.abs(nord(20) - pla) < 0.01, 'el pla sense ombra no canvia');
-    const baix = await llum(2999, 5); assert(Math.abs(baix(250) - Math.sin(5 * Math.PI / 180)) < 0.01, 'amb el sol molt baix no se\'n fa'); }
+    const baix = await llum(2999, 5); assert(Math.abs(baix(250) - Math.sin(5 * Math.PI / 180)) < 0.01, 'amb el sol molt baix no se\'n fa');
+    // La llum de la neu: en un vessant pla, la mateixa a tot arreu (també a la vora de la peça) i sense forma; i el to mai no arriba a tallar-se, que és
+    // el que feia desaparèixer el relleu de la neu assolellada
+    const X = vm.runInContext(`(() => { const S = vecSol(180, 24), H = new Float32Array(65536), W = 256, camp = (px, py) => { for (let q = 0; q < 65536; q++) { H[q] = 2000 + (q & 255) * px + (q >> 8) * py; } return campsLlum(H, W, 7, S, 0, 0, W); };
+      const r = camp(2, 3), v = (a) => [Math.min(...a), Math.max(...a)], L = v(r.L), F = v(r.F);
+      const to = [0, 1, 2, 3, 4, 5, 6, 8].map((p) => { const c = camp(0, -p); c.V = new Float32Array(c.L.length).fill(1); return toNeu(c, null, 0.1).t[30000]; });
+      const fi = camp(1, 1), gros = camp(1, 1); gros.V = new Float32Array(gros.L.length).fill(1); gros.L.fill(0.5); fi.P = new Float32Array(fi.L.length).fill(0); const sense = toNeu(gros, null, 0.1).t[30000], amb0 = toNeu(gros, fi, 0.1).t[30000]; fi.P = null; const tot = toNeu(gros, fi, 0.1).t[30000];
+      return { L, F, to, sense, amb0, tot }; })()`, o);
+    assert(X.L[1] - X.L[0] < 1e-3 && Math.max(...X.F.map(Math.abs)) < 1e-2, 'un pla inclinat ha de sortir llis: ' + JSON.stringify(X));
+    assert(X.to.every((t, i) => !i || t > X.to[i - 1] + 0.004) && X.to[7] < 1, 'el blanc es crema: ' + X.to.map((t) => t.toFixed(3)));
+    assert(Math.abs(X.sense - X.amb0) < 1e-5 && Math.abs(X.tot - X.sense) > 0.02, 'on s\'acaba el relleu fi hi ha d\'haver la llum del de 30 m'); }
   // Neu de lluny: l'opacitat és la part del píxel que té neu, sense llindar (abans en sortia fins a un 16 % de més)
   assert(/cob = a \/ 255;/.test(llegeix('neu3d-tesseles.js')) && !/\(a - 60\) \/ 110/.test(llegeix('neu3d-tesseles.js')));
   assert.strictEqual(obrers.length, 3);
@@ -433,12 +443,17 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     assert(/cap tram/.test(resum([10, 10, 10])) && !/sense dades/.test(resum([10, 10, 10])));
     assert(/cap tram <small>sense dades de 25 m/.test(resum([10, 10, null])) && /<b>25 m .*sense dades de 25 m/.test(resum([10, 35, null])));
     // El gra de la neu: si alguna peça no ha tingut l'ortofoto a temps es torna a demanar, però no per sempre
-    { const mon = (falta) => { const E = { film: false, mode: 'real', capa: 'cap' }, gra = { falta: true, posant: false, cops: 0 }, esperes = []; let refets = 0;
-        const f = new Function('E', 'gra', 'ESPERA_GRA', 'avisaTots', 'refesNeu', tros('function posaGra', '\n}\n') + '\n}\nreturn posaGra;')(E, gra, 150, (m) => esperes.push(m.espera), () => { refets++; gra.falta = falta(refets); });
-        for (let i = 0; i < 12; i++) { f(); } return { refets, gra, ultima: esperes.pop(), E, f }; };
-      let m = mon(() => false); assert(m.refets === 1 && !m.gra.posant && m.ultima === 150, 'tot a la primera: un sol cop');
-      m = mon((n) => n < 2); assert(m.refets === 2 && !m.gra.posant && !m.gra.falta && m.ultima === 150, 'les peces de neu que no tenien el gra a temps es quedaven llises');
-      m = mon(() => true); assert(m.refets === 4 && !m.gra.posant && m.ultima === 150, 'sense ortofoto no s\'ha de demanar per sempre'); }
+    // I només la que falta: refer-les totes buidava la neu ja vista, i en tornar a un lloc s'havia de tornar a calcular
+    { const mon = (arriba) => { const E = { film: false, mode: 'real', capa: 'cap' }, gra = { peces: new Set(['neu://avui/real0/14/1/1', 'neu://avui/real0/14/9/9']), posant: false, cops: 0, prou: false }, esperes = [], refetes = [];
+        const peca = (x) => ({ tileID: { key: 'k' + x, canonical: { z: 14, x, y: x } } }), g = { _source: { tiles: ['neu://avui/real0/{z}/{x}/{y}'] }, _inViewTiles: { getAllTiles: () => [peca(1), peca(2)] },
+          _reloadTile: (k, com) => { refetes.push(k + com); if (arriba(refetes.length)) { gra.peces.delete('neu://avui/real0/14/1/1'); } } }, foto = { _source: { tiles: ['https://x/{z}/{x}/{y}'] }, _inViewTiles: { getAllTiles: () => [peca(1)] } };
+        const f = new Function('E', 'gra', 'ESPERA_GRA', 'avisaTots', 'mapa', tros('const adrecaNeu', 'function posaGra') + tros('function posaGra', '\n}\n') + '\n}\nreturn posaGra;')(E, gra, 150, (m) => esperes.push(m.espera), { style: { tileManagers: { neu: g, foto } } });
+        const volta = () => { for (let i = 0; i < 12; i++) { f(); } }; volta(); return { refetes, gra, esperes, E, volta }; };
+      let m = mon(() => true); assert.deepStrictEqual(m.refetes, ['k1reloading'], 'només la peça que es veu i no té el gra, i un sol cop'); assert(!m.gra.posant && !m.gra.prou && m.esperes.pop() === 150 && m.gra.peces.size === 1);
+      m = mon((n) => n > 1); assert(m.refetes.length === 2 && !m.gra.posant && m.esperes.pop() === 150, 'les peces de neu que no tenien el gra a temps es quedaven llises');
+      m = mon(() => false); assert(m.refetes.length === 4 && !m.gra.posant && m.gra.prou && m.esperes.pop() === 150, 'sense ortofoto no s\'ha de demanar per sempre');
+      m.gra.prou = false; m.volta(); assert(m.refetes.length === 8, 'quan et mous, es torna a provar');
+      assert(!/refesNeu|setTiles/.test(tros('function posaGra', '\n}\n')) && /movestart[^]{0,400}gra\.prou = false/.test(s) && /style\.load', \(\) => \{ triaPeces\(\); guardaPeces\(\);/.test(s)); }
     // iPhone a pantalla completa: ni el títol ni els botons no poden quedar sota la mossa o la barra d'inici
     { const css = /st\.textContent = '(\.n3-escena-caixa\.maplibregl-pseudo-fullscreen [^']+)'/.exec(s);
       assert(css && ['top', 'right', 'bottom', 'left'].every((x) => css[1].includes('env(safe-area-inset-' + x + ')')), 'pantalla completa sense els marges segurs de l\'iPhone');

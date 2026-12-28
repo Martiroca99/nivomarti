@@ -179,16 +179,16 @@ const pendents = new Map();
 const provisionals = new Set();   // peces de relleu (z/x/y) fetes sense tot el que calia, perquè ha fallat una baixada: es tornen a demanar (refesErrades)
 let idTessela = 0;
 // Gra de l'ortofoto sobre la neu de prop: la neu surt de seguida i el gra s'hi posa quan el mapa ja és quiet (posaGra)
-const ESPERA_GRA = 150, gra = { falta: false, posant: false, cops: 0 };
+const ESPERA_GRA = 150, gra = { peces: new Set(), posant: false, cops: 0, prou: false };   // peces: les adreces de les que encara no en tenen
 const treballadors = Array.from({ length: N_TREB }, () => {
   const T = { w: null, cua: [], marxa: 0, viu: false, intents: 0, espera: 0 };
   const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
   const llegeix = (e) => { T.viu = true; const deRelleu = /^dem:\/\/(.+)/.exec((pendents.get(e.data.id) || {}).url); if (deRelleu) { provisionals[e.data.faltaRelleu ? 'add' : 'delete'](deRelleu[1]); }
-    if (e.data.faltaGra) { gra.falta = true; } acaba(e.data.id, (p) => { if (e.data.faltaNeu || (e.data.error && p.tessela && p.url.startsWith('neu:'))) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith(compara ? 'neu://cmp-' : 'neu://' + E.clau + '/')) { avisNeu(); } } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
+    acaba(e.data.id, (p) => { if (p.tessela && p.url.startsWith('neu:')) { gra.peces[e.data.faltaGra ? 'add' : 'delete'](p.url); } if (e.data.faltaNeu || (e.data.error && p.tessela && p.url.startsWith('neu:'))) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith(compara ? 'neu://cmp-' : 'neu://' + E.clau + '/')) { avisNeu(); } } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=21', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=22', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
@@ -223,13 +223,21 @@ function oblidaNeu() {   // una altra data: el que faltava era de la d'abans
 function neuSencera() {   // amb el mapa quiet i tot carregat
   if (!faltaNeu.falta && !faltaNeu.temps) { faltaNeu.cops = 0; $('n3-falta').hidden = true; }
 }
+// Només es refan les peces que es veuen i que encara no tenen el gra. Abans es canviava l'adreça de tota la capa: cada cop que et paraves es refeia la neu
+// sencera i es buidava la de fora de la vista, i en tornar a un lloc ja vist s'havia de tornar a calcular tota
+const adrecaNeu = (g, c) => String((g._source.tiles || [])[0]).replace('{z}/{x}/{y}', c.z + '/' + c.x + '/' + c.y);
+function senseGra() {
+  const l = [];
+  Object.values(mapa.style.tileManagers).forEach((g) => { if (g._source && String((g._source.tiles || [])[0]).startsWith('neu://')) { g._inViewTiles.getAllTiles().forEach((t) => { if (gra.peces.has(adrecaNeu(g, t.tileID.canonical))) { l.push([g, t]); } }); } });
+  return l;
+}
 function posaGra() {
-  const cal = gra.falta && !E.film && E.mode === 'real' && E.capa === 'cap';
+  const falten = gra.prou || E.film || E.mode !== 'real' || E.capa !== 'cap' ? [] : senseGra();
   // Les peces que no tenien l'ortofoto a temps quedaven llises per sempre, amb una vora recta al costat de les altres: es repeteixen, fins a tres cops
-  if (gra.posant && !(cal && gra.cops < 3)) { gra.posant = false; gra.falta = false; avisaTots({ tipus: 'espera', espera: ESPERA_GRA }); return; }   // ja està
-  if (!cal) { return; }
-  gra.cops = gra.posant ? gra.cops + 1 : 0; gra.falta = false; gra.posant = true;
-  avisaTots({ tipus: 'espera', espera: 4000 * (gra.cops + 1) }); refesNeu();
+  if (gra.posant && !(falten.length && gra.cops < 3)) { gra.posant = false; gra.prou = !!falten.length; avisaTots({ tipus: 'espera', espera: ESPERA_GRA }); return; }   // ja està. Si no arriba, es torna a provar quan et moguis
+  if (!falten.length) { return; }
+  gra.cops = gra.posant ? gra.cops + 1 : 0; gra.posant = true;
+  avisaTots({ tipus: 'espera', espera: 4000 * (gra.cops + 1) }); falten.forEach(([g, t]) => g._reloadTile(t.tileID.key, 'reloading'));
 }
 // La neu i el relleu d'un mateix lloc, sempre al mateix treballador (la neu aprofita el relleu ja calculat). Les vistes de
 // lluny, totes al primer: necessiten les imatges senceres de totes les peces i només cal tenir-les un cop a la memòria
@@ -294,6 +302,13 @@ function triaPeces() {
     const f = mapa.getSource(id); if (!f || f.filtrada) { return; }
     const abans = f.hasTile.bind(f); f.filtrada = true; f.hasTile = (t) => abans(t) && FILTRES[id](t.canonical.z, t.canonical.x, t.canonical.y);
   });
+}
+// Quanta part del que ja s'ha vist es queda a la memòria, en pantalles senceres de peces: [ordinador, mòbil amb 4 GB o més, mòbil just o que no ho diu].
+// La neu és la que més costa de tornar a fer; la foto més fina (orto-hd) només serveix amb el mapa quiet i ocupava més que totes les altres juntes
+const GUARDA = { neu: [6, 5, 3], dem: [5, 4, 2], demo: [5, 4, 2], orto: [4, 4, 2], 'foto-fina': [4, 4, 2], 'orto-hd': [1, 1, 1] };
+function guardaPeces() {
+  const k = !MOBIL ? 0 : navigator.deviceMemory >= 4 ? 1 : 2;
+  Object.keys(GUARDA).forEach((id) => { const g = mapa.style.tileManagers[id]; if (g) { g._maxTileCacheZoomLevels = GUARDA[id][k]; } });
 }
 let llistaFotos = null, hiHaFoto = null;   // hiHaFoto: les rajoles de foto pròpia que hi ha (nom/z/x/y). Les altres no cal ni demanar-les
 Object.keys(FOTOS).forEach((nom) => { FILTRES[idFoto(nom)] = (z, x, y) => !hiHaFoto || hiHaFoto.has(nom + '/' + z + '/' + x + '/' + y); });
@@ -530,7 +545,7 @@ function creaMapa(inici) {
   if (premulCal(mapa.painter.context.gl)) { avisaTots({ ...configura, premul: true }); }   // abans de demanar cap peça
   rotulsSencers(mapa.painter.context.gl); posaAire(mapa.painter.context.gl);
   // Cada peça de noms de cims guarda la seva imatge amb tots els rètols (fins a 50 MB): fora de la vista, només les sis últimes
-  mapa.on('style.load', () => { triaPeces(); const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 6; } });
+  mapa.on('style.load', () => { triaPeces(); guardaPeces(); const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 6; } });
   // Al mòbil, els botons + i − sobren (es pellisca) i tapaven rètols: només la brúixola
   mapa.addControl(new ml.NavigationControl({ visualizePitch: false, showZoom: !MOBIL }), 'top-right');
   mapa.addControl(new ml.FullscreenControl({ container: document.querySelector('.n3-escena-caixa') }), 'top-right');
@@ -867,7 +882,7 @@ function ajustaHD() {
 function muntaHD() {
   if (mapa.getSource('orto-hd')) { return; }
   mapa.addSource('orto-hd', { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 64, minzoom: 12, maxzoom: 19, attribution: window.credit('icgc-orto') });
-  mapa.getSource('orto-hd').calculateTileZoom = zoomHD; triaPeces();
+  mapa.getSource('orto-hd').calculateTileZoom = zoomHD; triaPeces(); guardaPeces();
   mapa.addLayer({ id: 'orto-hd', type: 'raster', source: 'orto-hd', paint: { 'raster-fade-duration': 0 } }, mapa.getLayer(IDS_FOTO[0]) ? IDS_FOTO[0] : 'topo');
   aplicaLlum();
 }
@@ -934,7 +949,7 @@ function vigilaFluidesa() {
   mapa.on('movestart', (e) => {
     if (E.vola && ant) { return; }   // el vol mou la càmera a cada fotograma: és un sol moviment
     anim = !e.originalEvent;   // vol o gir automàtic (no el dit): es dibuixa sense parar
-    clearTimeout(torna); aturaDetall(); espaiaFonts(); ant = 0; mostres = []; suma = 0; feina = 0;
+    gra.prou = false; clearTimeout(torna); aturaDetall(); espaiaFonts(); ant = 0; mostres = []; suma = 0; feina = 0;
     // Cada cop que un nivell més alt no aguanta, calen el doble de gestos bons abans de tornar-lo a provar
     if (sobrat && ++sobrats >= calen && (fluid.nivell > 1 || ritme.salt > 1)) { sobrats = 0; posaRitme(ritme.pausa / 16); canvia(Math.max(1, fluid.nivell - 1)); } else { posaNivell(fluid.nivell); }
     sobrat = false; if (inutil && --resta <= 0) { inutil = 0; }
@@ -1166,7 +1181,7 @@ function llegendaGruix(nota) {
       ' <span>En un punt, l\'error mitjà és d\'uns ' + nf(r.error) + '\u00a0cm.</span> <span>No diu res del perill d\'allaus.</span>');
 }
 function refesNeu() {
-  versioNeu++; if (compara) { compara.refes(); } const a = mou && mou.actiu(); if (a && a.refes) { a.refes(); return; }   // mentre l'hivern es mou, la capa que es veu
+  versioNeu++; gra.peces.clear(); if (compara) { compara.refes(); } const a = mou && mou.actiu(); if (a && a.refes) { a.refes(); return; }   // mentre l'hivern es mou, la capa que es veu
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(E.clau)]); }
 }
 function llegenda() {
@@ -2074,7 +2089,7 @@ if (!suportaWebGL()) {
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   u.provisional = !u.nom; posaNom(u.nom || tx('Pirineu català'), u);   // d'un enllaç amb un lloc sense nom: el que hi ha a tocar del centre
   Promise.all([json('dades/actual.json'), carregaDates(), relleuPropi(), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
-    avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB), espera: -1 });   // sense gra fins al primer repòs (posaGra)
+    avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB), fi: !estalviDades(), espera: -1 });   // sense gra fins al primer repòs (posaGra)
     E.actual = actual; if (window.marcaReserva) { window.marcaReserva(actual); } E.regions = regions.filter(Boolean);
     E.avuiData = actual.mapa.data;
     const m = (actual.est && actual.est.mapa) || actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);   // amb les zones de l'est, si en tenen, de la imatge més nova
