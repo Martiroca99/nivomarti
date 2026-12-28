@@ -164,14 +164,14 @@ async function llumNeu(z, x, y, SOL) {
 }
 // El relleu de 5 m de l'ICGC, només per a la llum de la neu: el de 30 m la deixa llisa com un plàstic, sense les canals ni els lloms que es veuen al
 // voltant. La malla del mapa i totes les altituds i pendents del web continuen sortint del relleu propi. Es baixa quan el mapa ja és quiet (com el gra
-// de l'ortofoto), una peça de 250 kB per cada 3,6 km, i mai amb estalvi de dades. Fora de Catalunya no n'hi ha: s'hi queda la llum del de 30 m
-const FI = 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/', Z_FI = 13, T_FI = 512, EST_FI = 6;   // EST_FI: les peces són 6 m massa a l'est
+// de l'ortofoto), una peça de 250 kB per cada 3,6 km de prop i per cada 7,3 km més enllà (zoom 13), i mai amb estalvi de dades. Fora de Catalunya no n'hi ha: s'hi queda la llum del de 30 m
+const FI = 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/', T_FI = 512, EST_FI = 6;   // EST_FI: les peces són 6 m massa a l'est
 let ambFi = false, errorsFi = 0;
 const fins = new Map();
-function relleuFi(x, y) {
-  const k = x + '/' + y; let p = fins.get(k);
+function relleuFi(z, x, y) {
+  const k = z + '/' + x + '/' + y; let p = fins.get(k);
   if (!p) {
-    p = baixa(FI + Z_FI + '/' + k + '.png').then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((bm) => {
+    p = baixa(FI + k + '.png').then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((bm) => {
       const c = new OffscreenCanvas(T_FI, T_FI), cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(bm, 0, 0); if (bm.close) { bm.close(); }
       const d = cx.getImageData(0, 0, T_FI, T_FI).data, H = new Float32Array(T_FI * T_FI); let n = 0;
       for (let q = 0, i = 0; q < H.length; q++, i += 4) { const h = (d[i] * 65536 + d[i + 1] * 256 + d[i + 2]) / 10 - 10000; if (h > -100 && d[i + 3] > 128) { H[q] = h; n++; } else { H[q] = NaN; } }
@@ -181,7 +181,7 @@ function relleuFi(x, y) {
   }
   return p;
 }
-// On s'acaba el relleu de l'ICGC (la frontera), la llum passa de l'un a l'altre en uns 170 m: sense això s'hi veia una costura. 0 a la vora, 1 a dins
+// On s'acaba el relleu de l'ICGC (la frontera), la llum passa de l'un a l'altre en uns 170 m (el doble de lluny): sense això s'hi veia una costura. 0 a la vora, 1 a dins
 function pesFi(H) {
   const W = T_FI, R = 24, n = 2 * R + 1, dins = (v) => (v < 0 ? 0 : v > W - 1 ? W - 1 : v); let A = new Float32Array(W * W), B = new Float32Array(W * W);
   for (let q = 0; q < H.length; q++) { A[q] = H[q] === H[q] ? 1 : 0; }
@@ -193,9 +193,9 @@ function pesFi(H) {
   return A;
 }
 async function llumFina(z, x, y, SOL) {
-  if (!ambFi || z < Z_FI || errorsFi > 3) { return null; }
+  if (!ambFi || z < 13 || errorsFi > 3) { return null; }
   if (ESPERA < 0) { return undefined; }
-  const k = z - Z_FI, s = T_FI >> k, H = await ambLimit(relleuFi(x >> k, y >> k));
+  const zf = z > 13 ? 13 : 12, k = z - zf, s = T_FI >> k, H = await ambLimit(relleuFi(zf, x >> k, y >> k));
   const res = midaPx(z, y, s);
   if (!H) { return H; }
   const ox = (x - ((x >> k) << k)) * s + Math.round(EST_FI / res), oy = (y - ((y >> k) << k)) * s, r = campsLlum(H.H, T_FI, res, SOL, ox, oy, s);
