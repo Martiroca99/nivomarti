@@ -6,7 +6,7 @@ llegit quatre JSON, un darrere l'altre (al mòbil, més de 4 segons). Ara la ima
 cronica.js torna a escriure el mateix i hi afegeix l'animació; si aquest HTML s'ha quedat enrere, hi posa la crònica bona.
 
 No calcula cap xifra ni fa servir Earth Engine: llegeix dades/croniques/ i dades/timelapse/imatges.json. Els textos són els
-mateixos que els de cronica.js (T); la classe cr-film-nova també (novaCurta). scripts/idiomes.py crida «neutre» abans de traduir la pàgina i «aplica» després.
+mateixos que els de cronica.js (T). scripts/idiomes.py crida «neutre» abans de traduir la pàgina i «aplica» després.
 
 També fa les versions lleugeres del relleu de fons (dades/timelapse/fons_<empremta>_1200.webp i _1600.webp), a partir del de
 3.000 px (fons_hd.jpg). El navegador tria la que la pantalla pot ensenyar sencera; el nom canvia si canvia la imatge.
@@ -133,7 +133,7 @@ def aplica(html, l):
     m = mapa(c)
     film = FILM_BUIT
     if m:
-        dia = '%s %s' % (dia_set(c['data'], l), curta(c['data'], l)) + ('' if m['d'] == c['data'] else ' <small>· %s</small>' % re.sub(r' (nova|nueva)$', r'<span class="cr-film-nova"> \1</span>', t['nova']))
+        dia = '%s %s' % (dia_set(c['data'], l), curta(c['data'], l)) + ('' if m['d'] == c['data'] else ' <small>· %s</small>' % t['nova'])
         film = ('<figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc">%s'
                 '<img class="cr-film-capa vis" fetchpriority="low" src="%s" alt="" decoding="async">'
                 '<span class="cr-film-dia%s">%s</span><span class="cr-film-font">%s</span><span class="cr-film-ll"><i></i>%s</span>'

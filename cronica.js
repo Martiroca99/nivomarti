@@ -208,8 +208,6 @@
       }
     }).catch(function () { fig.hidden = true; });
   }
-  // «sense imatge nova»: l'última paraula s'amaga als mòbils estrets (cronica.html), que si no l'etiqueta tapa l'Aran. Igual a scripts/cronica_portada.py
-  function novaCurta(t) { return t.replace(/ (nova|nueva)$/, '<span class="cr-film-nova"> $1</span>'); }
   function pinta(i, directe) {
     var e = FILM.dies[i];
     if (!e || !e.f) { return; }
@@ -217,7 +215,7 @@
     var ll = $('cf-ll');
     if (ll) { ll.value = i; ll.style.setProperty('--p', (FILM.dies.length > 1 ? i / (FILM.dies.length - 1) * 100 : 100) + '%'); }
     Array.prototype.forEach.call(document.querySelectorAll('.cr-film-eix li'), function (li, j) { li.classList.toggle('actiu', j === i); });
-    $('cf-dia').innerHTML = esc(diaSet(e.d) + ' ' + data(e.d)) + (e.nova ? '' : ' <small>· ' + novaCurta(esc(L.nova)) + '</small>');
+    $('cf-dia').innerHTML = esc(diaSet(e.d) + ' ' + data(e.d)) + (e.nova ? '' : ' <small>· ' + esc(L.nova) + '</small>');
     $('cf-dia').classList.toggle('vell', !e.nova);
     $('cf-font').textContent = L.img.replace('{0}', data(e.f.d));
     if (FILM.fCap !== e.f.f) {
