@@ -395,7 +395,7 @@ def enllac_nevada(br, B, ok):
 def butlleti_ple(br, B, ok):
     """La setmana amb més text (molts núvols i estacions que pugen i baixen), amb frases de mida fixa: no depèn de la crònica del dia."""
     c = llegeix('dades/croniques/2026-12-28.json')
-    mida = {'setmana': 660, 'zones': 420, 'cota': 170, 'gruix': 600, 'gruix_cims': 760, 'habitual': 600, 'cims': 400, 'aigua': 260}
+    mida = {'setmana': 700, 'zones': 470, 'cota': 330, 'gruix': 600, 'gruix_cims': 760, 'habitual': 600, 'cims': 580, 'aigua': 260}
     c['tipus'] = list(mida)
     c['paragrafs'] = {l: [('El gruix de la neu puja i baixa ' * 30)[:n] for n in mida.values()] for l in ('ca', 'es', 'en')}
     c['xifres']['gruix']['est'] = [['Z6', 'Sasseuva', 35, 52]]
@@ -439,6 +439,88 @@ def enllac_seccio(br, B, ok):
         p.wait_for_timeout(5000)      # els blocs de sobre ja s'han omplert i la pàgina s'ha recol·locat
         dalt = p.evaluate("id => Math.round(document.getElementById(id).getBoundingClientRect().top)", url.split('#')[1])
         ok(20 <= dalt <= 200, 'ordinador, enllaç a %s: la secció queda a dalt de la pantalla' % url, dalt)
+
+
+def butlleti_est(br, B, ok):
+    """Zones de l'est amb una imatge més nova que la de tot el Pirineu (xifres.est de la crònica): cada fila amb el seu dia, el mapa compost,
+    les dues dates a la capçalera i el peu lliure. Quan arriba una imatge de tot el Pirineu (actual.json sense «est»), diu el mateix."""
+    sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+    import nota_est
+    vell, nou = '2026-12-15', '2026-12-24'
+    c = llegeix('dades/croniques/2026-12-28.json')
+    z = {'neu_est_ha': 7700, 'pct_nevat': 17.7, 'pct_sense_dades': 1, 'cota': 2140, 'cota_text': None, 'r2': .9, 'orient': {o: {'cota': 2140} for o in 'NESO'}}
+    c['xifres'].update(imatge=vell, est={'data': nou, 'km2': 77, 'km2_ant': 0, 'zones': {TER: z}})
+    sense = json.loads(json.dumps(c))
+    del sense['xifres']['est']
+    capes = {'data': vell, 'limits': ACTUAL['mapa']['limits'], 'capes': ACTUAL['mapa']['capes']}
+    act = dict(ACTUAL, data=vell, mapa=capes)
+    act.pop('est', None)
+    amb = dict(act, est={'data': nou, 'zones': {TER: z}, 'mapa': dict(capes, data=nou, capes={'neu': 'dades/mapa_neu_capa.png?compost'})})
+    dona = lambda d: lambda r: r.fulfill(json=d)
+    ctx = br.new_context(viewport={'width': 703, 'height': 1050}, service_workers='block')
+    for l in ('ca', 'es', 'en'):
+        for nom, cr, a in (('amb «est»', c, amb), ('sense «est» a actual.json', c, act), ('sense zones noves', sense, act)):
+            p, errors = ctx.new_page(), []
+            p.on('pageerror', lambda e: errors.append(str(e)))
+            p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+            p.route('**/dades/croniques/2026-12-28.json*', dona(cr))
+            p.route('**/dades/actual.json*', dona(a))
+            p.goto(B + 'butlleti.html?dia=2026-12-28&idioma=' + l)
+            p.wait_for_selector('.full .temporada')
+            p.emulate_media(media='print')
+            v = p.evaluate("""() => ({cap: document.querySelector('.dates').innerText, tot: document.getElementById('fulls').innerText, est: (document.querySelector('.est') || {}).innerText || '',
+                mapa: (document.querySelector('.mapa img') || {src: ''}).src, peu: document.querySelector('.mapa p').innerText,
+                files: [...document.querySelectorAll('tbody tr')].map(r => [...r.cells].slice(0, 3).map(c => c.innerText)),
+                lliure: [...document.querySelectorAll('.full')].map(f => Math.round(f.querySelector('.peu-full').getBoundingClientRect().top
+                    - Math.max(...[...f.querySelectorAll('p, svg, td')].filter(e => !e.closest('.peu-full')).map(e => e.getBoundingClientRect().bottom))))})""")
+            n = nota_est.nota({'data': vell, 'est': {'data': nou, 'zones': {TER: z}}}, l)
+            t = 'butlletí %s, %s: ' % (l, nom)
+            ok(not errors and 'undefined' not in v['tot'] and 'NaN' not in v['tot'] and '{' not in v['tot'], t + 'sense errors', errors)
+            ok(min(v['lliure']) >= 0, t + 'imprès, no tapa el peu', v['lliure'])
+            if cr is sense:
+                ok(n['curta'] not in v['cap'] and not v['est'] and nota_est.curta(nou, l) not in v['tot'].split(c['paragrafs'][l][0][:20])[0], t + 'com sempre, cap resta de l\'est', v['cap'])
+                continue
+            ok(n['curta'] in v['cap'] and '77' in v['est'], t + 'la capçalera i la línia de l\'est, amb les mateixes paraules que nota_est.py', (v['cap'], v['est']))
+            ter = [f for f in v['files'] if f[0] == TER]
+            ok(bool(ter) and ter[0][1:] == [nota_est.curta(nou, l), '77'] and all(f[1] == nota_est.curta(vell, l) for f in v['files'] if f[0] != TER), t + 'cada fila, amb el dia de la seva imatge', v['files'])
+            ok(('compost' in v['mapa']) == (a is amb) and ('24' in v['peu']) == (a is amb), t + 'el mapa i el seu peu diuen el mateix', (v['mapa'], v['peu']))
+            p.close()
+    ctx.close()
+
+
+def cronica_est(br, B, ok):
+    """La mateixa setmana a la crònica: ni el peu del mapa ni les stories diuen que no hi ha cap imatge nova, i cap xifra de dies diferents surt sense data."""
+    sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+    import nota_est
+    vell, nou = '2026-12-15', '2026-12-24'
+    c = llegeix('dades/croniques/2026-12-28.json')
+    c['xifres'].update(imatge=vell, est={'data': nou, 'km2': 77, 'km2_ant': 0, 'zones': {TER: {'neu_est_ha': 7700, 'pct_nevat': 17.7}}})
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, reduced_motion='reduce', service_workers='block')
+    for l in ('ca', 'es', 'en'):
+        p, errors = ctx.new_page(), []
+        p.on('pageerror', lambda e: errors.append(str(e)))
+        p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+        p.route('**/dades/croniques/2026-12-28.json*', lambda r: r.fulfill(json=c))
+        p.goto(B + ('' if l == 'ca' else l + '/') + 'cronica.html#2026-12-28')
+        p.wait_for_selector('#cr-film figcaption')
+        n = nota_est.nota({'data': vell, 'est': {'data': nou, 'zones': {TER: {}}}}, l)
+        t = p.inner_text('#cr-film figcaption')
+        ok(n['frase'] in t and nota_est.del_dia(vell, l).split(' ', 1)[1] in t.split(n['frase'])[0], 'crònica %s: el peu del mapa diu de quin dia és i que l\'est té una imatge més nova' % l, t)
+        ok(p.evaluate("document.getElementById('cf-dia').hidden"), 'crònica %s: el mapa no porta la data de la crònica' % l)
+        p.click('#cr-st-obre')
+        p.wait_for_selector('.cr-st-sl .cr-st-tit')
+        ok(n['frase'] in p.inner_text('.cr-st-sl'), 'stories %s: la portada diu que l\'est té una imatge més nova' % l, p.inner_text('.cr-st-sl'))
+        p.wait_for_timeout(300)
+        ok(bool(p.query_selector('.cr-st-sl .cr-st-tit')), 'stories %s: amb «reduir moviment» no passen soles' % l)
+        v = []
+        for _ in c['paragrafs'][l]:
+            p.keyboard.press('ArrowRight')
+            v.append(p.evaluate("(document.querySelector('.cr-st-vis') || {innerText: ''}).innerText.replace(/\\s+/g, ' ')"))
+        v = dict(zip(c['tipus'], v))
+        ok('77km²' in v['setmana'] and '24' in v['setmana'] and '15' in v['setmana'], 'stories %s: cada xifra de km², amb el seu dia' % l, v['setmana'])
+        z = v['zones']
+        ok(bool(re.search(r'^24.*Ter-Freser.*\b15 .*Pallaresa', z)) and z.count('Ter-Freser') == 1, 'stories %s: les zones, en dos grups amb el seu dia' % l, z)
+        ok(not errors, 'crònica %s: sense errors' % l, errors)
         p.close()
     ctx.close()
 
@@ -502,6 +584,9 @@ def main():
 
     with ThreadPoolExecutor(3) as ex:
         list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple)))
+
+
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, butlleti_ple, butlleti_est, cronica_est)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 

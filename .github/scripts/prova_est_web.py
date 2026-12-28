@@ -181,8 +181,18 @@ def altres_pagines(br, B, ara, a):
         pg.ctx.close()
         pg = obre('panell.html?idioma=' + l)
         pg.p.wait_for_selector('.nou-est')
-        t, z = text(pg, '.nou-est'), text(pg, 'table.zones')
-        ok('77 km²' in t and dies_a(t) == [NOU] and dies_a(z) == [VELL], l + ': el panell diu quines zones tenen una imatge més nova', (t, z[:200]))
+        files = pg.p.evaluate("() => Array.from(document.querySelectorAll('table.zones tbody tr')).map((r) => [r.cells[0].textContent.replace(/\\s/g, ' '), r.cells[1].textContent])")
+        files = {n: (dies_a(n), x) for n, x in files}
+        nova = [n for n, v in files.items() if v[0] == [NOU]]
+        ok(len(files) == 8 and len(nova) == 1 and 'Ter' in nova[0] and files[nova[0]][1] == '77' and all(v[0] == [VELL] for n, v in files.items() if n != nova[0]),
+           l + ': al panell, cada fila porta la seva imatge més recent i el seu dia', files)
+        ok('{' not in text(pg, '.full') and dies_a(text(pg, '.dates b')) == [VELL, NOU], l + ': la capçalera del panell diu les dues dates', text(pg, '.dates'))
+        pg.ctx.close()
+        pg = obre('panell.html?zona=tot&idioma=' + l)
+        pg.p.wait_for_selector('.full.fz')
+        t = text(pg, '.dates b')
+        ok(dies_a(t) == [VELL, NOU] and {'ca': 'de tot el Pirineu', 'es': 'de todo el Pirineo', 'en': 'of the whole'}[l] in (text(pg, '.edat') or {'ca': 'de tot el Pirineu', 'es': 'de todo el Pirineo', 'en': 'of the whole'}[l]),
+           l + ': el full de tot el Pirineu diu que l\'est té una imatge més nova', (t, text(pg, '.edat')))
         pg.ctx.close()
         pg = obre(pre + 'com-funciona.html#estat-dades')
         # La tercera cel·la porta «…» fins que arriba la dada (el nom de la fila ja té una xifra: «Sentinel-2»)

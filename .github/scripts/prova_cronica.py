@@ -120,5 +120,42 @@ if C.llegeix('dades', 'gruix', 'llocs.json')['temporada'] == 2026:      # només
 bo, G.subprocess.run = G.subprocess.run, lambda *a, **k: subprocess.CompletedProcess(a, 1, '', 'prova: no hi ha node')
 mira('si el càlcul falla, la crònica surt sense l\'estimació', G.compara_cims(dt.date(2026, 12, 20)), None)
 G.subprocess.run = bo
+# --- Zones de l'est amb una imatge més nova que la de tot el Pirineu (actual.est, scripts/est.py) ---
+import nota_est  # noqa: E402
+TER, CADI = 'Ter - Freser', 'Vessant Nord del Cadí - Moixeró'
+DL = dt.date(2026, 12, 28)
+
+
+def est(factor, *zones, data='2026-12-24'):
+    v = copy.deepcopy({z: base['zones'][z] for z in zones})
+    for z in v.values():
+        z.update(neu_est_ha=round(z['neu_est_ha'] * factor + (6600 if factor > 1 else 0)), neu_obs_ha=round(z['neu_obs_ha'] * factor + (6600 if factor > 1 else 0)), pct_nevat=15.3, cota=2150, r2=.95)
+    return {'data': data, 'zones': v}
+
+
+def amb(e):
+    E = copy.copy(D)
+    E.est, E.llocs = e, dict(D.llocs or {}, est=None)
+    return E
+
+
+SENSE = {'ca': ('sense imatges noves', 'cap imatge clara més nova'), 'es': ('sin imágenes nuevas', 'ninguna imagen despejada más'), 'en': ('no new satellite images', 'no newer clear image')}
+D.est = None
+abans = C.cronica(D, DL, True)
+for nom, e, puja in (('dues zones que guanyen neu', est(2, TER, CADI), True), ('una sola zona', est(1, TER), False)):
+    c = C.cronica(amb(e), DL, True)
+    for l in C.IDI:
+        t = c['titol'][l] + ' ' + ' '.join(c['paragrafs'][l]).replace('\u00a0', ' ')
+        mira('%s, %s: no diu que no hi ha imatges noves' % (nom, l), any(x in t for x in SENSE[l]), False)
+        mira('%s, %s: diu el dia de les dues imatges' % (nom, l), all(C.data_txt(d, l) in t for d in ('2026-12-15', '2026-12-24')), True)
+        mira('%s, %s: cap forat per omplir' % (nom, l), '{' in t or '  ' in t or 'None' in t, False)
+        mira('%s, %s: el titular dona la xifra només si el canvi és clar' % (nom, l), 'km²' in c['titol'][l], puja)
+    mira(nom + ': els km² nevats de tot el Pirineu no canvien', (c['xifres']['imatge'], c['xifres']['km2'], c['xifres']['zones']), (abans['xifres']['imatge'], abans['xifres']['km2'], abans['xifres']['zones']))
+    mira(nom + ': quan «est» desapareix d\'actual.json, la crònica ja escrita diu el mateix', C.cronica(amb(None), DL, True, c) == c, True)
+    mira(nom + ': i si «est» passa a ser d\'un dia posterior al dilluns, també', C.cronica(amb(est(3, TER, data='2026-12-29')), DL, True, c) == c, True)
+c = C.cronica(amb(est(2, TER)), dt.date(2026, 12, 21), True)
+mira('una imatge posterior al dilluns no entra a la crònica', 'est' in c['xifres'] or '24 de desembre' in ' '.join(c['paragrafs']['ca']), False)
+mira('sense «est», la crònica és la de sempre', [C.T[l]['sense'] in abans['titol'][l] for l in C.IDI], [True] * 3)
+mira('els mesos, com els de nota_est.py', [C.data_txt('2026-04-11', l) in nota_est.del_dia('2026-04-11', l) for l in C.IDI], [True] * 3)
 print('%d errors' % len(errors))
 sys.exit(1 if errors else 0)
