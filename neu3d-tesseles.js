@@ -164,8 +164,9 @@ async function llumNeu(z, x, y, SOL) {
 }
 // El relleu de 5 m de l'ICGC, només per a la llum de la neu: el de 30 m la deixa llisa com un plàstic, sense les canals ni els lloms que es veuen al
 // voltant. La malla del mapa i totes les altituds i pendents del web continuen sortint del relleu propi. Es baixa quan el mapa ja és quiet (com el gra
-// de l'ortofoto), una peça de 250 kB per cada 3,6 km de prop i per cada 7,3 km més enllà (zoom 13), i mai amb estalvi de dades. Fora de Catalunya no n'hi ha: s'hi queda la llum del de 30 m
+// de l'ortofoto), una peça de 250 kB per cada 3,6 km de prop i per cada 7,3 km més enllà (zoom 13), i mai amb estalvi de dades. Fora de Catalunya no n'hi ha: hi ha les peces pròpies de sota
 const FI = 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/', T_FI = 512, EST_FI = 6;   // EST_FI: les peces són 6 m massa a l'est
+const NORD_FI = 3012 / 8192;   // més al nord (42,9° N) o a l'oest del meridià 0, l'ICGC respon amb un error: amb quatre peces de França ja es deixava de demanar per tot el mapa
 let ambFi = false, errorsFi = 0;
 const fins = new Map();
 function relleuFi(z, x, y) {
@@ -192,13 +193,58 @@ function pesFi(H) {
   for (let q = 0; q < A.length; q++) { A[q] = Math.max(0, 2 * A[q] - 1); }
   return A;
 }
+// Fora de Catalunya, peces pròpies d'uns 20 kB (scripts/relleu_fi.py), fetes amb el relleu oficial d'IGN Espanya (5 m, també Andorra) i d'IGN França (RGE
+// ALTI). Cada fitxer: el pas (float32), l'altitud mitjana de cada quadre de 16 × 16 píxels (32 × 32, int16) i un WebP amb el que hi falta: (gris - 128) · pas
+const PROPI = 'dades/relleu/fi/', N_PR = 32;
+let idxPropi = null, errorsPropi = 0;   // idxPropi: { zoom: { fila: [[columna, columna], …] } }
+const propis = new Map();
+const indexPropi = () => idxPropi || (idxPropi = baixa(new URL(PROPI + 'index.json', BASE)).then((b) => b.text()).then((t) => JSON.parse(t).peces).catch(() => { if (++errorsPropi < 4) { idxPropi = null; } return {}; }));
+const hiEsPropi = (I, z, x, y) => ((I[z] || {})[y] || []).some((t) => x >= t[0] && x <= t[1]);
+async function relleuPropi(z, x, y) {
+  const I = await indexPropi(); if (!hiEsPropi(I, z, x, y)) { return null; }
+  const k = z + '/' + x + '/' + y; let p = propis.get(k);
+  if (!p) {
+    p = baixa(new URL(PROPI + z + '_' + x + '_' + y + '.bin', BASE)).then(async (b) => {
+      const cap = 4 + N_PR * N_PR * 2, V = new DataView(await b.slice(0, cap).arrayBuffer()), pas = V.getFloat32(0, true), M = new Float32Array(N_PR * N_PR), n = T_FI / N_PR;
+      for (let q = 0; q < M.length; q++) { M[q] = V.getInt16(4 + 2 * q, true); }
+      const bm = await createImageBitmap(b.slice(cap, b.size, 'image/webp'), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(T_FI, T_FI), cx = c.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(bm, 0, 0); if (bm.close) { bm.close(); }
+      const d = cx.getImageData(0, 0, T_FI, T_FI).data, H = new Float32Array(T_FI * T_FI), E = new Int8Array(T_FI), F = new Float32Array(T_FI);
+      for (let i = 0; i < T_FI; i++) { const u = Math.max(0, Math.min(N_PR - 1, (i + 0.5) / n - 0.5)); E[i] = Math.min(N_PR - 2, Math.floor(u)); F[i] = u - E[i]; }
+      for (let j = 0, q = 0; j < T_FI; j++) {
+        const a = E[j] * N_PR, f = F[j];
+        for (let i = 0; i < T_FI; i++, q++) { const e = a + E[i], g = F[i]; H[q] = (M[e] * (1 - g) + M[e + 1] * g) * (1 - f) + (M[e + N_PR] * (1 - g) + M[e + N_PR + 1] * g) * f + (d[q * 4] - 128) * pas; }
+      }
+      // Cap a on ja no hi ha peces (més avall de la neu habitual), passa de mica en mica a la llum del relleu de 30 m
+      const R = 24, v = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([i, j]) => !hiEsPropi(I, z, x + i, y + j)); let P = null;
+      if (v.some(Boolean)) {
+        P = new Float32Array(T_FI * T_FI); const U = T_FI - 1;
+        for (let j = 0, q = 0; j < T_FI; j++) { for (let i = 0; i < T_FI; i++, q++) { P[q] = Math.min(1, v[0] ? i / R : 1, v[1] ? (U - i) / R : 1, v[2] ? j / R : 1, v[3] ? (U - j) / R : 1); } }
+      }
+      return { H, P };
+    }).catch(() => { errorsPropi++; propis.delete(k); return null; });
+    propis.set(k, p); if (propis.size > 8) { propis.delete(propis.keys().next().value); }
+  }
+  return p;
+}
 async function llumFina(z, x, y, SOL) {
-  if (!ambFi || z < 13 || errorsFi > 3) { return null; }
+  if (!ambFi || z < 13) { return null; }
   if (ESPERA < 0) { return undefined; }
-  const zf = z > 13 ? 13 : 12, k = z - zf, s = T_FI >> k, H = await ambLimit(relleuFi(zf, x >> k, y >> k));
-  const res = midaPx(z, y, s);
-  if (!H) { return H; }
-  const ox = (x - ((x >> k) << k)) * s + Math.round(EST_FI / res), oy = (y - ((y >> k) << k)) * s, r = campsLlum(H.H, T_FI, res, SOL, ox, oy, s);
+  const zf = z > 13 ? 13 : 12, k = z - zf, X = x >> k, Y = y >> k;
+  const dues = await ambLimit(Promise.all([errorsFi > 3 || X < 2 ** (zf - 1) || Y / 2 ** zf < NORD_FI ? null : relleuFi(zf, X, Y), errorsPropi > 3 ? null : relleuPropi(zf, X, Y)]));
+  if (!dues) { return dues; }
+  const [A, B] = dues.map((H, i) => (H ? finestraFi(H, z, x, y, k, SOL, i ? 0 : EST_FI) : null));
+  if (!A || !B || !A.P) { return A || B; }   // a la frontera catalana, les dues: la de l'ICGC s'hi fon amb la pròpia
+  const P = new Float32Array(A.P.length);
+  for (let q = 0; q < P.length; q++) {
+    const a = A.L[q] === A.L[q] ? A.P[q] : 0, b = (1 - a) * (B.P ? B.P[q] : 1), t = a + b; P[q] = t; if (!t) { continue; }
+    if (!a) { A.L[q] = B.L[q]; A.A[q] = B.A[q]; A.F[q] = B.F[q]; } else if (b) { const u = b / t; A.L[q] += (B.L[q] - A.L[q]) * u; A.A[q] += (B.A[q] - A.A[q]) * u; A.F[q] = (A.F[q] === A.F[q] ? A.F[q] : B.F[q]) * (1 - u) + B.F[q] * u; }
+  }
+  A.P = P; return A;
+}
+function finestraFi(H, z, x, y, k, SOL, est) {
+  const s = T_FI >> k, res = midaPx(z, y, s);
+  const ox = (x - ((x >> k) << k)) * s + Math.round(est / res), oy = (y - ((y >> k) << k)) * s, r = campsLlum(H.H, T_FI, res, SOL, ox, oy, s);
   if (H.P) { const d = (v) => (v < 0 ? 0 : v > T_FI - 1 ? T_FI - 1 : v); r.P = new Float32Array(r.S * r.S); for (let j = -1, q = 0; j <= s; j++) { for (let i = -1; i <= s; i++, q++) { r.P[q] = H.P[d(oy + j) * T_FI + d(ox + i)]; } } }
   return r;
 }

@@ -106,7 +106,7 @@ const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E
 
 const ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
 const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const ATR_DEM = window.credit('dem', 'terrain');
+const ATR_DEM = window.credit('dem', 'terrain', 'mdt05', 'rgealti');
 const ATR_NEU = window.credit('s2');
 
 // =================== LLUM DE L'HORA ===================

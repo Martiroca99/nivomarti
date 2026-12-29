@@ -724,6 +724,8 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
     "pnoa": ["https://www.scne.es/", "", "PNOA, CC BY 4.0 scne.es"],
     "dem": ["https://doi.org/10.5270/ESA-c5d3d65", "", "relleu Copernicus WorldDEM-30 © DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018", "relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018", "relief Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018"],
     "terrain": ["https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "", "Terrain Tiles (EU-DEM, amb dades de Copernicus finançades per la Unió Europea)", "Terrain Tiles (EU-DEM, con datos de Copernicus financiados por la Unión Europea)", "Terrain Tiles (EU-DEM, using Copernicus data funded by the European Union)"],
+    "mdt05": ["https://www.scne.es/", "", "MDT05, CC BY 4.0 scne.es"],
+    "rgealti": ["https://geoservices.ign.fr/rgealti", "", "RGE ALTI, IGN-F (Licence Ouverte 2.0)"],
     "mf": ["https://meteo.data.gouv.fr/", "", "Météo-France (Licence Ouverte 2.0)"],
     "smn": ["https://www.meteo.ad/climatologia", "", "Servei Meteorològic Nacional d'Andorra", "Servicio Meteorológico Nacional de Andorra", "Andorran National Meteorological Service"],
     "aemet": ["https://www.aemet.es/es/nota_legal", "", "© AEMET"],
