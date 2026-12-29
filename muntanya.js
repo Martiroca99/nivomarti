@@ -359,20 +359,23 @@
     if (window.mapaDosDits) { window.mapaDosDits(mapaTria); }   // creat abans de DOMContentLoaded, comu.js no el veu: al mòbil quedava sense ⤢ i es movia amb un dit
     var topo = new window.TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapaTria);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, vel gris (comu.js)
-    var neuTria = mapaNeu && mapaNeu.capes ? capaNeu(mapaNeu).addTo(mapaTria) : null;
+    var neuTria = mapaNeu && mapaNeu.capes ? capaNeu(mapaNeu).addTo(mapaTria) : null, previa = document.querySelector('#m-mapa .mapa-previa');
+    // La vista prèvia (muntanya.html) es treu quan el mapa ja ha pintat la neu al mateix lloc
+    var treuPrevia = function () { if (previa) { previa.remove(); previa = null; } };
+    if (neuTria) { neuTria.once('pintada', treuPrevia); mapaTria.on('dragstart zoomstart', treuPrevia); } else { treuPrevia(); }
     if (window.opcioOrto) { window.opcioOrto(mapaTria, topo, neuTria); }   // topogràfic o ortofoto (comu.js)
     var ambitTria = mapaNeu ? mapaNeu.limits : [[42.1, 0.64], [42.86, 2.41]];
     mapaTria.fitBounds(ambitTria);
     if (window.mapaGran) { window.mapaGran.encaixa(mapaTria, ambitTria); }
     capaMarques = L.layerGroup().addTo(mapaTria);
     mapaTria.on('click', function (e) {
+      if (!window.MuntanyaAPI) { document.addEventListener('muntanya:llest', function () { setTimeout(function () { mapaTria.fire('click', e); }, 0); }, { once: true }); return; }   // encara no se sap la neu dels llocs
       // Amb el dit, un toc a tocar d'una marca (24 px) obre la marca i no un punt lliure del costat
       var prop = document.documentElement.classList.contains('app-mobil') ? marcaPropera(e.containerPoint, 24) : null;
       // Amb el mapa a pantalla completa, es plega primer: la fitxa surt a sota del mapa
       var fes = prop ? function () { mostra(prop); } : function () { triaPunt(e.latlng.lat, e.latlng.lng); };
       if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(fes); } else { fes(); }
     });
-    pintaMarques();
   }
   function pintaMarques() {
     capaMarques.clearLayers();
@@ -894,7 +897,7 @@
   }
 
   // ---------- Arrencada ----------
-  var serieP = null;
+  var serieP = null, errorMapa = null;
   function carregaSerie() { serieP = serieP || dadesNeu.serie().then(function (d) {
     var e = actual.est;   // la temporada d'una zona de l'est arriba fins a la seva imatge
     return (D.serie = e ? Object.assign({}, d, { dies: d.dies.concat({ data: e.data, zones: e.zones }) }) : d);
@@ -908,6 +911,8 @@
     if (window.partNoVista && (window.partNoVista(actual) || est && Object.keys(est.zones).some(function (z) { return window.partNoVista(actual, z); }))) { document.querySelector('.m-llegenda .ln-falta').hidden = false; }
     $('m-data-sat').textContent = est ? fw(LW.dates, dataLlarga(actual.data), dataLlarga(est.data)) : dataCat(actual.data);
     if (est) { noTrad('m-data-sat'); duesDates(est.data); }
+    // El mapa i la neu, de seguida; els punts dels llocs, quan se'n sap la neu (cal llegir la capa sencera)
+    try { creaMapaTria(); } catch (e) { errorMapa = e; }   // sense mapa, la cerca i les fitxes han de funcionar igual
     return carregaPixels();
   }).then(function () {
     LLOCS.forEach(function (x) { x.av = avalua(x); });
@@ -915,7 +920,8 @@
     window.MuntanyaAPI = { llocs: LLOCS, actual: actual, cotaZona: cotaZona, frase: frase, mostra: mostra, lloc: function () { return actualLloc; }, foraBpa: foraBpa, grauAvui: function () { return bpaGrau; } };
     document.dispatchEvent(new CustomEvent('muntanya:llest'));
     initCerca();
-    creaMapaTria();
+    if (errorMapa) { throw errorMapa; }
+    pintaMarques();
     ranquing();
     if (!obreHash(location.hash)) {
       // Sense enllaç: primer el teu racó (raco.js), si no l'últim lloc que vas mirar
