@@ -43,6 +43,9 @@ import numpy as np
 import pandas as pd
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(os.path.join(AQUI, '..', '..', 'scripts'))
+from altitud_xema import corregeix  # noqa: E402
+
 SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/'
 MF = 'https://meteofrance.s3.sbg.io.cloud.ovh.net/'
 AGENT = {'User-Agent': 'Mozilla/5.0 (compatible; open-data-reader)'}
@@ -103,7 +106,7 @@ def baixa(dir_, d0, d1):
     """Lectures dels dies d0 a d1. Per tancar el primer dia cal l'anterior, i ja s'hi afegeix."""
     os.makedirs(dir_, exist_ok=True)
     d0 -= timedelta(1)
-    e = [x for x in json.loads(socrata('yqwd-vj5e.json', limit=2000))
+    e = [x for x in corregeix(json.loads(socrata('yqwd-vj5e.json', limit=2000)))
          if MARC[0] <= float(x['latitud']) <= MARC[1] and .1 <= float(x['longitud']) <= 3.0 and x.get('data_fi', '9999') > str(d0)]
     desa(f'{dir_}/xema_est.json', json.dumps(e).encode())
     codis = ','.join("'%s'" % x['codi_estacio'] for x in e)

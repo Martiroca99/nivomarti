@@ -36,6 +36,7 @@ import urllib.request
 import ee
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from altitud_xema import corregeix  # noqa: E402
 from actualitza_neu import inicia_ee, capes, amb_reintents, ARREL, NOMS_ORIENT, desa, llegeix  # noqa: E402
 
 VERSIO = 1                      # si canvia el càlcul, puja-la i es recalcularan totes les temporades
@@ -296,7 +297,7 @@ def socrata(url, params):
 def estacions_xema():
     """Les estacions de la xarxa fixa, amb el nom i l'altitud del catàleg oficial."""
     est = {}
-    for e in socrata(XEMA_EST, {'$limit': 2000}):
+    for e in corregeix(socrata(XEMA_EST, {'$limit': 2000})):
         if e.get('codi_estacio') in XEMA_FIXES:
             est[e['codi_estacio']] = {'nom': e.get('nom_estacio', ''), 'alt': float(e['altitud'])}
     falten = set(XEMA_FIXES) - set(est)

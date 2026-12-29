@@ -1,10 +1,10 @@
 // Gruix de neu d'ara a les estacions XEMA per al paquet d'Instagram (xarxes/instagram.py).
 //   node xarxes/instagram_xema.js lectures.json estacions.json sortida.json
-// Fa servir les mateixes funcions del web (comu.js: netejaGruix + gruixAra), així el número és el mateix que al mapa.
+// Fa servir les mateixes funcions del web (comu.js: altXema, netejaGruix i gruixAra), així el número és el mateix que al mapa.
 const fs=require('fs'), path=require('path');
 const [fL,fE,fS]=process.argv.slice(2);
 const src=fs.readFileSync(path.join(__dirname,'..','comu.js'),'utf8');
-const a=src.indexOf('window.netejaGruix'), b=src.indexOf('window.gruixAra');
+const a=src.indexOf('window.altXema'), b=src.indexOf('window.gruixAra');
 let fi=src.indexOf('\n};',b)+3;
 const window={}; eval(src.slice(a,fi));
 const L=JSON.parse(fs.readFileSync(fL)), E=JSON.parse(fs.readFileSync(fE));
@@ -21,7 +21,7 @@ const vaive=p=>{const u=Math.max(...p.map(q=>q.x)), y=p.filter(q=>u-q.x<=H12&&is
 const med=(p,u)=>{const y=p.filter(q=>q.x>u-3*3600000&&q.x<=u&&isFinite(q.y)).map(q=>Math.max(0,q.y)).sort((a,b)=>a-b);return y.length<3?null:y[y.length>>1];};
 const canvi=(s,u)=>{const a=med(s,u-24*3600000),b=med(s,u);return a===null||b===null?null:Math.round(b-a);};
 const ara=Math.max(...L.map(l=>t(l.data_lectura))); const out=[];
-E.forEach(e=>{const alt=Number(e.altitud); if(!(alt>=1400)||!per[e.codi_estacio])return;
+E.forEach(e=>{const alt=window.altXema(e.altitud); if(!(alt>=1400)||!per[e.codi_estacio])return;
  const s=window.netejaGruix(per[e.codi_estacio]); const u=window.gruixAra(s); if(!u||ara-u.x>12*3600000)return;
  const w=vaive(per[e.codi_estacio]); if(w>=VAIVE){console.log('Fora del paquet, sensor inestable: '+e.nom_estacio+' ('+Math.round(w)+' cm amunt i avall en 12 h)');return;}
  out.push({codi:e.codi_estacio,nom:String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/,''),alt,comarca:e.nom_comarca,gruix:Math.max(0,Math.round(u.y)),t:new Date(u.x).toISOString(),b:Math.round(u.b||0),d24:canvi(s,u.x)});});
