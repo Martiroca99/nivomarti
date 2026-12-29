@@ -3,6 +3,35 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2026-12-29",
+   "tipus": "error",
+   "titol": {
+    "ca": "Aigua a la neu: la part de cada zona",
+    "es": "Agua en la nieve: la parte de cada zona",
+    "en": "Water in the snow: each zone's share"
+   },
+   "abans": {
+    "ca": "Setmana del 24 de desembre: la Pallaresa, 48 % del total; l'Aran, 15 %; la Ribagorçana, 4 %.",
+    "es": "Semana del 24 de diciembre: la Pallaresa, 48 % del total; Aran, 15 %; la Ribagorçana, 4 %.",
+    "en": "Week of 24 December: Pallaresa, 48 % of the total; Aran, 15 %; Ribagorçana, 4 %."
+   },
+   "ara": {
+    "ca": "Setmana del 17 de desembre: l'Aran, 65 % del total; la Ribagorçana, 18 %; la Pallaresa, 12 %.",
+    "es": "Semana del 17 de diciembre: Aran, 65 % del total; la Ribagorçana, 18 %; la Pallaresa, 12 %.",
+    "en": "Week of 17 December: Aran, 65 % of the total; Ribagorçana, 18 %; Pallaresa, 12 %."
+   },
+   "motiu": {
+    "ca": "El 24 de desembre els núvols tapaven massa l'Aran i la Ribagorçana, i s'hi sumava la xifra d'una setmana abans, de quan hi havia molta menys neu. Ara totes les zones es comparen la mateixa setmana.",
+    "es": "El 24 de diciembre las nubes tapaban demasiado Aran y la Ribagorçana, y se sumaba la cifra de una semana antes, de cuando había mucha menos nieve. Ahora todas las zonas se comparan en la misma semana.",
+    "en": "On 24 December clouds hid too much of Aran and Ribagorçana, and the figure from a week earlier, when there was far less snow, was added in. All zones are now compared in the same week."
+   },
+   "abast": {
+    "ca": "El gràfic i la taula per zones de la pàgina Hidrologia i la columna de l'aigua del panell tècnic. El volum de tot el Pirineu (uns 90 hm³) no canvia.",
+    "es": "El gráfico y la tabla por zonas de la página Hidrología y la columna del agua del panel técnico. El volumen de todo el Pirineo (unos 90 hm³) no cambia.",
+    "en": "The chart and table by zone on the Hydrology page and the water column of the technical panel. The volume for the whole Pyrenees (about 90 hm³) does not change."
+   }
+  },
+  {
    "data": "2026-12-28",
    "tipus": "metode",
    "titol": {

@@ -18,7 +18,8 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - «Abans i ara» hi cap al mòbil amb qualsevol zona triada (24-12-2026: amb el Cadí feia 505 px en una pantalla de 390);
   - un enllaç directe a una secció la deixa a la vista també a l'ordinador, encara que els blocs de sobre creixin després;
   - amb el teclat, les estacions del mapa són una sola parada, i s'hi va amb les fletxes, Retorn i Escapada;
-  - el butlletí imprès no tapa el peu de cap full, ni amb la setmana amb més text (28-12-2026: una setmana de núvols, el text hi passava per sobre).
+  - el butlletí imprès no tapa el peu de cap full, ni amb la setmana amb més text (28-12-2026: una setmana de núvols, el text hi passava per sobre);
+  - Hidrologia reparteix l'aigua per zones amb una sola setmana (29-12-2026: amb dues, la Pallaresa hi sortia amb el 48 % del total).
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
 Ús:  python .github/scripts/prova_estats.py      (cal: pip install playwright pillow && playwright install chromium)
@@ -564,6 +565,37 @@ def teclat_mapa(br, B, ok):
     ctx.close()
 
 
+def aigua_zones(br, B, ok):
+    """Els núvols deixen l'Aran sense estimació l'última setmana: les barres comparen totes les zones la setmana d'abans, i ho diuen."""
+    TOT, ARAN = "Tota l'àrea", 'Aran - Franja Nord de la Pallaresa'
+    for buida in (True, False):
+        d = llegeix('dades/swe_alta.json')
+        t = d['temporades'][max(d['temporades'])]
+        vist = {}
+        for k, (z, s) in enumerate(sorted(t['zones'].items())):
+            # Dues setmanes inventades: a la primera mana l'Aran; a la segona ha nevat a tot arreu
+            for camp in s:
+                s[camp] = [0] * len(t['dies'])
+            s['mm'][-2:] = [40 if z == ARAN else 2 + k, None if buida and z == ARAN else 60 + k]
+            vist[z] = [v and v * d['arees_km2'][z] / 1000 for v in s['mm'][-2:]]
+        i = 0 if buida else 1
+        zones = {z: v[i] for z, v in vist.items() if z != TOT}
+        mes = max(zones, key=zones.get)
+        dia = [dt.date.fromisoformat(x).day for x in t['dies'][-2:]]
+        for pre, setmana in (('', 'setmana del %d '), ('es/', 'semana del %d '), ('en/', 'week of %d ')):
+            q = '%shidrologia, %s: ' % (pre, 'una zona sense estimació' if buida else 'totes les zones')
+            pg = Pagina(br, B, pre + 'hidrologia.html', FA3, dades={'dades/swe_alta.json': json.dumps(d)}, ample=1280)
+            pg.p.wait_for_function("() => /\\d/.test(document.getElementById('n-barres').textContent)", timeout=30000)
+            pg.p.wait_for_timeout(600)
+            net = lambda s: re.sub(r'\s+', ' ', pg.p.evaluate('(s) => document.querySelector(s).textContent', s))
+            f, n = net('#f-barres'), net('#n-barres')
+            ok(mes in f and '(%d %%' % round(100 * zones[mes] / sum(zones.values())) in f, q + 'la zona amb més aigua', f)
+            ok(setmana % dia[i] in n.split('. ')[0] + ' ' and (setmana % dia[1] in n) and ('dalt' in n or 'arriba' in n or 'above' in n) == buida, q + 'de quina setmana és', n)
+            fila = net('#c-taula tr[data-z="%s"] td:nth-child(2)' % ARAN)
+            ok(bool(re.search(r'hm³ ?%d ' % dia[0], fila)) == buida, q + 'la data de la zona a la taula', fila)
+            pg.ctx.close()
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -583,7 +615,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, aigua_zones)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 

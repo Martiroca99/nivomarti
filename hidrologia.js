@@ -474,18 +474,31 @@
       var s = estat(t, z), ind = E.r.indicadors[String(E.actual - 1)] && E.r.indicadors[String(E.actual - 1)][z];
       var swe = s ? s.swe : 0, mit = s ? s.mitjana : null;
       var a = ultimAlta(E.actual, z);
-      return { z: z, swe: swe, vol: swe * area(z) / 1000, pc: mit >= MIN_MITJANA ? Math.round(100 * swe / mit) : null, pic: ind && ind.swe_max_hm3, alta: a ? a.mm * a.x.area / 1000 : null };
+      return { z: z, swe: swe, vol: swe * area(z) / 1000, pc: mit >= MIN_MITJANA ? Math.round(100 * swe / mit) : null, pic: ind && ind.swe_max_hm3, alta: a ? a.mm * a.x.area / 1000 : null, dia: a && a.d };
     });
+  }
+  // L'última setmana amb estimació a TOTES les zones. Una setmana amb núvols pot deixar-ne alguna sense: amb l'última de cada zona,
+  // les barres sumaven setmanes diferents i sortia per davant la zona amb la dada més nova, no la que tenia més aigua (29-XII-2026)
+  function setmanaComuna(zones) {
+    var xs = zones.map(function (z) { return alta(E.actual, z); });
+    if (!xs.length || !xs.every(Boolean)) { return null; }
+    for (var i = xs[0].t.dies.length - 1; i >= 0; i--) {
+      if (xs.every(function (x) { return x.s.mm[i] != null; })) {
+        return { d: xs[0].t.dies[i], hm3: xs.map(function (x) { return x.s.mm[i] * x.area / 1000; }) };
+      }
+    }
+    return null;
   }
   function pintaConques() {
     temporada(E.actual).then(function (t) {
       var f = filesConques(t); E.files = f;
-      f.forEach(function (r) { r.vb = r.alta != null ? r.alta : r.vol; });
+      var com = setmanaComuna(f.map(function (r) { return r.z; })), ub = ultimAlta(E.actual, TOT);
+      f.forEach(function (r, i) { r.vb = com ? com.hm3[i] : r.vol; });
       var tot = f.reduce(function (x, y) { return x + y.vb; }, 0);
       $('c-taula').querySelector('tbody').innerHTML = f.map(function (r) {
         return '<tr data-z="' + esc(r.z) + '"' + (r.z === E.zona ? ' class="triada"' : '') + '><td>' + esc(r.z) + '</td>' +
           // Primer la millor estimació (Sentinel-2 + estacions); després el model ERA5-Land, com a context
-          (E.alta ? '<td class="n c-alta">' + (r.alta == null ? '–' : fmtZ(r.alta) + '\u00a0hm³') + '</td>' : '') +
+          (E.alta ? '<td class="n c-alta">' + (r.alta == null ? '–' : fmtZ(r.alta) + '\u00a0hm³' + (ub && r.dia !== ub.d ? '<br><small>' + diaMes(r.dia) + '</small>' : '')) + '</td>' : '') +
           '<td class="n"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:' + colorAnom(r.pc) + '"></i>' + (r.pc == null ? '–' : r.pc + '\u00a0%') + '</span></td>' +
           '<td class="n">' + nf(r.swe) + '\u00a0mm</td><td class="n">' + fmtVol(r.vol) + '\u00a0hm³</td><td class="n">' + (r.pic ? nf(r.pic) + '\u00a0hm³' : '–') + '</td>' +
           '<td class="n">' + nf(area(r.z)) + '\u00a0km²</td><td class="ajusta">' + esc(RIUS[r.z] ? RIUS[r.z][0] : '') + (RIUS[r.z] ? '<br><small>' + esc(RIUS[r.z][1]) + '</small>' : '') + '</td></tr>';
@@ -493,16 +506,20 @@
       $('c-taula').querySelectorAll('tbody tr').forEach(function (tr) { tr.addEventListener('click', function () { triaZona(tr.getAttribute('data-z')); }); });
       var ord = f.slice().sort(function (a, b) { return b.vb - a.vb; }), max = ord.length ? Math.max(ord[0].vb, 0.001) : 1;
       $('c-barres').innerHTML = ord.map(function (r) {
-        return '<div class="m-comp-fila' + (r.z === E.zona ? ' m-comp-neu' : '') + '"><span>' + esc(r.z) + '</span><span class="m-barra"><i style="width:' + (100 * r.vb / max) + '%;background:' + (r.alta != null ? lila() : estil().neu) + '"></i></span><b>' + (r.alta != null ? fmtZ(r.vb) : fmtVol(r.vb)) + '\u00a0hm³</b>' +
+        return '<div class="m-comp-fila' + (r.z === E.zona ? ' m-comp-neu' : '') + '"><span>' + esc(r.z) + '</span><span class="m-barra"><i style="width:' + (100 * r.vb / max) + '%;background:' + (com ? lila() : estil().neu) + '"></i></span><b>' + (com ? fmtZ(r.vb) : fmtVol(r.vb)) + '\u00a0hm³</b>' +
           '<small>' + (tot > 0 && r.vb > 0 ? (100 * r.vb / tot < 1 ? '< 1' : Math.round(100 * r.vb / tot)) + '\u00a0% del total' : '') + '</small></div>';
       }).join('');
       $('c-escala').innerHTML = ESCALA.map(function (e) { return '<span><i style="background:' + e[1] + '"></i>' + e[2] + '</span>'; }).join('') + '<span><i style="background:#8a94a6"></i>Sense referència</span>';
       // Cada quadre amb la seva data: el model i l'estimació setmanal no són del mateix dia
-      var em = estat(t, TOT), ub = ultimAlta(E.actual, TOT);
+      var em = estat(t, TOT);
       $('n-mapa').textContent = em ? 'Model ERA5-Land, ' + em.data.getDate() + ' ' + MESOS[em.data.getMonth()] + ' ' + em.data.getFullYear() : '';
-      $('n-barres').textContent = ub ? 'Millor estimació, setmana ' + dEl('del', diaMes(ub.d)) : '';
-      var nb = ub && anteriorEst(ub.d);
+      $('n-barres').textContent = com ? 'Millor estimació, setmana ' + dEl('del', diaMes(com.d)) : '';
+      var nb = com && anteriorEst(com.d);
       if (nb) { var sb = document.createElement('span'); sb.textContent = nb; $('n-barres').appendChild(document.createTextNode(' · ')); $('n-barres').appendChild(sb); }
+      if (com && ub && ub.d !== com.d) {
+        var sm = document.createElement('span'); sm.textContent = 'El volum de dalt és de la setmana ' + dEl('del', diaMes(ub.d)) + ': els núvols hi tapaven massa alguna zona per comparar-les totes.';
+        $('n-barres').appendChild(document.createTextNode(/\.$/.test($('n-barres').textContent) ? ' ' : '. ')); $('n-barres').appendChild(sm);
+      }
       // Les conclusions del mapa i de les barres: les mateixes xifres que hi ha pintades
       var amb = f.filter(function (r) { return r.pc != null; }), baix = amb.filter(function (r) { return r.pc < 75; }).length, alt = amb.filter(function (r) { return r.pc >= 125; }).length;
       conclusio('f-mapa', !amb.length ? ['Per aquestes dates hi sol haver massa poca neu per comparar les zones.'] : [
