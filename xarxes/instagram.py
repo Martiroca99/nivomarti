@@ -27,6 +27,7 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ARREL, 'xarxes'))
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
 import nota_est  # noqa: E402
+import serie_s2  # noqa: E402
 import silueta  # noqa: E402
 import instagram_revisio as R  # noqa: E402  (registra cada text dibuixat per revisar-lo)
 
@@ -322,6 +323,7 @@ class Dades:
         self.nota = (nota_est.nota(self.avui) or {}).get('frase', '')       # la frase que acompanya qualsevol total
         self.llocs = ultims(J('dades/llocs.json'))
         self.tl = J('dades/timelapse/index.json')
+        self.dies_s2 = serie_s2.dins_dies(J('dades/serie.json')['dies'])
         self.lim = self.tl['limits']
         self.rutes = {r['id']: r for r in J('dades/rutes/rutes.json')['rutes']}
         self.postals = J('dades/postals.json')['postals']
@@ -605,7 +607,8 @@ def temporada(d):
 
 
 def hiverns(D):
-    """(temporada, km²) de cada hivern a la setmana més propera a la de l'última imatge (sèrie Sentinel-2 del timelapse)."""
+    """(temporada, km²) de cada hivern al mapa setmanal més proper a la data de l'última imatge (timelapse). Són les xifres dels
+    mapes que s'ensenyen; per comparar temporades, mateix_dia()."""
     out = []
     for a in sorted(D.tl['temporades']):
         if a == max(D.tl['temporades']):
@@ -616,22 +619,43 @@ def hiverns(D):
     return out
 
 
-def rang_hiverns(D, km_ara):
-    """Frase amb la posició d'aquest hivern entre tots els comparables."""
-    H = hiverns(D)
-    if len(H) < 4:
+def mateix_dia(D):
+    """{any: km²} de les altres temporades el mateix dia que l'última imatge: el càlcul de la portada i de la crònica
+    (scripts/serie_s2.py). {} si la portada tampoc no dona la posició. Per dir quina temporada tenia més o menys neu només val
+    això: els mapes setmanals (hiverns) ajunten 14 dies d'imatges i porten la data d'un diumenge. El del 16 de desembre del
+    2018 és la neu del dia 12, abans de la nevada del 13 i el 14."""
+    p = D.z[TOT].get('posicio')
+    h = serie_s2.habitual(D.dies_s2, D.img, TOT, 100) if p else None
+    if not h or h['dia'] != D.img or len(h['altres']) + 1 != p['de'] or 1 + sum(v > h['valor'] for v in h['altres'].values()) != p['lloc']:
+        return {}
+    return h['altres']
+
+
+def nom_hivern(a):
+    return '%d-%02d' % (a, (a + 1) % 100)
+
+
+def desenes(v):
+    """km² d'una altra temporada, interpolats entre dues imatges: arrodonits a desenes, com a la crònica."""
+    return serie_s2.js_round(v / 10) * 10
+
+
+def rang_hiverns(D, extrems=False):
+    """Frase amb la posició d'aquest hivern entre els que es poden comparar el dia de la imatge, com la crònica. extrems: diu també
+    quines temporades en tenien més i menys. No s'ha de demanar en un text que porti les xifres dels mapes setmanals: són d'uns
+    dies diferents i semblaria que es contradiuen."""
+    A = mateix_dia(D)
+    if not A:
         return ''
-    tots = sorted(H + [('ara', km_ara)], key=lambda x: -x[1])
-    pos = [i for i, x in enumerate(tots) if x[0] == 'ara'][0] + 1
-    mx, mn = max(H, key=lambda x: x[1]), min(H, key=lambda x: x[1])
-    n = len(tots)
-    if pos == n:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la que en té menys en aquest punt de l\'hivern.' % n
-    elif pos == 1:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la que en té més en aquest punt de l\'hivern.' % n
-    else:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la %da en neu en aquest punt de l\'hivern.' % (n, pos)
-    return cap + ' La més nevada va ser la %s, amb %s km²; la que menys, la %s, amb %s km².' % (mx[0], num(mx[1]), mn[0], num(mn[1]))
+    p = D.z[TOT]['posicio']
+    lloc = 'amb més neu' if p['lloc'] == 1 else 'amb menys neu' if p['lloc'] == p['de'] else None
+    t = 'Per a la data %s, aquesta és la %s de les %d que es poden comparar.' % (
+        nota_est.del_dia(D.img, 'ca'), 'temporada ' + lloc if lloc else '%da temporada amb més neu' % p['lloc'], p['de'])
+    if extrems:
+        mx, mn = max(A, key=A.get), min(A, key=A.get)
+        t += ' De les anteriors, la que tenia més neu era la %s (uns %s km²) i la que menys, la %s (uns %s km²).' % (
+            nom_hivern(mx), num(desenes(A[mx])), nom_hivern(mn), num(desenes(A[mn])))
+    return t
 
 
 def zones_frase(D):
@@ -732,7 +756,7 @@ def text_tal_dia(D, w, km_a, km_b):
     comp = "%s%d %% d'aquella superfície" % ("l'" if pc in (1, 11) else 'el ', pc) if r and not .8 <= r <= 1.25 else 'una xifra semblant'
     t = [g, "A %s del %d hi havia %s km² de neu al Pirineu de Catalunya. A l'última imatge d'aquest hivern n'hi ha %s km²: %s."
          % (epoca(w['d']).lower(), a, num(km_a), num(km_b), comp)]
-    rg = rang_hiverns(D, km_b)
+    rg = rang_hiverns(D)
     if rg:
         t.append(rg)
     t += ["Una precisió: un sol hivern no fa tendència. Per parlar de clima calen sèries de trenta anys o més; "
