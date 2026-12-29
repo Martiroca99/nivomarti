@@ -4431,9 +4431,9 @@ document.addEventListener('click', function (e) {
     else if (n.firstElementChild) { [].forEach.call(n.querySelectorAll('.carregant.error'), ambBoto); }
   }
 
-  // 3) Mapa de fons de Leaflet que no arriba. La foto pròpia de les altres regions (fonsRegions) surt del mateix web i no compta:
-  // amb l'ortofoto de l'ICGC caiguda, sí que arribava, i ningú no avisava que Catalunya era sense fons
-  var PROPIA = /\/fons-regions\//, TESEL = 'img.leaflet-tile:not([src*="/fons-regions/"])';
+  // 3) Mapa de fons de Leaflet que no arriba. Les fotos pròpies (fonsRegions i foto-neta.js) surten del mateix web i no compten:
+  // amb l'ortofoto de l'ICGC caiguda, sí que arribaven, i ningú no avisava que Catalunya era sense fons
+  var PROPIA = /\/(fons-regions|foto-neta)\//, TESEL = 'img.leaflet-tile:not([src*="/fons-regions/"]):not([src*="/foto-neta/"])';
   var errs = new WeakMap();
   function pindola(cont, text) {
     var p = cont.querySelector(':scope > .fons-ko');
