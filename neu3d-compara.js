@@ -45,13 +45,13 @@ const ESTIL = '.n3-cmp-linia{position:absolute;top:0;bottom:0;left:50%;width:0;p
   '.n3-cmp-pom::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;box-shadow:0 1px 8px rgba(8,17,32,.5)}' +
   '.n3-cmp-pom svg{position:absolute;inset:4px;width:40px;height:40px;fill:none;stroke:#0a1628;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
   '.n3-cmp-pom:focus-visible{outline:3px solid #ffd43b;outline-offset:0}' +
-  '.n3-cmp-dates{display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding-right:46px}' +
+  '.n3-cmp-dates{display:flex;justify-content:space-between;gap:10px}' +
   '.n3-cmp-dates select{pointer-events:auto;appearance:none;-webkit-appearance:none;max-width:48%;min-height:38px;padding:0 32px 0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.34);color:#fff;font:600 .92rem/1.2 inherit;font-family:inherit;cursor:pointer;text-overflow:ellipsis;' +
   'background:rgba(8,17,32,.78) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 12 12\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'1.8\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M2.5 4.5 6 8l3.5-3.5\'/%3E%3C/svg%3E") no-repeat right 12px center/12px}' +
   '.n3-cmp-dates select:focus-visible{outline:3px solid #ffd43b;outline-offset:1px}.n3-cmp-dates option,.n3-cmp-dates optgroup{color:#0a1628;background:#fff}' +
   '.n3-cmp-dates select.n3-cmp-ve{opacity:.55}.n3-cmp-carrega{display:table;margin:8px 0 0;padding:5px 12px;border-radius:999px;background:rgba(8,17,32,.78);color:#fff;font-weight:600;font-size:.88rem;line-height:1.3}' +
   '.n3-cmp-on .n3-data,.n3-cmp-on .n3-llum{display:none}.n3-cmp-linia,.n3-cmp-dates select{transition:opacity .15s}.n3-cmp-nomes .n3-cmp-linia{opacity:0}.n3-cmp-nomes .n3-cmp-dates select:first-child{opacity:.35}' +
-  '@media (max-width:700px){.n3-cmp-dates{padding-right:0}.n3-cmp-dates{gap:8px}.n3-cmp-dates select{flex:1 1 0;min-width:0;max-width:170px;min-height:44px;font-size:16px}.n3-cmp-on.n3-escena-caixa .maplibregl-ctrl-top-right{top:6rem}}' +
+  '@media (max-width:700px),(max-height:500px){.n3-cmp-dates{gap:8px}.n3-cmp-dates select{flex:1 1 0;min-width:0;max-width:170px;min-height:44px;font-size:16px}}' +
   // A les pantalles estretes l'any s'ha de llegir sencer
   '@media (max-width:385px){.n3-cmp-dates select{padding:0 22px 0 9px;background-position:right 8px center;background-size:10px}}@media (max-width:345px){.n3-cmp-dates select{padding:0 5px;background-image:none;text-align:center;text-align-last:center}}';
 

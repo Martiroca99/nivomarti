@@ -59,8 +59,9 @@ const ESTIL = `
 .amb-mou .n3-controls,.amb-mou .n3-llum{display:none}
 .amb-mou .maplibregl-ctrl-bottom-right,.amb-mou .maplibregl-ctrl-bottom-left{bottom:var(--mou-h,7rem)!important}
 .n3-data.gran span{font-size:.82rem}
-.n3-data.gran b{display:block;white-space:nowrap;font-size:1.75rem;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-@media(max-width:600px){.amb-mou .n3-sobre{padding-right:3.6rem}.amb-mou .n3-data:not(.gran){font-size:.74rem}}
+.n3-data.gran>span{display:block}
+.n3-data.gran b{display:block;font-size:min(1.5rem,5.3vw);line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.amb-mou .n3-data:not(.gran){font-size:.74rem}}
 .n3-vol{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;margin:.25rem 0 .1rem;text-shadow:0 1px 3px rgba(4,10,20,.85)}
 .n3-vol div{display:flex;flex-direction:column}
 .n3-vol span{font-size:.78rem;color:#c7d6e8}
@@ -68,9 +69,9 @@ const ESTIL = `
 .n3-vol small{font-size:.8rem;color:#c7d6e8;min-height:1.2em;font-variant-numeric:tabular-nums}
 .n3-vol em{font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:.05em;padding:1px 5px;border-radius:99px;background:#ffd43b;color:#0d1e34;text-shadow:none;vertical-align:1px}
 .n3-vol-punt{width:18px;height:18px;border-radius:50%;background:#ffd43b;border:3px solid #0d1e34;box-shadow:0 0 0 2px #fff;pointer-events:none}
-@media(max-width:600px){.n3-data.gran b{font-size:min(1.5rem,5.3vw)}.n3-data.gran span{font-size:.76rem}.n3-data.gran .n3-font{display:none}.n3-vol b{font-size:1.25rem}.n3-mou-nota{font-size:.76rem}}
-@media(max-width:350px){.n3-data.gran .n3-on{display:none}.amb-mou .n3-sobre{padding-right:3.3rem}.n3-vol{column-gap:.6rem}.n3-vol b{font-size:1.1rem}.n3-vol span,.n3-vol small{font-size:.7rem}.n3-vol em{font-size:.55rem;padding:1px 4px}}
-@media(max-height:500px){.n3-mou-nota{margin-top:.1rem}.amb-mou .n3-sobre{padding-right:3.6rem}.n3-vol{float:left;margin-right:1.4rem}}
+@media(max-width:600px){.n3-data.gran span{font-size:.76rem}.n3-data.gran .n3-font{display:none}.n3-vol b{font-size:1.25rem}.n3-mou-nota{font-size:.76rem}}
+@media(max-width:350px){.n3-data.gran .n3-on{display:none}.n3-vol{column-gap:.6rem}.n3-vol b{font-size:1.1rem}.n3-vol span,.n3-vol small{font-size:.7rem}.n3-vol em{font-size:.55rem;padding:1px 4px}}
+@media(max-height:500px){.n3-mou-nota{margin-top:.1rem}.n3-vol{float:left;margin-right:1.4rem}}
 `;
 
 const DIA = 864e5, dies = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DIA);
@@ -259,7 +260,7 @@ export function crea(ctx) {
     function para(fi) { if (F.juga) { F.juga = false; F.torn++; detall(true); } B.icona(fi === true || F.i === llista.length - 1 ? 'torna' : 'play'); if (!F.tancat && F.i >= 0) { ctx.desaURL(); } }
     function tanca() { return F.tancat ? tancant : (tancant = treu()); }
     async function treu() {
-      para(); F.torn++; F.prep = null; F.tancat = true; actiu = null; B.treu(); dada.classList.remove('gran');
+      para(); F.torn++; F.prep = null; F.tancat = true; actiu = null; B.treu();
       // Es torna a la neu de l'última imatge: ningú no es queda mirant un dia vell sense saber-ho
       const vell = dada.innerHTML; ctx.llumFilm(false); ctx.triaAra();
       if (F.davant === 'neu2') {   // fins que no és sencera es continua veient el dia d'abans, i la data ho ha de dir
@@ -267,6 +268,7 @@ export function crea(ctx) {
         while (performance.now() - t0 < 6000 && (performance.now() - t0 < 150 || ctx.pendents('avui') || !mapa.isSourceLoaded('neu'))) { await espera(50); }
         if (dada.innerHTML === vell) { dada.innerHTML = nou; }
       }
+      dada.classList.remove('gran');
       opaca('neu', 1); ctx.pintaLlum(); if (mapa.getLayer('neu2')) { mapa.removeLayer('neu2'); mapa.removeSource('neu2'); }
       detall(true); E.film = false; ctx.rotulLlum();   // ara sí que s'hi pot posar el gra: abans, tornaria a demanar la neu a mig canvi
       F.velles.forEach((c) => { if (c !== 'avui' && c !== E.clau) { ctx.oblida(c); } });
