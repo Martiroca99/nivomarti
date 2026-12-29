@@ -59,11 +59,12 @@ def val(historial, d, ara, imatge, est=None):
     entrada = historial.get(d)
     if not entrada:
         return False
-    if re.search(r'\b\d{2,}\.\d{3} m\b', entrada['text']) and not (d == ara.date().isoformat() and ara.hour >= int(H.HORA)):
-        return False        # una altitud de 10.000 m o més: fet amb el catàleg de la XEMA sense punt decimal (scripts/altitud_xema.py)
     avui = ara.date().isoformat()
     if d == avui and ara.hour >= int(H.HORA):
         return True
+    # Una altitud de 10.000 m o més: fet amb el catàleg de la XEMA sense punt decimal (scripts/altitud_xema.py)
+    if re.search(r'\b\d{2,}\.\d{3} m\b', entrada.get('text', '')):
+        return False
     if historial.get(H.dies_enrere(d, 1), {}).get('clau') == entrada['clau']:
         return False
     return entrada['imatge'] == imatge and entrada.get('est') == est and (d > avui or entrada['fet'] == avui)
