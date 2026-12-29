@@ -37,4 +37,5 @@ La foto del satèl·lit dels mapes (`img/foto-dia/`, `scripts/foto_dia.py`) fa 3
 canvien les rajoles que la toquen. No s'ha de refer a mà si cap imatge no ha canviat.
 
 La neu reduïda que els mapes pinten de lluny (`mapa_neu_capa_lluny.webp`, `lluny()` a `scripts/neu_blanca.py`) fa entre 12 i 55 kB
-per regió, i se'n fa una de nova cada cop que canvia la capa de neu.
+per regió, i se'n fa una de nova cada cop que canvia la capa de neu. Les franges (`_lluny_0.webp`…) són la mateixa imatge tallada, i
+pesen el mateix en total; la blava (`_lluny_blau.webp`) només es fa al Pirineu català i en fa uns 50.

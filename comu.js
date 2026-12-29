@@ -605,7 +605,9 @@ window.confianca = function (dataISO, visible, totaArea) {
 
 // 4. Capa de neu dels mapes, lleugera per al mòbil: a vista general es fa servir una sola imatge
 //    (dades/mapa_neu_capa.png) i, només en apropar-s'hi, les peces de 20 m que queden a la vista. De lluny, amb la neu blanca,
-//    n'hi ha prou amb la reduïda (capes.neu_lluny, scripts/neu_blanca.py): sis vegades menys memòria que la sencera.
+//    n'hi ha prou amb la reduïda (capes.neu_lluny, scripts/neu_blanca.py): sis vegades menys memòria que la sencera. En blau, la
+//    mateixa cosa si n'hi ha (capes.neu_lluny_blau). La neu de les altres regions va en franges (capes.lluny_parts), i només es
+//    baixen les que es veuen: a la portada, en un mòbil, de l'Aragó i de Luchon a Navarra només en surt l'extrem de llevant.
 //    op.sencera: la pàgina ja ha demanat la sencera, i la reduïda seria una altra descàrrega.
 //    capa.color('blanc' | 'blau'): sobre l'ortofoto la neu es pinta blanca (la neu de debò és blanca) amb una vora fosca
 //    fina; sobre els mapes topogràfics, blava. Les imatges no es tornen a calcular: es canvien només els colors de la
@@ -960,9 +962,17 @@ window.capaNeu = function (m, op) {
   if (op && op.noms) { op = L.extend({}, op, { pane: 'neu-noms' }); }
   var v = '?v=' + encodeURIComponent(m.v || m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
-  var lluny = m.capes.neu_lluny && m.capes.lluny_px && !(op && op.sencera) ? L.imageOverlay(m.capes.neu_lluny + v, m.limits, op) : null;
-  var bases = lluny ? [general, lluny] : [general];
   var grup = L.featureGroup(), limits = L.latLngBounds(m.limits), mode = 'blau', segueix = !!(op && op.segueix), lligades = [], opacitat = null;
+  var reduides = [], mogut = false;
+  if (m.capes.neu_lluny && m.capes.lluny_px && !(op && op.sencera)) {
+    reduides = (segueix && m.capes.lluny_parts || [{ fitxer: m.capes.neu_lluny, limits: m.limits, blau: m.capes.neu_lluny_blau }]).map(function (p) {
+      var l = L.imageOverlay(p.fitxer + v, p.limits, op);
+      l._urlBlanc = l._url; l._urlBlau = p.blau ? p.blau + v : null; l.suau = true;
+      l.on('error', function () { reduides.forEach(function (x) { grup.removeLayer(x); }); reduides = []; bases = [general]; actualitza(); });   // si no arriba, la sencera
+      return l;
+    });
+  }
+  var bases = [general].concat(reduides);
   var peces = (m.capes.neu_parts || []).map(function (p) {
     var l = L.imageOverlay(p.fitxer + v, p.limits, op);
     return l;
@@ -976,7 +986,7 @@ window.capaNeu = function (m, op) {
       if (l._map) { l.triaNitidesa(l._map._zoom); }
       (im.decode ? im.decode() : Promise.resolve()).catch(function () {}).then(function () {
         requestAnimationFrame(function () { requestAnimationFrame(function () {
-          if (l._map && l._url === url && !l.pintada) { l.pintada = l.vista = true; actualitza(); }
+          if (l._map && l._url === url && !l.pintada) { l.pintada = l.vista = true; actualitza(); grup.fire('pintada'); }
         }); });
       });
     });
@@ -986,10 +996,6 @@ window.capaNeu = function (m, op) {
   bases.concat(peces).forEach(function (l) { l._urlPng = l._url; });
   // Versió blanca ja feta cada dia (scripts/neu_blanca.py): no cal canviar la paleta al navegador
   if (m.capes.neu_blanc) { general._urlBlanc = m.capes.neu_blanc + v; }
-  if (lluny) {
-    lluny._urlBlanc = lluny._url; lluny.suau = true;
-    lluny.on('error', function () { grup.removeLayer(lluny); bases = [general]; lluny = null; actualitza(); });   // si no arriba, la sencera
-  }
   (m.capes.neu_parts || []).forEach(function (p, i) { if (p.blanc) { peces[i]._urlBlanc = p.blanc + v; } });
   // op.grup: les peces van dins d'una caixa que porta l'opacitat, i cadascuna fa mig píxel de més. Si només es toquessin, entre
   // l'una i l'altra es veuria una ratlla fina del fons; i si se sobreposessin sense la caixa, una de més blanca.
@@ -1044,21 +1050,25 @@ window.capaNeu = function (m, op) {
     });
     // La imatge general es manté a sota mentre les peces es carreguen. Si la reduïda ja ha sortit, fa el servei: no cal baixar la sencera
     // Marge del 20 %: a prop de la seva mida real, la reduïda ja perdia nitidesa a les vores de la neu en pantalles denses
-    var petita = lluny && mode === 'blanc' && (detall ? lluny.vista && !general.vista : ample * (window.devicePixelRatio || 1) <= m.capes.lluny_px * 0.8);
-    var base = petita ? lluny : general, bOk = prepara(base);
+    var petita = hiHaReduida() && (detall ? reduides.some(function (l) { return l.vista; }) && !general.vista : ample * (window.devicePixelRatio || 1) <= m.capes.lluny_px * 0.8);
+    // Quan el mapa ja s'ha mogut, també les franges de mitja pantalla al voltant: en arrossegar-lo, la neu ja hi és
+    var abast = mogut ? vista.pad(0.5) : vista;
+    var base = petita ? reduides.filter(function (l) { return abast.intersects(l.getBounds()); }) : [general], aPunt = base.filter(prepara);
     if (detall && totes) { bases.forEach(function (l) { if (grup.hasLayer(l)) { grup.removeLayer(l); } }); return; }
-    if (bOk && !grup.hasLayer(base)) { grup.addLayer(base); base.bringToBack(); }
+    aPunt.forEach(function (l) { if (!grup.hasLayer(l)) { grup.addLayer(l); l.bringToBack(); } });
     // En allunyar-se, o en passar de la reduïda a la sencera, les que ja no toquen es treuen quan la que toca ja es veu
-    if (base.pintada) {
-      bases.forEach(function (l) { if (l !== base && grup.hasLayer(l)) { grup.removeLayer(l); } });
+    if (base.every(function (l) { return l.pintada; })) {
+      (petita ? [general] : reduides).forEach(function (l) { if (grup.hasLayer(l)) { grup.removeLayer(l); } });
       if (!detall) { peces.forEach(function (l) { if (grup.hasLayer(l)) { grup.removeLayer(l); } }); }
     }
   }
+  function hiHaReduida() { return reduides.length > 0 && !!(mode === 'blanc' ? reduides[0]._urlBlanc : reduides[0]._urlBlau); }
+  function enMoure() { if (!mogut) { mogut = true; actualitza(); } }
   function marca() { if (grup._map && !segueix) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
-  grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); lligades.forEach(function (l) { l.addTo(mapa); }); };
-  grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); if (!segueix) { mapa.getContainer().classList.remove('neu-blanca'); } L.FeatureGroup.prototype.onRemove.call(grup, mapa); lligades.forEach(function (l) { l.remove(); }); };
+  grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza).on('dragstart zoomstart', enMoure); marca(); actualitza(); lligades.forEach(function (l) { l.addTo(mapa); }); };
+  grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza).off('dragstart zoomstart', enMoure); if (!segueix) { mapa.getContainer().classList.remove('neu-blanca'); } L.FeatureGroup.prototype.onRemove.call(grup, mapa); lligades.forEach(function (l) { l.remove(); }); };
   if (!(op && op.grup)) { grup.setOpacity = function (o) { opacitat = o; bases.concat(peces, lligades).forEach(function (l) { l.setOpacity(o); }); return grup; }; }
-  grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map && !segueix) { prepara(general); } lligades.forEach(function (l) { l.color(mode); }); return grup; };
+  grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map && !segueix && !hiHaReduida()) { prepara(general); } lligades.forEach(function (l) { l.color(mode); }); return grup; };
   grup.colorActual = function () { return mode; };
   // Lliga una altra capa de neu a aquesta: es veu, s'amaga i canvia de color i d'opacitat alhora
   grup.afegeix = function (l) {
@@ -1068,6 +1078,22 @@ window.capaNeu = function (m, op) {
     return grup;
   };
   return grup;
+};
+// Contorns de les altres regions per als mapes: dades/regions_mapa.json, amb les coordenades com a diferències (scripts/contorns_regions.py,
+// tira()). Torna el mateix que dades/regions.geojson, i si no arriba o no es pot llegir, baixa aquell
+window.regionsMapa = function (carrega) {
+  var K = 100000;
+  function desfes(s) {
+    var o = [], i = 0, x = 0, y = 0;
+    function seguent() { var r = 0, d = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << d; d += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; }
+    while (i < s.length) { x += seguent(); y += seguent(); o.push([x / K, y / K]); }
+    return o;
+  }
+  return carrega('dades/regions_mapa.json').then(function (d) {
+    return { type: 'FeatureCollection',
+      features: d.features.map(function (f) { return { type: 'Feature', properties: f.p, geometry: { type: 'MultiPolygon', coordinates: f.g.map(function (pol) { return pol.map(desfes); }) } }; }),
+      linies: d.linies.map(function (l) { return { type: 'Feature', properties: { retol: false }, geometry: { type: 'MultiLineString', coordinates: l.map(desfes) } }; }) };
+  }).catch(function () { return carrega('dades/regions.geojson'); });
 };
 // Neu de les altres regions al mapa de la portada i de cada regió, lligada a la capa de neu de la mateixa pàgina.
 // Només es dibuixa: cap xifra de la pàgina no les compta. gj: dades/regions.geojson, on «neu» diu quines en porten.
