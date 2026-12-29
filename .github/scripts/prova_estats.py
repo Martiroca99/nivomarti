@@ -591,6 +591,9 @@ def aigua_zones(br, B, ok):
             f, n = net('#f-barres'), net('#n-barres')
             ok(mes in f and '(%d %%' % round(100 * zones[mes] / sum(zones.values())) in f, q + 'la zona amb més aigua', f)
             ok(setmana % dia[i] in n.split('. ')[0] + ' ' and (setmana % dia[1] in n) and ('dalt' in n or 'arriba' in n or 'above' in n) == buida, q + 'de quina setmana és', n)
+            # En una línia pròpia: en anglès la frase d'abans no acaba en punt i es llegien enganxades
+            linies = [x for x in pg.p.evaluate("() => document.getElementById('n-barres').innerText").split('\n') if x.strip()]
+            ok(len(linies) == (2 if buida else 1), q + 'cada frase de la nota a la seva línia', ' / '.join(linies))
             fila = net('#c-taula tr[data-z="%s"] td:nth-child(2)' % ARAN)
             ok(bool(re.search(r'hm³ ?%d ' % dia[0], fila)) == buida, q + 'la data de la zona a la taula', fila)
             pg.ctx.close()
