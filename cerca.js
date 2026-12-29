@@ -324,8 +324,15 @@
   function anar(href) {
     if (history.state && history.state.cerca) {
       anarA = href; history.back();
-      setTimeout(function () { if (anarA) { var h = anarA; anarA = null; tancaJa(); location.href = h; } }, 450);
-    } else { tancaJa(); location.href = href; }
+      setTimeout(function () { if (anarA) { var h = anarA; anarA = null; tancaJa(); salta(h); } }, 450);
+    } else { tancaJa(); salta(href); }
+  }
+  // Si el destí és d'aquesta mateixa pàgina («/» i «/index.html» ho són), no es torna a carregar: només canvia la secció o la zona
+  function salta(href) {
+    var u = new URL(href, doc.baseURI), net = function (p) { return p.replace(/index\.html$/, ''); }, z = u.hash.match(/zona=([^&]+)/);
+    if (!u.hash || u.origin !== location.origin || u.search !== location.search || net(u.pathname) !== net(location.pathname)) { location.href = href; return; }
+    location.hash = u.hash;
+    if (z && window.obreZona) { window.obreZona(decodeURIComponent(z[1])); }
   }
 
   var focusAbans = null, yIos = 0, ios = /iP(hone|ad|od)/.test(navigator.userAgent);
@@ -377,7 +384,7 @@
     if (!ui || !ui.obert) { return; }
     tancaJa();
     // El navegador recupera el desplaçament d'abans després del popstate: si el destí és d'aquesta mateixa pàgina, cal esperar
-    if (anarA) { var h = anarA; anarA = null; setTimeout(function () { location.href = h; setTimeout(arriba, 400); }, 60); }
+    if (anarA) { var h = anarA; anarA = null; setTimeout(function () { salta(h); setTimeout(arriba, 400); }, 60); }
   });
   // Tornar a la pàgina amb «enrere» des de la memòria del navegador: cap finestra oberta
   window.addEventListener('pageshow', function (e) { if (e.persisted && ui && ui.obert) { tancaJa(); } });

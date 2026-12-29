@@ -151,7 +151,11 @@
       boto.addEventListener('click', reprodueix);
       bloc.hidden = false;
       triaTemporada(anys[0]);
-    }).catch(function () { /* encara no hi ha timelapse: el bloc queda amagat */ });
+    }).catch(function (e) {
+      if (e && e.message === '404') { return; }   // encara no hi ha timelapse: el bloc queda amagat
+      // comu.js hi posa el botó de tornar-ho a provar. Abans la pestanya quedava buida
+      bloc.innerHTML = '<p class="carregant error">No s\'han pogut carregar els mapes setmanals.</p>'; bloc.hidden = false;
+    });
   }
 
   if ('IntersectionObserver' in window) {

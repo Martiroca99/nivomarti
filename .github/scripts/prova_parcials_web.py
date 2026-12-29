@@ -70,9 +70,9 @@ def main():
     dades = lambda a, i, fora=False: {'arago/dades/est/prova.png': png(omple.color(i, fora)), 'arago/dades/actual.json': json.dumps(a)}      # noqa: E731
     with sync_playwright() as pw:
         br = pw.chromium.launch(**({'executable_path': CHROMIUM} if os.path.exists(CHROMIUM) else {}))
-        for l, tit, falta in (('ca', 'Alt Gàllego i Jacetània guanyen neu', "s'hi pinta la neu vista un altre dia"),
-                              ('es', 'Alto Gállego y Jacetania ganan nieve', 'se pinta la nieve vista otro día'),
-                              ('en', 'Alto Gállego and Jacetania gain snow', 'snow seen on another day is shown there')):
+        for l, tit, falta in (('ca', 'Alt Gàllego i Jacetània van guanyar neu', "s'hi pinta la neu vista un altre dia"),
+                              ('es', 'Alto Gállego y Jacetania ganaron nieve', 'se pinta la nieve vista otro día'),
+                              ('en', 'Alto Gállego and Jacetania gained snow', 'snow seen on another day is shown there')):
             pg, errors = Pagina(br, B, ('' if l == 'ca' else l + '/') + 'arago/index.html', ara, dades=dades(cas(), 0)), []
             pg.p.on('pageerror', lambda e, x=errors: x.append(str(e)))
             pg.p.wait_for_function("() => document.querySelector('#ra-km').textContent && document.querySelector('#resposta-curta .rc-v') && document.querySelector('#mapa-data [translate=no]')")
@@ -103,7 +103,7 @@ def main():
                     ok(o['neu'] == 'nuvol' and o['fora'] == fora and o['data'] == str(dia) and (o['vist'] or {}).get('data') == str(de), '%s, %s: no es veia, i es diu de quin dia és la neu (%s)' % (ruta, zona, de), o)
                 pg.ctx.close()
         # El titular quan hi ha menys neu, i quan és gairebé la mateixa
-        for nom, a, vol in (('menys neu', cas((30000, 30000), (20000, 21000)), 'Alt Gàllego i Jacetània perden neu'),
+        for nom, a, vol in (('menys neu', cas((30000, 30000), (20000, 21000)), 'Alt Gàllego i Jacetània van perdre neu'),
                             ('la mateixa neu', cas((30000, 30000), (30200, 30300)), 'Alt Gàllego i Jacetània: 605 km² de neu')):
             pg = Pagina(br, B, 'arago/index.html', ara, dades=dades(a, 0))
             pg.p.wait_for_function("() => document.querySelector('#resposta-curta .rc-v')")

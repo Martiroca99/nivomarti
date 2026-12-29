@@ -128,9 +128,9 @@ def prova_est(p, base, dades, mal):
 
     def obre(fes, arg):
         br, pg = pagina(p, base, dades, 1200, 844, mal, 'zones amb una imatge més nova')
-        pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<body></body>'))
+        pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<meta charset="utf-8"><body></body>'))
         pg.goto(base + 'buida.html')
-        for js in ('xema-mapa.js', 'gruix.js'):
+        for js in ('comu.js', 'xema-mapa.js', 'gruix.js'):   # comu.js: lecturesGruix
             pg.add_script_tag(url=base + js)
         try:
             return pg.evaluate(fes, arg)
@@ -171,7 +171,7 @@ def main():
             surt = []
             for petit in (False, True):     # cada mida en una pàgina: la graella es prepara un sol cop
                 br, pg = pagina(p, base, dades, 1200, 844, mal, 'imatge')
-                pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<body></body>'))
+                pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<meta charset="utf-8"><body></body>'))
                 pg.goto(base + 'buida.html')
                 pg.evaluate("(r) => { if (r) { window.regio = r; } }", regio)
                 pg.add_script_tag(url=base + 'gruix.js')
@@ -186,7 +186,7 @@ def main():
                     mal.append('%s, %s: el mòbil diu un altre gruix a %d punts: %s' % (regio or 'portada', dia, len(dif), dif[:2]))
 
         br, pg = pagina(p, base, dades, 1200, 844, mal, 'imatge pintada al 3D')
-        pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<body></body>'))
+        pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<meta charset="utf-8"><body></body>'))
         pg.goto(base + 'buida.html')
         pg.add_script_tag(url=base + 'gruix.js')
         for cas in PINTADES:
@@ -202,9 +202,9 @@ def main():
         surt, traces = [], rutes()
         for amplada in (1366, 390):
             br, pg = pagina(p, base, dades, amplada, 844, mal, 'rutes a %d px' % amplada)
-            pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<meta name="viewport" content="width=device-width"><body></body>'))
+            pg.route('**/buida.html', lambda r: r.fulfill(content_type='text/html', body='<meta charset="utf-8"><meta name="viewport" content="width=device-width"><body></body>'))
             pg.goto(base + 'buida.html')
-            for js in ('xema-mapa.js', 'gruix.js'):
+            for js in ('comu.js', 'xema-mapa.js', 'gruix.js'):   # comu.js: lecturesGruix
                 pg.add_script_tag(url=base + js)
             surt.append(pg.evaluate(RUTES, traces))
             br.close()

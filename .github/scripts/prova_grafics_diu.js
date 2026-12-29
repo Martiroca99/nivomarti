@@ -27,6 +27,19 @@ es(d('perfil', { data: '2027-02-08', max: { pct: 100, a: 2000, b: 2100 }, inici:
 es(d('comp', { nom: 'Prepirineu', a: { data: '2026-12-07', km: 46.6 }, b: { data: '2026-12-15', km: 8.2 } }), 'Prepirineu. El 7 de desembre hi havia 47 km² de neu; el 15 de desembre, 8 km²: *39 km² menys*.');
 es(d('comp', { nom: '', any: true, a: { data: '2023-12-10', km: 900 }, b: { data: '2026-12-15', km: 532 } }, 'en'), 'On 10 December 2023 there were 900 km² of snow; on 15 December 2026, 532 km²: *368 km² less*.');
 es(d('comp', { nom: '', a: { data: '2026-12-07', km: 11 }, b: { data: '2026-12-15', km: 0.56 } }), "El 7 de desembre hi havia 11 km² de neu; el 15 de desembre, menys d'1 km²: *10 km² menys*.");
+// Un mapa setmanal porta observacions de 14 dies: la frase no diu «aquell dia hi havia» (deia 520 km² el 6 de desembre i, al costat, 766 el 7)
+var set = { nom: '', a: { data: '2026-12-06', km: 520, setm: true }, b: { data: '2026-12-24', km: 1010, setm: true } };
+es(d('comp', set), 'Al mapa setmanal del 6 de desembre hi ha 520 km² de neu; al del 24 de desembre, 1.010 km²: *490 km² més*.');
+set.b.setm = false;   // el dia de l'última imatge no és cap mapa setmanal (dades/timelapse/index.json, «ara»)
+es(d('comp', set), 'Al mapa setmanal del 6 de desembre hi ha 520 km² de neu; a la imatge del 24 de desembre, 1.010 km²: *490 km² més*.');
+es(d('comp', set, 'es'), 'En el mapa semanal del 6 de diciembre hay 520 km² de nieve; en la imagen del 24 de diciembre, 1.010 km²: *490 km² más*.');
+es(d('comp', set, 'en'), 'The weekly map of 6 December shows 520 km² of snow; the image of 24 December, 1.010 km²: *490 km² more*.');
+set.b.setm = true;
+es(d('comp', set, 'es'), 'En el mapa semanal del 6 de diciembre hay 520 km² de nieve; en el del 24 de diciembre, 1.010 km²: *490 km² más*.');
+es(d('comp', set, 'en'), 'The weekly map of 6 December shows 520 km² of snow; the one of 24 December, 1.010 km²: *490 km² more*.');
+es(d('comp', { nom: '', a: { data: '2026-11-01', km: 3, setm: true }, b: { data: '2026-11-11', km: 0, setm: true } }), "Al mapa setmanal de l'1 de novembre hi ha 3 km² de neu; al de l'11 de novembre, 0 km²: *3 km² menys*.");
+// La xifra més nova d'una zona de l'est va a la mateixa frase que la comparació
+es(d('comp', { nom: 'Ter - Freser', a: { data: '2026-12-07', km: 11 }, b: { data: '2026-12-15', km: 2 }, nova: { data: '2026-12-24', km: 130 } }), "Ter - Freser. El 7 de desembre hi havia 11 km² de neu; el 15 de desembre, 2 km²: *9 km² menys*. El 24 de desembre n'hi havia *130 km²*.");
 // Una zona que gairebé no es veia: la xifra és una estimació, i ni es compara ni és cap rècord (Coserans, 24-12-2026: «És el màxim de la temporada» amb el 81 % tapat)
 const cec = { enCurs: true, data: '2026-12-24', km: 677.3, cec: 80.9, ant: { data: '2026-12-15', km: 138 }, max: { data: '2026-12-24', km: 677.3 } };
 es(d('sup', cec), 'El 24 de desembre no es veia el *81 %* de la zona: els *677 km²* de neu són una estimació i no es comparen amb els altres dies.');

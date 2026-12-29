@@ -109,7 +109,8 @@ def zones_casos(br, B, ara, a):
     pg.p.wait_for_timeout(400)
     ok(pg.p.evaluate("document.querySelector('#zones-avui details').open"), 'oberta a mà, es queda oberta en repintar')
     f = pg.p.evaluate(FILES)
-    ok(all(x['gruix'] is None for x in f.values()) and text(pg, '#rd-gruix') == '', 'sense XEMA: cap gruix, i la taula surt igual', f)
+    ok(all(x['gruix'] is None for x in f.values()) and 'no responen ara' in text(pg, '#rd-gruix').replace('\u00a0', ' '),
+       'sense XEMA: la rajola diu que les estacions no responen, cap gruix a la taula i la resta surt igual', (text(pg, '#rd-gruix'), f))
     ok('%' not in f[ALTRA]['pct'] and 'km' not in f[ALTRA]['km'], 'zona tapada: «No es veu», sense xifra', f[ALTRA])
 
 
@@ -242,7 +243,7 @@ def main():
             ok(dies_a(text(pg, '#mapa-data')) == [VELL, NOU], l + ': el peu del mapa diu les dues dates', text(pg, '#mapa-data'))
             # El titular parla del que el mapa mostra a l'est; el judici del total, que és del dia vell, no hi surt
             tit = text(pg, '#resposta-curta .rc-v')
-            ok(tit == {'ca': "L'est del Pirineu guanya neu", 'es': 'El este del Pirineo gana nieve', 'en': 'Eastern Pyrenees gain snow'}[l], l + ': el titular parla de l\'est', tit)
+            ok(tit == {'ca': "L'est del Pirineu va guanyar neu", 'es': 'El este del Pirineo ganó nieve', 'en': 'The eastern Pyrenees gained snow'}[l], l + ': el titular parla de l\'est', tit)
             ok(str(VELL.day) in t and re.search(r'\b%d (dies|días|days)' % (NOU + dt.timedelta(days=2) - VELL).days, t), l + ': la frase diu de quin dia és la resta i quants dies fa', t)
             ok(text(pg, '[data-avis-dada]') == '', l + ': sense franja groga: la frase ja diu l\'antiguitat', text(pg, '[data-avis-dada]'))
             pg.p.wait_for_function("() => document.querySelector('#avanc-clima.amb-barra')")      # la barra arriba amb la comparació de temporades, després de les xifres
@@ -326,10 +327,10 @@ def main():
         pg.ctx.close()
         # El titular de l'est quan hi ha menys neu, quan és gairebé la mateixa, quan el núvol no deixa saber-ho i quan la imatge nova també és vella
         for nom, z0, z1, dies, vol, avis in (
-                ('menys neu', {'neu_est_ha': 9000, 'neu_obs_ha': 9000}, {'neu_est_ha': 5000, 'neu_obs_ha': 5000}, 2, "L'est del Pirineu perd neu", False),
+                ('menys neu', {'neu_est_ha': 9000, 'neu_obs_ha': 9000}, {'neu_est_ha': 5000, 'neu_obs_ha': 5000}, 2, "L'est del Pirineu va perdre neu", False),
                 ('la mateixa neu', {'neu_est_ha': 9000, 'neu_obs_ha': 9000}, {'neu_est_ha': 9300, 'neu_obs_ha': 9300}, 2, "93 km² de neu a l'est del Pirineu", False),
                 ('massa part estimada', {'neu_est_ha': 5000, 'neu_obs_ha': 5000}, {'neu_est_ha': 9000, 'neu_obs_ha': 4000}, 2, "90 km² de neu a l'est del Pirineu", False),
-                ('imatge nova de fa 12 dies', {}, {}, 12, "L'est del Pirineu guanya neu", True)):
+                ('imatge nova de fa 12 dies', {}, {}, 12, "L'est del Pirineu va guanyar neu", True)):
             x = cas()
             x['zones'][TER].update(z0)
             x['est']['zones'][TER].update(z1)

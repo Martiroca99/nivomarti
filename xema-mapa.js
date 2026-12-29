@@ -47,9 +47,9 @@
   function iso(d) { return d.toISOString().slice(0, 19); }
   function dataXema(s) { return new Date(String(s).replace(/\.\d+$/, '') + 'Z'); }
   function hora(d) { return d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
-  function socrata(t, p) {
-    return fetch(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&'))
-      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
+  function socrata(t, p, llarga) {   // llarga: consulta que recorre tot l'historial i pot tardar de debò
+    var u = SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
+    return llarga ? fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }) : window.insisteix(u);
   }
   // Un anemòmetre glaçat o colgat marca zero durant hores, i no és calma. Quatre lectures seguides (dues hores) de zero
   // exacte compten com a dada que falta. La mitjana diària oficial del Meteocat tampoc no les hi compta (108 de 118 dies
@@ -103,9 +103,7 @@
   // codi: només aquesta estació (fitxa-gruix.js)
   function carrega(dataImatge, altMin, codi) {
     var ara = Date.now(), ini24 = ara - 96 * 3600000, iniImg = iniciImatge(dataImatge);
-    var desde = iso(new Date(iniImg ? Math.min(ini24, iniImg) : ini24));
-    return socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat',
-      $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'" + (codi ? " AND codi_estacio='" + codi + "'" : ''), $order: 'data_lectura', $limit: 50000 }).then(function (r) {
+    return window.lecturesGruix(iniImg ? Math.min(ini24, iniImg) : ini24, codi).then(function (r) {
       var per = {};
       r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
       var codis = Object.keys(per);
@@ -156,7 +154,7 @@
         var falten = llista.filter(function (e) { return e.senseDades && !e.darrera; });
         return Promise.all(falten.map(function (e) {
           return socrata('nzvn-apee', { $select: 'valor_lectura, data_lectura',
-            $where: "codi_estacio='" + e.codi + "' AND codi_variable='" + V_GRUIX + "'", $order: 'data_lectura DESC', $limit: 1 })
+            $where: "codi_estacio='" + e.codi + "' AND codi_variable='" + V_GRUIX + "'", $order: 'data_lectura DESC', $limit: 1 }, true)
             .then(function (r) { if (r[0]) { e.darrera = { v: Math.max(0, Math.round(Number(r[0].valor_lectura))), t: dataXema(r[0].data_lectura).getTime() }; } })
             .catch(function () {});
         })).then(function () { return llista; });
@@ -297,9 +295,8 @@
       var tr = document.querySelector('#x-files tr[data-codi="' + codi + '"]');
       if (tr || ++n > 40) {
         clearInterval(t);
-        var on = tr || document.getElementById('p-xema');
-        if (tr) { tr.click(); }
-        if (on) { on.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        var on = document.getElementById('p-xema');
+        if (tr) { tr.click(); } else if (on) { on.scrollIntoView({ behavior: 'smooth', block: 'center' }); }   // tr.click: observacio.js porta fins al gràfic
       }
     }, 200);
   }
@@ -488,6 +485,7 @@
         var m = L.marker([e.lat, e.lon], { icon: mode === 'total' ? icona(e) : icona24(e), title: e.nom + ' · ' + (mode !== 'total' ? (mode === 'canvi' ? signe(e.d24) : nf(e.nova24)) + '\u00a0cm' : e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + '\u00a0cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
         m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
         m.alt = e.alt; m.codi = e.codi; m.manual = e.manual; m.font = e.veina;
+        m.on('add', function () { this.getElement().setAttribute('aria-label', this.options.title); });   // la xifra sola («18») no diu de quina estació és
         g.addLayer(m);
         if (m.codi === focus && m.getElement()) { m.getElement().focus({ preventScroll: true }); }
       });
@@ -509,22 +507,41 @@
     // En directe (comu.js xemaViu): cada 10 minuts es tornen a demanar les lectures i es redibuixen els punts,
     // si la capa és al mapa i no hi ha cap fitxa d'estació oberta (no se li tanca a qui l'està llegint)
     var viu = false;
+    function llegint() {
+      var oberta = false;
+      g.eachLayer(function (m) { if (m.isPopupOpen && m.isPopupOpen()) { oberta = true; } });
+      return oberta;
+    }
     function actualitza() {
       if (!mapa.hasLayer(g)) { return; }
       if (estat !== 'fet') { omple(); return; }   // la primera càrrega va fallar: es torna a provar
-      var oberta = false;
-      g.eachLayer(function (m) { if (m.isPopupOpen && m.isPopupOpen()) { oberta = true; } });
-      if (oberta) { return; }
+      if (llegint()) { return; }
       carrega(op.data).then(pinta).catch(function () {});
+    }
+    // Si les lectures des de la imatge encara no hi són al cap de 5 segons, els punts surten amb les dels últims dies: només els
+    // falta la línia «des de la imatge», que s'hi afegeix quan arriben
+    // Si el Meteocat no respon, es diu a qui ha posat la capa (esdeveniment «estacions») i es torna a provar dues vegades més, sense
+    // esperar els 10 minuts: el mapa es quedava sense els cercles i ningú no deia que en faltaven
+    var represes = 0;
+    function falla() {
+      estat = 'res'; g.fire('estacions', { ok: false });
+      if (represes++ < 2) { setTimeout(function () { if (mapa.hasLayer(g)) { omple(); } }, 40000); }
     }
     function omple() {
       if (estat !== 'res') { return; }
       estat = 'carregant';
       if (!viu && window.xemaViu) { viu = true; xemaViu(actualitza); }   // també si aquesta càrrega falla
+      var tot = false, curta = false, rellotge = op.data && setTimeout(ambLesUltimes, 5000);
+      function ambLesUltimes() {
+        clearTimeout(rellotge); if (curta) { return; } curta = true;
+        carrega(null).then(function (llista) { if (!tot) { estat = 'fet'; pinta(llista); g.fire('estacions', { ok: true }); } }).catch(function () { if (!tot) { falla(); } });
+      }
       carrega(op.data).then(function (llista) {
+        tot = true; clearTimeout(rellotge);
+        if (estat === 'fet' && llegint()) { return; }
         estat = 'fet';
-        pinta(llista);
-      }).catch(function () { estat = 'res'; });
+        pinta(llista); g.fire('estacions', { ok: true });
+      }).catch(function () { if (op.data) { ambLesUltimes(); } else { falla(); } });
     }
     mapa.on('popupopen', function (ev) {
       var b = ev.popup.getElement() && ev.popup.getElement().querySelector('button.xm-mes');

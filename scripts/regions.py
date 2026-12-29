@@ -289,7 +289,7 @@ def genera(html, carpeta):
     p.canvia(menu('./'), menu(r['carpeta'] + '/'))
     p.canvia('Hi ha neu al Pirineu?</h2>', 'Hi ha neu %s?</h2>' % r['a'])
     if r.get('en_revisio'):     # els límits o les xifres s'estan corregint: es diu a dalt de tot
-        p.canvia('  <p class="resposta-curta" id="resposta-curta"', EN_REVISIO + '  <p class="resposta-curta" id="resposta-curta"')
+        p.canvia('  <div class="barra barra-mapa">', EN_REVISIO + '  <div class="barra barra-mapa">')
     p.canvia('Zona nivoclimàtica</span>', unitat.capitalize() + '</span>')
     if parroquies:
         p.canvia('<label>Zona: <select id="sel-zona">', '<label>Parròquia: <select id="sel-zona">')
@@ -300,7 +300,7 @@ def genera(html, carpeta):
         p.treu('<button type="button" class="boto-gruix"')
     p.canvia('<a id="fz-clima" href="clima.html">', '<a id="fz-clima" style="display:none" href="clima.html">')     # el codi hi escriu
     p.patro(r'  <div class="resposta-dia espera" id="resposta-dia".*?(?=  <script src="resposta\.js)', '  <div class="resposta-dia" id="resposta-dia">\n    ' + r['enllacos'] + '\n  </div>\n')
-    p.patro(r'  <script src="(?:resposta|raco)\.js\?v=\d+" async></script>\n', '', 2)
+    p.patro(r'  <script src="(?:resposta|raco)\.js\?v=\d+" async[^>]*></script>\n', '', 2)
     p.patro(r'  <!-- Zona per zona .*?-->\n  <div class="zones-avui"[^\n]*\n', '')
     p.patro(r'<p class="procedencia">.*?</p>', procedencia(r['carpeta'], 'ca'))
     p.patro(r'<a class="avanc-clima" id="avanc-clima" href="clima.html"', '<a class="avanc-clima" id="avanc-clima" href="%s/#t-comp"' % r['carpeta'])
@@ -350,6 +350,7 @@ def genera(html, carpeta):
     p.patro(r"'camp\.js\?v=\d+', ", '')
     # Al mapa, només les estacions de la regió (xema-mapa.js): a Andorra, les seves; a les altres, els punts amb una lectura al dia
     p.patro(r"var gXema = window\.XemaMapa\.capa\(mapaL, ctrlCapes, \{ data: m\.data \}\), llXema = ", 'var llXema = ')
+    p.patro(r"      gXema\.on\('estacions', [^\n]*\n", '')
     if parroquies:
         p.canvia('llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra);', 'llXema.hidden = !mapaL.hasLayer(gAndorra);')
         p.canvia('[gXema, gAndorra].forEach', '[gAndorra].forEach')

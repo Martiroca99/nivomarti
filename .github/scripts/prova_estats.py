@@ -12,6 +12,9 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - amb entre el 50 i el 70 % visible, la confiança no és alta (portada, giny i panell);
   - el rècord de la pàgina de la crònica només hi surt si és de la mateixa imatge que la crònica;
   - sense la foto de fons de l'ICGC, el mapa ho diu i el que no és neu no es veu blanc;
+  - a la portada, la dada que no arriba (sèrie, gràfics, resposta.js, mapes setmanals, neu, estacions, butlletí) no se n'emporta la
+    resta, es diu què hi falta i, si la font torna, es refà (29-12-2026: una sèrie que fallava amagava tota la portada, i sense la
+    capa de neu o sense les estacions el mapa semblava complet);
   - la pantalla d'entrada surt a la primera visita del dia i no a la segona;
   - un enllaç a una nevada d'un altre hivern l'obre encara que les seves dades arribin després de la crònica (24-12-2026: la crònica
     esborrava l'enllaç de l'adreça i no s'obria);
@@ -24,8 +27,10 @@ Les xifres surten de les dades del repositori: la prova no depèn del dia que es
 
 Ús:  python .github/scripts/prova_estats.py      (cal: pip install playwright pillow && playwright install chromium)
 """
+import base64
 import datetime as dt, functools, http.server, io, json, os, re, sys, threading
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import unquote
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -530,8 +535,8 @@ def cronica_est(br, B, ok):
 CREU = {'Z1': ('Mig', 42.50, 1.20), 'Z2': ('Oest', 42.50, 0.90), 'Z3': ('Est', 42.50, 1.50), 'Z5': ('Nord', 42.70, 1.20), 'Z6': ('Sud', 42.30, 1.20)}
 
 
-def teclat_mapa(br, B, ok):
-    ara = dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None)
+def estacions_xema(ara):
+    """Les respostes del Meteocat amb les estacions de CREU i 20 cm a totes."""
     lectures = [{'codi_estacio': c, 'valor_lectura': '20', 'data_lectura': (ara - dt.timedelta(minutes=30 * i)).isoformat() + '.000', 'codi_estat': 'T'}
                 for c in CREU for i in range(100, 0, -1)]
     estacions = [{'codi_estacio': c, 'nom_estacio': n, 'altitud': '2200', 'latitud': str(la), 'longitud': str(lo)} for c, (n, la, lo) in CREU.items()]
@@ -539,6 +544,95 @@ def teclat_mapa(br, B, ok):
     def xema(r):
         u = r.request.url
         r.fulfill(json=estacions if 'yqwd-vj5e' in u else lectures if 'codi_estat' in u and 'codi_variable%3D' in u else [])
+    return xema
+
+
+def sense_dades(br, B, ok):
+    """Una dada de la portada que no arriba no se n'emporta la resta, i sempre es diu què hi falta."""
+    veu = "(s) => [...document.querySelectorAll(s)].some(e => e.offsetParent !== null)"
+    for nom, falla in (('la sèrie', r'dades/(web/serie|serie\.json)'), ('la llibreria dels gràfics', r'chart\.umd')):
+        pg = Pagina(br, B, 'index.html', FA3, falla=falla)
+        t, x = pg.text('#estat .estat-error', conte='evolució'), pg.text('#resum-ara', conte='km²')
+        ok('evolució de la temporada' in t and 'Torna-ho a provar' in t and 'km²' in x and pg.text('#resposta-curta', espera=False) and pg.p.evaluate(veu, '#mapa-neu .leaflet-pane *')
+           and not pg.p.evaluate(veu, '.barra-evol ~ .grafics, #mes-context, .barra-evol .accions'), 'portada sense %s: el mapa i les xifres hi són, i ho diu un sol avís' % nom, '%s · %s' % (t, x))
+        ok(('no s\'han pogut llegir' in x) == (nom == 'la sèrie'), 'portada sense %s: la comparació amb l\'habitual' % nom, x)
+        pg.ctx.close()
+    pg = Pagina(br, B, 'index.html', FA3, falla=r'resposta\.js')
+    t = pg.text('#rd-allaus', conte='ICGC')
+    ok('ICGC' in t and not pg.p.evaluate(veu, '.esq-k, .rd-ahir'), 'portada sense resposta.js: cap rajola en gris per sempre', t)
+    pg.ctx.close()
+    pg = Pagina(br, B, 'index.html', FA3, falla=r'timelapse/index\.json')
+    pg.p.evaluate("document.querySelector('[data-pest=\"tl-bloc\"]').scrollIntoView()")
+    pg.p.evaluate("document.querySelector('[data-pest=\"tl-bloc\"]').click()")
+    t = pg.text('#tl-bloc', conte='mapes setmanals')
+    ok('No s\'han pogut carregar els mapes setmanals' in t, 'portada sense els mapes setmanals: ho diu', t)
+    pg.ctx.close()
+
+
+def sense_resposta(br, B, ok):
+    """Un servidor que no contesta, ni tan sols amb un error."""
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', locale='ca-ES', timezone_id='Europe/Madrid')
+    ctx.add_init_script("try{sessionStorage.setItem('portada-vista','1')}catch(e){}")
+    p = ctx.new_page()
+    p.clock.install(time=FA3)
+    p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+    p.route(B + 'dades/actual.json', lambda r: None)
+    p.goto(B + 'index.html', wait_until='commit')
+    p.wait_for_timeout(3000)
+    abans = p.evaluate(VISIBLE, '.estat-error')
+    p.clock.run_for(31000)
+    p.wait_for_timeout(1500)
+    t = p.evaluate(VISIBLE, '.estat-error')
+    ok(not abans and 'dades d\'avui' in t and not p.evaluate(VISIBLE, '#boto-gruix'), 'portada: si actual.json no contesta en 30 s, ho diu', '%s · %s' % (abans, t))
+    ctx.close()
+    # El butlletí d'allaus que no contesta: la rajola no desapareix, porta a l'ICGC
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', locale='ca-ES', timezone_id='Europe/Madrid')
+    p = ctx.new_page()
+    p.clock.install(time=FA3)
+    p.route(lambda u: not u.startswith(B), lambda r: None if 'bpa.icgc.cat' in r.request.url else r.abort())
+    p.goto(B + 'index.html', wait_until='commit')
+    p.wait_for_selector('#resposta-dia:not(.espera)', state='attached', timeout=15000)
+    p.wait_for_timeout(1500)
+    p.clock.run_for(13000)
+    v = p.evaluate("() => { const a = document.getElementById('rd-allaus'); return [a.hidden, a.classList.contains('esq-k'), a.href, a.textContent]; }")
+    ok(v[:2] == [False, False] and v[2] == 'https://bpa.icgc.cat/' and 'butlletí de l\'ICGC' in v[3], 'portada: si el butlletí d\'allaus no contesta, la rajola porta a l\'ICGC', str(v))
+    ctx.close()
+
+
+def mapa_incomplet(br, B, ok):
+    """Un mapa sense neu o sense cercles no pot passar per «no n'hi ha»: ho diu, i es refà quan torna la font."""
+    png = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+    pg = Pagina(br, B, 'index.html', FA3, falla=r'mapa_neu[^/]*\.(webp|png)', dades={'geoserveis.icgc.cat': png})
+    t = pg.text('.fons-ko', conte='capa de neu')
+    ok('La capa de neu no s\'ha pogut carregar' in t and 'Torna-ho a provar' in t, 'portada: si la capa de neu no arriba, el mapa ho diu', t)
+    pg.falla = None
+    pg.p.evaluate("(document.querySelector('.fons-ko button') || { click: () => 0 }).click()")
+    try:
+        pg.p.wait_for_function("() => !document.querySelector('.fons-ko') && [...document.querySelectorAll('img.capa-neu')].some(i => i.naturalWidth > 1 && i.style.visibility !== 'hidden')", timeout=15000)
+        be = True
+    except Exception:
+        be = False
+    ok(be, 'portada: «Torna-ho a provar» torna a posar la neu', pg.text('.fons-ko', espera=False))
+    pg.ctx.close()
+    ara = dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None)
+    pg = Pagina(br, B, 'index.html', ara)
+    t, g = pg.text('#mapa-falten', conte='Meteocat'), pg.text('#rd-gruix', conte='responen')
+    ok('no responen' in t and 'no responen' in g, 'portada sense les estacions: ho diuen la nota del mapa i «Gruix ara»', '%s · %s' % (t, g))
+    z = pg.cru('#zones-avui .za-nota', 'Meteocat')
+    ok('hi falta el gruix de cada zona' in z, 'portada sense les estacions: «Zona per zona» diu que hi falta el gruix', z)
+    pg.ctx.route('https://analisi.transparenciacatalunya.cat/**', estacions_xema(ara))
+    pg.p.clock.run_for(41000)
+    try:
+        pg.p.wait_for_function("() => document.querySelectorAll('.xm-marca').length >= 5 && document.getElementById('mapa-falten').hidden", timeout=15000)
+    except Exception:
+        pass
+    t = pg.text('#rd-gruix', conte='20')
+    ok('20\xa0cm' in t.replace(' ', '\xa0') and not pg.text('#mapa-falten', espera=False), 'portada: quan les estacions tornen, els cercles i el gruix hi surten sols', t)
+    pg.ctx.close()
+
+
+def teclat_mapa(br, B, ok):
+    xema = estacions_xema(dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None))
     ctx = br.new_context(viewport={'width': 1440, 'height': 900}, service_workers='block')
     p = ctx.new_page()
     p.route(lambda u: not u.startswith(B), lambda r: r.abort())
@@ -599,6 +693,144 @@ def aigua_zones(br, B, ok):
             pg.ctx.close()
 
 
+def obre_portada(br, B, ample, xema, tactil=False):      # «/» i no «/index.html»: és l'adreça de qui hi entra
+    ctx = br.new_context(viewport={'width': ample, 'height': 900}, service_workers='block', locale='ca-ES', **({'has_touch': True, 'is_mobile': True} if tactil else {}))
+    ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
+    p = ctx.new_page()
+    p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+    p.route('https://analisi.transparenciacatalunya.cat/**', xema)
+    p.goto(B)
+    p.wait_for_function("document.querySelectorAll('path.zona-contorn').length > 6 && document.querySelector('#sel-zona').options.length > 5", timeout=20000)
+    return ctx, p
+
+
+def quiet(p, js, ms=700):
+    """Espera que el que dona js (una posició) no canviï durant ms: amb la màquina carregada, les animacions duren més."""
+    p.wait_for_function("""([js, ms]) => { const v = JSON.stringify(eval(js)), q = window.QUIET;
+      if (!q || q.v !== v || q.js !== js) { window.QUIET = { v, js, t: performance.now() }; return false; } return performance.now() - q.t > ms; }""", arg=[js, ms], timeout=20000)
+
+
+def gestos_estacions(br, B, ok):
+    """Els últims 15 dies d'una estació: el gràfic és el de l'estació del títol, i en triar-la es veu (29-12-2026)."""
+    ara, tardes, rete = dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None), [], []
+    xema = estacions_xema(ara)
+
+    def lenta(r):       # la primera sèrie de 15 dies de l'estació «Mig» no arriba fins que la prova ho diu
+        u = unquote(r.request.url)
+        if 'max(data_lectura)' in u:
+            return r.fulfill(json=[{'codi_estacio': c, 'ultima': ara.isoformat()} for c in CREU])
+        if "codi_estacio='" in u:
+            codi = re.search(r"codi_estacio='(\w+)'", u).group(1)
+            files = [{'codi_variable': '38', 'valor_lectura': str(10 if codi == 'Z1' else 77), 'data_lectura': (ara - dt.timedelta(hours=i)).isoformat() + '.000', 'codi_estat': 'V'} for i in range(48, 0, -1)]
+            if codi == 'Z1' and rete and not tardes:
+                return tardes.append((r, files))
+            return r.fulfill(json=files)
+        if 'codi_estacio in' in u and 'codi_variable' in u:
+            return r.fulfill(json=[{'codi_estacio': c, 'codi_variable': '38', 'valor_lectura': '20', 'data_lectura': (ara - dt.timedelta(minutes=30 * i)).isoformat() + '.000', 'codi_estat': 'V'} for c in CREU for i in range(1, 100)])
+        return xema(r)
+
+    ctx, p = obre_portada(br, B, 390, lenta, True)
+    p.evaluate("document.getElementById('tab-xema').click()")
+    p.wait_for_selector('#x-files tr[data-codi="Z2"]', timeout=20000)
+    p.wait_for_timeout(1000)      # la primera estació de la taula es tria sola
+    rete.append(1)
+    p.evaluate("document.querySelector('#x-files tr[data-codi=\"Z3\"]').click()")
+    p.wait_for_timeout(300)
+    p.evaluate("document.querySelector('#x-files tr[data-codi=\"Z1\"]').click()")
+    p.wait_for_function("document.querySelector('#x-titol').textContent.startsWith('Mig')")
+    p.wait_for_timeout(500)
+    p.evaluate("document.querySelector('#x-files tr[data-codi=\"Z2\"]').click()")
+    dada = "() => { const g = window.Chart && Chart.getChart('x-graf'); return g ? g.data.datasets[0].data.at(-1).y : null; }"
+    p.wait_for_function("(%s)() === 77" % dada, timeout=10000)
+    ok(len(tardes) == 1, 'últims 15 dies: la prova reté la primera sèrie', len(tardes))
+    for r, files in tardes:
+        r.fulfill(json=files)
+    p.wait_for_timeout(1500)
+    ok(p.evaluate(dada) == 77 and p.evaluate("document.querySelector('#x-titol').textContent").startswith('Oest'), 'últims 15 dies: el gràfic és el de l\'estació del títol', p.evaluate(dada))
+    ok(p.evaluate("(() => { const r = document.querySelector('#x-graf').getBoundingClientRect(); return r.top >= -5 && r.bottom <= innerHeight + 5; })()"), 'últims 15 dies: en tocar una estació de la taula es veu el gràfic')
+    ctx.close()
+
+
+def gestos_zona(br, B, ok):
+    """L'adreça recorda la zona que es veu, i ni el mapa ni la pàgina salten en triar-la (29-12-2026)."""
+    # 1. La zona triada al mapa queda a l'adreça, el mapa no es mou sota el punter i Clima s'obre amb la mateixa zona
+    ctx, p = obre_portada(br, B, 1440, estacions_xema(dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None)))
+    p.evaluate("document.getElementById('mapa-int').scrollIntoView({ block: 'center', behavior: 'instant' })")
+    p.wait_for_timeout(1500)
+    y = p.evaluate("document.getElementById('mapa-int').getBoundingClientRect().top")
+    p.evaluate("""() => { const e = document.querySelectorAll('path.zona-contorn')[2];      
+      e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 700, clientY: 400 })); }""")
+    p.wait_for_function("document.getElementById('sel-zona').selectedIndex > 0")
+    dy = p.evaluate("document.getElementById('mapa-int').getBoundingClientRect().top") - y
+    zona = p.evaluate("document.getElementById('sel-zona').value")
+    ok('zona=' + zona in unquote(p.url), 'clic en una zona del mapa: l\'adreça la recorda', unquote(p.url))
+    ok(abs(dy) < 2, 'clic en una zona del mapa: el mapa no es mou sota el punter', dy)
+    ok(unquote(p.evaluate("document.getElementById('avanc-clima').href")).endswith('clima.html#zona=' + zona), 'clic en una zona del mapa: «Clima i tendències» s\'obre amb la mateixa zona')
+    # 2. Amb una zona triada, «enrere» des d'un enllaç intern torna on era
+    p.evaluate("document.getElementById('zones-avui').scrollIntoView({ block: 'center', behavior: 'instant' })")
+    p.wait_for_timeout(600)
+    abans = p.evaluate('scrollY')
+    p.evaluate("location.hash = '#mapa-neu'")
+    p.wait_for_function('(y) => Math.abs(scrollY - y) > 200', arg=abans, timeout=8000)
+    quiet(p, 'scrollY')
+    p.go_back()
+    try:
+        p.wait_for_function('(y) => Math.abs(scrollY - y) < 40', arg=abans, timeout=8000)
+    except Exception:
+        pass
+    p.wait_for_timeout(1200)      # i s'hi ha de quedar
+    ok(abs(p.evaluate('scrollY') - abans) < 40 and 'zona=' in p.url, 'amb una zona triada, «enrere» torna on era', '%s i era %s' % (p.evaluate('scrollY'), abans))
+    # 3. Triar una altra zona al cercador no torna a carregar la portada
+    p.evaluate("window.MARCA = 1")
+    p.keyboard.press('/')
+    p.wait_for_selector('.cr-r', timeout=10000)
+    p.keyboard.type('Aran')
+    p.wait_for_function("[...document.querySelectorAll('.cr-r')].some((a) => /#zona=Aran/.test(a.getAttribute('href')))", timeout=10000)
+    p.evaluate("[...document.querySelectorAll('.cr-r')].find((a) => /#zona=Aran/.test(a.getAttribute('href'))).click()")
+    try:
+        p.wait_for_function("document.getElementById('sel-zona') && document.getElementById('sel-zona').value.startsWith('Aran')", timeout=8000)
+    except Exception:
+        pass
+    p.wait_for_timeout(500)
+    ok(p.evaluate("window.MARCA === 1 && document.getElementById('sel-zona').value.startsWith('Aran')") and 'zona=Aran' in p.url, 'zona triada al cercador des de la portada: no es torna a carregar', p.url)
+    p.reload()
+    p.wait_for_function("document.getElementById('sel-zona').value.startsWith('Aran')", timeout=15000)
+    ok(True, 'recarregar conserva la zona')
+    # 4. L'historial no pot dir «mapa gran» amb el mapa petit
+    p.evaluate("history.replaceState({ mg: 1 }, '')")
+    p.reload()
+    p.wait_for_timeout(800)
+    ok(not p.evaluate("history.state && history.state.mg"), 'en tornar a la portada, l\'historial no diu «mapa gran»')
+    ctx.close()
+    # 5. Al mòbil, «Fitxa de la zona» surt del full d'un punt (i del mapa gran), que tenen la seva entrada a l'historial
+    for gran in (False, True):
+        ctx, p = obre_portada(br, B, 390, estacions_xema(dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None)), True)
+        p.evaluate("location.hash = '#zona=Prepirineu'")
+        p.wait_for_function("document.getElementById('sel-zona').value === 'Prepirineu'", timeout=8000)
+        p.evaluate("document.getElementById('mapa-int').scrollIntoView({ block: 'center', behavior: 'instant' })")
+        p.wait_for_timeout(800)
+        if gran:
+            p.evaluate("document.querySelector('#mapa-int .mg-obre').click()")
+            p.wait_for_timeout(800)
+        quiet(p, "(() => { const r = document.querySelectorAll('path.zona-contorn')[6].getBoundingClientRect(); return [r.left, r.top, r.width]; })()", 1200)
+        # Un punt de ben endins d'una altra zona (el contorn també rep el toc, i pot caure fora)
+        x, y = p.evaluate("""() => { const zones = [...document.querySelectorAll('path.zona-contorn')], c = document.getElementById('mapa-int').getBoundingClientRect();
+          for (let y = c.top + 90; y < Math.min(c.bottom, innerHeight - 80) - 40; y += 6) { for (let x = c.left + 20; x < c.right - 80; x += 6) { const e = document.elementFromPoint(x, y), n = zones.indexOf(e);
+            if (n >= 0 && n < 6 && [[-9, 0], [9, 0], [0, -9], [0, 9]].every((d) => document.elementFromPoint(x + d[0], y + d[1]) === e)) { return [x, y]; } } } return [0, 0]; }""")
+        p.touchscreen.tap(x, y)
+        p.wait_for_selector('.punt-zbtn', timeout=10000)
+        p.wait_for_timeout(600)
+        p.evaluate("document.querySelector('.punt-zbtn').click()")
+        p.wait_for_function("document.getElementById('sel-zona').value !== 'Prepirineu'", timeout=8000)
+        p.wait_for_timeout(1500)
+        if gran:        # el mapa gran continua obert, enquadrat a la zona: en tancar-lo, l'adreça ja l'ha de dir
+            p.evaluate("document.querySelector('.mg-tanca').click()")
+            p.wait_for_timeout(1200)
+        diu = [p.evaluate("document.getElementById('sel-zona').value"), unquote(p.url).split('#')[-1], p.evaluate("!(history.state && (history.state.fa || history.state.mg))")]
+        ok(diu[0] != 'Prepirineu' and diu[1:] == ['zona=' + diu[0], True], 'mòbil%s: «Fitxa de la zona» també queda a l\'adreça' % (', mapa gran' if gran else ''), diu)
+        ctx.close()
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -618,7 +850,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, aigua_zones)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, sense_dades, sense_resposta, mapa_incomplet, gestos_estacions, gestos_zona, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, aigua_zones)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 
