@@ -219,7 +219,13 @@
           '<td>' + (g ? hora(g.t) : '–') + '</td></tr>';
       }).join('');
       Array.prototype.forEach.call(cos.querySelectorAll('tr'), function (tr) {
-        function tria() { serieXema(tr.getAttribute('data-codi')); }
+        function tria() {
+          serieXema(tr.getAttribute('data-codi'));
+          // El gràfic és sota la taula: sense anar-hi, tocar una estació semblava que no fes res
+          var g = $('x-graf').closest('.grafic'), r = g && g.getBoundingClientRect(), barra = document.querySelector('.barra-app');
+          // Si ja es veu sencer (a l'ordinador, comparant estacions), la pàgina no es mou
+          if (g && (r.top < 60 || r.bottom > window.innerHeight - (barra ? barra.offsetHeight : 0))) { g.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+        }
         tr.addEventListener('click', tria);
         tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') { tria(); } });
       });
@@ -237,6 +243,8 @@
 
   function serieXema(codi) {
     var e = estXema[codi]; if (!e) { return; }
+    // El gràfic d'abans no es pot quedar sota el títol d'una altra estació, ni mentre arriba el nou ni si falla
+    if (grafXema && triadaXema !== codi) { grafXema.destroy(); grafXema = null; }
     triadaXema = codi;
     Array.prototype.forEach.call(document.querySelectorAll('#x-files tr'), function (tr) { tr.classList.toggle('triada', tr.getAttribute('data-codi') === codi); });
     // La frase, en un node a part: amb el nom i l'altitud davant, idioma.js no la trobava al diccionari
@@ -248,7 +256,7 @@
       $where: "codi_estacio='" + codi + "' AND codi_variable in ('" + V_GRUIX + "','" + V_TEMP + "') AND data_lectura > '" + isoUTC(new Date(Date.now() - 15 * 86400000)) + "'",
       $order: 'data_lectura', $limit: 5000
     }).then(function (r) {
-      if (typeof Chart === 'undefined') { return; }
+      if (typeof Chart === 'undefined' || triadaXema !== codi) { return; }   // mentrestant se n'ha triat una altra
       var gruix = [], temp = [];
       r.forEach(function (l) {
         var p = { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) };
@@ -276,7 +284,7 @@
           }
         }
       });
-    }).catch(function () { $('x-titol').textContent = e.nom + ' · no s\'ha pogut carregar la sèrie'; });
+    }).catch(function () { if (triadaXema !== codi || grafXema) { return; } $('x-titol').textContent = e.nom + ' · no s\'ha pogut carregar la sèrie'; });
   }
 
   // ---------- 3. BPA ----------

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=ac00f8e0"></script>
+  <script src="i18n/es.js?v=addfbc3d"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
 <script>/* Regió: les peticions de «dades/…» van a arago/dades/ (el relleu és el mateix per a tot el Pirineu aragonès) */
   (function () {
@@ -60,7 +60,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>/* Les dades del dia es demanen ABANS dels fulls d'estil: un script de darrere no s'executa fins que han arribat tots (~1 s al
      mòbil). La capa de neu no: és grossa i trauria amplada de banda als estils; la demana l'script de més avall. */
-  if (window.fetch) { window.preActual = fetch('dades/actual.json', { cache: 'no-cache' }); window.preActual.catch(function () {}); }</script>
+  /* Si el servidor no contesta en 30 s, es dona per perdut, com a comu.js (que encara no ha arribat): sense límit, la portada es quedava en gris */
+  window.ambLimit = function (f, op) {
+    if (!window.AbortController) { return fetch(f, op); }
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 30000); op.signal = c.signal;
+    return fetch(f, op).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  };
+  if (window.fetch) { window.preActual = window.ambLimit('dades/actual.json', { cache: 'no-cache' }); window.preActual.catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
   .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }
@@ -214,8 +220,19 @@
     @media (max-width: 700px) { .dues-fonts .rd-v { font-size: 1.32rem; } .dues-fonts .rd-et { white-space: nowrap; } }
     @media (max-width: 374px) { .dues-fonts .rd-v { font-size: 1.1rem; } .dues-fonts .rd-k { column-gap: var(--esp-2); } .dues-fonts .rd-et { white-space: normal; } }
     .dues-fonts .rd-s { grid-column: 1 / -1; font-size: .85rem; line-height: 1.4; }
+    /* L'esquelet ocupa les línies que hi haurà: el quadre no salta quan arriben les dades */
+    .dues-fonts .rd-k.esq-k .rd-s { min-height: 2.8em; width: auto; margin-top: 0; }
+    @media (min-width: 701px) and (max-width: 999px) { .dues-fonts :is(#rd-gruix, #rd-desde).esq-k .rd-s { min-height: 1.4em; } }
     .dues-fonts a.rd-k::after { top: calc(var(--esp-3) + 5px); right: 2px; }
-    .dues-fonts #rd-desfas { margin: 0; padding: var(--esp-3) 0 0; border-top: 1px solid var(--sep); font-size: .92rem; }
+    .dues-fonts #rd-desfas { margin: var(--esp-2) 0 0; font-size: .92rem; }
+    /* De costat, els dos quadres acaben alhora: les files d'«Avui» es reparteixen l'alçada */
+    @media (min-width: 1000px) {
+      #resposta-dia { display: flex; flex-direction: column; }
+      #resposta-dia[hidden] { display: none; }
+      .dues-fonts .rd-graella { flex: 1; }
+      .dues-fonts .rd-k { align-content: center; }
+      .dues-fonts a.rd-k::after { top: 50% !important; margin-top: -8px; }
+    }
     /* Zona per zona */
     .zones-avui { margin: 0 0 var(--esp-3); }
     .zones-avui[hidden] { display: none; }
@@ -265,6 +282,57 @@
     .resposta-curta { margin: var(--esp-2) 0 var(--esp-3); font-size: var(--t-titol); line-height: 1.4; color: var(--text); text-align: justify; min-height: 3.5em; }
     .resposta-curta .rc-v { display: block; margin-bottom: 2px; font-size: clamp(1.25rem, 1.05rem + 1vw, 1.6rem); line-height: 1.2; letter-spacing: -.01em; }
     .resposta-curta[hidden], .nota-cota[hidden] { display: none; }
+    /* La resposta va just després de la pregunta. Al mòbil es llegeix abans que els botons, que queden arran del mapa que controlen;
+       a partir de 601 px, els controls comparteixen la fila del títol i la resposta és a sota */
+    #estat .barra-mapa > .resposta-curta { flex: 1 0 100%; order: 2; margin: 0; }
+    #estat.amb-error :is(.resposta-curta, #boto-gruix) { display: none; }
+    /* Sense la sèrie o sense la llibreria dels gràfics: un sol avís al lloc dels gràfics, i la resta de la portada es queda (senseGrafics) */
+    #estat.sense-serie :is(.barra-evol .accions, .barra-evol ~ .grafics, #mes-context) { display: none; }
+    /* Sota el mapa, una sola fila: la llegenda, les dates de les altres regions i l'ajuda, plegades; la que s'obre agafa l'amplada sencera */
+    .mapa-neu figcaption { column-gap: 18px; }
+    .mapa-neu figcaption details.plec-mapa:not([open]) { flex: 0 0 auto; }
+    /* Els tres desplegables (zona per zona, dia a dia, més context) són la mateixa peça: el mateix títol i un panell sense vora.
+       «La neu dia a dia» continua en blau clar, perquè es vegi. A «Més context», el panell és la barra: els gràfics de dins ja en tenen un cadascun */
+    details.mes-context { border: 0; border-radius: var(--radi); box-shadow: none; }
+    details.mes-context:not(.dia-a-dia) { background: none; }
+    details.mes-context:not(.dia-a-dia) > summary { border-radius: var(--radi); background: var(--panell); }
+    details.mes-context[open]:not(.dia-a-dia) { padding-bottom: 0; }
+    details.mes-context:not(.dia-a-dia) > :is(.grafics, .grafic) { margin-left: 0; margin-right: 0; }
+    details.mes-context > summary { padding: var(--esp-3) 48px var(--esp-3) var(--esp-4); }
+    details.mes-context > summary b { font: 700 1.4rem/1.15 var(--lletra-t); }
+    details.mes-context:not(.dia-a-dia) > summary b { color: var(--text); }
+    @media (max-width: 700px) { details.mes-context > summary { padding-left: var(--esp-3); } details.mes-context > summary b { font-size: 1.25rem; } }
+    /* Abans de carregar-lo, el visor és una foto amb un botó: no li cal una pantalla sencera */
+    @media (min-width: 701px) { .visor .marc:has(.visor-facana) { height: 300px; min-height: 0; } }
+    /* Els dos gràfics bessons (superfície i cota) comencen a la mateixa alçada: les orientacions van a la fila del títol, i «Compara» és el botó rodó del mòbil */
+    #estat .barra-evol { row-gap: var(--esp-2); }
+    #estat .barra-evol h2 { margin-bottom: 0; padding-bottom: 0; }
+    @media (min-width: 1200px) {
+      #estat .cap-grafic:has(> .xips[data-xips]):has(> .boto-lab) > .xips { order: 0; flex: 0 0 auto; gap: 4px; }
+      #estat .cap-grafic:has(> .xips[data-xips]):has(> .boto-lab) > .xips .xip { padding-inline: 8px; }
+      #estat .cap-grafic:has(> .xips[data-xips]) > .boto-lab { position: relative; font-size: 0; gap: 0; justify-content: center; width: 30px; min-height: 30px; padding: 0; }
+      #estat .cap-grafic:has(> .xips[data-xips]) > .boto-lab::before { font-size: 1.05rem; }
+    }
+    /* Targetes de les altres pàgines: el text a tota l'amplada, sota la icona i el títol. En una columna de 210 px, justificat, feia forats entre les paraules */
+    .bloc-main.amb-icones .enllac-pagina { grid-template-rows: auto auto; align-items: center; row-gap: var(--esp-2); }
+    .bloc-main.amb-icones .enllac-pagina::before { grid-row: 1; width: 34px; height: 34px; border-radius: 10px; background-size: 20px 20px; }
+    .bloc-main.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; align-self: start; }
+    .bloc-main.amb-icones .enllac-pagina .fletxa-pagina { grid-row: 1; }
+    .bloc-main.amb-icones .enllac-pagina strong { padding-top: 0; }
+    /* Observació en directe: el gràfic de l'ICGC fa 678 px; a l'ordinador, les xifres van al costat i no en una franja a sobre */
+    @media (min-width: 1000px) {
+      #p-gruix:not([hidden]) { display: grid; grid-template-columns: auto minmax(220px, 1fr); column-gap: var(--esp-4); }
+      #p-gruix > * { grid-column: 1 / -1; min-width: 0; }
+      #p-gruix > .imatge-blanca { grid-column: 1; grid-row: 3; max-width: 760px; }
+      #p-gruix > .gruix-cap { grid-column: 2; grid-row: 3; grid-template-columns: minmax(0, 1fr); align-content: start; margin: 0 !important; }
+      #p-gruix:has(> .imatge-blanca img[hidden]) > .gruix-cap { grid-column: 1 / -1; grid-row: auto; }
+      #p-gruix:has(> .imatge-blanca img[hidden]) > .imatge-blanca { grid-column: 1 / -1; grid-row: auto; }
+    }
+    @media (max-width: 600px) { #estat .barra-mapa > .resposta-curta { grid-column: 1 / -1; order: 0; } }
+    @media (min-width: 601px) { #estat .barra-mapa { margin-bottom: var(--esp-3); } }
+    @media (min-width: 601px) and (max-width: 960px) { #estat .barra.barra-mapa { flex-wrap: wrap; } }
+    /* A l'ordinador, «Gruix de neu» és al costat dels altres dos controls del mapa, i no entre la pregunta i la resposta */
+    @media (min-width: 961px) { #estat .barra-mapa > h2 { flex: 1 1 auto !important; } #estat .barra-mapa > .boto-gruix { margin-right: 0; } }
     /* A l'ordinador el titular fa com els altres títols: no es justifica, que hi deixava forats, i parteix en línies semblants */
     @media (min-width: 601px) { .resposta-curta .rc-v { text-align: start; text-wrap: balance; } }
     @media (max-width: 600px) { .sep-zona { display: none; } #bs-zona, #zona-evol { display: block; } }
@@ -318,7 +386,7 @@
     var pre = {}, cua = [], fet = false, comencat = false;
     function demana(f, cau) {
       if (!pre[f] && window.fetch) {
-        pre[f] = (f === 'dades/actual.json' && window.preActual || fetch(f, { cache: cau || 'no-cache' })).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
+        pre[f] = (f === 'dades/actual.json' && window.preActual || window.ambLimit(f, { cache: cau || 'no-cache' })).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
         pre[f].catch(function () {});
       }
     }
@@ -951,6 +1019,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela visible" id="estat">
   <div class="barra barra-mapa">
     <h2>¿Hay nieve en el Pirineo aragonés?</h2>
+    <p class="resposta-curta" id="resposta-curta" translate="no" aria-atomic="true"></p>
     
     <label>Zona: <select id="sel-zona"></select></label>
     <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
@@ -966,11 +1035,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
     })();</script>
   </div>
-  <p class="resposta-curta" id="resposta-curta" translate="no"></p>
   <div class="avis" id="avis-exemple" hidden></div>
   <div class="avis" data-avis-dada="nova" hidden></div>
   <script>(function () {   // L'espai de la resposta i de l'avís, el de l'última visita: quan surten, el mapa no fa un salt cap avall
-    var r = document.getElementById('resposta-curta'), a = r.parentNode.querySelector('[data-avis-dada]'), CLAU = 'dalt-mapa:' + location.pathname, m = null, qui = document.documentElement.lang + innerWidth;
+    var r = document.getElementById('resposta-curta'), a = r.closest('section').querySelector('[data-avis-dada]'), CLAU = 'dalt-mapa:' + location.pathname, m = null, qui = document.documentElement.lang + innerWidth;
     try { m = JSON.parse(localStorage.getItem(CLAU)); } catch (e) {}
     if (m && m.q === qui && !location.hash) {
       r.style.minHeight = m.r + 'px';
@@ -1014,10 +1082,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
       <span class="peu-mapa" id="mapa-falta" hidden><span>Una parte no se ve: nubes o fuera de la imagen</span><span id="mapa-falta-zones"></span></span>
-      <span class="peu-mapa" id="mapa-regions" hidden></span>
       <span class="peu-mapa" id="mapa-foto-dia" hidden></span>
-      <span class="peu-mapa" id="mapa-cercles" hidden><span>Los números son centímetros de nieve.</span> <span class="gx-canvi-peu">Los números son centímetros: lo que ha cambiado en cada estación en 24 h.</span> <span id="mapa-rodones">Círculos: el espesor medido en cada estación.</span> <span id="mapa-quadrats" hidden>Cuadrados: puntos con una lectura al día.</span></span>
+      <span class="peu-mapa" id="mapa-cercles" hidden><span>Los números son centímetros de nieve.</span> <span class="gx-canvi-peu">Los números son centímetros: lo que ha cambiado en cada estación en 24 h.</span> <span id="mapa-rodones">Círculos: el espesor medido en cada estación.</span> <span id="mapa-falten" hidden>Ahora las estaciones del Meteocat no responden y sus círculos no aparecen.</span> <span id="mapa-quadrats" hidden>Cuadrados: puntos con una lectura al día.</span></span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Leyenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Nieve <span><i class="m-clapes"></i> Manchas de nieve</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sin nieve</span> <span class="ll-int"><i class="m-zona"></i> Zona</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estación (XEMA o Andorra): espesor ahora (cm) <span>➤ hacia dónde va el viento (a partir de 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Punto con una lectura al día (cm)</span></span></details>
+      <details class="plec plec-mapa" id="mapa-regions" hidden><summary>Fechas de las otras regiones</summary><span class="peu-mapa"></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y, para acercarte, pellizca con dos dedos o usa + / − (en el móvil salen con el mapa a pantalla completa). Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen despejada, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia. Con el teclado, las flechas pasan de una estación a la de al lado y Intro abre su ficha.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
@@ -1027,7 +1095,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="bloc-sat" id="bloc-sat">
   <h3><span>Visto por el satélite</span><span id="bs-zona" translate="no"></span></h3>
   <div class="xifra bs-data" data-origen="data"><span class="etiqueta"><span id="e-data-et">Última imagen despejada</span></span><span class="valor" id="e-data">–</span><span class="detall" id="e-est" translate="no" hidden></span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
-  <div class="resum-ara espera" id="resum-ara" aria-live="polite">
+  <div class="resum-ara espera" id="resum-ara">
     <div class="ra-files">
     <p class="ra-xifres"><span class="ra-x ra-x-km"><b id="ra-km">610</b> <span>km² de nieve</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">7.ª de 7</b> <span id="ra-pos-t">temporadas, de más a menos nieve</span></span></p>
     <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">23 %</b> <span id="ra-pct-t">del terreno por encima de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">40 %</b> <span id="ra-hab-t">de lo habitual</span></span></p>
@@ -1037,6 +1105,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="ra-repe" data-origen="sup"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
     <p class="ra-frase" id="ra-frase" translate="no">En la última imagen del satélite Sentinel-2 que ve todo el Pirineo aragonés, del 15 de diciembre de 2026, hay 610 km² de nieve en el Pirineo aragonés: el 23 % del terreno por encima de 1.000 m y el 40 % de la superficie nevada habitual para esta fecha. Más reciente: Jacetània, 25 dic.; Alt Gàllego, 23 dic. Para esta fecha, es la menos nevada de 7 temporadas.</p>
   </div>
+  <!-- Si des d'aquesta imatge hi ha nevat (estacions, resposta.js), es diu aquí, sota la xifra que ha quedat curta -->
+  <p class="rd-l" id="rd-desfas" hidden><span class="rd-ic" aria-hidden="true">❄</span><span class="rd-t"></span></p>
   <!-- La comparació amb l'habitual, en una barra: el que ja diuen la frase de dalt i les xifres no es repeteix (avanc-t i avanc-s
        queden al codi: els llegeixen «D'on surt aquesta xifra», la presentació i app.js) -->
   <div class="avanc-emb"><a class="avanc-clima" id="avanc-clima" href="es/arago/#t-comp" data-origen="habitual">
@@ -1107,7 +1177,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   </div>
 
-  <div class="barra" style="margin-top:18px">
+  <div class="barra barra-evol" style="margin-top:18px">
     <h2 style="margin-top:.4em">Evolución de la temporada <span class="zona-evol" id="zona-evol"></span></h2>
     <div class="accions"><button type="button" class="boto-play" id="play-temp" aria-pressed="false">▶ Reproducir</button><button type="button" class="boto-play boto-zoom" id="zoom-temp" hidden title="Muestra toda la temporada (de noviembre a junio) o solo las semanas con datos">⤢ Toda la temporada</button>
     <label>Temporada: <select id="sel-temporada"></select></label>
@@ -1160,14 +1230,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=225" defer></script>
+<script src="comu.js?v=226" defer></script>
 <script src="origen.js?v=18" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=5', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=38',
-  'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=4', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
+window.scriptsDiferits = ['serie-s2.js?v=5', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=39',
+  'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=5', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
 quanScripts(function () {
@@ -1271,6 +1341,7 @@ quanScripts(function () {
   var dinsTemporada = neuS2.dinsTemporada, temporadaDe = neuS2.temporadaDe;
 
   // Zona de l'adreça (#zona=…); un enllaç tallat enmig d'un accent codificat no ha de fer fallar la pàgina
+  var desa = function () {};   // guarda la zona i les temporades triades a l'adreça (desaConsulta), un cop hi ha les dades
   function zonaHash() {
     var h = location.hash.match(/zona=([^&]+)/);
     try { return h ? decodeURIComponent(h[1]) : null; } catch (e) { return null; }
@@ -1361,17 +1432,30 @@ quanScripts(function () {
   // La secció ja es veu mentre es carreguen les dades (així la pàgina no salta quan arriben); si no n'hi ha, s'amaga
   function amagaEstat() { document.getElementById('estat').hidden = true; document.getElementById('nav-estat').hidden = true; }
   // Error de xarxa: en lloc d'una secció buida, un avís amb un botó per tornar-ho a provar
-  function errorEstat() {
-    var s = document.getElementById('estat');
-    if (!s || s.querySelector('.estat-error')) { return; }
+  function avisError(html, barra) {
     var d = document.createElement('div'); d.className = 'estat-error'; d.setAttribute('role', 'status');
-    var t = document.createElement('p'); t.innerHTML = '<b>No s\'han pogut carregar les dades d\'avui.</b> Potser és la connexió: torna-ho a provar d\'aquí a una estona.';
+    var t = document.createElement('p'); t.innerHTML = html;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'rd-boto'; b.textContent = 'Torna-ho a provar';
     b.addEventListener('click', function () { location.reload(); });
     d.appendChild(t); d.appendChild(b);
-    var barra = s.querySelector('.barra'); s.insertBefore(d, barra ? barra.nextSibling : s.firstChild);
+    barra.parentNode.insertBefore(d, barra.nextSibling);
+  }
+  function errorEstat() {
+    var s = document.getElementById('estat'), barra = s && s.querySelector('.barra');
+    if (!barra || s.classList.contains('amb-error')) { return; }
+    avisError('<b>No s\'han pogut carregar les dades d\'avui.</b> Potser és la connexió: torna-ho a provar d\'aquí a una estona.', barra);
     s.classList.add('amb-error');
   }
+  // El mapa, les xifres i les zones surten d'actual.json. Si només falla la sèrie (les imatges d'abans i les altres temporades) o la
+  // llibreria dels gràfics, falta l'evolució i prou: abans, l'una amagava tota la portada i l'altra deixava els quadres buits sense dir res
+  function senseGrafics() {
+    var s = document.getElementById('estat');
+    if (s.classList.contains('sense-serie')) { return; }
+    avisError('<b>No s\'ha pogut carregar l\'evolució de la temporada.</b> Potser és la connexió: torna-ho a provar d\'aquí a una estona.', s.querySelector('.barra-evol'));
+    s.classList.add('sense-serie');
+  }
+  // Una sèrie d'un sol dia, el d'actual.json: cap comparació amb altres dies ni amb altres temporades
+  function serieDeActual(a) { return { falla: true, zones: Object.keys(a.zones || {}), dies: [{ data: a.data, visible: a.visible, zones: a.zones || {} }], actualitzat: a.actualitzat }; }
   // El mapa de dalt només necessita actual.json: es crea sense esperar la sèrie (gran), que va després
   carrega('dades/actual.json').then(function (a) {
     var m = a && a.mapa;
@@ -1381,8 +1465,8 @@ quanScripts(function () {
     posaDataMapa(m.data, '');
     creaMapaQuanCalgui(m);
   }).catch(function () {});
-  Promise.all([dadesNeu.serie(), carrega('dades/actual.json')]).then(function (res) {
-    serie = res[0]; actual = res[1]; window.imatgeReserva = actual.origen === 'reserva' ? actual.data : null;
+  Promise.all([dadesNeu.serie().catch(function () { return null; }), carrega('dades/actual.json')]).then(function (res) {
+    actual = res[1]; serie = res[0] || serieDeActual(actual); window.imatgeReserva = actual.origen === 'reserva' ? actual.data : null;
     if (!serie.dies || !serie.dies.length) { amagaEstat(); return; }
     if (serie.exemple || actual.exemple) {
       var av = document.getElementById('avis-exemple');
@@ -1408,7 +1492,11 @@ quanScripts(function () {
     var selC = document.getElementById('sel-compara');
     temporades.forEach(function (t) { selC.add(new Option(t, t)); });
     // L'adreça guarda la consulta (#zona=…&temporada=…&compara=…) per poder-la compartir tal com es veu
+    var esperaBase = false;
     function desaConsulta() {
+      // Al mòbil, el full del punt i el mapa gran tenen una entrada pròpia a l'historial, i en tancar-se es torna a l'anterior: es desa allà
+      if (history.state && (history.state.fa || history.state.mg)) { esperaBase = true; return; }
+      esperaBase = false;
       var p = [];
       if (selZ.value && selZ.value !== ZONA_TOTA) { p.push('zona=' + encodeURIComponent(selZ.value)); }
       if (selT.value && selT.selectedIndex > 0) { p.push('temporada=' + selT.value); }
@@ -1416,6 +1504,8 @@ quanScripts(function () {
       try { history.replaceState(history.state, '', location.pathname + location.search + (p.length ? '#' + p.join('&') : '#estat')); } catch (e) {}
     }
     [selZ, selT, selC].forEach(function (s) { s.addEventListener('change', function () { pinta(); desaConsulta(); }); });
+    desa = desaConsulta;
+    window.addEventListener('popstate', function () { if (esperaBase) { desaConsulta(); } });
     pintaXips();
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pinta);
     document.addEventListener('canvitema', pinta);
@@ -1520,7 +1610,7 @@ quanScripts(function () {
     })();
     document.getElementById('e-peu').textContent = 'Càlcul automàtic diari, quan hi ha imatge nova (xifres calculades sobre una graella de ' +
       ((serie.parametres || {}).escala_m || 30) + '\u00a0m; el mapa es dibuixa a 20\u00a0m. Només dies amb almenys un ' + Math.round(((serie.parametres || {}).min_visible || 0.5) * 100) +
-      '\u00a0% de l\'àrea visible). La cota de neu només es mostra quan hi ha almenys un 2\u00a0% de superfície nevada i l\'ajust té R² ≥\u00a00,7. Última actualització: ' + (serie.actualitzat || '–').replace('T', ' ').replace('Z', ' UTC') + '.';
+      '\u00a0% de l\'àrea visible). La cota de neu només es mostra quan hi ha almenys un 2\u00a0% de superfície nevada i l\'ajust té R² ≥\u00a00,7.';
     document.getElementById('sel-dia').addEventListener('change', function (e) { diaTriat = e.target.value; pintaPerfil(); });
     if (/^#gruix/.test(location.hash)) { setTimeout(function () { var mg = document.getElementById('mapa-neu'); if (mg) { mg.scrollIntoView({ block: 'start' }); } }, 400); }   // el mapa del gruix, compartit
     // Enllaç compartit a una zona (#zona=...): obre'n la fitxa al mapa
@@ -1536,7 +1626,7 @@ quanScripts(function () {
     if (hT || hC) { setTimeout(function () { var ev = document.getElementById('play-temp'); if (ev) { ev.closest('.barra').scrollIntoView({ block: 'start' }); } }, 600); }
     pinta();
     // El cercador i els enllaços #zona=… també han de funcionar amb la portada ja oberta
-    window.addEventListener('hashchange', function () { var zn = zonaHash(); if (zn) { window.obreZona(zn); } });
+    window.addEventListener('hashchange', function () { var zn = zonaHash(); if (zn && zn !== selZ.value) { window.obreZona(zn); } });   // la mateixa zona: és «enrere» des d'una secció, i el navegador ja torna on eres
     // Els perfils només calen per triar un dia anterior (l'últim surt d'actual.json, la mateixa xifra): es baixen quan
     // t'acostes a «Evolució de la temporada». Primer només els de la temporada en curs (~5 kB); els de totes les
     // temporades (~100 kB, un sol cop), si en tries una altra.
@@ -1730,7 +1820,7 @@ quanScripts(function () {
     pintaResum(zona, z);
     document.dispatchEvent(new CustomEvent('zona-triada', { detail: zona }));   // «Avui al Pirineu aragonès» (resposta.js)
 
-    if (typeof Chart === 'undefined') { return; }
+    if (typeof Chart === 'undefined' || serie.falla) { senseGrafics(); return; }
     var llista = [];   // un pas per gràfic o taula
 
     // --- Sèrie de la temporada
@@ -1855,8 +1945,8 @@ quanScripts(function () {
     cotaMin = isFinite(cotaMin) ? Math.min(2400, Math.max(1000, Math.floor((cotaMin - 200) / 200) * 200)) : 1000;
     dibuixa('g-cota', { type: 'line', data: { datasets: sets }, options: Chart.helpers.merge(opcionsBase({
       plugins: { legend: llegendaComp, tooltip: { callbacks: {
-        // Sense cota, el punt és al sostre només per dibuixar-lo: aquell 3.400 no és cap altitud i no es diu
-        label: function (it) { return it.raw.sense ? it.dataset.label + ': ' + tr('sense cota') + etiquetaB(it) : it.dataset.label + ': ' + num(it.parsed.y) + '\u00a0m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (mesurat: ' + num(it.raw.real) + '\u00a0m)' : ''); } } } },
+        // La xifra és la mesurada, la mateixa que la de les targetes; si la línia, suavitzada, passa lluny, també es diu. Sense cota, el punt és al sostre només per dibuixar-lo: aquell 3.400 no és cap altitud i no es diu
+        label: function (it) { return it.raw.sense ? it.dataset.label + ': ' + tr('sense cota') + etiquetaB(it) : it.dataset.label + ': ' + num(it.raw.real != null ? it.raw.real : it.parsed.y) + '\u00a0m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (' + tr('línia suavitzada') + ': ' + num(it.parsed.y) + '\u00a0m)' : ''); } } } },
       scales: { x: eixZoom, y: { min: cotaMin, max: 3600, ticks: { stepSize: 200 }, title: { display: true, text: 'Altitud (m)' } } } }), titolData) });
 
     });
@@ -1959,19 +2049,20 @@ quanScripts(function () {
         if (x != null) { v.push(x); }
       });
       var mitjana = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
-      var max = 0, quan = null;
+      var max = 0, quan = null, fins = null;
       diesDeTemporada(t).forEach(function (d) {
         var z = d.zones[zona];
+        if (diaUtil(d, zona)) { fins = d.data; }
         if (diaUtil(d, zona) && z.neu_est_ha / 100 > max) { max = z.neu_est_ha / 100; quan = d.data; }
       });
-      return { t: t, mitjana: mitjana, maxim: max, quan: quan, enCurs: t === actualT };
+      return { t: t, mitjana: mitjana, maxim: max, quan: quan, fins: fins, enCurs: t === actualT };
     }).filter(Boolean);
     files.sort(function (a, b) { return (a.enCurs - b.enCurs) || (b[modeRank] - a[modeRank]); });   // la temporada en curs, al final
     var top = files.length ? files[0][modeRank] : 1;
     var ol = document.getElementById('ranking'), fe = ol.contains(document.activeElement) && document.activeElement.closest('li'), feT = fe && fe.getAttribute('data-t');
     ol.innerHTML = files.map(function (f, i) {
       return '<li data-t="' + f.t + '"' + (f.t === temp ? ' class="triada"' : '') + ' title="Màxim: ' + num(f.maxim) + '\u00a0km² (' + (f.quan ? dataLlarga(f.quan) : '–') + ')">' +
-        '<span class="pos">' + (f.enCurs ? '–' : i + 1) + '</span><span class="nom-t"><button type="button" class="rank-b" aria-pressed="' + (f.t === temp) + '">' + f.t + '</button>' + (f.enCurs ? '<span class="en-curs">en curs</span>' : '') + '</span>' +
+        '<span class="pos">' + (f.enCurs ? '–' : i + 1) + '</span><span class="nom-t"><button type="button" class="rank-b" aria-pressed="' + (f.t === temp) + '">' + f.t + '</button>' + (f.enCurs && f.fins ? '<span class="en-curs">' + (window.elsDies || String)('fins al ' + dataCurtaEp(f.fins)) + '</span>' : '') + '</span>' +
         '<span class="barra-r"><i style="width:' + Math.max(2, 100 * f[modeRank] / top).toFixed(1) + '%"></i></span>' +
         '<span class="val">' + num(f[modeRank]) + '\u00a0km²</span></li>';
     }).join('');
@@ -1982,7 +2073,7 @@ quanScripts(function () {
       : 'Superfície nevada màxima de la temporada.') +
       (mesN.length ? ' La més nevada: ' + mesN[0].t + '. La menys nevada: ' + mesN[mesN.length - 1].t + '.' : '') +
       (modeRank === 'mitjana' ? ' Els dies sense imatge clara s\'omplen amb la mitjana de les altres temporades. Les del mig es diferencien poc: el seu ordre pot canviar d\'un mètode a un altre.' : '') +
-      ' La temporada en curs surt al final perquè encara no és completa. Toca una fila per veure-la als gràfics.';
+      ' La temporada en curs només compta fins a l\'última imatge: encara no es pot comparar amb les altres. Toca una fila per veure-la als gràfics.';
   }
   document.addEventListener('click', function (e) {
     var li = e.target.closest && e.target.closest('#ranking li');
@@ -2055,7 +2146,7 @@ quanScripts(function () {
                     var l = Chart.defaults.plugins.legend.labels.generateLabels(ch);
                     l.forEach(function (x) { if (x.text === 'Màxim') { x.text = 'Rang mínim–màxim'; x.pointStyle = 'rect'; x.fillStyle = gris + '55'; x.strokeStyle = gris + '55'; }
                       if (/^Mitjana/.test(x.text)) { x.lineDash = [5, 3]; }
-                      if (x.text === 'P75') { x.text = 'Franja central (P25–P75)'; x.pointStyle = 'rect'; x.fillStyle = gris + '70'; x.strokeStyle = gris + '70'; } });
+                      if (x.text === 'P75') { x.text = 'La meitat central dels anys'; x.pointStyle = 'rect'; x.fillStyle = gris + '70'; x.strokeStyle = gris + '70'; } });
                     return l; },
                   // La llegenda encén i apaga cada capa; el mínim i el P25 van amb el màxim i el P75
                   },
@@ -2346,7 +2437,7 @@ quanScripts(function () {
       var gDia = {}, dos = null;   // l'últim dia amb totes dues mesures: són les que es poden comparar
       gruix.forEach(function (p) { gDia[p.x] = p.y; });
       sat.forEach(function (p) { if (gDia[p.x] != null) { dos = p; } });
-      diu('est', dos && { data: dos.x, any: temp !== temporadaDe(actual.data), pct: dos.y, cm: gDia[dos.x], est: est[1] });
+      diu('est', dos && { data: dos.x, any: temp !== temporadaDe(actual.data), pct: dos.y, cm: gDia[dos.x], est: est[1] + (zona !== ZONA_TOTA && est[3] !== zona ? ' (' + netejaNom(est[3]).split(/\s[-–]\s/)[0] + ')' : '') });
       var gris = fosc() ? '#9aabc2' : '#6b7280';
       dibuixa('g-est', { type: 'line', data: { datasets: [
         { label: '% nevat (satèl·lit)', data: sat, borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.4, spanGaps: true, yAxisID: 'y', order: 1,
@@ -2373,7 +2464,7 @@ quanScripts(function () {
   var climaTemp = {}, sorollZones = null, episodisActuals = null;
   carrega('dades/validacio_productes.json').then(function (v) {
     sorollZones = (v && v.soroll_superficie && v.soroll_superficie.zones) || {};
-    if (serie) { episodisPinta(); }
+    if (serie && !serie.falla) { episodisPinta(); }
   }).catch(function () { sorollZones = {}; });
   function climaDe(anyIni) {
     if (!climaTemp[anyIni]) { climaTemp[anyIni] = carrega('dades/clima/temporada_' + anyIni + '.json').catch(function () { delete climaTemp[anyIni]; return null; }); }
@@ -2659,11 +2750,11 @@ quanScripts(function () {
     document.getElementById('comp-img-ara').alt = 'Mapa de neu, ' + dataLlarga(db);
   }
   // La conclusió, amb les dues dates: els km² de cada banda i la diferència. La zona surt al davant quan n'hi ha una de triada
-  function diuComp2(a, b, zona) {
+  function diuComp2(a, b, zona, nova) {
     var tot = document.getElementById('sel-zona').value === ZONA_TOTA, t = window.tradueix || function (x) { return x; };
-    diu('comp', a.km == null || b.km == null ? null : { a: a, b: b, nom: tot ? '' : zona === ZONA_TOTA ? t(netejaNom(ZONA_TOTA)) : nomZona(zona), any: a.data.slice(0, 4) !== b.data.slice(0, 4) || temporadaDe(b.data) !== temporadaDe(actual.data) });
+    diu('comp', a.km == null || b.km == null ? null : { a: a, b: b, nova: nova && nova.km != null ? nova : null, nom: tot ? '' : zona === ZONA_TOTA ? t(netejaNom(ZONA_TOTA)) : nomZona(zona), any: a.data.slice(0, 4) !== b.data.slice(0, 4) || temporadaDe(b.data) !== temporadaDe(actual.data) });
   }
-  function kmSetmana(f) { return { data: f.d, km: f.neu_ha == null ? null : f.neu_ha / 100 }; }
+  function kmSetmana(f) { return { data: f.d, setm: !f.ara, km: f.neu_ha == null ? null : f.neu_ha / 100 }; }
   function kmDia(d, zona) { var x = serie.dies.filter(function (y) { return y.data === d; })[0], z = x && x.zones[zona]; return { data: d, km: z && z.neu_est_ha != null ? z.neu_est_ha / 100 : null }; }
   var COMP_AMBIT = 'Aquests mapes són de tot el Pirineu aragonès, no només de la zona triada.';
   var COMP_COLORS = 'Tot el Pirineu aragonès: en blau, la neu detectada per Sentinel-2; on no hi ha cap imatge clara es veu el terreny sense pintar.';
@@ -2773,8 +2864,9 @@ quanScripts(function () {
     retolComp('comp-et-ara', '', etAra(ara.data), dataComp(ara.data), ' ▶');
     // Les dates ja són als rètols, als desplegables i a la frase de dalt: aquí, només el que no diuen
     diuComp([ara === m ? 'Només es comparen dies amb el cel clar.' : 'La imatge ' + dEl('del', dataLlarga(m.data)) + (foraImatge(ZONA_TOTA) ? ' no cobreix prou terreny per comparar.' : ' té massa núvols per comparar.'),
-      actual.base && actual.base !== actual ? 'La imatge més nova d\'aquesta zona, ' + dEl('del', dataLlarga(actual.data)) + ' (' + kmNeu(actual.zones[zona].neu_est_ha) + '\u00a0km²), no és de tot el Pirineu aragonès i no es pot comparar aquí.' : '', 'Arrossega la línia per comparar les dues imatges.']);
-    diuComp2(kmDia(ant.data, perZona ? zona : ZONA_TOTA), kmDia(ara.data, perZona ? zona : ZONA_TOTA), perZona ? zona : ZONA_TOTA);
+      actual.base && actual.base !== actual ? 'La imatge més nova d\'aquesta zona, ' + dEl('del', dataLlarga(actual.data)) + ', no és de tot el Pirineu aragonès i no es pot comparar aquí.' : '', 'Arrossega la línia per comparar les dues imatges.']);
+    diuComp2(kmDia(ant.data, perZona ? zona : ZONA_TOTA), kmDia(ara.data, perZona ? zona : ZONA_TOTA), perZona ? zona : ZONA_TOTA,
+      perZona && actual.base && actual.base !== actual ? { data: actual.data, km: actual.zones[zona].neu_est_ha / 100 } : null);   // la xifra més nova de la zona: si no, la frase desmentiria el titular
     bloc.hidden = false;
   }
 
@@ -3103,10 +3195,11 @@ quanScripts(function () {
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
     if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
       var llXema = document.getElementById('ll-xema');
-      // La nota de sota el mapa només parla de les marques que es veuen
+      // La nota de sota el mapa només parla de les marques que es veuen, i diu si les del Meteocat no han arribat
+      var senseXema = false;
       var pintaNota = function () {
         var c = document.getElementById('mapa-cercles'), q = !!gVeines && mapaL.hasLayer(gVeines);
-        c.hidden = llXema.hidden && !q; document.getElementById('mapa-rodones').hidden = llXema.hidden; document.getElementById('mapa-quadrats').hidden = !q;
+        c.hidden = llXema.hidden && !q; document.getElementById('mapa-rodones').hidden = llXema.hidden; document.getElementById('mapa-falten').hidden = llXema.hidden || !senseXema; document.getElementById('mapa-quadrats').hidden = !q;
       };
       var pintaLlXema = function () { llXema.hidden = true; pintaNota(); };
       var gVeines = window.XemaMapa.capaVeines(mapaL, ctrlCapes, { data: m.data });
@@ -3276,7 +3369,7 @@ quanScripts(function () {
       }, true);
       window.Punt.activa(mapaL, { extraFn: function (o) { return window.Gruix ? window.Gruix.htmlPunt(o) : ''; }, quan: function () { var o = !ometPunt && !capesObertes; ometPunt = false; capesObertes = false; return o; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
         var sel = document.getElementById('sel-zona');
-        if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); vesAFitxa(); }
+        if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); desa(); vesAFitxa(); }
       } });
     }
     mapaL.on('mouseout', function () { mapaL.scrollWheelZoom.disable(); });
@@ -3296,7 +3389,7 @@ quanScripts(function () {
           var dataRegio = function (a) { return diesDeZones(a.est) ? '<span translate="no">' + L.rang(a.mapa.data, a.est.data) + '</span>' : '<span>' + dataLlarga(a.mapa.data) + '</span>'; };
           var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data || sencer().est || r.actual.est || window.partNoVista(r.actual); }), peu = document.getElementById('mapa-regions');
           peu.hidden = !altres.length;
-          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, ' + dataRegio(r.actual) + (window.partNoVista(r.actual) ? ' (<span>una part no es veu</span>)' : r.actual.est && !diesDeZones(r.actual.est) ? ' (<span>a l\'est,</span> <span>' + dataLlarga(r.actual.est.data) + '</span>)' : ''); }).join(' · ');
+          peu.lastElementChild.innerHTML = altres.map(function (r) { return '<span>' + r.nom + '</span>, ' + dataRegio(r.actual) + (window.partNoVista(r.actual) ? ' (<span>una part no es veu</span>)' : r.actual.est && !diesDeZones(r.actual.est) ? ' (<span>a l\'est,</span> <span>' + dataLlarga(r.actual.est.data) + '</span>)' : ''); }).join(' · ');
         });
       }
       L.geoJSON(gj, { style: { className: 'regio-contorn' }, onEachFeature: function (f, capa) {
@@ -3341,7 +3434,13 @@ quanScripts(function () {
             // A l'ordinador, el primer clic en una zona obre la seva fitxa (i el mapa s'hi apropa) sense la fitxa del punt;
             // un cop oberta, cada clic dins la mateixa zona mostra la fitxa del punt tocat
             if (fitxaOberta === f.properties.nom) { return; }
-            if ([].some.call(sel.options, function (o) { return o.value === f.properties.nom; })) { ometPunt = true; fitxaOberta = f.properties.nom; sel.value = f.properties.nom; pinta(); vesAFitxa(); }
+            if ([].some.call(sel.options, function (o) { return o.value === f.properties.nom; })) {
+              ometPunt = true; fitxaOberta = f.properties.nom; sel.value = f.properties.nom;
+              // El titular de sobre pot fer una línia més o menys: el mapa no s'ha de moure sota el punter
+              var caixa = mapaL.getContainer(), y = caixa.getBoundingClientRect().top;
+              pinta(); desa(); vesAFitxa();
+              window.scrollBy({ top: caixa.getBoundingClientRect().top - y, behavior: 'instant' });
+            }
           });
         }
       }).addTo(mapaL);
@@ -3502,6 +3601,7 @@ quanScripts(function () {
     if (tit) { var b = document.createElement('b'); b.className = 'rc-v'; b.textContent = tit; p.appendChild(b); }
     p.appendChild(document.createTextNode((tit ? ' ' : '') + t.join(' ')));
     p.hidden = false; p.style.minHeight = '';
+    if (!p.hasAttribute('aria-live')) { setTimeout(function () { p.setAttribute('aria-live', 'polite'); }, 1000); }   // un lector de pantalla diu la resposta en canviar de zona, no en carregar
     encaixaTitular();
     // Els km² ja són a la frase: sota el mapa només es veuen si aquí no s'han pogut dir
     document.getElementById('resum-ara').classList.toggle('km-dalt', veredicte !== L.pocTitol && !est);
@@ -3528,8 +3628,9 @@ quanScripts(function () {
       if (pitjor >= 0.95) { break; }
     }
     // Si la frase hi cap just, el navegador encara la pot partir per una altra paraula (arrodoneix l'amplada de cada lletra), i no sempre
-    // fa més línies: es mira per on ha partit i, si no és per on tocava, es baixa una mica més
-    for (var n = 0; n < 5; n++) {
+    // fa més línies: es mira per on ha partit i, si no és per on tocava, es baixa una mica més. En una pantalla d'un píxel per punt cada
+    // lletra s'arrodoneix sencera i l'amplada fa salts: amb 5 passos no n'hi havia prou («… van / guanyar neu», a 320 px)
+    for (var n = 0; n < 10; n++) {
       if (n || millor[1] < 1) { b.style.fontSize = (mida * (millor[1] - n / 100)).toFixed(2) + 'px'; }
       if (tallsTitular(b) === millor[2]) { break; }
     }
@@ -3564,12 +3665,14 @@ quanScripts(function () {
     var sota = z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
     if (sota >= 1) { document.getElementById('ra-pct-t').appendChild(document.createTextNode(' · ' + num(sota) + '\u00a0km² ' + estimatsOn(zona))); }
     var h = habitualZona(zona), bH = document.getElementById('ra-hab'), tH = document.getElementById('ra-hab-t');
+    var aC = document.getElementById('avanc-clima');   // Clima i tendències, amb la mateixa zona
+    if (aC && /^clima\.html/.test(aC.getAttribute('href'))) { aC.href = aC.getAttribute('href').split('#')[0] + (zona === ZONA_TOTA ? '' : '#zona=' + encodeURIComponent(zona)); }
     bH.className = '';
     // Primer els km² i la posició entre temporades; el % del terreny i el % de l'habitual, a la segona fila
     var pT = window.posicioText && window.posicioText(h.posicio);
     document.getElementById('ra-pos-x').hidden = !pT;
     if (pT) { document.getElementById('ra-pos').textContent = pT.curt; document.getElementById('ra-pos-t').textContent = pT.que; }
-    if (h.r == null) { bH.textContent = '–'; tH.textContent = h.reserva ? 'de l\'habitual (no es compara: càlcul de reserva)' : h.tapada ? 'de l\'habitual (zona massa tapada per comparar)' : 'de l\'habitual (sense prou temporades)'; }
+    if (h.r == null) { bH.textContent = '–'; tH.textContent = h.reserva ? 'de l\'habitual (no es compara: càlcul de reserva)' : h.tapada ? 'de l\'habitual (zona massa tapada per comparar)' : serie.falla ? 'de l\'habitual (no s\'han pogut llegir les altres temporades)' : 'de l\'habitual (sense prou temporades)'; }
     else if (h.poca) { bH.textContent = num(h.kmMitj); tH.textContent = 'km² de mitjana per aquesta data'; }
     else {
       bH.textContent = (window.pctPetit(h.r, h.kmAra) || h.r) + '\u00a0%'; tH.textContent = 'de l\'habitual';
@@ -3583,7 +3686,7 @@ quanScripts(function () {
     pintaRespostaCurta(zona, z, h, L);
     // La barra «Comparat amb l'habitual» és de la zona triada, amb el % de dalt; la de tot l'àmbit la pinta pintaComparacio.
     // Sense % (poques temporades, zona tapada o gairebé mai nevada) no hi ha res a comparar i el quadre no surt
-    window.habitualZonaS2 = zona === ZONA_TOTA ? null : h.r == null || h.poca ? false :
+    window.habitualZonaS2 = zona === ZONA_TOTA ? (serie.falla || typeof Chart === 'undefined' ? false : null) : h.r == null || h.poca ? false :
       [h.r, h.rang, h.nAltres >= 5 ? h.terc : null, actual.data, h.posicio, h.kmAra, h.nAltres, h.nAltres + h.fora.length, true];
     if (window.barraHabitual) { window.barraHabitual(); }
     // Dada de més de 10 dies (comu.js estatDada): les frases van en passat
@@ -3639,7 +3742,7 @@ quanScripts(function () {
     var parc = Array.isArray(actual.parcials) ? actual.parcials : [], mig = desc.filter(function (d) { return parc.indexOf(d) >= 0; });
     desc = desc.filter(function (d) { return parc.indexOf(d) < 0; });
     if (desc.length) { det.push(L.passades(desc, desc.map(function (d) { return num(pas[d]) + '\u00a0%'; }))); }
-    if (mig.length && (zona === ZONA_TOTA || !bons.length || zEst[zona])) { det.push(L.parcials(mig)); }
+    if (mig.length && (zona === ZONA_TOTA || !bons.length || zEst[zona])) { det.push(L.parcials(mig, mig.map(function (d) { return num(pas[d]) + '\u00a0%'; }))); }
     if (pintaCotes.motiu != null && araVista) { det.push(L.senseCota(pintaCotes.motiu)); }
     if (prop) { det.push(L.properaLlarga(prop.quan === 'data' ? L.elDia(L.data(prop.data)) : L[prop.quan])); }
     // Temporades que no entren a la comparació (cap parella d'imatges clares a 15 dies o menys al voltant d'aquesta data): es diu quantes, perquè altres
@@ -3686,12 +3789,12 @@ quanScripts(function () {
         poques: function (p, n) { return (/^1(1|\D)/.test(p) ? 'L\'' : 'El ') + p + ' de l\'habitual surt de comparar només ' + n + ' temporades anteriors; en calen 5 per donar la posició.'; },
         pocTitol: 'es veu poc terreny',
         pocVista: function (p) { return 'En aquesta imatge no es veia el ' + p + ' de la zona: per això no es compara amb altres dies.'; },
-        judici: { molt_menys: 'Molta menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
+        judici: { molt_menys: 'Molta menys neu de l\'habitual per a l\'època', menys: 'Menys neu de l\'habitual per a l\'època', normal: 'Neu dins del que és normal per a l\'època', mes: 'Més neu de l\'habitual per a l\'època', molt_mes: 'Molta més neu de l\'habitual per a l\'època' },
         kmSols: function (k, d) { return k + ' de neu ' + d + '.'; },
-        titolEst: function (s, k) { return s > 0 ? 'L\'est del Pirineu aragonès guanya neu' : s < 0 ? 'L\'est del Pirineu aragonès perd neu' : k + ' de neu a l\'est del Pirineu aragonès'; },
+        titolEst: function (s, k) { return s > 0 ? 'L\'est del Pirineu aragonès va guanyar neu' : s < 0 ? 'L\'est del Pirineu aragonès va perdre neu' : k + ' de neu a l\'est del Pirineu aragonès'; },
         fraseEst: function (c) { var q = c.d0.slice(0, 7) === c.d.slice(0, 7) ? String(Number(c.d0.slice(8))) : this.data(c.d0); return (c.igual ? 'La superfície nevada gairebé no ha canviat ' : 'De ' + c.abans + ' a ' + c.ara + ' de neu ') + 'entre ' + el(q) + ' i ' + el(this.data(c.d)) + '. La resta es veu com era ' + el(q) + ', fa ' + c.fa + (c.fa === 1 ? ' dia.' : ' dies.'); },
         dosDies: function (d, d0) { var f = dte(['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], function (n, x) { return n + '\u00a0' + x; }); return f(d) + ' a l\'est · ' + f(d0) + ' a la resta'; },
-        titolZones: function (s, k, n) { var u = n.length < 2; n = llista(n, 'i'); return s > 0 ? n + (u ? ' guanya neu' : ' guanyen neu') : s < 0 ? n + (u ? ' perd neu' : ' perden neu') : n + ': ' + k + ' de neu'; },
+        titolZones: function (s, k, n) { var u = n.length < 2; n = llista(n, 'i'); return s > 0 ? n + (u ? ' va guanyar neu' : ' van guanyar neu') : s < 0 ? n + (u ? ' va perdre neu' : ' van perdre neu') : n + ': ' + k + ' de neu'; },
         fraseZones: function (c) { return (c.igual ? 'La superfície nevada gairebé no ha canviat' : 'De ' + c.abans + ' a ' + c.ara + ' de neu') + ' des ' + el(this.data(c.d0)).replace(/^el /, 'del ').replace(/^l'/, 'de l\'') + '.' + (c.totes ? '' : ' La resta es veu com era aquell dia, fa ' + c.fa + (c.fa === 1 ? ' dia.' : ' dies.')); },
         rang: function (a, b) { return rang(a, b, ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], ['del ', ' al '], '\u00a0'); }, segonsZona: ', segons la zona',
         cotaCurta: function (c) { return 'La cota de neu era cap als ' + c + '.'; }, iniciCurt: function (c) { return 'La neu començava cap als ' + c + '.'; },
@@ -3705,7 +3808,7 @@ quanScripts(function () {
           return (d ? El(d) + ' hi havia ' : q ? 'Hi havia ' : 'Hi ha ') + llista(c.map(function (x) { return (x.v === 0 ? 'gairebé la mateixa neu' : x.km + (x.v < 0 ? ' menys' : ' més')) + ' que ' + el(x.data); }), 'i') + '.';
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 hi ha tornat a passar ' + llista(d.map(el), 'i') + ', però els núvols només deixaven veure ' + llista(p.map(function (x) { return (/^1(1|\D)/.test(x) ? 'l\'' : 'el ') + x; }), 'i') + " de l'àrea: massa poc per fer-ne una xifra nova."; },
-        parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return llista(d.map(function (x, i) { return i ? el(x) : El(x); }), 'i') + ' la passada només cobria la part est, menys de la meitat de l\'àrea: no n\'hi ha prou per fer-ne una xifra nova.'; },
+        parcials: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return llista(d.map(function (x, i) { return i ? el(x) : El(x); }), 'i') + ' la passada només cobria la part est, i els núvols hi deixaven veure ' + llista(p.map(function (x) { return (/^1(1|\D)/.test(x) ? 'l\'' : 'el ') + x; }), 'i') + ' de l\'àrea: massa poc per fer-ne una xifra nova.'; },
         fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra a la comparació' : 'Les temporades ' + llista(t, 'i') + ' no entren a la comparació') + (t.length === 1 ? ': no té' : ': no tenen') + " imatges clares prou seguides al voltant d'aquesta data."; }
       },
       es: {
@@ -3717,12 +3820,12 @@ quanScripts(function () {
         poques: function (p, n) { return 'El ' + p + ' de lo habitual sale de comparar solo ' + n + ' temporadas anteriores; hacen falta 5 para dar la posición.'; },
         pocTitol: 'se ve poco terreno',
         pocVista: function (p) { return 'En esta imagen no se veía el ' + p + ' de la zona: por eso no se compara con otros días.'; },
-        judici: { molt_menys: 'Mucha menos nieve de lo habitual para la época', menys: 'Menos nieve de lo habitual para la época', normal: 'La nieve habitual para la época', mes: 'Más nieve de lo habitual para la época', molt_mes: 'Mucha más nieve de lo habitual para la época' },
+        judici: { molt_menys: 'Mucha menos nieve de lo habitual para la época', menys: 'Menos nieve de lo habitual para la época', normal: 'Nieve dentro de lo normal para la época', mes: 'Más nieve de lo habitual para la época', molt_mes: 'Mucha más nieve de lo habitual para la época' },
         kmSols: function (k, d) { return k + ' de nieve ' + d + '.'; },
-        titolEst: function (s, k) { return s > 0 ? 'El este del Pirineo aragonés gana nieve' : s < 0 ? 'El este del Pirineo aragonés pierde nieve' : k + ' de nieve en el este del Pirineo aragonés'; },
+        titolEst: function (s, k) { return s > 0 ? 'El este del Pirineo aragonés ganó nieve' : s < 0 ? 'El este del Pirineo aragonés perdió nieve' : k + ' de nieve en el este del Pirineo aragonés'; },
         fraseEst: function (c) { var q = c.d0.slice(0, 7) === c.d.slice(0, 7) ? String(Number(c.d0.slice(8))) : this.data(c.d0); return (c.igual ? 'La superficie nevada casi no ha cambiado ' : 'De ' + c.abans + ' a ' + c.ara + ' de nieve ') + 'entre el ' + q + ' y el ' + this.data(c.d) + '. El resto se ve como estaba el ' + q + ', hace ' + c.fa + (c.fa === 1 ? ' día.' : ' días.'); },
         dosDies: function (d, d0) { var f = dte(['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], function (n, x) { return n + '\u00a0' + x; }); return f(d) + ' en el este · ' + f(d0) + ' en el resto'; },
-        titolZones: function (s, k, n) { var u = n.length < 2; n = llista(n, 'y'); return s > 0 ? n + (u ? ' gana nieve' : ' ganan nieve') : s < 0 ? n + (u ? ' pierde nieve' : ' pierden nieve') : n + ': ' + k + ' de nieve'; },
+        titolZones: function (s, k, n) { var u = n.length < 2; n = llista(n, 'y'); return s > 0 ? n + (u ? ' ganó nieve' : ' ganaron nieve') : s < 0 ? n + (u ? ' perdió nieve' : ' perdieron nieve') : n + ': ' + k + ' de nieve'; },
         fraseZones: function (c) { return (c.igual ? 'La superficie nevada casi no ha cambiado' : 'De ' + c.abans + ' a ' + c.ara + ' de nieve') + ' desde el ' + this.data(c.d0) + '.' + (c.totes ? '' : ' El resto se ve como estaba ese día, hace ' + c.fa + (c.fa === 1 ? ' día.' : ' días.')); },
         rang: function (a, b) { return rang(a, b, ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], ['del ', ' al '], '\u00a0'); }, segonsZona: ', según la zona',
         cotaCurta: function (c) { return 'La cota de nieve estaba hacia los ' + c + '.'; }, iniciCurt: function (c) { return 'La nieve empezaba hacia los ' + c + '.'; },
@@ -3736,7 +3839,7 @@ quanScripts(function () {
           return (d ? 'El ' + d + ' había ' : q ? 'Había ' : 'Hay ') + llista(c.map(function (x) { return (x.v === 0 ? 'casi la misma nieve' : x.km + (x.v < 0 ? ' menos' : ' más')) + ' que el ' + x.data; }), 'y') + '.';
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2\u00a0ha vuelto a pasar el ' + llista(d, 'y el') + ', pero las nubes solo dejaban ver el ' + llista(p, 'y el') + ' del área: demasiado poco para dar una cifra nueva.'; },
-        parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return 'El ' + llista(d, 'y el') + ' el paso solo cubría la parte este, menos de la mitad del área: no basta para dar una cifra nueva.'; },
+        parcials: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'El ' + llista(d, 'y el') + ' el paso solo cubría la parte este, y las nubes dejaban ver el ' + llista(p, 'y el') + ' del área: demasiado poco para dar una cifra nueva.'; },
         fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra en la comparación' : 'Las temporadas ' + llista(t, 'y') + ' no entran en la comparación') + (t.length === 1 ? ': no tiene' : ': no tienen') + ' imágenes despejadas lo bastante seguidas en torno a esta fecha.'; }
       },
       en: {
@@ -3748,12 +3851,12 @@ quanScripts(function () {
         poques: function (p, n) { return 'The ' + p + ' of normal is based on only ' + n + ' previous seasons; 5 are needed to give a rank.'; },
         pocTitol: 'little ground visible',
         pocVista: function (p) { return p + ' of the zone could not be seen in this image, so it is not compared with other days.'; },
-        judici: { molt_menys: 'Much less snow than normal for the time of year', menys: 'Less snow than normal for the time of year', normal: 'A normal amount of snow for the time of year', mes: 'More snow than normal for the time of year', molt_mes: 'Much more snow than normal for the time of year' },
+        judici: { molt_menys: 'Much less snow than normal for the time of year', menys: 'Less snow than normal for the time of year', normal: 'Snow within the normal range for the time of year', mes: 'More snow than normal for the time of year', molt_mes: 'Much more snow than normal for the time of year' },
         kmSols: function (k, d) { return k + ' of snow ' + d + '.'; },
-        titolEst: function (s, k) { return s > 0 ? 'Eastern Pyrenees gain snow' : s < 0 ? 'Eastern Pyrenees lose snow' : k + ' of snow in the eastern Pyrenees'; },
+        titolEst: function (s, k) { return s > 0 ? 'The eastern Pyrenees gained snow' : s < 0 ? 'The eastern Pyrenees lost snow' : k + ' of snow in the eastern Pyrenees'; },
         fraseEst: function (c) { var q = c.d0.slice(0, 7) === c.d.slice(0, 7) ? String(Number(c.d0.slice(8))) : this.data(c.d0); return (c.igual ? 'Snow-covered area hardly changed' : 'From ' + c.abans + ' to ' + c.ara + ' of snow') + ' between ' + q + ' and ' + this.data(c.d) + '. The rest is shown as it was on ' + this.data(c.d0) + ', ' + c.fa + (c.fa === 1 ? ' day ago.' : ' days ago.'); },
         dosDies: function (d, d0) { var f = dte(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], function (n, x) { return n + '\u00a0' + x; }); return f(d) + ' in the east · ' + f(d0) + ' elsewhere'; },
-        titolZones: function (s, k, n) { var u = n.length < 2; n = llista(n, 'and'); return s > 0 ? n + (u ? ' gains snow' : ' gain snow') : s < 0 ? n + (u ? ' loses snow' : ' lose snow') : n + ': ' + k + ' of snow'; },
+        titolZones: function (s, k, n) { n = llista(n, 'and'); return s > 0 ? n + ' gained snow' : s < 0 ? n + ' lost snow' : n + ': ' + k + ' of snow'; },
         fraseZones: function (c) { return (c.igual ? 'Snow-covered area has hardly changed' : 'From ' + c.abans + ' to ' + c.ara + ' of snow') + ' since ' + this.data(c.d0) + '.' + (c.totes ? '' : ' The rest is shown as it was that day, ' + c.fa + (c.fa === 1 ? ' day ago.' : ' days ago.')); },
         rang: function (a, b) { return rang(a, b, ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ['', ' to '], '\u00a0'); }, segonsZona: ', depending on the zone',
         cotaCurta: function (c) { return 'The snow line was at around ' + c + '.'; }, iniciCurt: function (c) { return 'Snow started at around ' + c + '.'; },
@@ -3767,7 +3870,7 @@ quanScripts(function () {
           return (d ? 'On ' + d + ' there was ' : q ? 'That was ' : 'That is ') + llista(c.map(function (x) { return (x.v === 0 ? 'about the same snow as on' : x.km + (x.v < 0 ? ' less than on' : ' more than on')) + ' ' + x.data; }), 'and') + '.';
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 passed over again on ' + llista(d, 'and') + ', but clouds left only ' + llista(p, 'and') + ' of the area visible: too little for a new figure.'; },
-        parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return 'On ' + llista(d, 'and') + ' the pass covered only the eastern part, less than half of the area: not enough for a new figure.'; },
+        parcials: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'On ' + llista(d, 'and') + ' the pass covered only the eastern part, and clouds left ' + llista(p, 'and') + ' of the area visible: too little for a new figure.'; },
         fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'The ' + t[0] + ' season is' : 'The ' + llista(t, 'and') + ' seasons are') + ' left out of the comparison: ' + (t.length === 1 ? 'it lacks' : 'they lack') + ' clear images close enough together around this date.'; }
       }
     };
@@ -3879,7 +3982,7 @@ quanScripts(function () {
     document.getElementById('fz-hab-et').textContent = pz ? 'Entre temporades' : 'Vs. l\'habitual';
     hab.classList.remove('deficit', 'superavit');
     if (pz) { hab.setAttribute('translate', 'no'); } else { hab.removeAttribute('translate'); }
-    if (h.r == null) { hab.textContent = '–'; habD.textContent = h.reserva ? 'no es compara: càlcul de reserva' : h.tapada ? 'massa tapada per comparar-la' : 'encara sense prou dades'; }
+    if (h.r == null) { hab.textContent = '–'; habD.textContent = h.reserva ? 'no es compara: càlcul de reserva' : h.tapada ? 'massa tapada per comparar-la' : serie.falla ? 'no s\'han pogut llegir les altres temporades' : 'encara sense prou dades'; }
     else if (h.poca) { hab.textContent = num(h.kmAra) + '\u00a0km²'; habD.textContent = 'per aquesta data, de mitjana ' + num(h.kmMitj) + '\u00a0km²'; }
     else {
       var pctZ = (window.pctPetit(h.r, h.kmAra) || h.r) + '\u00a0%';
@@ -3924,7 +4027,7 @@ quanScripts(function () {
   window.obreZona = function (zona) {
     var sel = document.getElementById('sel-zona');
     if (!actual || !(actual.zones || {})[zona] || ![].some.call(sel.options, function (o) { return o.value === zona; })) { return false; }
-    fitxaOberta = zona; sel.value = zona; pinta();
+    fitxaOberta = zona; sel.value = zona; pinta(); desa();
     if (window.Gruix) { window.Gruix.zona(); }   // la mitjana del gruix és la de la zona triada
     var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     return true;
@@ -4156,7 +4259,7 @@ quanScripts(function () {
   } else { resumAra(); }
 });
 </script>
-<script src="timelapse.js?v=12" defer></script>
+<script src="timelapse.js?v=13" defer></script>
 <script src="targeta.js?v=33" defer></script>
 </body>
 </html>

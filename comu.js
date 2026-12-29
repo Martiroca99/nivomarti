@@ -974,6 +974,10 @@ window.capaNeu = function (m, op) {
       return l;
     });
   }
+  // Si la sencera no arriba, el mapa quedava sense neu i sense dir res, com si no n'hi hagués: ho diu l'avís del mapa (més avall, «neu-falla»)
+  function avisa(nom, detall) { if (grup._map && !segueix) { grup._map.getContainer().dispatchEvent(new CustomEvent(nom, { bubbles: true, detail: detall })); } }
+  general.on('error', function () { avisa('neu-falla', function () { general.setUrl(general._url); }); });
+  grup.on('pintada', function () { avisa('neu-arriba'); });
   var bases = [general].concat(reduides);
   var peces = (m.capes.neu_parts || []).map(function (p) {
     var l = L.imageOverlay(p.fitxer + v, p.limits, op);
@@ -993,6 +997,8 @@ window.capaNeu = function (m, op) {
       });
     });
     l.on('remove', function () { l.pintada = false; });
+    // Una imatge que no arriba deixava un requadre fi al mapa
+    l.on('error', function () { var im = l.getElement(); if (im) { im.style.visibility = 'hidden'; } }).on('load', function () { l.getElement().style.visibility = ''; });
   });
   if (op && op.grup) { agrupa(); }
   bases.concat(peces).forEach(function (l) { l._urlPng = l._url; });
@@ -1207,6 +1213,84 @@ window.gruixAra = function (s) {
   var u = s && s[s.length - 1];
   return u ? { x: u.x, y: u.y, v: !!u.v, b: u.b || 0 } : null;
 };
+// Consulta curta (d'uns 2 s) a les dades obertes de la Generalitat; torna el JSON. Mesurat el 29-12-2026: en les estones dolentes,
+// de cada 10 consultes entre 3 i 5 tarden més de 40 s, i les altres van com sempre. El servidor només parla HTTP/1.1: el navegador hi
+// té sis connexions, i cada consulta penjada n'ocupa una fins als 20 s i fa esperar les bones. Per això, si no contesta, es torna a
+// demanar al cap de 4, 9 i 15 s. La primera es deixa oberta fins al final, per si el servidor va lent però contesta, i en total n'hi
+// ha tres d'obertes com a molt. Val la primera que contesti; si no ho fa cap en 25 s, és un error.
+// La resposta que ja ha començat a arribar no es talla per lenta que sigui la connexió, però sí si passa 10 s sense portar res de nou:
+// aleshores, o si arriba malmesa, es torna a demanar un sol cop.
+// Només per a consultes curtes: una de llarga (una temporada sencera) es tallaria a mig fer.
+window.insisteix = function (url) {
+  var ESPERA = [4000, 5000, 6000], TOT = 25000, MUT = 10000;
+  function llegeix(r, c) {   // el cos, a mesura que arriba
+    if (!r.body || !r.body.getReader || !window.TextDecoder) { return r.json(); }
+    var lector = r.body.getReader(), d = new TextDecoder(), t = '', mut;
+    function mes() {
+      clearTimeout(mut); mut = setTimeout(function () { c.abort(); }, MUT);
+      return lector.read().then(function (x) { if (x.done) { return JSON.parse(t + d.decode()); } t += d.decode(x.value, { stream: true }); return mes(); });
+    }
+    return mes().then(function (j) { clearTimeout(mut); return j; }, function (e) { clearTimeout(mut); throw e; });
+  }
+  return new Promise(function (ok, ko) {
+    var vius = [], n = 0, errors = 0, fet = false, seguent, fi;
+    function limit() { fi = setTimeout(function () { acaba(new Error('sense resposta')); }, TOT); }
+    function atura(bo) { clearTimeout(seguent); clearTimeout(fi); fi = 0; vius.forEach(function (c) { if (c !== bo) { c.abort(); } }); vius = bo ? [bo] : []; }
+    function acaba(e) { fet = true; atura(); ko(e); }
+    function prova() {
+      clearTimeout(seguent);
+      if (vius.length > 2) { vius.splice(1, 1)[0].abort(); }
+      var c = new AbortController(), op = { signal: c.signal };
+      if (n) { op.cache = 'no-store'; }   // si no, Chrome la deixa a la cua darrere de la mateixa consulta penjada
+      vius.push(c);
+      if (n < ESPERA.length) { seguent = setTimeout(prova, ESPERA[n]); }
+      n++;
+      window.fetch(url, op).then(function (r) {
+        if (fet || vius.indexOf(c) < 0) { return; }
+        if (!r.ok) { throw new Error(r.status); }
+        atura(c);   // ha començat a contestar: les altres ja no calen, i només es mira que no s'encalli
+        return llegeix(r, c).then(function (j) { fet = true; ok(j); });
+      }).catch(function (e) {
+        var i = vius.indexOf(c);
+        if (fet || i < 0) { return; }   // l'hem deixada anar nosaltres
+        vius.splice(i, 1);
+        if (++errors > 1) { acaba(e); } else if (!vius.length) { if (!fi) { limit(); } prova(); }   // un error, un altre intent de seguida; dos, prou
+      });
+    }
+    limit(); prova();
+  });
+};
+// Lectures de gruix (variable 38) des de «desde» (Date o ms) fins ara, ordenades per hora: de totes les estacions o només de
+// l'estació «codi». El servidor de dades obertes té estones molt lentes: amb la imatge del satèl·lit de fa dues setmanes (13.000
+// files) s'ha vist tardar 40-60 s, i com que les crides a fora es tallen als 20 s, la portada es quedava sense «Gruix ara», sense
+// els cercles del mapa i sense el mapa de gruix. Per això es demanen per trossos, tots alhora:
+//  · el dels últims 4 dies (des de mitjanit UTC), el mateix per a tots els blocs: qui només vol el gruix d'ara no espera la resta;
+//  · els d'abans, de 4 dies com a molt. Són lectures ja passades: es tornen a fer servir mentre la pàgina és oberta.
+// Cada tros es demana amb insisteix(). O hi són tots els trossos o és un error: mai una sèrie amb un forat que no se sàpiga.
+(function () {
+  var API = 'https://analisi.transparenciacatalunya.cat/resource/nzvn-apee.json?', DIA = 86400000, TROS = 4 * DIA, desats = {};
+  function text(ms) { return new Date(ms).toISOString().slice(0, 19); }
+  function demana(a, b, codi) {
+    var ta = text(a), tb = b && text(b), q = { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat',
+      $where: "codi_variable='38' AND data_lectura >= '" + ta + "'" + (b ? " AND data_lectura < '" + tb + "'" : '') + (codi ? " AND codi_estacio='" + codi + "'" : ''),
+      $order: 'data_lectura', $limit: 50000 };
+    return window.insisteix(API + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&'))
+      .then(function (files) { return files.filter(function (l) { return l.data_lectura >= ta && (!tb || l.data_lectura < tb); }); });   // cada lectura, en un sol tros
+  }
+  function tros(a, b, codi) {   // b null: fins ara, i es comparteix 2 minuts
+    var clau = a + '|' + b + '|' + (codi || ''), d = desats[clau];
+    if (d && (b || Date.now() - d.t < 120000)) { return d.p; }
+    d = desats[clau] = { t: Date.now(), p: demana(a, b, codi) };
+    d.p.catch(function () { if (desats[clau] === d) { delete desats[clau]; } });
+    return d.p;
+  }
+  window.lecturesGruix = function (desde, codi) {
+    var ini = Math.floor(+desde / 1000) * 1000, prop = Math.floor((Date.now() - TROS) / DIA) * DIA, p = [];
+    for (var a = ini; a < prop; a += TROS) { p.push(tros(a, Math.min(a + TROS, prop), codi)); }
+    p.push(tros(prop, null, codi));
+    return Promise.all(p).then(function (r) { r = [].concat.apply([], r); return ini <= prop ? r : r.filter(function (l) { return l.data_lectura >= text(ini); }); });
+  };
+})();
 // Gruix de la XEMA en directe: el Meteocat publica una lectura cada 30 minuts (arriba a les dades obertes entre 20 i 50
 // minuts després). Cada bloc que mostra el gruix d'ara s'hi apunta amb xemaViu(fn) i fn es torna a cridar cada 10 minuts
 // mentre la pàgina és visible, i en tornar-hi (app en segon pla, una altra pestanya) si fa 10 minuts o més. Així una
@@ -2752,7 +2836,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=11', src).href : 'cerca.js?v=11';
+  var url = src ? new URL('cerca.js?v=12', src).href : 'cerca.js?v=12';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
@@ -3671,6 +3755,9 @@ document.addEventListener('click', function (e) {
     if (tornant) { tornant = false; aLloc(); return; }
     if (obert && !(history.state && history.state.mg) && !(history.state && history.state.fa)) { tanca(true); aLloc(); }
   });
+  // En tornar a la pàgina des del 3D o d'una altra regió, l'entrada de l'historial encara deia «mapa gran» amb el mapa petit, i després calia
+  // prémer «enrere» dues vegades per tancar-lo
+  window.addEventListener('pageshow', function () { if (!obert && history.state && history.state.mg) { history.replaceState(null, ''); } });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && obert && !document.documentElement.classList.contains('fa-obert')) { tanca(); }
   });
@@ -4273,14 +4360,17 @@ document.addEventListener('click', function (e) {
           var meta = ch.getDatasetMeta(i), iS = meta.iScale, vS = meta.vScale, pp = meta._parsed || [];
           if (!iS || !vS) { return; }
           var ult = null, mx = null, mn = null, ultSense = false;
+          // Una línia suavitzada porta el valor mesurat a «real» (cota de neu de la portada): es llegeix aquest, el de les targetes
+          var val = function (p) { var c = ds.data[pp.indexOf(p)]; return c && typeof c.real === 'number' ? c.real : p[vS.axis]; };
           for (var k = 0; k < pp.length; k++) {
             var p = pp[k], v = p && p[vS.axis];
             if (typeof v !== 'number' || !isFinite(v)) { continue; }
             var cru = ds.data[k];
             if (!ult || p[iS.axis] >= ult[iS.axis]) { ult = p; ultSense = !!(cru && cru.sense); }
             if (cru && cru.sense) { continue; }   // posat al sostre del gràfic: no és cap valor
-            if (!mx || v > mx[vS.axis]) { mx = p; }
-            if (!mn || v < mn[vS.axis]) { mn = p; }
+            if (cru && typeof cru.real === 'number') { v = cru.real; }
+            if (!mx || v > val(mx)) { mx = p; }
+            if (!mn || v < val(mn)) { mn = p; }
           }
           if (tria.indexOf(i) < 0) { resta++; return; }
           var unitat = '', to = ch.options.scales && ch.options.scales[vS.id] && ch.options.scales[vS.id].title;
@@ -4299,9 +4389,9 @@ document.addEventListener('click', function (e) {
             if (Math.round(x) === x && x >= 1900 && x <= 2100 && /^\d[.,]\d{3}$/.test(String(t))) { t = String(x); }   // un any no és «2.025»
             return net(Array.isArray(t) ? t.join(' ') : t);
           };
-          if (mx && mn && mx[vS.axis] === mn[vS.axis]) { parts.push(nom + unitat + ': ' + num(mx[vS.axis])); return; }   // una línia de referència fixa
-          var txt = nom + unitat + ': ' + T.ult + ' ' + (ultSense ? T.senseCota : num(ult[vS.axis])) + ' (' + on(ult) + ')';
-          if (pp.length > 2 && mx && mx !== mn) { txt += ', ' + T.max + ' ' + num(mx[vS.axis]) + ' (' + on(mx) + '), ' + T.min + ' ' + num(mn[vS.axis]) + ' (' + on(mn) + ')'; }
+          if (mx && mn && val(mx) === val(mn)) { parts.push(nom + unitat + ': ' + num(val(mx))); return; }   // una línia de referència fixa
+          var txt = nom + unitat + ': ' + T.ult + ' ' + (ultSense ? T.senseCota : num(val(ult))) + ' (' + on(ult) + ')';
+          if (pp.length > 2 && mx && mx !== mn) { txt += ', ' + T.max + ' ' + num(val(mx)) + ' (' + on(mx) + '), ' + T.min + ' ' + num(val(mn)) + ' (' + on(mn) + ')'; }
           parts.push(txt);
         });
         if (resta) { parts.push(T.mes.replace('{0}', resta)); }
@@ -4412,11 +4502,11 @@ document.addEventListener('click', function (e) {
 (function () {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var TX = {
-    ca: { prova: 'Torna-ho a provar', fonsKo: 'El mapa de fons no s\'ha pogut carregar.', fonsLent: 'El mapa de fons tarda a carregar.' },
-    es: { prova: 'Vuelve a probar', fonsKo: 'El mapa de fondo no se ha podido cargar.', fonsLent: 'El mapa de fondo tarda en cargar.' },
-    en: { prova: 'Try again', fonsKo: 'The base map could not be loaded.', fonsLent: 'The base map is taking long to load.' }
+    ca: { prova: 'Torna-ho a provar', fonsKo: 'El mapa de fons no s\'ha pogut carregar.', fonsLent: 'El mapa de fons tarda a carregar.', neuKo: 'La capa de neu no s\'ha pogut carregar.' },
+    es: { prova: 'Vuelve a probar', fonsKo: 'El mapa de fondo no se ha podido cargar.', fonsLent: 'El mapa de fondo tarda en cargar.', neuKo: 'La capa de nieve no se ha podido cargar.' },
+    en: { prova: 'Try again', fonsKo: 'The base map could not be loaded.', fonsLent: 'The base map is taking long to load.', neuKo: 'The snow layer could not be loaded.' }
   }[lang] || null;
-  if (!TX) { TX = { prova: 'Torna-ho a provar', fonsKo: 'El mapa de fons no s\'ha pogut carregar.', fonsLent: 'El mapa de fons tarda a carregar.' }; }
+  if (!TX) { TX = { prova: 'Torna-ho a provar', fonsKo: 'El mapa de fons no s\'ha pogut carregar.', fonsLent: 'El mapa de fons tarda a carregar.', neuKo: 'La capa de neu no s\'ha pogut carregar.' }; }
 
   // 1) Límit de temps a les crides externes
   if (window.fetch && window.AbortController && !window.fetch.ambLimit) {
@@ -4476,7 +4566,7 @@ document.addEventListener('click', function (e) {
   }
   function reprova(cont) {
     errs.set(cont, 0);
-    var p = cont.querySelector(':scope > .fons-ko'); if (p) { p.remove(); }
+    var p = cont.querySelector(':scope > .fons-ko'); if (p) { p.remove(); if (p.neu) { p.neu(); } }
     [].forEach.call(cont.querySelectorAll(TESEL + ':not(.leaflet-tile-loaded)'), function (im) { var s = im.src; im.removeAttribute('src'); im.src = s; });
   }
   document.addEventListener('error', function (e) {
@@ -4495,11 +4585,14 @@ document.addEventListener('click', function (e) {
     if (im.classList.contains('leaflet-tile')) {
       if (PROPIA.test(im.src)) { return; }
       var cont = im.closest('.leaflet-container'), p = cont && cont.querySelector(':scope > .fons-ko');
-      if (p) { p.remove(); errs.set(cont, 0); }
+      if (p) { if (p.neu) { p.firstChild.textContent = TX.neuKo; } else { p.remove(); } errs.set(cont, 0); }
     } else if (im.parentNode && im.parentNode.classList && (im.parentNode.classList.contains('webcam') || im.parentNode.classList.contains('n3-cam-img'))) {
       im.classList.add('ok');   // 4) fi de l'esquelet de la webcam
     }
   }, true);
+  // La capa de neu que no arriba (capaNeu): el mateix avís, amb la seva manera de tornar-ho a provar
+  document.addEventListener('neu-falla', function (e) { pindola(e.target, TX.neuKo); e.target.querySelector(':scope > .fons-ko').neu = e.detail; });
+  document.addEventListener('neu-arriba', function (e) { var p = e.target.querySelector(':scope > .fons-ko'); if (p && p.neu) { p.remove(); } });
   // Teselles que no responen (ni error ni imatge): després de ~16 s sense cap tesel·la, ho diem
   var lents = new WeakMap(), voltes = 0;
   var rellotge = setInterval(function () {
