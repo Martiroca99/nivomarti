@@ -275,8 +275,8 @@ def mapa_regions(br, base):
             ok(p.locator('#mapa-int .regio-nom').count() == 0, '%s: torna a haver-hi un botó a sobre del mapa' % on)
             # Cada veïna amb una altra data que la del mapa, dita a sota
             dates = p.evaluate("""() => fetch(new URL('dades/actual.json', document.baseURI.replace(/(es|en)\\/$/, '') + '%s/')).then(x => x.json()).then(a => [
-              window.regionsNeu.filter(q => q.actual.mapa.data !== a.mapa.data).length, document.querySelectorAll('#mapa-regions > span').length, document.getElementById('mapa-regions').hidden])""" % r)
-            ok(not dates[0] or (not dates[2] and dates[1] > 2 * dates[0]), '%s: sota el mapa falta la data d\'alguna regió veïna' % on)
+              window.regionsNeu.filter(q => q.actual.mapa.data !== a.mapa.data).length, document.querySelectorAll('#mapa-regions .peu-mapa > span').length, document.getElementById('mapa-regions').hidden])""" % r)
+            ok(not dates[0] or (not dates[2] and dates[1] >= 2 * dates[0]), '%s: sota el mapa falta la data d\'alguna regió veïna' % on)
             if mida[0] < 600:
                 tall = p.evaluate("""() => { const s = document.getElementById('sel-zona'), cs = getComputedStyle(s), x = document.createElement('canvas').getContext('2d');
                   x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; const o = s.selectedOptions[0];

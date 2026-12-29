@@ -51,7 +51,11 @@
       est: function (o, n, e) { return maj(e(o.data, o.any)) + ", a l'altitud de l'estació " + o.est + (o.pct < 0.5 ? ', el satèl·lit *no veia neu*' : ', el satèl·lit veia neu al *' + n(o.pct) + NB + '%* del terreny') + " i l'estació en mesurava *" + n(o.cm) + NB + 'cm*.'; },
       comp: function (o, n, e, k) {
         var v = dif(o.b.km, o.a.km);
-        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' no hi havia neu, ni tampoc ' + e(o.b.data, o.any) + '.' : ' hi havia ' + k(o.a.km) + ' de neu; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'gairebé la mateixa' : k(Math.abs(v)) + (v < 0 ? ' menys' : ' més')) + '*.');
+        var d = function (x) { return e(x.data, o.any).replace(/^el /, 'del ').replace(/^l'/, 'de l\''); }, res = ': *' + (!v ? 'gairebé la mateixa' : k(Math.abs(v)) + (v < 0 ? ' menys' : ' més')) + '*.';
+        // Un mapa setmanal porta observacions de 14 dies: no és la neu d'aquell dia
+        if (o.a.setm && (o.a.km || o.b.km)) { return (o.nom ? o.nom + '. ' : '') + 'Al mapa setmanal ' + d(o.a) + ' hi ha ' + k(o.a.km) + ' de neu; ' + (o.b.setm ? 'al ' : 'a la imatge ') + d(o.b) + ', ' + k(o.b.km) + res; }
+        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' no hi havia neu, ni tampoc ' + e(o.b.data, o.any) + '.' : ' hi havia ' + k(o.a.km) + ' de neu; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + res) +
+          (o.nova ? ' ' + maj(e(o.nova.data, o.any)) + ' n\'hi havia *' + k(o.nova.km) + '*.' : '');
       }
     },
     es: {
@@ -84,7 +88,10 @@
       est: function (o, n, e) { return maj(e(o.data, o.any)) + ', a la altitud de la estación ' + o.est + (o.pct < 0.5 ? ', el satélite *no veía nieve*' : ', el satélite veía nieve en el *' + n(o.pct) + NB + '%* del terreno') + ' y la estación medía *' + n(o.cm) + NB + 'cm*.'; },
       comp: function (o, n, e, k) {
         var v = dif(o.b.km, o.a.km);
-        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' no había nieve, ni tampoco ' + e(o.b.data, o.any) + '.' : ' había ' + k(o.a.km) + ' de nieve; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'casi la misma' : k(Math.abs(v)) + (v < 0 ? ' menos' : ' más')) + '*.');
+        var d = function (x) { return 'd' + e(x.data, o.any); }, res = ': *' + (!v ? 'casi la misma' : k(Math.abs(v)) + (v < 0 ? ' menos' : ' más')) + '*.';
+        if (o.a.setm && (o.a.km || o.b.km)) { return (o.nom ? o.nom + '. ' : '') + 'En el mapa semanal ' + d(o.a) + ' hay ' + k(o.a.km) + ' de nieve; en ' + (o.b.setm ? 'el ' : 'la imagen ') + d(o.b) + ', ' + k(o.b.km) + res; }
+        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' no había nieve, ni tampoco ' + e(o.b.data, o.any) + '.' : ' había ' + k(o.a.km) + ' de nieve; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + res) +
+          (o.nova ? ' ' + maj(e(o.nova.data, o.any)) + ' había *' + k(o.nova.km) + '*.' : '');
       }
     },
     en: {
@@ -117,7 +124,10 @@
       est: function (o, n, e) { return maj(e(o.data, o.any)) + ', at the altitude of the ' + o.est + ' station, the satellite saw ' + (o.pct < 0.5 ? '*no snow*' : 'snow on *' + n(o.pct) + NB + '%* of the terrain') + ' and the station measured *' + n(o.cm) + NB + 'cm*.'; },
       comp: function (o, n, e, k) {
         var v = dif(o.b.km, o.a.km);
-        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' there was no snow, nor ' + e(o.b.data, o.any) + '.' : (o.a.km > 0 && o.a.km < 1 ? ' there was ' : ' there were ') + k(o.a.km) + ' of snow; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + ': *' + (!v ? 'almost the same' : k(Math.abs(v)) + (v < 0 ? ' less' : ' more')) + '*.');
+        var d = function (x) { return e(x.data, o.any).replace(/^on /, 'of '); }, res = ': *' + (!v ? 'almost the same' : k(Math.abs(v)) + (v < 0 ? ' less' : ' more')) + '*.';
+        if (o.a.setm && (o.a.km || o.b.km)) { return (o.nom ? o.nom + '. ' : '') + 'The weekly map ' + d(o.a) + ' shows ' + k(o.a.km) + ' of snow; the ' + (o.b.setm ? 'one ' : 'image ') + d(o.b) + ', ' + k(o.b.km) + res; }
+        return (o.nom ? o.nom + '. ' : '') + maj(e(o.a.data, o.any)) + (!o.a.km && !o.b.km ? ' there was no snow, nor ' + e(o.b.data, o.any) + '.' : (o.a.km > 0 && o.a.km < 1 ? ' there was ' : ' there were ') + k(o.a.km) + ' of snow; ' + e(o.b.data, o.any) + ', ' + k(o.b.km) + res) +
+          (o.nova ? ' ' + maj(e(o.nova.data, o.any)) + (o.nova.km < 1 ? ' there was *' : ' there were *') + k(o.nova.km) + '*.' : '');
       }
     }
   };

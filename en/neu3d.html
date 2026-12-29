@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=be36ad3a"></script>
+  <script src="i18n/en.js?v=8c62d05f"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
@@ -85,8 +85,6 @@ a.n3-cim-enl:hover{filter:brightness(1.08)}
 a.n3-cim-enl-sec{background:none;color:var(--neu);border:1.5px solid var(--neu)}
 html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 @media (prefers-color-scheme:dark){html:not([data-tema="clar"]) a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}}
-.n3-cim-pop .maplibregl-popup-content{padding:12px 14px}
-.n3-cim-pop{z-index:3}
 .n3-cim-files dt .beta{margin-left:3px}
 .n3-cim-peu{margin:0;font-size:.76rem;line-height:1.45;color:var(--suau);text-align:justify;hyphens:auto}
 .n3-cim-peu a{color:var(--neu);text-decoration:underline;text-underline-offset:2px}
@@ -328,7 +326,6 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 
 /* Els noms de la fitxa d'un cim, sobre el blau clar */
 .n3-escena-caixa a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628!important}
-.n3-escena-caixa .maplibregl-popup-content{border:1px solid var(--v-vora)}
 
 .n3-fitxa>.n3-tanca{position:sticky;top:6px;z-index:1;display:grid;margin:6px -10px -42px auto;background:rgba(9,20,38,.96)}
 .n3-fitxa-cos{padding-top:14px}
@@ -1087,7 +1084,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=226"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=227"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -1103,6 +1100,6 @@ window.addEventListener('error', function n3Antic(e) {
   document.getElementById('n3-carrega').innerHTML = '<span>Aquest navegador és massa antic per al mapa 3D: actualitza\'l (a l\'iPhone, iOS 16.4 o més nou).</span>';
 });
 </script>
-<script type="module" src="neu3d.js?v=113" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=114" onerror="n3SensePrograma()"></script>
 </body>
 </html>
