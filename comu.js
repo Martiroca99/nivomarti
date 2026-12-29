@@ -728,6 +728,7 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
     "terrain": ["https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "", "Terrain Tiles (EU-DEM, amb dades de Copernicus finançades per la Unió Europea)", "Terrain Tiles (EU-DEM, con datos de Copernicus financiados por la Unión Europea)", "Terrain Tiles (EU-DEM, using Copernicus data funded by the European Union)"],
     "mdt05": ["https://www.scne.es/", "", "MDT05, CC BY 4.0 scne.es"],
     "rgealti": ["https://geoservices.ign.fr/rgealti", "", "RGE ALTI, IGN-F (Licence Ouverte 2.0)"],
+    "bdortho": ["https://geoservices.ign.fr/bdortho", "", "BD ORTHO 2024-2025, IGN-F (Licence Ouverte 2.0)"],
     "mf": ["https://meteo.data.gouv.fr/", "", "Météo-France (Licence Ouverte 2.0)"],
     "smn": ["https://www.meteo.ad/climatologia", "", "Servei Meteorològic Nacional d'Andorra", "Servicio Meteorológico Nacional de Andorra", "Andorran National Meteorological Service"],
     "aemet": ["https://www.aemet.es/es/nota_legal", "", "© AEMET"],

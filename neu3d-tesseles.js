@@ -371,8 +371,10 @@ async function texturaOrto(z, x, y, T) {
 // de l'ortofoto ja no es veu com a gra sinó com a taques, i podria semblar neu a clapes on n'hi ha tota.
 const forcaTextura = (z) => (z >= 14 ? 1 : 0.4), BASE_TEXTURA = 0.97;
 // ---------- La foto de fora de Catalunya, amb detall (capa «foto-fina») ----------
-// Els colors són els de la foto pròpia de Sentinel-2 (14 m, un dia sense neu, igualada a l'ortofoto) i el detall, el de l'ortofoto de l'ICGC: la
-// lluminositat de cada píxel dividida per la mitjana de la seva cel·la de 28 m. No s'inventa res: on l'ortofoto no té detall, queda la foto de 14 m
+// Els colors són els de la foto pròpia de Sentinel-2 (14 m, un dia sense neu, igualada a l'ortofoto) i el detall, el d'una ortofoto oficial: la
+// lluminositat de cada píxel dividida per la mitjana de la seva cel·la de 28 m. A França, la BD ORTHO de l'IGN francès (20 cm); a l'Aragó i Navarra,
+// la de l'ICGC, que hi porta la de l'IGN espanyol (25 cm). No s'inventa res: on cap ortofoto no té detall, queda la foto de 14 m. Quina toca a
+// cada lloc ho diu scripts/fons_fina.py; a les cel·les de la frontera hi van totes dues, i mana la francesa on té imatge
 const fotosPropies = {};
 let llistaPropia = null;
 let TONS = null;   // tons de la foto sense neu (img/foto-neta/neta.json)
@@ -391,9 +393,13 @@ function fotoPropia(nom, z, x, y) {
   }
   return fotosPropies[k];
 }
-const ortoICGC = (z, x, y) => baixa(ORTO.replace('{z}', z).replace('{x}', x).replace('{y}', y)).then((b) => createImageBitmap(b));
-// Mitjana de lluminositat de cada cel·la de 28 m d'una peça de zoom 14 de l'ortofoto (64 × 64). Surt sempre d'aquí, sigui quin sigui el zoom, i es
-// llegeix a través de les vores: calculada dins de cada peça, de prop s'hi veien quadrats de fins a un 19 % més clars o més foscos
+const ORTOS = {
+  icgc: (z, x, y) => baixa(ORTO.replace('{z}', z).replace('{x}', x).replace('{y}', y)).then((b) => createImageBitmap(b)),
+  ign: (z, x, y) => baixa('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX='
+    + z + '&TILECOL=' + x + '&TILEROW=' + y).then((b) => createImageBitmap(b))
+};
+// On una ortofoto no té imatge: la de l'ICGC és transparent i la francesa, blanca. El blanc també és la neu vella més clara: allà tampoc no se n'agafa el detall
+const senseImatge = (d, k) => d[k + 3] < 255 || (d[k] > 247 && d[k + 1] > 247 && d[k + 2] > 247);
 // A Safari, la targeta gràfica rep aquestes imatges sense multiplicar els colors per l'opacitat, i la neu a clapes (mig transparent) es veia blanca
 // del tot, com la neu sencera. La pàgina ho comprova (premulCal, a neu3d.js) i llavors es multipliquen aquí. createImageBitmap també ho
 // arreglava, però al WebKit hi sortien peces de soroll i peces d'un altre lloc
@@ -403,14 +409,20 @@ function imatgeDe(c, d) {
   c.getContext('2d').putImageData(d, 0, 0);
   return c.transferToImageBitmap();
 }
+// Mitjana de lluminositat de cada cel·la de 28 m d'una peça de zoom 14 de l'ortofoto (64 × 64; 0, sense imatge). Surt sempre d'aquí, sigui quin sigui el
+// zoom, i es llegeix a través de les vores: calculada dins de cada peça, de prop s'hi veien quadrats de fins a un 19 % més clars o més foscos
 const graelles = new Map();
-function graella(x, y) {
-  const k = x + '/' + y; let g = graelles.get(k);
+function graella(font, x, y) {
+  const k = font + '/' + x + '/' + y; let g = graelles.get(k);
   if (!g) {
-    g = ortoICGC(14, x, y).then((im) => {
+    g = ORTOS[font](14, x, y).then((im) => {
       const cx = new OffscreenCanvas(256, 256).getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0); im.close();
-      const d = cx.getImageData(0, 0, 256, 256).data, M = new Float32Array(4096);
-      for (let q = 0; q < 65536; q++) { M[(q >> 10) * 64 + ((q & 255) >> 2)] += (0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6) / 16; }
+      const d = cx.getImageData(0, 0, 256, 256).data, M = new Float32Array(4096), buits = new Uint8Array(4096);
+      for (let q = 0; q < 65536; q++) {
+        const c = (q >> 10) * 64 + ((q & 255) >> 2);
+        M[c] += (0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6) / 16; if (font !== 'icgc' && senseImatge(d, q * 4)) { buits[c] = 1; }
+      }
+      for (let c = 0; c < 4096; c++) { if (buits[c]) { M[c] = 0; } }
       return M;
     });
     graelles.set(k, g); g.catch(() => graelles.delete(k)); if (graelles.size > 200) { graelles.delete(graelles.keys().next().value); }
@@ -441,40 +453,50 @@ async function posaNeta(cx, z, x, y, T) {
   }
   cx.putImageData(R, 0, 0);
 }
+// fina://{ortofotos}/{z}/{x}/{y}: icgc, ign, ign-icgc (la frontera) o neta (només la del 2023 de l'ICGC)
 async function tesselaFina(url) {
-  const [z, x, y] = url.split('/').slice(-3).map(Number), T = 256;
+  const p = url.slice('fina://'.length).split('/'), [z, x, y] = p.slice(-3).map(Number), T = 256;
   const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
-  if (!url.startsWith('fina://neta/')) { await posaFina(cx, z, x, y, T); }
+  if (p[0] !== 'neta') { await posaFina(cx, z, x, y, T, p[0].split('-')); }
   await posaNeta(cx, z, x, y, T);
   return { bm: imatgeDe(c, cx.getImageData(0, 0, T, T)) };
 }
-async function posaFina(cx, z, x, y, T) {
-  const FONTS = [['entorn', 11], ['regions', 12], ['andorra', 12]];
-  const [im, ...fotos] = await Promise.all([
-    ortoICGC(z, x, y),
-    ...FONTS.map(([nom, zf]) => fotoPropia(nom, zf, x >> (z - zf), y >> (z - zf)))]);
+// El detall que dona una ortofoto a cada píxel de la peça: quantes vegades és més clar que la mitjana dels 28 m del voltant (0: aquí no té imatge)
+async function detallDe(font, z, x, y, T) {
+  const im = await ORTOS[font](z, x, y), cx = new OffscreenCanvas(T, T).getContext('2d', { willReadFrequently: true });
   cx.drawImage(im, 0, 0, T, T); im.close();
-  const d = cx.getImageData(0, 0, T, T).data;
-  cx.clearRect(0, 0, T, T); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
-  // Amb dos píxels de marge: sense els veïns, l'ampliació fa un graó a la vora de cada peça
-  fotos.forEach((f, i) => { if (f) { const k = z - FONTS[i][1], q = f.width / 2 ** k, e = T / q; cx.drawImage(f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e); } });
-  const R = cx.getImageData(0, 0, T, T), o = R.data;
+  const d = cx.getImageData(0, 0, T, T).data, R = new Float32Array(T * T);
   // La part de la graella de 28 m que toca aquesta peça, amb una cel·la de més a cada costat
   const F = 64 / 2 ** (z - 14), c0 = (v) => v * F - 0.5, ux = Math.floor(c0(x + 0.5 / T)), uy = Math.floor(c0(y + 0.5 / T)), n = Math.floor(c0(x + 1 - 0.5 / T)) - ux + 2, G = new Float32Array(n * n), G14 = {};
-  await Promise.all([0, 32, n - 1].flatMap((i) => [0, 32, n - 1].map((j) => ((ux + Math.min(i, n - 1)) >> 6) + '/' + ((uy + Math.min(j, n - 1)) >> 6))).filter((k, i, l) => l.indexOf(k) === i).map(async (k) => { G14[k] = await graella(...k.split('/')); }));
+  await Promise.all([0, 32, n - 1].flatMap((i) => [0, 32, n - 1].map((j) => ((ux + Math.min(i, n - 1)) >> 6) + '/' + ((uy + Math.min(j, n - 1)) >> 6))).filter((k, i, l) => l.indexOf(k) === i).map(async (k) => { G14[k] = await graella(font, ...k.split('/')); }));
   for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) { const a = ux + i, b = uy + j; G[j * n + i] = G14[(a >> 6) + '/' + (b >> 6)][(b & 63) * 64 + (a & 63)]; } }
   for (let j = 0; j < T; j++) {
     const v = c0(y + (j + 0.5) / T) - uy, a = Math.floor(v), fv = v - a;
     for (let i = 0; i < T; i++) {
       const u = c0(x + (i + 0.5) / T) - ux, e = Math.floor(u), fu = u - e, q = j * T + i, p = a * n + e;
-      if (d[q * 4 + 3] < 255) { continue; }
-      const m = (G[p] * (1 - fu) + G[p + 1] * fu) * (1 - fv) + (G[p + n] * (1 - fu) + G[p + n + 1] * fu) * fv, r = Math.min(1.7, Math.max(0.45, (0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6) / m));
-      // Els tons molt clars es comprimeixen: el granit de la Maladeta sortia gairebé blanc i semblava neu. La neu és una altra capa i no s'hi toca
-      const l = (0.3 * o[q * 4] + 0.59 * o[q * 4 + 1] + 0.11 * o[q * 4 + 2]) * r, s = l > 150 ? r * (150 + (l - 150) * 0.4) / l : r;
-      o[q * 4] *= s; o[q * 4 + 1] *= s; o[q * 4 + 2] *= s;
+      if (font === 'icgc' ? d[q * 4 + 3] < 255 : senseImatge(d, q * 4) || !(G[p] && G[p + 1] && G[p + n] && G[p + n + 1])) { continue; }
+      const m = (G[p] * (1 - fu) + G[p + 1] * fu) * (1 - fv) + (G[p + n] * (1 - fu) + G[p + n + 1] * fu) * fv;
+      R[q] = Math.min(1.7, Math.max(0.45, (0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6) / m));
     }
   }
-  cx.putImageData(R, 0, 0);
+  return R;
+}
+async function posaFina(cx, z, x, y, T, ortos) {
+  const FONTS = [['entorn', 11], ['regions', 12], ['andorra', 12]];
+  const [detalls, ...fotos] = await Promise.all([
+    Promise.all(ortos.map((o) => detallDe(o, z, x, y, T))),
+    ...FONTS.map(([nom, zf]) => fotoPropia(nom, zf, x >> (z - zf), y >> (z - zf)))]);
+  cx.clearRect(0, 0, T, T); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  // Amb dos píxels de marge: sense els veïns, l'ampliació fa un graó a la vora de cada peça
+  fotos.forEach((f, i) => { if (f) { const k = z - FONTS[i][1], q = f.width / 2 ** k, e = T / q; cx.drawImage(f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e); } });
+  const im = cx.getImageData(0, 0, T, T), o = im.data;
+  for (let q = 0; q < T * T; q++) {
+    const r = detalls[0][q] || (detalls[1] ? detalls[1][q] : 0); if (!r) { continue; }
+    // Els tons molt clars es comprimeixen: el granit de la Maladeta sortia gairebé blanc i semblava neu. La neu és una altra capa i no s'hi toca
+    const l = (0.3 * o[q * 4] + 0.59 * o[q * 4 + 1] + 0.11 * o[q * 4 + 2]) * r, s = l > 150 ? r * (150 + (l - 150) * 0.4) / l : r;
+    o[q * 4] *= s; o[q * 4 + 1] *= s; o[q * 4 + 2] *= s;
+  }
+  cx.putImageData(im, 0, 0);
 }
 // Mostra bilineal dels camps de llum: la columna (i, f) de cada píxel de la tessel·la, igual a totes les files
 function columnes(c, T) {

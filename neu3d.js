@@ -106,7 +106,7 @@ const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E
 
 const ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
 const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const ATR_DEM = window.credit('dem', 'terrain', 'mdt05', 'rgealti');
+const ATR_DEM = window.credit('icgc', 'mdt05', 'rgealti', 'dem', 'terrain');
 const ATR_NEU = window.credit('s2');
 
 // =================== LLUM DE L'HORA ===================
@@ -277,16 +277,17 @@ async function tesselaNeuAra(params, abort) {
 ml.setMaxParallelImageRequests(64);
 ml.addProtocol('neu', tesselaNeuAra);
 ml.addProtocol('dem', demanaTessela);
-ml.addProtocol('fina', (p, abort) => { const q = p.url.slice('fina://'.length).split('/').map(Number); return demanaTessela(aCella(cella.detall, ...q) ? p : { ...p, url: 'fina://neta/' + q.join('/') }, abort); });
+ml.addProtocol('fina', (p, abort) => { const q = p.url.slice('fina://'.length).split('/').map(Number); return demanaTessela({ ...p, url: 'fina://' + (ortosDe(...q) || 'neta') + '/' + q.join('/') }, abort); });
 // Foto de fons pròpia de fora de Catalunya (scripts/fons_regions.py), la mateixa que al mapa de la portada: tapa els graons
 // quadrats on s'acaba l'ortofoto de l'ICGC. Només es demanen les rajoles que hi ha (llista.json); on no n'hi ha, transparent.
-// Té 14 m per píxel: de prop, el detall el posa la capa «foto-fina», feta al treballador amb l'ortofoto de l'ICGC i els colors d'aquesta foto. Abans
+// Té 14 m per píxel: de prop, el detall el posa la capa «foto-fina», feta al treballador amb una ortofoto oficial i els colors d'aquesta foto. Abans
 // la foto s'esvaïa entre els zooms 12,8 i 13,8: fins llavors tapava l'ortofoto bona, i després en sortia una altra de més fosca i amb el granit
 // de la Maladeta tan blanc que semblava neu
 const FOTOS = { entorn: [7, 11], regions: [8, 12], andorra: [8, 12] };
 const idFoto = (nom) => 'foto-' + nom, IDS_FOTO = [...Object.keys(FOTOS).map(idFoto), 'foto-fina'];
-// On l'ortofoto té detall de debò i on la foto pròpia la tapa sencera (scripts/fons_fina.py): cel·les del zoom 12
-const cella = { detall: null, opac: null, neta: null };   // neta: on l'ortofoto té neu vella i s'hi posa la del 2023 (scripts/foto_neta.py)
+// On hi ha una ortofoto amb detall de debò (detall: la de l'ICGC; ign: la francesa) i on la foto pròpia la tapa sencera (scripts/fons_fina.py): cel·les del zoom 12
+const cella = { detall: null, ign: null, opac: null, neta: null };   // neta: on l'ortofoto té neu vella i s'hi posa la del 2023 (scripts/foto_neta.py)
+const ortosDe = (z, x, y) => ['ign', 'detall'].filter((k) => aCella(cella[k], z, x, y)).map((k) => (k === 'ign' ? k : 'icgc')).join('-');
 const foraNeta = json('img/foto-neta/neta.json').then((f) => f.llista, () => ({}));   // sense la llista, es veu l'ortofoto vigent
 foraNeta.then((l) => { cella.neta = new Set(l[12]); if (mapa) { triaPeces(); mapa._update(); } });
 const aNeta = (z, x, y) => !!cella.neta && z >= 12 && cella.neta.has((x >> (z - 12)) + '/' + (y >> (z - 12)));
@@ -296,7 +297,7 @@ let copsFina = 0;
   json('img/fons-regions/fina.json').then((f) => { Object.assign(cella, f); if (mapa) { triaPeces(); mapa._update(); } }).catch(() => { if (++copsFina < 8) { setTimeout(demanaFina, 5000 * copsFina); } });
 })();
 // Cada font només demana les peces que es veuran: la fina, on hi ha detall; l'ortofoto, on no queda tapada
-const FILTRES = { 'foto-fina': (z, x, y) => aCella(cella.detall, z, x, y) || aNeta(z, x, y), orto: (z, x, y) => !aCella(cella.opac, z, x, y), 'orto-hd': (z, x, y) => !aCella(cella.opac, z, x, y) };
+const FILTRES = { 'foto-fina': (z, x, y) => aCella(cella.detall, z, x, y) || aCella(cella.ign, z, x, y) || aNeta(z, x, y), orto: (z, x, y) => !aCella(cella.opac, z, x, y), 'orto-hd': (z, x, y) => !aCella(cella.opac, z, x, y) };
 function triaPeces() {
   Object.keys(FILTRES).forEach((id) => {
     const f = mapa.getSource(id); if (!f || f.filtrada) { return; }
@@ -527,7 +528,7 @@ function estil(limits) {
       topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 18, attribution: window.credit('icgc-mapa') },
       ...Object.fromEntries(Object.keys(FOTOS).map((nom) => [idFoto(nom), { type: 'raster', tiles: ['foto://' + nom + '/{z}/{x}/{y}'], tileSize: 256,
         minzoom: FOTOS[nom][0], maxzoom: FOTOS[nom][1], attribution: ATR_NEU }])),
-      'foto-fina': { type: 'raster', tiles: ['fina://{z}/{x}/{y}'], tileSize: 128, minzoom: 14, maxzoom: 19, attribution: window.credit('icgc-orto') },
+      'foto-fina': { type: 'raster', tiles: ['fina://{z}/{x}/{y}'], tileSize: 128, minzoom: 14, maxzoom: 19, attribution: window.credit('icgc-orto bdortho') },
       // 512 px per tessel·la de 256: neu nítida a les pantalles d'alta densitat; fins al zoom 15. La forma és sempre la dels píxels
       // de 20 m del satèl·lit: el zoom de més només evita que la vora s'emboiri de prop
       neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 15, bounds: boundsNeu, attribution: ATR_NEU },

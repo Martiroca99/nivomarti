@@ -95,6 +95,11 @@
    "url": "https://geoservices.ign.fr/rgealti",
    "oficial": "Nom de la font i data de l'última actualització (Licence Ouverte / Open Licence 2.0, Etalab)"
   },
+  "bdortho": {
+   "ca": "BD ORTHO 2024-2025, IGN-F (Licence Ouverte 2.0)", "es": "BD ORTHO 2024-2025, IGN-F (Licence Ouverte 2.0)", "en": "BD ORTHO 2024-2025, IGN-F (Licence Ouverte 2.0)",
+   "url": "https://geoservices.ign.fr/bdortho",
+   "oficial": "Nom de la font i data de l'última actualització (Licence Ouverte / Open Licence 2.0, Etalab). Vols: 64, 66 i 11, 2024; 65, 31 i 09, 2025 (taula de l'IGN del 25/11/2026)"
+  },
   "mf": {
    "ca": "Météo-France (Licence Ouverte 2.0)", "es": "Météo-France (Licence Ouverte 2.0)", "en": "Météo-France (Licence Ouverte 2.0)",
    "url": "https://meteo.data.gouv.fr/",
