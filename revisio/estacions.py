@@ -43,6 +43,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / 'scripts'))
 import estacions_andorra  # noqa: E402
+from altitud_xema import corregeix  # noqa: E402
 
 BASE = 'https://analisi.transparenciacatalunya.cat/resource/'
 ALT_MIN, LAT_MIN = 1400, 42.0          # com xema-mapa.js
@@ -82,7 +83,7 @@ def baixa(ara):
     codis = [r['codi_estacio'] for r in socrata('nzvn-apee', select='distinct codi_estacio', limit=500,
              where=f"codi_variable='{GRUIX}' AND data_lectura >= '{iso(ara - 30 * 24 * HORA)}' AND data_lectura <= '{iso(ara)}'")]
     noms = {}
-    for e in socrata('yqwd-vj5e', select='codi_estacio, nom_estacio, altitud, latitud, longitud', limit=1000):
+    for e in corregeix(socrata('yqwd-vj5e', select='codi_estacio, nom_estacio, altitud, latitud, longitud', limit=1000)):
         if e['codi_estacio'] in codis and float(e['altitud']) >= ALT_MIN and float(e['latitud']) >= LAT_MIN:
             noms[e['codi_estacio']] = (etiqueta(e['nom_estacio'].split(' (')[0], e['altitud']), float(e['altitud']), float(e['latitud']), float(e['longitud']))
     if len(noms) < 5:

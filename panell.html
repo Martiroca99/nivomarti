@@ -446,7 +446,7 @@
       return socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud, latitud, longitud', $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (est) {
         var files = [];
         est.forEach(function (e) {
-          var alt = Number(e.altitud), k = geo ? dinsPoligon([Number(e.longitud), Number(e.latitud)], geo) : -1;
+          var alt = window.altXema(e.altitud), k = geo ? dinsPoligon([Number(e.longitud), Number(e.latitud)], geo) : -1;
           if (alt < ALT_XEMA || k < 0) { return; }
           var s = window.netejaGruix ? window.netejaGruix(per[e.codi_estacio] || []) : per[e.codi_estacio] || [];
           if (!s.length || ara - s[s.length - 1].x > 12 * 3600000) { return; }
@@ -573,7 +573,8 @@
 })();
 </script>
 <script>
-// CÒPIA de comu.js (window.netejaGruix i window.gruixAra): el panell no carrega comu.js (avisos d'app i novetats). Si es canvia allà, s'ha de canviar aquí.
+// CÒPIA de comu.js (window.altXema, window.netejaGruix i window.gruixAra): el panell no carrega comu.js (avisos d'app i novetats). Si es canvia allà, s'ha de canviar aquí.
+window.altXema = function (v) { var z = v == null || v === '' ? NaN : Number(v); while (z > 3150) { z /= 10; } return Math.round(z); };
 // Control de qualitat del gruix de neu de la XEMA (variable 38): treu només les lectures impossibles del sensor.
 // punts: [{x: temps en ms, y: cm, v: true si el Meteocat ja l'ha validada (codi_estat 'V')}] ordenats per temps.
 // Retorna una còpia sense les lectures dolentes; cada punt porta «b» = cm de desviació del sensor que se li han tret.

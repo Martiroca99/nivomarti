@@ -193,7 +193,7 @@
       ]);
     }).then(function (res) {
       estXema = {};
-      res[0].forEach(function (e) { estXema[e.codi_estacio] = { codi: e.codi_estacio, nom: e.nom_estacio, alt: Number(e.altitud), comarca: e.nom_comarca, v: {} }; });
+      res[0].forEach(function (e) { estXema[e.codi_estacio] = { codi: e.codi_estacio, nom: e.nom_estacio, alt: window.altXema(e.altitud), comarca: e.nom_comarca, v: {} }; });
       res[1].forEach(function (l) {      // ordenat de més nou a més antic: ens quedem la primera lectura de cada variable
         var e = estXema[l.codi_estacio]; if (!e) { return; }
         if (l.codi_variable === V_GRUIX) { (e.sg = e.sg || []).unshift({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); return; }
