@@ -258,7 +258,7 @@
       var codis = Object.keys(per);
       if (!codis.length) { throw new Error('buit'); }
       return Promise.all([zonesMapa(), socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud, latitud, longitud', $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 })]).then(function (res) {
-        var gj = res[0], est = res[1].filter(function (e) { return Number(e.altitud) >= ALT_XEMA && Number(e.latitud) >= LAT_XEMA; }), canvis = [];
+        var gj = res[0], est = res[1].filter(function (e) { return window.altXema(e.altitud) >= ALT_XEMA && Number(e.latitud) >= LAT_XEMA; }), canvis = [];
         dades.zonesOk = !!gj;
         dades.gruix24 = est.map(function (e) {
           var c = canvi24(per[e.codi_estacio] || [], Date.now());
@@ -267,7 +267,7 @@
         // El gruix d'ara de cada estació: l'última lectura, com als cercles del mapa (xema-mapa.js); amb més de 12 hores ja no és d'ara
         dades.gruix = est.map(function (e) {
           var u = gruixAra(netejaGruix(per[e.codi_estacio] || []));
-          return u && Date.now() - u.x <= 12 * 3600000 ? { nom: nomEstacio(e), alt: Number(e.altitud), cm: Math.max(0, Math.round(u.y)), zona: zonaDe(gj, Number(e.latitud), Number(e.longitud)) } : null;
+          return u && Date.now() - u.x <= 12 * 3600000 ? { nom: nomEstacio(e), alt: window.altXema(e.altitud), cm: Math.max(0, Math.round(u.y)), zona: zonaDe(gj, Number(e.latitud), Number(e.longitud)) } : null;
         }).filter(Boolean);
         dades.senseGruix = !dades.gruix.length;
         posaDia(); pintaGruix(); pintaZones();

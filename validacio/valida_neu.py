@@ -40,6 +40,7 @@ import urllib.request
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+from altitud_xema import corregeix  # noqa: E402
 
 VERSIO = 2                       # puja-la si canvia el càlcul: es recalcularan totes les temporades
                                  # 2 (des. 2026): nova regla de neu a l'ombra profunda i en bosc
@@ -113,7 +114,7 @@ def estacions_pirineu():
     """Estacions de la XEMA del Pirineu i el Prepirineu a partir de ALT_MIN (amb sensor de neu o no:
     les que no en tenen no surten a la consulta del gruix)."""
     est = {}
-    for e in socrata(XEMA_EST, {'$limit': 2000}):
+    for e in corregeix(socrata(XEMA_EST, {'$limit': 2000})):
         k = e.get('codi_estacio')
         try:
             alt, lat, lon = float(e['altitud']), float(e['latitud']), float(e['longitud'])

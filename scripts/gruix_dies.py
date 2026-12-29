@@ -26,6 +26,7 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ARREL, 'qualitat', 'gruix'))
 import calibra_24h as c24  # noqa: E402
 import calibra_gruix as cg  # noqa: E402
+from altitud_xema import corregeix  # noqa: E402
 from gruix_sensors import treu_no_neu  # noqa: E402
 
 VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json'      # estacions-veines.yml
@@ -45,7 +46,7 @@ def estacions():
     M = json.load(open(os.path.join(ARREL, 'dades', 'gruix_model.json'), encoding='utf-8'))
     codis = set(M['nord'])
     est = {c: e for c, e in cg.andorra.ESTACIONS.items() if c in codis}
-    for e in cg.socrata('yqwd-vj5e', select='codi_estacio,nom_estacio,altitud,latitud,longitud', limit=1000):
+    for e in corregeix(cg.socrata('yqwd-vj5e', select='codi_estacio,nom_estacio,altitud,latitud,longitud', limit=1000)):
         if e['codi_estacio'] in codis:
             est[e['codi_estacio']] = (e['nom_estacio'].split(' (')[0], float(e['altitud']), float(e['latitud']), float(e['longitud']))
     return est
