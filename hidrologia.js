@@ -518,7 +518,8 @@
       if (nb) { var sb = document.createElement('span'); sb.textContent = nb; $('n-barres').appendChild(document.createTextNode(' · ')); $('n-barres').appendChild(sb); }
       if (com && ub && ub.d !== com.d) {
         var sm = document.createElement('span'); sm.textContent = 'El volum de dalt és de la setmana ' + dEl('del', diaMes(ub.d)) + ': els núvols hi tapaven massa alguna zona per comparar-les totes.';
-        $('n-barres').appendChild(document.createTextNode(/\.$/.test($('n-barres').textContent) ? ' ' : '. ')); $('n-barres').appendChild(sm);
+        sm.style.display = 'block';   // línia pròpia: la frase d'abans acaba en punt o no segons l'idioma («24 des.», «in the east»)
+        $('n-barres').appendChild(document.createTextNode(' ')); $('n-barres').appendChild(sm);
       }
       // Les conclusions del mapa i de les barres: les mateixes xifres que hi ha pintades
       var amb = f.filter(function (r) { return r.pc != null; }), baix = amb.filter(function (r) { return r.pc < 75; }).length, alt = amb.filter(function (r) { return r.pc >= 125; }).length;
