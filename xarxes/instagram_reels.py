@@ -234,19 +234,21 @@ def text_zones(D, zones):
 def text_mateix_dia(D, ep):
     H = I.hiverns(D)
     ara = D.z[T]['km2']
-    g = I.variant(D, "El mateix dia, cada hivern.", "Què hi havia al Pirineu a %s dels altres anys?" % ep,
+    g = I.variant(D, "La mateixa època, cada hivern.", "Què hi havia al Pirineu a %s dels altres anys?" % ep,
                   "A %s, cada hivern ha estat diferent." % ep)
     t = [g, "Cada mapa del vídeo és la setmana amb imatge clara de Sentinel-2 més propera a la de l'última imatge, des que hi ha imatges (2017). Els hiverns que no surten a la llista no tenen cap imatge clara aquella setmana:"]
     t.append('\n'.join(['· %s: %s km²' % (a, I.num(k)) for a, k in H] + ['· Aquest hivern (%s): %s km²' % (I.dllarga(D.img, False), I.num(ara))]))
     if D.nota:
         t.append(D.nota)
-    rang = I.rang_hiverns(D, ara)
+    t.append("Cada mapa ajunta les imatges clares de 14 dies: si va nevar just al final, la neu nova encara no hi surt.")
+    rang = I.rang_hiverns(D)
     if rang:
-        t.append(rang)
-    if H and min(k for _, k in H) > 0:
-        t.append("En la mateixa setmana del calendari, l'hivern més nevat d'aquesta llista tenia %s vegades la superfície nevada del menys nevat. "
-                 "Aquesta variabilitat d'un any a l'altre és normal al Pirineu: tot depèn de quan arriben les nevades grans "
-                 "i de quant dura el fred després." % I.coma(max(k for _, k in H) / min(k for _, k in H)))
+        A = I.mateix_dia(D).values()
+        t.append(rang + " Aquesta comparació no surt dels mapes del vídeo: fa servir la neu de cada temporada aquell mateix dia, com al web.")
+        if min(A) > 0:
+            t.append("Aquell dia, la més nevada de les anteriors tenia %s vegades la superfície nevada de la que menys. "
+                     "Aquesta variabilitat d'un any a l'altre és normal al Pirineu: tot depèn de quan arriben les nevades grans "
+                     "i de quant dura el fred després." % I.coma(max(A) / min(A)))
     t += ["Una precisió: un sol hivern no fa tendència. Per parlar de clima calen sèries de trenta anys o més; aquesta comparació "
           "explica com va la temporada, no si el clima canvia.", METODE,
           "Al web pots comparar qualsevol setmana de cada hivern: enllaç a la bio."]
@@ -270,7 +272,7 @@ def text_corba(D):
                  "· Les pujades són verticals i les baixades, lentes: una sola nevada pot doblar la neu en una setmana, i després "
                  "la fosa se l'emporta a poc a poc."
                  % (el(aviat[2], False), aviat[0], el(tard[2], False), tard[0], alt[0], I.num(alt[1]), baix[0], I.num(baix[1])))
-    rang = I.rang_hiverns(D, D.z[T]['km2'])
+    rang = I.rang_hiverns(D, True)
     if rang:
         t.append(rang)
     t += ["Una precisió: amb aquestes %d temporades es veu la variabilitat d'un any a l'altre, no la tendència del clima. Per a això calen "
