@@ -36,6 +36,13 @@
    "14:00": "cim-montardo",
    "17:30": "gruix-anys-Z5",
    "20:30": "sabies-maxim-Z1"
+  },
+  "2026-12-29": {
+   "09:00": "gruix-2026-12-29",
+   "11:30": "zona-vessants-Pallaresa",
+   "14:00": "cim-puigmal",
+   "17:30": "landsat-2003-01-14",
+   "20:30": "sabies-metode-satellit"
   }
  },
  "historial": {
@@ -58,6 +65,10 @@
   "zona-extensio-Pallaresa": "2026-12-28",
   "cim-montardo": "2026-12-28",
   "gruix-anys-Z5": "2026-12-28",
-  "sabies-maxim-Z1": "2026-12-28"
+  "sabies-maxim-Z1": "2026-12-28",
+  "zona-vessants-Pallaresa": "2026-12-29",
+  "cim-puigmal": "2026-12-29",
+  "landsat-2003-01-14": "2026-12-29",
+  "sabies-metode-satellit": "2026-12-29"
  }
 }
