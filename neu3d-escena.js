@@ -125,7 +125,7 @@ export function busca(llista, text, max = 8) {
     for (const x of llista) {
       let p = x.pes || 0, bo = true;
       for (const w of paraules) { const r = val(x, w); if (!r) { bo = false; break; } p += r; }
-      if (bo) { l.push([p + (x.n === q || x.c === net ? 60 : x.c.startsWith(net) ? 25 : 0), x]); }
+      if (bo) { l.push([p + (x.n.includes(q) || x.c === net ? 60 : x.c.startsWith(net) ? 25 : 0), x]); }
     }
     return l.sort((a, b) => b[0] - a[0] || a[1].nom.length - b[1].nom.length || a[1].nom.localeCompare(b[1].nom)).slice(0, max).map((x) => x[1]);
   };
@@ -136,10 +136,11 @@ export function busca(llista, text, max = 8) {
   if (!l.length && fines.every((w) => w.length > 3)) { l = mira(fines, (x, w) => (x.t.split(' ').some((p) => aUnaLletra(p, w) || (p.length > w.length && aUnaLletra(p.slice(0, w.length), w))) ? 1 : 0)); }   // una lletra equivocada
   return l;
 }
-// Prepara un lloc per buscar-lo: n, el nom; c, sense paraules genèriques ni articles; t, tots els noms; j, tot junt
+// Prepara un lloc per buscar-lo: n, el nom i els altres noms; c, sense paraules genèriques ni articles; t, tots els noms; j, tot junt
 export function apunta(x) {
   const n = norma(x.nom), net = (s) => s.split(' ').filter((w) => !BUIDES.has(w) && !GENERIQUES.has(w)).join(' ') || s, t = [n].concat((x.alies || []).map(norma));
-  x.n = n; x.c = net(n); x.t = ' ' + t.join(' ') + ' '; x.j = t.map((s) => net(s).replace(/ /g, '')).join(' ');
+  x.n = t; x.c = net(n); x.t = ' ' + t.join(' ') + ' ';
+  x.j = t.map((s) => s.replace(/ /g, '') + ' ' + s.split(' ').filter((w) => !BUIDES.has(w)).join('')).join(' ');   // «montperdut», «picadestats»
   return x;
 }
 // «42,6311 0,6567», «42.6311, 0.6567» o «42.6311 N 0.6567 E»

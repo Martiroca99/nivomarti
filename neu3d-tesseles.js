@@ -172,12 +172,14 @@ async function llumNeu(z, x, y, SOL, espera) {
 // Cada fitxer: el pas (float32), l'altitud mitjana de cada quadre de 16 × 16 píxels (32 × 32, int16) i un WebP amb el que hi falta: (gris - 128) · pas
 const T_FI = 512;
 const PROPI = 'dades/relleu/fi/', N_PR = 32;
-let idxPropi = null, errorsPropi = 0;   // idxPropi: { zoom: { fila: [[columna, columna], …] } }
+// Totes les peces són al mateix web: si una falla és la connexió. Mai no es dona per fet que no n'hi ha: després de quatre errors es deixaven de demanar, i en
+// tornar la cobertura el relleu quedava arrodonit per a tota la visita
+let idxPropi = null; const FALTA_FI = { falta: true };   // idxPropi: { zoom: { fila: [[columna, columna], …] } }
 const propis = new Map();
-const indexPropi = () => idxPropi || (idxPropi = baixa(new URL(PROPI + 'index.json', BASE)).then((b) => b.text()).then((t) => JSON.parse(t).peces).catch(() => { if (++errorsPropi < 4) { idxPropi = null; } return {}; }));
+const indexPropi = () => idxPropi || (idxPropi = baixa(new URL(PROPI + 'index.json', BASE)).then((b) => b.text()).then((t) => JSON.parse(t).peces).catch(() => { idxPropi = null; return null; }));
 const hiEsPropi = (I, z, x, y) => ((I[z] || {})[y] || []).some((t) => x >= t[0] && x <= t[1]);
 async function relleuPropi(z, x, y) {
-  const I = await indexPropi(); if (!hiEsPropi(I, z, x, y)) { return null; }
+  const I = await indexPropi(); if (!I) { return FALTA_FI; } if (!hiEsPropi(I, z, x, y)) { return null; }
   const k = z + '/' + x + '/' + y; let p = propis.get(k);
   if (!p) {
     p = baixa(new URL(PROPI + z + '_' + x + '_' + y + '.bin', BASE)).then(async (b) => {
@@ -198,14 +200,14 @@ async function relleuPropi(z, x, y) {
         for (let j = 0, q = 0; j < T_FI; j++) { for (let i = 0; i < T_FI; i++, q++) { P[q] = Math.min(1, v[0] ? i / R : 1, v[1] ? (U - i) / R : 1, v[2] ? j / R : 1, v[3] ? (U - j) / R : 1); } }
       }
       return { H, P };
-    }).catch(() => { errorsPropi++; propis.delete(k); return { falta: true }; });
+    }).catch(() => { propis.delete(k); return FALTA_FI; });
     propis.set(k, p); if (propis.size > 16) { propis.delete(propis.keys().next().value); }
   }
   return p;
 }
 async function llumFina(z, x, y, SOL, espera) {
   if (z < 13) { return null; }
-  const zf = z > 13 ? 13 : 12, k = z - zf, X = x >> k, Y = y >> k, H = errorsPropi > 3 ? null : await ambLimit(relleuPropi(zf, X, Y), espera);
+  const zf = z > 13 ? 13 : 12, k = z - zf, X = x >> k, Y = y >> k, H = await ambLimit(relleuPropi(zf, X, Y), espera);
   if (!H || H.falta) { return H ? undefined : H; }
   const s = T_FI >> k, r = campsLlum(H.H, T_FI, midaPx(z, y, s), SOL, (x - (X << k)) * s, (y - (Y << k)) * s, s);
   if (H.P) {
@@ -731,7 +733,7 @@ async function awsPixels(z, x, y) {
 // Altituds fines (dades/relleu/fi) d'una tessel·la de T_DEM píxels: { H, P, falta }. P: quant pesen (null: del tot), que baixa cap a on no n'hi ha
 //   zoom 14 (7 m per píxel): un quart d'una peça de zoom 13 · zoom 13 (14 m): un quart d'una de zoom 12 · zoom 12 (28 m): una de zoom 12, de dos en dos
 async function alturesFines(z, x, y) {
-  if (z < 12 || z > 14 || errorsPropi > 3) { return null; }
+  if (z < 12 || z > 14) { return null; }
   const T = T_DEM, W = T_FI, p = await relleuPropi(z === 14 ? 13 : 12, z === 12 ? x : x >> 1, z === 12 ? y : y >> 1);
   if (z < 14) {
     if (!p || p.falta) { return p; }
@@ -813,11 +815,16 @@ async function pixelsRelleu(z, x, y) {
       }
     }
   }
-  if (fi && fi.P) { for (let k = 0; k < T * T; k++) { const w = fi.P[k], v = out[k]; if (w > 0) { out[k] = v === v ? v + (fi.H[k] - v) * w : fi.H[k]; if (v !== v) { falten--; } } } }
-  if (falten === T * T) { const im = new ImageData(await awsPixels(z, x, y), T, T); if (falta) { im.pla = true; } return im; }
+  const pes = fi && fi.P ? fi.P : null; let buits = 0;   // on no hi ha ni el relleu fi del tot ni el propi, el d'AWS
+  for (let k = 0; k < T * T; k++) { if (isNaN(out[k]) && !(pes && pes[k] === 1)) { buits++; } }
+  if (!pes && buits === T * T) { const im = new ImageData(await awsPixels(z, x, y), T, T); if (falta) { im.pla = true; } return im; }
   let aws = null, pla = falta;   // pla: provisional, no es desa i la pàgina el tornarà a demanar
-  if (falten) { try { aws = await awsPixels(z, x, y); } catch (e) { pla = true; } }
-  for (let k = 0; k < T * T; k++) { if (isNaN(out[k])) { if (!aws) { pla = true; } out[k] = aws ? aws[k * 4] * 256 + aws[k * 4 + 1] + aws[k * 4 + 2] / 256 - 32768 : prop[k] || 0; } }
+  if (buits) { try { aws = await awsPixels(z, x, y); } catch (e) { pla = true; } }
+  for (let k = 0; k < T * T; k++) {
+    let v = out[k]; if (isNaN(v) && aws) { v = aws[k * 4] * 256 + aws[k * 4 + 1] + aws[k * 4 + 2] / 256 - 32768; }
+    if (pes && pes[k] > 0) { v = isNaN(v) ? fi.H[k] : v + (fi.H[k] - v) * pes[k]; } else if (isNaN(v)) { pla = true; v = prop[k] || 0; }
+    out[k] = v;
+  }
   const im = empaqueta(out, T); if (pla) { im.pla = true; } return im;
 }
 function demImatge(z, x, y) {
