@@ -1657,7 +1657,7 @@ function posaDia(d) {
   return clau;
 }
 // Si encara es calcula algun tros de la neu d'aquesta data
-function neuPendent(clau, nova) { const u = 'neu://' + clau + '/', es = (q) => q.url && q.url.startsWith(u) && !q.anullada && !(nova && q.gra); return treballadors.some((T) => T.cua.some(es)) || [...pendents.values()].some(es); }   // nova: sense comptar la que ja es veu i només espera el gra
+function neuPendent(clau, tot) { const u = 'neu://' + clau + '/', es = (q) => q.url && q.url.startsWith(u) && !q.anullada && (tot || !q.gra); return treballadors.some((T) => T.cua.some(es)) || [...pendents.values()].some(es); }   // tot: també la que ja es veu i només espera el gra
 function oblida(clau) { if (clau !== 'avui' && capes[clau]) { delete capes[clau]; avisaTots({ tipus: 'oblida', clau }); } }
 // El rètol de l'última imatge. Cada regió pot tenir la seva data: de prop es diu la del lloc que mires, i la resta surt en tocar «Dates per
 // regió» (tota la llista tapava els cims del fons, i al mòbil un terç del mapa). De lluny es veuen totes alhora: surt de quin dia a quin dia
@@ -1860,7 +1860,7 @@ let esperaPosant = 0;
 function revisaPosant() {
   clearTimeout(esperaPosant);
   esperaPosant = setTimeout(() => {
-    const falta = E.capa === 'cap' && !E.film && !compara && neuPendent(E.clau, true);
+    const falta = E.capa === 'cap' && !E.film && !compara && neuPendent(E.clau);
     $('n3-posant').hidden = !falta || $('n3-carrega').hidden === false; if (falta) { revisaPosant(); }
   }, $('n3-posant').hidden ? 700 : 250);
 }

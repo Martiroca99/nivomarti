@@ -157,11 +157,14 @@ export async function creaCompara(c, inici) {
     const falla = (e) => { if (noves.some((q) => q.id === e.sourceId)) { trencada = true; console.warn('neu 3D', e.error); } };
     mapa.on('error', falla);
     try {
-      for (let be = 0; be < 2;) {
+      const falten = (tot) => noves.some((q) => c.pendents(q.clau, tot) || !mapa.getSource(q.id) || !mapa.isSourceLoaded(q.id));
+      for (let be = 0, llisa = 0; be < 2;) {
         await new Promise((ok) => setTimeout(ok, 50)); if (!meva()) { return; }
         if (mapa.isMoving()) { t0 = Math.max(t0, performance.now() - 1000); }   // amb el mapa en moviment, cada cop calen trossos nous: no és que fallin
         if (trencada || noves.some((q) => c.incompletes.has(q.clau)) || performance.now() - t0 > LIMIT) { throw new Error('incompleta'); }
-        be = performance.now() - t0 > 100 && noves.every((q) => !c.pendents(q.clau) && mapa.getSource(q.id) && mapa.isSourceLoaded(q.id)) ? be + 1 : 0;
+        if (performance.now() - t0 < 100 || falten()) { be = llisa = 0; continue; }
+        // Ja hi és tota. El detall s'espera com a molt un segon i mig: perquè la neu no passi de detallada a llisa, però sense fer esperar qui té la connexió lenta
+        llisa = llisa || performance.now(); be = !falten(true) || performance.now() - llisa > 1500 ? be + 1 : 0;
       }
     } finally { mapa.off('error', falla); }
   }
