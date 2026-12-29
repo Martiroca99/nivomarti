@@ -277,7 +277,7 @@ async function tesselaNeuAra(params, abort) {
 ml.setMaxParallelImageRequests(64);
 ml.addProtocol('neu', tesselaNeuAra);
 ml.addProtocol('dem', demanaTessela);
-ml.addProtocol('fina', (p, abort) => { const q = p.url.slice('fina://'.length).split('/').map(Number); return demanaTessela({ ...p, url: 'fina://' + (ortosDe(...q) || 'neta') + '/' + q.join('/') }, abort); });
+ml.addProtocol('fina', demanaTessela);
 // Foto de fons pròpia de fora de Catalunya (scripts/fons_regions.py), la mateixa que al mapa de la portada: tapa els graons
 // quadrats on s'acaba l'ortofoto de l'ICGC. Només es demanen les rajoles que hi ha (llista.json); on no n'hi ha, transparent.
 // Té 14 m per píxel: de prop, el detall el posa la capa «foto-fina», feta al treballador amb una ortofoto oficial i els colors d'aquesta foto. Abans
@@ -287,7 +287,6 @@ const FOTOS = { entorn: [7, 11], regions: [8, 12], andorra: [8, 12] };
 const idFoto = (nom) => 'foto-' + nom, IDS_FOTO = [...Object.keys(FOTOS).map(idFoto), 'foto-fina'];
 // On hi ha una ortofoto amb detall de debò (detall: la de l'ICGC; ign: la francesa) i on la foto pròpia la tapa sencera (scripts/fons_fina.py): cel·les del zoom 12
 const cella = { detall: null, ign: null, opac: null, neta: null };   // neta: on l'ortofoto té neu vella i s'hi posa la del 2023 (scripts/foto_neta.py)
-const ortosDe = (z, x, y) => ['ign', 'detall'].filter((k) => aCella(cella[k], z, x, y)).map((k) => (k === 'ign' ? k : 'icgc')).join('-');
 const foraNeta = json('img/foto-neta/neta.json').then((f) => f.llista, () => ({}));   // sense la llista, es veu l'ortofoto vigent
 foraNeta.then((l) => { cella.neta = new Set(l[12]); if (mapa) { triaPeces(); mapa._update(); } });
 const aNeta = (z, x, y) => !!cella.neta && z >= 12 && cella.neta.has((x >> (z - 12)) + '/' + (y >> (z - 12)));
@@ -531,7 +530,7 @@ function estil(limits) {
       'foto-fina': { type: 'raster', tiles: ['fina://{z}/{x}/{y}'], tileSize: 128, minzoom: 14, maxzoom: 19, attribution: window.credit('icgc-orto bdortho') },
       // 512 px per tessel·la de 256: neu nítida a les pantalles d'alta densitat; fins al zoom 15. La forma és sempre la dels píxels
       // de 20 m del satèl·lit: el zoom de més només evita que la vora s'emboiri de prop
-      neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 15, bounds: boundsNeu, attribution: ATR_NEU },
+      neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 15, bounds: boundsNeu, attribution: window.credit('s2 worldcover') },
       ter: { type: 'raster', tiles: [urlTer()], tileSize: 256, minzoom: 10, maxzoom: 15, bounds, attribution: ATR_TER },
       // MapLibre posa el rètol a l'altitud del relleu de la peça on és. Amb peces grans (zoom 9) agafava un relleu tan groller que els cims esmolats
       // quedaven cent metres avall, i el Gran Encantat, dins de la muntanya i amagat. Amb les del 13 cada peça troba el seu relleu de veritat;
