@@ -339,8 +339,9 @@ const llenc = (T) => new OffscreenCanvas(T, T).getContext('2d', { willReadFreque
 async function terra(z, x, y) {
   const cx = llenc(256), propia = z >= 14 ? hiHaFina(z, x, y) : null;
   if (z < 12 || !(await aCella('opac', z, x, y))) { const im = await ORTOS.icgc(z, x, y); cx.drawImage(im, 0, 0); im.close(); }
-  if (z < 14) { await posaPropia(cx, z, x, y, 256); return cx.canvas; }
-  if (await propia) { const f = await dadesFina(z, x, y); const c2 = llenc(256); c2.putImageData(f, 0, 0); cx.drawImage(c2.canvas, 0, 0); }
+  // Al mig d'Andorra cap ortofoto no té detall: de prop hi ha d'haver la foto pròpia, com al mapa. Sense, la neu hi sortia negra
+  if (z < 14 || !(await propia)) { await posaPropia(cx, z, x, y, 256); return cx.canvas; }
+  const f = await dadesFina(z, x, y), c2 = llenc(256); c2.putImageData(f, 0, 0); cx.drawImage(c2.canvas, 0, 0);
   return cx.canvas;
 }
 // On hi ha arbres (0 a 1), en T x T píxels: ESA WorldCover, 10 m (scripts/arbres_3d.py). Pel color sol, un prat fosc i un bosc d'avets són iguals

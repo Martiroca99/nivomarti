@@ -575,7 +575,7 @@ function creaMapa(inici) {
     Promise.all([cims, activaRefugis()]).then(llestos, llestos);
     aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); activaTocPunt(); aplicaCapa();
     setTimeout(activaEstacions, 600);   // primer, que arrenqui la foto de fons
-    mapa.once('idle', activaNoms);
+    mapa.once('idle', activaNoms); setTimeout(activaNoms, 2500);   // i si no arriba a parar (connexió lenta, o et mous de seguida), al cap d'un moment
     if (inici.cmp && E.capa === 'cap') { obreCompara(inici.cmp); }
   };
   const mira = (e) => { if (e.tile) { vistes[e.sourceId] = true; } };
@@ -685,7 +685,7 @@ function zonesLliures() {
   let index = null, tapat = [];
   C.placeCollisionBox = function (caixeta, encavalca, ...m) {
     if (this !== index) { index = this; tapat = rectangles(); }   // cada col·locació en fa un de nou
-    // Les webcams ('cooperative') poden anar a sobre d'un nom o d'un número, com sempre: només s'aparten dels textos i dels botons
+    // Les webcams ('cooperative') hi són sempre, si no cauen a sota d'un text o d'un botó: són els noms els que se n'aparten
     const q = posa.call(this, caixeta, encavalca === 'cooperative' ? 'always' : encavalca, ...m), b = q.box;
     if (q.placeable && tapat.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) { q.placeable = false; }
     return q;
@@ -1115,15 +1115,17 @@ document.querySelectorAll('input[name="n3-fons"]').forEach((r) => r.addEventList
 $('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); if (mou && mou.actiu() && mou.actiu().relleu) { mou.actiu().relleu(); } } });
 $('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); aplicaLlum(); });
 function aplicaCims() { CAPES_NOMS.filter((id) => mapa && mapa.getLayer(id)).forEach((id) => mapa.setLayoutProperty(id, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); }
+// Si hi ha una webcam al mateix lloc, el nom va a sobre i no a sota
+let llocsCams = null;
+function ambCam(lat, lon, m) { llocsCams = llocsCams || camsGeo().features.map((f) => ({ lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] })); return llocsCams.some((q) => distM(q, { lat, lon }) < m) ? 1 : 0; }
+const amunt = (sense, amb) => ['case', ['==', ['get', 'cam'], 1], ['literal', [0, amb]], ['literal', [0, sense]]];
 // Refugis (OpenStreetMap): les seves pàgines porten aquí i no hi havia cap marca. A sota dels cims, que tenen preferència quan no hi caben tots
 async function activaRefugis() {
   try { const d = await json('dades/refugis.json'); refugis = ((d && d.refugis) || []).filter((r) => r && r[0] && isFinite(r[1]) && isFinite(r[2])); } catch (e) { return; }
-  const cams = camsGeo().features.map((f) => ({ lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }));   // si hi ha una webcam al mateix lloc, el rètol va a sobre i no a sota
   if (!mapa || !mapa.getLayer('cims') || mapa.getSource('refugis')) { return; }
-  mapa.addSource('refugis', { type: 'geojson', maxzoom: 13, attribution: ATR_OSM, data: { type: 'FeatureCollection', features: refugis.map((r, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r[2], r[1]] }, properties: { i, nom: nomRefugi(r[0]), cam: cams.some((q) => distM(q, { lat: r[1], lon: r[2] }) < 150) ? 1 : 0 } })) } });
-  const amunt = (sense, amb) => ['case', ['==', ['get', 'cam'], 1], ['literal', [0, amb]], ['literal', [0, sense]]];
-  mapa.addLayer({ id: 'refugis', type: 'symbol', source: 'refugis', minzoom: 11.2, layout: { 'icon-image': 'n3-refugi', 'icon-anchor': 'bottom', 'icon-offset': amunt(0, -16), 'icon-padding': 2, 'text-field': ['get', 'nom'], 'text-font': LLETRA, 'text-size': RET - 1,
-    'text-line-height': 1.05, 'text-anchor': 'bottom', 'text-offset': amunt(-1.5, -2.7), 'text-max-width': 10, 'text-padding': MOBIL ? 3 : 5 }, paint: { 'text-color': '#ffe9c8', ...VORA } }, 'cims');
+  mapa.addSource('refugis', { type: 'geojson', maxzoom: 13, attribution: ATR_OSM, data: { type: 'FeatureCollection', features: refugis.map((r, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r[2], r[1]] }, properties: { i, nom: nomRefugi(r[0]), cam: ambCam(r[1], r[2], 150) } })) } });
+  mapa.addLayer({ id: 'refugis', type: 'symbol', source: 'refugis', minzoom: 11.2, layout: { 'icon-image': 'n3-refugi', 'icon-anchor': 'bottom', 'icon-offset': amunt(0, -20), 'icon-padding': 2, 'text-field': ['get', 'nom'], 'text-font': LLETRA, 'text-size': RET - 1,
+    'text-line-height': 1.05, 'text-anchor': 'bottom', 'text-offset': amunt(-1.5, -2.95), 'text-max-width': 10, 'text-padding': MOBIL ? 3 : 5 }, paint: { 'text-color': '#ffe9c8', ...VORA } }, 'cims');
   mapa.on('click', 'refugis', (e) => {
     const f = e.features && e.features[0], a = mou && mou.actiu(); if (!f || (estacions && estacions.sota(e.point))) { return; }
     if (mapa.queryRenderedFeatures(e.point, { layers: ['cams', 'cims'].filter((id) => mapa.getLayer(id)) }).length) { return; }
@@ -1143,10 +1145,10 @@ async function activaNoms() {
   const l = await carregaNoms(); if (!l.length || !mapa || !mapa.getLayer('cims') || mapa.getSource('llocs')) { return; }
   const T = (o, d) => ['match', ['get', 't'], ...Object.entries(o).flat(), d];
   mapa.addSource('llocs', { type: 'geojson', maxzoom: 13, attribution: window.credit('icgc-mapa bdtopo osm'), data: { type: 'FeatureCollection',
-    features: l.filter((x) => ZOOM_LLOC[x[3]] && ZOOM_LLOC[x[3]][x[4] - 1]).map((x) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x[2], x[1]] }, properties: { nom: nomLloc(x), t: x[3], n: x[4], z: ZOOM_LLOC[x[3]][x[4] - 1], ord: x[4] * 10 + 'vpec'.indexOf(x[3]) } })) } });
+    features: l.filter((x) => ZOOM_LLOC[x[3]] && ZOOM_LLOC[x[3]][x[4] - 1]).map((x) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x[2], x[1]] }, properties: { nom: nomLloc(x), t: x[3], n: x[4], cam: x[3] === 'p' ? ambCam(x[1], x[2], 500) : 0, z: ZOOM_LLOC[x[3]][x[4] - 1], ord: x[4] * 10 + 'vpec'.indexOf(x[3]) } })) } });
   mapa.addLayer({ id: 'llocs', type: 'symbol', source: 'llocs', filter: ['all', ['>=', ['zoom'], ['get', 'z']], ['any', ['!=', ['get', 't'], 'v'], ['<', ['zoom'], 14]]],
     layout: { 'text-field': ['get', 'nom'], 'text-font': ['case', ['==', ['get', 't'], 'p'], ['literal', LLETRA], ['literal', LLETRA_FINA]], 'text-size': ['case', ['all', ['==', ['get', 't'], 'p'], ['==', ['get', 'n'], 1]], RET + 1, T({ v: RET - 1 }, RET - 1.5)],
-      'text-transform': T({ v: 'uppercase' }, 'none'), 'text-letter-spacing': T({ v: 0.14 }, 0.01), 'text-line-height': 1.1, 'text-max-width': 9, 'text-padding': MOBIL ? 6 : 10, 'symbol-sort-key': ['get', 'ord'] },
+      'text-transform': T({ v: 'uppercase' }, 'none'), 'text-letter-spacing': T({ v: 0.14 }, 0.01), 'text-line-height': 1.1, 'text-max-width': 9, 'text-anchor': ['case', ['==', ['get', 'cam'], 1], 'bottom', 'center'], 'text-offset': amunt(0, -1.75), 'text-padding': MOBIL ? 6 : 10, 'symbol-sort-key': ['get', 'ord'] },
     paint: { 'text-color': T({ e: '#bfe5ff', c: '#ffe6bd', v: '#dfe9f7' }, '#ffffff'), ...VORA, 'text-halo-width': 1.3 } }, mapa.getLayer('refugis') ? 'refugis' : 'cims');
   aplicaCims();
 }
@@ -1543,7 +1545,7 @@ const ZOOM_TOTES = 10.2, rotul = { lloc: null, obert: false, torn: 0 };
 function rotulAra() {
   const llista = datesRegions(), l = rotul.lloc, obert = !!llista && rotul.obert, dies = [E.avuiData, E.actual.est && E.actual.est.data, ...E.regions.flatMap((g) => g.dies)].filter(Boolean).sort();
   const data = l ? l.data : dies[0], reserva = !!window.imatgeReserva && data === window.imatgeReserva, quan = l || !llista ? dataCat(data) : interval(dies[0], dies.at(-1));
-  $('n3-data').innerHTML = '<b>' + (reserva ? 'Càlcul de reserva' : window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b> · <b class="n3-data-lloc">' + quan + '</b>' + (obert ? '<span class="n3-data-r">Sentinel-2, 20\u00a0m</span>' : '<span class="n3-data-font"> · Sentinel-2</span>') +
+  $('n3-data').innerHTML = '<b>' + (reserva ? 'Càlcul de reserva' : window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b> · <b class="n3-data-lloc">' + quan + '</b>' + (obert ? '<span class="n3-data-r">Sentinel-2, 20\u00a0m</span>' : l || !llista ? '<span class="n3-data-font"> · Sentinel-2</span>' : '') +
     (obert ? llista + noVist(E.ara) : !llista ? noVist(E.ara) : !l ? noVist(E.ara, true) : l.tapat >= MIN_TAPAT ? '<span class="n3-novist">' + txtNoVist(l.omplert) + '</span>' : '');
   const b = $('n3-data-mes'); b.hidden = !llista; b.setAttribute('aria-expanded', obert);
   avisLloc(llista ? l : null);
@@ -1993,7 +1995,7 @@ function activaCams() {
   mapa.addSource('cams', { type: 'geojson', data: camsGeo(), maxzoom: 9 });   // poques peces grans: menys crides de dibuix a cada fotograma
   mapa.addLayer({ id: 'cams', type: 'symbol', source: 'cams', minzoom: 9.6,
     layout: { 'icon-image': ['match', ['get', 'tipus'], '4e', 'cam-4e', 'cam-enllac'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.75, 13, 1],
-      'icon-overlap': 'cooperative', 'icon-ignore-placement': true } });   // a sobre de tot, però mai sota els textos (zonesLliures)
+      'icon-overlap': 'cooperative', 'icon-padding': 0 } });   // sempre hi són (zonesLliures), i cap nom no s'hi escriu a sota
   mapa.on('click', 'cams', (e) => { if (e.features && e.features[0] && !(estacions && estacions.sota(e.point))) { const f = e.features[0], a = mou && mou.actiu(); aturaGir(); if (a && a.tipus === 'vol') { return; } unToc(() => obreCam(f)); } });
   mapa.on('mouseenter', 'cams', () => { mapa.getCanvas().style.cursor = 'pointer'; });
   mapa.on('mouseleave', 'cams', () => { mapa.getCanvas().style.cursor = ''; });

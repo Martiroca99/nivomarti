@@ -23,9 +23,20 @@ Z, OEST, EST, SUD, NORD = 12, -1.12, 3.2, 42.02, 43.12
 TES = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base2/vt/{z}/{x}/{y}.pbf'
 WFS = 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&SRSNAME=EPSG:4326&OUTPUTFORMAT=application/json&TYPENAMES={capa}&PROPERTYNAME={camps}&BBOX={s},{o},{n},{e},urn:ogc:def:crs:EPSG::4326&COUNT=5000&STARTINDEX={i}'
 KX, KY = 111320 * math.cos(math.radians(42.6)), 110574
-# Valls conegudes de l'Aragó que cap de les fonts porta. El nom hi va a mà, al fons de la vall segons el relleu (comprovat al mapa)
-A_MA = [("Vall d'Ordesa", 'Valle de Ordesa', 42.6497, -0.0300), ('Vall de Pineta', 'Valle de Pineta', 42.6630, 0.1300), ("Canó d'Añisclo", 'Cañón de Añisclo', 42.6050, 0.0480),
+# Valls i comarques conegudes que cap de les fonts porta amb aquest nom. Hi van a mà, al fons de la vall segons el relleu (comprovat al mapa)
+A_MA = [("Val d'Aran", "Valle de Arán", 42.7480, 0.7080), ('Cerdanya', 'Cerdaña', 42.4000, 1.8550), ('Capcir', 'Capcir', 42.6050, 2.0850),
+        ("Vall d'Ordesa", 'Valle de Ordesa', 42.6497, -0.0300), ('Vall de Pineta', 'Valle de Pineta', 42.6630, 0.1300), ("Canó d'Añisclo", 'Cañón de Añisclo', 42.6050, 0.0480),
         ('Vall de Bujaruelo', 'Valle de Bujaruelo', 42.6950, -0.1080), ('Vall de Tena', 'Valle de Tena', 42.7450, -0.3150), ('Vall de Canfranc', 'Valle de Canfranc', 42.7350, -0.5190)]
+# Quins noms surten de més lluny. Les fonts en diuen «vall» de tot, de la Vall Fosca a la Cometa de Barruera: es tria a mà
+VALLS = ("Val d'Aran|Cerdanya|Vall de Camprodon|Capcir|Vall d'Ordesa|Vall de Pineta|Canó d'Añisclo|Vall de Tena|Vall de Canfranc|Vallée d'Aspe|Vallée d'Ossau|Vallée d'Aure|Vallée du Louron|Vallée de Luchon|"
+         "Vall de Benasc|Vall de Barravés|Vall de Boí|Vall Fosca|Vall d'Àneu|Vall de Cardós|Vall Ferrera|Vallée d'Ustou|Vallée du Biros|Vallée de Bethmale|Vallée d'Orlu|Vallée de Campan|Vall de Lord|Vall de Querol|Vall de Ribes|Vall de la Vansa").split('|')
+# Les viles que també es veuen de lluny, amb el lloc: hi ha dos Biescas i tres Vernet
+VILES = [('Jaca', 42.570, -0.550), ('Sabiñánigo', 42.518, -0.365), ('Biescas', 42.628, -0.321), ('Sallent de Gállego', 42.771, -0.333), ('Torla', 42.628, -0.112), ('Bielsa', 42.634, 0.219), ('Benasc', 42.604, 0.523),
+         ('Laruns', 42.988, -0.425), ('Cauterets', 42.889, -0.115), ('Gavarnie', 42.735, -0.009), ('Argelès-Gazost', 43.003, -0.098), ('Bagnères-de-Bigorre', 43.065, 0.150), ('Saint-Lary-Soulan', 42.818, 0.323),
+         ('Bagnères-de-Luchon', 42.790, 0.593), ('Bossòst', 42.785, 0.692), ("Esterri d'Àneu", 42.629, 1.124), ('la Pobla de Segur', 42.247, 0.968), ('Saint-Girons', 42.985, 1.146), ('Tarascon-sur-Ariège', 42.847, 1.606),
+         ('Ax-les-Thermes', 42.719, 1.838), ('Llívia', 42.464, 1.981), ('Font-Romeu', 42.504, 2.039), ('Mont-Louis', 42.509, 2.119), ('Prades', 42.617, 2.422), ('Vernet-les-Bains', 42.548, 2.388), ('Camprodon', 42.313, 2.365), ('Olot', 42.182, 2.489)]
+VALL = re.compile(r"(?i)(vall?|vath|valada|vall?eta|vall?ona|vall[ée]e|circ|cirque|cercle|can[óy]on?|canó|gorges?|ribera|cerdanya|capcir|vall-.+)\b")
+ALTRES = {'Sent Lari': 'Saint-Lary-Soulan', 'Banhèras de Luishon': 'Bagnères-de-Luchon'}   # el mateix poble, amb un nom massa diferent per veure-ho sol
 PROP_CIM = 11000   # m: només hi ha els llocs que són a menys d'11 km d'un cim de 1.900 m
 
 
@@ -91,15 +102,26 @@ def norma(s):
     return ' '.join(w for w in re.sub(r'[^a-z0-9]+', ' ', s).split() if w not in ('de', 'd', 'del', 'dels', 'des', 'du', 'la', 'le', 'el', 'l', 'les', 'els', 'los', 'las', 'era', 'eth', 'es', 'dera', 'deth', 'da', 'o', 'a'))
 
 
+def lletres(a, b):
+    """Quina part de les parelles de lletres tenen en comú, de 0 a 1: Benasc i Benasque, 0,67"""
+    A, B = {a[i:i + 2] for i in range(len(a) - 1)}, {b[i:i + 2] for i in range(len(b) - 1)}
+    return 2 * len(A & B) / max(1, len(A) + len(B))
+
+
 def semblen(a, b):
     a, b = norma(a), norma(b)
     if not a or not b:
         return False
     if a == b or a in b or b in a:
         return True
-    # lletres en comú, sense mirar l'ordre exacte: Boltanya i Boltaña, Benàs i Benasc
-    A, B = {a[i:i + 2] for i in range(len(a) - 1)}, {b[i:i + 2] for i in range(len(b) - 1)}
-    return 2 * len(A & B) / max(1, len(A) + len(B)) >= 0.5
+    return lletres(a, b) >= 0.5
+
+
+def vila(noms, lat, lon):
+    """Quina de les viles conegudes és, si n'és cap"""
+    for i, (v, la, lo) in enumerate(VILES):
+        if math.hypot((lat - la) * KY, (lon - lo) * KX) < 2600 and any(lletres(norma(ALTRES.get(u, u)), norma(v)) >= 0.6 or norma(u) in norma(v).split() for u in noms):
+            return i
 
 
 BUITS = {'coll', 'colls', 'collet', 'collada', 'port', 'estany', 'estanyol', 'estanyols', 'estanys', 'gorg', 'bassa', 'basses', 'lac', 'lacs', 'portella', 'pas', 'vall', 'coma', 'laquet', 'laquets'}
@@ -154,7 +176,7 @@ def main():
          ('place', 40824, 'tp050mp'): ('l', 1, 4), ('place', 40824, 'toponimia250mp'): ('l', 2, 4), ('place', 40825, 'tp050mp'): ('l', 1, 4)}
     for capa, nom, lat, lon, codi, origen, classe in punts:
         k = P.get((capa, codi, origen)) or (('p', 8, {'town': 1, 'village': 2, 'hamlet': 4}[classe]) if capa == 'place' and codi is None and origen is None and classe in ('town', 'village', 'hamlet') else None)
-        if k and muntanya(lat, lon):
+        if k and (muntanya(lat, lon) or (k[0] == 'p' and vila([nom], lat, lon) is not None)):
             cand.append((k[1], k[0], k[2], nom, lat, lon))
     # Banda francesa
     for capa, camps in (('BDTOPO_V3:detail_orographique', 'nature,toponyme,importance,geometrie'), ('BDTOPO_V3:plan_d_eau', 'nature,toponyme,importance,geometrie')):
@@ -183,7 +205,7 @@ def main():
     arbre = STRtree(aigua)
     aigua_ha = [a.area / 1e4 for a in aigua]
     fets, celes, usada = [], {}, {}
-    RADI = {'p': 1300, 'e': 450, 'c': 900, 'v': 2500, 'l': 2500}
+    RADI = {'p': 3500, 'e': 450, 'c': 900, 'v': 2500, 'l': 2500}
     for pref, tip, niv, nom, lat, lon in sorted(cand, key=lambda c: (c[0], c[2], c[3])):
         noms, oficial = neteja(nom)
         if not noms or not norma(noms[0]) or norma(noms[0]) in BUITS or re.match(r'\d|(gelera|glaciar?|ventisquer|congesta)\b', noms[0].lower()):
@@ -200,22 +222,37 @@ def main():
             if j is not None:
                 q = aigua[j].representative_point()
                 x, y, niv = q.x, q.y, 1 if aigua_ha[j] >= 25 else 2 if aigua_ha[j] >= 6 else 3
-        cx, cy, mateix = int(x // 2600), int(y // 2600), None
+        if noms[0] in ALTRES:
+            noms = [ALTRES[noms[0]]] + noms
+        if tip == 'v':
+            niv = 1 if noms[0] in VALLS else 4 if niv == 4 or not VALL.match(noms[0]) else 2
+        quina = vila(noms, lat, lon) if tip == 'p' else None
+        if quina is not None:
+            niv = 1
+        cx, cy, mateix = int(x // 3600), int(y // 3600), None
         for a in range(-1, 2):
             for b in range(-1, 2):
                 for f in celes.get((tip, cx + a, cy + b), ()):
                     dist = math.hypot(f['x'] - x, f['y'] - y)
-                    if dist < RADI[tip] and any(semblen(u, v) for u in noms for v in f['noms']) and (mateix is None or dist < mateix[0]):
+                    if quina is not None or f.get('vila') is not None:
+                        es = quina == f.get('vila')
+                    elif tip == 'p':   # dos pobles veïns es poden assemblar molt (Broto i Oto): igual, o quasi igual i a tocar
+                        es = any(norma(u) == norma(v) for u in noms for v in f['noms']) or (dist < 800 and not f.get('osm') and any(lletres(norma(u), norma(v)) >= 0.6 for u in noms for v in f['noms']))
+                    else:
+                        es = any(semblen(u, v) for u in noms for v in f['noms'])
+                    if es and dist < RADI[tip] and (mateix is None or dist < mateix[0]):
                         mateix = (dist, f)
         if mateix:   # el mateix lloc d'una altra font: se'n guarden els altres noms, i mana el nivell més alt
             f = mateix[1]
-            f['niv'] = min(f['niv'], niv)
+            f['niv'], f['osm'] = min(f['niv'], niv), f.get('osm') or pref == 8
             for u in noms:
                 if norma(u) not in {norma(v) for v in f['noms']}:
                     f['noms'].append(u)
             f['o'] = f['o'] or (oficial if oficial and oficial != f['noms'][0] else None)
             continue
-        f = {'t': tip, 'niv': niv, 'noms': noms, 'o': oficial if oficial != noms[0] else None, 'x': x, 'y': y}
+        if tip == 'v' and niv == 1 and any(g['t'] == 'v' and g['noms'][0] == noms[0] for g in fets):   # una vall llarga porta el nom escrit més d'un cop
+            continue
+        f = {'t': tip, 'niv': niv, 'noms': noms, 'o': oficial if oficial != noms[0] else None, 'x': x, 'y': y, 'osm': pref == 8, 'vila': quina}
         if j is not None:
             usada[j] = f
         fets.append(f)

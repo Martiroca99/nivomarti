@@ -189,7 +189,7 @@ export function crea(ctx) {
     const font = Object.assign({}, mapa.getStyle().sources.neu, { tiles: [ctx.urlNeu(clau(0))] });
     mapa.addSource('neu2', font);
     mapa.addLayer({ id: 'neu2', type: 'raster', source: 'neu2', paint: { 'raster-fade-duration': 0, 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 } } }, 'terreny');
-    dada.classList.add('gran'); B.obre(llancador); eix();
+    B.obre(llancador); eix();
 
     const viu = () => !F.tancat && mapa.getLayer('neu2');
     const opaca = (id, v) => { mapa.setPaintProperty(id, 'raster-opacity-transition', { duration: 0, delay: 0 }); mapa.setPaintProperty(id, 'raster-opacity', v); };
@@ -230,6 +230,7 @@ export function crea(ctx) {
       const nou = F.davant === 'neu' ? 'neu2' : 'neu', x = llista[k];
       opaca(nou, 1); opaca(F.davant, 0); if (F.i < 0) { ctx.pintaLlum(); }
       F.davant = nou; F.prep = null; F.i = k; E.clau = clau(k); ctx.oblidaNeu();
+      dada.classList.add('gran');   // i no abans: el rètol que hi havia, tan gran, no hi cap
       dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-font"> · </span>' : '') + '<span class="n3-font">Sentinel-2</span></span>' + (x.ara && ctx.datesRegions() ? '<span class="n3-novist">' + ctx.datesRegions() + '</span>' : '') + ctx.noVist(x);
       B.rang.value = pos[k]; B.rang.setAttribute('aria-valuetext', ctx.dataAny(x.d) + (x.km2 != null ? ', ' + nf(x.km2) + '\u00a0km²' : ''));
       B.graf.querySelectorAll('i').forEach((q, i) => q.classList.toggle('ara', i === k)); B.nota.textContent = '';
