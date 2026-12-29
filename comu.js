@@ -1869,7 +1869,8 @@ window.insisteix = function (url) {
       if ((voltes >= 3 && quiet >= 2) || voltes >= 20) { clearInterval(iv); (window.requestIdleCallback || setTimeout)(pestanyes, { timeout: 2500 }); }
     }, 1000);
   };
-  if (document.readyState === 'complete') { ara(); } else { window.addEventListener('load', ara); }
+  var comenca = function () { if (window.desaMesTard) { window.desaMesTard.then(ara); } else { ara(); } };   // al mapa 3D, quan s'ha obert
+  if (document.readyState === 'complete') { comenca(); } else { window.addEventListener('load', comenca); }
 })();
 
 // App instal·lable (PWA): service worker, botó «Instal·la l'app» al peu i, al mòbil, un avís discret
@@ -1877,7 +1878,7 @@ window.insisteix = function (url) {
   var js = document.currentScript && document.currentScript.src;
   if (!js || !('serviceWorker' in navigator)) { return; }
   var sw = new URL('sw.js', js);
-  window.addEventListener('load', function () {
+  var installa = function () {
     // Primera visita: la pàgina s'ha carregat abans que el service worker existís, així que ni ella ni els seus
     // fitxers s'han desat. Quan en pren el control, li passem la llista perquè la pàgina també funcioni sense connexió.
     if (!navigator.serviceWorker.controller) {
@@ -1890,7 +1891,9 @@ window.insisteix = function (url) {
       });
     }
     navigator.serviceWorker.register(sw.href, { scope: new URL('./', sw).pathname }).catch(function () {});
-  });
+  };
+  // El mapa 3D l'ajorna fins que s'ha obert (desaMesTard, una promesa): baixar mig MB de pàgines per a sense connexió li prenia la cobertura
+  window.addEventListener('load', function () { if (window.desaMesTard) { window.desaMesTard.then(installa); } else { installa(); } });
 
   var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if (dins) { return; }   // ja s'està fent servir com a app

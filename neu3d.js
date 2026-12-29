@@ -1,5 +1,6 @@
 // Pàgina «Neu en 3D» (neu3d.html): mapa 3D de tot el Pirineu amb navegació lliure (MapLibre GL).
-//   Relleu: Copernicus GLO-30, en peces pròpies (dades/relleu, també regions/ i oest/); més enllà, Terrain Tiles (AWS Open Data)
+//   Relleu: peces pròpies de dades/relleu/fi (a l'alta muntanya, els models oficials de 5 m; de lluny, el Copernicus GLO-30). De prop on no n'hi ha, el
+//     GLO-30 de dades/relleu (també regions/ i oest/), que és d'on surten les altituds i els pendents que es llegeixen; més enllà, Terrain Tiles (AWS Open Data)
 //   Neu d'avui: les mateixes peces de 20 m (dades/neu/neu_*.png) que tots els mapes d'avui, tallades en
 //     tessel·les al navegador (protocol neu://) i dibuixades píxel a píxel, sense difuminar
 //   Dies anteriors: les imatges clares de cada hivern, amb els fotogrames HD del timelapse (~70 m)
@@ -213,7 +214,7 @@ const treballadors = Array.from({ length: N_TREB }, () => {
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=24', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=25', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
@@ -688,6 +689,7 @@ function creaMapa(inici) {
     zonesLliures();
     alaVegada = 8;
     $('n3-carrega').hidden = true; gra.obert = true; demanaGra();
+    mapa.once('idle', () => { if (window.mapaObert) { window.mapaObert(); } });   // ara sí: desar el web per a sense connexió (comu.js)
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     // Els de les altres regions s'afegeixen al final: el rètol i la fitxa de cada cim van pel seu lloc a la llista. Si falla un fitxer, surten els de l'altre
@@ -885,7 +887,7 @@ function posaAire(gl) {
 //   0  quiet: sencer (mentre et mous no es fa servir mai);
 //   1  malla del terreny de 64 en lloc de 128 (4 cops menys triangles) i repintats del terreny espaiats (vegeu aprimaTerreny);
 //   2… a més, un graó menys de resolució cada cop (un 28 % menys de píxels), fins a 0,75 a l'ordinador i 1,2 al mòbil;
-//   els dos últims, la versió lleugera: malla de 32, textures del terreny de 512
+//   els dos últims, la versió lleugera: malla de 32 o de 24, textures del terreny de 512
 //   píxels en lloc de 1.024 i, a l'ordinador, menys resolució. És la dels ordinadors sense targeta gràfica.
 // A part dels nivells, com més lent va, més s'espaien els repintats del terreny (vegeu ritme), i a tot arreu el càlcul de quines peces
 // toquen (vegeu espaiaFonts): no es nota, i és el que més pesa en un ordinador sense targeta gràfica i en un mòbil modest.
@@ -896,7 +898,12 @@ const resolucio = { quiet: Math.min(DPR, 3), min: MOBIL ? Math.min(DPR, 1.2) : 0
 const MALLA_MAX = RELLEU_GRAN ? 240 : 128;   // amb més de 240 quadres, els vèrtexs no caben en un índex de 16 bits
 const NIVELLS_MOU = [{ quadre: 4, max: MALLA_MAX, pr: resolucio.quiet }, { quadre: 4, max: MALLA_MAX, pr: resolucio.quiet }, { quadre: 8, max: 128, pr: resolucio.quiet }];
 for (let pr = resolucio.quiet; pr > resolucio.min;) { pr = Math.max(resolucio.min, Math.round(pr * 0.85 * 100) / 100); NIVELLS_MOU.push({ quadre: 10, max: 64, pr }); }
-NIVELLS_MOU.push({ quadre: 16, max: 32, pr: resolucio.min, tros: 512 }, { quadre: 16, max: 32, tros: 512, pr: Math.min(resolucio.min, MOBIL ? 1 : 0.6) });
+NIVELLS_MOU.push({ quadre: 16, max: 32, pr: resolucio.min, tros: 512 }, { quadre: 16, max: 24, tros: 512, pr: Math.min(resolucio.min, MOBIL ? 1 : 0.6), punts: MOBIL ? 0 : 260000 });
+// Dibuixant-ho el processador, el que compta són els píxels en total: a pantalla gran, l'últim nivell encara abaixa una mica més la resolució
+function resolucioDe(n) {
+  if (!n.punts) { return n.pr; }
+  const c = mapa.getCanvas(), q = mapa.getPixelRatio(); return Math.max(0.45, Math.min(n.pr, q * Math.sqrt(n.punts / (c.width * c.height))));
+}
 const CLAU_NIVELL = 'n3-nivell4';
 const fluid = { nivell: 2, lleuger: false };
 try { const v = parseInt(localStorage.getItem(CLAU_NIVELL), 10); if (v >= 1) { fluid.nivell = Math.min(v, NIVELLS_MOU.length - 1); } } catch (e) { /* sense emmagatzematge */ }
@@ -946,7 +953,7 @@ function mallaPerTros() {
   T.destroy = function () { Object.values(M).forEach((c) => { if (c !== this._meshCache) { Object.values(c).forEach((m) => m.destroy()); } }); return mor.call(this); };
 }
 // El que cal retocar de MapLibre és intern: prova_neu3d.js avisa si una versió nova ho canvia
-function posaNivell(n) { aprimaTerreny(); fluid.lleuger = n > 0; posaMalla(n ? NIVELLS_MOU[n] : quiet()); posaResolucio(NIVELLS_MOU[n].pr); posaTros(NIVELLS_MOU[n].tros || 1024); }
+function posaNivell(n) { aprimaTerreny(); fluid.lleuger = n > 0; posaMalla(n ? NIVELLS_MOU[n] : quiet()); posaResolucio(resolucioDe(NIVELLS_MOU[n])); posaTros(NIVELLS_MOU[n].tros || 1024); }
 // Mida amb què es pinten els trossos de terreny nous. En parar, els que han quedat petits es tornen a pintar sencers
 function posaTros(mida) {
   const rt = mapa.painter && mapa.painter.renderToTexture, tm = mapa.terrain && mapa.terrain.tileManager; if (!rt || !tm) { return; }
@@ -1033,6 +1040,9 @@ const SOVINT = new Set(['orto', 'topo', 'foto-fina', 'orto-hd', 'neu', 'neu2', '
 function espaiaFonts() {
   const P = mapa.painter, pinta = P && P.render;
   if (pinta && !P.n3Pinta) { P.n3Pinta = true; P.render = function (...a) { pintant.ara = true; pintant.triades.clear(); try { return pinta.apply(this, a); } finally { pintant.ara = false; } }; }
+  // La fondària del terreny només serveix per saber quins rètols té al davant: si el mapa va just, en moure's es torna a dibuixar un fotograma sí i un no
+  const fons = P && P.maybeDrawDepth;
+  if (fons && !P.n3Fons) { P.n3Fons = true; P.maybeDrawDepth = function (...a) { if (fluid.lleuger && fluid.nivell > 2 && ritme.quadre % 2 && (mapa.isMoving() || E.vola) && !this.terrainFacilitator.depthDirty) { return; } fons.apply(this, a); }; }
   Object.entries(mapa.style.tileManagers).forEach(([id, g]) => {
     if (g._source && !g._source.calculateTileZoom) { g._source.calculateTileZoom = zoomPeca; }
     if (g.getRenderableIds && !g.n3Tria) {

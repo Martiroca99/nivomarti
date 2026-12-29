@@ -11,15 +11,14 @@ const Altituds = vm.runInNewContext(tros('class Altituds {', '// I el relleu, un
 async function relleuFi() {
   // Un pla inclinat: l'altitud només depèn del lloc. A tots els zooms i a banda i banda de les vores ha de donar el mateix, sense graons ni desplaçaments
   const cx = treballador(); cx.pla = (x, y) => 1500 + 0.2 * (x - 4247000) + 0.1 * (y - 3100000);   // x, y: píxels de 512 per peça de zoom 13
-  vm.runInContext(`propiBo = relleuPropi; relleuPropi = async (z, x, y) => { const k = z === 13 ? 1 : 2, H = new Float32Array(T_FI * T_FI);
+  vm.runInContext(`propiBo = relleuPropi; relleuPropi = async (z, x, y) => { const k = 2 ** (13 - z), H = new Float32Array(T_FI * T_FI);
     for (let j = 0, q = 0; j < T_FI; j++) { for (let i = 0; i < T_FI; i++, q++) { H[q] = pla((x * T_FI + i + 0.5) * k, (y * T_FI + j + 0.5) * k); } } return { H, P: null }; };`, cx);
   const X = 8295, Y = 6055, T = 256;   // la peça de zoom 13
-  for (const [z, x, y] of [[12, X >> 1, Y >> 1], [13, X, Y], [13, X + 1, Y], [14, 2 * X, 2 * Y], [14, 2 * X + 1, 2 * Y + 1], [14, 2 * X + 2, 2 * Y]]) {
+  for (const [z, x, y] of [[4, X >> 9, Y >> 9], [8, X >> 5, Y >> 5], [11, X >> 2, Y >> 2], [12, X >> 1, Y >> 1], [13, X, Y], [13, X + 1, Y], [14, 2 * X, 2 * Y], [14, 2 * X + 1, 2 * Y + 1], [14, 2 * X + 2, 2 * Y]]) {
     const { H } = await vm.runInContext(`alturesFines(${z}, ${x}, ${y})`, cx), k = 2 ** (14 - z); let pitjor = 0;
     for (let j = 0; j < T; j += 15) { for (let i = 0; i < T; i += 15) { pitjor = Math.max(pitjor, Math.abs(H[j * T + i] - cx.pla((x * T + i + 0.5) * k, (y * T + j + 0.5) * k))); } }
-    assert(pitjor < 0.3, 'zoom ' + z + ': el relleu fi es desplaça ' + pitjor.toFixed(2) + ' m');
+    assert(pitjor < 0.3 * Math.max(1, k / 64), 'zoom ' + z + ': el relleu fi es desplaça ' + pitjor.toFixed(2) + ' m');
   }
-  assert.strictEqual(await vm.runInContext('alturesFines(11, 2000, 1500)', cx), null);
   // Les peces de 512 (dem://g/…) per a l'ordinador: les quatre del zoom següent juntes, amb els dos píxels de vora
   const { bm, faltaRelleu } = await vm.runInContext(`tesselaRelleu('dem://g/12/${X >> 1}/${Y >> 1}', true)`, cx), D = new Altituds(bm); assert(!faltaRelleu && D.dim === 512 && bm.cru.length === 516 * 516);
   const val = (i, j) => cx.pla(((X >> 1) * 512 + i + 0.5) * 2, ((Y >> 1) * 512 + j + 0.5) * 2);

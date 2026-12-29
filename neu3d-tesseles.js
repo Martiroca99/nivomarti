@@ -1,7 +1,7 @@
 // Treballador de la pàgina «Neu en 3D» (neu3d.js): fa les tessel·les de relleu i de neu fora del fil principal,
 // perquè el mapa no s'encalli mentre gires o t'apropes.
-//   dem://z/x/y          relleu Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, codificació
-//                        Terrarium; on no n'hi ha, les Terrain Tiles d'AWS
+//   dem://z/x/y          relleu, en codificació Terrarium: les peces de dades/relleu/fi (el relleu fi de prop i el de lluny); on no n'hi ha, el
+//                        Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, i més enllà, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
 // Missatges: {tipus:'config', base, dem, orto, idxRel, cau} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url, espera, cru} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
 const T_DEM = 256, T_NEU = 512;
@@ -167,11 +167,12 @@ async function llumNeu(z, x, y, SOL, espera) {
   r.V = V; r.falta = vist === undefined && zd >= 12;
   return r;
 }
-// Relleu fi: peces pròpies d'uns 12 kB (scripts/relleu_fi.py) fetes amb el relleu oficial de 5 m: ICGC a Catalunya, IGN Espanya (també Andorra) i IGN França
+// Relleu fi: peces pròpies d'uns 12 kB, de zoom 12 i 13 (scripts/relleu_fi.py), fetes amb el relleu oficial de 5 m: ICGC a Catalunya, IGN Espanya (també Andorra) i IGN França
 // (RGE ALTI). En surten la malla del mapa, l'ombrejat i la llum de la neu. Les altituds i els pendents que es llegeixen al web continuen sortint del de 30 m.
+// De zoom 11 en avall, el de lluny (scripts/relleu_lluny.py), amb el mateix format: per obrir el mapa es baixen 0,3 MB de relleu, i abans eren 2,8.
 // Cada fitxer: el pas (float32), l'altitud mitjana de cada quadre de 16 × 16 píxels (32 × 32, int16) i un WebP amb el que hi falta: (gris - 128) · pas
 const T_FI = 512;
-const PROPI = 'dades/relleu/fi/', N_PR = 32;
+const PROPI = 'dades/relleu/fi/', N_PR = 32, Z_FI = 12;   // de zoom 12 en amunt, el relleu fi; per sota, el de lluny
 // Totes les peces són al mateix web: si una falla és la connexió. Mai no es dona per fet que no n'hi ha: després de quatre errors es deixaven de demanar, i en
 // tornar la cobertura el relleu quedava arrodonit per a tota la visita
 let idxPropi = null; const FALTA_FI = { falta: true };   // idxPropi: { zoom: { fila: [[columna, columna], …] } }
@@ -194,7 +195,7 @@ async function relleuPropi(z, x, y) {
         for (let i = 0; i < T_FI; i++, q++) { const e = a + E[i], g = F[i]; H[q] = (M[e] * (1 - g) + M[e + 1] * g) * (1 - f) + (M[e + N_PR] * (1 - g) + M[e + N_PR + 1] * g) * f + (d[q * 4] - 128) * pas; }
       }
       // Cap a on ja no hi ha peces (més avall de la neu habitual), passa de mica en mica al relleu de 30 m
-      const R = 24, v = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([i, j]) => !hiEsPropi(I, z, x + i, y + j)); let P = null;
+      const R = 24, v = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([i, j]) => z >= Z_FI && !hiEsPropi(I, z, x + i, y + j)); let P = null;   // les de lluny no: ja hi van barrejats
       if (v.some(Boolean)) {
         P = new Float32Array(T_FI * T_FI); const U = T_FI - 1;
         for (let j = 0, q = 0; j < T_FI; j++) { for (let i = 0; i < T_FI; i++, q++) { P[q] = Math.min(1, v[0] ? i / R : 1, v[1] ? (U - i) / R : 1, v[2] ? j / R : 1, v[3] ? (U - j) / R : 1); } }
@@ -730,21 +731,16 @@ async function awsPixels(z, x, y) {
   cx.drawImage(bm, 0, 0, T_DEM, T_DEM);
   return cx.getImageData(0, 0, T_DEM, T_DEM).data;
 }
-// Altituds fines (dades/relleu/fi) d'una tessel·la de T_DEM píxels: { H, P, falta }. P: quant pesen (null: del tot), que baixa cap a on no n'hi ha
-//   zoom 14 (7 m per píxel): un quart d'una peça de zoom 13 · zoom 13 (14 m): un quart d'una de zoom 12 · zoom 12 (28 m): una de zoom 12, de dos en dos
+// Altituds de les peces de dades/relleu/fi per a una tessel·la de T_DEM píxels: { H, P, falta }. P: quant pesen (null: del tot), que baixa cap a on no
+// n'hi ha. És un quart de la peça del zoom d'abans: zoom 14 (7 m per píxel), d'una de zoom 13 · zoom 13 (14 m), d'una de zoom 12 · del 12 (28 m) cap
+// avall, de les peces de lluny, que arriben fins a l'horitzó
 async function alturesFines(z, x, y) {
-  if (z < 12 || z > 14) { return null; }
-  const T = T_DEM, W = T_FI, p = await relleuPropi(z === 14 ? 13 : 12, z === 12 ? x : x >> 1, z === 12 ? y : y >> 1);
+  if (z > 14) { return null; }
+  const T = T_DEM, W = T_FI, p = await relleuPropi(z - 1, x >> 1, y >> 1);
   if (z < 14) {
     if (!p || p.falta) { return p; }
-    const H = new Float32Array(T * T), P = p.P && new Float32Array(T * T);
-    if (z === 13) {
-      const ox = (x & 1) * T, oy = (y & 1) * T;
-      for (let j = 0; j < T; j++) { const o = (oy + j) * W + ox; H.set(p.H.subarray(o, o + T), j * T); if (P) { P.set(p.P.subarray(o, o + T), j * T); } }
-    } else {
-      const m = (X, o) => (X[o] + X[o + 1] + X[o + W] + X[o + W + 1]) / 4;
-      for (let j = 0, q = 0; j < T; j++) { for (let i = 0; i < T; i++, q++) { const o = 2 * (j * W + i); H[q] = m(p.H, o); if (P) { P[q] = m(p.P, o); } } }
-    }
+    const H = new Float32Array(T * T), P = p.P && new Float32Array(T * T), ox = (x & 1) * T, oy = (y & 1) * T;
+    for (let j = 0; j < T; j++) { const o = (oy + j) * W + ox; H.set(p.H.subarray(o, o + T), j * T); if (P) { P.set(p.P.subarray(o, o + T), j * T); } }
     return { H, P: P && P.some((v) => v < 1) ? P : null };
   }
   if (p && p.falta) { return p; }

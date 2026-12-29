@@ -28,6 +28,13 @@ async function altitud(lat, lon) {
 { const dir = path.join(__dirname, '../../dades/relleu/fi'), I = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')).peces, noms = new Set(fs.readdirSync(dir)); let n = 0;
   for (const z in I) { for (const y in I[z]) { I[z][y].forEach(([a, b]) => { for (let x = a; x <= b; x++) { n++; assert(noms.has(z + '_' + x + '_' + y + '.bin'), 'falta la peça ' + z + '/' + x + '/' + y); } }); } }
   assert.strictEqual(n, noms.size - 1, 'hi ha peces fora de l\'índex');
+  // De lluny, cada peça ha de ser el mateix terreny que les quatre del zoom següent: ni desplaçat ni tallat a la vora (un quadre són 16 píxels)
+  const quadres = (z, x, y) => { const f = path.join(dir, z + '_' + x + '_' + y + '.bin'); if (!noms.has(path.basename(f))) { return null; } const b = fs.readFileSync(f); return Array.from({ length: 1024 }, (_, q) => b.readInt16LE(4 + 2 * q)); };
+  for (let z = 4; z <= 11; z++) { let s = 0, k = 0, pitjor = 0;
+    for (const y in I[z]) { I[z][y].forEach(([a, b]) => { for (let x = a; x <= b; x++) { const P = quadres(z, x, +y);
+      for (let q = 0; q < 4; q++) { const F = quadres(z + 1, 2 * x + (q & 1), 2 * y + (q >> 1)); if (!F) { continue; }
+        for (let j = 0; j < 16; j++) { for (let i = 0; i < 16; i++) { const o = 64 * j + 2 * i, e = Math.abs(P[(j + 16 * (q >> 1)) * 32 + i + 16 * (q & 1)] - (F[o] + F[o + 1] + F[o + 32] + F[o + 33]) / 4); s += e * e; k++; pitjor = Math.max(pitjor, e); } } } } }); }
+    assert(k > 900 && Math.sqrt(s / k) < 1 && pitjor < 30, 'el relleu de lluny, a zoom ' + z + ': ' + [k, Math.sqrt(s / k), pitjor]); }
   // Els cims grans hi són, a totes les fonts, i amb la seva altitud (la mitjana de quadres de 110 m queda per sota del cim)
   [['Aneto', 42.6312, 0.6567, 3404], ['Mont Perdut', 42.6759, 0.0346, 3355], ['Vignemale', 42.7738, -0.1472, 3298], ['Comapedrosa', 42.5918, 1.4437, 2942], ['Canigó', 42.519, 2.4566, 2784], ["Pica d'Estats", 42.667, 1.3979, 3143], ['Pedraforca', 42.2399, 1.7029, 2506], ['Puigmal', 42.3833, 2.1168, 2909]].forEach(([nom, lat, lon, alt]) => {
     const X = tx(lon) * 2, Y = ty(lat) * 2, b = fs.readFileSync(path.join(dir, '13_' + Math.floor(X) + '_' + Math.floor(Y) + '.bin')), pas = b.readFloatLE(0), h = b.readInt16LE(4 + 2 * (Math.floor((Y % 1) * 32) * 32 + Math.floor((X % 1) * 32)));
@@ -378,20 +385,26 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
       'this.projectedCamera=e,this.worldCoordinateHelper=t,this.terrain=n,', 'this.tileManagers[n].update(e,t,this.map.terrain)', 'n.size!==e&&(n.texture.update(', 'getVisibleCoordinates(e){return this.getRenderableIds(e).map('].forEach((x) => {
       assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla, aprimaTerreny, espaiaFonts i posaTros a neu3d.js'); });
     const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
-    let mou = true, foto = true, ara = 1000, dif = 'sourceTiles', pinta = () => {}; const soltes = [], peces = {};
+    let mou = true, foto = true, ara = 1000, dif = 'sourceTiles', pinta = () => {}; const soltes = [], peces = {}, llenc = { width: 1000, height: 600 };
     for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
     const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes'), update: () => true }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
-    const mapa = { terrain: T, painter: { renderToTexture: rt, render: () => pinta() }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, _resizeInternal() {} };
+    const mapa = { terrain: T, painter: { renderToTexture: rt, render: () => pinta() }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, _resizeInternal() {}, getCanvas: () => llenc, getPixelRatio: () => 1 };
     const f = vm.createContext({ mapa, MOBIL: false, RELLEU_GRAN: true, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => foto });
-    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto, ritme, posaRitme, espaiaFonts, ajornades, zoomPeca, senseGrafica, fluid, malla, quiet, mallaPerTros, costatPx };', f);
+    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto, ritme, posaRitme, espaiaFonts, ajornades, zoomPeca, senseGrafica, fluid, malla, quiet, mallaPerTros, costatPx, resolucioDe };', f);
     const id = { isChildOf: () => false };
-    assert.deepStrictEqual(Array.from(f.x.NIVELLS_MOU.slice(-3), (n) => [n.quadre, n.max, n.pr, n.tros || 1024]), [[10, 64, 0.75, 1024], [16, 32, 0.75, 512], [16, 32, 0.6, 512]]);
+    assert.deepStrictEqual(Array.from(f.x.NIVELLS_MOU.slice(-3), (n) => [n.quadre, n.max, n.pr, n.tros || 1024]), [[10, 64, 0.75, 1024], [16, 32, 0.75, 512], [16, 24, 0.6, 512]]);
     // Versió lleugera: textures petites en moure's, i en parar es tornen a pintar totes senceres
-    { const N = f.x.NIVELLS_MOU.length - 1; peces.q.rttObjects = [{ size: 512 }]; f.x.posaNivell(N); assert.strictEqual(rt.rttSize, 512); assert.strictEqual(f.x.malla.max, 32);
+    { const N = f.x.NIVELLS_MOU.length - 1; peces.q.rttObjects = [{ size: 512 }]; f.x.posaNivell(N); assert.strictEqual(rt.rttSize, 512); assert.strictEqual(f.x.malla.max, 24);
+      // Dibuixant-ho el processador, a pantalla gran la resolució mentre et mous encara baixa una mica més
+      assert.deepStrictEqual([[1000, 600], [1536, 690], [1920, 970]].map(([w, h]) => { llenc.width = w; llenc.height = h; return +f.x.resolucioDe(f.x.NIVELLS_MOU[N]).toFixed(2); }), [0.6, 0.5, 0.45]); assert.strictEqual(f.x.resolucioDe(f.x.NIVELLS_MOU[1]), 1.25);
       f.x.posaNivell(0); assert.strictEqual(rt.rttSize, 1024); assert.deepStrictEqual([...f.x.repinta.cua], ['q']); assert.deepStrictEqual([f.x.malla.quadre, f.x.malla.max], [4, 240]); f.x.repinta.cua.clear(); peces.q.rttObjects = [];
       // En moure's, cada font calcula les peces per torns; el relleu, sempre, i en parar, totes
       const fets = {}, font = (k) => ({ _updated: true, _sourceLoaded: true, update() { fets[k] = (fets[k] || 0) + 1; } });
+      let fons = 0; const P = mapa.painter; P.terrainFacilitator = { depthDirty: false }; P.maybeDrawDepth = () => { fons++; };
       mapa.style = { tileManagers: { dem: font('dem'), neu: font('neu'), orto: font('orto'), llocs: font('llocs') } }; f.x.espaiaFonts(); f.x.espaiaFonts();
+      // La fondària del terreny, a cada fotograma; si va just i es mou, un sí i un no; i sempre que el terreny ha canviat
+      { const deu = (nivell, brut) => { fons = 0; f.x.posaNivell(nivell); f.x.fluid.nivell = nivell; P.terrainFacilitator.depthDirty = brut; for (let i = 0; i < 10; i++) { f.x.ritme.quadre++; P.maybeDrawDepth(); } return fons; }, abans = f.x.fluid.nivell;
+        assert.deepStrictEqual([deu(2, false), deu(3, false), deu(3, true), deu(0, false)], [10, 5, 10, 10]); mou = false; assert.strictEqual(deu(3, false), 10); mou = true; f.x.fluid.nivell = abans; }
       const quadres = (n) => { for (const k in fets) { delete fets[k]; } for (let i = 0; i < n; i++) { Object.values(mapa.style.tileManagers).forEach((g) => g.update(1, 2, 3)); f.x.ritme.quadre++; f.x.ajornades.length = 0; } return [fets.dem, fets.neu, fets.orto, fets.llocs]; };
       f.x.posaNivell(1); f.x.posaRitme(12); assert.deepStrictEqual(quadres(12), [12, 4, 4, 2]); assert.strictEqual(f.x.ritme.pausa, 150); f.x.posaRitme(60); assert.strictEqual(f.x.ritme.pausa, 480);
       assert.strictEqual(mapa.style.tileManagers.neu.projectedCamera, 1); mou = false; assert.deepStrictEqual(quadres(12), [12, 12, 12, 12]); mou = true; f.x.posaRitme(12);

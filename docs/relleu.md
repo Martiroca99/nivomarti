@@ -39,6 +39,9 @@ prop i la llum del mapa 3D. Cap altitud, pendent ni orientació del web en surt.
 el format dels fitxers. El 29 de desembre del 2026 se n'han refet nou blocs de cap a peus (Catalunya, Aragó, Andorra, França i les vores) i surten idèntics,
 octet per octet.
 
+Els zooms 4 a 11 de la mateixa carpeta són el relleu llunyà: `scripts/relleu_lluny.py CARPETA`, que s'executa després. Surt del relleu fi on n'hi ha i del
+Copernicus GLO-30 a la resta, i arriba fins a on es pot veure des del Pirineu. Si canvia el relleu fi, cal tornar-lo a fer.
+
 ## El que no en surt
 
 - La neu publicada (km², %, cotes per zona): surt de les imatges amb el model del terreny ben alineat (Earth Engine i `qualitat/recalcul/`).
