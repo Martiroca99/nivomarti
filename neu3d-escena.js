@@ -149,12 +149,12 @@ export function coordenades(s) {
   return { lat: v(m[1]), lon };
 }
 // grups: [{ nom, llocs }], el que surt sense haver escrit res. llocs(): promesa de tots. tria(lloc). dins(lat, lon): és al mapa
-export function creaCercador({ LANG, grups, llocs, tria, dins, nf }) {
+export function creaCercador({ LANG, grups, llocs, tria, dins, nf, pobleDe }) {
   const T = TXT[LANG] || TXT.ca, camp = $('n3-busca'), llista = $('n3-busca-llista'), treu = $('n3-busca-x'), viu = document.createElement('span');
   viu.className = 'n3-busca-viu'; viu.setAttribute('role', 'status'); camp.parentNode.append(viu);
   let tots = null, opcions = [], act = -1;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const detall = (x) => [x.mena && x.mena !== 'cim' ? T[x.mena] : '', x.alt ? nf(x.alt) + '\u00a0m' : ''].filter(Boolean).join(' · ');
+  const detall = (x) => [x.oficial && x.oficial !== x.nom ? esc(x.oficial) : '', x.mena && x.mena !== 'cim' ? T[x.mena] : '', x.alt ? nf(x.alt) + '\u00a0m' : '', x.repetit ? esc(pobleDe(x)) : ''].filter(Boolean).join(' · ');
   const opcio = (x) => { opcions.push(x); const i = opcions.length - 1, d = detall(x); return '<div class="n3-busca-op" role="option" id="n3-op-' + i + '" data-i="' + i + '" aria-selected="false"><span>' + esc(x.nom) + '</span>' + (d ? '<small>' + d + '</small>' : '') + '</div>'; };
   const avis = (s) => '<div class="n3-busca-res" role="option" aria-disabled="true" aria-selected="false">' + s + '</div>';
   function marca(i, mou) {
@@ -170,6 +170,7 @@ export function creaCercador({ LANG, grups, llocs, tria, dins, nf }) {
       viu.textContent = '';
     } else {
       const c = coordenades(s), l = c ? (dins(c.lat, c.lon) ? [{ nom: nf(c.lat, 4) + ', ' + nf(c.lon, 4), lat: c.lat, lon: c.lon, mena: 'coord' }] : []) : tots ? busca(tots, s) : [];
+      l.forEach((x) => { x.repetit = !!pobleDe && x.mena !== 'coord' && l.some((y) => y !== x && y.mena === x.mena && y.nom === x.nom); });
       const m = c ? T.fora : tots ? T.cap : T.carrega; llista.innerHTML = l.length ? l.map(opcio).join('') : avis(m); viu.textContent = l.length ? T.n.replace('{n}', l.length) : m;
     }
     llista.hidden = false; camp.setAttribute('aria-expanded', 'true'); llista.scrollTop = 0; marca(s.trim() && opcions.length ? 0 : -1);

@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Noms de lloc del mapa 3D (neu3d.html): pobles, estanys, colls i valls de tot el Pirineu -> dades/llocs-3d.json
+
+El cercador hi troba el que no és cap cim ni cap refugi, i el mapa n'escriu els principals. No és cap dada de neu.
+
+Fonts, per ordre de preferència quan un lloc surt a més d'una:
+  1. ICGC, tessel·les vectorials ContextMaps: toponímia 1:5.000, 1:50.000 i 1:250.000 (CC BY 4.0). Fora de Catalunya, a la mateixa
+     tessel·la, els pobles d'OpenStreetMap (ODbL)
+  2. IGN França, BD TOPO: colls, circs, valls i estanys de la banda francesa (Licence Ouverte 2.0)
+
+S'executa a mà quan calgui (els noms no canvien): python3 scripts/llocs_3d.py  (cal mapbox-vector-tile i shapely, que el web no fa servir)
+"""
+import gzip, json, math, os, re, sys, time, unicodedata, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import mapbox_vector_tile as mvt
+from shapely.geometry import Point, shape
+from shapely.strtree import STRtree
+
+ARREL = Path(__file__).resolve().parent.parent
+CAU = Path(os.environ.get('CAU_LLOCS', '/tmp/llocs_3d'))   # el que ja s'ha baixat no es torna a demanar
+Z, OEST, EST, SUD, NORD = 12, -1.12, 3.2, 42.02, 43.12
+TES = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base2/vt/{z}/{x}/{y}.pbf'
+WFS = 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&SRSNAME=EPSG:4326&OUTPUTFORMAT=application/json&TYPENAMES={capa}&PROPERTYNAME={camps}&BBOX={s},{o},{n},{e},urn:ogc:def:crs:EPSG::4326&COUNT=5000&STARTINDEX={i}'
+KX, KY = 111320 * math.cos(math.radians(42.6)), 110574
+# Valls conegudes de l'Aragó que cap de les fonts porta. El nom hi va a mà, al fons de la vall segons el relleu (comprovat al mapa)
+A_MA = [("Vall d'Ordesa", 'Valle de Ordesa', 42.6497, -0.0300), ('Vall de Pineta', 'Valle de Pineta', 42.6630, 0.1300), ("Canó d'Añisclo", 'Cañón de Añisclo', 42.6050, 0.0480),
+        ('Vall de Bujaruelo', 'Valle de Bujaruelo', 42.6950, -0.1080), ('Vall de Tena', 'Valle de Tena', 42.7450, -0.3150), ('Vall de Canfranc', 'Valle de Canfranc', 42.7350, -0.5190)]
+PROP_CIM = 11000   # m: només hi ha els llocs que són a menys d'11 km d'un cim de 1.900 m
+
+
+def baixa(url, nom):
+    f = CAU / nom
+    if f.exists():
+        return f.read_bytes()
+    for k in range(5):
+        try:
+            b = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read()
+            break
+        except Exception as e:
+            if getattr(e, 'code', 0) == 404:
+                b = b''
+                break
+            if k == 4:
+                raise
+            time.sleep(2 ** k)
+    b = gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(b)
+    return b
+
+
+def tessella(t):
+    x, y = t
+    b = baixa(TES.format(z=Z, x=x, y=y), f'vt/{x}_{y}.pbf')
+    if not b:
+        return [], []
+    d, punts, aigua, n = mvt.decode(b), [], [], 2 ** Z
+
+    def ll(px, py, ext):
+        return (x + px / ext) / n * 360 - 180, math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + 1 - py / ext) / n))))
+    for capa in ('place', 'mountain_peak', 'water_name'):
+        for f in d.get(capa, {}).get('features', []):
+            p, g, ext = f['properties'], f['geometry'], d[capa]['extent']
+            if not p.get('name'):
+                continue
+            c = g['coordinates']
+            q = c if g['type'] == 'Point' else c[0] if g['type'] == 'MultiPoint' else c[len(c) // 2] if g['type'] == 'LineString' else None
+            if q is None or not (0 <= q[0] < ext and 0 <= q[1] < ext):
+                continue
+            lon, lat = ll(*q, ext)
+            punts.append((capa, p['name'].strip(), lat, lon, p.get('codigeo'), p.get('capa'), p.get('class')))
+    for f in d.get('water', {}).get('features', []):
+        if f['geometry']['type'] in ('Polygon', 'MultiPolygon'):
+            g = f['geometry']
+            cs = [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
+            ext = d['water']['extent']
+            for c in cs:
+                try:
+                    s = shape({'type': 'Polygon', 'coordinates': [[(lambda q: (q[0] * KX, q[1] * KY))(ll(*p, ext)) for p in anell] for anell in c]}).buffer(0)
+                except Exception:
+                    continue
+                if not s.is_empty:
+                    aigua.append(s)
+    return punts, aigua
+
+
+def norma(s):
+    s = unicodedata.normalize('NFD', s)
+    s = ''.join(c for c in s if not unicodedata.combining(c)).lower().replace('·', '')
+    return ' '.join(w for w in re.sub(r'[^a-z0-9]+', ' ', s).split() if w not in ('de', 'd', 'del', 'dels', 'des', 'du', 'la', 'le', 'el', 'l', 'les', 'els', 'los', 'las', 'era', 'eth', 'es', 'dera', 'deth', 'da', 'o', 'a'))
+
+
+def semblen(a, b):
+    a, b = norma(a), norma(b)
+    if not a or not b:
+        return False
+    if a == b or a in b or b in a:
+        return True
+    # lletres en comú, sense mirar l'ordre exacte: Boltanya i Boltaña, Benàs i Benasc
+    A, B = {a[i:i + 2] for i in range(len(a) - 1)}, {b[i:i + 2] for i in range(len(b) - 1)}
+    return 2 * len(A & B) / max(1, len(A) + len(B)) >= 0.5
+
+
+BUITS = {'coll', 'colls', 'collet', 'collada', 'port', 'estany', 'estanyol', 'estanyols', 'estanys', 'gorg', 'bassa', 'basses', 'lac', 'lacs', 'portella', 'pas', 'vall', 'coma', 'laquet', 'laquets'}
+
+
+MINUSCULES = {'de', 'del', 'dels', 'la', 'les', 'el', 'els', 'i', 'y', 'e', 'las', 'los', 'des', 'du', 'sur', 'sus', 'dera', 'deth', 'der', 'eth', 'era', 'es', 'en'}
+
+
+def forma(q):
+    """Els noms escrits en majúscules al mapa (les valls), a la forma normal: VALL D'ÀNEU -> Vall d'Àneu"""
+    q = ' '.join(q.replace('’', "'").split())
+    if q != q.upper() or len(q) < 4:
+        return q
+    paraules = []
+    for k, w in enumerate(q.lower().split()):
+        m = re.match(r"^([dlsn])'(.+)$", w)
+        paraules.append(m.group(1) + "'" + m.group(2).capitalize() if m else w if k and w in MINUSCULES else '-'.join(t.capitalize() for t in w.split('-')))
+    return ' '.join(paraules)
+
+
+def neteja(nom):
+    """«Benasc (Benasque)» -> Benasc, i l'oficial Benasque. «Benasque / Benás» -> Benasque, i també Benás"""
+    m = re.match(r'^(.+?)\s*\((.+)\)\s*$', nom)
+    if m:
+        a, o = forma(m.group(1).strip()), forma(m.group(2).strip())
+        return [a, o], o
+    return [forma(q.strip()) for q in re.split(r'\s*/\s*|\s+[-–]\s+', nom.strip('() ')) if q.strip()], None
+
+
+def main():
+    n = 2 ** Z
+    tx = lambda lon: int((lon + 180) / 360 * n)
+    ty = lambda lat: int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+    T = [(x, y) for x in range(tx(OEST), tx(EST) + 1) for y in range(ty(NORD), ty(SUD) + 1)]
+    with ThreadPoolExecutor(6) as ex:
+        R = list(ex.map(tessella, T))
+    punts, aigua = [p for r in R for p in r[0]], [a for r in R for a in r[1]]
+    print(len(T), 'tessel·les', len(punts), 'noms', len(aigua), 'trossos d\'aigua')
+    cims = [c for f in ('cims.json', 'cims_regions.json') for c in json.loads((ARREL / 'dades' / f).read_text())['cims'] if c[3] and c[3] >= 1900]
+    prop_cims = STRtree([Point(c[2] * KX, c[1] * KY) for c in cims])
+    muntanya = lambda lat, lon: bool(len(prop_cims.query(Point(lon * KX, lat * KY).buffer(PROP_CIM), predicate='intersects')))
+
+    # (preferència, tipus, nivell 1-4, nom, lat, lon). El nivell diu si surt escrit al mapa (1 a 3) o només al cercador (4)
+    cand = []
+    P = {('place', 10100, 'place_div_admin'): ('p', 0, 1), ('place', 10000, 'place_div_admin'): ('p', 1, 2), ('place', 10100, 'tp050mp'): ('p', 2, 1), ('place', 10000, 'tp050mp'): ('p', 2, 2),
+         ('place', 10000, 'toponimia250mp'): ('p', 3, 2), ('place', 10104, 'place5m2'): ('p', 4, 3), ('place', 10104, 'tp050mp'): ('p', 5, 3), ('place', 10104, 'toponimia250mp'): ('p', 6, 3),
+         ('mountain_peak', 50302, 'place5m2'): ('c', 1, 3), ('mountain_peak', 50302, 'tp050mp'): ('c', 2, 2), ('mountain_peak', 50302, 'toponimia250mp'): ('c', 3, 1), ('mountain_peak', 50401, 'tp050mp'): ('c', 4, 3),
+         ('water_name', 60105, 'place5m2'): ('e', 2, 3), ('water_name', 60105, 'tp050mp'): ('e', 0, 3), ('water_name', 60105, 'toponimia250mp'): ('e', 1, 3), ('water_name', 60203, 'place5m2'): ('e', 2, 3),
+         ('water_name', 60203, 'tp050mp'): ('e', 0, 3), ('water_name', 60203, 'toponimia250mp'): ('e', 1, 3),
+         ('mountain_peak', 50305, 'tp050ml'): ('v', 1, 1), ('mountain_peak', 50305, 'mtc50m'): ('v', 1, 1), ('mountain_peak', 50305, 'tp050mp'): ('v', 2, 2), ('mountain_peak', 50305, 'place5m2'): ('v', 3, 4),
+         ('mountain_peak', 50305, 'place5m2_along'): ('v', 3, 4), ('mountain_peak', 50301, 'tp050ml'): ('v', 1, 2), ('mountain_peak', 50301, 'tp050mp'): ('v', 1, 2), ('mountain_peak', 50602, 'tp050mp'): ('l', 1, 4),
+         ('place', 40824, 'tp050mp'): ('l', 1, 4), ('place', 40824, 'toponimia250mp'): ('l', 2, 4), ('place', 40825, 'tp050mp'): ('l', 1, 4)}
+    for capa, nom, lat, lon, codi, origen, classe in punts:
+        k = P.get((capa, codi, origen)) or (('p', 8, {'town': 1, 'village': 2, 'hamlet': 4}[classe]) if capa == 'place' and codi is None and origen is None and classe in ('town', 'village', 'hamlet') else None)
+        if k and muntanya(lat, lon):
+            cand.append((k[1], k[0], k[2], nom, lat, lon))
+    # Banda francesa
+    for capa, camps in (('BDTOPO_V3:detail_orographique', 'nature,toponyme,importance,geometrie'), ('BDTOPO_V3:plan_d_eau', 'nature,toponyme,importance,geometrie')):
+        i = 0
+        while True:
+            d = json.loads(baixa(WFS.format(capa=capa, camps=camps, s=42.3, o=OEST, n=NORD, e=EST, i=i), f"{capa.split(':')[1]}_{i}.json"))
+            for f in d['features']:
+                p, g = f['properties'], f['geometry']
+                if not p.get('toponyme') or not g:
+                    continue
+                s, imp = shape(g), int(p.get('importance') or 6)
+                q = s.representative_point() if s.geom_type != 'Point' else s
+                nat = p['nature']
+                if capa.endswith('orographique'):
+                    k = ('c', max(1, min(4, imp - 1))) if nat == 'Col' else ('v', 2 if imp <= 3 else 4) if nat == 'Cirque' else ('v', 1 if imp <= 2 else 2) if nat == 'Vallée' and imp <= 3 and re.match(r'(?i)vall[ée]e|val\b|vath', p['toponyme']) else None
+                else:
+                    ha = s.area * KX * KY / 1e4
+                    k = ('e', 1 if ha >= 25 else 2 if ha >= 6 else 3) if nat in ('Lac', 'Retenue', 'Retenue-barrage', 'Marais') and ha >= 0.4 else None
+                if k and muntanya(q.y, q.x):
+                    cand.append((7 if k[0] != 'e' else 3, k[0], k[1], p['toponyme'][:1].upper() + p['toponyme'][1:] if k[0] != 'p' else p['toponyme'], q.y, q.x))
+            i += len(d['features'])
+            if not d['features'] or i >= d['numberMatched']:
+                break
+        print(capa, i)
+    cand += [(0, 'v', 1, f'{a} ({o})', lat, lon) for a, o, lat, lon in A_MA]
+    arbre = STRtree(aigua)
+    aigua_ha = [a.area / 1e4 for a in aigua]
+    fets, celes, usada = [], {}, {}
+    RADI = {'p': 1300, 'e': 450, 'c': 900, 'v': 2500, 'l': 2500}
+    for pref, tip, niv, nom, lat, lon in sorted(cand, key=lambda c: (c[0], c[2], c[3])):
+        noms, oficial = neteja(nom)
+        if not noms or not norma(noms[0]) or norma(noms[0]) in BUITS or re.match(r'\d|(gelera|glaciar?|ventisquer|congesta)\b', noms[0].lower()):
+            continue
+        x, y = lon * KX, lat * KY
+        j = None
+        if pref == 8 and noms:   # a OpenStreetMap, el primer nom és l'oficial
+            oficial = noms[0]
+        if tip == 'e':   # al mig de l'aigua, i la mida diu quins surten abans: 25 hectàrees, 6 o menys
+            j = arbre.query_nearest(Point(x, y), max_distance=350)
+            j = int(max(j, key=lambda i: aigua_ha[int(i)])) if len(j) else None
+            if j is not None and j in usada and not any(semblen(u, v) for u in noms for v in usada[j]['noms']):
+                j, niv = None, niv if pref == 3 else 4   # l'aigua més propera ja té un altre nom: aquest estanyol no hi surt dibuixat
+            if j is not None:
+                q = aigua[j].representative_point()
+                x, y, niv = q.x, q.y, 1 if aigua_ha[j] >= 25 else 2 if aigua_ha[j] >= 6 else 3
+        cx, cy, mateix = int(x // 2600), int(y // 2600), None
+        for a in range(-1, 2):
+            for b in range(-1, 2):
+                for f in celes.get((tip, cx + a, cy + b), ()):
+                    dist = math.hypot(f['x'] - x, f['y'] - y)
+                    if dist < RADI[tip] and any(semblen(u, v) for u in noms for v in f['noms']) and (mateix is None or dist < mateix[0]):
+                        mateix = (dist, f)
+        if mateix:   # el mateix lloc d'una altra font: se'n guarden els altres noms, i mana el nivell més alt
+            f = mateix[1]
+            f['niv'] = min(f['niv'], niv)
+            for u in noms:
+                if norma(u) not in {norma(v) for v in f['noms']}:
+                    f['noms'].append(u)
+            f['o'] = f['o'] or (oficial if oficial and oficial != f['noms'][0] else None)
+            continue
+        f = {'t': tip, 'niv': niv, 'noms': noms, 'o': oficial if oficial != noms[0] else None, 'x': x, 'y': y}
+        if j is not None:
+            usada[j] = f
+        fets.append(f)
+        celes.setdefault((tip, cx, cy), []).append(f)
+    fets.sort(key=lambda f: (f['niv'], f['t'], f['noms'][0]))
+    llocs = [[f['noms'][0], round(f['y'] / KY, 4), round(f['x'] / KX, 4), f['t'], f['niv']] + ([f['o'] or 0, [n for n in f['noms'][1:5] if n != f['o']]] if len(f['noms']) > 1 else []) for f in fets]
+    llocs = [l[:-1] if l[-1] == [] else l for l in llocs]
+    import collections
+    print(len(llocs), collections.Counter((f['t'], f['niv']) for f in fets))
+    s = json.dumps({'font': "Toponímia: ICGC (CC BY 4.0), IGN França BD TOPO (Licence Ouverte 2.0) i © col·laboradors d'OpenStreetMap (ODbL). Fet amb scripts/llocs_3d.py",
+                    'camps': ['nom', 'lat', 'lon', 'tipus: p poble, e estany, c coll, v vall, l paratge', 'nivell: 1 a 3 surten al mapa, 4 només al cercador', 'nom oficial, si és un altre', 'més noms'], 'llocs': llocs}, ensure_ascii=False, separators=(',', ':'))
+    (ARREL / 'dades' / 'llocs-3d.json').write_text(s, encoding='utf8')
+    print(len(s.encode()) // 1024, 'kB,', len(gzip.compress(s.encode())) // 1024, 'kB gzip')
+
+
+if __name__ == '__main__':
+    main()
