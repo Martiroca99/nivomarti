@@ -7,6 +7,7 @@ import collections
 import datetime as dt
 import json
 import os
+import re
 import sys
 import tempfile
 import urllib.parse
@@ -43,8 +44,20 @@ def un_dia(d, lectures, estacions, historial):
                 p = os.path.join(t, h[1])
                 err = H.projecte(X, h, p)
                 r = json.load(open(os.path.join(p, 'reel.json'), encoding='utf-8'))
+                if h[1] == 'baixada':
+                    err = err + menys_canvi(X, r['text'])
                 out.append({'punts': h[0], 'clau': h[1], 'imatge': None, 'zona': None, 'codis': r['codis'], 'text': r['text'], 'durada': r['durada'], 'errors': err})
     return out
+
+
+def menys_canvi(X, text):
+    """«On menys ha canviat» ha de ser l'estació amb el canvi més petit, tant si puja com si baixa."""
+    m = re.search(r'On menys ha canviat és .*?: (?:de (\d+) a (\d+)|continua en (\d+)) cm', text)
+    if not m:
+        return ['no diu on ha canviat menys']
+    canvi = abs(int(m[2]) - int(m[1])) if m[1] else 0
+    minim = min(abs(e['dif']) for e in X.canvis(7) if e['alt'] >= 1700 and e['abans'] >= 10)
+    return [] if canvi == minim else ['diu que on menys ha canviat són %d cm i n\'hi ha una de %d' % (canvi, minim)]
 
 
 def un_tram(dies):

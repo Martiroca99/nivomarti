@@ -333,7 +333,7 @@ def h_baixada(X):
     L = sorted((e for e in X.canvis(dies) if e['alt'] >= 1700 and e['abans'] >= 10), key=lambda e: e['dif'])
     if len(L) < 5 or L[0]['dif'] > -10 or L[2]['dif'] > -6 or L[-1]['dif'] > 8:
         return None
-    a, b = L[0], L[-1]
+    a, b = L[0], min(L[1:], key=lambda e: (abs(e['dif']), -e['ara']))       # menys canvi, cap amunt o cap avall: l'última de la llista pot ser la que més ha pujat
     lloc, alt = on(a)
     lb_, altb = on(b)
     la, lb = veines(L, a), veines(L, b)
@@ -343,7 +343,7 @@ def h_baixada(X):
          esc('estacions', 6, bloc(xifra=[b['abans'], b['ara'], 'cm'], sub='%s, a %s:\non menys ha canviat' % (lb_, altb), nota="El gruix baixa quan la neu es fon,\nperò també quan s'assenta o se l'emporta el vent"), cam_est(b), codis=[e['codi'] for e in lb]),
          tanca(X)]
     peu = ['En una setmana, el gruix ha baixat %d cm %s (%s): de %d a %d.' % (-a['dif'], lloc, alt, a['abans'], a['ara']),
-           'On menys ha canviat és %s (%s): de %d a %d cm.' % (lb_, altb, b['abans'], b['ara']),
+           'On menys ha canviat és %s (%s): %s.' % (lb_, altb, 'de %d a %d cm' % (b['abans'], b['ara']) if b['dif'] else 'continua en %d cm' % b['ara']),
            "Que el gruix baixi no vol dir que tota aquesta neu s'hagi fos: també s'assenta i el vent la mou.",
            font_xema(X) + ' ' + FONT_FOTO]
     return 42 - a['dif'] * .8, 'baixada', s, la + lb, dies, peu, ('gruix', '#catalunya')
