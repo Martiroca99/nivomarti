@@ -100,7 +100,13 @@ def main():
                 p.set_viewport_size({'width': w, 'height': h})
                 p.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
                 p.wait_for_timeout(500)
-                errors += ['%s: %s' % (on, m) for m in p.evaluate(CAPCALERA) + p.evaluate(ALTS)]
+                mal = p.evaluate(CAPCALERA) + p.evaluate(ALTS)
+                for _ in range(16):     # en un servidor lent, en girar, les mides noves poden trigar: només compta el que continua malament
+                    if not mal:
+                        break
+                    p.wait_for_timeout(500)
+                    mal = p.evaluate(CAPCALERA) + p.evaluate(ALTS)
+                errors += ['%s: %s' % (on, m) for m in mal]
                 if pagina in ('clima.html', 'hidrologia.html'):
                     mal = p.evaluate(BARRA_TRIA)
                     if mal:

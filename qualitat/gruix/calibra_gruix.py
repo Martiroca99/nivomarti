@@ -47,6 +47,7 @@ from scipy.ndimage import gaussian_filter, uniform_filter
 ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
 import estacions_andorra as andorra  # noqa: E402
+from altitud_xema import corregeix  # noqa: E402
 
 SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/'
 INICI = dt.date(2021, 11, 15)
@@ -74,7 +75,7 @@ def baixa(cau):
     if os.path.exists(fitxer):
         return json.load(open(fitxer, encoding='utf-8'))
     avui, est, lect = dt.date.today(), {}, {}
-    for e in socrata('yqwd-vj5e', select='codi_estacio,nom_estacio,altitud,latitud,longitud', limit=1000):
+    for e in corregeix(socrata('yqwd-vj5e', select='codi_estacio,nom_estacio,altitud,latitud,longitud', limit=1000)):
         z, la, lo = float(e['altitud']), float(e['latitud']), float(e['longitud'])
         if z >= Z_MIN and la >= LAT_MIN:
             est[e['codi_estacio']] = (e['nom_estacio'], z, la, lo)

@@ -127,7 +127,7 @@
           u[l.codi_variable].tot.push(Number(l.valor_lectura));
         });
         return res[0].map(function (e) {
-          var alt = Number(e.altitud), lat = Number(e.latitud), lon = Number(e.longitud);
+          var alt = window.altXema ? altXema(e.altitud) : Number(e.altitud), lat = Number(e.latitud), lon = Number(e.longitud);
           if (!(alt >= (altMin || ALT_MIN)) || !(lat >= LAT_MIN) || !isFinite(lon)) { return null; }
           var s = window.netejaGruix ? netejaGruix(per[e.codi_estacio] || []) : (per[e.codi_estacio] || []);
           var u = window.gruixAra ? gruixAra(s) : s[s.length - 1];

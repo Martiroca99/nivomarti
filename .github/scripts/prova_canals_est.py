@@ -111,6 +111,8 @@ else:
     ara = dt.datetime.fromisoformat(DIA + 'T06:00:00')
     mira('el reel fet abans de la imatge de l\'est es torna a fer', automatic.val(hist, mes(DIA, 1), ara, IMG, NOVA) is False and
          automatic.val({mes(DIA, 1): hist[DIA]}, mes(DIA, 1), ara, IMG, NOVA) is False and automatic.val({mes(DIA, 1): hist[DIA]}, mes(DIA, 1), ara, IMG, None) is True)
+    text = lambda t, h=6: automatic.val({mes(DIA, 1): dict(hist[DIA], text=t)}, mes(DIA, 1), dt.datetime.fromisoformat('%sT%02d:00:00' % (DIA, h)), IMG, None)   # noqa: E731
+    mira('el reel amb una altitud impossible es torna a fer', text('Sasseuva (22.260 m), 50 cm') is False and text('Sasseuva (2.226 m), 50 cm') is True)
     mira('amb zones més noves, la imatge vella no explica com va l\'hivern', historia.prou_vist(types.SimpleNamespace(D=quatre, dia=DIA, fi=DIA)) is False)
 
 # ------------------------------------------------ rècord, targeta i piulada de la imatge
