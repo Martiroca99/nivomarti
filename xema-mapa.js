@@ -49,7 +49,7 @@
   function hora(d) { return d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
   function socrata(t, p, llarga) {   // llarga: consulta que recorre tot l'historial i pot tardar de debò
     var u = SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
-    return llarga ? fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }) : window.insisteix(u);
+    return llarga || !window.insisteix ? fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }) : window.insisteix(u);
   }
   // Un anemòmetre glaçat o colgat marca zero durant hores, i no és calma. Quatre lectures seguides (dues hores) de zero
   // exacte compten com a dada que falta. La mitjana diària oficial del Meteocat tampoc no les hi compta (108 de 118 dies
@@ -103,6 +103,7 @@
   // codi: només aquesta estació (fitxa-gruix.js)
   function carrega(dataImatge, altMin, codi) {
     var ara = Date.now(), ini24 = ara - 96 * 3600000, iniImg = iniciImatge(dataImatge);
+    if (!window.lecturesGruix) { return Promise.reject(new Error('comu.js antic')); }   // pestanya oberta mentre es publicava: cal recarregar-la
     return window.lecturesGruix(iniImg ? Math.min(ini24, iniImg) : ini24, codi).then(function (r) {
       var per = {};
       r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
@@ -150,14 +151,15 @@
           return est;
         }).filter(Boolean).sort(function (a, b) { return a.alt - b.alt; });   // les més altes, a sobre
       }).then(function (llista) {
-        // Estacions fixes sense lectures recents: busca'n la darrera lectura de gruix (si n'hi ha) per dir-ho clar
+        // Estacions fixes sense lectures recents: busca'n la darrera lectura de gruix (si n'hi ha) per dir-ho clar. Les altres no
+        // l'esperen més de 3 s: si arriba després, ja hi serà quan se'n toqui el punt
         var falten = llista.filter(function (e) { return e.senseDades && !e.darrera; });
-        return Promise.all(falten.map(function (e) {
+        return Promise.race([new Promise(function (ok) { setTimeout(ok, 3000); }), Promise.all(falten.map(function (e) {
           return socrata('nzvn-apee', { $select: 'valor_lectura, data_lectura',
             $where: "codi_estacio='" + e.codi + "' AND codi_variable='" + V_GRUIX + "'", $order: 'data_lectura DESC', $limit: 1 }, true)
-            .then(function (r) { if (r[0]) { e.darrera = { v: Math.max(0, Math.round(Number(r[0].valor_lectura))), t: dataXema(r[0].data_lectura).getTime() }; } })
+            .then(function (r) { if (r[0]) { e.darrera = { v: Math.max(0, Math.round(Number(r[0].valor_lectura))), t: dataXema(r[0].data_lectura).getTime() }; } else { e.mai = true; } })
             .catch(function () {});
-        })).then(function () { return llista; });
+        }))]).then(function () { return llista; });
       });
     });
   }
@@ -247,7 +249,7 @@
           dd.getDate() + ' ' + MESOS[dd.getMonth()] + ' · ' + hora(dd) + '</small>');
       }
       return h + '<p class="xm-peu"><span>El Meteocat no n\'ha publicat cap lectura de gruix en les últimes 12 hores' +
-        (e.darrera ? '' : ' ni abans') + '.</span> <span>Pot ser una avaria del sensor o de la transmissió.</span>' +
+        (e.mai ? ' ni abans' : '') + '.</span> <span>Pot ser una avaria del sensor o de la transmissió.</span>' +
         '<br><span>XEMA, Servei Meteorològic de Catalunya.</span></p>' +
         '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button>' + enllac(e) + '</div>';
     }

@@ -245,6 +245,8 @@
   // des d'aleshores a les estacions automàtiques de 1.400 m o més (variable 38, lectures filtrades amb netejaGruix).
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/', ALT_XEMA = 1400, LAT_XEMA = 42, LLINDAR = 5;   // només el Pirineu i el Prepirineu, com al mapa (xema-mapa.js): el Montseny queda fora
   function socrata(t, p) { return window.insisteix(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
+  // Amb un comu.js d'abans (pestanya oberta mentre es publicava) la funció no hi és: és un error com qualsevol altre, no una pàgina a mitges
+  function lectures(desde) { return window.lecturesGruix ? window.lecturesGruix(desde) : Promise.reject(new Error('comu.js antic')); }
   // Dos passos, perquè la font té estones lentes: primer el gruix d'ara i d'ahir (lectures dels últims dies) i, quan arriben les
   // d'abans, el canvi des de la imatge
   function desDe(a, reintent) {   // si la XEMA falla, es torna a provar un sol cop
@@ -253,8 +255,8 @@
     // Amb la imatge d'ahir o d'avui (o massa vella) no es diu què ha canviat des de la imatge, però sí des d'ahir (1c)
     var nomesAhir = dies < 1.5 || dies > 20;
     if (nomesAhir) { senseCanvi(); }
-    if (!nomesAhir) { window.lecturesGruix(ini.getTime()).catch(function () {}); }   // totes alhora
-    window.lecturesGruix(Date.now() - 96 * HORA).then(function (r) {
+    if (!nomesAhir) { lectures(ini.getTime()).catch(function () {}); }   // totes alhora
+    lectures(Date.now() - 96 * HORA).then(function (r) {
       var per = perEstacio(r), codis = Object.keys(per);
       if (!codis.length) { throw new Error('buit'); }
       return Promise.all([zonesMapa(), socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud, latitud, longitud', $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 })]).then(function (res) {
@@ -274,15 +276,15 @@
         pintaAhir();
         if (!nomesAhir) { desDeImatge(a, ini.getTime(), est, gj); }
       });
-    }).catch(function () {
-      if (dades.gruix || reintent) { return false; }
+    }).catch(function (e) {
+      if (dades.gruix || reintent || (e && e.message === 'sense resposta')) { return false; }   // després de 25 s insistint, ja es diu
       setTimeout(function () { desDe(a, true); }, 4000); return true;
     }).then(function (espero) {
       if (espero) { return; }   // encara es torna a provar
       espera.gruix = false;
       if (!dades.gruix) {
         dades.senseGruix = dades.gruixKo = true; pintaZones(); tessel('rd-gruix', '–', L.k.noResp, L.k.noResp); senseCanvi();
-        if (represes++ < 2) { setTimeout(function () { desDe(a, true); }, 40000); }   // com els cercles del mapa (xema-mapa.js)
+        if (represes++ < 3) { setTimeout(function () { desDe(a, true); }, reintent ? 40000 : 4000); }   // com els cercles del mapa (xema-mapa.js)
       }
       pintaAhir();
     });
@@ -296,7 +298,7 @@
     return per;
   }
   function desDeImatge(a, ini, est, gj, reintent) {
-    window.lecturesGruix(ini).then(function (r) {
+    lectures(ini).then(function (r) {
       var per = perEstacio(r), canvis = [];
       dades.seques = {};
       // Les zones de l'est, des de la seva imatge. Amb una de fa menys de 36 hores no es diu res

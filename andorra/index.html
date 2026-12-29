@@ -3625,8 +3625,9 @@ quanScripts(function () {
       if (pitjor >= 0.95) { break; }
     }
     // Si la frase hi cap just, el navegador encara la pot partir per una altra paraula (arrodoneix l'amplada de cada lletra), i no sempre
-    // fa més línies: es mira per on ha partit i, si no és per on tocava, es baixa una mica més
-    for (var n = 0; n < 5; n++) {
+    // fa més línies: es mira per on ha partit i, si no és per on tocava, es baixa una mica més. En una pantalla d'un píxel per punt cada
+    // lletra s'arrodoneix sencera i l'amplada fa salts: amb 5 passos no n'hi havia prou («… van / guanyar neu», a 320 px)
+    for (var n = 0; n < 10; n++) {
       if (n || millor[1] < 1) { b.style.fontSize = (mida * (millor[1] - n / 100)).toFixed(2) + 'px'; }
       if (tallsTitular(b) === millor[2]) { break; }
     }

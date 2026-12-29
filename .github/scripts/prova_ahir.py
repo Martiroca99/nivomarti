@@ -148,9 +148,10 @@ def rajoles(br, base, velles, penja=0):
     """La imatge fa 16 dies i la font té una estona lenta (29-12-2026: 40-60 s per a dues setmanes de gruix; la web talla als 20 s):
     aquí no contesta cap consulta de més de 5 dies. «Gruix ara», els punts del mapa i «Canvi de gruix» han de sortir igualment.
     velles=False: tampoc no contesta les de fa més de 5 dies. Hi falta el canvi, que no se sap, però no el gruix d'ara.
+    Z9, una estació fixa, no té cap lectura recent i la consulta de la darrera que va donar no contesta mai: les altres no l'han d'esperar.
     penja=n: els n primers intents de cada consulta es queden penjats, com li passa a la font de debò a estones."""
     cops, gruix, llargues, limit = {}, lectures({c: 12 for c in ESTACIONS}, dies=18), [], (ARA - dt.timedelta(5)).strftime('%Y-%m-%dT%H:%M:%S')
-    llista = [{'codi_estacio': c, 'nom_estacio': n, 'altitud': '2000', 'latitud': str(y), 'longitud': str(x)} for c, (n, y, x) in ESTACIONS.items()]
+    llista = [{'codi_estacio': c, 'nom_estacio': n, 'altitud': '2000', 'latitud': str(y), 'longitud': str(x)} for c, (n, y, x) in dict(ESTACIONS, Z9=('Cadí Nord (2.143 m)', 42.2918, 1.7152)).items()]
 
     def fora(r):
         u = urllib.parse.unquote(r.request.url)
@@ -169,6 +170,8 @@ def rajoles(br, base, velles, penja=0):
             if cops[a] <= penja:
                 return
             cos = [x for x in gruix if a <= x['data_lectura'] < b]
+        elif 'nzvn-apee' in u and "codi_estacio='Z9'" in u and 'data_lectura >=' not in u:
+            return
         elif 'nzvn-apee' in u:
             cos = []
         if cos is None:

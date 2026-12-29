@@ -629,6 +629,21 @@ def mapa_incomplet(br, B, ok):
     t = pg.text('#rd-gruix', conte='20')
     ok('20\xa0cm' in t.replace(' ', '\xa0') and not pg.text('#mapa-falten', espera=False), 'portada: quan les estacions tornen, els cercles i el gruix hi surten sols', t)
     pg.ctx.close()
+    # El servidor no contesta res, ni un error: al cap de 25 s es diu a tots dos llocs, i 4 s després «Gruix ara» ja ho torna a provar
+    pg = Pagina(br, B, 'index.html', ara)
+    pg.ctx.route('https://analisi.transparenciacatalunya.cat/**', lambda r: None)
+    pg.p.reload(wait_until='load')
+    pg.p.wait_for_function('() => window.XemaMapa && window.insisteix')
+    for _ in range(28):     # d'un en un, perquè el mapa engegui i demani les estacions al començament i no al final
+        pg.p.clock.run_for(1000)
+        pg.p.wait_for_timeout(50)
+    t, g = pg.text('#mapa-falten', conte='Meteocat'), pg.text('#rd-gruix', conte='responen')
+    ok('no responen' in t and 'no responen' in g, 'portada amb el Meteocat mut: abans de 30 s ho diuen la nota del mapa i «Gruix ara»', '%s · %s' % (t, g))
+    pg.ctx.route('https://analisi.transparenciacatalunya.cat/**', estacions_xema(ara))
+    pg.p.clock.run_for(5000)
+    t = pg.text('#rd-gruix', conte='20')
+    ok('20\xa0cm' in t.replace(' ', '\xa0'), 'portada amb el Meteocat mut: el gruix surt de seguida que torna', t)
+    pg.ctx.close()
 
 
 def teclat_mapa(br, B, ok):

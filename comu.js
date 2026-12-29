@@ -1215,36 +1215,49 @@ window.gruixAra = function (s) {
 };
 // Consulta curta (d'uns 2 s) a les dades obertes de la Generalitat; torna el JSON. Mesurat el 29-12-2026: en les estones dolentes,
 // de cada 10 consultes entre 3 i 5 tarden més de 40 s, i les altres van com sempre. El servidor només parla HTTP/1.1: el navegador hi
-// té sis connexions, i cada consulta penjada n'ocupa una fins als 20 s i fa esperar les bones. Per això, si al cap de 4 s no contesta es
-// torna a demanar, i les que es pengen es deixen anar (dues alhora com a molt, quatre intents, 25 s en total). Val la primera que
-// contesti; des d'aleshores no se'n talla cap descàrrega, per lenta que sigui la connexió.
+// té sis connexions, i cada consulta penjada n'ocupa una fins als 20 s i fa esperar les bones. Per això, si no contesta, es torna a
+// demanar al cap de 4, 9 i 15 s. La primera es deixa oberta fins al final, per si el servidor va lent però contesta, i en total n'hi
+// ha tres d'obertes com a molt. Val la primera que contesti; si no ho fa cap en 25 s, és un error.
+// La resposta que ja ha començat a arribar no es talla per lenta que sigui la connexió, però sí si passa 10 s sense portar res de nou:
+// aleshores, o si arriba malmesa, es torna a demanar un sol cop.
 // Només per a consultes curtes: una de llarga (una temporada sencera) es tallaria a mig fer.
 window.insisteix = function (url) {
-  var ESPERA = [4000, 5000, 6000], TOT = 25000;
-  return new Promise(function (ok, ko) {
-    var vius = [], n = 0, errors = 0, fet = false, seguent, fi = setTimeout(function () { acaba(null, new Error('sense resposta')); }, TOT);
-    function acaba(r, e, bo) {
-      if (fet) { return; }
-      fet = true; clearTimeout(seguent); clearTimeout(fi);
-      vius.forEach(function (c) { if (c !== bo) { c.abort(); } });
-      if (r) { ok(r.json()); } else { ko(e); }
+  var ESPERA = [4000, 5000, 6000], TOT = 25000, MUT = 10000;
+  function llegeix(r, c) {   // el cos, a mesura que arriba
+    if (!r.body || !r.body.getReader || !window.TextDecoder) { return r.json(); }
+    var lector = r.body.getReader(), d = new TextDecoder(), t = '', mut;
+    function mes() {
+      clearTimeout(mut); mut = setTimeout(function () { c.abort(); }, MUT);
+      return lector.read().then(function (x) { if (x.done) { return JSON.parse(t + d.decode()); } t += d.decode(x.value, { stream: true }); return mes(); });
     }
+    return mes().then(function (j) { clearTimeout(mut); return j; }, function (e) { clearTimeout(mut); throw e; });
+  }
+  return new Promise(function (ok, ko) {
+    var vius = [], n = 0, errors = 0, fet = false, seguent, fi;
+    function limit() { fi = setTimeout(function () { acaba(new Error('sense resposta')); }, TOT); }
+    function atura(bo) { clearTimeout(seguent); clearTimeout(fi); fi = 0; vius.forEach(function (c) { if (c !== bo) { c.abort(); } }); vius = bo ? [bo] : []; }
+    function acaba(e) { fet = true; atura(); ko(e); }
     function prova() {
       clearTimeout(seguent);
-      if (vius.length > 1) { vius.shift().abort(); }
+      if (vius.length > 2) { vius.splice(1, 1)[0].abort(); }
       var c = new AbortController(), op = { signal: c.signal };
       if (n) { op.cache = 'no-store'; }   // si no, Chrome la deixa a la cua darrere de la mateixa consulta penjada
       vius.push(c);
       if (n < ESPERA.length) { seguent = setTimeout(prova, ESPERA[n]); }
       n++;
-      window.fetch(url, op).then(function (r) { if (!r.ok) { throw new Error(r.status); } acaba(r, null, c); }).catch(function (e) {
+      window.fetch(url, op).then(function (r) {
+        if (fet || vius.indexOf(c) < 0) { return; }
+        if (!r.ok) { throw new Error(r.status); }
+        atura(c);   // ha començat a contestar: les altres ja no calen, i només es mira que no s'encalli
+        return llegeix(r, c).then(function (j) { fet = true; ok(j); });
+      }).catch(function (e) {
         var i = vius.indexOf(c);
         if (fet || i < 0) { return; }   // l'hem deixada anar nosaltres
         vius.splice(i, 1);
-        if (++errors > 1) { acaba(null, e); } else if (!vius.length) { prova(); }   // un error, un altre intent de seguida; dos, prou
+        if (++errors > 1) { acaba(e); } else if (!vius.length) { if (!fi) { limit(); } prova(); }   // un error, un altre intent de seguida; dos, prou
       });
     }
-    prova();
+    limit(); prova();
   });
 };
 // Lectures de gruix (variable 38) des de «desde» (Date o ms) fins ara, ordenades per hora: de totes les estacions o només de
