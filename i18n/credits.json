@@ -85,6 +85,16 @@
    "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
    "oficial": "produced using Copernicus data and information funded by the European Union - EU-DEM layers"
   },
+  "mdt05": {
+   "ca": "MDT05, CC BY 4.0 scne.es", "es": "MDT05, CC BY 4.0 scne.es", "en": "MDT05, CC BY 4.0 scne.es",
+   "url": "https://www.scne.es/",
+   "oficial": "Obra derivada de MDT05 … CC-BY 4.0 scne.es"
+  },
+  "rgealti": {
+   "ca": "RGE ALTI, IGN-F (Licence Ouverte 2.0)", "es": "RGE ALTI, IGN-F (Licence Ouverte 2.0)", "en": "RGE ALTI, IGN-F (Licence Ouverte 2.0)",
+   "url": "https://geoservices.ign.fr/rgealti",
+   "oficial": "Nom de la font i data de l'última actualització (Licence Ouverte / Open Licence 2.0, Etalab)"
+  },
   "mf": {
    "ca": "Météo-France (Licence Ouverte 2.0)", "es": "Météo-France (Licence Ouverte 2.0)", "en": "Météo-France (Licence Ouverte 2.0)",
    "url": "https://meteo.data.gouv.fr/",

@@ -23,9 +23,20 @@ async function altitud(lat, lon) {
   return im.data[q] * 256 + im.data[q + 1] + im.data[q + 2] / 256 - 32768;
 }
 
+// ---------- Relleu fi de fora de Catalunya (scripts/relleu_fi.py) ----------
+{ const dir = path.join(__dirname, '../../dades/relleu/fi'), I = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')).peces, noms = new Set(fs.readdirSync(dir)); let n = 0;
+  for (const z in I) { for (const y in I[z]) { I[z][y].forEach(([a, b]) => { for (let x = a; x <= b; x++) { n++; assert(noms.has(z + '_' + x + '_' + y + '.bin'), 'falta la peça ' + z + '/' + x + '/' + y); } }); } }
+  assert.strictEqual(n, noms.size - 1, 'hi ha peces fora de l\'índex');
+  // L'Aneto, el Mont Perdut, el Vignemale, el Comapedrosa i el Canigó hi són, i amb la seva altitud (la mitjana de quadres de 110 m queda per sota del cim)
+  [['Aneto', 42.6312, 0.6567, 3404], ['Mont Perdut', 42.6759, 0.0346, 3355], ['Vignemale', 42.7738, -0.1472, 3298], ['Comapedrosa', 42.5918, 1.4437, 2942], ['Canigó', 42.519, 2.4566, 2784]].forEach(([nom, lat, lon, alt]) => {
+    const X = tx(lon) * 2, Y = ty(lat) * 2, b = fs.readFileSync(path.join(dir, '13_' + Math.floor(X) + '_' + Math.floor(Y) + '.bin')), pas = b.readFloatLE(0), h = b.readInt16LE(4 + 2 * (Math.floor((Y % 1) * 32) * 32 + Math.floor((X % 1) * 32)));
+    assert(pas >= 0.25 && pas <= 1 && b.toString('latin1', 2052, 2056) === 'RIFF', nom + ': fitxer mal format'); assert(h < alt && h > alt - 150, nom + ': ' + h + ' m'); });
+  // A l'oest del meridià 0 i al nord de 42,9°, l'ICGC respon amb errors i amb quatre es deixava de demanar a tot arreu
+  const t3 = llegeix('neu3d-tesseles.js'); assert(/const NORD_FI = 3012 \/ 8192;/.test(t3) && /X < 2 \*\* \(zf - 1\) \|\| Y \/ 2 \*\* zf < NORD_FI \? null : relleuFi/.test(t3)); }
+
 // ---------- Interns de MapLibre: resolució, reintents i memòria ----------
 { const lib = llegeix('vendor/maplibre/maplibre-gl.mjs'), n3 = llegeix('neu3d.js');
-  ['_overridePixelRatio', '_resizeInternal(', '_reloadTile(', '_inViewTiles', 'rttObjects', '_maxTileCacheSize', 'webglcontextrestored', 'calculateAnchoredCameraOptions'].forEach((x) =>
+  ['_overridePixelRatio', '_resizeInternal(', '_reloadTile(', '_inViewTiles', 'rttObjects', '_maxTileCacheSize', 'webglcontextrestored', 'calculateAnchoredCameraOptions', '_renderableTilesKeys', 'getTerrainCoords(e,t)', 'this.imageAtlas.uploaded=!0', 'usedForTerrain'].forEach((x) =>
     assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaResolucio, refesErrades i recuperant a neu3d.js'));
   assert(!/mapa\.setPixelRatio\(/.test(n3), 'setPixelRatio atura la càmera: tallava el gest a mig arrossegar (posaResolucio)');
   assert(/addProtocol\('neu', tesselaNeuAra\)/.test(n3), 'la neu que arriba tard ha de ser de la data del rètol'); }
@@ -366,6 +377,9 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
       f.x.posaNivell(1); f.x.posaRitme(12); assert.deepStrictEqual(quadres(12), [12, 12, 12]); assert.strictEqual(f.x.ritme.pausa, 150);
       f.x.posaRitme(30); assert.deepStrictEqual(quadres(12), [12, 6, 6]); f.x.posaRitme(60); assert.deepStrictEqual(quadres(12), [12, 4, 4]); assert.strictEqual(f.x.ritme.pausa, 480);
       assert.strictEqual(mapa.style.tileManagers.neu.projectedCamera, 1); mou = false; assert.deepStrictEqual(quadres(12), [12, 12, 12]); mou = true; f.x.posaRitme(12);
+      // MapLibre demana dos cops per fotograma el mateix càlcul del relleu: només es fa un, i si canvia res es torna a fer
+      { const g = font('dem2'); let n = 0; g.update = () => { n++; }; g.usedForTerrain = true; mapa.style.tileManagers = { dem: g }; f.x.espaiaFonts();
+        const cam = {}, ter = {}; g.update(cam, 1, ter); g.update(cam, 1, ter); assert.strictEqual(n, 1); g.update(cam, 1, {}); assert.strictEqual(n, 2); f.x.ritme.quadre++; g.update(cam, 1, ter); assert.strictEqual(n, 3); }
       // Un ordinador sense targeta gràfica comença amb la versió lleugera; els altres, no
       const gl = (nom) => ({ getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }), getParameter: () => nom });
       ['ANGLE (Intel, Intel(R) UHD Graphics (0x9BC4) Direct3D11)', 'ANGLE (NVIDIA, NVIDIA T1000)', 'Apple GPU', 'Adreno (TM) 619', 'Mali-G57'].forEach((n) => { f.x.senseGrafica(gl(n)); assert.strictEqual(f.x.fluid.nivell, 1, n); });
