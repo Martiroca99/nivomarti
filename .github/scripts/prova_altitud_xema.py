@@ -52,7 +52,7 @@ def main():
     sense = []
     for f in noms:
         t = (ARREL / f).read_text(encoding='utf-8')
-        if 'yqwd-vj5e' in t and 'altitud' in t and f != 'scripts/altitud_xema.py' and not re.search(r'altXema\(|corregeix\(', t):
+        if 'yqwd-vj5e' in t and re.search(r'\.altitud\b|\[.altitud.\]', t) and f != 'scripts/altitud_xema.py' and not re.search(r'altXema\(|corregeix\(', t):
             sense.append(f)
     assert not sense, 'llegeixen l\'altitud del catàleg sense altXema() ni corregeix(): %s' % ', '.join(sense)
 
