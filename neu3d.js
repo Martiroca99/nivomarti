@@ -183,16 +183,33 @@ const capes = {};   // clau -> { parts: [{url, limits}], suau }
 const NUCLIS = navigator.hardwareConcurrency || 4, N_TREB = NUCLIS <= 2 ? 1 : MOBIL || NUCLIS < 6 ? 2 : 3;
 let alaVegada = 24;   // peces en marxa per treballador; la resta fa cua aquí. Mentre s'obre, gairebé totes: esperen la xarxa. Després, 8: en moure't, el que ja no es veu no ha de fer nosa
 const pendents = new Map();
-const provisionals = new Set();   // peces de relleu (z/x/y, o g/z/x/y les grans) fetes sense tot el que calia, perquè ha fallat una baixada: es tornen a demanar (refesErrades)
 let idTessela = 0;
 // Gra de l'ortofoto sobre la neu. Mentre el mapa s'obre no se n'espera: la neu surt llisa. Després, el porta de bon principi si la foto arriba en ESPERA_GRA ms,
 // i si no la peça es torna a demanar quan el mapa és quiet, i llavors s'espera que hi sigui (posaGra)
 const ESPERA_GRA = 150, gra = { peces: new Set(), cops: new Map(), refent: new Map(), obert: false, tic: 0 };   // peces: les adreces de les que encara no en tenen
+// Arriba la resposta d'un treballador
+function rep(p, r) {
+  const neu = p.tessela && p.url.startsWith('neu:');
+  if (neu) { if (r.faltaGra) { gra.peces.add(p.url); demanaGra(); } else { gra.peces.delete(p.url); } }
+  if (r.faltaNeu || (r.error && neu)) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith(compara ? 'neu://cmp-' : 'neu://' + E.clau + '/')) { avisNeu(); } }
+  if (r.faltaRelleu || (r.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); }
+  if (r.error) { p.ko(new Error(r.error)); } else { p.ok(r.perfil || { data: r.bm, falta: r.faltaRelleu }); }
+}
+// Les que ja es feien quan s'han deixat de veure, per si tornen: en obrir-se el mapa la càmera puja fins al terreny, i una de cada tres sortia, tornava a entrar i
+// es calculava dues vegades
+const orfes = new Map(), MAX_ORFES = MOBIL ? 12 : 40;
+function llenca(p, r) { if (orfes.get(p.url) === p) { orfes.delete(p.url); } if (r && r.bm && r.bm.close) { r.bm.close(); } }
+function deixaOrfe(q) { orfes.set(q.url, q); if (orfes.size > MAX_ORFES) { const v = orfes.values().next().value; llenca(v, v.resposta); } }
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: null, cua: [], marxa: 0, viu: false, intents: 0, espera: 0 };
-  const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
-  const llegeix = (e) => { T.viu = true; const deRelleu = /^dem:\/\/(.+)/.exec((pendents.get(e.data.id) || {}).url); if (deRelleu) { provisionals[e.data.faltaRelleu ? 'add' : 'delete'](deRelleu[1]); }
-    acaba(e.data.id, (p) => { if (p.tessela && p.url.startsWith('neu:')) { if (e.data.faltaGra) { gra.peces.add(p.url); demanaGra(); } else { gra.peces.delete(p.url); } } if (e.data.faltaNeu || (e.data.error && p.tessela && p.url.startsWith('neu:'))) { incompletes.add(p.url.split('/')[2]); if (p.url.startsWith(compara ? 'neu://cmp-' : 'neu://' + E.clau + '/')) { avisNeu(); } } if (e.data.faltaRelleu || (e.data.error && p.tessela && p.url.startsWith('dem:'))) { avisRelleu(); } if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } }); };
+  const T = { w: null, cua: [], marxa: 0, pes: 0, viu: false, intents: 0, espera: 0 };   // pes: la feina que té pendent
+  const llegeix = (e) => {
+    const r = e.data, p = pendents.get(r.id); T.viu = true; pendents.delete(r.id);
+    if (p) {
+      if (p.tessela) { T.marxa--; T.pes -= p.pes; }
+      if (!p.anullada) { rep(p, r); } else if (r.error || orfes.get(p.url) !== p) { llenca(p, r); } else { p.resposta = r; }
+    }
+    seguent(T);
+  };
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
@@ -219,7 +236,7 @@ function seguent(T) {
   while (T.marxa < alaVegada && T.cua.length) {
     let j = 0; for (let i = 1, m = tornDe(T.cua[0]); i < T.cua.length && m; i++) { const v = tornDe(T.cua[i]); if (v < m) { m = v; j = i; } }
     const q = T.cua.splice(j, 1)[0];
-    q.T = T; q.missatge = { tipus: 'tessel·la', id: q.id, url: q.url, espera: q.gra ? 0 : gra.obert ? ESPERA_GRA : -1 };
+    q.missatge = { tipus: 'tessel·la', id: q.id, url: q.url, cru: q.cru, espera: q.gra ? 0 : gra.obert ? ESPERA_GRA : -1 };
     T.marxa++; pendents.set(q.id, q); T.w.postMessage(q.missatge);
   }
 }
@@ -243,7 +260,7 @@ function neuSencera() {   // amb el mapa quiet i tot carregat
 const adrecaNeu = (g, c) => String((g._source.tiles || [])[0]).replace('{z}/{x}/{y}', c.z + '/' + c.x + '/' + c.y);
 function senseGra() {
   const l = [];
-  Object.values(mapa.style.tileManagers).forEach((g) => { if (g._source && String((g._source.tiles || [])[0]).startsWith('neu://')) { g._inViewTiles.getAllTiles().forEach((t) => { const u = adrecaNeu(g, t.tileID.canonical); if (t.state === 'loaded' && gra.peces.has(u)) { l.push([g, t, u]); } }); } });
+  Object.values(mapa.style.tileManagers).forEach((g) => { if (g._source && String((g._source.tiles || [])[0]).startsWith('neu://')) { g._inViewTiles.getAllTiles().forEach((t) => { const u = adrecaNeu(g, t.tileID.canonical); if (t.state === 'loaded' && !t.refent && gra.peces.has(u)) { l.push([g, t, u]); } }); } });
   return l;
 }
 // Tan bon punt el mapa és obert i quiet, sense esperar que hagi arribat tot: esperant-ho, a la primera vista la neu es veia sis segons llisa i arrodonida.
@@ -255,24 +272,35 @@ function posaGra() {
 }
 const demanaGra = () => { if (!gra.tic) { gra.tic = setTimeout(posaGra, 50); } };
 const refentGra = (u) => { const t0 = gra.refent.get(u); gra.refent.delete(u); return t0 != null && performance.now() - t0 < 20000; };   // si no, és una peça que s'havia descarregat: no ha d'esperar res
-// La neu i el relleu d'un mateix lloc, sempre al mateix treballador (la neu aprofita el relleu ja calculat). Les vistes de
-// lluny, totes al primer: necessiten les imatges senceres de totes les peces i només cal tenir-les un cop a la memòria
+// La neu i el relleu d'un mateix lloc, al mateix treballador, que aprofita el relleu ja calculat, mentre no en tingui força més de pendent que els altres:
+// repartits només pel lloc, un treballava el doble que un altre i la pantalla no era sencera fins que acabava. Les vistes de lluny, totes al primer:
+// necessiten les imatges senceres de totes les peces i només cal tenir-les un cop a la memòria
+const MARGE = 4, llocs = new Map();   // llocs: peça de zoom 13 (o 12) -> els treballadors que ja en tenen el relleu
+const pesDe = (q) => (q.gra ? 3 : q.url.startsWith('dem:') ? 2 : 1);
+const menysPle = (l) => l.reduce((a, b) => (b.pes < a.pes ? b : a));
 function treballadorDe(url) {
   const m = /\/(\d+)\/(\d+)\/(\d+)$/.exec(url), z = Number(m[1]);
   if (z < 12) { return treballadors[0]; }
-  const k = Math.max(0, z - 13);
-  return treballadors[((Number(m[2]) >> k) + (Number(m[3]) >> k)) % N_TREB];
+  const k = Math.max(0, z - 13), lloc = Math.min(z, 13) + '/' + (Number(m[2]) >> k) + '/' + (Number(m[3]) >> k), T = menysPle(treballadors), seus = llocs.get(lloc);
+  if (seus) { const S = menysPle(seus); if (S.pes <= T.pes + MARGE) { return S; } seus.push(T); return T; }
+  if (llocs.size > 4000) { llocs.clear(); }
+  llocs.set(lloc, [T]); return T;
 }
 function demanaTessela(params, abort) {
   return new Promise((ok, ko) => {
-    const T = treballadorDe(params.url), q = { id: ++idTessela, url: params.url, ok, ko, tessela: true, gra: refentGra(params.url) };
-    if (q.gra || q.url.startsWith('fina:')) { q.lluny = llunyDe(q.url); }
+    const ambGra = refentGra(params.url); let q = orfes.get(params.url);
+    if (q && (q.gra || !ambGra)) {
+      orfes.delete(q.url); Object.assign(q, { ok, ko, anullada: false }); if (q.resposta) { rep(q, q.resposta); return; }
+    } else {
+      const T = treballadorDe(params.url); q = { id: ++idTessela, url: params.url, cru: params.cru, ok, ko, tessela: true, gra: ambGra };
+      if (q.gra || q.url.startsWith('fina:')) { q.lluny = llunyDe(q.url); }
+      q.pes = pesDe(q); T.pes += q.pes; q.T = T; T.cua.push(q); seguent(T);
+    }
     abort.signal.addEventListener('abort', () => {
-      // La que encara fa cua ja no es calcula; la que ja està en marxa s'acaba, però ningú no l'espera
-      const i = T.cua.indexOf(q); if (i >= 0) { T.cua.splice(i, 1); } else if (!pendents.has(q.id)) { return; }
+      // La que encara fa cua ja no es calcula; la que ja està en marxa s'acaba, i es guarda un moment
+      const T = q.T, i = T.cua.indexOf(q); if (i >= 0) { T.cua.splice(i, 1); T.pes -= q.pes; } else if (!pendents.has(q.id)) { return; } else { deixaOrfe(q); }
       q.anullada = true; ko(new DOMException('Aborted', 'AbortError'));
     });
-    T.cua.push(q); seguent(T);
   });
 }
 const demanaPerfil = (punts, clau) => new Promise((ok, ko) => { const id = ++idTessela, T = treballadors[0], missatge = { tipus: 'perfil', id, punts, clau }; pendents.set(id, { ok, ko, T, missatge }); T.w.postMessage(missatge); });
@@ -293,8 +321,90 @@ async function tesselaNeuAra(params, abort) {
 // servidor ja les limita el navegador, i les peces calculades, els treballadors (alaVegada)
 ml.setMaxParallelImageRequests(64);
 ml.addProtocol('neu', tesselaNeuAra);
-ml.addProtocol('dem', demanaTessela);
 ml.addProtocol('fina', demanaTessela);
+// Amb 64, encara: mentre el mapa es mou MapLibre només en deixa passar vuit alhora, i el relleu i la neu, que no surten de cap servidor seu, s'esperaven
+// darrere de la foto fins que paraves. Aquestes dues es demanen als treballadors directament
+async function carregaPeca(p, demana, posa) {
+  if (p.abortController) { p.abortController.abort(); }   // la d'abans encara era en marxa (un altre dia, una altra hora): la bona és aquesta
+  const control = p.abortController = new AbortController(), vigent = () => p.abortController === control;
+  try {
+    const d = await demana(control);
+    if (p.aborted) { p.state = 'unloaded'; return undefined; }
+    if (!vigent()) { return { unmodified: true }; }
+    delete p.abortController; posa(d); p.state = 'loaded'; return undefined;
+  } catch (e) {
+    if (p.aborted) { p.state = 'unloaded'; return undefined; }
+    if (!vigent()) { return { unmodified: true }; }
+    delete p.abortController; p.state = 'errored'; throw e;
+  }
+}
+const FontImatge = ml.RasterTileSource.prototype, carregaImatge = FontImatge.loadTile, treuImatge = FontImatge.unloadTile;
+FontImatge.loadTile = function (p) {
+  const buida = this.map.terrain && this.map.terrain._emptyDemTexture;   // la classe de textures de MapLibre no s'exporta: surt d'aquesta, que sempre hi és
+  if (!buida || !String((this.tiles || [])[0]).startsWith('neu:')) { return carregaImatge.call(this, p); }
+  const c = p.tileID.canonical, opcions = { useMipmap: true, premultiply: this._premultiplyAlpha }, refent = p.state === 'reloading' && p.texture;
+  const fet = carregaPeca(p, (control) => tesselaNeuAra({ url: this.tiles[0].replace('{z}/{x}/{y}', c.z + '/' + c.x + '/' + c.y) }, control), ({ data }) => {
+    const pintor = this.map.painter, gl = pintor.context.gl;
+    p.texture = p.texture || pintor.getTileTexture(data.width);
+    if (p.texture) { p.texture.update(data, opcions); } else { p.texture = new buida.constructor(pintor.context, data, gl.RGBA, opcions); p.texture.bind(gl.LINEAR, gl.CLAMP_TO_EDGE, gl.LINEAR_MIPMAP_NEAREST); }
+    data.close();
+  });
+  // Mentre se li posa el gra, la peça continua sent bona: si et mous, es guarda com està i no s'ha de tornar a fer sencera
+  if (!refent) { return fet; }
+  p.state = 'loaded'; p.refent = true;
+  return fet.then((x) => { p.refent = false; return x; }, () => { p.refent = false; p.state = 'loaded'; return { unmodified: true }; });   // si falla, es queda llisa
+};
+FontImatge.unloadTile = function (p) { if (p.abortController) { p.abortController.abort(); delete p.abortController; } return treuImatge.call(this, p); };
+// Les altituds d'una peça, com el DEMData de MapLibre: en tres bytes, amb dos píxels dels veïns a cada costat
+class Altituds {
+  constructor({ cru, dim, min, max }) { Object.assign(this, { data: cru, bytes: new Uint8Array(cru.buffer), dim, stride: dim + 4, min, max }); }
+  alt(k) { const b = this.bytes; return b[k] * 256 + b[k + 1] + b[k + 2] / 256 - 32768; }
+  get(x, y) { return this.alt(((y + 2) * this.stride + x + 2) * 4); }
+  sampleBilinear(x, y) {
+    const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, S = this.stride * 4, k = (b + 2) * S + (a + 2) * 4;
+    return (this.alt(k) * (1 - u) + this.alt(k + 4) * u) * (1 - v) + (this.alt(k + S) * (1 - u) + this.alt(k + S + 4) * u) * v;
+  }
+  getUnpackVector() { return [256, 1, 1 / 256, 32768]; }
+  getPixels() { return { width: this.stride, height: this.stride, data: this.bytes }; }
+  backfillBorder(vei, dx, dy) {
+    const T = this.dim, S = this.stride, d = this.data, v = vei.data; if (vei.dim !== T) { return; }
+    const [x0, w] = dx < 0 ? [-2, 2] : dx > 0 ? [T, 2] : [0, T], [y0, h] = dy < 0 ? [-2, 2] : dy > 0 ? [T, 2] : [0, T];
+    for (let j = y0; j < y0 + h; j++) { const o = (j + 2) * S + x0 + 2, p = (j - dy * T + 2) * S + x0 - dx * T + 2; for (let i = 0; i < w; i++) { d[o + i] = v[p + i]; } }
+  }
+}
+// I el relleu, un sol cop: el terreny (dem) i l'ombrejat (demo) són dues fonts amb les mateixes peces, i cada cop que una capa de l'ombrejat s'amagava o tornava
+// a sortir MapLibre les hi feia demanar totes: en obrir el mapa, cada peça es calculava quatre vegades
+const relleus = new Map();   // les que s'estan fent: { p, n: quants l'esperen, control }
+function demanaRelleu(nom, control) {
+  let r = relleus.get(nom);
+  if (!r) {
+    r = { n: 0, control: new AbortController() }; relleus.set(nom, r);
+    const treu = () => { if (relleus.get(nom) === r) { relleus.delete(nom); } };
+    r.p = demanaTessela({ url: 'dem://' + nom, cru: true }, r.control).then(({ data, falta }) => Object.assign(new Altituds(data), { provisional: !!falta }));   // provisional: ha fallat una baixada i s'ha de tornar a demanar (refesErrades)
+    r.p.then(treu, treu);
+  }
+  r.n++;
+  return new Promise((ok, ko) => {
+    control.signal.addEventListener('abort', () => { if (--r.n < 1) { if (relleus.get(nom) === r) { relleus.delete(nom); } r.control.abort(); } ko(new DOMException('Aborted', 'AbortError')); });
+    r.p.then(ok, ko);
+  });
+}
+function veines(t) {   // les vuit del voltant, per copiar-ne la vora (tile_manager_raster_dem.ts)
+  const { z, x, y } = t.canonical, n = 2 ** z, v = {};
+  for (let j = Math.max(0, y - 1); j <= Math.min(n - 1, y + 1); j++) { for (let i = x - 1; i <= x + 1; i++) { if (i !== x || j !== y) { v[new t.constructor(t.overscaledZ, t.wrap + Math.floor(i / n), z, (i + n) % n, j).key] = { backfilled: false }; } } }
+  return v;
+}
+ml.RasterDEMTileSource.prototype.loadTile = async function (p) {
+  if (p.abortController) { return { unmodified: true }; }   // ja és en camí, i el relleu no canvia
+  if (p.state === 'reloading' && p.dem && !p.dem.provisional) { p.state = 'loaded'; return { unmodified: true }; }
+  const c = p.tileID.canonical, posa = (d) => { p.dem = d; p.needsHillshadePrepare = p.needsTerrainPrepare = p.needsColorReliefPrepare = true; };
+  p.neighboringTiles = veines(p.tileID);
+  for (const g of Object.values(this.map.style.tileManagers)) {   // ja la té l'altra font
+    const q = g._source !== this && g._source.type === 'raster-dem' && (g._inViewTiles.getTileById(p.tileID.key) || g._outOfViewCache.getByKey(p.tileID.key));
+    if (q && q.dem && !q.dem.provisional) { posa(q.dem); p.state = 'loaded'; return undefined; }
+  }
+  return carregaPeca(p, (control) => demanaRelleu(this.tiles[0].slice('dem://'.length).replace('{z}/{x}/{y}', c.z + '/' + c.x + '/' + c.y), control), posa);
+};
 // Foto de fons pròpia de fora de Catalunya (scripts/fons_regions.py), la mateixa que al mapa de la portada: tapa els graons
 // quadrats on s'acaba l'ortofoto de l'ICGC. Només es demanen les rajoles que hi ha (llista.json); on no n'hi ha, transparent.
 // Té 14 m per píxel: de prop, el detall el posa la capa «foto-fina», feta al treballador amb una ortofoto oficial i els colors d'aquesta foto. Abans
@@ -1033,10 +1143,10 @@ function vigilaFluidesa() {
 // a trossos. Es tornen a demanar només les que han fallat, 24 alhora i cada cop més espaiades si el servidor continua sense respondre;
 // quan torna la connexió, de seguida. La neu té els seus propis reintents (avisNeu)
 const ESPERES_PECES = [3, 10, 30, 90], ORDRE_PECES = ['dem', 'demo', 'orto-prop', 'foto-entorn', 'foto-regions', 'foto-andorra', 'orto', 'topo', 'foto-fina', 'orto-hd'], refer = { temps: 0, cops: 0, torn: 0 };
-const errada = (id, peca) => { const c = peca.tileID.canonical; return peca.state === 'errored' || (/^demo?$/.test(id) && provisionals.has((RELLEU_GRAN ? 'g/' : '') + c.z + '/' + c.x + '/' + c.y)); };
+const errada = (peca) => peca.state === 'errored' || !!(peca.dem && peca.dem.provisional);
 function errades() {
   const l = [], ordre = (id) => (ORDRE_PECES.indexOf(id) + ORDRE_PECES.length + 1) % (ORDRE_PECES.length + 1);   // les que no hi són, al final
-  Object.entries((mapa && mapa.style && mapa.style.tileManagers) || {}).forEach(([id, g]) => { if (g._inViewTiles) { g._inViewTiles.getAllTiles().forEach((peca) => { if (errada(id, peca)) { l.push({ id, g, peca, o: ordre(id) }); } }); } });
+  Object.entries((mapa && mapa.style && mapa.style.tileManagers) || {}).forEach(([id, g]) => { if (g._inViewTiles) { g._inViewTiles.getAllTiles().forEach((peca) => { if (errada(peca)) { l.push({ id, g, peca, o: ordre(id) }); } }); } });
   return l.sort((a, b) => a.o - b.o);
 }
 function refesErrades() {
@@ -1048,7 +1158,7 @@ function refesErrades() {
     if (!document.hidden && navigator.onLine !== false) {
       // Una cua de 24: una peça que triga no atura les altres. Si les 24 primeres fallen, el tall continua i es deixa per més tard
       let be = 0, mal = 0;
-      const una = (x) => Promise.race([x.g._reloadTile(x.peca.tileID.key, x.peca.state === 'errored' ? 'loading' : 'expired').then(() => !errada(x.id, x.peca), () => false), new Promise((ok) => setTimeout(ok, 12000, false))]);
+      const una = (x) => Promise.race([x.g._reloadTile(x.peca.tileID.key, x.peca.state === 'errored' ? 'loading' : 'expired').then(() => !errada(x.peca), () => false), new Promise((ok) => setTimeout(ok, 12000, false))]);
       const fila = async () => { while (torn === refer.torn && l.length && (be || mal < 24)) { if (await una(l.shift())) { be++; } else { mal++; } } };
       await Promise.all(Array.from({ length: 24 }, fila));
       if (torn !== refer.torn) { return; }   // ha tornat la connexió i ja n'hi ha una altra en marxa
@@ -1584,7 +1694,8 @@ function triaData(d) {
   E.clau = clau; E.setmanal = d.setmanal ? clau : null; oblidaNeu();
   // Les tres últimes dates es guarden, per anar i tornar de pressa; les altres es deixen anar (uns 9 MB cadascuna i a cada treballador)
   datesMirades = datesMirades.filter((c) => c !== clau).concat(clau); while (datesMirades.length > 3) { oblida(datesMirades.shift()); }
-  if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); revisaPosant(); }
+  const f = mapa && mapa.getSource('neu');
+  if (f) { if (f.serialize().tiles[0] !== urlNeu(clau)) { f.setTiles([urlNeu(clau)]); } revisaPosant(); }   // en obrir el mapa ja hi és: tornar-la a posar feia calcular dos cops tota la neu
   if (d.ara) { rotulAra(); revisaRotul(); } else {
     $('n3-data').innerHTML = '<b translate="no">' + dataAny(d.d) + '</b><span class="n3-data-r">' + (d.setmanal ? 'mapa setmanal de dies clars (~150\u00a0m)' : 'Sentinel-2 (~70\u00a0m)') + '</span>' + noVist(d); $('n3-data-mes').hidden = true;
   }

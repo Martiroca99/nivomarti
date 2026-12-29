@@ -3,7 +3,7 @@
 //   dem://z/x/y          relleu Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, codificació
 //                        Terrarium; on no n'hi ha, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, orto, idxRel, cau} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url, espera} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
+// Missatges: {tipus:'config', base, dem, orto, idxRel, cau} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url, espera, cru} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
@@ -148,6 +148,10 @@ function campsLlum(H, W, res, SOL, ox, oy, s) {
   }
   return { L, A, F, C, S, s };
 }
+// Cada peça de neu necessitava uns 15 MB de taules que es llençaven de seguida, i netejar-les era una part de la feina. Ara passen d'una peça a l'altra
+const taules = new Map();
+function camp(n, zeros) { const l = taules.get(n), a = l && l.pop(); if (!a) { return new Float32Array(n); } return zeros ? a.fill(0) : a; }
+function deixa(...l) { l.forEach((a) => { if (!a) { return; } const t = taules.get(a.length); if (!t) { taules.set(a.length, [a]); } else if (t.length < 24 && !t.includes(a)) { t.push(a); } }); }
 const rampa = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));
 const midaPx = (z, y, T) => 40075016.686 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / 2 ** z)))) / 2 ** z / T;   // m per píxel d'una tessel·la
 // Llum sobre la neu amb el relleu propi (30 m), per a la tessel·la z/x/y. V: quanta part del sol hi arriba (ombra de les muntanyes)
@@ -249,17 +253,10 @@ function classesPeca(u) {
 // amb tisores. El contorn, que és el centre d'aquesta franja, no es mou
 const VORA_NEU = 10;
 async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
-  const cob = new Float32Array(T * T), fneu = new Float32Array(T * T);
-  let res = false, aug = 1, falta = false;
+  const cob = camp(T * T, true), fneu = camp(T * T);   // fneu només es llegeix on cob > 0
+  let res = false, falta = false, algun = false, gruix = false, primera = true;   // gruix: hi ha prou neu en algun punt perquè calgui la llum fina i el gra
   // Les peces de les altres regions i les del Pirineu català comparteixen tessel·la: cadascuna només té dades al seu costat del límit, i
   // la que hi és buida no ha d'esborrar la neu de l'altra
-  // Cada peça té la seva mida de píxel: la vora (al 50 %, d'un píxel de la tessel·la) es talla abans d'ajuntar-les
-  const tou = Math.max(1, VORA_NEU / mpx), talla = (v) => Math.max(0, Math.min(1, (v - 0.5) * aug / tou + 0.5));
-  const suma = (q, s, fn) => {
-    s = talla(s); fn = Math.max(0, Math.min(1, (fn - 0.5) * aug / tou / 2 + 0.5));   // entre neu i clapes, més ampla: no és una vora del terreny
-    if (s > cob[q]) { fneu[q] = fn; }
-    cob[q] = Math.min(1, cob[q] + s);
-  };
   for (const p of capa.parts) {
     const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
     if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
@@ -267,64 +264,73 @@ async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
     const W = im.W, H = im.H;
     const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
     const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
-    aug = Math.max(1, T / (sx1 - sx));
+    // Cada peça té la seva mida de píxel: la vora (al 50 %) es talla abans d'ajuntar-les. VS i VF, com de dret és el tall de la neu i el de neu i clapes,
+    // que és més ample: no és una vora del terreny
+    const aug = Math.max(1, T / (sx1 - sx)), tou = Math.max(1, VORA_NEU / mpx), VS = aug / tou, VF = VS / 2, F0 = Math.max(0, 0.5 - 0.5 * VF), F1 = Math.min(1, 0.5 + 0.5 * VF);
     const x0 = Math.max(0, Math.floor(Math.min(sx, sx1)) - 2), x1 = Math.min(W, Math.ceil(Math.max(sx, sx1)) + 2);
     const y0 = Math.max(0, Math.floor(sy) - 2), y1 = Math.min(H, Math.ceil(sy1) + 2);
     const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) { continue; }
-    const K = new Uint8Array(w * h); let algun = false;
+    res = true;
+    const K = new Uint8Array(w * h), KA = new Uint8Array(w * h), KN = new Uint8Array(w * h); let hi = 0;   // KA: hi ha neu o clapes · KN: hi ha neu
     for (let j = 0; j < h; j++) { K.set(im.K.subarray((y0 + j) * W + x0, (y0 + j) * W + x1), j * w); }
-    for (let q = 0; q < K.length && !algun; q++) { algun = K[q] !== 0; }
-    if (!algun) { res = true; continue; }
+    for (let q = 0; q < K.length; q++) { const c = K[q]; hi |= c; KA[q] = c ? 1 : 0; KN[q] = c >> 1; }
+    if (!hi) { continue; }
     // U = classe del bloc de 4 × 4 que comença a cada píxel si és tot igual (255 si no): camí ràpid lluny de les vores
-    const U = new Uint8Array(w * h).fill(255);
-    for (let b = 0; b + 3 < h; b++) {
-      for (let a = 0; a + 3 < w; a++) {
-        const c0 = K[b * w + a]; let ig = true;
-        for (let r = 0; r < 4 && ig; r++) { const o = (b + r) * w + a; ig = K[o] === c0 && K[o + 1] === c0 && K[o + 2] === c0 && K[o + 3] === c0; }
-        if (ig) { U[b * w + a] = c0; }
-      }
-    }
-    // Per a cada columna i fila de la tessel·la: els 4 píxels veïns i els seus pesos (la quadrícula és separable)
-    const CI = new Int32Array(T * 4), CW = new Float32Array(T * 4), dins = new Uint8Array(T), AX = new Uint8Array(T), DX = new Float32Array(T);
+    const U = new Uint8Array(w * h).fill(255), FI = new Uint8Array(w * h).fill(255);
+    for (let b = 0; b < h; b++) { for (let a = 0, o = b * w; a + 3 < w; a++, o++) { const c = K[o]; if (K[o + 1] === c && K[o + 2] === c && K[o + 3] === c) { FI[o] = c; } } }
+    for (let o = 0, n = (h - 3) * w; o < n; o++) { const c = FI[o]; if (c !== 255 && FI[o + w] === c && FI[o + 2 * w] === c && FI[o + 3 * w] === c) { U[o] = c; } }
+    // Per a cada columna i fila de la tessel·la: els 4 píxels veïns i els seus pesos (la quadrícula és separable). Les columnes que miren els
+    // mateixos quatre píxels van juntes (trams): de prop són desenes de píxels seguits
+    const CI = new Int32Array(T * 4), CW = new Float32Array(T * 4), AX = new Uint8Array(T), DX = new Float32Array(T), trams = [];
     for (let i = 0; i < T; i++) {
-      const u = sx + (i + 0.5) / T * (sx1 - sx); dins[i] = u >= 0 && u < W ? 1 : 0;
+      const u = sx + (i + 0.5) / T * (sx1 - sx), dins = u >= 0 && u < W;
       const g = u - 0.5, g0 = Math.floor(g), fx = g - g0, pw = pesosCR(fx);
       AX[i] = fx >= 0.5 ? 2 : 1; DX[i] = fx >= 0.5 ? 1 - fx : fx;
       for (let k = 0; k < 4; k++) { CI[i * 4 + k] = Math.min(w - 1, Math.max(0, g0 - 1 + k - x0)); CW[i * 4 + k] = pw[k]; }
+      if (!dins) { continue; }
+      const t = trams[trams.length - 1];
+      if (t && t[1] === i && t[2] === g0) { t[1] = i + 1; } else { trams.push([i, i + 1, g0]); }
     }
+    const R2 = (0.38 + 0.5 / VS) ** 2, SA = new Float64Array(w), SN = new Float64Array(w);
     for (let j = 0; j < T; j++) {
       const v = sy + (j + 0.5) / T * (sy1 - sy); if (v < 0 || v >= H) { continue; }
-      const g = v - 0.5, g0 = Math.floor(g), fyy = g - g0, pw = pesosCR(fyy), RI = [], by = fyy >= 0.5 ? 2 : 1, dy = fyy >= 0.5 ? 1 - fyy : fyy;
-      for (let k = 0; k < 4; k++) { RI.push(Math.min(h - 1, Math.max(0, g0 - 1 + k - y0)) * w); }
-      const filaBloc = RI[3] - RI[0] === 3 * w;
-      for (let i = 0; i < T; i++) {
-        if (!dins[i]) { continue; }
-        if (filaBloc && CI[i * 4 + 3] - CI[i * 4] === 3) {
-          const ub = U[RI[0] + CI[i * 4]];
-          if (ub !== 255) { if (ub) { suma(j * T + i, 1, ub === 1 ? 0 : 1); } continue; }
-        }
-        let s = 0, n = 0, tot = 0;
-        for (let b = 0; b < 4; b++) {
-          const ro = RI[b], wy = pw[b];
-          for (let a = 0; a < 4; a++) {
-            const kk = K[ro + CI[i * 4 + a]];
-            if (kk) { const wt = wy * CW[i * 4 + a]; tot++; s += wt; if (kk === 2) { n += wt; } }
+      const g = v - 0.5, g0 = Math.floor(g), fyy = g - g0, [p0, p1, p2, p3] = pesosCR(fyy), dy2 = (fyy >= 0.5 ? 1 - fyy : fyy) ** 2, fila = j * T;
+      const ri = (k) => Math.min(h - 1, Math.max(0, g0 - 1 + k - y0)) * w, r0 = ri(0), r1 = ri(1), r2 = ri(2), r3 = ri(3), rp = fyy >= 0.5 ? r2 : r1, filaBloc = r3 - r0 === 3 * w;
+      // Cada columna de píxels del satèl·lit, sumada de dalt a baix amb els seus pesos: SA, neu i clapes; SN, només neu
+      for (let c = 0; c < w; c++) { SA[c] = p0 * KA[r0 + c] + p1 * KA[r1 + c] + p2 * KA[r2 + c] + p3 * KA[r3 + c]; SN[c] = p0 * KN[r0 + c] + p1 * KN[r1 + c] + p2 * KN[r2 + c] + p3 * KN[r3 + c]; }
+      for (let t = 0; t < trams.length; t++) {
+        const i0 = trams[t][0], i1 = trams[t][1], c0 = CI[i0 * 4], c1 = CI[i0 * 4 + 1], c2 = CI[i0 * 4 + 2], c3 = CI[i0 * 4 + 3];
+        if (filaBloc && c3 - c0 === 3) {
+          const ub = U[r0 + c0];
+          if (ub !== 255) {
+            if (!ub) { continue; }
+            const fn = ub === 1 ? F0 : F1; algun = gruix = true;
+            if (!primera) { for (let q = fila + i0; q < fila + i1; q++) { if (cob[q] < 1) { fneu[q] = fn; cob[q] = 1; } } } else { for (let q = fila + i0; q < fila + i1; q++) { fneu[q] = fn; cob[q] = 1; } }
+            continue;
           }
         }
-        const q = j * T + i;
-        if (!tot) { continue; }
-        // El píxel de dades més proper mana a dins d'un cercle de radi 0,38 píxels al voltant del seu centre
-        const kp = K[RI[by] + CI[i * 4 + AX[i]]], dd = Math.sqrt(DX[i] * DX[i] + dy * dy), dot = (0.38 - dd) * aug / tou + 0.5;
-        if (dot > 0) {
-          const dins1 = 0.5 + (Math.min(1, dot) - 0.5) * tou / aug, fora1 = 0.5 + (0.5 - Math.min(1, dot)) * tou / aug;
-          if (kp === 1 || kp === 2) { if (s < dins1) { s = dins1; if (kp === 2) { n = s; } } } else if (s > fora1) { s = fora1; }
+        const a0 = SA[c0], a1 = SA[c1], a2 = SA[c2], a3 = SA[c3]; if (a0 + a1 + a2 + a3 === 0) { continue; }
+        const n0 = SN[c0], n1 = SN[c1], n2 = SN[c2], n3 = SN[c3], k1 = K[rp + c1], k2 = K[rp + c2];
+        for (let i = i0, o = i0 * 4; i < i1; i++, o += 4) {
+          let s = a0 * CW[o] + a1 * CW[o + 1] + a2 * CW[o + 2] + a3 * CW[o + 3], n = n0 * CW[o] + n1 * CW[o + 1] + n2 * CW[o + 2] + n3 * CW[o + 3];
+          // El píxel de dades més proper mana a dins d'un cercle de radi 0,38 píxels al voltant del seu centre
+          const kp = AX[i] === 2 ? k2 : k1, d2 = DX[i] * DX[i] + dy2;
+          if (d2 < R2) {
+            const dot = Math.min(1, (0.38 - Math.sqrt(d2)) * VS + 0.5) - 0.5;
+            if (kp) { if (s < 0.5 + dot / VS) { s = 0.5 + dot / VS; if (kp === 2) { n = s; } } } else if (s > 0.5 - dot / VS) { s = 0.5 - dot / VS; }
+          }
+          const c = (s - 0.5) * VS + 0.5; if (!(c > 1e-6)) { continue; }   // i no 0: al mig d'un forat, l'arrodoniment hi deixava una ombra de neu
+          const q = fila + i, f = ((s > 0.05 ? Math.min(1, n / s) : kp === 1 ? 0 : 1) - 0.5) * VF + 0.5, e = c > 1 ? 1 : c;
+          algun = true; if (e > 0.4) { gruix = true; }
+          if (e > cob[q]) { fneu[q] = f < 0 ? 0 : f > 1 ? 1 : f; }
+          cob[q] = cob[q] + e > 1 ? 1 : cob[q] + e;
         }
-        suma(q, s, s > 0.05 ? Math.max(0, Math.min(1, n / s)) : (kp === 1 ? 0 : 1));
       }
     }
-    res = true;
+    primera = false;
   }
-  return res || falta ? { cob, fneu, falta } : null;
+  if (res || falta) { return { cob, fneu, falta, algun, gruix }; }
+  deixa(cob, fneu); return null;
 }
 // ---------- El terreny que surt de la neu ----------
 // Cap muntanya nevada no és blanca del tot: en surten els arbres, els blocs i les parets massa dretes perquè la neu s'hi aguanti. Aquí se n'agafa l'aspecte
@@ -333,15 +339,24 @@ async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
 // espera (a cada petició): els ms que la neu espera que arribi la foto; 0, els que calguin; negatiu, ni es demana. Si no hi és, la neu surt llisa, la resposta ho
 // diu (faltaGra) i la pàgina la torna a demanar. Abans era el que més feia esperar
 const ambLimit = (p, espera) => (espera ? Promise.race([p, new Promise((ok) => setTimeout(ok, espera))]) : p);
-const llenc = (T) => new OffscreenCanvas(T, T).getContext('2d', { willReadFrequently: true });
+const llencos = {};   // els llenços també passen d'una peça a l'altra (deixaLlenc)
+function llenc(T) {
+  const cx = (llencos[T] || []).pop(); if (!cx) { return new OffscreenCanvas(T, T).getContext('2d', { willReadFrequently: true }); }
+  cx.globalCompositeOperation = 'source-over'; cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'low'; cx.clearRect(0, 0, T, T); return cx;
+}
+function deixaLlenc(cx) { const T = cx.canvas.width, l = llencos[T] || (llencos[T] = []); if (l.length < 12 && !l.includes(cx)) { l.push(cx); } }
 // La foto d'una peça, amb tot el que hi posa el mapa: l'ortofoto de l'ICGC i, a sobre, la de fora de Catalunya o la del 2023. De lluny, la pròpia sola
+// Torna el que s'ha de dibuixar (im) i com deixar-ho anar (fi)
 async function terra(z, x, y) {
-  const cx = llenc(256), propia = z >= 14 ? hiHaFina(z, x, y) : null;
-  if (z < 12 || !(await aCella('opac', z, x, y))) { const im = await ORTOS.icgc(z, x, y); cx.drawImage(im, 0, 0); im.close(); }
+  const propia = z >= 14 ? hiHaFina(z, x, y) : null, tapada = z >= 12 && await aCella('opac', z, x, y), sola = z >= 14 && await propia;
+  const im = tapada ? null : await ORTOS.icgc(z, x, y);
+  if (sola) {
+    const f = await dadesFina(z, x, y), cx = llenc(256), c2 = llenc(256); c2.putImageData(f, 0, 0); if (im) { cx.drawImage(im, 0, 0); im.close(); } cx.drawImage(c2.canvas, 0, 0); deixaLlenc(c2);
+    return { im: cx.canvas, fi: () => deixaLlenc(cx) };
+  }
   // Al mig d'Andorra cap ortofoto no té detall: de prop hi ha d'haver la foto pròpia, com al mapa. Sense, la neu hi sortia negra
-  if (z < 14 || !(await propia)) { await posaPropia(cx, z, x, y, 256); return cx.canvas; }
-  const f = await dadesFina(z, x, y), c2 = llenc(256); c2.putImageData(f, 0, 0); cx.drawImage(c2.canvas, 0, 0);
-  return cx.canvas;
+  const cx = llenc(256); if (im) { cx.drawImage(im, 0, 0); im.close(); } await posaPropia(cx, z, x, y, 256);
+  return { im: cx.canvas, fi: () => deixaLlenc(cx) };
 }
 // On hi ha arbres (0 a 1), en T x T píxels: ESA WorldCover, 10 m (scripts/arbres_3d.py). Pel color sol, un prat fosc i un bosc d'avets són iguals
 let llistaArbres = null;
@@ -354,45 +369,48 @@ async function arbres(z, x, y, T) {
   if (!p) { p = baixa(new URL('img/fons-regions/arbres/' + za + '/' + n + '.webp', BASE)).then((b) => createImageBitmap(b)); pecesArbres.set(za + '/' + n, p); p.catch(() => pecesArbres.delete(za + '/' + n)); if (pecesArbres.size > 12) { pecesArbres.delete(pecesArbres.keys().next().value); } }
   const f = await p, cx = llenc(T), q = f.width / 2 ** k, e = T / q;
   cx.imageSmoothingQuality = 'high'; cx.drawImage(f, (x - ((x >> k) << k)) * q - 1, (y - ((y >> k) << k)) * q - 1, q + 2, q + 2, -e, -e, T + 2 * e, T + 2 * e);
-  return cx.getImageData(0, 0, T, T).data;
+  const d = cx.getImageData(0, 0, T, T).data; deixaLlenc(cx); return d;
 }
 // Desenfocament de caixa separable de radi R
 function mitjana(L, T, R) {
-  const N = T * T, B = new Float32Array(N), tmp = new Float32Array(N), D = 2 * R + 1;
+  const N = T * T, B = camp(N), tmp = camp(N), D = 2 * R + 1, U = T - 1;
   for (let j = 0; j < T; j++) {
     let s = 0; const o = j * T;
-    for (let i = -R; i <= R; i++) { s += L[o + Math.min(T - 1, Math.max(0, i))]; }
-    for (let i = 0; i < T; i++) { tmp[o + i] = s / D; s += L[o + Math.min(T - 1, i + R + 1)] - L[o + Math.max(0, i - R)]; }
+    for (let i = -R; i <= R; i++) { s += L[o + (i < 0 ? 0 : i)]; }
+    for (let i = 0; i < T; i++) { tmp[o + i] = s / D; s += L[o + (i + R + 1 > U ? U : i + R + 1)] - L[o + (i < R ? 0 : i - R)]; }
   }
-  for (let i = 0; i < T; i++) {
-    let s = 0;
-    for (let j = -R; j <= R; j++) { s += tmp[Math.min(T - 1, Math.max(0, j)) * T + i]; }
-    for (let j = 0; j < T; j++) { B[j * T + i] = s / D; s += tmp[Math.min(T - 1, j + R + 1) * T + i] - tmp[Math.max(0, j - R) * T + i]; }
+  // De dalt a baix, totes les columnes alhora: una per una, cada píxel era en un lloc diferent de la memòria i costava el triple
+  const c = new Float64Array(T);
+  for (let j = -R; j <= R; j++) { const o = (j < 0 ? 0 : j) * T; for (let i = 0; i < T; i++) { c[i] += tmp[o + i]; } }
+  for (let j = 0; j < T; j++) {
+    const o = j * T, e = (j + R + 1 > U ? U : j + R + 1) * T, f = (j < R ? 0 : j - R) * T;
+    for (let i = 0; i < T; i++) { B[o + i] = c[i] / D; c[i] += tmp[e + i] - tmp[f + i]; }
   }
-  return B;
+  deixa(tmp); return B;
 }
 //   rgb: el terreny sense neu · fi: el gra, ±5 % de brillantor · taca: -1 (més fosc que el del voltant) a 1 · surt: arbres i blocs sols · bosc: els arbres d'un bosc, més com més fosques són les capçades
 async function textura(z, x, y, T, espera) {
   if (!ORTO || z < 9 || z > 18) { return null; }
   if (espera < 0) { return undefined; }   // el mapa s'està obrint: ni es demana, que passaria davant del relleu i de la neu
-  const cx = llenc(T), h = T >> 1; cx.imageSmoothingQuality = 'high';
-  const boscos = arbres(z, x, y, T).catch(() => null);
+  const boscos = arbres(z, x, y, T).catch(() => null), h = T >> 1;
   let ims; try { ims = await ambLimit(Promise.all(z < 13 ? [terra(z, x, y)] : [0, 1, 2, 3].map((k) => terra(z + 1, 2 * x + (k & 1), 2 * y + (k >> 1)))), espera); } catch (e) { return null; }
   if (!ims) { return undefined; }   // encara no ha arribat
-  ims.forEach((m, k) => { if (ims.length === 1) { cx.drawImage(m, 0, 0, T, T); } else { cx.drawImage(m, (k & 1) * h, (k >> 1) * h, h, h); } });
-  const A = await boscos, d = cx.getImageData(0, 0, T, T).data, N = T * T, L = new Float32Array(N), taca = new Float32Array(N), surt = new Float32Array(N), bosc = new Float32Array(N);
-  for (let q = 0; q < N; q++) { L[q] = 0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2]; }
+  const A = await boscos, cx = llenc(T); cx.imageSmoothingQuality = 'high';
+  ims.forEach((m, k) => { if (ims.length === 1) { cx.drawImage(m.im, 0, 0, T, T); } else { cx.drawImage(m.im, (k & 1) * h, (k >> 1) * h, h, h); } m.fi(); });
+  const d = cx.getImageData(0, 0, T, T).data, N = T * T, L = camp(N), taca = camp(N), surt = camp(N), bosc = A ? camp(N) : null; deixaLlenc(cx);
+  for (let q = 0, k = 0; q < N; q++, k += 4) { L[q] = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; }
   const B = mitjana(L, T, 2), B2 = mitjana(L, T, 7), u = T - 1, FS = z >= 14 ? 0.85 : z > 12 ? 0.7 : 0.45;   // de lluny, el que és fosc i estret ja no són arbres: són les ombres de les carenes
   for (let j = 0, q = 0; j < T; j++) {
     const s0 = Math.max(0, j - 6) * T, s1 = Math.min(u, j + 6) * T, o = j * T;
     for (let i = 0; i < T; i++, q++) {
       const l = L[q], v = (l - B[q]) / 255, w = (l - B2[q]) / 40;
       // Un arbre sol o un bloc és més fosc que el que té a banda i banda; la vora de l'ombra d'una paret, només que el d'un costat
-      const e = B[o + (i < 6 ? 0 : i - 6)], d1 = B[o + (i > u - 6 ? u : i + 6)], n = B[s0 + i], m = B[s1 + i], h = e < d1 ? e : d1, k = n < m ? n : m;
-      surt[q] = FS * rampa((0.9 - l / ((h > k ? h : k) + 6)) / 0.36); if (A) { bosc[q] = A[q * 4] / 255 * (0.3 + 0.5 * rampa((92 - l) / 45)); }
+      const e = B[o + (i < 6 ? 0 : i - 6)], d1 = B[o + (i > u - 6 ? u : i + 6)], n = B[s0 + i], m = B[s1 + i], h = e < d1 ? e : d1, k = n < m ? n : m, g = (h > k ? h : k) + 6;
+      surt[q] = l >= 0.9 * g ? 0 : FS * rampa((0.9 - l / g) / 0.36); if (A) { bosc[q] = A[q * 4] / 255 * (0.3 + 0.5 * rampa((92 - l) / 45)); }
       L[q] = v < -0.05 ? -0.05 : v > 0.05 ? 0.05 : v; taca[q] = w < -1 ? -1 : w > 1 ? 1 : w;
     }
   }
+  deixa(B, B2);
   return { fi: L, taca, surt, bosc, rgb: d };
 }
 // El gra, sencer de prop (z ≥ 14) i menys a z13: de més lluny ja no es veu com a gra sinó com a taques
@@ -423,7 +441,7 @@ function fotoPropia(nom, z, x, y) {
 const ORTOS = {
   icgc: (z, x, y) => baixa(ORTO.replace('{z}', z).replace('{x}', x).replace('{y}', y)).then((b) => createImageBitmap(b)),
   ign: (z, x, y) => baixa('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX='
-    + z + '&TILECOL=' + x + '&TILEROW=' + y).then((b) => createImageBitmap(b))
+    + z + '&TILECOL=' + x + '&TILEROW=' + y).then((b) => createImageBitmap(b), (e) => { if (/^404 /.test(e.message)) { return null; } throw e; })   // on no en té respon 404: no és cap error, i a la frontera hi ha la de l'ICGC
 };
 // On una ortofoto no té imatge: la de l'ICGC és transparent i la francesa, blanca. El blanc també és la neu vella més clara: allà tampoc no se n'agafa el detall
 const senseImatge = (d, k) => d[k + 3] < 255 || (d[k] > 247 && d[k + 1] > 247 && d[k + 2] > 247);
@@ -443,8 +461,9 @@ function graella(font, x, y) {
   const k = font + '/' + x + '/' + y; let g = graelles.get(k);
   if (!g) {
     g = ORTOS[font](14, x, y).then((im) => {
-      const cx = new OffscreenCanvas(256, 256).getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0); im.close();
-      const d = cx.getImageData(0, 0, 256, 256).data, M = new Float32Array(4096), buits = new Uint8Array(4096);
+      const M = new Float32Array(4096), buits = new Uint8Array(4096); if (!im) { return M; }
+      const cx = llenc(256); cx.drawImage(im, 0, 0); im.close();
+      const d = cx.getImageData(0, 0, 256, 256).data; deixaLlenc(cx);
       for (let q = 0; q < 65536; q++) {
         const c = (q >> 10) * 64 + ((q & 255) >> 2);
         M[c] += (0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6) / 16; if (font !== 'icgc' && senseImatge(d, q * 4)) { buits[c] = 1; }
@@ -490,7 +509,7 @@ async function fesFina(z, x, y, ortos) {
   const cx = llenc(256);
   if (ortos.length) { await posaFina(cx, z, x, y, 256, ortos); }
   await posaNeta(cx, z, x, y, 256);
-  return cx.getImageData(0, 0, 256, 256);
+  const d = cx.getImageData(0, 0, 256, 256); deixaLlenc(cx); return d;
 }
 // La mateixa peça la demanen el mapa i la neu que hi va a sobre: es fa un sol cop
 const fetesFina = new Map();
@@ -507,20 +526,23 @@ const ortosDe = async (z, x, y) => (await Promise.all([['ign', 'ign'], ['detall'
 const hiHaFina = async (z, x, y) => (await ortosDe(z, x, y)).length > 0 || !!(await fotoPropia('neta', 12, x >> (z - 12), y >> (z - 12)));
 // El detall que dona una ortofoto a cada píxel de la peça: quantes vegades és més clar que la mitjana dels 28 m del voltant (0: aquí no té imatge)
 async function detallDe(font, z, x, y, T) {
-  const im = await ORTOS[font](z, x, y), cx = new OffscreenCanvas(T, T).getContext('2d', { willReadFrequently: true });
-  cx.drawImage(im, 0, 0, T, T); im.close();
-  const d = cx.getImageData(0, 0, T, T).data, R = new Float32Array(T * T);
+  const im = await ORTOS[font](z, x, y), R = camp(T * T, true); if (!im) { return R; }
+  const cx = llenc(T); cx.drawImage(im, 0, 0, T, T); im.close();
+  const d = cx.getImageData(0, 0, T, T).data; deixaLlenc(cx);
   // La part de la graella de 28 m que toca aquesta peça, amb una cel·la de més a cada costat
   const F = 64 / 2 ** (z - 14), c0 = (v) => v * F - 0.5, ux = Math.floor(c0(x + 0.5 / T)), uy = Math.floor(c0(y + 0.5 / T)), n = Math.floor(c0(x + 1 - 0.5 / T)) - ux + 2, G = new Float32Array(n * n), G14 = {};
   await Promise.all([0, 32, n - 1].flatMap((i) => [0, 32, n - 1].map((j) => ((ux + Math.min(i, n - 1)) >> 6) + '/' + ((uy + Math.min(j, n - 1)) >> 6))).filter((k, i, l) => l.indexOf(k) === i).map(async (k) => { G14[k] = await graella(font, ...k.split('/')); }));
   for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) { const a = ux + i, b = uy + j; G[j * n + i] = G14[(a >> 6) + '/' + (b >> 6)][(b & 63) * 64 + (a & 63)]; } }
-  for (let j = 0; j < T; j++) {
+  const I = new Int32Array(T), FU = new Float64Array(T), M = new Float64Array(n), icgc = font === 'icgc';   // M: la mitjana a l'altura d'aquesta fila (0: aquí no té imatge)
+  for (let i = 0; i < T; i++) { const u = c0(x + (i + 0.5) / T) - ux; I[i] = Math.floor(u); FU[i] = u - I[i]; }
+  for (let j = 0, q = 0, k = 0; j < T; j++) {
     const v = c0(y + (j + 0.5) / T) - uy, a = Math.floor(v), fv = v - a;
-    for (let i = 0; i < T; i++) {
-      const u = c0(x + (i + 0.5) / T) - ux, e = Math.floor(u), fu = u - e, q = j * T + i, p = a * n + e;
-      if (font === 'icgc' ? d[q * 4 + 3] < 255 : senseImatge(d, q * 4) || !(G[p] && G[p + 1] && G[p + n] && G[p + n + 1])) { continue; }
-      const m = (G[p] * (1 - fu) + G[p + 1] * fu) * (1 - fv) + (G[p + n] * (1 - fu) + G[p + n + 1] * fu) * fv;
-      R[q] = Math.min(1.7, Math.max(0.45, (0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2] + 6) / m));
+    for (let e = 0; e < n; e++) { const g = G[a * n + e], h = G[(a + 1) * n + e]; M[e] = icgc || (g && h) ? g * (1 - fv) + h * fv : 0; }
+    for (let i = 0; i < T; i++, q++, k += 4) {
+      const e = I[i], fu = FU[i];
+      if (icgc ? d[k + 3] < 255 : senseImatge(d, k) || !(M[e] && M[e + 1])) { continue; }
+      const w = (0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2] + 6) / (M[e] * (1 - fu) + M[e + 1] * fu);
+      R[q] = w > 1.7 ? 1.7 : w > 0.45 ? w : 0.45;
     }
   }
   return R;
@@ -542,7 +564,7 @@ async function posaFina(cx, z, x, y, T, ortos) {
     const l = (0.3 * o[q * 4] + 0.59 * o[q * 4 + 1] + 0.11 * o[q * 4 + 2]) * r, s = l > 150 ? r * (150 + (l - 150) * 0.4) / l : r;
     o[q * 4] *= s; o[q * 4 + 1] *= s; o[q * 4 + 2] *= s;
   }
-  cx.putImageData(im, 0, 0);
+  deixa(...detalls); cx.putImageData(im, 0, 0);
 }
 // Mostra bilineal dels camps de llum: la columna (i, f) de cada píxel de la tessel·la, igual a totes les files
 function columnes(c, T) {
@@ -574,6 +596,56 @@ function toNeu(llum, fina, amb) {
     }
   }
   return { t, F, E, P, S, s: g.s };
+}
+// La imatge on es pinta cada peça de neu: sempre la mateixa, que es copia de seguida
+let fullaNeta = null;
+function fulla(T) { if (!fullaNeta || fullaNeta.width !== T) { fullaNeta = new ImageData(T, T); } else { fullaNeta.data.fill(0); } return fullaNeta; }
+// Pinta la neu a px. hd: la part de cada píxel que en té (cob) i quanta n'hi ha de sencera (fneu); de lluny no n'hi ha i surt dels colors de la imatge, que ja és a px
+function pintaNeu(px, T, hd, to, tex, pal, LL, real, FT) {
+  const [A0, A1, A2, A3] = pal.neu, [C0, C1, C2, C3] = pal.clapes, [O0, O1, O2] = LL.ombra, [S0, S1, S2] = LL.clar, col = to ? columnes(to, T) : null, S = to ? to.S : 0;
+  const cobs = hd && hd.cob, fneus = hd && hd.fneu, bosc = tex && tex.bosc, rF = new Float64Array(S), rT = new Float64Array(S), rE = new Float64Array(S), rP = new Float64Array(S);
+  for (let j = 0, k = 0, q = 0; j < T; j++) {
+    if (to) {   // les quatre dades del relleu, a l'altura d'aquesta fila
+      const y = (j + 0.5) / T * to.s + 0.5, y0 = Math.floor(y), fy = y - y0, gy = 1 - fy, a = y0 * S, b = a + S, { F, t, E, P } = to;
+      for (let c = 0; c < S; c++) { rF[c] = F[a + c] * gy + F[b + c] * fy; rT[c] = t[a + c] * gy + t[b + c] * fy; }
+      if (tex) { for (let c = 0; c < S; c++) { rE[c] = E[a + c] * gy + E[b + c] * fy; rP[c] = P[a + c] * gy + P[b + c] * fy; } }
+    }
+    for (let i = 0; i < T; i++, k += 4, q++) {
+      let cob = 0, f = 0;
+      if (hd) { cob = cobs[q]; if (!(cob > 0)) { continue; } f = fneus[q]; } else {
+        // De lluny, un píxel de pantalla en cobreix molts del satèl·lit: l'opacitat és la part que en té neu, i el color diu quanta n'hi ha de
+        // sencera i quanta a clapes (vermell 29 i 147 a les imatges). Abans, amb dos terços n'hi havia prou per pintar-lo tot, i a zoom 8 la
+        // neu sortia un 10 % més gran
+        const a = px[k + 3], r = px[k];
+        if (a < 8 || px[k + 2] <= r + 40) { px[k + 3] = 0; continue; }
+        cob = a / 255; f = Math.min(1, Math.max(0, (147 - r) / 118));
+      }
+      let D = 0, t = 0, w = 0, op = 0;
+      if (to) {
+        const c = col.I[i], fx = col.F[i], gx = 1 - fx, F = rF[c] * gx + rF[c + 1] * fx; t = rT[c] * gx + rT[c + 1] * fx;
+        // Què en surt: les parets, sobretot els esperons, i els arbres i els blocs de la foto
+        if (tex) {
+          const taca = tex.taca[q], u = (rE[c] * gx + rE[c + 1] * fx) * (0.62 + 0.45 * F - 0.5 * taca), s = tex.surt[q]; w = u < 0 ? 0 : u > 0.86 ? 0.86 : u;
+          if (s > 0) { w = 1 - (1 - w) * (1 - s * (rP[c] * gx + rP[c + 1] * fx)); }
+          if (bosc) { const g = bosc[q]; if (g > 0) { w = 1 - (1 - w) * (1 - g); } }
+          D = 0.5 * taca - 0.5 * F;
+        } else { D = -0.5 * F; }
+        // El detall del terreny (canals i roca fosca) reparteix les clapes i dona forma a la vora, sense canviar quanta neu hi ha: on no n'hi ha gens
+        // no en posa, i on és sencera no en treu
+        if (f > 0 && f < 1) { f += 0.6 * D * (1 - Math.abs(2 * f - 1)); f = f < 0 ? 0 : f > 1 ? 1 : f; }
+        if (hd && cob < 1) { cob = (cob - 0.5) * 1.5 + 0.5 + 0.6 * D; if (cob <= 0) { continue; } if (cob > 1) { cob = 1; } }
+        op = C3 + (A3 - C3) * f; if (f < 1) { op *= 1 + 0.9 * (1 - f) * D; if (op > 255) { op = 255; } }
+      } else { op = C3 + (A3 - C3) * f; }
+      let R = C0 + (A0 - C0) * f, G = C1 + (A1 - C1) * f, B = C2 + (A2 - C2) * f;
+      if (to) { R = O0 + (S0 * R / 255 - O0) * t; G = O1 + (S1 * G / 255 - O1) * t; B = O2 + (S2 * B / 255 - O2) * t; }   // el color de la neu (o de les clapes) tenyit per la llum
+      // Els arbres i la roca, amb menys verd que a la foto, que és d'estiu
+      if (real) {
+        const g = tex ? BASE_TEXTURA * (1 + FT * tex.fi[q]) : BASE_TEXTURA; R *= g; G *= g; B *= g;
+        if (w > 0) { const o = q * 4, P = tex.rgb, l = to ? 0.74 + 0.26 * t : 0.48, n = 0.35 * (0.3 * P[o] + 0.59 * P[o + 1] + 0.11 * P[o + 2]); R += ((0.65 * P[o] + n) * l - R) * w; G += ((0.65 * P[o + 1] + n) * l - G) * w; B += ((0.65 * P[o + 2] + n) * l - B) * w; }
+      }
+      px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = op * cob;
+    }
+  }
 }
 async function tesselaNeu(url, espera) {
   const m = url.match(/^neu:\/\/([^/]+)\/([a-z]+)\d*(?:@(-?[\d.]+),(-?[\d.]+))?\/(\d+)\/(\d+)\/(\d+)/);
@@ -607,54 +679,16 @@ async function tesselaNeu(url, espera) {
       }
     }
     if (res) {
-      const [llum, fina] = mode === 'real' ? await Promise.all([llumNeu(z, x, y, LL.v, espera), hd && hd.cob.some((v) => v > 0.4) ? llumFina(z, x, y, LL.v, espera) : null]) : [null, null];
-      const tex = mode === 'real' && (!hd || hd.cob.some((v) => v > 0.4)) ? await textura(z, x, y, T, espera) : null, FT = forcaTextura(z);
+      const calGra = !hd || hd.gruix;
+      const [llum, fina] = mode === 'real' && (!hd || hd.algun) ? await Promise.all([llumNeu(z, x, y, LL.v, espera), hd && hd.gruix ? llumFina(z, x, y, LL.v, espera) : null]) : [null, null];
+      const tex = mode === 'real' && calGra ? await textura(z, x, y, T, espera) : null;
       faltaGra = tex === undefined || fina === undefined || !!(llum && llum.falta);   // sense gra, sense l'ombra de les muntanyes o sense el relleu fi: es posen quan el mapa és quiet
-      const d = hd ? new ImageData(T, T) : cx.getImageData(0, 0, T, T), px = d.data, to = llum ? toNeu(llum, fina, LL.amb) : null, col = to ? columnes(to, T) : null;
-      for (let j = 0, k = 0; j < T; j++) {
-        let fy = 0, r0 = 0, r1 = 0;
-        if (to) { const y = (j + 0.5) / T * to.s + 0.5, y0 = Math.floor(y); fy = y - y0; r0 = y0 * to.S; r1 = r0 + to.S; }
-        for (let i = 0; i < T; i++, k += 4) {
-          let cob = 0, f = 0; const q = k >> 2;
-          if (hd) { cob = hd.cob[q]; if (!(cob > 0)) { continue; } f = hd.fneu[q]; } else {
-            // De lluny, un píxel de pantalla en cobreix molts del satèl·lit: l'opacitat és la part que en té neu, i el color diu quanta n'hi ha de
-            // sencera i quanta a clapes (vermell 29 i 147 a les imatges). Abans, amb dos terços n'hi havia prou per pintar-lo tot, i a zoom 8 la
-            // neu sortia un 10 % més gran
-            const a = px[k + 3], r = px[k];
-            if (a < 8 || px[k + 2] <= r + 40) { px[k + 3] = 0; continue; }
-            cob = a / 255; f = Math.min(1, Math.max(0, (147 - r) / 118));
-          }
-          const A = pal.neu, Cl = pal.clapes;
-          let D = 0, t = -1, op = 0, R = 0, G = 0, B = 0, w = 0;
-          if (to) {
-            const c = col.I[i], fx = col.F[i], w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy, a = r0 + c, b = r1 + c, X = to.F, Y = to.t;
-            const F = X[a] * w0 + X[a + 1] * w1 + X[b] * w2 + X[b + 1] * w3;
-            t = Y[a] * w0 + Y[a + 1] * w1 + Y[b] * w2 + Y[b + 1] * w3;
-            // Què en surt: les parets, sobretot els esperons, i els arbres i els blocs de la foto
-            if (tex) {
-              const E = to.E, u = (E[a] * w0 + E[a + 1] * w1 + E[b] * w2 + E[b + 1] * w3) * (0.62 + 0.45 * F - 0.5 * tex.taca[q]), s = tex.surt[q], g = tex.bosc[q]; w = u < 0 ? 0 : u > 0.86 ? 0.86 : u;
-              if (s > 0) { const P = to.P; w = 1 - (1 - w) * (1 - s * (P[a] * w0 + P[a + 1] * w1 + P[b] * w2 + P[b + 1] * w3)); }
-              if (g > 0) { w = 1 - (1 - w) * (1 - g); }
-            }
-            // El detall del terreny (canals i roca fosca) reparteix les clapes i dona forma a la vora, sense canviar quanta neu hi ha: on no n'hi ha gens
-            // no en posa, i on és sencera no en treu
-            D = tex ? 0.5 * tex.taca[q] - 0.5 * F : -0.5 * F;
-            if (f > 0 && f < 1) { f += 0.6 * D * (1 - Math.abs(2 * f - 1)); f = f < 0 ? 0 : f > 1 ? 1 : f; }
-            if (hd && cob < 1) { cob = (cob - 0.5) * 1.5 + 0.5 + 0.6 * D; cob = cob < 0 ? 0 : cob > 1 ? 1 : cob; }
-            op = Cl[3] + (A[3] - Cl[3]) * f; if (f < 1) { op *= 1 + 0.9 * (1 - f) * D; if (op > 255) { op = 255; } }
-          } else { op = Cl[3] + (A[3] - Cl[3]) * f; }
-          R = Cl[0] + (A[0] - Cl[0]) * f; G = Cl[1] + (A[1] - Cl[1]) * f; B = Cl[2] + (A[2] - Cl[2]) * f;
-          if (t >= 0) {
-            const O = LL.ombra, C = LL.clar;   // el color de la neu (o de les clapes) tenyit per la llum
-            R = O[0] + (C[0] * R / 255 - O[0]) * t; G = O[1] + (C[1] * G / 255 - O[1]) * t; B = O[2] + (C[2] * B / 255 - O[2]) * t;
-          }
-          // Els arbres i la roca, amb menys verd que a la foto, que és d'estiu
-          if (mode === 'real') { const g = tex ? BASE_TEXTURA * (1 + FT * tex.fi[q]) : BASE_TEXTURA; R *= g; G *= g; B *= g; if (w > 0) { const o = q * 4, P = tex.rgb, l = 0.74 + 0.26 * t, n = 0.35 * (0.3 * P[o] + 0.59 * P[o + 1] + 0.11 * P[o + 2]); R += ((0.65 * P[o] + n) * l - R) * w; G += ((0.65 * P[o + 1] + n) * l - G) * w; B += ((0.65 * P[o + 2] + n) * l - B) * w; } }
-          px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = op * cob;
-        }
+      if (hd) { fets = fulla(T); if (hd.algun) { pintaNeu(fets.data, T, hd, llum ? toNeu(llum, fina, LL.amb) : null, tex, pal, LL, mode === 'real', forcaTextura(z)); } } else {
+        fets = cx.getImageData(0, 0, T, T); pintaNeu(fets.data, T, null, llum ? toNeu(llum, fina, LL.amb) : null, tex, pal, LL, mode === 'real', forcaTextura(z));
       }
-      fets = d;
+      if (tex) { deixa(tex.fi, tex.taca, tex.surt, tex.bosc); }
     }
+    if (hd) { deixa(hd.cob, hd.fneu); }
   }
   return { bm: fets ? imatgeDe(c, fets) : c.transferToImageBitmap(), faltaGra, faltaNeu };
 }
@@ -767,7 +801,7 @@ async function pixelsRelleu(z, x, y) {
     }
   }
   if (fi && fi.P) { for (let k = 0; k < T * T; k++) { const w = fi.P[k], v = out[k]; if (w > 0) { out[k] = v === v ? v + (fi.H[k] - v) * w : fi.H[k]; if (v !== v) { falten--; } } } }
-  const im = new ImageData(T, T), d = im.data;
+  const im = new ImageData(T, T), d = im.data, u = new Uint32Array(d.buffer);
   if (falta) { im.pla = true; }   // provisional: no es desa i la pàgina el tornarà a demanar
   if (falten === T * T) { d.set(await awsPixels(z, x, y)); return im; }
   let aws = null;
@@ -775,8 +809,7 @@ async function pixelsRelleu(z, x, y) {
   for (let k = 0; k < T * T; k++) {
     let v = out[k];
     if (isNaN(v)) { if (!aws) { im.pla = true; } v = aws ? aws[k * 4] * 256 + aws[k * 4 + 1] + aws[k * 4 + 2] / 256 - 32768 : prop[k] || 0; }
-    const e = v + 32768;
-    d[k * 4] = Math.floor(e / 256); d[k * 4 + 1] = Math.floor(e) % 256; d[k * 4 + 2] = Math.floor((e % 1) * 256); d[k * 4 + 3] = 255;
+    const e = ((v + 32768) * 256) | 0; u[k] = 0xff000000 | ((e & 255) << 16) | (e & 65280) | (e >> 16);   // altitud + 32.768, en tres bytes: metres (dos) i 1/256 de metre
   }
   return im;
 }
@@ -792,14 +825,25 @@ function demImatge(z, x, y) {
 }
 // dem://z/x/y, de 256 píxels, o dem://g/z/x/y, de 512: les quatre del zoom següent juntes. A MapLibre cada tros de terreny agafa el relleu d'un zoom menys que
 // el seu: amb peces de 256, 128 altituds per costat, i les carenes sortien arrodonides per fina que fos la malla
-async function tesselaRelleu(url) {
+async function tesselaRelleu(url, cru) {
   const m = url.match(/^dem:\/\/(g\/)?(\d+)\/(\d+)\/(\d+)/), [z, x, y] = m.slice(2).map(Number);
   let im;
   if (m[1]) {
     const q = await Promise.all([0, 1, 2, 3].map((k) => demImatge(z + 1, 2 * x + (k & 1), 2 * y + (k >> 1)))), T = T_DEM; im = new ImageData(2 * T, 2 * T);
     const o = new Uint32Array(im.data.buffer); q.forEach((p, k) => { const d = new Uint32Array(p.data.buffer), u = (k & 1) * T, v = (k >> 1) * T; for (let j = 0; j < T; j++) { o.set(d.subarray(j * T, (j + 1) * T), (v + j) * 2 * T + u); } if (p.pla) { im.pla = true; } });
   } else { im = await demImatge(z, x, y); }
-  return { bm: await createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), faltaRelleu: !!im.pla };   // pla: a 0 m perquè ha fallat la font
+  return { bm: cru ? relleuCru(im) : await createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), faltaRelleu: !!im.pla };   // pla: a 0 m perquè ha fallat la font
+}
+// Les altituds a punt per al mapa: la peça amb dos píxels més a cada costat, que repeteixen la vora fins que arriben els veïns, i la més baixa i la més alta.
+// Com a imatge, encara s'havia de tornar a dibuixar i a llegir en un altre treballador
+function relleuCru(im) {
+  const T = im.width, S = T + 4, d = new Uint32Array(im.data.buffer), o = new Uint32Array(S * S); let a = Infinity, b = -Infinity;
+  for (let j = 0, k = 0; j < T; j++) {
+    const f = (j + 2) * S + 2; o.set(d.subarray(k, k + T), f); o[f - 2] = o[f - 1] = d[k]; o[f + T] = o[f + T + 1] = d[k + T - 1];
+    for (let i = 0; i < T; i++, k++) { const v = d[k], e = ((v & 255) << 16) | (v & 65280) | ((v >> 16) & 255); if (e < a) { a = e; } if (e > b) { b = e; } }
+  }
+  o.copyWithin(0, 2 * S, 3 * S); o.copyWithin(S, 2 * S, 3 * S); o.copyWithin((T + 2) * S, (T + 1) * S, (T + 2) * S); o.copyWithin((T + 3) * S, (T + 1) * S, (T + 2) * S);
+  return { cru: o, dim: T, min: a / 256 - 32768, max: b / 256 - 32768 };
 }
 
 // ---------- Perfil d'una ruta (GPX) ----------
@@ -900,8 +944,8 @@ self.onmessage = async (e) => {
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {
-      const r = d.url.startsWith('dem:') ? await tesselaRelleu(d.url) : d.url.startsWith('fina:') ? await tesselaFina(d.url) : await tesselaNeu(d.url, d.espera || 0);
-      self.postMessage({ id: d.id, bm: r.bm, faltaGra: r.faltaGra, faltaNeu: r.faltaNeu, faltaRelleu: r.faltaRelleu }, [r.bm]);
+      const r = d.url.startsWith('dem:') ? await tesselaRelleu(d.url, d.cru) : d.url.startsWith('fina:') ? await tesselaFina(d.url) : await tesselaNeu(d.url, d.espera || 0);
+      self.postMessage({ id: d.id, bm: r.bm, faltaGra: r.faltaGra, faltaNeu: r.faltaNeu, faltaRelleu: r.faltaRelleu }, [r.bm.cru ? r.bm.cru.buffer : r.bm]);
     } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
   }
 };
