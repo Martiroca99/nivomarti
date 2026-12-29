@@ -177,10 +177,10 @@ const ATR_OSM = window.credit('osm');
 const E = { capa: 'cap', actual: null, regions: [], clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'orto', gira: null };
 
 // =================== TESSEL·LES DE NEU I DE RELLEU (en treballadors, neu3d-tesseles.js) ===================
-// Les fan uns quants Workers alhora (2 al mòbil, 3 a l'ordinador), perquè el fil principal quedi lliure per dibuixar el
+// Les fan uns quants Workers alhora (2 al mòbil, 3 o 4 a l'ordinador), perquè el fil principal quedi lliure per dibuixar el
 // mapa mentre gires o t'apropes i perquè no calgui esperar que s'acabi una peça per començar la següent.
 const capes = {};   // clau -> { parts: [{url, limits}], suau }
-const NUCLIS = navigator.hardwareConcurrency || 4, N_TREB = NUCLIS <= 2 ? 1 : MOBIL || NUCLIS < 6 ? 2 : 3;
+const NUCLIS = navigator.hardwareConcurrency || 4, N_TREB = NUCLIS <= 2 ? 1 : MOBIL || NUCLIS < 6 ? 2 : NUCLIS < 8 || (navigator.deviceMemory || 8) < 8 ? 3 : 4;
 let alaVegada = 24;   // peces en marxa per treballador; la resta fa cua aquí. Mentre s'obre, gairebé totes: esperen la xarxa. Després, 8: en moure't, el que ja no es veu no ha de fer nosa
 const pendents = new Map();
 let idTessela = 0;

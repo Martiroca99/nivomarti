@@ -228,26 +228,32 @@ function pesosCR(t) {
 // Neu en HD quan t'hi apropes: el contorn dels píxels de 20 m es dibuixa com una corba (B-spline tallada a 0,5) amb
 // antialiàs d'1 píxel de pantalla, en lloc de seguir les escales de la quadrícula. Cap píxel no es perd ni se'n crea:
 // un píxel de neu aïllat (o un forat aïllat dins la neu) que la corba faria desaparèixer es dibuixa com un punt rodó.
-// Les classes de tota una peça es calculen un cop i la imatge descodificada es deixa anar: 5 MB de memòria per peça en
-// lloc de 20, que és el que permet tenir uns quants treballadors també al mòbil
-const pecesNeu = {};
-function classesPeca(u) {
-  return pecesNeu[u] || (pecesNeu[u] = bitmap(u).then((im) => {
-    const W = im.width, H = im.height, K = new Uint8Array(W * H), F = 256;
-    const c = new OffscreenCanvas(W, F), cx = c.getContext('2d', { willReadFrequently: true });
-    for (let y = 0; y < H; y += F) {   // per franges: sense haver de tenir tots els píxels alhora
-      const f = Math.min(F, H - y);
-      cx.clearRect(0, 0, W, F); cx.drawImage(im, 0, y, W, f, 0, 0, W, f);
-      const px = new Uint32Array(cx.getImageData(0, 0, W, f).data.buffer);
-      let ant = 0, cl = 0;
-      for (let q = 0, o = y * W; q < px.length; q++, o++) {
-        const v = px[q]; if (v !== ant) { ant = v; cl = classe(v & 255, (v >> 8) & 255, (v >> 16) & 255, v >>> 24); }
-        K[o] = cl;
-      }
-    }
-    delete imatges[u];
-    return { W, H, K };
-  }).catch((e) => { delete pecesNeu[u]; throw e; }));
+// Les classes es calculen per blocs de 256 píxels (5 km), només els que toca el que es mira: una peça en té cinc milions, i cada treballador les classificava
+// totes abans de pintar res. La imatge descodificada, que ocupa 20 MB, es deixa anar quan fa tres segons que no se'n demana cap bloc
+const pecesNeu = {}, BLOC = 256;
+function imatgePeca(p) {
+  const im = p.im = p.im || bitmap(p.u).then((b) => { delete imatges[p.u]; p.W = b.width; p.H = b.height; return b; }, (e) => { p.im = null; throw e; });
+  clearTimeout(p.temps); im.then((b) => { clearTimeout(p.temps); p.temps = setTimeout(() => { p.im = null; b.close(); }, 3000); }, () => {});
+  return im;
+}
+const pecaNeu = (u) => { const p = pecesNeu[u] || (pecesNeu[u] = { u, W: 0, H: 0, blocs: new Map(), im: null, temps: 0 }); return p.W ? Promise.resolve(p) : imatgePeca(p).then(() => p); };
+async function classesPeca(u, finestra) {   // finestra(W, H): [x0, x1, y0, y1], els píxels que calen
+  const p = await pecaNeu(u);
+  const [x0, x1, y0, y1] = finestra(p.W, p.H), w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) { return p; }
+  const llista = []; for (let b = Math.floor(y0 / BLOC); b * BLOC < y1; b++) { for (let a = Math.floor(x0 / BLOC); a * BLOC < x1; a++) { llista.push([a, b, b * 1000 + a]); } }
+  const im = llista.some((l) => !p.blocs.has(l[2])) ? await imatgePeca(p) : null, K = new Uint8Array(w * h);
+  for (const [a, b, k] of llista) {
+    let B = p.blocs.get(k); if (!B) { p.blocs.set(k, B = classesBloc(im, a * BLOC, b * BLOC)); }
+    const c0 = Math.max(x0, a * BLOC), c1 = Math.min(x1, (a + 1) * BLOC), f1 = Math.min(y1, (b + 1) * BLOC);
+    for (let y = Math.max(y0, b * BLOC); y < f1; y++) { const o = (y - b * BLOC) * BLOC - a * BLOC; K.set(B.subarray(o + c0, o + c1), (y - y0) * w + c0 - x0); }
+  }
+  return { W: p.W, H: p.H, K };
+}
+function classesBloc(im, x, y) {
+  const cx = llenc(BLOC), K = new Uint8Array(BLOC * BLOC); cx.imageSmoothingEnabled = false; cx.drawImage(im, -x, -y);
+  const px = new Uint32Array(cx.getImageData(0, 0, BLOC, BLOC).data.buffer); let ant = 0, cl = 0; deixaLlenc(cx);
+  for (let q = 0; q < px.length; q++) { const v = px[q]; if (v !== ant) { ant = v; cl = classe(v & 255, (v >> 8) & 255, (v >> 16) & 255, v >>> 24); } K[q] = cl; }
+  return K;
 }
 // Amplada de la vora de la neu, en metres. El satèl·lit no la sap més fina que el seu píxel (20 m); una ratlla d'un píxel de pantalla semblava retallada
 // amb tisores. El contorn, que és el centre d'aquesta franja, no es mou
@@ -260,19 +266,20 @@ async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
   for (const p of capa.parts) {
     const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
     if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
-    let im; try { im = await classesPeca(p.url); } catch (e) { falta = true; continue; }
+    let sx, sx1, sy, sy1, x0, x1, y0, y1, im;
+    const finestra = (W, H) => {
+      sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W; sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W; sy = (pn - my0) / (pn - ps) * H; sy1 = (pn - my1) / (pn - ps) * H;
+      x0 = Math.max(0, Math.floor(Math.min(sx, sx1)) - 2); x1 = Math.min(W, Math.ceil(Math.max(sx, sx1)) + 2); y0 = Math.max(0, Math.floor(sy) - 2); y1 = Math.min(H, Math.ceil(sy1) + 2);
+      return [x0, x1, y0, y1];
+    };
+    try { im = await classesPeca(p.url, finestra); } catch (e) { falta = true; continue; }
     const W = im.W, H = im.H;
-    const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
-    const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
     // Cada peça té la seva mida de píxel: la vora (al 50 %) es talla abans d'ajuntar-les. VS i VF, com de dret és el tall de la neu i el de neu i clapes,
     // que és més ample: no és una vora del terreny
     const aug = Math.max(1, T / (sx1 - sx)), tou = Math.max(1, VORA_NEU / mpx), VS = aug / tou, VF = VS / 2, F0 = Math.max(0, 0.5 - 0.5 * VF), F1 = Math.min(1, 0.5 + 0.5 * VF);
-    const x0 = Math.max(0, Math.floor(Math.min(sx, sx1)) - 2), x1 = Math.min(W, Math.ceil(Math.max(sx, sx1)) + 2);
-    const y0 = Math.max(0, Math.floor(sy) - 2), y1 = Math.min(H, Math.ceil(sy1) + 2);
     const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) { continue; }
     res = true;
-    const K = new Uint8Array(w * h), KA = new Uint8Array(w * h), KN = new Uint8Array(w * h); let hi = 0;   // KA: hi ha neu o clapes · KN: hi ha neu
-    for (let j = 0; j < h; j++) { K.set(im.K.subarray((y0 + j) * W + x0, (y0 + j) * W + x1), j * w); }
+    const K = im.K, KA = new Uint8Array(w * h), KN = new Uint8Array(w * h); let hi = 0;   // KA: hi ha neu o clapes · KN: hi ha neu
     for (let q = 0; q < K.length; q++) { const c = K[q]; hi |= c; KA[q] = c ? 1 : 0; KN[q] = c >> 1; }
     if (!hi) { continue; }
     // U = classe del bloc de 4 × 4 que comença a cada píxel si és tot igual (255 si no): camí ràpid lluny de les vores
@@ -661,7 +668,7 @@ async function tesselaNeu(url, espera) {
     // De lluny (cada píxel de pantalla cobreix més d'un píxel de dades), el navegador ja en fa la mitjana bé.
     // De prop, mostreig HD (campsHD).
     // Tot el que cal, demanat alhora: les peces de neu i el relleu de la llum s'esperaven l'una a l'altra, i a cada espera la xarxa s'aturava
-    capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z >= 12 ? classesPeca : imatgeLluny)(p.url).catch(() => {}); } });
+    capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z < 12 ? imatgeLluny(p.url) : pecaNeu(p.url)).catch(() => {}); } });
     if (mode === 'real' && z >= 9) { const k = Math.max(0, z - 13); demImatge(z - k, x >> k, y >> k).catch(() => {}); }
     let hd = null;
     if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T, midaPx(z, y, T)); }
@@ -755,11 +762,17 @@ async function alturesFines(z, x, y) {
   }
   return { H, P: Q.some((v) => v < 1) ? Q : null };
 }
+// Altituds en una imatge: + 32.768, en tres bytes: metres (dos) i 1/256 de metre
+function empaqueta(H, T) {
+  const im = new ImageData(T, T), u = new Uint32Array(im.data.buffer);
+  for (let k = 0; k < u.length; k++) { const e = ((H[k] + 32768) * 256) | 0; u[k] = 0xff000000 | ((e & 255) << 16) | (e & 65280) | (e >> 16); }
+  return im;
+}
 async function pixelsRelleu(z, x, y) {
-  const T = T_DEM, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN), prop = new Float32Array(T * T).fill(NaN);
-  let falten = T * T, falta = false;
-  const fi = await alturesFines(z, x, y);
-  if (fi && fi.falta) { falta = true; } else if (fi && !fi.P) { out.set(fi.H); falten = 0; }   // amb relleu fi a tota la peça, el de 30 m no cal ni baixar-lo
+  const T = T_DEM, n = Math.pow(2, z), fi = await alturesFines(z, x, y);
+  if (fi && !fi.falta && !fi.P) { return empaqueta(fi.H, T); }   // amb relleu fi a tota la peça, el de 30 m no cal ni baixar-lo
+  const out = new Float32Array(T * T).fill(NaN), prop = new Float32Array(T * T).fill(NaN);
+  let falten = T * T, falta = !!(fi && fi.falta);
   for (const I of idxRel ? [idxRel, ...(idxRel.altres || [])] : []) {   // cada índex omple només el que els d'abans no tenen
     if (!falten) { break; }
     const P = I.peca, F = factorRel(z, I), lon = (i) => (x + i / T) / n * 360 - 180;
@@ -801,17 +814,11 @@ async function pixelsRelleu(z, x, y) {
     }
   }
   if (fi && fi.P) { for (let k = 0; k < T * T; k++) { const w = fi.P[k], v = out[k]; if (w > 0) { out[k] = v === v ? v + (fi.H[k] - v) * w : fi.H[k]; if (v !== v) { falten--; } } } }
-  const im = new ImageData(T, T), d = im.data, u = new Uint32Array(d.buffer);
-  if (falta) { im.pla = true; }   // provisional: no es desa i la pàgina el tornarà a demanar
-  if (falten === T * T) { d.set(await awsPixels(z, x, y)); return im; }
-  let aws = null;
-  if (falten) { try { aws = await awsPixels(z, x, y); } catch (e) { aws = null; } }
-  for (let k = 0; k < T * T; k++) {
-    let v = out[k];
-    if (isNaN(v)) { if (!aws) { im.pla = true; } v = aws ? aws[k * 4] * 256 + aws[k * 4 + 1] + aws[k * 4 + 2] / 256 - 32768 : prop[k] || 0; }
-    const e = ((v + 32768) * 256) | 0; u[k] = 0xff000000 | ((e & 255) << 16) | (e & 65280) | (e >> 16);   // altitud + 32.768, en tres bytes: metres (dos) i 1/256 de metre
-  }
-  return im;
+  if (falten === T * T) { const im = new ImageData(await awsPixels(z, x, y), T, T); if (falta) { im.pla = true; } return im; }
+  let aws = null, pla = falta;   // pla: provisional, no es desa i la pàgina el tornarà a demanar
+  if (falten) { try { aws = await awsPixels(z, x, y); } catch (e) { pla = true; } }
+  for (let k = 0; k < T * T; k++) { if (isNaN(out[k])) { if (!aws) { pla = true; } out[k] = aws ? aws[k * 4] * 256 + aws[k * 4 + 1] + aws[k * 4 + 2] / 256 - 32768 : prop[k] || 0; } }
+  const im = empaqueta(out, T); if (pla) { im.pla = true; } return im;
 }
 function demImatge(z, x, y) {
   const k = z + '/' + x + '/' + y;
