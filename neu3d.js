@@ -434,6 +434,49 @@ function retol(nom, ele) {
   return cx.getImageData(0, 0, w, h);
 }
 
+// Girant se'n demanen desenes de cop, i dibuixar-los llavors aturava el mapa: amb el mapa quiet, i a estones que el navegador no fa res, es deixen fets els
+// dels cims del voltant. El que encara no hi sigui es dibuixa quan toca, com abans. (En un treballador, la resposta trigava fins a 2,5 s en un mòbil modest.)
+const retols = { fets: new Map(), cims: [], cua: [], torn: 0, max: 240 };
+const enRepos = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(() => { const fi = performance.now() + 6; f({ timeRemaining: () => fi - performance.now() }); }, 60);
+function preparaRetols() {
+  const z = mapa.getZoom(), o = mapa.getCenter(), kx = 111.32 * Math.cos(o.lat * Math.PI / 180);
+  const prop = 1.5 * mapa.getCanvas().clientHeight * 78.27 * Math.cos(o.lat * Math.PI / 180) / 2 ** z;   // km de la càmera al centre: més enllà, les peces són de menys zoom i porten menys cims
+  retols.cua = [];
+  if (!$('n3-cims').checked) { return; }
+  retols.cims.forEach((f) => {
+    const p = f.geometry.coordinates, d = Math.hypot((p[0] - o.lng) * kx, (p[1] - o.lat) * 110.57);
+    if (d < 45 && NIVELLS[f.properties.niv][0] <= z + 0.5 - Math.log2(Math.max(1, d / prop))) { const id = 'cim:' + f.properties.i; if (!retols.fets.has(id) && !mapa.hasImage(id)) { retols.cua.push([d, id, f.properties.i]); } }
+  });
+  retols.cua.sort((q, w) => q[0] - w[0]); retols.cua.length = Math.min(retols.cua.length, retols.max);
+  if (retols.cua.length && !retols.torn) { retols.torn = enRepos(fesRetols); }
+}
+function fesRetols(temps) {
+  retols.torn = 0;
+  if (mapa.isMoving() || E.vola) { return; }   // en parar es torna a mirar
+  do {
+    const q = retols.cua.shift(); if (!q) { return; }
+    if (!mapa.hasImage(q[1])) { retols.fets.set(q[1], retolCim(q[2])); }
+    if (retols.fets.size > retols.max) { retols.fets.delete(retols.fets.keys().next().value); }
+  } while (temps.timeRemaining() > 4);
+  retols.torn = enRepos(fesRetols);
+}
+const retolCim = (i) => retol(nomCim(cimsLlista[i]), cimsLlista[i][3]);
+// MapLibre multiplica els colors d'aquestes imatges per l'opacitat píxel a píxel, al fil principal: en un mòbil modest, una desena part de la feina de
+// girar. Amb un llenç ho fa el navegador de cop. I la còpia que MapLibre guardava per peça (fins a 5 MB) es deixa anar
+let llencRecull = null;
+function reculls(peca) {
+  const P = peca.constructor; if (!P.prototype.upload || P.prototype.n3Recull) { return; }
+  const puja = P.prototype.upload; P.prototype.n3Recull = true;
+  P.prototype.upload = function (context) {
+    const a = this.imageAtlas, im = a && !a.uploaded && a.image;
+    if (!im || !im.data || im.width * im.height < 4096 || im.data.length !== im.width * im.height * 4) { return puja.call(this, context); }
+    const cx = llencRecull || (llencRecull = document.createElement('canvas').getContext('2d', { willReadFrequently: true }));
+    cx.canvas.width = im.width; cx.canvas.height = im.height;
+    cx.putImageData(new ImageData(new Uint8ClampedArray(im.data.buffer, im.data.byteOffset, im.data.length), im.width, im.height), 0, 0);
+    a.image = cx.canvas; try { puja.call(this, context); } finally { a.image = { width: im.width, height: im.height, data: null }; }
+  };
+}
+
 // =================== MAPA ===================
 const caixa = $('n3-escena');
 // MapLibre demana WebGL 2, i els treballadors, OffscreenCanvas: sense això el mapa sortia pla i sense neu, o deia que fallava la neu
@@ -545,6 +588,7 @@ function creaMapa(inici) {
   if (premulCal(mapa.painter.context.gl)) { avisaTots({ ...configura, premul: true }); }   // abans de demanar cap peça
   rotulsSencers(mapa.painter.context.gl); posaAire(mapa.painter.context.gl);
   // Cada peça de noms de cims guarda la seva imatge amb tots els rètols (fins a 50 MB): fora de la vista, només les sis últimes
+  mapa.on('sourcedataloading', function primera(e) { if (e.tile) { mapa.off('sourcedataloading', primera); reculls(e.tile); } });
   mapa.on('style.load', () => { triaPeces(); guardaPeces(); const g = mapa.style.tileManagers.cims; if (g) { g._maxTileCacheSize = 6; } });
   // Al mòbil, els botons + i − sobren (es pellisca) i tapaven rètols: només la brúixola
   mapa.addControl(new ml.NavigationControl({ visualizePitch: false, showZoom: !MOBIL }), 'top-right');
@@ -553,7 +597,7 @@ function creaMapa(inici) {
     const r = /^ref:(\d+)$/.exec(id); if (r && refugis[r[1]] && !mapa.hasImage(id)) { mapa.addImage(id, retolRefugi(nomRefugi(refugis[r[1]][0])), { pixelRatio: RET_DPR / RET_ESCALA }); return; }
     const m = /^cim:(\d+)$/.exec(id), c = m && cimsLlista[Number(m[1])];
     // Una mica més petits que la mida real: en perspectiva, els de davant creixen
-    if (c && !mapa.hasImage(id)) { mapa.addImage(id, retol(nomCim(c), c[3]), { pixelRatio: RET_DPR / RET_ESCALA }); }
+    if (c && !mapa.hasImage(id)) { mapa.addImage(id, retols.fets.get(id) || retolCim(Number(m[1])), { pixelRatio: RET_DPR / RET_ESCALA }); retols.fets.delete(id); }
   });
   // Si el relleu o el mapa de fons triguen molt (servidor lent), no deixem «Carregant…» per sempre: ho diem i es pot continuar
   const lentitud = setTimeout(() => {
@@ -580,7 +624,7 @@ function creaMapa(inici) {
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     // Els de les altres regions s'afegeixen al final: el rètol i la fitxa de cada cim van pel seu lloc a la llista. Si falla un fitxer, surten els de l'altre
-    Promise.all(['dades/cims.json', 'dades/cims_regions.json'].map((f) => json(f).then((d) => (d && d.cims) || []).catch(() => []))).then((l) => { cimsLlista = l[0].concat(l[1]).filter((c) => c && c[0]); mapa.getSource('cims').setData(cimsGeo(cimsLlista)); });
+    Promise.all(['dades/cims.json', 'dades/cims_regions.json'].map((f) => json(f).then((d) => (d && d.cims) || []).catch(() => []))).then((l) => { cimsLlista = l[0].concat(l[1]).filter((c) => c && c[0]); const g = cimsGeo(cimsLlista); retols.cims = g.features; mapa.getSource('cims').setData(g); });
     activaRefugis();
     aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); activaTocPunt(); aplicaCapa();
     setTimeout(activaEstacions, 600);   // primer, que arrenqui la foto de fons
@@ -612,7 +656,7 @@ function creaMapa(inici) {
     mapa.once('idle', () => { recuperant(false); revisaLlum(); demanaDetall(); });
   });
   mapa.on('error', (e) => { if (e.tile) { refesErrades(); } });
-  mapa.on('idle', neuSencera); mapa.on('idle', posaGra); mapa.on('idle', pintaDetall);
+  mapa.on('idle', neuSencera); mapa.on('idle', posaGra); mapa.on('idle', pintaDetall); mapa.on('idle', preparaRetols);
   mapa.on('moveend', revisaPosant); mapa.on('moveend', revisaNom); mapa.on('moveend', revisaRotul);
   vigilaFluidesa(); ajustaGestos();
   ['dragstart', 'wheel', 'touchstart', 'mousedown'].forEach((ev) => mapa.on(ev, (e) => { if (e.originalEvent) { aturaGir(); } }));
@@ -819,6 +863,14 @@ function aprimaTerreny() {
   const tot = tm.releaseAllRTT, mor = tm.destruct;
   tm.releaseAllRTT = function () { if (!alleujat()) { return tot.call(this); } for (const k in this._tiles) { if (this._tiles[k].rttObjects.length) { repinta.cua.add(k); } } };
   tm.destruct = function () { tm.releaseAllRTT = tot; return mor.call(this); };
+  // On cau cada peça sobre cada tros de terreny: només canvia quan canvien els trossos, i MapLibre ho torna a calcular a cada fotograma
+  const cau = tm.getTerrainCoords; let trossos = '', sabuts = new Map();
+  tm.getTerrainCoords = function (id, marges) {
+    if (marges) { return cau.call(this, id, marges); }
+    const ara = this._renderableTilesKeys; if (ara !== trossos) { if (String(ara) !== String(trossos)) { sabuts = new Map(); } trossos = ara; }
+    let r = sabuts.get(id.key); if (!r) { sabuts.set(id.key, r = cau.call(this, id)); }
+    return r;
+  };
   const solta = tm.releaseRTT, diferencia = rt._stackDifference;
   tm.releaseRTT = function (id) {
     if (!alleujat()) { return solta.call(this, id); }
@@ -831,11 +883,22 @@ function aprimaTerreny() {
     repinta.fet = true; return d;
   };
 }
+// El relleu, MapLibre el calcula dos cops per fotograma amb les mateixes dades (com a font i com a terreny): el segon no canvia res
+function unCop(g) {
+  if (g.n3UnCop) { return; }
+  const refa = g.update; let quadre = -1, abans = null, amb = null; g.n3UnCop = true;
+  g.update = function (camera, ajuda, terreny) {
+    if (quadre === ritme.quadre && abans === camera && amb === terreny && g.usedForTerrain) { return undefined; }
+    quadre = ritme.quadre; abans = camera; amb = terreny;
+    return refa.call(this, camera, ajuda, terreny);
+  };
+}
 // MapLibre calcula a cada fotograma quines peces toquen de cada font, i en tenim més de deu: gairebé la meitat de la feina del
 // processador. Quan va lent, cada font ho fa un de cada dos o tres fotogrames, per torns. El relleu (dem), sempre
 function espaiaFonts() {
   Object.entries(mapa.style.tileManagers).forEach(([id, g], k) => {
-    if (id === 'dem' || g.n3Espaiada) { return; }
+    if (id === 'dem') { unCop(g); return; }
+    if (g.n3Espaiada) { return; }
     const refa = g.update; g.n3Espaiada = true;
     g.update = function (camera, ajuda, terreny) {
       if (ritme.salt < 2 || !g._updated || !g._sourceLoaded || !fluid.lleuger || !(mapa.isMoving() || E.vola) || (ritme.quadre + k) % ritme.salt === 0) { return refa.call(this, camera, ajuda, terreny); }
