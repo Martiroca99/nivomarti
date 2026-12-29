@@ -8,7 +8,7 @@
 //   regions, dades/cims_regions.json)
 // Enllaç per compartir: #ll=lat,lon&zm=zoom&b=orientació&p=inclinació&d=data (també accepta #z=zona)
 import * as ml from './vendor/maplibre/maplibre-gl.mjs?v=6.22.0';
-import { creaPanells, vigilaBarra, posaClau, creaNotes, creaLlum, creaCercador, apunta, PETIT } from './neu3d-escena.js?v=1';
+import { creaPanells, vigilaBarra, posaClau, creaNotes, creaLlum, creaCercador, apunta, PETIT } from './neu3d-escena.js?v=2';
 
 window.n3Viu = true;   // el navegador entén el programa (n3Antic, a neu3d.html)
 const MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
