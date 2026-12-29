@@ -545,7 +545,7 @@
         '<td role="cell" class="sep"' + et(T.g.cota) + '>' + c.tot + '</td>' + ['N', 'E', 'S', 'O'].map(function (o) { return '<td role="cell"' + et(T.cotaOr + ' ' + T.or[o]) + '>' + c.or[o] + '</td>'; }).join('') +
         '<td role="cell" class="sep al al-' + id + '"' + et(T.g.allaus + ' · ' + T.c.allaus) + '><span class="pendent">…</span></td>' +
         '<td role="cell" class="sep xema xn-' + id + '"' + et(T.estX) + '><span class="pendent">…</span></td><td role="cell" class="xema xg-' + id + '"' + et(T.c.gmax) + '></td>' +
-        '<td role="cell" class="sep"' + et(T.g.aigua + ' ' + T.c.hm3 + ' BETA') + '>' + aiguaTxt(aig[n]) + '</td></tr>';
+        '<td role="cell" class="sep"' + et(T.g.aigua + ' ' + T.c.hm3 + ' BETA') + '>' + aiguaTxt(aig[n]) + (at && aig[n] && aig[n].dia !== at.dia ? ' <small class="dia">' + curta(aig[n].dia) + '</small>' : '') + '</td></tr>';
     };
     var taula = '<table class="zones" role="table"><thead><tr class="grup"><td></td><th class="sep" colspan="4">' + (ae ? T.g.s2.split(' · ')[0] : fw(T.g.s2, dt(im))) + '</th><th class="sep" colspan="2">' + T.g.hab + '</th><th class="sep" colspan="5">' + T.g.cota + '</th><th class="sep">' + T.g.allaus + '</th><th class="sep" colspan="2">' + T.g.xema + '</th><th class="sep">' + T.g.aigua + ' <span class="beta">BETA</span></th></tr>' +
       '<tr><th>' + T.g.zona + '</th><th class="sep">' + T.c.km2 + '</th><th>' + T.c.pct + '</th><th>' + T.c.vis + '</th><th>' + T.c.conf + '</th><th class="sep">' + T.c.pos + '</th><th>' + T.c.hab + '</th><th class="sep">' + T.c.tot + '</th>' +
