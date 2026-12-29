@@ -1124,6 +1124,10 @@ window.gruixCm = function (valor, data) {
   return t < Date.UTC(2021, 10, 15) ? Number(valor) / 10 : Number(valor);
 };
 
+// Altitud d'una estació del catàleg de la XEMA, en metres. El 28-12-2026 la font va perdre el punt decimal (Núria, «19710»): per sobre
+// de la Pica d'Estats (3.143 m) es desfà. Serveix per a les estacions amb gruix, totes de més de 315 m. En Python: scripts/altitud_xema.py
+window.altXema = function (v) { var z = v == null || v === '' ? NaN : Number(v); while (z > 3150) { z /= 10; } return Math.round(z); };
+
 window.netejaGruix = function (punts, op) {
   op = op || {};
   var F = op.finestra || 3 * 3600000, M = op.marge == null ? 8 : op.marge, MV = op.margeVora || 20, MAX = op.max || 400;
