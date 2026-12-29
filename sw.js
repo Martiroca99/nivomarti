@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v24';
+var VERSIO = 'v25';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -115,7 +115,7 @@ var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', '
 var PASSAT = /^dades\/web\/([a-z]+_passat)\.[0-9a-f]+\.json$/;   // temporades anteriors: nom amb l'empremta del contingut
 function esEstat(url) {
   var cami = new URL(url).pathname.slice(ARREL.length);
-  if (PASSAT.test(cami) || /^dades\/((est\/)?mapa_neu_capa(\.png|_blanc\.(png|webp)|_lluny\.webp)|neu\/|est\/neu_)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
+  if (PASSAT.test(cami) || /^dades\/((est\/)?mapa_neu_capa(\.png|_blanc\.(png|webp)|_lluny(_blau)?\.webp)|neu\/|est\/neu_)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
   var cr = /^dades\/croniques\/(\d{4}-\d\d-\d\d)\.json$/.exec(cami);   // les cròniques de les últimes setmanes; les velles es retallen
   if (cr && Date.now() - Date.parse(cr[1]) < 21 * 864e5) { return true; }
   var pag = cami.replace(/^(es|en)\//, '').replace(/index\.html$/, '');
@@ -467,7 +467,7 @@ function desaEstat(llengua) {
   feina.push(function () {
     return caches.open(CAU_DADES).then(function (c) { return c.match(abs('dades/actual.json')); }).then(function (r) { return r ? r.json() : null; }).then(function (a) {
       var m = a && (a.est && a.est.mapa || a.mapa); if (!m || !m.capes) { return; }   // la capa que pinta la portada (index.html capaNeu)
-      var v = '?v=' + encodeURIComponent(m.v || m.data), llista = [m.capes.neu, m.capes.neu_blanc, m.capes.neu_lluny].concat((m.capes.neu_parts || []).map(function (p) { return p.fitxer; }))
+      var v = '?v=' + encodeURIComponent(m.v || m.data), llista = [m.capes.neu, m.capes.neu_blanc, m.capes.neu_lluny, m.capes.neu_lluny_blau].concat((m.capes.neu_parts || []).map(function (p) { return p.fitxer; }))
         .filter(Boolean).map(function (f) { return abs(f + v); });
       return llista.reduce(function (pr, u) {
         return pr.then(function () {

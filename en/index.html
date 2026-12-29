@@ -1503,7 +1503,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=223" defer></script>
+<script src="comu.js?v=224" defer></script>
 <script src="origen.js?v=18" defer></script>
 
 <script>
@@ -3626,7 +3626,7 @@ quanScripts(function () {
     mapaL.on('mouseout', function () { mapaL.scrollWheelZoom.disable(); });
     // Les altres regions es veuen al mapa i s'hi entra clicant-les (scripts/contorns_regions.py). Arrossegar el mapa o fer-hi
     // zoom no compta com a clic, i el clic no arriba al mapa: no obre la fitxa del punt. El botó «Altres regions» hi porta igual.
-    carrega('dades/regions.geojson').then(function (gj) {
+    window.regionsMapa(carrega).then(function (gj) {
       var caixa = mapaL.getContainer();
       limRegions.extend(L.geoJSON(gj).getBounds()); limitaMobil();   // de seguida, sense esperar la seva neu
       // La neu de les altres regions, quan el mapa ja té la del Pirineu català. Si la seva imatge és d'un altre dia, es diu al peu:

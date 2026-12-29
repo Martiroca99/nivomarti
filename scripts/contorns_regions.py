@@ -3,16 +3,23 @@
 
     dades/regions.geojson            a la portada del Pirineu català: totes les altres regions, amb la seva neu (camp «neu»)
     <regió>/dades/regions.geojson    a la de cada regió: el Pirineu català i les altres, també amb la seva neu
+    .../dades/regions_mapa.json      el mateix, punt per punt, amb les coordenades escrites com a diferències: pesa la meitat i és el que
+                                     baixa el mapa (comu.js regionsMapa el desfà). El .geojson el llegeixen les altres pàgines i el 3D
 
 A cada fitxer, «features» és la forma de cada regió per tocar-la (no es pinta) i «linies», el que es dibuixa: cada frontera una sola
 vegada i amb tot el detall de zones.geojson, que és amb què es calcula la neu. Ho vigila .github/scripts/prova_limits.py.
 S'ha de tornar a executar només si canvien aquests límits o s'afegeix una regió. Cal shapely.
+
+    python scripts/contorns_regions.py               tot
+    python scripts/contorns_regions.py --compacta    només els regions_mapa.json, a partir dels .geojson que ja hi ha (sense shapely)
 """
 import json
 import os
+import sys
 
-from shapely.geometry import Polygon, shape
-from shapely.ops import linemerge, unary_union
+if '--compacta' not in sys.argv:
+    from shapely.geometry import Polygon, shape
+    from shapely.ops import linemerge, unary_union
 
 import regions
 
@@ -69,10 +76,41 @@ def linies(propia, altres):
     return features
 
 
+K = 100000      # 5 decimals (un metre): els que porten els .geojson
+
+
+def tira(c):
+    """Un tros de línia en una cadena: cada coordenada, la diferència amb l'anterior, en base 32 (l'algorisme «polyline» de Google)."""
+    o, ant = [], (0, 0)
+    for x, y in c:
+        p = (round(x * K), round(y * K))
+        for v in (p[0] - ant[0], p[1] - ant[1]):
+            v = ~(v << 1) if v < 0 else v << 1
+            while v >= 32:
+                o.append(chr((32 | (v & 31)) + 63))
+                v >>= 5
+            o.append(chr(v + 63))
+        ant = p
+    return ''.join(o)
+
+
+def compacta(cami):
+    """regions_mapa.json a partir del .geojson: {'features': [{'p': propietats, 'g': [[anell...]...]}], 'linies': [[tros...]...]}"""
+    with open(os.path.join(ARREL, cami), encoding='utf-8') as f:
+        d = json.load(f)
+    surt = {'features': [{'p': x['properties'], 'g': [[tira(a) for a in pol] for pol in x['geometry']['coordinates']]} for x in d['features']],
+            'linies': [[tira(t) for t in x['geometry']['coordinates']] for x in d['linies']]}
+    desti = os.path.join(ARREL, cami.replace('regions.geojson', 'regions_mapa.json'))
+    with open(desti, 'w', encoding='utf-8') as f:
+        json.dump(surt, f, ensure_ascii=False, separators=(',', ':'))
+    print(os.path.relpath(desti, ARREL), os.path.getsize(desti), 'bytes')
+
+
 def desa(desti, features, linies):
     with open(os.path.join(ARREL, desti), 'w', encoding='utf-8') as f:
         json.dump({'type': 'FeatureCollection', 'features': features, 'linies': linies}, f, ensure_ascii=False, separators=(',', ':'))
     print(desti, os.path.getsize(os.path.join(ARREL, desti)), 'bytes')
+    compacta(desti)
 
 
 def altra(k, **p):
@@ -81,6 +119,10 @@ def altra(k, **p):
 
 
 if __name__ == '__main__':
+    if '--compacta' in sys.argv:
+        for k in ['.'] + list(regions.REGIONS):
+            compacta(os.path.normpath(os.path.join(k, 'dades', 'regions.geojson')))
+        sys.exit()
     fetes = [k for k, r in regions.REGIONS.items() if not r.get('en_revisio')]
     # «allaus»: la font oficial del perill de la regió, per al globus d'un punt. El Pirineu català no en porta: punt.js hi posa l'ICGC
     desa('dades/regions.geojson', [altra(k) for k in fetes], linies('.', fetes))

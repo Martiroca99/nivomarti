@@ -105,11 +105,11 @@ def prova(regio):
     veines = json.loads((A / 'dades/regions.geojson').read_text(encoding='utf-8'))['features']
     exigeix(len(veines) == len(N_ZONES) and all(x['properties'].get('neu') for x in veines if x['properties']['href'][:-1] not in regions.REGIONS or not regions.REGIONS[x['properties']['href'][:-1]].get('en_revisio')),
             'el mapa de la regió no dibuixa la neu de totes les veïnes')
-    exigeix("carrega('dades/regions.geojson')" in nova, 'la portada ja no dibuixa les altres regions al mapa')
+    exigeix('window.regionsMapa(carrega)' in nova, 'la portada ja no dibuixa les altres regions al mapa')
     # On no es veia el terreny el mapa no hi pinta res, però s'ha de dir (25-12-2026): a la mateixa regió i a la portada
     exigeix('id="mapa-falta"' in nova and 'window.partNoVista(actual, zona)' in nova and 'window.partNoVista(r.actual) ?' in nova,
             'la pàgina no diu que una part de la imatge no es veu')
-    for capa in [act['mapa']['capes'].get('neu_blanc'), act['mapa']['capes'].get('neu_lluny')] + [p.get('blanc') for p in act['mapa']['capes']['neu_parts']]:
+    for capa in [act['mapa']['capes'].get('neu_blanc'), act['mapa']['capes'].get('neu_lluny')] + [p['fitxer'] for p in act['mapa']['capes'].get('lluny_parts', [])] + [p.get('blanc') for p in act['mapa']['capes']['neu_parts']]:
         if capa:
             with Image.open(A / capa) as im:
                 q = np.asarray(im.convert('RGBA')).astype(int)
