@@ -162,39 +162,10 @@ async function llumNeu(z, x, y, SOL) {
   r.V = V; r.falta = vist === undefined && zd >= 12;
   return r;
 }
-// El relleu de 5 m de l'ICGC, només per a la llum de la neu: el de 30 m la deixa llisa com un plàstic, sense les canals ni els lloms que es veuen al
-// voltant. La malla del mapa i totes les altituds i pendents del web continuen sortint del relleu propi. Es baixa quan el mapa ja és quiet (com el gra
-// de l'ortofoto), una peça de 250 kB per cada 3,6 km de prop i per cada 7,3 km més enllà (zoom 13), i mai amb estalvi de dades. Fora de Catalunya no n'hi ha: hi ha les peces pròpies de sota
-const FI = 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/', T_FI = 512, EST_FI = 6;   // EST_FI: les peces són 6 m massa a l'est
-const NORD_FI = 3012 / 8192;   // més al nord (42,9° N) o a l'oest del meridià 0, l'ICGC respon amb un error: amb quatre peces de França ja es deixava de demanar per tot el mapa
-let ambFi = false, errorsFi = 0;
-const fins = new Map();
-function relleuFi(z, x, y) {
-  const k = z + '/' + x + '/' + y; let p = fins.get(k);
-  if (!p) {
-    p = baixa(FI + k + '.png').then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((bm) => {
-      const c = new OffscreenCanvas(T_FI, T_FI), cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(bm, 0, 0); if (bm.close) { bm.close(); }
-      const d = cx.getImageData(0, 0, T_FI, T_FI).data, H = new Float32Array(T_FI * T_FI); let n = 0;
-      for (let q = 0, i = 0; q < H.length; q++, i += 4) { const h = (d[i] * 65536 + d[i + 1] * 256 + d[i + 2]) / 10 - 10000; if (h > -100 && d[i + 3] > 128) { H[q] = h; n++; } else { H[q] = NaN; } }
-      return n ? { H, P: n < H.length ? pesFi(H) : null } : null;
-    }).catch(() => { errorsFi++; fins.delete(k); return null; });
-    fins.set(k, p); if (fins.size > 8) { fins.delete(fins.keys().next().value); }   // 1 MB cada una
-  }
-  return p;
-}
-// On s'acaba el relleu de l'ICGC (la frontera), la llum passa de l'un a l'altre en uns 170 m (el doble de lluny): sense això s'hi veia una costura. 0 a la vora, 1 a dins
-function pesFi(H) {
-  const W = T_FI, R = 24, n = 2 * R + 1, dins = (v) => (v < 0 ? 0 : v > W - 1 ? W - 1 : v); let A = new Float32Array(W * W), B = new Float32Array(W * W);
-  for (let q = 0; q < H.length; q++) { A[q] = H[q] === H[q] ? 1 : 0; }
-  for (let v = 0; v < 2; v++) {   // files i després columnes (cada volta gira la imatge)
-    for (let j = 0; j < W; j++) { let t = 0; for (let i = -R; i <= R; i++) { t += A[j * W + dins(i)]; } for (let i = 0; i < W; i++) { B[i * W + j] = t / n; t += A[j * W + dins(i + R + 1)] - A[j * W + dins(i - R)]; } }
-    const q = A; A = B; B = q;
-  }
-  for (let q = 0; q < A.length; q++) { A[q] = Math.max(0, 2 * A[q] - 1); }
-  return A;
-}
-// Fora de Catalunya, peces pròpies d'uns 20 kB (scripts/relleu_fi.py), fetes amb el relleu oficial d'IGN Espanya (5 m, també Andorra) i d'IGN França (RGE
-// ALTI). Cada fitxer: el pas (float32), l'altitud mitjana de cada quadre de 16 × 16 píxels (32 × 32, int16) i un WebP amb el que hi falta: (gris - 128) · pas
+// Relleu fi: peces pròpies d'uns 12 kB (scripts/relleu_fi.py) fetes amb el relleu oficial de 5 m: ICGC a Catalunya, IGN Espanya (també Andorra) i IGN França
+// (RGE ALTI). En surten la malla del mapa, l'ombrejat i la llum de la neu. Les altituds i els pendents que es llegeixen al web continuen sortint del de 30 m.
+// Cada fitxer: el pas (float32), l'altitud mitjana de cada quadre de 16 × 16 píxels (32 × 32, int16) i un WebP amb el que hi falta: (gris - 128) · pas
+const T_FI = 512;
 const PROPI = 'dades/relleu/fi/', N_PR = 32;
 let idxPropi = null, errorsPropi = 0;   // idxPropi: { zoom: { fila: [[columna, columna], …] } }
 const propis = new Map();
@@ -215,37 +186,27 @@ async function relleuPropi(z, x, y) {
         const a = E[j] * N_PR, f = F[j];
         for (let i = 0; i < T_FI; i++, q++) { const e = a + E[i], g = F[i]; H[q] = (M[e] * (1 - g) + M[e + 1] * g) * (1 - f) + (M[e + N_PR] * (1 - g) + M[e + N_PR + 1] * g) * f + (d[q * 4] - 128) * pas; }
       }
-      // Cap a on ja no hi ha peces (més avall de la neu habitual), passa de mica en mica a la llum del relleu de 30 m
+      // Cap a on ja no hi ha peces (més avall de la neu habitual), passa de mica en mica al relleu de 30 m
       const R = 24, v = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([i, j]) => !hiEsPropi(I, z, x + i, y + j)); let P = null;
       if (v.some(Boolean)) {
         P = new Float32Array(T_FI * T_FI); const U = T_FI - 1;
         for (let j = 0, q = 0; j < T_FI; j++) { for (let i = 0; i < T_FI; i++, q++) { P[q] = Math.min(1, v[0] ? i / R : 1, v[1] ? (U - i) / R : 1, v[2] ? j / R : 1, v[3] ? (U - j) / R : 1); } }
       }
       return { H, P };
-    }).catch(() => { errorsPropi++; propis.delete(k); return null; });
-    propis.set(k, p); if (propis.size > 8) { propis.delete(propis.keys().next().value); }
+    }).catch(() => { errorsPropi++; propis.delete(k); return { falta: true }; });
+    propis.set(k, p); if (propis.size > 16) { propis.delete(propis.keys().next().value); }
   }
   return p;
 }
 async function llumFina(z, x, y, SOL) {
-  if (!ambFi || z < 13) { return null; }
-  if (ESPERA < 0) { return undefined; }
-  const zf = z > 13 ? 13 : 12, k = z - zf, X = x >> k, Y = y >> k;
-  const dues = await ambLimit(Promise.all([errorsFi > 3 || X < 2 ** (zf - 1) || Y / 2 ** zf < NORD_FI ? null : relleuFi(zf, X, Y), errorsPropi > 3 ? null : relleuPropi(zf, X, Y)]));
-  if (!dues) { return dues; }
-  const [A, B] = dues.map((H, i) => (H ? finestraFi(H, z, x, y, k, SOL, i ? 0 : EST_FI) : null));
-  if (!A || !B || !A.P) { return A || B; }   // a la frontera catalana, les dues: la de l'ICGC s'hi fon amb la pròpia
-  const P = new Float32Array(A.P.length);
-  for (let q = 0; q < P.length; q++) {
-    const a = A.L[q] === A.L[q] ? A.P[q] : 0, b = (1 - a) * (B.P ? B.P[q] : 1), t = a + b; P[q] = t; if (!t) { continue; }
-    if (!a) { A.L[q] = B.L[q]; A.A[q] = B.A[q]; A.F[q] = B.F[q]; } else if (b) { const u = b / t; A.L[q] += (B.L[q] - A.L[q]) * u; A.A[q] += (B.A[q] - A.A[q]) * u; A.F[q] = (A.F[q] === A.F[q] ? A.F[q] : B.F[q]) * (1 - u) + B.F[q] * u; }
+  if (z < 13) { return null; }
+  const zf = z > 13 ? 13 : 12, k = z - zf, X = x >> k, Y = y >> k, H = errorsPropi > 3 ? null : await ambLimit(relleuPropi(zf, X, Y));
+  if (!H || H.falta) { return H ? undefined : H; }
+  const s = T_FI >> k, r = campsLlum(H.H, T_FI, midaPx(z, y, s), SOL, (x - (X << k)) * s, (y - (Y << k)) * s, s);
+  if (H.P) {
+    const ox = (x - (X << k)) * s, oy = (y - (Y << k)) * s, d = (v) => (v < 0 ? 0 : v > T_FI - 1 ? T_FI - 1 : v); r.P = new Float32Array(r.S * r.S);
+    for (let j = -1, q = 0; j <= s; j++) { for (let i = -1; i <= s; i++, q++) { r.P[q] = H.P[d(oy + j) * T_FI + d(ox + i)]; } }
   }
-  A.P = P; return A;
-}
-function finestraFi(H, z, x, y, k, SOL, est) {
-  const s = T_FI >> k, res = midaPx(z, y, s);
-  const ox = (x - ((x >> k) << k)) * s + Math.round(est / res), oy = (y - ((y >> k) << k)) * s, r = campsLlum(H.H, T_FI, res, SOL, ox, oy, s);
-  if (H.P) { const d = (v) => (v < 0 ? 0 : v > T_FI - 1 ? T_FI - 1 : v); r.P = new Float32Array(r.S * r.S); for (let j = -1, q = 0; j <= s; j++) { for (let i = -1; i <= s; i++, q++) { r.P[q] = H.P[d(oy + j) * T_FI + d(ox + i)]; } } }
   return r;
 }
 // Classe de cada píxel de les peces (mateixos colors que tots els mapes del web): 0 res · 1 clapes · 2 neu. El que no es veu (núvol o fora de
@@ -650,9 +611,45 @@ async function awsPixels(z, x, y) {
   cx.drawImage(bm, 0, 0, T_DEM, T_DEM);
   return cx.getImageData(0, 0, T_DEM, T_DEM).data;
 }
+// Altituds fines (dades/relleu/fi) d'una tessel·la de T_DEM píxels: { H, P, falta }. P: quant pesen (null: del tot), que baixa cap a on no n'hi ha
+//   zoom 14 (7 m per píxel): un quart d'una peça de zoom 13 · zoom 13 (14 m): un quart d'una de zoom 12 · zoom 12 (28 m): una de zoom 12, de dos en dos
+async function alturesFines(z, x, y) {
+  if (z < 12 || z > 14 || errorsPropi > 3) { return null; }
+  const T = T_DEM, W = T_FI, p = await relleuPropi(z === 14 ? 13 : 12, z === 12 ? x : x >> 1, z === 12 ? y : y >> 1);
+  if (z < 14) {
+    if (!p || p.falta) { return p; }
+    const H = new Float32Array(T * T), P = p.P && new Float32Array(T * T);
+    if (z === 13) {
+      const ox = (x & 1) * T, oy = (y & 1) * T;
+      for (let j = 0; j < T; j++) { const o = (oy + j) * W + ox; H.set(p.H.subarray(o, o + T), j * T); if (P) { P.set(p.P.subarray(o, o + T), j * T); } }
+    } else {
+      const m = (X, o) => (X[o] + X[o + 1] + X[o + W] + X[o + W + 1]) / 4;
+      for (let j = 0, q = 0; j < T; j++) { for (let i = 0; i < T; i++, q++) { const o = 2 * (j * W + i); H[q] = m(p.H, o); if (P) { P[q] = m(p.P, o); } } }
+    }
+    return { H, P: P && P.some((v) => v < 1) ? P : null };
+  }
+  if (p && p.falta) { return p; }
+  const H = new Float32Array(T * T), ox = (x & 1) * T, oy = (y & 1) * T; let P = null;
+  if (p) { for (let j = 0; j < T; j++) { const o = (oy + j) * W + ox; H.set(p.H.subarray(o, o + T), j * T); } if (p.P) { P = new Float32Array(T * T); for (let j = 0; j < T; j++) { const o = (oy + j) * W + ox; P.set(p.P.subarray(o, o + T), j * T); } if (!P.some((v) => v < 1)) { P = null; } } }
+  if (p && !P) { return { H, P }; }
+  // A la vora de les peces de 7 m, les de 14, que arriben més enllà
+  const g = await relleuPropi(12, x >> 2, y >> 2); if (!g || g.falta) { return p ? { H, P } : g; }
+  const s = T / 2, gx = (x & 3) * s, gy = (y & 3) * s, U = W - 1, Q = new Float32Array(T * T);
+  for (let j = 0, q = 0; j < T; j++) {
+    const v = Math.max(0, Math.min(U, gy + (j + 0.5) / 2 - 0.5)), b = Math.min(U - 1, Math.floor(v)), f = v - b;
+    for (let i = 0; i < T; i++, q++) {
+      const u = Math.max(0, Math.min(U, gx + (i + 0.5) / 2 - 0.5)), a = Math.min(U - 1, Math.floor(u)), e = u - a, o = b * W + a;
+      const m = (X) => (X[o] * (1 - e) + X[o + 1] * e) * (1 - f) + (X[o + W] * (1 - e) + X[o + W + 1] * e) * f, w = P ? P[q] : 0, h = m(g.H);
+      H[q] = p ? H[q] * w + h * (1 - w) : h; Q[q] = Math.max(w, g.P ? m(g.P) : 1);
+    }
+  }
+  return { H, P: Q.some((v) => v < 1) ? Q : null };
+}
 async function pixelsRelleu(z, x, y) {
   const T = T_DEM, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN), prop = new Float32Array(T * T).fill(NaN);
   let falten = T * T, falta = false;
+  const fi = await alturesFines(z, x, y);
+  if (fi && fi.falta) { falta = true; } else if (fi && !fi.P) { out.set(fi.H); falten = 0; }   // amb relleu fi a tota la peça, el de 30 m no cal ni baixar-lo
   for (const I of idxRel ? [idxRel, ...(idxRel.altres || [])] : []) {   // cada índex omple només el que els d'abans no tenen
     if (!falten) { break; }
     const P = I.peca, F = factorRel(z, I), lon = (i) => (x + i / T) / n * 360 - 180;
@@ -693,6 +690,7 @@ async function pixelsRelleu(z, x, y) {
       }
     }
   }
+  if (fi && fi.P) { for (let k = 0; k < T * T; k++) { const w = fi.P[k], v = out[k]; if (w > 0) { out[k] = v === v ? v + (fi.H[k] - v) * w : fi.H[k]; if (v !== v) { falten--; } } } }
   const im = new ImageData(T, T), d = im.data;
   if (falta) { im.pla = true; }   // provisional: no es desa i la pàgina el tornarà a demanar
   if (falten === T * T) { d.set(await awsPixels(z, x, y)); return im; }
@@ -716,9 +714,15 @@ function demImatge(z, x, y) {
   }
   return p;
 }
+// dem://z/x/y, de 256 píxels, o dem://g/z/x/y, de 512: les quatre del zoom següent juntes. A MapLibre cada tros de terreny agafa el relleu d'un zoom menys que
+// el seu: amb peces de 256, 128 altituds per costat, i les carenes sortien arrodonides per fina que fos la malla
 async function tesselaRelleu(url) {
-  const m = url.match(/^dem:\/\/(\d+)\/(\d+)\/(\d+)/);
-  const im = await demImatge(Number(m[1]), Number(m[2]), Number(m[3]));
+  const m = url.match(/^dem:\/\/(g\/)?(\d+)\/(\d+)\/(\d+)/), [z, x, y] = m.slice(2).map(Number);
+  let im;
+  if (m[1]) {
+    const q = await Promise.all([0, 1, 2, 3].map((k) => demImatge(z + 1, 2 * x + (k & 1), 2 * y + (k >> 1)))), T = T_DEM; im = new ImageData(2 * T, 2 * T);
+    const o = new Uint32Array(im.data.buffer); q.forEach((p, k) => { const d = new Uint32Array(p.data.buffer), u = (k & 1) * T, v = (k >> 1) * T; for (let j = 0; j < T; j++) { o.set(d.subarray(j * T, (j + 1) * T), (v + j) * 2 * T + u); } if (p.pla) { im.pla = true; } });
+  } else { im = await demImatge(z, x, y); }
   return { bm: await createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), faltaRelleu: !!im.pla };   // pla: a 0 m perquè ha fallat la font
 }
 
@@ -811,7 +815,7 @@ function oblida(clau) {
 
 self.onmessage = async (e) => {
   const d = e.data;
-  if (d.tipus === 'config') { ambFi = !!d.fi; BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; ESPERA = d.espera || 0; PREMUL = !!d.premul; return; }
+  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; ESPERA = d.espera || 0; PREMUL = !!d.premul; return; }
   if (d.tipus === 'perfil') {
     try { self.postMessage({ id: d.id, perfil: await perfil(d.punts, d.clau) }); } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
     return;
