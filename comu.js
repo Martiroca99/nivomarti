@@ -729,6 +729,7 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
     "mdt05": ["https://www.scne.es/", "", "MDT05, CC BY 4.0 scne.es"],
     "rgealti": ["https://geoservices.ign.fr/rgealti", "", "RGE ALTI, IGN-F (Licence Ouverte 2.0)"],
     "bdortho": ["https://geoservices.ign.fr/bdortho", "", "BD ORTHO 2024-2025, IGN-F (Licence Ouverte 2.0)"],
+    "bdtopo": ["https://geoservices.ign.fr/bdtopo", "", "BD TOPO 2026, IGN-F (Licence Ouverte 2.0)"],
     "worldcover": ["https://esa-worldcover.org/en/data-access", "", "© ESA WorldCover 2021 (CC BY 4.0)"],
     "mf": ["https://meteo.data.gouv.fr/", "", "Météo-France (Licence Ouverte 2.0)"],
     "smn": ["https://www.meteo.ad/climatologia", "", "Servei Meteorològic Nacional d'Andorra", "Servicio Meteorológico Nacional de Andorra", "Andorran National Meteorological Service"],

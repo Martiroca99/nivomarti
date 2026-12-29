@@ -213,7 +213,7 @@ const treballadors = Array.from({ length: N_TREB }, () => {
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=23', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=24', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
@@ -818,10 +818,16 @@ function zonesLliures() {
   new MutationObserver(mira).observe(escena, { childList: true, attributes: true, attributeFilter: ['class'] });
   mira();
 }
-// Un cim que queda darrere d'una carena es dibuixava mig transparent, com una taca sobre la neu: MapLibre hi deixa una part del
-// rètol si la carena és poc més a prop que el cim. Ara surt o no surt. Es canvia una línia del seu programa de la targeta gràfica: no costa res.
-// I es mira uns 6 píxels per sobre del punt, no 3: un cim esmolat es tapava ell mateix, perquè el punt cau un pèl darrere de l'aresta
-const TRASPUA = 'return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;', NO_TRASPUA = 'return smoothstep(0.3,0.5,(d+depthOpacity(frag+vec3(0.0,0.022,0.0)))/2.0);';
+// Un nom que queda darrere d'una carena no ha de sortir. MapLibre ho mira amb la profunditat de la targeta gràfica, que de lluny gairebé no canvia: a 20 km
+// de la càmera, un cim 8 km més enrere encara s'escrivia sobre la muntanya del davant, i Gósol, sobre el Pedraforca. Ara es compara la distància de
+// debò: quantes vegades més lluny és el punt que el terreny que es veu en aquell píxel. Fins a un 4 %, surt. Fins a un 10 %, també si 6 píxels més
+// amunt ja es veu: un cim esmolat es tapava ell mateix, perquè el punt cau un pèl darrere de l'aresta. No costa res: són quatre comptes per lletra
+const VISTA_ML = 'highp float d=depthOpacity(frag);if (d > 0.95) return 1.0;return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;', FN_VISTA = 'float calculate_visibility(vec4 pos)';
+const VISTA = 'highp float r=cops(frag.xy,pos.w);if(r<1.04)return 1.0;return max(1.0-smoothstep(1.04,1.06,r),(1.0-smoothstep(1.1,1.14,r))*(1.0-smoothstep(1.04,1.06,cops(frag.xy+vec2(0.0,0.022),pos.w))));';
+// La distància surt de la mateixa matriu de la càmera: z = A·w - B
+const COPS = '\n#ifdef TERRAIN3D\nhighp float cops(vec2 p,highp float w){highp vec4 a=u_projection_matrix[0],b=u_projection_matrix[1],c=u_projection_matrix[2],o=u_projection_matrix[3];' +
+  'highp vec4\u00a0m=abs(a.w)>=abs(b.w)&&abs(a.w)>=abs(c.w)?a:abs(b.w)>=abs(c.w)?b:c;highp float A=m.z/m.w;return w*(A-unpack(texture(u_depth,p*0.5+0.5)))/(A*o.w-o.z);}\n#endif\n';
+const nomsTapats = (codi) => (codi.includes(FN_VISTA) && codi.includes(VISTA_ML) && codi.includes('u_projection_matrix') ? codi.replace(FN_VISTA, 'highp float cops(vec2 p,highp float w);' + FN_VISTA).replace(VISTA_ML, VISTA) + COPS : codi);
 // Les peces de neu arriben a la targeta gràfica amb els colors multiplicats per l'opacitat? A Safari, no (imatgeDe, a neu3d-tesseles.js).
 // Es prova amb un píxel blanc mig transparent: n'ha de sortir la meitat
 function premulCal(gl) {
@@ -834,11 +840,13 @@ function premulCal(gl) {
     return p[3] > 100 && p[3] < 156 && p[0] > 200;
   } catch (e) { return false; }
 }
+// Sota la línia de l'horitzó MapLibre no pinta cel: quan la terra del fons queda més avall (la plana de Lleida, des de la Cerdanya), s'hi veia una ratlla negra
+const CEL_ML = 'else {fragColor=u_sky_color;}}fragColor*=', CEL = 'else {fragColor=u_sky_color;}}else {fragColor=u_horizon_color;}fragColor*=';
 // MapLibre encongeix els noms llunyans fins a la meitat, i no es podien llegir; i els de davant els fa fins a quatre cops més grans
 const MIDA_RET = [0.84, 1.25], ENCONGEIX = 'clamp(0.5+0.5*distance_ratio,0.0,4.0)', NO_ENCONGEIX = 'clamp(0.5+0.5*distance_ratio,' + MIDA_RET.map((v) => v.toFixed(2)).join() + ')';
 function rotulsSencers(gl) {
   const posa = gl.shaderSource;
-  gl.shaderSource = function (o, codi) { return posa.call(this, o, codi.replace(TRASPUA, NO_TRASPUA).replace(ENCONGEIX, NO_ENCONGEIX)); };
+  gl.shaderSource = function (o, codi) { return posa.call(this, o, nomsTapats(codi).replace(ENCONGEIX, NO_ENCONGEIX).replace(CEL_ML, CEL)); };
 }
 
 // Perspectiva atmosfèrica: el terreny llunyà es fon amb el color de l'horitzó, més les valls que els cims i més el blau que el vermell, com de debò.
@@ -1665,7 +1673,7 @@ const ZOOM_TOTES = 10.2, rotul = { lloc: null, obert: false, torn: 0 };
 function rotulAra() {
   const llista = datesRegions(), l = rotul.lloc, obert = !!llista && rotul.obert, dies = [E.avuiData, E.actual.est && E.actual.est.data, ...E.regions.flatMap((g) => g.dies)].filter(Boolean).sort();
   const data = l ? l.data : dies[0], reserva = !!window.imatgeReserva && data === window.imatgeReserva, quan = l || !llista ? dataCat(data) : interval(dies[0], dies.at(-1));
-  $('n3-data').innerHTML = '<b>' + (reserva ? 'Càlcul de reserva' : window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b> · <b class="n3-data-lloc">' + quan + '</b>' + (obert ? '<span class="n3-data-r">Sentinel-2, 20\u00a0m</span>' : l || !llista ? '<span class="n3-data-font"> · Sentinel-2</span>' : '') +
+  $('n3-data').innerHTML = '<b>' + (reserva ? 'Càlcul de reserva' : window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b><span class="n3-sep"> · </span><b class="n3-data-lloc">' + quan + '</b>' + (obert ? '<span class="n3-data-r">Sentinel-2, 20\u00a0m</span>' : l || !llista ? '<span class="n3-data-font"> · Sentinel-2</span>' : '') +
     (obert ? llista + noVist(E.ara) : !llista ? noVist(E.ara) : !l ? noVist(E.ara, true) : l.tapat >= MIN_TAPAT ? '<span class="n3-novist">' + txtNoVist(l.omplert) + '</span>' : '');
   const b = $('n3-data-mes'); b.hidden = !llista; b.setAttribute('aria-expanded', obert);
   avisLloc(llista ? l : null);
@@ -1712,7 +1720,7 @@ async function obreCompara(inici) {
   if (E.capa !== 'cap') { const q = document.querySelector('input[name="n3-capa"][value="cap"]'); q.checked = true; E.capa = 'cap'; aplicaCapa(); }
   let nova = null;
   try {
-    const m = await import('./neu3d-compara.js?v=6');
+    const m = await import('./neu3d-compara.js?v=7');
     await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
     if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
@@ -1740,7 +1748,7 @@ $('n3-cmp').addEventListener('change', (e) => { if (!e.target.checked) { treuCom
 // ---------- L'hivern en moviment i el vol sobre la ruta (neu3d-moviment.js) ----------
 let mou = null, demanantMou = null;
 function moviment() {
-  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=13', import.meta.url).href).then((M) => {
+  return demanantMou || (demanantMou = import(new URL('neu3d-moviment.js?v=14', import.meta.url).href).then((M) => {
     mou = M.crea({ E, caixa: escena, reduit, MOBIL, LANG, ml, nf: nfMou, COL_NEU, mapa: () => mapa, ruta: () => ruta, urlNeu, posaDia, oblida, oblidaNeu, noVist, incompletes, aturaDetall, demanaDetall, demanaPerfil, desaURL, dataDe: (p) => revisaRotul(null, p), barraActiva, datesRegions,
       dataAny, mes: (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(LOCAL, { month: 'short', timeZone: 'UTC' }).replace(/^(de |d['’])/, '').replace(/\.$/, ''),
       pendents: neuPendent, llumFilm, pintaLlum, rotulLlum,
@@ -1841,15 +1849,15 @@ const TR_RUTA = {
   es: { 'El fitxer no és un GPX vàlid.': 'El archivo no es un GPX válido.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No he encontrado ningún track (hacen falta al menos dos puntos).',
     'Analitzant la ruta…': 'Analizando la ruta…', 'La ruta és massa llarga (més de 100\u00a0km).': 'La ruta es demasiado larga (más de 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'No se ha podido analizar la ruta.',
     'La teva ruta': 'Tu ruta', 'Distància': 'Distancia', 'Desnivell positiu': 'Desnivel positivo', 'Altitud màxima': 'Altitud máxima', 'Per neu': 'Por nieve',
-    'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'no se sap': 'no se sabe', 'sense dades de': 'sin datos de', 'La neu és la de la imatge de satèl·lit; la llum, la de migdia.': 'La nieve es la de la imagen de satélite; la luz, la de mediodía.', 'no hi ha cap imatge d\'aquest dia i es veu l\'última.': 'no hay ninguna imagen de este día y se ve la última.', 'del que es veu': 'de lo que se ve', 'no es veu': 'no se ve', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del', 'Neu de la imatge del': 'Nieve de la imagen del',
-    'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área', 'Recuperant el mapa…': 'Recuperando el mapa…', 'Posant-hi la neu…': 'Añadiendo la nieve…', 'Veure-ho de dia': 'Verlo de día', 'Llum d\'ara': 'Luz de ahora',
+    'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'no se sap': 'no se sabe', 'sense dades de': 'sin datos de', 'no hi ha cap imatge d\'aquest dia i es veu l\'última.': 'no hay ninguna imagen de este día y se ve la última.', 'del que es veu': 'de lo que se ve', 'no es veu': 'no se ve', 'amb neu': 'con nieve', 'Neu de l\'última imatge clara': 'Nieve de la última imagen despejada', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del', 'Neu de la imatge del': 'Nieve de la imagen del',
+    'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área', 'Recuperant el mapa…': 'Recuperando el mapa…', 'Posant-hi la neu…': 'Añadiendo la nieve…',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'El mapa 3D tarda más de lo normal: el servidor del relieve o del mapa de fondo va lento.', 'Mostra\'l igualment': 'Muéstralo igualmente', 'Torna-ho a provar': 'Vuelve a probar',
     'Falta part de la neu: no s\'ha pogut carregar': 'Falta parte de la nieve: no se ha podido cargar', 'No s\'ha pogut copiar': 'No se ha podido copiar', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'De un día pasado, solo se calcula desde noviembre de 2021.', 'Una part no es veu: núvols o fora de la imatge': 'Una parte no se ve: nubes o fuera de la imagen', 'Una part no es veu: s\'hi pinta la neu vista un altre dia': 'Una parte no se ve: se pinta la nieve vista otro día', 'la imatge no hi arriba': 'la imagen no llega', 'Fora de l\'àmbit o de la imatge': 'Fuera del ámbito o de la imagen' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
     'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100\u00a0km).': 'The route is too long (over 100\u00a0km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
-    'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'no se sap': 'unknown', 'sense dades de': 'no data for', 'La neu és la de la imatge de satèl·lit; la llum, la de migdia.': 'The snow is from the satellite image; the light is midday light.', 'no hi ha cap imatge d\'aquest dia i es veu l\'última.': 'there is no image for this day, so the latest one is shown.', 'del que es veu': 'of the visible part', 'no es veu': 'not visible', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of', 'Neu de la imatge del': 'Snow from the image of',
-    'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area', 'Recuperant el mapa…': 'Restoring the map…', 'Posant-hi la neu…': 'Adding the snow…', 'Veure-ho de dia': 'See it by day', 'Llum d\'ara': 'Light now',
+    'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'no se sap': 'unknown', 'sense dades de': 'no data for', 'no hi ha cap imatge d\'aquest dia i es veu l\'última.': 'there is no image for this day, so the latest one is shown.', 'del que es veu': 'of the visible part', 'no es veu': 'not visible', 'amb neu': 'with snow', 'Neu de l\'última imatge clara': 'Snow from the latest clear image', 'Neu del mapa setmanal del': 'Snow from the weekly map of', 'Neu de la imatge del': 'Snow from the image of',
+    'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area', 'Recuperant el mapa…': 'Restoring the map…', 'Posant-hi la neu…': 'Adding the snow…',
     'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'The 3D map is taking longer than usual: the terrain or base map server is slow.', 'Mostra\'l igualment': 'Show it anyway', 'Torna-ho a provar': 'Try again',
     'Falta part de la neu: no s\'ha pogut carregar': 'Some of the snow is missing: it could not be loaded', 'No s\'ha pogut copiar': 'Could not copy', 'D\'un dia passat, només es calcula des del novembre del 2021.': 'For a past day, it is only calculated from November 2021 onwards.', 'Una part no es veu: núvols o fora de la imatge': 'Part of it is not visible: clouds or outside the image', 'Una part no es veu: s\'hi pinta la neu vista un altre dia': 'Part of the ground is not visible: snow seen on another day is shown there', 'la imatge no hi arriba': 'outside the image', 'Fora de l\'àmbit o de la imatge': 'Outside the study area or the image' }
 };
@@ -2225,7 +2233,7 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=9';
+const JS_PUNT = './neu3d-punt.js?v=10';
 let punt = null, puntVol = 0;
 async function obrePunt(ll) {
   const torn = ++puntVol;
@@ -2255,7 +2263,7 @@ function activaTocPunt() {
 let estacions = null;
 async function activaEstacions() {
   try {
-    const m = await import('./neu3d-estacions.js?v=4');
+    const m = await import('./neu3d-estacions.js?v=5');
     estacions = m.creaEstacions({ ml, mapa, E, LANG, MOBIL, reduit, json, codiXema, dataL, nfL, escH, obreFitxa, desaURL, caixella: $('n3-est'), llegenda: $('n3-est-llegenda'),
       tanca: () => { tancaFitxes(); if (punt) { punt.tanca(); } }, amagat: () => !!compara, tot: () => { panells.tanca(); vola(TOT, tx('Pirineu català')); } });
     estacions.posaDia();

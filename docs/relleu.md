@@ -30,7 +30,14 @@ Cal refer tot això, en aquest ordre. Cap pas no fa servir Earth Engine.
 | 16 | el workflow `camins.yml` | peces de camins i altitud de les sortides (`GRAELLA` a `ruta-capes.js` és la mateixa graella). Si el relleu només s'ha mogut mig píxel no cal córrer: les peces serveixen igual fins que toqui refer-les |
 | 17 | `qualitat/valida_productes.py` | `dades/validacio_productes.json` |
 
-En acabat, `python3 .github/scripts/prova_relleu.py`.
+En acabat, `python3 .github/scripts/prova_relleu.py`, i puja `RELLEU` a `sw.js`: el navegador no torna a demanar el relleu que ja té.
+
+## El relleu fi del mapa 3D
+
+`dades/relleu/fi/` és a part: ve dels models oficials de 5 m (ICGC, IGN Espanya i IGN França), no del GLO-30, i només serveix per dibuixar la malla de
+prop i la llum del mapa 3D. Cap altitud, pendent ni orientació del web en surt. El fa `scripts/relleu_fi.py CARPETA`, que diu les fonts, les correccions i
+el format dels fitxers. El 29 de desembre del 2026 se n'han refet nou blocs de cap a peus (Catalunya, Aragó, Andorra, França i les vores) i surten idèntics,
+octet per octet.
 
 ## El que no en surt
 

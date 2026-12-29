@@ -66,7 +66,7 @@ assert(/espera: q\.gra \? 0 : gra\.obert \? ESPERA_GRA : -1/.test(s) && /if \(es
 // El 26-12-2026 els números de gruix, les webcams i els noms es veien per darrere de la data, de les dades del vol i de la brúixola
 { const a = s.indexOf('const SOBRE_MAPA = '), b = s.indexOf('// ---------- Fluïdesa'); assert(a > 0 && b > a, 'no trobo zonesLliures a neu3d.js');
   const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
-  ['placeCollisionBox(e,t,n,r,i,a,o,s,c,l,u,d,f=0,p=!0){', 'isOffscreen(e,t,n,r){return n<100||', '{box:[y,b,x,S],placeable:!0,', 'this.pauseablePlacement.commit(', 'setStale(){this.stale=!0}', 'return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;'].forEach((x) => {
+  ['placeCollisionBox(e,t,n,r,i,a,o,s,c,l,u,d,f=0,p=!0){', 'isOffscreen(e,t,n,r){return n<100||', '{box:[y,b,x,S],placeable:!0,', 'this.pauseablePlacement.commit(', 'setStale(){this.stale=!0}', 'float calculate_visibility(vec4 pos) {', 'highp float d=depthOpacity(frag);if (d > 0.95) return 1.0;return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;', 'highp float unpack(highp vec4 color)', 'texture(u_depth,frag.xy*0.5+0.5)', 'else {fragColor=u_sky_color;}}fragColor*='].forEach((x) => {
     assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira zonesLliures i rotulsSencers a neu3d.js'); });
   const rect = (left, top, right, bottom) => ({ left, top, right, bottom, width: right - left, height: bottom - top });
   const cosa = (r, ...noms) => ({ classList: { contains: (n) => noms.includes(n) }, getBoundingClientRect: () => r }), text = cosa(rect(20, 20, 150, 60), 'n3-sobre'), boto = cosa(rect(300, 100, 340, 140)), amagat = cosa(rect(0, 0, 0, 0));
@@ -87,8 +87,21 @@ assert(/espera: q\.gra \? 0 : gra\.obert \? ESPERA_GRA : -1/.test(s) && /if \(es
   assert.strictEqual(i1.placeCollisionBox([100, 45, 140, 65], 'cooperative').placeable, false, 'però no sota el text');
   el = []; assert.strictEqual(cap(i1, 100, 45, 140, 65), false); assert.strictEqual(cap(new Index(), 100, 45, 140, 65), true);   // els rectangles es miren un cop per col·locació
   temps(); const v = vell; vm.runInContext('0', c); assert.strictEqual(v, 1, 'si canvia el que hi ha a sobre, es torna a col·locar');
-  const codis = [], gl = { shaderSource: (o, t) => codis.push(t) }; c.rs(gl); gl.shaderSource(0, 'a;return (d+depthOpacity(frag+vec3(0.0,0.01,0.0)))/2.0;}'); gl.shaderSource(0, 'res'); gl.shaderSource(0, 'clamp(0.5+0.5*distance_ratio,0.0,4.0)');
-  assert.deepStrictEqual([/smoothstep\(0\.3,0\.5,/.test(codis[0]), codis[1], codis[2]], [true, 'res', 'clamp(0.5+0.5*distance_ratio,0.84,1.25)']);
+  const codis = [], gl = { shaderSource: (o, t) => codis.push(t) }; c.rs(gl); const veu = (x) => { gl.shaderSource(0, x); return codis.pop(); };
+  assert.deepStrictEqual([veu('res'), veu('clamp(0.5+0.5*distance_ratio,0.0,4.0)')], ['res', 'clamp(0.5+0.5*distance_ratio,0.84,1.25)']);
+  assert.strictEqual(veu('if (b) {if (a) {x;} else {fragColor=u_sky_color;}}fragColor*=1.0;'), 'if (b) {if (a) {x;} else {fragColor=u_sky_color;}}else {fragColor=u_horizon_color;}fragColor*=1.0;', 'sota l\'horitzó, el seu color i no un forat');
+  // Els noms de darrere d'una carena: el programa de debò de MapLibre, passat pel canvi, i els seus comptes fets amb números de veritat
+  { const pre = lib.slice(lib.indexOf('float calculate_visibility(vec4 pos)'), lib.indexOf('float ele(ivec2 pos)')), vell = veu(pre), fet = veu(pre + 'uniform mat4 u_projection_matrix;');
+  assert.strictEqual(vell, pre, 'sense la matriu de la càmera, el programa no es toca');
+  assert(fet.indexOf('highp float cops(vec2 p,highp float w);float calculate_visibility') === 0 && fet.indexOf('u_projection_matrix[0]') > fet.indexOf('uniform mat4 u_projection_matrix') && !fet.includes('depthOpacity(frag)'), 'el càlcul va després de declarar la matriu');
+  const n = 14, f = 30000, A = (f + n) / (f - n), B = 2 * f * n / (f - n), prof = (w) => A - B / w, ss = (p, q, x) => { const k = Math.max(0, Math.min(1, (x - p) / (q - p))); return k * k * (3 - 2 * k); };
+  const js = (x) => x.replace(/highp float /g, 'let ').replace(/\b(max|smoothstep)\(/g, (m, g) => (g === 'max' ? 'Math.max(' : 'ss(')), cosVista = js(fet.slice(fet.indexOf('highp float r=cops('), fet.indexOf('\n#else'))).replace('cops(frag.xy,pos.w)', 'cops(ara,w)').replace('cops(frag.xy+vec2(0.0,0.022),pos.w)', 'cops(dalt,w)');
+  // la fila z de la matriu és A vegades la fila w, menys B a l'última columna
+  const M = [[0.3 * A, 0.3], [1.7 * A, 1.7], [-0.2 * A, -0.2], [A * 900 - B, 900]], cosCops = fet.slice(fet.indexOf('{highp vec4 a=') + 1, fet.lastIndexOf('}\n#endif')).replace(/highp vec4 a=u_projection_matrix\[0\],b=u_projection_matrix\[1\],c=u_projection_matrix\[2\],o=u_projection_matrix\[3\];/, 'const [a,b,c,o]=M.map(([z,w])=>({z,w}));').replace('highp vec4 m=', 'const m=').replace('highp float A=', 'const A=').replace('unpack(texture(u_depth,p*0.5+0.5))', 'p').replace(/\babs\(/g, 'Math.abs(');
+  const casos = [[3000, 3000, 9999, 1], [20000, 20000, 25000, 1], [20000, 17000, 17500, 0], [20000, 17000, 29000, 0], [5400, 1900, 29000, 0], [3000, 2820, 29000, 1], [3000, 2820, 2850, 0], [3000, 2700, 29000, 1], [3000, 2500, 29000, 0], [12000, 29999, 29999, 1]];
+  // també mirant de dalt a baix i al nord, quan hi ha columnes de la matriu que són zeros
+  [M, [M[0], [0, 0], [0, 0], M[3]], [[0, 0], M[1], [0, 0], M[3]], [[0, 0], [0, 0], M[2], M[3]]].forEach((m) => { const surt = vm.runInNewContext('(M,ss)=>{const cops=(p,w)=>{' + cosCops + '};return (w,ara,dalt)=>{' + cosVista + '};}', { Math })(m, ss);
+    assert.deepStrictEqual(casos.map(([w, t0, t6]) => Math.round(surt(w, prof(t0), prof(t6)))), casos.map((x) => x[3]), 'quins noms es veuen'); }); }
   assert(/'icon-overlap': 'cooperative', 'icon-padding': 0/.test(s) && !/'icon-overlap': 'always'/.test(s), 'les webcams, amb «cooperative»: amb «always», MapLibre no escolta zonesLliures'); }
 
 // ---------- Dates del rètol ----------

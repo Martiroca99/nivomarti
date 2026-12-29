@@ -100,6 +100,11 @@
    "url": "https://geoservices.ign.fr/bdortho",
    "oficial": "Nom de la font i data de l'última actualització (Licence Ouverte / Open Licence 2.0, Etalab). Vols: 64, 66 i 11, 2024; 65, 31 i 09, 2025 (taula de l'IGN del 25/11/2026)"
   },
+  "bdtopo": {
+   "ca": "BD TOPO 2026, IGN-F (Licence Ouverte 2.0)", "es": "BD TOPO 2026, IGN-F (Licence Ouverte 2.0)", "en": "BD TOPO 2026, IGN-F (Licence Ouverte 2.0)",
+   "url": "https://geoservices.ign.fr/bdtopo",
+   "oficial": "Nom de la font i data de l'última actualització (Licence Ouverte / Open Licence 2.0, Etalab). Noms de lloc del mapa 3D a França, baixats el 29/12/2026 (WFS de la Géoplateforme)"
+  },
   "worldcover": {
    "ca": "© ESA WorldCover 2021 (CC BY 4.0)", "es": "© ESA WorldCover 2021 (CC BY 4.0)", "en": "© ESA WorldCover 2021 (CC BY 4.0)",
    "url": "https://esa-worldcover.org/en/data-access",
