@@ -98,6 +98,30 @@ def linies(cami, zones):
     return mal
 
 
+def compactes(cami):
+    """regions_mapa.json (el que baixa el mapa de la portada) ha de dir el mateix que regions.geojson, punt per punt."""
+    def punts(t):
+        v, n, desp = [], 0, 0
+        for c in t:
+            b = ord(c) - 63
+            n |= (b & 31) << desp
+            desp += 5
+            if b < 32:
+                v.append(~(n >> 1) if n & 1 else n >> 1)
+                n = desp = 0
+        x, y, surt = 0, 0, []
+        for i in range(0, len(v), 2):
+            x, y = x + v[i], y + v[i + 1]
+            surt.append([x, y])
+        return surt
+    enter = lambda c: [[round(x * 1e5), round(y * 1e5)] for x, y in c]   # noqa: E731
+    d, m = llegeix(cami), llegeix(cami.replace('regions.geojson', 'regions_mapa.json'))
+    iguals = [x['properties'] for x in d['features']] == [x['p'] for x in m['features']] \
+        and [[[enter(a) for a in pol] for pol in x['geometry']['coordinates']] for x in d['features']] == [[[punts(a) for a in pol] for pol in x['g']] for x in m['features']] \
+        and [[enter(t) for t in x['geometry']['coordinates']] for x in d['linies']] == [[punts(t) for t in x] for x in m['linies']]
+    return [] if iguals else ['%s no coincideix amb regions_mapa.json: python scripts/contorns_regions.py --compacta' % cami]
+
+
 def mapa_3d():
     """El mapa 3D ha de dibuixar la neu de totes les regions fins als seus límits, no només fins als del Pirineu català."""
     with open('neu3d.js', encoding='utf-8') as f:
@@ -119,7 +143,7 @@ def main():
         return 0
     mal = problemes(regions) + llocs_fora(regions) + mapa_3d()
     for n, c in REGIONS.items():
-        mal += linies(c + 'dades/regions.geojson', regions[n])
+        mal += linies(c + 'dades/regions.geojson', regions[n]) + compactes(c + 'dades/regions.geojson')
     for x in mal[:20]:
         print('::error::' + x)
     print('límits: %d regions, %d problemes' % (len(regions), len(mal)))

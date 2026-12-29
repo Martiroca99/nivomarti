@@ -29,12 +29,46 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>/* Vista prèvia de la neu, al lloc exacte on la deixarà el mapa (script de sota) */
+  .m-mapa-tria { position: relative; }
+  .m-mapa-tria:not(.leaflet-container):has(.mapa-previa) { background: var(--terra); }
+  .m-mapa-tria .mapa-previa { position: absolute; max-width: none; opacity: .85; filter: brightness(1.05) saturate(1.25); pointer-events: none; z-index: 399; }
+  @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .m-mapa-tria .mapa-previa { filter: brightness(.85) saturate(1.3); } }
+  :root[data-tema="fosc"] .m-mapa-tria .mapa-previa { filter: brightness(.85) saturate(1.3); }</style>
   <script>
-  // La capa de neu del mapa (la mateixa que tria muntanya.js) es demana de seguida: quan el mapa es crea, ja hi és. Amb prioritat
-  // baixa, perquè no prengui la connexió als estils: amb la normal, la pàgina sortia 0,4 s més tard en un mòbil lent
-  if (window.fetch) { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    var m = a.est && a.est.mapa || a.mapa, l = document.createElement('link'); l.rel = 'preload'; l.fetchPriority = 'low'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data); document.head.appendChild(l);
-  }).catch(function () {}); }</script>
+  /* La neu del mapa per triar es veu abans que el mapa: la capa reduïda (scripts/neu_blanca.py) surt al lloc exacte on la deixarà
+     Leaflet (fitBounds amb passos de zoom d'un quart), i muntanya.js la treu quan el mapa ja la té pintada. En una pantalla on la reduïda
+     es veuria borrosa (la mateixa regla de comu.js capaNeu) no hi ha vista prèvia. Es demana quan els estils ja hi són i passa davant dels
+     scripts. La sencera, que muntanya.js llegeix per saber la neu de cada lloc, es demana de seguida però amb prioritat baixa: amb la
+     normal prenia la connexió als estils i la pàgina sortia 0,4 s més tard en un mòbil lent */
+  if (window.fetch) { (function () {
+    var M = null, aPunt = false;
+    function mida(w, h) {   // com es veurà tot l'àmbit en un mapa de w × h píxels
+      var P = 256 / 2 / Math.PI, y = function (la) { return P * Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)); };
+      var l = M.limits, a = 256 * (l[1][1] - l[0][1]) / 360, b = y(l[1][0]) - y(l[0][0]);
+      var e = Math.pow(2, Math.floor(Math.log(Math.min(w / a, h / b)) / Math.LN2 * 4 + 1e-6) / 4);
+      return { w: a * e, h: b * e };
+    }
+    function hiVa(m) { return !!M.capes.neu_lluny_blau && m.w * (window.devicePixelRatio || 1) <= M.capes.lluny_px * 0.8; }
+    function url(f) { return f + '?v=' + encodeURIComponent(M.v || M.data); }
+    function posa() {
+      var c = document.getElementById('m-mapa'); if (!M || !aPunt || !c || c.querySelector('.leaflet-pane, .mapa-previa')) { return; }
+      if (!c.clientWidth || !c.clientHeight || !hiVa(mida(c.clientWidth, c.clientHeight))) { return; }
+      var im = document.createElement('img'); im.className = 'mapa-previa'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.fetchPriority = 'high'; im.src = url(M.capes.neu_lluny_blau);
+      var colloca = function () {
+        var m = mida(c.clientWidth, c.clientHeight);
+        im.style.cssText = 'left:' + (c.clientWidth - m.w) / 2 + 'px;top:' + (c.clientHeight - m.h) / 2 + 'px;width:' + m.w + 'px;height:' + m.h + 'px';
+      };
+      colloca(); c.appendChild(im);
+      if (window.ResizeObserver) { new ResizeObserver(function (_, o) { if (im.isConnected) { colloca(); } else { o.disconnect(); } }).observe(c); }   // al mòbil, comu.js canvia l'alçada del mapa
+    }
+    window.posaPrevia = function () { aPunt = true; posa(); };   // el crida l'script de sota el mapa: els estils ja hi són i el mapa té la mida bona
+    fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
+      M = a.est && a.est.mapa || a.mapa;
+      var l = document.createElement('link'); l.rel = 'preload'; l.fetchPriority = 'low'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = url(M.capes.neu); document.head.appendChild(l);
+      posa();
+    }).catch(function () {});
+  })(); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.min.css?v=ef194e70">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -600,7 +634,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <button type="button" class="m-filtre" aria-pressed="false" data-tipus="refugi">⌂ Refugis</button>
     </div>
   </div>
-  <div class="m-mapa-tria" id="m-mapa"></div>
+  <div class="m-mapa-tria" id="m-mapa"></div><script>window.posaPrevia && window.posaPrevia();</script>
   <p class="llegenda-neu m-llegenda"><span class="ln-tit">Neu a cada lloc:</span><span><i class="ln-punt ln-p70"></i><span>70 % o més</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menys del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">Al mapa:</span><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span class="ln-falta" hidden>Una part no es veu: núvols o fora de la imatge</span></p>
   <details class="plec"><summary>Com llegir-ho</summary>
   <p class="peu">El color de cada punt és el % de terreny nevat a l'última imatge Sentinel-2 (<span id="m-data-sat">–</span>): la mitjana entre la neu que es veu en un radi de 500 m del lloc i la de la seva franja d'altitud i orientació a tota la zona. Fora de l'àmbit, només la de la franja. Toca on vulguis del mapa per fer la fitxa d'aquell punt exacte.</p>
@@ -868,7 +902,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=224"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=225"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=18" defer></script>
@@ -879,7 +913,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=3" defer></script>
 <script src="topo-net.js?v=2" defer></script>
-<script src="muntanya.js?v=108" defer></script>
+<script src="muntanya.js?v=109" defer></script>
 <script src="muntanya-seccions.js?v=44" defer></script>
 <script src="simulador.js?v=19" defer></script>
 <script src="ruta-analisi.js?v=4" defer></script>

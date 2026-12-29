@@ -207,6 +207,13 @@ def esc_mapa(X, text, beats=6, zona=None, recta=None):
     return esc('mapa', beats, text, a, b, **({'zona': zona} if zona else {}), **({'recta': recta} if recta else {}))
 
 
+def hiverns(X):
+    """[temporada, km²] dels hiverns que es poden comparar el dia de la imatge i, al final, el d'ara: els de la portada i la crònica
+    (I.mateix_dia). None si la portada no en dona la posició."""
+    A = I.mateix_dia(X.D)
+    return [[I.nom_hivern(a), I.desenes(A[a])] for a in sorted(A)] + [[I.temporada(X.D.img), X.D.z[I.TOT]['km2']]] if A else None
+
+
 def recta_hiverns(X):
     H = X.hiverns
     vs = [v for _, v in H]
@@ -425,7 +432,7 @@ def h_hiverns(X):
          esc('barres', 7, bloc(xifra=[0, km, 'km²'], sub='de neu, repartits així', nota='Sentinel-2, %s' % V.el(X.D.img)), TERRA, TERRA2, barres=dict(max=max(f['v'] for f in files) or 1, files=files)), tanca(X)]
     peu = [titol_rang(X) + '.', '%s hi havia %s km² de neu al Pirineu català.' % (C.nom_curt(V.el(X.D.img, False)), I.num(km))]
     if extrem:
-        peu[-1] += ' El següent és de %s.' % I.num(altre[0])
+        peu[-1] += " El següent és d'uns %s km²." % I.num(altre[0])
     peu += ["Només comparem els hiverns que tenen una imatge clara per aquestes dates. Són pocs: no serveixen per parlar de tendències.", FONT_S2 % V.del_(X.D.img)]
     return 58 if extrem else 28, 'hiverns', s, [], 0, peu, ('neu', '#catalunya')
 
@@ -590,12 +597,7 @@ def prepara(X):
     a, b = px(w, n), px(e, s)
     X.s2 = [a[0], a[1], round(b[0] - a[0], 2), round(b[1] - a[1], 2)]
     X.zones = {z: ['M' + 'L'.join('%g %g' % tuple(px(*p[:2])) for p in r) + 'Z' for r in D.anells(z)] for z in I.CURT}
-    ara = max(D.tl['temporades'])
-    H = [[I.temporada(q['d']), round(q['neu_ha'] / 100)] for t in sorted(D.tl['temporades']) if t != ara for q in [D.setmana_passada(t)] if q]
-    H.append([I.temporada(D.img), D.z[I.TOT]['km2']])
-    p = D.z[I.TOT].get('posicio')
-    # la mateixa posició que diu la portada del web; si no quadra, no es compara
-    X.hiverns = H if p and len(H) == p['de'] >= 5 and sorted((v for _, v in H), reverse=True).index(H[-1][1]) + 1 == p['lloc'] else None
+    X.hiverns = hiverns(X)
 
 
 def recorda(X, historial):
