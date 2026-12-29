@@ -826,7 +826,7 @@ const VISTA_ML = 'highp float d=depthOpacity(frag);if (d > 0.95) return 1.0;retu
 const VISTA = 'highp float r=cops(frag.xy,pos.w);if(r<1.04)return 1.0;return max(1.0-smoothstep(1.04,1.06,r),(1.0-smoothstep(1.1,1.14,r))*(1.0-smoothstep(1.04,1.06,cops(frag.xy+vec2(0.0,0.022),pos.w))));';
 // La distància surt de la mateixa matriu de la càmera: z = A·w - B
 const COPS = '\n#ifdef TERRAIN3D\nhighp float cops(vec2 p,highp float w){highp vec4 a=u_projection_matrix[0],b=u_projection_matrix[1],c=u_projection_matrix[2],o=u_projection_matrix[3];' +
-  'highp vec4\u00a0m=abs(a.w)>=abs(b.w)&&abs(a.w)>=abs(c.w)?a:abs(b.w)>=abs(c.w)?b:c;highp float A=m.z/m.w;return w*(A-unpack(texture(u_depth,p*0.5+0.5)))/(A*o.w-o.z);}\n#endif\n';
+  'highp vec4 fila=abs(a.w)>=abs(b.w)&&abs(a.w)>=abs(c.w)?a:abs(b.w)>=abs(c.w)?b:c;highp float A=fila.z/fila.w;return w*(A-unpack(texture(u_depth,p*0.5+0.5)))/(A*o.w-o.z);}\n#endif\n';
 const nomsTapats = (codi) => (codi.includes(FN_VISTA) && codi.includes(VISTA_ML) && codi.includes('u_projection_matrix') ? codi.replace(FN_VISTA, 'highp float cops(vec2 p,highp float w);' + FN_VISTA).replace(VISTA_ML, VISTA) + COPS : codi);
 // Les peces de neu arriben a la targeta gràfica amb els colors multiplicats per l'opacitat? A Safari, no (imatgeDe, a neu3d-tesseles.js).
 // Es prova amb un píxel blanc mig transparent: n'ha de sortir la meitat
