@@ -102,8 +102,15 @@ def clima(br, B, pre, ara, a, zones):
             pg.p.wait_for_timeout(1200)
             pg.p.evaluate("document.getElementById('g-iso').scrollIntoView()")
             pg.p.wait_for_timeout(1500 if z == zones[0] else 800)     # les xifres pugen soles en carregar
-            cotes = pg.p.evaluate("() => { const g = window.Chart && Chart.getChart('g-iso'), d = g && g.data.datasets.find((x) => x.pointRadius === 3); return d ? d.data.map((p) => p.y) : []; }")
-            r[z] = [text(pg, s) for s in ('#k-sup', '#k-sup-d', '#k-swe-d', '[data-avis-dada]', '#r-s2')] + [cotes]
+            def llegit():
+                cotes = pg.p.evaluate("() => { const g = window.Chart && Chart.getChart('g-iso'), d = g && g.data.datasets.find((x) => x.pointRadius === 3); return d ? d.data.map((p) => p.y) : g ? [] : null; }")
+                return [text(pg, s) for s in ('#k-sup', '#k-sup-d', '#k-swe-d', '[data-avis-dada]', '#r-s2')] + [cotes]
+            r[z] = llegit()
+            for _ in range(20):     # en un servidor lent les xifres encara pugen o el gràfic encara no hi és: es llegeix quan ja no canvia
+                pg.p.wait_for_timeout(400)
+                abans, r[z] = r[z], llegit()
+                if abans == r[z] and r[z][5] is not None:
+                    break
     return r
 
 
