@@ -980,7 +980,7 @@ function aprimaTerreny() {
     let r = sabuts.get(id.key); if (!r) { sabuts.set(id.key, r = cau.call(this, id)); }
     return r;
   };
-  // Quan entra a la vista un tros de terreny que encara no s'ha pintat, les fonts que en aquest fotograma no tocaven es posen al dia
+  // Quan entra a la vista un tros de terreny que encara no s'ha pintat, les fonts de prop que en aquest fotograma no tocaven es posen al dia
   // abans de pintar-lo: si no, sortiria un moment sense la foto o sense la neu que ja tenim (vegeu espaiaFonts)
   const tria = tm.update;
   if (tria) { tm.update = function (...a) {
@@ -1027,18 +1027,28 @@ function zoomPeca(z, dist, alt, centre, fov) {
 }
 // MapLibre calcula a cada fotograma quines peces toquen de cada font, i en tenim més de quinze: era la meitat de la feina del processador.
 // En moure's, les fonts que es veuen de prop ho fan un de cada tres fotogrames i les altres (fons llunyans, rètols) un de cada sis, per torns.
-// El relleu (dem), sempre: és el que diu quins trossos de terreny hi ha, i si n'entra un de nou les altres s'hi posen al dia (vegeu aprimaTerreny)
-const SOVINT = new Set(['orto', 'topo', 'foto-fina', 'orto-hd', 'neu', 'neu2', 'ter']), torns = { 3: 0, 6: 0 }, ajornades = [];
+// El relleu (dem), sempre: és el que diu quins trossos de terreny hi ha, i si n'entra un de nou les de prop s'hi posen al dia (vegeu aprimaTerreny).
+// I en dibuixar, demana tres cops per font quines peces es veuen, i les torna a triar i a ordenar: ara, un cop, i dos si és de rètols
+const SOVINT = new Set(['orto', 'topo', 'foto-fina', 'orto-hd', 'neu', 'neu2', 'ter']), torns = { 3: 0, 6: 0 }, ajornades = [], pintant = { ara: false, triades: new Map() };
 function espaiaFonts() {
+  const P = mapa.painter, pinta = P && P.render;
+  if (pinta && !P.n3Pinta) { P.n3Pinta = true; P.render = function (...a) { pintant.ara = true; pintant.triades.clear(); try { return pinta.apply(this, a); } finally { pintant.ara = false; } }; }
   Object.entries(mapa.style.tileManagers).forEach(([id, g]) => {
     if (g._source && !g._source.calculateTileZoom) { g._source.calculateTileZoom = zoomPeca; }
+    if (g.getRenderableIds && !g.n3Tria) {
+      const tria = g.getRenderableIds, noms = !!g._source && g._source.type === 'geojson'; g.n3Tria = true;
+      g.getRenderableIds = function (retols) {
+        if (!pintant.ara) { return tria.call(this, retols); }
+        const k = id + (retols && noms ? '*' : ''); let l = pintant.triades.get(k); if (!l) { pintant.triades.set(k, l = tria.call(this, retols && noms)); } return l;
+      };
+    }
     if (id === 'dem') { unCop(g); return; }
     if (g.n3Espaiada) { return; }
     const refa = g.update, cada = SOVINT.has(id) ? 3 : 6, torn = torns[cada]++; g.n3Espaiada = true;
     g.update = function (camera, ajuda, terreny) {
       if (!g._updated || !g._sourceLoaded || !fluid.lleuger || !(mapa.isMoving() || E.vola) || (ritme.quadre + torn) % cada === 0) { return refa.call(this, camera, ajuda, terreny); }
       this.projectedCamera = camera; this.worldCoordinateHelper = ajuda; this.terrain = terreny;
-      ajornades.push(() => refa.call(g, camera, ajuda, terreny));
+      if (cada === 3) { ajornades.push(() => refa.call(g, camera, ajuda, terreny)); }
     };
   });
 }

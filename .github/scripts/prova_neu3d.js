@@ -375,13 +375,13 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
   {
     const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
     ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`',
-      'this.projectedCamera=e,this.worldCoordinateHelper=t,this.terrain=n,', 'this.tileManagers[n].update(e,t,this.map.terrain)', 'n.size!==e&&(n.texture.update('].forEach((x) => {
+      'this.projectedCamera=e,this.worldCoordinateHelper=t,this.terrain=n,', 'this.tileManagers[n].update(e,t,this.map.terrain)', 'n.size!==e&&(n.texture.update(', 'getVisibleCoordinates(e){return this.getRenderableIds(e).map('].forEach((x) => {
       assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla, aprimaTerreny, espaiaFonts i posaTros a neu3d.js'); });
     const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
-    let mou = true, foto = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
+    let mou = true, foto = true, ara = 1000, dif = 'sourceTiles', pinta = () => {}; const soltes = [], peces = {};
     for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
     const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes'), update: () => true }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
-    const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, _resizeInternal() {} };
+    const mapa = { terrain: T, painter: { renderToTexture: rt, render: () => pinta() }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, _resizeInternal() {} };
     const f = vm.createContext({ mapa, MOBIL: false, RELLEU_GRAN: true, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => foto });
     vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto, ritme, posaRitme, espaiaFonts, ajornades, zoomPeca, senseGrafica, fluid, malla, quiet, mallaPerTros, costatPx };', f);
     const id = { isChildOf: () => false };
@@ -395,10 +395,14 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
       const quadres = (n) => { for (const k in fets) { delete fets[k]; } for (let i = 0; i < n; i++) { Object.values(mapa.style.tileManagers).forEach((g) => g.update(1, 2, 3)); f.x.ritme.quadre++; f.x.ajornades.length = 0; } return [fets.dem, fets.neu, fets.orto, fets.llocs]; };
       f.x.posaNivell(1); f.x.posaRitme(12); assert.deepStrictEqual(quadres(12), [12, 4, 4, 2]); assert.strictEqual(f.x.ritme.pausa, 150); f.x.posaRitme(60); assert.strictEqual(f.x.ritme.pausa, 480);
       assert.strictEqual(mapa.style.tileManagers.neu.projectedCamera, 1); mou = false; assert.deepStrictEqual(quadres(12), [12, 12, 12, 12]); mou = true; f.x.posaRitme(12);
-      // Si entra a la vista un tros de terreny sense pintar, totes les fonts es posen al dia en el mateix fotograma; si ja té pintura, no cal
+      // Si entra a la vista un tros de terreny sense pintar, les fonts de prop es posen al dia en el mateix fotograma; si ja té pintura, no cal
       { const g = mapa.style.tileManagers, un = () => { quadres(0); Object.values(g).forEach((x) => x.update(1, 2, 3)); tm.update(); f.x.ritme.quadre++; return ['dem', 'neu', 'orto', 'llocs'].map((k) => fets[k] || 0); };
-        tm._renderableTilesKeys = ['q']; peces.q.rttObjects = []; for (let i = 0; i < 6; i++) { assert.deepStrictEqual(un(), [1, 1, 1, 1]); } assert.strictEqual(f.x.ajornades.length, 0);
+        tm._renderableTilesKeys = ['q']; peces.q.rttObjects = []; { const l = Array.from({ length: 6 }, un); assert.deepStrictEqual([0, 1, 2, 3].map((k) => l.reduce((n, x) => n + x[k], 0)), [6, 6, 6, 1]); } assert.strictEqual(f.x.ajornades.length, 0);
         peces.q.rttObjects = [{ size: 1024 }]; const l = Array.from({ length: 6 }, un); assert.deepStrictEqual([0, 1, 2, 3].map((k) => l.reduce((n, x) => n + x[k], 0)), [6, 2, 2, 1]); peces.q.rttObjects = []; }
+      // En dibuixar, les peces que es veuen de cada font es trien un cop (dos si té rètols, que van en un altre ordre); fora del dibuix, sempre de nou
+      { let n = 0; const vist = [], G = (type) => ({ ...font('x'), _source: { type }, getRenderableIds(r) { n++; return [type + !!r]; } }), a = G('raster'), g = G('geojson'), torna = () => { [a, g].forEach((x) => [false, true, undefined].forEach((r) => vist.push(x.getRenderableIds(r)[0]))); };
+        mapa.style.tileManagers = { a, g }; f.x.espaiaFonts(); f.x.espaiaFonts(); torna(); assert.strictEqual(n, 6); n = 0; vist.length = 0; pinta = torna; mapa.painter.render(); assert.strictEqual(n, 3); mapa.painter.render(); assert.strictEqual(n, 6);
+        assert.deepStrictEqual(vist.slice(0, 6), ['rasterfalse', 'rasterfalse', 'rasterfalse', 'geojsonfalse', 'geojsontrue', 'geojsonfalse']); }
       // El zoom de cada peça és el mateix que calcula MapLibre, amb la seva fórmula copiada aquí tal com és
       { assert(/\(9\.314,3\)/.test(lib) && lib.includes('Math.max(.5,Math.cos('), 'MapLibre ha canviat com tria el zoom de les peces: mira zoomPeca a neu3d.js');
         const rad = (x) => x * Math.PI / 180, lg = Math.log2, int = (p, a, b) => { let v = 0; for (let i = 0; i < 10; i++) { v += (b - a) / 10 * Math.pow(Math.cos(a + (i + 0.5) / 10 * (b - a)), p); } return v; };
