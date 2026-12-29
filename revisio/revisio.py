@@ -439,12 +439,14 @@ def revisa_mapa(act):
         if isinstance(v, list):
             return [f for x in v for f in fitxers_de(x)]
         return []
+    # Una franja de la neu reduïda (scripts/neu_blanca.py) on gairebé no hi ha neu pesa molt poc: es mira més avall, píxel a píxel
+    franges = fitxers_de(capes.get('lluny_parts'))
     fitxers = [mapa.get('fitxer')] + list((mapa.get('zones') or {}).values()) + fitxers_de(capes)
     for f in filter(None, fitxers):
         p = ARREL / f
         if not p.exists():
             error('mapa', f'falta {f}')
-        elif p.stat().st_size < 3000:
+        elif p.stat().st_size < 3000 and f not in franges:
             error('mapa', f'{f} és massa petit ({p.stat().st_size} bytes): segurament és buit o un error')
     if mapa.get('data') and mapa['data'] != act['data']:
         avis('mapa', f'el mapa és del {mapa["data"]} però les dades són del {act["data"]}')
@@ -458,6 +460,15 @@ def revisa_mapa(act):
     except ImportError:
         avis('mapa', 'Pillow no instal·lat: no s\'analitza la capa')
         return
+    if franges and capes.get('neu_lluny') and all((ARREL / f).exists() for f in franges + [capes['neu_lluny']]):
+        sencera, x = Image.open(ARREL / capes['neu_lluny']).convert('RGBA'), 0
+        for f in franges:
+            t = Image.open(ARREL / f).convert('RGBA')
+            if t.height != sencera.height or t.tobytes() != sencera.crop((x, 0, x + t.width, t.height)).tobytes():
+                error('mapa', f'{f} no és el tros que toca de {capes["neu_lluny"]}: torna a passar scripts/neu_blanca.py')
+            x += t.width
+        if x != sencera.width:
+            error('mapa', f'les franges de {capes["neu_lluny"]} fan {x} píxels d\'ample i la imatge, {sencera.width}')
     neu = dubte = altres = 0
     for capa in rutes:
       im = Image.open(capa).convert('RGBA')
