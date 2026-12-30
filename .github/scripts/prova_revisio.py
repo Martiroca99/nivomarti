@@ -356,8 +356,12 @@ def regions_mobil(br, base):
 
 
 def cerca_regions(br, base):
-    casos = {'': (('Andorra', 'andorra/'), ('canigo', 'catalunya-nord-arieja/'), ('Aragó', 'arago/'), ('Sobrarb', 'arago/#zona=Sobrarb'), ('Navarra', 'luchon-navarra/')),
-             'es/': (('Aragón', 'arago/'), ('Ordino', 'andorra/#zona=Ordino')), 'en/': (('Aragon', 'arago/'), ('Luchon', 'luchon-navarra/'))}
+    # Els llocs d'aquí no han de perdre el lloc: «Cerdaña» ha de continuar donant Lles, i «Ribagorza», la zona d'aquí
+    casos = {'': (('Andorra', 'andorra/'), ('canigo', 'catalunya-nord-arieja/'), ('Aragó', 'arago/'), ('Sobrarb', 'arago/#zona=Sobrarb'), ('Navarra', 'luchon-navarra/'),
+                  ('Pirineu aragonès', 'arago/'), ('Pirineu francès', 'luchon-navarra/'), ('Pyrénées-Orientales', 'catalunya-nord-arieja/'), ('Cerdanya', 'estacions/lles.html')),
+             'es/': (('Aragón', 'arago/'), ('Ordino', 'andorra/#zona=Ordino'), ('Pirineo aragonés', 'arago/'), ('Pirineos Orientales', 'catalunya-nord-arieja/'),
+                     ('Rosellón', 'catalunya-nord-arieja/'), ('Cerdaña', 'estacions/lles.html'), ('Ribagorza', 'index.html#zona=Ribagor')),
+             'en/': (('Aragon', 'arago/'), ('Luchon', 'luchon-navarra/'), ('French Pyrenees', 'luchon-navarra/'), ('Aragonese Pyrenees', 'arago/'), ('Cerdagne', 'estacions/lles.html'))}
     for idi, proves in casos.items():
         p = pagina(br, base, idi + 'cronica.html')
         p.evaluate("(src) => new Promise((f, k) => { const s = document.createElement('script'); s.src = src; s.onload = f; s.onerror = k; document.head.append(s); })", base + 'cerca.js?prova')

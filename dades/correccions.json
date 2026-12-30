@@ -21,9 +21,9 @@
     "en": "3,157 km² and 2,486 km²."
    },
    "motiu": {
-    "ca": "S'hi sumava la neu de sota de 1.000 m, que no compta a cap altra xifra del web.",
-    "es": "Se sumaba la nieve por debajo de 1.000 m, que no cuenta en ninguna otra cifra de la web.",
-    "en": "Snow below 1,000 m was added in, although no other figure on the site counts it."
+    "ca": "S'hi sumava la neu de sota de 1.000 m, que la xifra de cada imatge i les sèries d'aquestes regions no compten.",
+    "es": "Se sumaba la nieve por debajo de 1.000 m, que la cifra de cada imagen y las series de estas regiones no cuentan.",
+    "en": "Snow below 1,000 m was added in, although the figure for each image and the series for these regions do not count it."
    },
    "abast": {
     "ca": "Els km² i el % de terreny vist dels mapes setmanals d'aquestes tres regions. La xifra de cada imatge, les sèries i els mapes no canvien, ni tampoc Andorra ni el Pirineu català.",
@@ -42,7 +42,7 @@
    "abans": {
     "ca": "Imatges del 24 i el 25 de desembre: en faltava a 159 km² de la Catalunya Nord i l'Arieja i a 347 km² de Luchon a Navarra.",
     "es": "Imágenes del 24 y el 25 de diciembre: faltaba en 159 km² de la Cataluña Norte y Ariège y en 347 km² de Luchon a Navarra.",
-    "en": "Images of 24 and 25 December: missing over 159 km² in Northern Catalonia and Ariège and 347 km² from Luchon to Navarre."
+    "en": "Images of 24 and 25 December: snow missing on 159 km² in Northern Catalonia and Ariège and on 347 km² from Luchon to Navarre."
    },
    "ara": {
     "ca": "13 km² i 106 km², només amb el terreny que es veia.",
@@ -69,9 +69,9 @@
     "en": "Andorra: the % of snow when you tap a point on the map"
    },
    "abans": {
-    "ca": "Un punt d'Encamp a 2.050 m, cara est: neu al 24 % del terreny d'aquella altitud i orientació.",
-    "es": "Un punto de Encamp a 2.050 m, cara este: nieve en el 24 % del terreno de esa altitud y orientación.",
-    "en": "A point in Encamp at 2,050 m, facing east: snow on 24 % of the ground at that altitude and aspect."
+    "ca": "Imatge del 24 de desembre, un punt d'Encamp a 2.050 m, cara est: neu al 24 % del terreny d'aquella altitud i orientació.",
+    "es": "Imagen del 24 de diciembre, un punto de Encamp a 2.050 m, cara este: nieve en el 24 % del terreno de esa altitud y orientación.",
+    "en": "24 December image, a point in Encamp at 2,050 m, facing east: snow on 24 % of the ground at that altitude and aspect."
    },
    "ara": {
     "ca": "87 %.",

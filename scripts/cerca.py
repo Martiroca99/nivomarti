@@ -38,10 +38,13 @@ CLAUS = {
     'cronica.html#subscriu': 'correu correo email newsletter rss',
     'clima.html#isoterma': 'zero degree freezing level',
     'andorra/': 'principat principado principality andorra',
-    'arago/': 'aragon aragonese aragones osca huesca benasc benasque ordesa',
-    'luchon-navarra/': 'navarra navarre nafarroa bearn bigorra bigorre gavarnie pais basc vasco basque frança francia france hautes pyrenees',
-    'catalunya-nord-arieja/': 'canigo canigou conflent capcir vallespir rossello roussillon arieja ariege coserans couserans frança francia france orientales',
+    'arago/': 'pirineu pirineo pyrenees aragon aragonese aragones osca huesca benasc benasque ordesa',
+    'luchon-navarra/': 'pirineu pirineo pyrenees navarra navarre nafarroa bearn bigorra bigorre gavarnie pais basc vasco basque frança francia france frances french hautes',
+    'catalunya-nord-arieja/': 'pirineu pirineos pyrenees orientales canigo canigou conflent capcir vallespir rossello rosellon roussillon arieja ariege coserans couserans frança francia france frances french',
 }
+# Zones d'altres regions que no es posen al cercador: es diuen gairebé com un lloc d'aquí i li passarien al davant (en castellà,
+# «Cerdaña» deixava de trobar Lles de Cerdanya). El Canigó i el Conflent porten a la pàgina de la regió.
+ZONES_FORA = ('Cerdanya - Canigó', 'Ribagorça')
 # Perill d'allaus: porta al butlletí oficial (pestanya BPA d'Observació en directe); el web no en fa cap valoració
 ALLAUS = {'ca': "Perill d'allaus (butlletí de l'ICGC)", 'es': 'Peligro de aludes (boletín del ICGC)', 'en': 'Avalanche danger (ICGC bulletin)'}
 CLAUS_ALLAUS = 'allau allaus alud aludes avalancha avalanche avalanches bpa butlleti boletin bulletin perill peligro danger risc riesgo risk icgc'
@@ -224,7 +227,8 @@ def main():
             llista.append(['pagina', nom, carpeta + '/', None, CLAUS[carpeta + '/']])
             for f in json.load(open(ruta(carpeta, 'dades', 'zones.geojson'), encoding='utf-8'))['features']:
                 z = f['properties']['nom']
-                llista.append(['seccio', tr[l].get(z, z), '%s/#zona=%s' % (carpeta, quote(z)), nom])
+                if z not in ZONES_FORA:
+                    llista.append(['seccio', tr[l].get(z, z), '%s/#zona=%s' % (carpeta, quote(z)), nom])
         pags[l] = llista
 
     sortida = {'llocs': llocs, 'zones': {l: [tr[l].get(n, n) for n in noms_zona] for l in IDIOMES}, 'pagines': pags}

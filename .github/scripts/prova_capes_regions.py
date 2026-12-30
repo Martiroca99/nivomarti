@@ -8,6 +8,8 @@ desplaçats fins a 1 km, i els mòbils que ja tenien la neu de l'Aragó i de Fra
 perquè la imatge nova tenia la mateixa adreça. Es comprova, a cada regió:
   - que el mapa, els fotogrames, la comparació amb l'habitual i les zones tenen els mateixos límits;
   - que cap imatge no té neu ni núvol fora de les zones, i que les zones arriben a totes les vores de la imatge;
+  - que les classes de cada dia (timelapse/dies), d'on surten els mapes setmanals, són a la mateixa graella que ells (el 30-12-2026, les
+    de l'Aragó eren d'abans del canvi de límits: les setmanes del 20 i del 27 tenien la neu fins a 600 m fora de lloc i 591 km² en lloc de 610);
   - que «On falta la neu» i el calendari de cada punt surten dels mapes setmanals d'ara;
   - que els km² dels mapes setmanals només compten el terreny que s'analitza (fins al 30-12-2026, de Luchon a Navarra sumaven neu de sota
     de 1.000 m: 3.894 km² el 26-2-2023, més que tot el terreny analitzat);
@@ -166,6 +168,9 @@ def prova(regio):
         fora = (pintat & ~dins[clau]).sum() / max(1, pintat.sum())
         if fora > FORA:
             mal.append('%s: el %.1f %% del que hi ha pintat és fora de les zones' % (nom, 100 * fora))
+    dies = os.path.join(ARREL, regio, 'dades/timelapse/dies')
+    for f in sorted(os.listdir(dies)) if os.path.isdir(dies) else []:
+        mira('classes del ' + f[:-4], 'dades/timelapse/dies/' + f, tl['limits'], tl['mida_hd'])
     mira('mapa de neu', mapa['capes']['neu'], mapa['limits'])
     for p in mapa['capes']['neu_parts']:
         mira(p['fitxer'], p['fitxer'], p['limits'])
