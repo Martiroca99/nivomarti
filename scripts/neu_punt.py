@@ -450,6 +450,11 @@ def data_mapa():
     return (llegeix(os.path.join(ARREL, 'dades', 'actual.json')) or {}).get('data')
 
 
+def ruta_dia(data):
+    """Què veia la imatge d'aquell dia i què no. Només a les altres regions (scripts/neu_regio.py)."""
+    return os.path.join(ARREL, 'dades', 'timelapse', 'dies', '%s.png' % data)
+
+
 def signatura(idx, completes, actual_t, dia=None):
     """Empremta del que fa canviar el resultat. dia: la imatge del mapa (data_mapa), perquè l'anomalia es refaci quan canvia."""
     fot, avui = [], []
@@ -466,6 +471,10 @@ def signatura(idx, completes, actual_t, dia=None):
         for f in fot + avui:
             with open(os.path.join(ARREL, f[2] or f[1]), 'rb') as fh:
                 h.update(fh.read())
+        if os.path.exists(ruta_dia(dia)):
+            with open(ruta_dia(dia), 'rb') as fh:
+                h.update(fh.read())
+            clau.append('classes de la imatge')     # d'on surt la neu que es compara: si canvia, el web ha de baixar el mapa nou (?v=)
         clau.append(h.hexdigest())
     txt = json.dumps(clau, sort_keys=True)
     return hashlib.sha1(txt.encode('utf-8')).hexdigest()[:16]
@@ -529,7 +538,10 @@ def main():
                 if millor and abs(dia_temporada(millor['d'], t) - dd) <= ANOM_DIES:
                     triats[str(t)] = millor['d']
                     passats.append(classes_png(ruta_fotograma(millor), mida_hd))
-            avui_c = classes_png(ruta_fotograma(fd), mida_hd)
+            # Altres regions: les classes de la imatge mateixa, amb la mateixa regla que les setmanes d'abans. El fotograma «ara» porta la
+            # neu de la setmana anterior on la imatge no veia el terra i, en reduir-lo, els empats hi surten com a neu
+            dia = ruta_dia(fd['d']) if fd.get('ara') else None
+            avui_c = classes_png(dia if dia and os.path.exists(dia) else ruta_fotograma(fd), mida_hd)
             cls, habitual = anomalia(avui_c, passats, ambit_hd)
             desa_anomalia(cls, os.path.join(DIR, 'anomalia_hd.png'))
             cls1, _ = anomalia(majoria(avui_c), [majoria(c) for c in passats], ambit)

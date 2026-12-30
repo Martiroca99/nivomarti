@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=d485dc9f"></script>
+  <script src="i18n/es.js?v=8bc4659a"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -114,6 +114,8 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 /* La lletra dels noms del mapa: la del web, amb el gruix al nom perquè MapLibre el sàpiga (neu3d.js) */
 @font-face { font-family: "Neu Xifres SemiBold"; src: url("vendor/lletra/sofia-sans-sc.woff2") format("woff2"); font-weight: 500 800; font-display: swap; }
 @font-face { font-family: "Neu Xifres Medium"; src: url("vendor/lletra/sofia-sans-sc.woff2") format("woff2"); font-weight: 500 800; font-display: swap; }
+/* L'avís de quan el mapa tarda molt: justificat, com tots els textos del web */
+.n3-escena-caixa > .v3d-carrega .n3-lent { text-align: justify; text-align-last: center; hyphens: auto; }
 /* ===== L'escena: el mapa ocupa la pantalla i els controls hi van a sobre (neu3d-escena.js) ===== */
 /* Capçalera plegada, només en aquesta pàgina: el mateix cel, els estels i la silueta, en una línia. Sense la classe pag-escena, la de sempre */
 :root{--cap-h:64px}
@@ -1114,6 +1116,6 @@ window.addEventListener('error', function n3Antic(e) {
   document.getElementById('n3-carrega').innerHTML = '<span>Aquest navegador és massa antic per al mapa 3D: actualitza\'l (a l\'iPhone, iOS 16.4 o més nou).</span>';
 });
 </script>
-<script type="module" src="neu3d.js?v=120" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=122" onerror="n3SensePrograma()"></script>
 </body>
 </html>
