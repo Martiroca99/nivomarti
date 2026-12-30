@@ -10,6 +10,7 @@ codi no puguin divergir mai. La justificació de cada paràmetre és la de l'aud
 Després d'executar-lo, cal tornar a generar les traduccions: python scripts/idiomes.py
 """
 import ast
+import datetime
 import html
 import json
 import math
@@ -104,6 +105,8 @@ def files():
     ri = vp.get('regla_isoterma') or {}
     cp = vp.get('cota_prevista') or {}
     er = vp.get('erhin') or {}
+    # Alguns parts de la CHE surten amb dues dates seguides: les comparacions són més que les setmanes
+    er_setmanes = len({datetime.date.fromisoformat(x['data']).isocalendar()[:2] for x in er.get('setmanes') or []})
     hab = (vp.get('habitual') or {}).get("Tota l'àrea") or {}
     so = vp.get('soroll_superficie') or {}
     ep = vp.get('episodis') or {}
@@ -200,7 +203,7 @@ def files():
          'A les estacions XEMA, quan el satèl·lit veu una sola setmana sense neu entre dues amb neu, el 52 %% de les vegades n\'hi havia (29 de 56 casos). Contra %s hiverns-estació: el satèl·lit en compta %s més de mitjana, error mitjà de %s dies i r = %s' % (pe['n'], '1 dia' if n(pe['biaix_dies']) == '1' else '%s dies' % n(pe['biaix_dies']), n(pe['mae_dies']), n(pe['r'])), 'beta'),
         ('A la muntanya', 'Parcs naturals: temporada «semblant»', 'Diferència ≤ %s %% de la mitjana del parc o ≤ %s km²' % (n(round(100 * py('scripts/parcs.py', 'SEMBLANT'))), n(py('scripts/parcs.py', 'SEMBLANT_KM2'))), 'scripts/parcs.py', 'Valor triat, més gran que l\'error de la graella de ~72 m dels mapes setmanals (un 3 % en 20 mapes de prova)', 'triat'),
         ('Aigua a la neu (hidrologia)', 'Densitat de la neu', 'Model alpí', 'hidrologia/swe_alta.py', 'Sturm et al. (2010)', 'pub'),
-        ('Aigua a la neu (hidrologia)', 'Gruix fora de les estacions', 'Factor de cota amb estacions ≥ %s m' % n(py('hidrologia/swe_alta.py', 'ALT_REF')), 'hidrologia/swe_alta.py', 'Ajust nostre sense habilitat espacial demostrada' + ('. Contra la CHE (ERHIN, %s setmanes) segueix l\'evolució (r = %s); en conques diferents, dona el %s %% del seu volum total i el %s %% per km² (medianes)' % (er['n'], n(er['r']), round(100 * er['mediana_ratio']), round(100 * er['mediana_ratio_per_km2'])) if er.get('n') else '') + '. Per això només se\'n dona l\'ordre de magnitud', 'beta'),
+        ('Aigua a la neu (hidrologia)', 'Gruix fora de les estacions', 'Factor de cota amb estacions ≥ %s m' % n(py('hidrologia/swe_alta.py', 'ALT_REF')), 'hidrologia/swe_alta.py', 'Ajust nostre sense habilitat espacial demostrada' + ('. Contra la CHE (ERHIN, %s comparacions en %s setmanes) segueix l\'evolució (r = %s); en conques diferents, dona el %s %% del seu volum total i el %s %% per km² (medianes)' % (er['n'], er_setmanes, n(er['r']), round(100 * er['mediana_ratio']), round(100 * er['mediana_ratio_per_km2'])) if er.get('n') else '') + '. Per això només se\'n dona l\'ordre de magnitud', 'beta'),
     ]
     return F
 
