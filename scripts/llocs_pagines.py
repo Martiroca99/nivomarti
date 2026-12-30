@@ -717,6 +717,10 @@ def descripcio(c, l, t, tipus, *a):
     for a, b in RETALLS[l]:
         if len(cap) > 160:
             cap = cap.replace(a, b, 1)
+    if len(cap) > 160 and tipus == 'refugi':       # el dia que un nom llarg, una data llarga i un interval coincideixen: l'altitud ja surt al títol de la pàgina
+        cap = re.sub(r' \(\d[\d.,]*\u00a0m\)', '', cap, count=1)
+    while len(cap) > 160 and '. ' in cap:         # i si encara no hi cap, sense el gruix: tallat a mitges seria pitjor
+        cap = cap[:cap.rindex('. ') + 1]
     return cap
 
 

@@ -90,7 +90,7 @@ for l, cs in pag.items():
             ps = [net(x) for x in re.findall(r'<p class="m-explica">(.*?)</p>', s, re.S)]
             idd = os.path.basename(p)[:-5]
             if carpeta == 'refugis':
-                if len(ps) != 2 or not re.search(r'Sentinel-2.*(?:%s)' % MESOS, ps[0]):
+                if not 1 <= len(ps) <= 2 or not re.search(r'Sentinel-2.*(?:%s)' % MESOS, ps[0]):
                     amagat.append(nom)
                 c = dict(ll['refugis'][idd], **nou('refugis', idd))
                 if c['bosc'] >= lp.BOSC_DENS and re.search(r'<p class="m-frase">(?:Sense neu|Sin nieve|No snow|Gairebé sense neu|Casi sin nieve|Almost no snow)</p>', s):
@@ -119,7 +119,34 @@ with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.St
     r = llocs.calcula()
     T = lp.prepara(r)
 P = {l: lp.plantilla(l) for l in lp.IDIOMES}
-idd = next(k for k, c in r['rutes'].items() if c['pct'] is not None)
+# Qualsevol dia i qualsevol xifra, no només els d'avui: una nit de dades noves no ha de poder deixar una descripció tallada
+fora_mida = []
+for l in lp.IDIOMES:
+    for tipus, on in (('refugi', 'refugis'), ('ruta', 'rutes')):
+        for k, c in r[on].items():
+            for pct in (None, 0, 58, 100):
+                for v in (None, [0], [15], [0, 15], [15, 120], [120, 185]):
+                    for vist in (0, 1):
+                        for dia in ('2026-12-15', '2027-02-28', '2026-09-30'):
+                            q = dict(c, pct=pct, _gx=[[[2000, 0, vist]] * 9], _gd={'dia': '2027-02-28', 'grups': [{'g': x} for x in v]} if v else None)
+                            t, data = dict(lp.T[l], **lp.TF[l]) if tipus == 'refugi' else lp.TR[l], lp.data_curta(dia, l)
+                            d = lp.descripcio(q, l, t, tipus, *((lp.al_refugi(c['nom'], l), lp.nf(c['alt'], l), data) if tipus == 'refugi' else (lp.nom_ruta(c['nom'], l), data)))
+                            if len(d) > 160 or data not in d or (pct is not None and '%d\u00a0%%' % pct not in d) or re.search('Gruix|Espesor|depth', d) and not re.search('stima', d) or not d.endswith('.'):
+                                fora_mida.append((l, k, len(d), d))
+ok(not fora_mida, 'les descripcions, també amb xifres i dates d\'altres dies', fora_mida[:3])
+# Un refugi tapat pels núvols, tot o en part: els avisos i la data, encara al primer paràgraf
+for l in lp.IDIOMES:
+    dolents = []
+    for k, c0 in r['refugis'].items():
+        for canvis in ({'pct': None, 'local': None, 'tapat': 100, 'cim': None}, {'pct': 60, 'local': None, 'tapat': 70}, {'pct': 60, 'nuvol': 20, 'local': 60}, {'pct': 0, 'local': 0.0}, {'pct': 100, 'local': 100.0}):
+            c = copy.deepcopy(c0)
+            c.update(canvis)
+            s = lp.pagina_refugi(P[l], lp.r_de(r, c), l, k, c)
+            ps = [net(x) for x in re.findall(r'<p class="m-explica">(.*?)</p>', s, re.S)]
+            if not ps or not re.search(r'Sentinel-2.*(?:%s)' % MESOS, ps[0]) or 'None' in net(s[s.index('id="neu"'):]) or re.search(r'>– %<', s):
+                dolents.append((k, canvis, ps[:1]))
+    ok(not dolents, l + ': refugis tapats, sense neu i amb tota la neu: avís i data a la vista', dolents[:2])
+idd = next(iter(r['rutes']))
 
 
 def ruta(l, **canvis):
