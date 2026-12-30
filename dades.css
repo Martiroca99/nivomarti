@@ -297,6 +297,7 @@ html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
   :is(#f-taula, #r-taula) :is(th, td) { padding-inline: 6px; }
   :is(#f-taula th, #f-taula td:first-child, #r-taula th) { white-space: normal; } :is(#f-taula, #r-taula) th { vertical-align: bottom; }
 }
+@media (min-width: 701px) and (max-width: 760px) { #r-taula :is(th, td) { padding-inline: 4px; } }   /* amb la lletra d'alguns sistemes, més ampla, encara en sobraven 17 px */
 #f-temp:empty { display: none; }
 @media (min-width: 701px) and (max-width: 920px) {
   #context .estat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
