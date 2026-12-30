@@ -45,10 +45,10 @@ export const grao = (e) => (DAVANT.includes(e.codi) ? 0 : e.senseDades ? 3 : e.v
 // El text del rètol: el gruix i, sense lectura recent, un guió (mai un zero)
 export const text = (e, nf) => (e.senseDades || e.gruix == null ? '–' : nf(e.gruix));
 
-// c: { ml, mapa, E, LANG, MOBIL, reduit, json, codiXema, dataL, nfL, escH, ambFull, desaURL, tanca, caixella, llegenda, amagat, tot }
+// c: { ml, mapa, E, LANG, MOBIL, reduit, json, codiXema, dataL, nfL, escH, obreFitxa, desaURL, tanca, caixella, llegenda, amagat, tot }
 export function creaEstacions(c) {
   const { mapa, E } = c, T = TXT[c.LANG] || TXT.ca, nf = c.nfL;
-  let torn = 0, pop = null, llista = [], fonts = '', estat = 'carrega', mostrat = null;
+  let torn = 0, oberta = false, llista = [], fonts = '', estat = 'carrega', mostrat = null;
   const ara = { t: 0, p: null, parts: [], falten: [] }, anys = {};
   const nf1 = (x) => (x < 0 ? '−' : '') + Math.abs(x).toLocaleString(c.LANG === 'en' ? 'en-GB' : c.LANG === 'es' ? 'es-ES' : 'ca-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const hora = (ms) => new Date(ms).toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
@@ -144,16 +144,11 @@ export function creaEstacions(c) {
     const u = window.XemaMapa && window.XemaMapa.fitxa(e.codi), web = /^https:\/\//.test(e.web || '') && e.web;
     return h + (u ? '<a class="n3-cim-enl n3-cim-enl-sec" href="' + u + '">' + T.fitxa + ' →</a>' : web ? '<a class="n3-cim-enl n3-cim-enl-sec" href="' + c.escH(web) + '" target="_blank" rel="noopener">' + T.web + ' ↗</a>' : '');
   }
-  function tanca() { if (pop) { const p = pop; pop = null; p.remove(); } }
+  function tanca() { if (oberta) { c.tanca(); } }
   function obre(e) {
-    c.tanca(); tanca();
+    c.tanca();
     const el = document.createElement('div'); el.className = 'n3-cim n3-est'; el.innerHTML = html(e);
-    if (c.ambFull()) {
-      window.fullApp.obre(el, { titol: e.nom, classe: 'fa-full-cim', enTancar: c.tancaFull });
-      c.mostraAlFull(e.lon, e.lat);
-      return;
-    }
-    pop = new c.ml.Popup({ className: 'n3-cam-pop n3-cim-pop', maxWidth: '300px', offset: 30, focusAfterOpen: false }).setLngLat([e.lon, e.lat]).setDOMContent(el).addTo(mapa);
+    c.obreFitxa(el, { titol: e.nom, lon: e.lon, lat: e.lat, enTancar: () => { oberta = false; } }); oberta = true;
   }
   // L'estació que hi ha sota el dit (marge: píxels del voltant), o null
   function sota(p, marge = 0) {
@@ -167,5 +162,5 @@ export function creaEstacions(c) {
   }
   c.llegenda.addEventListener('click', (e) => { if (e.target.closest('.n3-est-tot')) { c.tot(); } });
   if (window.xemaViu) { window.xemaViu(() => { if (E.clau === 'avui' && c.caixella.checked && !c.amagat()) { posaDia(); } }); }   // cada 10 min, com els punts de la portada
-  return { posaDia, sota, obre, tanca, get llista() { return llista; } };
+  return { posaDia, sota, obre, get llista() { return llista; } };
 }

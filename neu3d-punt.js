@@ -48,10 +48,10 @@ export const peuAllaus = (c, allaus, ambGruix) => {
   return '<p class="n3-cim-peu">' + (ambGruix ? '<span>' + T.peuG + '</span> ' : '') + (allaus ? '<span>' + T.peuR + '</span> ' + allaus + '.' : '<span>' + T.peu + '</span> ' + a(BPA, T.bpa) + ' <span>' + T.i + '</span> ' + a(GEO, T.geo) + '.') + '</p>';
 };
 
-// c: el que cal de neu3d.js (ml, mapa, E, LANG, reduit, json, demanaPerfil, calculaGruix, tanca, ambFull, desaURL, tx, dataL, nfL, escH, dates)
+// c: el que cal de neu3d.js (mapa, E, LANG, json, demanaPerfil, calculaGruix, obreFitxa, tanca, tx, dataL, nfL, escH, ult, dates)
 export function creaPunt(c) {
-  const { ml, mapa, E, LANG } = c, T = TXT[LANG] || TXT.ca;
-  let torn = 0, pop = null, marca = null, codi = null, regions = null;
+  const { mapa, E, LANG } = c, T = TXT[LANG] || TXT.ca;
+  let torn = 0, oberta = false, codi = null, regions = null;
   // punt.js es baixa amb el primer toc
   const carregaPunt = () => codi || (codi = window.Punt ? Promise.resolve() : new Promise((ok, ko) => {
     const s = document.createElement('script'); s.src = 'punt.js?v=43'; s.onload = ok; s.onerror = ko; document.head.append(s);
@@ -71,7 +71,7 @@ export function creaPunt(c) {
 
   // On no es veia el terreny el mapa no hi posa cap color: només ho diu aquest text. En un mapa setmanal, o si a la regió la imatge pot
   // no arribar-hi, no se sap si era un núvol
-  const estat = (f) => (f.neu === 'pendent' ? '<span class="n3-cim-calc">…</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.neu === 'nuvol' && (f.dia || f.potserFora) ? 'nuvolFora' : f.neu] : T.fora);
+  const estat = (f) => (f.neu === 'pendent' ? '<span class="n3-cim-calc">…</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.foraImatge ? 'passada' : f.neu === 'nuvol' && (f.dia || f.potserFora) ? 'nuvolFora' : f.neu] : T.fora);
   // Quan es comparen dues dates, una columna per a cada una: es llegeixen de costat, com al mapa
   function taula(files) {
     const g = files.map((f) => (f.gruix === undefined ? null : filaGruix(f.gruix, c, true, f.neu))), ambMarge = files.map((f) => f.gruix && f.gruix.g && !f.gruix.nou);
@@ -106,63 +106,21 @@ export function creaPunt(c) {
     return h;
   }
 
-  function tanca() {
-    torn++;
-    if (pop) { const p = pop; pop = null; p.remove(); }
-    if (marca) { marca.remove(); marca = null; }
-  }
-  // La fitxa creix quan arriben les dades: es torna a col·locar cada cop i, quan ja hi són totes, si queda tallada
-  // el mapa es mou el que cal perquè es vegi sencera
-  function encaixa(meu, ultima) {
-    if (!pop) { return; }
-    pop.setOffset(14);
-    if (ultima) {
-      requestAnimationFrame(() => mou(meu, 0));
-      // Si el relleu fi arriba més tard, la marca hi puja sola però la fitxa no: es torna a posar al seu lloc
-      mapa.once('idle', () => { if (pop && meu === torn) { pop.setOffset(14); } });
-    }
-  }
-  // El relleu fa que el punt no caigui just on es demana: després del moviment es corregeix, com a molt dos cops
-  function mou(meu, cop) {
-    if (!pop || meu !== torn || mapa.isMoving()) { return; }
-    pop.setOffset(14);
-    if (cop > 2) { return; }
-    // On ha d'anar el punt perquè la fitxa hi càpiga sencera, a sobre o a sota (el que mogui menys el mapa), sense tapar
-    // els botons de zoom i de pantalla completa. MapLibre la posa a sota quan a sobre no hi cap
-    const m = mapa.getContainer().getBoundingClientRect(), f = pop.getElement().getBoundingClientRect(), p = marca.getElement().getBoundingClientRect(),
-      x = p.left + p.width / 2 - m.left, y = p.top + p.height / 2 - m.top, sobre = Math.max(y, f.height + 34), sota = Math.min(y, m.height - f.height - 34),
-      ty = f.height + 42 > m.height ? y : sobre - y <= y - sota ? sobre : sota, dalt = ty === sobre ? ty - f.height - 24 : ty + 14,
-      b = mapa.getContainer().querySelector('.maplibregl-ctrl-top-right'), r = b && b.getBoundingClientRect(), lim = r && r.width ? r.left - m.left - 8 : m.width,
-      dreta = x > m.width - f.width / 2 ? x : Math.max(x + f.width / 2, f.width), tx = r && dalt < r.bottom - m.top && dreta > lim ? lim - f.width / 2 : x;
-    if (Math.max(Math.abs(ty - y), Math.abs(tx - x)) <= (cop ? 6 : 1)) { return; }
-    mapa.once('moveend', () => { mapa.once('render', () => requestAnimationFrame(() => mou(meu, cop + 1))); mapa.triggerRepaint(); });
-    const opc = { duration: c.reduit ? 0 : cop ? 150 : 300 };
-    if (cop) { mapa.panBy([x - tx, y - ty], opc); } else { mapa.easeTo({ center: pop.getLngLat(), offset: [tx - m.width / 2, ty - m.height / 2], ...opc }); }
-  }
+  function tanca() { torn++; if (oberta) { c.tanca(); } }
   async function obre(ll) {
-    c.tanca(); tanca();
+    c.tanca(); torn++;
     const meu = torn, lat = ll.lat, lon = ll.lng, el = document.createElement('div'); el.className = 'n3-cim n3-punt'; el.setAttribute('aria-live', 'polite');
     el.innerHTML = '<span class="n3-cim-calc">' + T.mira + '</span>';
-    const pin = document.createElement('i'); pin.className = 'n3-punt-marca';
-    marca = new ml.Marker({ element: pin }).setLngLat(ll).addTo(mapa);
-    const full = c.ambFull();
-    if (full) {
-      // En tancar el full (creu, lliscant o tirant enrere), fora la marca
-      window.fullApp.obre(el, { titol: T.punt, classe: 'fa-full-cim', enTancar: () => { if (meu === torn) { tanca(); } c.tancaFull(); } });
-      c.mostraAlFull(ll.lng, ll.lat);
-    } else {
-      pop = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop n3-punt-pop', maxWidth: c.dates().length === 2 ? '340px' : '310px', offset: 14, focusAfterOpen: false }).setLngLat(ll).setDOMContent(el).addTo(mapa);
-      pop.on('close', () => { if (meu === torn) { tanca(); } });
-    }
+    c.obreFitxa(el, { titol: T.punt, lon, lat, enTancar: () => { oberta = false; if (meu === torn) { torn++; } } }); oberta = true;
     let o; try { o = await llegeix(lat, lon); } catch (e) { if (meu === torn) { el.innerHTML = '<p class="n3-cim-peu">' + T.ko + '</p>'; } return; }
     if (meu !== torn) { return; }
     // Les dates que es miren ara: l'última imatge, una setmana passada, o les dues de la comparació
     // El gruix es calcula al Pirineu català i a Andorra. Just a l'altra banda del límit el mapa encara en pinta una franja: si
     // en aquell punt n'hi ha, es diu el mateix valor; si no, la fila no surt
-    const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu, potserFora: !!o.potserFora,
+    const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu, potserFora: !!o.potserFora, foraImatge: !d.dia && !!o.foraImatge,
       cap: d.dia ? c.dataL(d.dia) + ' ' + d.dia.slice(0, 4) + (c.dates().length === 2 ? '' : ' <span>· ' + (d.imatge ? 'Sentinel-2' : T.setm) + '</span>') : '',
       gruix: !seu ? undefined : d.dia && d.dia < '2021-11-01' ? 'no2021' : 'pendent' }));
-    const pinta = (ultima) => { if (meu === torn) { el.innerHTML = html(o, files); encaixa(meu, ultima); } };
+    const pinta = () => { if (meu === torn) { el.innerHTML = html(o, files); } };
     pinta();
     await Promise.all(files.map(async (f) => {
       if (f.dia) {
@@ -173,7 +131,6 @@ export function creaPunt(c) {
       try { const r = await c.calculaGruix(f.dia || 'avui'); f.gruix = (await r.punt(lat, lon)) || (seu ? 'no' : undefined); } catch (e) { console.warn('gruix del punt', e); f.gruix = seu ? 'falla' : undefined; }
       pinta();
     }));
-    pinta(true);
   }
-  return { obre, tanca, get obert() { return !!marca; } };
+  return { obre, tanca };
 }
