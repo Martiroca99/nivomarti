@@ -270,13 +270,18 @@ function avisNeu() {
 }
 // Una regió sencera que no s'ha pogut llegir (carregaRegio) sortia pelada i sense dir res: també és neu que falta
 const perdudes = new Set();
+let tornant = false;   // dues alhora hi posarien la mateixa regió dos cops
 async function tornaNeu() {
-  const r = (await Promise.all([...perdudes].map(carregaRegio))).filter(Boolean);
-  if (r.length) {
-    E.regions = REGIONS.map((R) => E.regions.concat(r).find((g) => g.R === R)).filter(Boolean);
-    capes.avui.parts.push(...r.flatMap((g) => g.parts)); enviaCapa('avui'); mapa.getSource('neu')._options.bounds = estil(E.actual.mapa.limits).sources.neu.bounds;
-    revisaRotul(); if (llocNom) { llocNom.provisional = true; } revisaNom();   // la data i la regió del que es mira
-  }
+  if (tornant) { return; } tornant = true;
+  try {
+    const r = (await Promise.all([...perdudes].map(carregaRegio))).filter(Boolean);
+    if (r.length) {
+      if (!mapa.getSource('neu')) { await new Promise((ok) => mapa.once('style.load', ok)); }   // amb poca cobertura, el mapa encara s'està obrint
+      E.regions = REGIONS.map((R) => E.regions.concat(r).find((g) => g.R === R)).filter(Boolean);
+      capes.avui.parts.push(...r.flatMap((g) => g.parts)); enviaCapa('avui'); mapa.getSource('neu')._options.bounds = estil(E.actual.mapa.limits).sources.neu.bounds;
+      revisaRotul(); if (llocNom) { llocNom.provisional = true; } revisaNom();   // la data i la regió del que es mira
+    }
+  } finally { tornant = false; }
   faltaNeu.temps = 0; faltaNeu.falta = false; refesNeu(); if (perdudes.size) { avisNeu(); }
 }
 function oblidaNeu() {   // una altra data: el que faltava era de la d'abans
@@ -1803,7 +1808,7 @@ function interval(a, b) { const x = dataCat(a), y = dataCat(b), m = x.slice(x.in
 // p: el punt de la ruta on és el vol. Sense, hi quedava la data del lloc que es mirava abans d'enlairar-se, que pot ser una altra
 async function revisaRotul(e, p) {
   if (!mapa || E.clau !== 'avui' || E.film || (E.vola && !p)) { return; }   // l'hivern en moviment hi escriu la seva
-  const torn = ++rotul.torn, c = p ? { lat: p.lat, lng: p.lon } : mapa.getCenter(), l = !p && mapa.getZoom() < ZOOM_TOTES ? null : await imatgeA(c.lat, c.lng).then((x) => x || { fora: true }).catch(() => null);
+  const torn = ++rotul.torn, c = p ? { lat: p.lat, lng: p.lon } : mapa.getCenter(), l = !p && mapa.getZoom() < ZOOM_TOTES ? null : await imatgeA(c.lat, c.lng).then((x) => x || (perdudes.size ? null : { fora: true })).catch(() => null);   // si falta una regió, no se sap si és fora
   if (torn !== rotul.torn || E.clau !== 'avui' || E.film || (E.vola && !p) || (l && l.data) === (rotul.lloc && rotul.lloc.data) && (l && l.tapat) === (rotul.lloc && rotul.lloc.tapat) && (l && l.omplert) === (rotul.lloc && rotul.lloc.omplert)) { return; }
   rotul.lloc = l; rotulAra();
 }
