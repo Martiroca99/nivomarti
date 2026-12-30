@@ -416,7 +416,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if tard:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=54" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=55" defer></script>\n%s' % (
         '' if tard else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), '' if carpeta == 'rutes' else P['raco'], '' if tard else P['targeta'] + '\n')      # les rutes no tenen botó del racó
     pag = fonts_dades.posa(('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'

@@ -139,7 +139,7 @@
 <body>
 <header class="eines"><button type="button" id="desa">Desa en PDF</button><span class="idiomes" id="idiomes"></span><a id="torna" href="./">← La neu en xifres</a></header>
 <main id="fulls"><p class="error">…</p></main>
-<script src="bpa.js?v=3"></script>
+<script src="bpa.js?v=4"></script>
 <script src="serie-s2.js?v=5"></script>
 <script src="dades-web.js?v=2"></script>
 <script>
@@ -407,7 +407,7 @@ window.insisteix = function (url) {
     if (ZF >= 0) { history.replaceState(null, '', '?zona=' + SLUGS[ZF] + '&idioma=' + L); }
   }
   var fullZona = ZF < 0 ? null : new Promise(function (ok, ko) {
-    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=26'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=27'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
   });
 
   document.documentElement.lang = L;

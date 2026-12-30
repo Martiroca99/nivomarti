@@ -484,6 +484,7 @@ header .primer-pla{fill: var(--terra)}
 .tria-clima{position: sticky;top: 0;z-index: 20;display: flex;flex-wrap: wrap;gap: 8px 18px;justify-content: center;align-items: center;max-width: 1200px;margin: 0 auto 10px;padding: 9px 16px;border-radius: 0 0 12px 12px;background: var(--pagina);border: 1px solid var(--pagina-vora);border-top: 0;box-shadow: 0 6px 18px rgba(13,43,85,.10);font-size: .95rem}
 .tria-clima select{font: inherit;padding: 5px 10px;border-radius: 8px;border: 1px solid var(--targeta-vora);background: var(--targeta-b);color: var(--text);max-width: 62vw}
 .intro-clima{margin: 2px 0 6px;color: var(--suau)}
+.dades .avis + .intro-clima{margin-top: 12px}
 .franges{display: grid;grid-auto-flow: column;grid-auto-columns: 1fr;gap: 2px;height: 20px;margin: 8px 0 18px;position: relative}
 .franges i{display: block;border-radius: 3px}
 .franges span{position: absolute;top: 22px;font-size: .72rem;color: var(--suau)}
@@ -525,8 +526,11 @@ section[hidden]{display: none !important}
 .m-grau.g5{color: #fff}
 .m-cam .webcam img{aspect-ratio: 16 / 9}
 .m-bpa{display: flex;flex-direction: column;gap: 8px}
-.m-bpa.espera{min-height: 920px}
-@media (min-width: 701px){.m-bpa.espera{min-height: 640px}}
+.m-bpa.espera{min-height: 1300px}
+@media (max-width: 375px){.m-bpa.espera{min-height: 1420px}}
+@media (min-width: 521px){.m-bpa.espera{min-height: 930px}}
+@media (min-width: 701px){.m-bpa.espera{min-height: 880px}}
+@media (min-width: 901px){.m-bpa.espera{min-height: 590px}}
 .m-bpa details p{white-space: pre-line;margin: 6px 0 0;font-size: .9rem}
 .m-bpa summary{cursor: pointer;color: var(--neu)}
 .m-dies{display: grid;grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr));gap: 10px;margin-top: 10px}
@@ -570,7 +574,6 @@ section[hidden]{display: none !important}
 .m-setm i{display: block;width: 100%;border-radius: 3px 3px 0 0}
 .m-setm span{position: absolute;top: 100%;left: 0;font-size: .7rem;color: var(--suau);margin-top: 3px;white-space: nowrap}
 .m-bpa-text p{white-space: pre-line;margin: 6px 0 0;font-size: .88rem}
-.m-bpa-text{max-height: 260px;overflow: auto}
 .m-comp{display: flex;flex-direction: column;gap: 6px}
 .m-comp-fila{display: grid;grid-template-columns: minmax(120px,15em) 1fr 6em;grid-template-areas: "n b v" ". s s";align-items: center;gap: 0 10px;font-size: .9rem}
 .m-comp-fila > span:first-child{grid-area: n}
@@ -820,6 +823,7 @@ a.rd-k::after{top: 6px;right: 9px;color: var(--suau);font-size: 1rem;line-height
 @media (max-width: 700px){.ruta-mapa{height: 360px}}
 .ruta-pendents{image-rendering: auto}
 .ruta-calca{display: grid;place-items: center;background: #fff;border: 2px solid var(--neu);border-radius: 50%;font-size: 15px;box-shadow: 0 2px 6px rgba(0,0,0,.25)}
+.ruta-calca:empty::before{-webkit-print-color-adjust: exact;print-color-adjust: exact;content: '';width: 17px;height: 17px;background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312345f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='15.5' cy='4.5' r='1.7'/%3E%3Cpath d='M3 16.5l17.5 5M7.5 11.5l3.5-3 3.5 1.5-2 4 3.5 3M11 8.5l-.5-2.5M14.5 10l3 1.5'/%3E%3C/svg%3E") center / contain no-repeat}
 #ruta-res .estat{margin-top: 10px}
 .ruta-llegenda{display: flex;flex-wrap: wrap;gap: 6px 14px;margin-top: 8px;font-size: .82rem;color: var(--suau)}
 .ruta-llegenda i{display: inline-block;width: 14px;height: 4px;border-radius: 2px;margin-right: 5px;vertical-align: middle}
@@ -844,6 +848,8 @@ a.rd-k::after{top: 6px;right: 9px;color: var(--suau);font-size: 1rem;line-height
 .ruta-trams ol{margin: 0;padding-left: 1.3em;font-size: .9rem}
 .ruta-trams li{margin: 4px 0}
 .ruta-trams li.amb-neu .ruta-et{color: #e11d48;font-weight: 600}
+:root[data-tema="fosc"] .ruta-trams li.amb-neu .ruta-et{color: #fb7185}
+@media (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .ruta-trams li.amb-neu .ruta-et{color: #fb7185}}
 .ruta-trams .ruta-et{color: var(--suau)}
 .ruta-ok{margin: 0;font-weight: 600;color: #16a34a}
 .ruta-bpa{display: flex;flex-direction: column;gap: 10px}
@@ -1061,7 +1067,7 @@ html[data-tema="fosc"] .t-lila{color: #b69cff}
 .taula td.ajusta small{color: var(--suau)}
 .rosa-nival h4{margin: 4px 0 6px;font-size: .92rem}
 .rosa-nival .rn-cos{display: flex;align-items: center;gap: 14px;flex-wrap: wrap}
-.rosa-nival svg{width: min(270px,100%);height: auto;aspect-ratio: 1;flex: none}
+.rosa-nival svg{width: min(270px,100%);height: auto;aspect-ratio: 1;flex: none;overflow: visible}
 .rosa-nival .rn-cel{fill: #1d4ed8;stroke: var(--targeta-b);stroke-width: 1.2}
 .rosa-nival .rn-num{font-size: 10px;font-weight: 600;text-anchor: middle;fill: var(--text);pointer-events: none}
 .rosa-nival .rn-num.rn-clar{fill: #fff}
@@ -1874,7 +1880,7 @@ header :where(a,button,select,summary,[tabindex]):focus-visible{outline-color: #
 .camp-fitxa a:hover,.sortida-llista:hover{text-decoration: underline;text-underline-offset: 3px}
 .sortida-desa{margin: 0 0 1rem}
 .sortida-llista{font-size: .88rem}
-@media (min-width: 901px){#allaus .grafics > .grafic:first-child{display: flex;flex-direction: column}#allaus #al-mapa{flex: 1 1 auto;min-height: 300px;height: auto}}
+@media (min-width: 901px){#allaus .grafics > .grafic:nth-child(-n+2){grid-column: 1 / -1}#allaus #al-mapa{height: min(440px,var(--gir,440px))}#al-zona:has(> .rosa-nival){display: grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap: 8px 28px;align-content: start;align-items: start}#al-zona > *{grid-column: 1}#al-zona > .rosa-nival{grid-column: 2;grid-row: 1 / span 6}}
 @media (max-width: 380px){.ll-altres:not(.ll-rutes) b::before{display: none}}
 @keyframes esq-fora{to{opacity: 0}}
 .grafics .lloc:not(.dibuixat)::before{content: '';position: absolute;inset: 8px 6px 22px 34px;border-radius: 8px;pointer-events: none;background: linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--targeta-vora) 45%,transparent) 50%,transparent 70%) 0 0 / 200% 100%,repeating-linear-gradient(180deg,transparent 0 calc(25% - 1px),var(--targeta-vora) calc(25% - 1px) 25%);animation: esq-brilla 1.3s linear 9,esq-fora .4s 11.6s forwards}

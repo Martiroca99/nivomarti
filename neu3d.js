@@ -2405,7 +2405,7 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=13';
+const JS_PUNT = './neu3d-punt.js?v=14';
 let punt = null, puntVol = 0;
 // Fins a quin dia arriba el mapa setmanal que es pinta en un punt amb el dia passat que es mira, o null si és la imatge d'aquell dia. regio: «arago/»…
 function mapaDia(regio) {

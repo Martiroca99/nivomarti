@@ -977,7 +977,7 @@
       if (val && val !== '–') { xf.push([txt(f.querySelector('.etiqueta')), val, det]); }
     });
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.getElementById('f-nom'));
-    var url = canonica().split('#')[0] + (L.id ? '#' + L.id : location.hash);
+    var url = canonica().split('#')[0] + (L.id ? '#' + L.id : '#punt=' + L.lat.toFixed(4) + ',' + L.lon.toFixed(4));   // no l'adreça del navegador, que canvia amb els enllaços de la pàgina
     var d = {
       zonaMapa: L.av && L.av.zona && L.av.zona.nom,
       nom: nom, sub: txt(document.getElementById('f-sub')), gran: pctT, pct: isNaN(pct) ? null : pct, granD: L.tipus === 'cim' ? T.gCim : T.gLloc,

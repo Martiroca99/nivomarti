@@ -113,6 +113,15 @@
     return s + item.boost;
   }
 
+  // Els llocs de la llista que més s'assemblen al text, ordenats
+  function millors(font, q) {
+    var qs = tokens(q), frase = norm(q), l = [];
+    if (qs.length > 1) { var sense = qs.filter(function (t) { return !STOP[t]; }); if (sense.length) { qs = sense; } }
+    for (var i = 0; qs.length && i < font.length; i++) { var s = puntua(font[i], qs, frase); if (s) { l.push([s, font[i]]); } }
+    l.sort(function (a, b) { return b[0] - a[0] || (b[1].alt || 0) - (a[1].alt || 0); });
+    return l.slice(0, MAX_RES).map(function (x) { return x[1]; });
+  }
+
   // =================== DADES ===================
   var D = { base: '', prom: {}, sortides: null, cims: null, destins: null, rutes: null };
   function json(u) { return fetch(D.base + u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
@@ -137,7 +146,7 @@
   }
   var ORDRE_TIPUS = ['inici', 'aparcament', 'tren', 'esqui', 'bus', 'poble', 'coll', 'paratge', 'refugi', 'lloc'];
   // Llocs que tothom coneix amb un altre nom que el d'OSM
-  var ALIES = { nuria: ['Vall de Núria', 'Santuari de Núria'] };
+  var ALIES = { nuria: ['Vall de Núria', 'Santuari de Núria'], 'refugi ernest mallafre': ['Estany de Sant Maurici'], viella: ['Vielha'] };
   // Mateix nom i a menys d'1,5 km: el mateix punt de sortida (OSM en porta diversos per a Núria, Vallter…)
   function afegeixSortida(llista, p, perNom) {
     var k = norm(p.nom), mateixos = perNom[k] || (perNom[k] = []);
@@ -327,7 +336,7 @@
     if (!cont) { return null; }
     opcions = opcions || {};
     if (opcions.base != null) { D.base = opcions.base; }
-    var n = ++comptador, sel = { inici: null, desti: null }, ultimaTria = '';
+    var n = ++comptador, sel = { inici: null, desti: null }, ultimaTria = '', delCamp = false;   // delCamp: la ruta del mapa s'ha demanat des d'aquí
     cont.classList.add('rd');
     cont.innerHTML =
       '<div class="rd-camps">' +
@@ -369,7 +378,9 @@
       });
       inp.addEventListener('input', function () {
         esb.hidden = !inp.value;
+        if (qui === 'inici') { nInici++; }
         if (sel[qui] && inp.value !== sel[qui].nom) { sel[qui] = null; canvi(); }
+        if (!inp.value) { buidat(); }
         carrega().then(function () { busca(C); });
       });
       inp.addEventListener('keydown', function (e) {
@@ -383,7 +394,7 @@
         } else if (k === 'Enter') {
           if (C.obert && C.res.length) { e.preventDefault(); tria(C, C.res[C.actiu >= 0 ? C.actiu : 0], true); }
         } else if (k === 'Escape') {
-          if (C.obert) { e.preventDefault(); tanca(C); } else if (inp.value) { e.preventDefault(); esborra(C); }
+          if (C.obert) { e.preventDefault(); tanca(C); } else if (inp.value) { e.preventDefault(); esborra(C); buidat(); }
         } else if (k === 'Tab') { tanca(C); }
       });
       inp.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== inp) { tanca(C); } }, 150); });
@@ -392,10 +403,14 @@
         var li = e.target.closest('[role="option"]'); if (!li) { return; }
         tria(C, C.res[Number(li.getAttribute('data-i'))], true);
       });
-      esb.addEventListener('click', function () { esborra(C); if (typeof opcions.onBuida === 'function') { opcions.onBuida(); } inp.focus(); });
+      esb.addEventListener('click', function () { esborra(C); buidat(); inp.focus(); });
     });
 
+    // Sense sortida o sense destí, la ruta que n'havia sortit ja no val. Un fitxer, una clàssica o un dibuix no són d'aquí: es queden
+    function buidat() { if (delCamp && typeof opcions.onBuida === 'function') { opcions.onBuida(); } delCamp = false; }
+    var nInici = 0;   // canvis de la sortida: la posició del GPS que arriba tard no ha de trepitjar la que s'ha triat mentrestant
     function esborra(C) {
+      if (C.qui === 'inici') { nInici++; }
       C.inp.value = ''; C.esb.hidden = true;
       if (sel[C.qui]) { sel[C.qui] = null; canvi(); }
       tanca(C);
@@ -419,14 +434,8 @@
       });
     }
     function resultats(qui, q) {
-      var qs = tokens(q), frase = norm(q);
-      if (qs.length > 1) { var sense = qs.filter(function (t) { return !STOP[t]; }); if (sense.length) { qs = sense; } }
-      if (!qs.length) { return Promise.resolve(qui === 'desti' ? perDefecteCims() : perDefecteSortides()); }
-      var font = qui === 'desti' ? D.destins || D.cims : D.sortides;
-      var l = [];
-      for (var i = 0; i < font.length; i++) { var s = puntua(font[i], qs, frase); if (s) { l.push([s, font[i]]); } }
-      l.sort(function (a, b) { return b[0] - a[0] || (b[1].alt || 0) - (a[1].alt || 0); });
-      return Promise.resolve(l.slice(0, MAX_RES).map(function (x) { return { p: x[1] }; }));
+      if (!tokens(q).length) { return Promise.resolve(qui === 'desti' ? perDefecteCims() : perDefecteSortides()); }
+      return Promise.resolve(millors(qui === 'desti' ? D.destins || D.cims : D.sortides, q).map(function (p) { return { p: p }; }));
     }
     function perDefecteCims() {
       return D.cims.filter(function (c) { return c.pagina || c.rutes; })
@@ -449,7 +458,14 @@
       for (var i = 0; i < D.sortides.length; i++) { var s = D.sortides[i]; if (s.rutes && s.rutes.indexOf(ru.id) >= 0) { return s; } }
       return { nom: ru.sortida, lat: ru.ini.lat, lon: ru.ini.lon, alt: ru.alt_ini, tipus: 'inici' };
     }
-    function meta(r) {
+    // Dos resultats amb el mateix nom i la mateixa mena («la Molina», aparcament, tres vegades): s'hi afegeix el poble més proper
+    function repetit(r, res) { return res.some(function (x) { return x !== r && x.p.tipus === r.p.tipus && norm(x.p.nom) === norm(r.p.nom); }); }
+    function pobleProper(p) {
+      var m = null, dm = 15000;
+      (D.sortides || []).forEach(function (s) { if (s.tipus !== 'poble' || norm(s.nom) === norm(p.nom)) { return; } var d = dist(s, p); if (d < dm) { dm = d; m = s; } });
+      return m && m.nom;
+    }
+    function meta(r, res) {
       var p = r.p, parts = [];
       if (r.ruta) {
         parts.push('<span class="rd-classica">Ruta clàssica</span>');
@@ -461,7 +477,9 @@
         if (r.puja != null) { parts.push('<span>+' + nf(Math.round(r.puja / 10) * 10) + ' m</span>'); }
         else if (p.alt != null) { parts.push('<span>' + nf(Math.round(p.alt)) + ' m</span>'); }
         if (r.dist != null) { parts.push('<span>≈ ' + km(r.dist) + ' km</span>'); }
-        if (p.zona) { parts.push('<span>' + esc(p.zona) + '</span>'); }
+        var poble = res && repetit(r, res) && pobleProper(p);
+        if (poble) { parts.push('<span translate="no">' + esc(poble) + '</span>'); }
+        else if (p.zona) { parts.push('<span>' + esc(p.zona) + '</span>'); }
       }
       return parts.join('<span class="rd-sep" aria-hidden="true"> · </span>');
     }
@@ -473,7 +491,7 @@
         C.llista.innerHTML = res.map(function (r, i) {
           var ic = r.ruta ? 'ruta' : (r.p.tipus === 'inici' ? 'ruta' : r.p.tipus);
           return '<li role="option" id="rd' + n + '-' + C.qui + '-o' + i + '" data-i="' + i + '" aria-selected="false" class="rd-op' + (r.ruta ? ' rd-op-classica' : '') + '">' +
-            svg(ic) + '<span class="rd-op-text"><span class="rd-nom">' + esc(r.p.nom) + '</span><span class="rd-meta">' + meta(r) + '</span></span></li>';
+            svg(ic) + '<span class="rd-op-text"><span class="rd-nom">' + esc(r.p.nom) + '</span><span class="rd-meta">' + meta(r, res) + '</span></span></li>';
         }).join('');
       }
       C.obert = true; C.llista.hidden = false; C.inp.setAttribute('aria-expanded', 'true');
@@ -492,6 +510,7 @@
     function tria(C, r, perUsuari) {
       if (!r) { return; }
       var p = r.p;
+      if (C.qui === 'inici') { nInici++; }
       sel[C.qui] = { nom: p.nom, punt: p, ruta: r.ruta || null };
       C.inp.value = p.nom; C.esb.hidden = false;
       tanca(C);
@@ -514,7 +533,7 @@
         resum.hidden = false;
         var clau = a.nom + '|' + a.punt.lat + '|' + b.nom + '|' + b.punt.lat + '|' + (a.ruta ? a.ruta.id : '');
         if (clau !== ultimaTria) {
-          ultimaTria = clau;
+          ultimaTria = clau; delCamp = true;
           if (typeof opcions.onTria === 'function') { opcions.onTria(copia(a.punt, a.ruta), copia(b.punt)); }
         }
       } else { resum.hidden = true; ultimaTria = ''; }
@@ -563,16 +582,19 @@
     var gpsBt = el('gps');
     function gps() {
       if (!navigator.geolocation) { mostraAvis('Aquest navegador no pot saber on ets. Escriu el punt de sortida.'); return; }
+      var meu = nInici;
       gpsBt.disabled = true; gpsBt.classList.add('rd-cercant');
       anuncia('Buscant la teva posició…');
       navigator.geolocation.getCurrentPosition(function (pos) {
         gpsBt.disabled = false; gpsBt.classList.remove('rd-cercant');
+        if (meu !== nInici) { return; }
         var c = pos.coords, p = { nom: 'On soc', lat: c.latitude, lon: c.longitude, alt: c.altitude != null && c.altitudeAccuracy != null && c.altitudeAccuracy < 50 ? Math.round(c.altitude) : null, tipus: 'gps', precisio: Math.round(c.accuracy || 0) };
         if (!dinsAmbit(p)) { mostraAvis('La teva posició queda fora de la zona que cobreix el planificador. Escriu el punt de sortida.'); return; }
-        var fes = function () { item(p); tria(camps.inici, { p: p }, true); };
+        var fes = function () { if (meu !== nInici) { return; } item(p); tria(camps.inici, { p: p }, true); };
         if (p.alt == null) { altRelleu(p.lat, p.lon).then(function (a) { p.alt = a; fes(); }); } else { fes(); }
       }, function (err) {
         gpsBt.disabled = false; gpsBt.classList.remove('rd-cercant');
+        if (meu !== nInici) { return; }
         mostraAvis(err && err.code === 1 ? 'No tinc permís per saber on ets. Activa la ubicació o escriu el punt de sortida.' : 'No s\'ha pogut trobar la teva posició. Torna-ho a provar o escriu el punt de sortida.');
       }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
     }
@@ -590,11 +612,30 @@
 
     return {
       posaDesti: posaDesti,
+      oblida: function () { ultimaTria = ''; delCamp = false; nInici++; },
       inici: function () { return sel.inici ? copia(sel.inici.punt, sel.inici.ruta) : null; },
       desti: function () { return sel.desti ? copia(sel.desti.punt) : null; },
       neteja: function () { esborra(camps.inici); esborra(camps.desti); mostraAvis(''); }
     };
   }
 
-  window.RutaDesti = { activa: activa, _prova: { norm: norm, encaix: encaix, edicio: edicio, tempsDin: tempsDin, FACTOR_RECTA: FACTOR_RECTA } };
+  // El cercador de dalt de la pàgina (muntanya.js) també troba els cims, colls, refugis i pobles que no tenen fitxa
+  // Més estricte que la llista del planificador, perquè obre el primer sense triar: cada mot ha de començar igual o ser-ne quasi idèntic
+  var GENERICS = /^(pic|puig|tuc|tuca|tossa|cap|roca|coll|port|refugi|refugio|refuge)$/;   // «Carlit» és el Pic Carlit abans que el Carlit de Baix
+  function cerca(q) {
+    var qs = tokens(q).filter(function (t) { return !STOP[t]; }), nq = norm(q), junt = nq.replace(/ /g, '');
+    return carregaDestins().then(function (l) {
+      var cotxe = function (p) { return p.tipus === 'aparcament' || p.tipus === 'bus'; };
+      var just = function (p) { var r = p.toks.filter(function (x) { return !STOP[x] && !GENERICS.test(x); }); return r.length > 0 && r.every(function (x) { return qs.indexOf(x) >= 0; }); };
+      // Qui es diu exactament així, el primer («Sort», «Vielha»), i el poble abans que el seu aparcament. «Aneto» és el cim, no el poble
+      var igual = function (p) { return nq !== 'aneto' && p.claus.indexOf(nq) >= 0; };
+      var ordre = function (p) { return igual(p) ? (cotxe(p) ? -1 : -2) : (cotxe(p) ? 2 : 0) + (just(p) ? 0 : 1); };
+      return millors(l, q).concat(l.filter(igual)).filter(function (p) {
+        return p.claus.some(function (c) { return c.replace(/ /g, '').indexOf(junt) >= 0 && junt.length > 4; }) ||
+          qs.every(function (t) { return p.toks.some(function (x) { return x.indexOf(t) === 0 || (t.length > 4 && edicio(t, x, 1) <= 1); }); });
+      }).map(function (p, i) { return [ordre(p), i, p]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (x) { return x[2]; });
+    });
+  }
+
+  window.RutaDesti = { activa: activa, cerca: cerca, _prova: { norm: norm, encaix: encaix, edicio: edicio, tempsDin: tempsDin, FACTOR_RECTA: FACTOR_RECTA } };
 })();
