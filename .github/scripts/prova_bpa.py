@@ -46,6 +46,7 @@ PER_ALTITUD = butlleti('2026-02-07', '2026-02-09', {
     'riba': ('2', '3', 'Moderat (2) per sota 2400 m,\nMarcat (3) per sobre'), 'pall': ('2', '3', 'Moderat (2) per sota 2400 m,\nMarcat (3) per sobre')})
 PER_HORA = butlleti('2026-01-18', '2026-01-19', {'cadi': ('3', '4', 'MARCAT (3) fins al migdia,\nFORT (4) a partir de migdia'),
                                                  'ter': ('3', '4', 'MARCAT (3) fins al migdia,\nFORT (4) a partir de migdia')})
+ANY_NOU = butlleti('2026-12-31', '2027-01-01', {'aran': ('3', None, 'MARCAT (3)')})
 SIMPLE = butlleti('2026-01-10', '2026-01-12', {'aran': ('4', None, 'FORT (4).'), 'riba': ('3', None, 'MARCAT (3)'), 'pre': ('2', None, 'MODERAT (2).')})
 
 
@@ -143,6 +144,8 @@ with sync_playwright() as pw:
     te = lambda *t: (lambda v: all(x in v for x in t))
     mira('portada: segon dia, grau 3', obre('index.html', PER_DIA, '2026-12-21', *PORTADA), te('3', 'marcat', 'Aran'))
     mira('portada: butlletí caducat, sense grau', obre('index.html', PER_DIA, '2026-12-23', *PORTADA), lambda v: 'caducar el 21 de desembre' in v and 'marcat' not in v)
+    mira('portada: caducat per Cap d\'Any', obre('index.html', ANY_NOU, '2027-01-02', *PORTADA), te("va caducar l'1 de gener"))
+    mira('fitxa: caducat per Cap d\'Any', obre('muntanya.html#pica-estats', ANY_NOU, '2027-01-02', *FITXA), te("va caducar l'1 de gener"))
     mira('portada en anglès: caducat', obre('en/index.html', PER_DIA, '2026-12-23', *PORTADA), te('expired on 21 December'))
     mira('portada: una sola zona sense dades, en singular', obre('index.html', SIMPLE[:-1], '2026-01-11', *PORTADA), te("falten dades d'1 zona"))
     mira('portada en castellà: una zona sense dades', obre('es/index.html', SIMPLE[:-1], '2026-01-11', *PORTADA), te('faltan datos de 1 zona'))

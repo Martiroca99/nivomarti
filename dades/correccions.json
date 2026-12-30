@@ -4,6 +4,209 @@
  "correccions": [
   {
    "data": "2026-12-30",
+   "tipus": "metode",
+   "titol": {
+    "ca": "Gruix de neu de cada lloc, a la pàgina A la muntanya",
+    "es": "Espesor de nieve de cada lugar, en la página En la montaña",
+    "en": "Snow depth for each place, on the In the mountains page"
+   },
+   "abans": {
+    "ca": "L'estació de més de 1.200 m més propera, comptant distància i altitud, encara que el vent se n'emportés la neu. El 30 de desembre al vespre, a Espot Esquí: 0 cm (estació d'Espot).",
+    "es": "La estación de más de 1.200 m más cercana, contando distancia y altitud, aunque el viento se llevara la nieve. El 30 de diciembre por la noche, en Espot Esquí: 0 cm (estación de Espot).",
+    "en": "The nearest station above 1,200 m, counting distance and altitude, even if the wind blew its snow away. On the evening of 30 December, at Espot Esquí: 0 cm (Espot station)."
+   },
+   "ara": {
+    "ca": "L'estació més propera de 1.900 m o més, també d'Andorra, sense les que són en una carena on el vent s'emporta la neu. A Espot Esquí, a la mateixa hora: 38 cm (estació de la Bonaigua).",
+    "es": "La estación más cercana de 1.900 m o más, también de Andorra, sin las que están en una cresta donde el viento se lleva la nieve. En Espot Esquí, a la misma hora: 38 cm (estación de la Bonaigua).",
+    "en": "The nearest station at 1,900 m or above, including those in Andorra, leaving out the ones on ridges where the wind blows the snow away. At Espot Esquí, at the same time: 38 cm (Bonaigua station)."
+   },
+   "motiu": {
+    "ca": "La pàgina pròpia de cada lloc ja ho feia així, i un mateix lloc podia donar dos gruixos diferents.",
+    "es": "La página propia de cada lugar ya lo hacía así, y un mismo lugar podía dar dos espesores distintos.",
+    "en": "Each place's own page already did it this way, so the same place could show two different depths."
+   },
+   "abast": {
+    "ca": "El 30 de desembre, el gruix de 22 dels 79 llocs d'A la muntanya. No canvien les pàgines dels llocs, les lectures de les estacions ni el mapa de gruix.",
+    "es": "El 30 de diciembre, el espesor de 22 de los 79 lugares de En la montaña. No cambian las páginas de los lugares, las lecturas de las estaciones ni el mapa de espesor.",
+    "en": "On 30 December, the depth for 22 of the 79 places on In the mountains. The pages for each place, the station readings and the depth map do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "El % de neu de cims i refugis: els 500 m del voltant",
+    "es": "El % de nieve de cimas y refugios: los 500 m de alrededor",
+    "en": "The % of snow for peaks and huts: the 500 m around them"
+   },
+   "abans": {
+    "ca": "Imatge del 15 de desembre: Comaloforno, 72 %; refugi de la Restanca, 64 %. Imatge del 24 de desembre: Bastiments, 60 %.",
+    "es": "Imagen del 15 de diciembre: Comaloforno, 72 %; refugio de la Restanca, 64 %. Imagen del 24 de diciembre: Bastiments, 60 %.",
+    "en": "15 December image: Comaloforno, 72 %; Restanca hut, 64 %. 24 December image: Bastiments, 60 %."
+   },
+   "ara": {
+    "ca": "68 %, 68 % i 65 %.",
+    "es": "68 %, 68 % y 65 %.",
+    "en": "68 %, 68 % and 65 %."
+   },
+   "motiu": {
+    "ca": "El cercle de 500 m on es mira la neu del voltant quedava desplaçat, fins a 122 m, del cim o del refugi. Ara hi és centrat.",
+    "es": "El círculo de 500 m donde se mira la nieve de alrededor quedaba desplazado, hasta 122 m, de la cima o del refugio. Ahora está centrado.",
+    "en": "The 500 m circle used to look at the surrounding snow was off by up to 122 m from the peak or the hut. It is now centred."
+   },
+   "abast": {
+    "ca": "Amb les imatges d'aquells dies, 14 cims i 17 refugis canvien entre 1 i 5 punts, a la seva fitxa i a «A la muntanya». La manera de calcular-ho i els mapes no canvien.",
+    "es": "Con las imágenes de esos días, 14 cimas y 17 refugios cambian entre 1 y 5 puntos, en su ficha y en «En la montaña». La forma de calcularlo y los mapas no cambian.",
+    "en": "With the images from those days, 14 peaks and 17 huts change by 1 to 5 points, on their own page and on “In the mountains”. The method and the maps do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Rutes d'esquí de muntanya: traçats que travessaven estanys",
+    "es": "Rutas de esquí de montaña: trazados que cruzaban lagos",
+    "en": "Ski touring routes: tracks that crossed lakes"
+   },
+   "abans": {
+    "ca": "Imatge del 15 de desembre: neu al 62 % de la ruta al Peguera des de Sant Maurici. Bassiero per Amitges: 6,1 km i 2,0 km de porteig.",
+    "es": "Imagen del 15 de diciembre: nieve en el 62 % de la ruta al Peguera desde Sant Maurici. Bassiero por Amitges: 6,1 km y 2,0 km de porteo.",
+    "en": "15 December image: snow on 62 % of the route up Peguera from Sant Maurici. Bassiero via Amitges: 6.1 km, with a 2.0 km carry."
+   },
+   "ara": {
+    "ca": "58 %. 6,2 km i 2,1 km.",
+    "es": "58 %. 6,2 km y 2,1 km.",
+    "en": "58 %. 6.2 km and 2.1 km."
+   },
+   "motiu": {
+    "ca": "Dotze rutes passaven per dins d'un estany o d'un embassament. Ara els voregen, amb la làmina d'aigua de l'ICGC. La de la Pica d'Estats, a més, surt de l'aparcament de la Molinassa.",
+    "es": "Doce rutas pasaban por dentro de un lago o de un embalse. Ahora los rodean, con la lámina de agua del ICGC. La de la Pica d'Estats, además, sale del aparcamiento de la Molinassa.",
+    "en": "Twelve routes ran through a lake or a reservoir. They now go around it, using the ICGC water layer. The Pica d'Estats route also now starts at the Molinassa car park."
+   },
+   "abast": {
+    "ca": "El traçat, el GPX, la distància, el % de neu, el porteig i les altres temporades d'aquestes dotze rutes. Les altres divuit no canvien.",
+    "es": "El trazado, el GPX, la distancia, el % de nieve, el porteo y las otras temporadas de estas doce rutas. Las otras dieciocho no cambian.",
+    "en": "The track, GPX, distance, % of snow, carry and past seasons of these twelve routes. The other eighteen do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Gruix a les estacions d'Andorra: més dies en què el sensor no mesurava neu",
+    "es": "Espesor en las estaciones de Andorra: más días en que el sensor no medía nieve",
+    "en": "Snow depth at the Andorran stations: more days when the sensor was not measuring snow"
+   },
+   "abans": {
+    "ca": "Rècord de Setúria, 146 cm (11 de desembre de 2021). Rècord de Coll Pa, 193 cm (15 de febrer de 2026).",
+    "es": "Récord de Setúria, 146 cm (11 de diciembre de 2021). Récord de Coll Pa, 193 cm (15 de febrero de 2026).",
+    "en": "Setúria record, 146 cm (11 December 2021). Coll Pa record, 193 cm (15 February 2026)."
+   },
+   "ara": {
+    "ca": "Setúria, 87 cm (28 de gener de 2026). Coll Pa, 174 cm (24 de març de 2026). En els dos casos, com a mínim: hi ha dies sense dada bona.",
+    "es": "Setúria, 87 cm (28 de enero de 2026). Coll Pa, 174 cm (24 de marzo de 2026). En los dos casos, como mínimo: hay días sin dato bueno.",
+    "en": "Setúria, 87 cm (28 January 2026). Coll Pa, 174 cm (24 March 2026). Both are minimum values: some days have no good reading."
+   },
+   "motiu": {
+    "ca": "Sensors encallats, amb el zero desplaçat o amb salts impossibles d'una hora a l'altra. S'ha comprovat amb les lectures hora a hora i les estacions veïnes. Aquells dies surten sense dada.",
+    "es": "Sensores atascados, con el cero desplazado o con saltos imposibles de una hora a otra. Se ha comprobado con las lecturas hora a hora y las estaciones vecinas. Esos días salen sin dato.",
+    "en": "Sensors stuck, with a shifted zero or with impossible jumps from one hour to the next. Checked against the hourly readings and the neighbouring stations. Those days now show no data."
+   },
+   "abast": {
+    "ca": "Les fitxes de deu estacions d'Andorra (rècords, màxims i dies amb neu dels hiverns des del 2021-22) i el mapa «Gruix de neu» d'aquells dies, també els de maig a Vielha (herba). No canvia el gruix d'avui.",
+    "es": "Las fichas de diez estaciones de Andorra (récords, máximos y días con nieve de los inviernos desde 2021-22) y el mapa «Espesor de nieve» de esos días, también los de mayo en Vielha (hierba). No cambia el espesor de hoy.",
+    "en": "The pages of ten Andorran stations (records, maxima and days with snow of the winters since 2021-22) and the “Snow depth” map for those days, including May at Vielha (grass). Today's depth does not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Laboratori: gruix a les estacions i superfície de cada temporada",
+    "es": "Laboratorio: espesor en las estaciones y superficie de cada temporada",
+    "en": "Data lab: depth at the stations and area of each season"
+   },
+   "abans": {
+    "ca": "Boí, 2016-17: màxim de 39 cm. Tot el Pirineu català, 2017-18: 1.946 km² de mitjana. Aran, 2019-20: màxim de 822 km².",
+    "es": "Boí, 2016-17: máximo de 39 cm. Todo el Pirineo catalán, 2017-18: 1.946 km² de media. Aran, 2019-20: máximo de 822 km².",
+    "en": "Boí, 2016-17: peak of 39 cm. All the Catalan Pyrenees, 2017-18: 1,946 km² on average. Aran, 2019-20: peak of 822 km²."
+   },
+   "ara": {
+    "ca": "Boí, 2016-17: màxim de 174 cm. Tot el Pirineu català, 2017-18: 1.663 km² de mitjana. Aran, 2019-20: màxim de 690 km².",
+    "es": "Boí, 2016-17: máximo de 174 cm. Todo el Pirineo catalán, 2017-18: 1.663 km² de media. Aran, 2019-20: máximo de 690 km².",
+    "en": "Boí, 2016-17: peak of 174 cm. All the Catalan Pyrenees, 2017-18: 1,663 km² on average. Aran, 2019-20: peak of 690 km²."
+   },
+   "motiu": {
+    "ca": "Les corbes de les estacions sortien dels fitxers de la validació, on faltaven els dies amb més de 60 cm. La mitjana no omplia els dies sense imatge clara, i el màxim comptava dies amb més de mitja zona sota els núvols. Ara són les mateixes dades i regles de les fitxes de les estacions i de la portada.",
+    "es": "Las curvas de las estaciones salían de los ficheros de la validación, donde faltaban los días con más de 60 cm. La media no rellenaba los días sin imagen clara, y el máximo contaba días con más de media zona bajo las nubes. Ahora son los mismos datos y reglas de las fichas de las estaciones y de la portada.",
+    "en": "The station curves came from the validation files, where days with more than 60 cm were missing. The average did not fill in the days without a clear image, and the peak counted days with more than half of the zone under cloud. They now use the same data and rules as the station pages and the home page."
+   },
+   "abast": {
+    "ca": "La pàgina Laboratori: les corbes i la comparació de temporades. També la sèrie de MODIS i VIIRS, que ara s'atura a l'últim dia clar. Les xifres de la portada i de les fitxes de les estacions no canvien.",
+    "es": "La página Laboratorio: las curvas y la comparación de temporadas. También la serie de MODIS y VIIRS, que ahora se detiene en el último día despejado. Las cifras de la portada y de las fichas de las estaciones no cambian.",
+    "en": "The Data lab page: the curves and the comparison of seasons. Also the MODIS and VIIRS series, which now stops at the last clear day. The figures on the home page and the station pages do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Monitor de sequera de neu: de quin dia és la dada",
+    "es": "Monitor de sequía de nieve: de qué día es el dato",
+    "en": "Snow drought monitor: the date of the figure"
+   },
+   "abans": {
+    "ca": "Totes les zones, amb data del 23 de desembre. Tot el Pirineu català, 24 dies seguits en sequera; l'Aran, sequera moderada.",
+    "es": "Todas las zonas, con fecha del 23 de diciembre. Todo el Pirineo catalán, 24 días seguidos en sequía; Aran, sequía moderada.",
+    "en": "Every zone, dated 23 December. All the Catalan Pyrenees, 24 days in a row in drought; Aran, moderate drought."
+   },
+   "ara": {
+    "ca": "Cada zona, amb el seu últim dia clar. Tot el Pirineu català, 17 dies seguits en sequera el 16 de desembre; l'Aran, sequera extrema el 19.",
+    "es": "Cada zona, con su último día despejado. Todo el Pirineo catalán, 17 días seguidos en sequía el 16 de diciembre; Aran, sequía extrema el 19.",
+    "en": "Each zone, at its last clear day. All the Catalan Pyrenees, 17 days in a row in drought on 16 December; Aran, extreme drought on the 19th."
+   },
+   "motiu": {
+    "ca": "Els últims dies hi havia núvols i la sèrie de MODIS i VIIRS repetia l'últim valor vist, que es comparava amb dies en què no s'havia mesurat res. Ara tot s'atura a l'últim dia que es va veure almenys la meitat de la zona.",
+    "es": "Los últimos días había nubes y la serie de MODIS y VIIRS repetía el último valor visto, que se comparaba con días en los que no se había medido nada. Ahora todo se detiene en el último día en que se vio al menos la mitad de la zona.",
+    "en": "It had been cloudy in the last few days and the MODIS and VIIRS series repeated the last value seen, which was compared with days when nothing had been measured. Everything now stops at the last day when at least half of the zone was seen."
+   },
+   "abast": {
+    "ca": "El monitor de sequera, el gràfic de la superfície nevada dia a dia i l'atles de la pàgina Clima. Les xifres de Sentinel-2 i les de la portada no canvien.",
+    "es": "El monitor de sequía, el gráfico de la superficie nevada día a día y el atlas de la página Clima. Las cifras de Sentinel-2 y las de la portada no cambian.",
+    "en": "The drought monitor, the day-by-day snow-covered area chart and the atlas on the Climate page. The Sentinel-2 figures and those on the home page do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "«On falta la neu» a les altres regions: els píxels mig nevats",
+    "es": "«Dónde falta la nieve» en las otras regiones: los píxeles medio nevados",
+    "en": "“Where snow is missing” in the other regions: half-covered pixels"
+   },
+   "abans": {
+    "ca": "Imatge del 15 de desembre: en faltava a 410 km² de l'Aragó. Imatge del 25 de desembre: a 106 km² de Luchon a Navarra.",
+    "es": "Imagen del 15 de diciembre: faltaba en 410 km² de Aragón. Imagen del 25 de diciembre: en 106 km² de Luchon a Navarra.",
+    "en": "Image of 15 December: snow missing on 410 km² in Aragon. Image of 25 December: on 106 km² from Luchon to Navarre."
+   },
+   "ara": {
+    "ca": "457 km² i 128 km².",
+    "es": "457 km² y 128 km².",
+    "en": "457 km² and 128 km²."
+   },
+   "motiu": {
+    "ca": "En reduir la imatge a la mida del mapa, els píxels mig nevats es comptaven sempre com a neu. Ara la neu que es compara és la mateixa que diu la xifra d'aquella imatge.",
+    "es": "Al reducir la imagen al tamaño del mapa, los píxeles medio nevados se contaban siempre como nieve. Ahora la nieve que se compara es la misma que dice la cifra de esa imagen.",
+    "en": "When the image was scaled down to the size of the map, half-covered pixels were always counted as snow. The snow compared is now the same as in the figure for that image."
+   },
+   "abast": {
+    "ca": "La capa «On falta la neu» (BETA) dels mapes d'Andorra, l'Aragó, de Luchon a Navarra i de la Catalunya Nord i l'Arieja. No canvia cap altre mapa ni cap altra xifra.",
+    "es": "La capa «Dónde falta la nieve» (BETA) de los mapas de Andorra, Aragón, de Luchon a Navarra y de la Cataluña Norte y Ariège. No cambia ningún otro mapa ni ninguna otra cifra.",
+    "en": "The “Where snow is missing” layer (BETA) on the maps of Andorra, Aragon, Luchon to Navarre, and Northern Catalonia and Ariège. No other map or figure changes."
+   }
+  },
+  {
+   "data": "2026-12-30",
    "tipus": "error",
    "titol": {
     "ca": "Km² dels mapes setmanals de l'Aragó, de Luchon a Navarra i de la Catalunya Nord i l'Arieja",

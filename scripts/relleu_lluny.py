@@ -27,7 +27,7 @@ from scipy.ndimage import map_coordinates
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
-from relleu_fi import FEINA, N, SORTIDA, T, interpola, trams  # noqa: E402
+from relleu_fi import FEINA, N, SORTIDA, T, codifica, interpola, trams  # noqa: E402
 
 QUALITAT = {11: 75, 10: 75}   # la resta, 60: a 10 i 11 el relleu també fa la llum de la neu, i amb menys s'hi veien quadrets en ampliar-la
 # Oest, est, sud, nord. De prop (11), les zones del web i uns 25 km més; a partir de 9, tot el que pot sortir a l'horitzó
@@ -124,17 +124,6 @@ def descodifica(cami):
     return interpola(np.frombuffer(d[4:c], '<i2').reshape(N, N).astype(float)) + (g - 128) * struct.unpack('<f', d[:4])[0]
 
 
-def codifica(h, z):
-    n = T // N
-    b = np.round(h.reshape(N, n, N, n).mean((1, 3))).astype('<i2')
-    r = h - interpola(b.astype(float))
-    pas = max(0.25, float(np.quantile(np.abs(r), 0.9995)) / 127)
-    g = np.clip(np.round(r / pas) + 128, 0, 255).astype(np.uint8)
-    o = io.BytesIO()
-    Image.fromarray(g).convert('RGB').save(o, 'WEBP', quality=QUALITAT.get(z, 60), method=6)
-    return struct.pack('<f', pas) + b.tobytes() + o.getvalue()
-
-
 def fes(a):
     z, x, y, I = a
     f = os.path.join(FEINA, 'lluny', '{}_{}_{}.npy'.format(z, x, y))
@@ -153,7 +142,7 @@ def fes(a):
             m = np.load(q) if os.path.exists(q) else mostra(np.load(os.path.join(FEINA, 'cop', 'base8.npy'), mmap_mode='r'), 8, 2 * x + i, 2 * y + j, z + 1)
             h[j * T // 2:(j + 1) * T // 2, i * T // 2:(i + 1) * T // 2] = m.astype(float).reshape(T // 2, 2, T // 2, 2).mean((1, 3))
     np.save(f, h.astype(np.float32))
-    d = codifica(h, z)
+    d = codifica(h, QUALITAT.get(z, 60))
     with open(os.path.join(SORTIDA, '{}_{}_{}.bin'.format(z, x, y)), 'wb') as s:
         s.write(d)
     return len(d)
