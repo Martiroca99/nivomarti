@@ -49,6 +49,12 @@ var CAU_PREF = 'app-pref';   // no comença per neu-: no s'esborra en pujar VERS
 // Dades: també les de les regions (andorra/dades/, arago/dades/…). Es diuen sempre igual i es poden refer amb la mateixa data:
 // encara que portin ?v=data no són immutables
 var ES_DADES = /^(?:[a-z-]+\/)?dades\//;
+// El relleu no canvia amb el temps: un cop baixat, no es torna a demanar. En una memòria a part, perquè una volta pel mapa 3D
+// (centenars de peces de 12 kB) no expulsi la resta de dades. Si es torna a fer dades/relleu, puja RELLEU (docs/relleu.md)
+var RELLEU = 1;
+var CAU_RELLEU = 'neu-relleu-' + RELLEU;
+var MAX_RELLEU = 700;
+var ES_RELLEU = /^dades\/relleu\/(?!index\.json$)/;
 
 var ARREL = new URL('./', self.location).pathname;   // /nivomarti/
 var BASIQUES = ['./', 'manifest.webmanifest', 'img/app/icona-192.png', 'offline.html'];
@@ -64,7 +70,7 @@ self.addEventListener('install', function (e) {
 });
 
 self.addEventListener('activate', function (e) {
-  var bones = [CAU_ESTATIC, CAU_PAGINES, CAU_DADES];
+  var bones = [CAU_ESTATIC, CAU_PAGINES, CAU_DADES, CAU_RELLEU];
   // Les pàgines, les dades i els fitxers amb ?v= de la versió anterior passen a la nova abans d'esborrar-la:
   // si no, cada publicació deixaria l'app sense res per consultar fora de línia
   function passa(vella, nova, filtre) {
@@ -188,6 +194,31 @@ function passat(req, e) {
       }, function (err) {
         return deSortides(req.url).then(function (r) { return r || germanes(c, req.url).then(function (ks) { return ks.length ? c.match(ks[0]) : null; }); })
           .then(function (r) { if (r) { return r; } throw err; });
+      });
+    });
+  });
+}
+
+// Relleu: la còpia desada, de seguida. Si té més d'un mes, es renova en segon pla per a la propera vegada.
+var retallant = 0;
+function relleu(req, e) {
+  return caches.open(CAU_RELLEU).catch(function () { return null; }).then(function (c) {
+    if (!c) { return fetch(req); }
+    return c.match(req.url).then(function (desat) {
+      if (desat && Date.now() - Date.parse(desat.headers.get('date')) < 30 * 864e5) { return desat; }
+      var xarxa = fetch(req).then(function (r) {
+        if (r && r.ok && r.type === 'basic') {
+          e.waitUntil(c.put(req.url, r.clone()).then(function () {
+            if (Date.now() - retallant < 10000) { return; }   // arriben de cent en cent: no cal comptar-les a cada una
+            retallant = Date.now();
+            return retalla(CAU_RELLEU, MAX_RELLEU);
+          }).catch(function () {}));
+        }
+        return r;
+      });
+      if (desat) { e.waitUntil(xarxa.catch(function () {})); return desat; }
+      return xarxa.catch(function (err) {   // també les còpies que han deixat a CAU_DADES la versió anterior i la primera visita (desa-pagina)
+        return caches.match(req.url).then(function (r) { if (r) { return r; } throw err; });
       });
     });
   });
@@ -379,6 +410,8 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(arrencada(req, e, 'pagina').then(function (r) { return r || pagina(req, e); }));
   } else if (PASSAT.test(cami)) {
     e.respondWith(passat(req, e));
+  } else if (ES_RELLEU.test(cami)) {
+    e.respondWith(relleu(req, e));
   } else if (ES_DADES.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/(og|story)/.test(cami)) {
     // Les dades es diuen sempre igual i canvien cada setmana: primer la xarxa (a l'app, la còpia desada i la xarxa en segon pla)
     // cache: 'reload' (les xifres d'una story o d'una targeta): sempre la xarxa, mai la còpia desada de l'arrencada
@@ -401,6 +434,7 @@ self.addEventListener('message', function (e) {
     var cami = u.pathname.slice(ARREL.length), cau, clau;
     if (cami === 'sw.js' || /^dades\/csv\//.test(cami)) { return null; }
     if (/\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) { cau = CAU_PAGINES; u.hash = ''; clau = clauPagina({ url: u.href }); }
+    else if (ES_RELLEU.test(cami)) { cau = CAU_RELLEU; u.hash = ''; clau = u.href; }
     else if (ES_DADES.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami)) { cau = CAU_DADES; u.hash = ''; clau = u.href; }
     else if (/\.(css|m?js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) { cau = CAU_ESTATIC; u.hash = ''; clau = u.href; }
     else { return null; }
