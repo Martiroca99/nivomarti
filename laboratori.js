@@ -537,6 +537,8 @@
   }
 
   // ================= MODE 1: sèries dia a dia
+  // Mòbils de menys de 360 px: els noms llargs de la llegenda s'hi tallaven, i de «29 des. 2026» i «29 des. 2025» no se'n veia l'any
+  function moltEstret() { return window.innerWidth < 360; }
   function lloc(c) { var v = VAR[c.v]; return v.est ? nomEst(c.e) : nomVisible(v.tota ? ZONA_TOTA : zones[c.z]); }
   function etiqueta(c) {
     var v = VAR[c.v], o = v.or && c.o !== 't' ? ' ' + c.o : '';
@@ -734,7 +736,7 @@
             var g = c.gris;
             var unaZ = v.tota || !corbes.some(function (x) { return x.z !== cb.z; });
             // Al mòbil, el nom llarg es tallava per totes dues bandes: hi queda «Habitual» i el lloc (la font és a la línia de sobre)
-            ds.push({ label: window.innerWidth < 700 && !unaZ ? F('Habitual · {0}', lloc(cb)) : tt(hab.nom) + (unaZ ? '' : ' · ' + lloc(cb)), clauHab: clau, data: hab.mitjana, borderColor: g, backgroundColor: g, borderDash: [6, 4], borderWidth: 1.4,
+            ds.push({ label: window.innerWidth < 700 && !unaZ ? F('Habitual · {0}', lloc(cb)) : moltEstret() ? F('Habitual · {0}', curtFont(v)) : tt(hab.nom) + (unaZ ? '' : ' · ' + lloc(cb)), clauHab: clau, data: hab.mitjana, borderColor: g, backgroundColor: g, borderDash: [6, 4], borderWidth: 1.4,
               yAxisID: eix ? 'y1' : 'y', spanGaps: true, unitat: v.u, dec: v.dec, order: 2, pointRadius: 0 });
             if (hab.p10 && hab.p90) {
               ds.push({ label: 'p90', data: hab.p90, borderWidth: 0, pointRadius: 0, backgroundColor: col + '22', fill: '+1', yAxisID: eix ? 'y1' : 'y', amagaLlegenda: true, amagaTooltip: true, order: 3 });
@@ -1204,7 +1206,7 @@
       });
       var etiq = FRANGES_G.map(nomFranja);
       var dsb = dd.map(function (d, k) {
-        return { label: F('Mitjana de les estacions XEMA · {0}', dataLlarga(d)), sense: r[k][0] === null ? '–' : F('sense estacions'), data: mitjanes[k].map(function (m) { return m ? Math.round(m.cm) : null; }), info: mitjanes[k],
+        return { label: moltEstret() ? dataLlarga(d) : F('Mitjana de les estacions XEMA · {0}', dataLlarga(d)), sense: r[k][0] === null ? '–' : F('sense estacions'), data: mitjanes[k].map(function (m) { return m ? Math.round(m.cm) : null; }), info: mitjanes[k],
           backgroundColor: k ? cols[1] + '88' : cols[0], borderColor: cols[k], borderWidth: k ? 1.5 : 0, borderRadius: 4, barPercentage: dd.length > 1 ? 0.9 : 0.6, categoryPercentage: 0.8 };
       });
       var maxB = Math.max.apply(null, [5].concat(dsb.map(function (x) { return Math.max.apply(null, x.data.filter(function (v) { return v != null; }).concat([0])); })));
@@ -1454,7 +1456,7 @@
         pts.forEach(function (p) { min = Math.min(min, p.x); files.push([x.nom, p.d, Math.round(p.y * 10) / 10]); });
         ds.push({ label: x.nom, data: ambForats(pts), borderColor: x.col, backgroundColor: x.col, spanGaps: true, segment: { borderDash: FORAT }, pointRadius: 2.5, borderWidth: 2.2, cubicInterpolationMode: 'default', tension: 0, unitat: '%', dec: 1, order: 1 });
         var h = habitual({ v: 's2_pct', z: corbes[i].z, o: 't', e: null, a: actualS2() });
-        if (h) { ds.push({ label: F('Habitual · {0}', x.nom), data: h.mitjana, borderColor: x.col + '99', backgroundColor: x.col + '99', borderDash: [6, 4], borderWidth: 1.4, spanGaps: true, unitat: '%', dec: 1, order: 2, pointRadius: 0 }); }
+        if (h) { ds.push({ label: F('Habitual · {0}', moltEstret() ? x.nom.split(' - ')[0] : x.nom), data: h.mitjana, borderColor: x.col + '99', backgroundColor: x.col + '99', borderDash: [6, 4], borderWidth: 1.4, spanGaps: true, unitat: '%', dec: 1, order: 2, pointRadius: 0 }); }
       });
       if (!files.length) { $('z-buit-t').textContent = 'No hi ha dades per a aquesta combinació.'; return; }
       $('z-buit').hidden = true;

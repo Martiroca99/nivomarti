@@ -11,6 +11,7 @@ Cada cas és un error que va sortir a la revisió del 30-12-2026. L'esperat es t
     consulta penjada es torna a demanar, i si la font falla es diu;
   - amb dues unitats i la diferència amb l'habitual, el zero dels dos eixos és a la mateixa altura;
   - amb el teclat s'ordena la taula i el focus no es perd; la zona triada es recupera després d'un indicador que només és de tota l'àrea;
+  - als mòbils petits la llegenda no talla cap nom (a 320 px, de «29 des. 2026» i «29 des. 2025» no se'n veia l'any);
   - amb la connexió lenta es veu el mode de l'enllaç amb «Carregant…», els clics no es perden i, si les dades fallen, es poden tornar a demanar;
   - tots els textos del codi tenen castellà i anglès.
 
@@ -371,6 +372,21 @@ def series(br, B):
         ok('✓' in entre and t == "Copia l'enllaç", 'dos clics seguits a «Copia l\'enllaç»: el botó recupera el seu text', (entre, t))
 
 
+def llegendes(br, B):
+    dia = dt.date(2026, 12, 20)
+    dades = {str(dia): {'A1': 100}, '2025-12-20': {'A1': 50}}
+    talls = "() => { const g = Chart.getChart([...document.querySelectorAll('.lab-mode')].find((x) => !x.hidden).querySelector('canvas')); return g.legend.legendHitBoxes.map((c, i) => [g.legend.legendItems[i].text, Math.round(c.left), Math.round(c.left + c.width), g.width]).filter((x) => x[1] < 0 || x[2] > x[3] + 1); }"
+    for pre in ('', 'es/', 'en/'):
+        mal = []
+        for ample in (320, 360):
+            with Lab(br, B, '#m=g&z=0&dia=2026-12-20&dia2=2025-12-20', pre=pre, ara=migdia(dia + dt.timedelta(days=3)), ruta=Xema(dades), ample=ample) as lab:
+                for h in (None, '#m=s&c=s2_km2.0.t.%d~s2_km2.0.t.%d&h=1' % (ANYS[-1], ANYS[-2]), '#m=z&za=1&zb=5', '#m=t&x=s2_max&y=s2_mitjana&z=0', '#m=p&z=0&f=s2'):
+                    if h:
+                        lab.va(h)
+                    mal += [(ample, h, x) for x in lab.p.evaluate(talls)]
+        ok(not mal, (pre or 'ca/') + ' mòbils de 320 i 360 px: cap nom de la llegenda tallat', mal)
+
+
 # ---------- 7. càrrega lenta i dades que no arriben
 def carrega(br, B):
     penjades, atura = [], {'mode': 'penja'}
@@ -439,7 +455,7 @@ def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     B = 'http://127.0.0.1:%d/' % srv.server_port
-    proves = [estacions, superficie, relacions, semblants, cota, series, carrega, idiomes]
+    proves = [estacions, superficie, relacions, semblants, cota, series, llegendes, carrega, idiomes]
     if len(sys.argv) > 1:       # només algunes: python prova_laboratori.py cota series
         proves = [p for p in proves if p.__name__ in sys.argv[1:]]
     with sync_playwright() as pw:
