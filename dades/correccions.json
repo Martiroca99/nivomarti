@@ -6,6 +6,35 @@
    "data": "2026-12-30",
    "tipus": "error",
    "titol": {
+    "ca": "Laboratori: gruix a les estacions i superfície de cada temporada",
+    "es": "Laboratorio: espesor en las estaciones y superficie de cada temporada",
+    "en": "Data lab: depth at the stations and area of each season"
+   },
+   "abans": {
+    "ca": "Boí, 2016-17: màxim de 39 cm. Tot el Pirineu català, 2017-18: 1.946 km² de mitjana. Aran, 2019-20: màxim de 822 km².",
+    "es": "Boí, 2016-17: máximo de 39 cm. Todo el Pirineo catalán, 2017-18: 1.946 km² de media. Aran, 2019-20: máximo de 822 km².",
+    "en": "Boí, 2016-17: peak of 39 cm. All the Catalan Pyrenees, 2017-18: 1,946 km² on average. Aran, 2019-20: peak of 822 km²."
+   },
+   "ara": {
+    "ca": "Boí, 2016-17: màxim de 174 cm. Tot el Pirineu català, 2017-18: 1.663 km² de mitjana. Aran, 2019-20: màxim de 690 km².",
+    "es": "Boí, 2016-17: máximo de 174 cm. Todo el Pirineo catalán, 2017-18: 1.663 km² de media. Aran, 2019-20: máximo de 690 km².",
+    "en": "Boí, 2016-17: peak of 174 cm. All the Catalan Pyrenees, 2017-18: 1,663 km² on average. Aran, 2019-20: peak of 690 km²."
+   },
+   "motiu": {
+    "ca": "Les corbes de les estacions sortien dels fitxers de la validació, on faltaven els dies amb més de 60 cm. La mitjana no omplia els dies sense imatge clara, i el màxim comptava dies amb més de mitja zona sota els núvols. Ara són les mateixes dades i regles de les fitxes de les estacions i de la portada.",
+    "es": "Las curvas de las estaciones salían de los ficheros de la validación, donde faltaban los días con más de 60 cm. La media no rellenaba los días sin imagen clara, y el máximo contaba días con más de media zona bajo las nubes. Ahora son los mismos datos y reglas de las fichas de las estaciones y de la portada.",
+    "en": "The station curves came from the validation files, where days with more than 60 cm were missing. The average did not fill in the days without a clear image, and the peak counted days with more than half of the zone under cloud. They now use the same data and rules as the station pages and the home page."
+   },
+   "abast": {
+    "ca": "La pàgina Laboratori: les corbes i la comparació de temporades. També la sèrie de MODIS i VIIRS, que ara s'atura a l'últim dia clar. Les xifres de la portada i de les fitxes de les estacions no canvien.",
+    "es": "La página Laboratorio: las curvas y la comparación de temporadas. También la serie de MODIS y VIIRS, que ahora se detiene en el último día despejado. Las cifras de la portada y de las fichas de las estaciones no cambian.",
+    "en": "The Data lab page: the curves and the comparison of seasons. Also the MODIS and VIIRS series, which now stops at the last clear day. The figures on the home page and the station pages do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
     "ca": "Monitor de sequera de neu: de quin dia és la dada",
     "es": "Monitor de sequía de nieve: de qué día es el dato",
     "en": "Snow drought monitor: the date of the figure"

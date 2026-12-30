@@ -159,6 +159,9 @@ details.plec.obre-ja::details-content, details.mes-context.obre-ja::details-cont
    són la conclusió i l'enllaç al PDF, i el farciment de la caixa deixava veure mitja quarta línia */
 html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; max-height: none; overflow: visible; }
 html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p + .plega-boto, html.app-mobil .nota-tecnica.plega-p + .plega-boto { display: none; }
+/* Laboratori: la conclusió no es plega mai, i el títol del gràfic que la segueix tampoc (el «Llegeix més» sortia sol, al final del bloc) */
+html.app-mobil .lab-veredicte.plega-p + .lab-titol.plega-seg:not(.plega-obert):not(:empty) { display: block; }
+html.app-mobil .lab-veredicte.plega-p + .lab-titol.plega-seg + .plega-boto { display: none; }
 @supports (-webkit-touch-callout: none) { html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { text-align: justify; } }
 
 /* Hidrologia · «Quants embassaments hi caben»: els 4 més grans a la vista, la resta plegada */
@@ -174,7 +177,7 @@ html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).pleg
   #mode-s .grafic.ample > .lab-lloc { order: 2; }
   #mode-s .grafic.ample > #s-corbes { order: 3; margin-top: 14px; }
   #mode-s .grafic.ample > .lab-opcions { order: 4; }
-  #mode-s .grafic.ample > #s-nota { order: 5; }
+  #mode-s .grafic.ample > #s-nota, #mode-s .grafic.ample > #s-nota + .plega-boto { order: 5; }
   #mode-s .grafic.ample > .lab-accions { order: 6; }
 }
 
@@ -182,6 +185,8 @@ html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).pleg
 .lab-veredicte { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .lab-veredicte:empty, .lab-titol:empty { display: none; }
 .lab-titol { margin: 0 0 6px; font-size: .85rem; color: var(--suau); }
+/* Mentre arriben les dades de la tria nova, no es llegeix la conclusió de la d'abans */
+.lab-espera > :is(.lab-veredicte, .lab-titol, .nota-grafic) { visibility: hidden; }
 @media (max-width: 700px) {
   /* El botó del mode i el títol del gràfic ja diuen què és: el títol del mig es queda per als lectors de pantalla */
   .lab-mode > h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -268,8 +273,8 @@ html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
 .semafor li i { position: absolute; left: 0; top: .42em; }
 #sequera #seq-xips { margin: 14px 0 8px; }
 /* Taules: les capçaleres que ordenen i les temporades són botons (teclat i lector), amb el mateix aspecte */
-#r-taula button { all: unset; cursor: pointer; }
-#r-taula button:focus-visible { outline: 2px solid var(--neu); outline-offset: 3px; border-radius: 3px; }
+#r-taula button, #t-taula button { all: unset; cursor: pointer; }
+#r-taula button:focus-visible, #t-taula button:focus-visible { outline: 2px solid var(--neu); outline-offset: 3px; border-radius: 3px; }
 .xips > .xip.total { display: inline-flex; align-items: center; }
 .taula.taula-targetes tr[hidden] { display: none; }
 @media (max-width: 700px) {
