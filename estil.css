@@ -3853,7 +3853,7 @@ html.app-mobil .leaflet-control-layers-expanded :is(input[type="radio"], input[t
   .ll-botons:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; }
   .ll-botons:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 640px) and (max-width: 925px) { .ll-botons:has(> :nth-child(5):last-child) > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 640px) and (max-width: 925px) { .ll-botons > :nth-child(5):last-child { grid-column: 1 / -1; } }
 /* «Com ho calculem» de les fitxes, amb el mateix plec (fletxa fina) que «Fonts i detalls» i no el triangle del navegador */
 details.fd-com > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: var(--t-s, .8rem); font-weight: 600; color: var(--neu); }
 details.fd-com > summary::-webkit-details-marker { display: none; }
