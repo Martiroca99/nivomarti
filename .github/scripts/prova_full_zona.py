@@ -179,6 +179,10 @@ def panell(br, B):
         pg = Pagina(br, B, 'panell.html?idioma=' + l, ara, dades=dict(d, **{'yqwd-vj5e': noms}), ample=390)
         pg.p.wait_for_selector('#estacions table')
         cap(pg, l + ', panell des del mòbil', (1060, 733))
+        # Les lletres no fan la mateixa línia a cada mòbil: hi ha de sobrar gairebé una fila, no cabre just
+        sobra = pg.p.evaluate("""() => { const b = document.querySelector('.baix-sota');
+          return b.nextElementSibling.getBoundingClientRect().top - Math.max(...[...b.querySelectorAll(':scope > div *')].map((x) => x.getBoundingClientRect().bottom)); }""")
+        ok(sobra >= 12, l + ', panell des del mòbil: hi sobra marge', sobra)
         pg.ctx.close()
     # El Meteocat rep la petició i no contesta mai: la resta del full hi és de seguida, i al final es diu
     ctx = br.new_context(viewport={'width': 1280, 'height': 844}, service_workers='block', locale='ca-ES', timezone_id='Europe/Madrid')

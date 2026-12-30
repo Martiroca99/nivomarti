@@ -651,7 +651,7 @@ window.insisteix = function (url) {
         var dc = function (v) { return v == null ? '–' : '<span class="' + (v >= 5 ? 'puja' : v <= -5 ? 'cau' : '') + '">' + nfs(v) + '</span>'; };
         var hora = function (ms) { return new Date(ms).toLocaleTimeString(LOCD, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); };
         // A l'A4, les files que hi caben segur (omplePanell n'hi afegeix si sobra lloc); al mòbil, totes. Una de sola no s'amaga: ocupa el mateix que dir-ho
-        var MAXF = maxf || (document.querySelector('.edat') ? document.querySelector('.nou-est') ? 6 : 8 : 9); if (files.length === MAXF + 1) { MAXF++; }
+        var MAXF = maxf || (document.querySelector('.edat') ? document.querySelector('.nou-est') ? 6 : 8 : 8); if (files.length === MAXF + 1) { MAXF++; }
         $('estacions').innerHTML = '<table class="estacions"><thead><tr><th>' + T.estC.nom + '</th><th' + (ZF >= 0 ? ' hidden' : '') + '>' + T.estC.zona + '</th><th>' + T.estC.alt + '</th><th>' + T.estC.ara + '</th><th>' + T.estC.d24 + '</th>' +
           (ambIm ? '<th>' + (diaDe ? T.estDIm : fw(T.estC.dIm, curta(dataIm))) + '</th>' : '') + '<th>' + T.estC.hora + '</th></tr></thead><tbody>' +
           files.map(function (f, i) { return '<tr' + (i < MAXF ? '' : ' class="mes"') + '><td>' + f.nom + '</td><td' + (ZF >= 0 ? ' hidden' : '') + '>' + (f.k + 1) + '</td><td>' + nf(f.alt) + '</td><td><b>' + nf(f.ara) + '</b></td><td>' + dc(f.d24) + '</td>' + (ambIm ? '<td>' + dc(f.dI) + '</td>' : '') + '<td>' + hora(f.t) + '</td></tr>'; }).join('') +
