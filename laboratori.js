@@ -355,10 +355,12 @@
     });
   }
 
+  // Dies de debò entre dos punts: el calendari de referència té 29 de febrer, i del 23 de febrer al 10 de març n'hi sortien 16 i no 15
+  function diesEntre(a, b) { return Math.round((a.d && b.d ? parseData(b.d) - parseData(a.d) : b.x - a.x) / DIA); }
   // Posa un punt buit als forats de més de «dies» dies: la línia s'hi talla (estacions, 10 dies) o hi passa puntejada (FORAT)
   function ambTalls(pts, dies) {
     var out = [];
-    pts.forEach(function (p, i) { if (i && p.x - pts[i - 1].x > (dies || 10) * DIA + 36e5) { out.push({ x: pts[i - 1].x + DIA, y: null }); } out.push(p); });
+    pts.forEach(function (p, i) { if (i && diesEntre(pts[i - 1], p) > (dies || 10)) { out.push({ x: pts[i - 1].x + DIA, y: null }); } out.push(p); });
     return out;
   }
   // Més de 15 dies sense dades (cap imatge clara): el valor no se sap (serie-s2.js) i la línia hi passa puntejada, com a la portada
@@ -628,7 +630,7 @@
   function valorDia(pts, x) {   // el valor d'aquell dia del calendari; entre dues dades, només si són a 15 dies o menys (com serie-s2.js)
     for (var i = 0; i < pts.length; i++) {
       if (pts[i].x === x) { return { y: pts[i].y }; }
-      if (pts[i].x > x) { var a = pts[i - 1], b = pts[i]; return a && b.x - a.x <= 15 * DIA + 36e5 ? { y: a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x), aprox: true } : null; }
+      if (pts[i].x > x) { var a = pts[i - 1], b = pts[i]; return a && diesEntre(a, b) <= MAX_FORAT ? { y: a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x), aprox: true } : null; }
     }
     return null;
   }
@@ -636,7 +638,7 @@
   // forats de més de 15 dies no compten
   function mitjanaDies(pts) {
     var s = 0, w = 0;
-    for (var i = 1; i < pts.length; i++) { var d = (pts[i].x - pts[i - 1].x) / DIA; if (d <= 15.1) { s += d * (pts[i].y + pts[i - 1].y) / 2; w += d; } }
+    for (var i = 1; i < pts.length; i++) { var d = diesEntre(pts[i - 1], pts[i]); if (d <= MAX_FORAT) { s += d * (pts[i].y + pts[i - 1].y) / 2; w += d; } }
     return w ? s / w : pts.reduce(function (a, p) { return a + p.y; }, 0) / pts.length;
   }
   // Els punts que compten a les frases: a Sentinel-2, els de dies amb la meitat de la zona o més a la vista i, sempre, l'última imatge
@@ -656,7 +658,7 @@
     var nul = function (q, y) { return Math.abs(y) < (q.v.dec ? 0.05 : 0.5); };
     if (E.dif) {
       ll.slice(0, 3).forEach(function (q) {
-        var h = habitual(q.c), v = h ? fiables(q).map(function (p) { var m = h.f(p.d); return m == null ? null : { x: p.x, y: p.y - m }; }).filter(Boolean) : [];
+        var h = habitual(q.c), v = h ? fiables(q).map(function (p) { var m = h.f(p.d); return m == null ? null : { x: p.x, y: p.y - m, d: p.d }; }).filter(Boolean) : [];
         if (!v.length) { return; }
         var m = mitjanaDies(v);
         out.push(nul(q, m) ? F('{0}: de mitjana, com l\'habitual.', nomA(q)) : F(m > 0 ? '{0}: de mitjana, {1} més que l\'habitual.' : '{0}: de mitjana, {1} menys que l\'habitual.', nomA(q), dif(q, m)));
@@ -856,7 +858,7 @@
     return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
   }
   // Amb n temporades, una r així podria sortir per casualitat? Prova t de Student de dues cues al 95 % (n − 2 graus de llibertat):
-  // amb 9 temporades cal |r| ≥ 0,67; amb 25, |r| ≥ 0,40. Ho recalcula .github/scripts/prova_laboratori.js
+  // amb 9 temporades cal |r| ≥ 0,67; amb 25, |r| ≥ 0,40. Ho recalcula .github/scripts/prova_laboratori.py
   var T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042];
   function potSerAtzar(r, n) { var gl = n - 2; return Math.abs(r) < 1 && Math.abs(r) * Math.sqrt(gl / (1 - r * r)) < (T95[gl - 1] || 2.04); }
   var ordreT = { k: 'any', desc: true }, exportT = null;
