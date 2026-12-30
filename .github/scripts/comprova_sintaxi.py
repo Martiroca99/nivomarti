@@ -60,6 +60,11 @@ def comprova_jsonld(codi, on):
             print('::error %s::Dataset sense %s' % (on, ', '.join(falta)))
 
 
+def gruix_escrit(desc):
+    """El gruix d'una descripció, «…Gruix de neu estimat: de 10 a 30 cm de baix a dalt (29 de desembre).»: el text i el dia, o None."""
+    return re.search(r'(?:[Gg]ruix|[Ee]spesor|[Dd]epth)[^:(]*: ([^:]*?) \((\d+) [^)]*\)\.(?= |$)', desc)
+
+
 def comprova_gruix(text, on):
     """Fitxes de cims, estacions i rutes: el gruix de la descripció (el que ensenya Google) és el mateix que el de la pàgina, i del mateix dia."""
     global mal
@@ -74,7 +79,11 @@ def comprova_gruix(text, on):
         if not re.search(r'<span class="detall">.*?\b%d\b' % int(caixa[1]), resta, re.S):
             mal = 1
             print('::error %s::Una casella del gruix (%s) no porta la data' % (on, mena))
-    desc = re.search(r'<meta name="description" content="[^"]*?: ([^":]*?) \((\d+) [^)]*\)\. ', text)
+    meta = re.search(r'<meta name="description" content="([^"]*)"', text)
+    desc = gruix_escrit(meta[1] if meta else '')
+    # A un refugi o una ruta, la descripció pot no dir el gruix: tot tapat pels núvols, o no hi cabia (llocs_pagines.py, descripcio)
+    if not desc and re.search(r'(^|[=/])(refugis|rutes)/', on) and meta and not re.search(r'\d\s*cm\b', meta[1]):
+        return
     if not desc or int(desc[2]) != int(caixa[1]) or (re.findall(r'\d+', desc[1]) or ['0']) != valors:
         mal = 1
         print('::error %s::El gruix de la descripció no és el de la pàgina: «%s» i «%s»' % (on, desc[1] if desc else 'cap', ', '.join(valors)))

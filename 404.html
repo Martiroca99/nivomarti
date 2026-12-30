@@ -78,6 +78,9 @@
 </main>
 <script>
 (function () {
+  // Qui retalla l'adreça d'una fitxa (/rutes/, /es/refugis…) va a la llista d'«A la muntanya»: aquestes carpetes no tenen cap índex
+  var c = /^\/(es\/|en\/)?(rutes|refugis|cims|estacions)\/?$/.exec(location.pathname);
+  if (c) { location.replace('/' + (c[1] || '') + 'muntanya.html#llocs-' + c[2]); return; }
   var T = {
     es: { tt: 'Página no encontrada · La nieve en cifras', t: 'Esta página se ha fundido', d: 'La página que buscas no existe o ha cambiado de sitio. La nieve, en cambio, sigue donde siempre.',
       a: ['La nieve de hoy', 'En la montaña', 'Nieve en 3D'] },

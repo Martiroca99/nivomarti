@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v25';
+var VERSIO = 'v26';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -113,7 +113,7 @@ var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', '
   'dades/records.json', 'dades/refugis.json', 'dades/fusio.json', 'dades/timelapse/index.json', 'dades/web/perfils_ara.json',
   'dades/web/resum_ara.json', 'dades/clima/nadal.json', 'dades/validacio_productes.json', 'dades/avisos.json', 'dades/postal.json',
   'dades/cota/hipsometria.json', 'dades/relleu/index.json', 'dades/swe_alta.json',
-  'dades/croniques/index.json', 'dades/clima/indicadors.json', 'dades/episodis.json', 'dades/web/atles_ara.json'].concat((function (d) {
+  'dades/cerca.json', 'dades/croniques/index.json', 'dades/clima/indicadors.json', 'dades/episodis.json', 'dades/web/atles_ara.json'].concat((function (d) {
   // la temporada en curs de Clima i Aigua (comença l'octubre) i l'anterior, que Hidrologia demana juntes
   var a = d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1;
   return ['dades/clima/temporada_' + a + '.json', 'dades/clima/temporada_' + (a - 1) + '.json'];
@@ -451,7 +451,7 @@ self.addEventListener('message', function (e) {
 // Es fa en segon pla i d'un en un (sense saturar la connexió); si alguna cosa falla, es queda la còpia anterior.
 function desaEstat(llengua) {
   var abs = function (u) { return new URL(u, self.location).href; };
-  var feina = [];
+  var feina = [], comu = '';
   function guarda(cau, clau, url) {
     return fetch(new Request(url, { cache: 'no-cache' })).then(function (r) {
       if (!r || !r.ok || r.type !== 'basic') { return null; }
@@ -471,11 +471,18 @@ function desaEstat(llengua) {
         if (!r) { return; }
         return r.text().then(function (h) {
           var b = /<base href="([^"]*)"/.exec(h), base = new URL(b ? b[1] : './', url).href, urls = [], m, re = /(?:src|href)="([^"#]+\.(?:css|js)(?:\?v=[^"]*)?)"/g;
-          while ((m = re.exec(h))) { var u = new URL(m[1], base); if (u.origin === self.location.origin && u.pathname.indexOf(ARREL) === 0) { urls.push(u.href); } }
+          while ((m = re.exec(h))) { var u = new URL(m[1], base); if (u.origin === self.location.origin && u.pathname.indexOf(ARREL) === 0) { urls.push(u.href); if (u.pathname === ARREL + 'comu.js') { comu = u.href; } } }
           pubPagines = Math.max(pubPagines, publicada(r));
           return urls.filter(function (u, i) { return urls.indexOf(u) === i; }).reduce(function (pr, u) { return pr.then(function () { return estatic(u); }); }, Promise.resolve());
         });
       });
+    });
+  });
+  // Els scripts que comu.js demana ell mateix (el cercador i les funcions de l'app): no surten a l'HTML i, si la connexió es perdia
+  // abans que el navegador estigués lliure per baixar-los, no quedaven desats
+  feina.push(function () {
+    return caches.open(CAU_ESTATIC).then(function (c) { return c.match(comu); }).then(function (r) { return r ? r.text() : ''; }).then(function (t) {
+      return Promise.all((t.match(/'[a-z0-9-]+\.js\?v=[^']+'/g) || []).map(function (x) { return estatic(abs(x.slice(1, -1))); }));
     });
   });
   // L'última crònica (la primera de l'índex): sense ella, la pàgina s'obre buida

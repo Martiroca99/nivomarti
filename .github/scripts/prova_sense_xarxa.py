@@ -2,7 +2,8 @@
 """Sense cobertura i de nit, al mòbil: el que ha de continuar anant quan no hi ha xarxa o és fosc.
 
   - Clima, sense connexió i sense haver-la oberta mai, té totes les dades dels gràfics (sw.js, 'desa-estat') i cap
-    selector buit a la vista;
+    selector buit a la vista; tampoc no hi falta el cercador, encara que la xarxa es perdi abans que el navegador hagi estat
+    lliure per baixar-lo (el 30-12-2026 fallava segons la pressa del servidor de proves);
   - el relleu dels mapes es demana un sol cop: després surt de la còpia desada, amb xarxa o sense, i no ocupa el lloc
     de la resta de dades;
   - offline.html té la mateixa barra de pestanyes i el mateix full «Més» que la resta de l'app (noms i icones de comu.js);
@@ -52,6 +53,8 @@ class Silenci(http.server.SimpleHTTPRequestHandler):
 
 def clima(ctx, base, problemes):
     p = ctx.new_page()
+    # A la portada, el navegador no està mai lliure: comu.js no hi arriba a baixar el cercador, i l'ha de desar sw.js
+    p.add_init_script("if (!/clima/.test(location.pathname)) { window.requestIdleCallback = () => 0; }")
     p.goto(base, wait_until='load')
     p.wait_for_function('navigator.serviceWorker && navigator.serviceWorker.controller', timeout=30000)
     p.evaluate(DESA)
@@ -62,12 +65,19 @@ def clima(ctx, base, problemes):
     p.evaluate("""async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
       scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 120)); } }""")
     p.wait_for_timeout(2500)
-    falten = sorted(f for f in falten if not f.startswith(SENSE_DESAR))
-    if falten:
-        problemes.append('clima.html sense connexió: no són desats %s' % ', '.join(falten[:6]))
+    no_hi_son = sorted(f for f in falten if not f.startswith(SENSE_DESAR))
+    if no_hi_son:
+        problemes.append('clima.html sense connexió: no són desats %s' % ', '.join(no_hi_son[:6]))
     buits = p.evaluate("[...document.querySelectorAll('select')].filter((s) => s.offsetParent && !s.options.length).map((s) => s.id)")
     if buits:
         problemes.append('clima.html sense connexió: selectors buits %s' % ', '.join(buits))
+    # El cercador s'obre i troba un lloc: hi són el programa (cerca.js) i l'índex (dades/cerca.json)
+    p.evaluate('window.obreCerca()')
+    try:
+        p.locator('.cr-caixa input').fill('amitges', timeout=5000)
+        p.wait_for_selector('.cr-caixa a[href*="refugis/amitges"]', timeout=5000)
+    except Exception:
+        problemes.append('clima.html sense connexió: el cercador no troba el refugi d\'Amitges')
     ctx.set_offline(False)
 
 
