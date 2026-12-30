@@ -44,7 +44,7 @@ STORY = """() => { const s = document.querySelector('.cr-st-sl'); if (!s) { retu
   // El text canvia cada setmana: només bloqueja si se'n perd una línia
   if (s.scrollHeight > s.clientHeight + 18) { mal.push('no hi cap: en sobren ' + (s.scrollHeight - s.clientHeight) + ' px'); }
   document.querySelectorAll('.cr-st-barres, .cr-st-x, .cr-st-cap, .cr-st-text, .cr-st-zb').forEach((e) => { const r = e.getBoundingClientRect();
-    if (r.left < 59 || r.right > innerWidth - 59) { mal.push(e.className + ' passa per sota l\\'illa'); } });
+    if (r.width && (r.left < 59 || r.right > innerWidth - 59)) { mal.push(e.className + ' passa per sota l\\'illa'); } });
   return mal; }"""
 
 # Textos plegats: el que es veu són línies senceres
