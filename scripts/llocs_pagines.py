@@ -1356,9 +1356,9 @@ def pagina_est(P, r, l, idd, c):
         ks.append(xifra(t['k_cota_zona'], nf(cota50(c['cota_zona']), l) + '\u00a0m', e(f(t['k_cota_d'], z))))
     barres = []
     for lo, hi, p in c['bandes']:
-        # «poques dades»: a la columna estreta del mòbil es trencava per dins de la paraula («poque-s»)
+        # «poques dades» va en dues línies: al mòbil es trencava per dins de la paraula («poque-s») i a l'ordinador sortia de la targeta
         barres.append('<div class="ll-barra"><span>%s–%s m</span><div><i style="width:%d%%;background:%s"></i></div><b%s>%s</b></div>' % (
-            nf(lo, l), nf(hi, l), p or 0, color(p), '' if p is not None else ' style="overflow-wrap:normal;font-size:.9em"', '%d %%' % p if p is not None else e(t['g_alt_poques'])))
+            nf(lo, l), nf(hi, l), p or 0, color(p), '' if p is not None else ' style="overflow-wrap:normal;white-space:normal;line-height:1.15;font-size:.9em"', '%d %%' % p if p is not None else e(t['g_alt_poques'])))
     h2 = de_nom(t['q_est'], c['nom'], l)
     grafs = '' if sp else (
         '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p><p class="g-fonts" data-fonts="s2 dem osm"></p></div>\n'

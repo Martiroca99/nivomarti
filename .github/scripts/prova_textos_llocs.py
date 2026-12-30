@@ -88,6 +88,8 @@ for d in ('cims', 'refugis', 'estacions', 'rutes'):
             on = '%s%s/%s' % (pre, d, p.name)
             soles = re.findall(r'class="v3d-obre"[^>]*>([^<]*) →<|class="ll-sortir">.*?</i>([^<]*) →<', s)
             ok(d in ('rutes', 'refugis') or not soles, '%s: la fletxa es pot quedar sola en una línia: %s' % (on, soles[:2]))
+            for est, txt in re.findall(r'</div><b([^>]*)>([^<]*)</b></div>', s):   # barres per altitud sense xifra
+                ok('%' in txt or ('white-space:normal' in est and 'overflow-wrap:normal' in est), '%s: «%s» es trenca per dins de la paraula o surt de la targeta' % (on, txt))
             com = s[s.index('<details class="fd-com">'):] if '<details class="fd-com">' in s else ''
             alt = T[(pre or 'ca').strip('/')]['g_alt']
             ok(alt not in com[:com.find('</details>')] or '<h3>%s</h3>' % alt in s, '%s: «Com ho calculem» explica «%s», que la pàgina no té' % (on, alt))
