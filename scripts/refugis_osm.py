@@ -44,6 +44,7 @@ WEB_CORREGIT = {
     'https://www.refugicomesderubio.com/': 'https://turisme.pallarssobira.cat/serveis/refugi-comes-de-rubio/',
     'http://refugidelfornet.es': None,
     'http://www.talim.cat/organitzacio/refugi-ras-de-conques': 'https://www.catalunya.com/ras-de-conques-17-13006-84?language=ca',
+    'https://www.cavallsdelvent.com/en/project/refugio-el-serrat-de-les-esposes/': 'https://www.cavallsdelvent.com/ca/project/refugio-el-serrat-de-les-esposes/',
     'https://www.niudelaliga.cat/': 'https://www.cavallsdelvent.com/ca/project/refugio-niu-de-laliga',
     'http://rasosdepeguerarefugi.blogspot.com.es/': 'https://xaletrefugirasosdepeguera.wordpress.com/',
 }
@@ -70,6 +71,7 @@ NOM_CORREGIT = {
     "Refugi Bassa d'Olles Era Piusa": "Refugi Bassa d'Oles Era Piusa",
     "Refugi de Cortals de l'Ingla": "Refugi dels Cortals de l'Ingla",
     'la Basseta': 'Refugi de la Basseta',
+    'Cal Tendre Sidró': 'Refugi Cal Pere Sidró',        # a Talltendre: el nom que li dona l'oficina de turisme de la Cerdanya
 }
 
 

@@ -18,7 +18,7 @@
       web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real vist des del sud, alçades exagerades · en blanc, la neu detectada; fora de les zones, sense dades',
       novist: 'Una part no es veu: núvols o fora de la imatge', nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}',
       raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sRes: 'Càlcul de reserva, Sentinel-2 · {0}', sTot: ['Última imatge de tot el Pirineu · {0} · {1}', 'Última imatge de tota l\'àrea · {0} · {1}'], sTemp: 'La temporada', sMeva: 'Aquesta temporada',
-      gCim: 'nevat a l\'altitud del cim', gLloc: 'nevat a l\'altitud del lloc', gPistes: 'de les pistes amb neu',
+      gCim: 'nevat a l\'altitud del cim', gLloc: 'nevat a l\'altitud del lloc', gPistes: 'de les pistes amb neu', gRuta: 'de la ruta amb neu', allaus: 'Perill d\'allaus {0}',
       sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real vist des del sud, alçades exagerades · en blanc, la neu detectada; fora de les zones, sense dades', loc: 'ca-ES'
     },
     es: {
@@ -29,7 +29,7 @@
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve visto desde el sur, alturas exageradas · en blanco, la nieve detectada; fuera de las zonas, sin datos',
       novist: 'Una parte no se ve: nubes o fuera de la imagen', nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
       raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen despejada de Sentinel-2 · {0}', sRes: 'Cálculo de reserva, Sentinel-2 · {0}', sTot: ['Última imagen de todo el Pirineo · {0} · {1}', 'Última imagen de toda el área · {0} · {1}'], sTemp: 'La temporada', sMeva: 'Esta temporada',
-      gCim: 'nevado a la altitud de la cima', gLloc: 'nevado a la altitud del lugar', gPistes: 'de las pistas con nieve',
+      gCim: 'nevado a la altitud de la cima', gLloc: 'nevado a la altitud del lugar', gPistes: 'de las pistas con nieve', gRuta: 'de la ruta con nieve', allaus: 'Peligro de aludes {0}',
       sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve visto desde el sur, alturas exageradas · en blanco, la nieve detectada; fuera de las zonas, sin datos', loc: 'es-ES'
     },
     en: {
@@ -40,7 +40,7 @@
       web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief seen from the south, heights exaggerated · in white, the detected snow; no data outside the zones',
       novist: 'Part of it is not visible: cloud or outside the image', nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}',
       raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sRes: 'Backup calculation, Sentinel-2 · {0}', sTot: ['Latest image of the whole Pyrenees · {0} · {1}', 'Latest image of the whole area · {0} · {1}'], sTemp: 'The season', sMeva: 'This season',
-      gCim: 'snow-covered at summit altitude', gLloc: 'snow-covered at this altitude', gPistes: 'of the pistes with snow',
+      gCim: 'snow-covered at summit altitude', gLloc: 'snow-covered at this altitude', gPistes: 'of the pistes with snow', gRuta: 'of the route with snow', allaus: 'Avalanche danger, {0}',
       sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief seen from the south, heights exaggerated · in white, the detected snow; no data outside the zones', loc: 'en-GB'
     }
   }[lang] || null;
@@ -411,6 +411,8 @@
     x.textAlign = 'left';
     // xifres a la dreta
     var rx = M + 360, rw = W - M - rx, ry = py + 42;
+    x.font = '400 17px ' + FONT;
+    var peu = linies(x, T.relleu, W - 2 * M).concat(linies(x, window.credit.text('s2 dem'), W - 2 * M)), fons = H - 98 - (peu.length - 1) * 22 - 34;   // fins on hi pot haver text
     var xs = d.xifres || []; (xs.length > 2 ? [xs[0], xs[xs.length - 1]] : xs).forEach(function (f) {
       x.fillStyle = 'rgba(178,204,236,.95)'; x.font = '600 23px ' + FONT;
       x.fillText(f[0].toUpperCase(), rx, ry);
@@ -421,15 +423,17 @@
         x.fillStyle = 'rgba(214,230,250,.78)'; x.font = '400 22px ' + FONT;
         var tl = linies(x, f[2], rw), alt = 28;
         if (tl.length > 3) { x.font = '400 20px ' + FONT; alt = 25; var fr = f[2]; tl = linies(x, fr, rw); while (tl.length > 4 && /\. [^.]+\.?$/.test(fr)) { fr = fr.replace(/\. [^.]+\.?$/, '.'); tl = linies(x, fr, rw); } }   // el text del gruix: lletra una mica més petita abans que tallar-lo
-        var ll = tl.slice(0, 4);
-        ll.forEach(function (t, n) { x.fillText(t + (n === 3 && tl.length > 4 ? '…' : ''), rx, ry + 6 + n * alt); });
+        // si no hi cap (una ruta amb dues zones al butlletí), se'n treu l'última frase sencera i mai no arriba al peu
+        var max = Math.max(1, Math.min(4, Math.floor((fons - ry - 6) / alt) + 1)), curt = f[2];
+        while (tl.length > max && /[.;] [^.;]+\.?$/.test(curt)) { curt = curt.replace(/;? [^.;]+\.?$/, ''); tl = linies(x, curt, rw); }
+        var ll = tl.slice(0, max);
+        ll.forEach(function (t, n) { x.fillText(t + (n === max - 1 && tl.length > max ? '…' : ''), rx, ry + 6 + n * alt); });
         ry += 6 + ll.length * alt;
       }
       ry += 34;
     });
     // peu: adreça i fonts
     x.fillStyle = 'rgba(214,230,250,.62)'; x.font = '400 17px ' + FONT;
-    var peu = linies(x, T.relleu, W - 2 * M).concat(linies(x, window.credit.text('s2 dem'), W - 2 * M));
     peu.forEach(function (t, n) { x.fillText(t, M, H - 98 - (peu.length - 1 - n) * 22); });
     var url = decodeURIComponent(d.url.split('#zona=')[0]).replace(/^https?:\/\//, '').replace(/\.html$/, '').replace(/\/$/, '');
     x.font = '700 28px ' + FONT;
@@ -904,19 +908,30 @@
   function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function canonica() { var l = document.querySelector('link[rel=canonical]'); return l ? l.href : location.href.split('#')[0]; }
 
+  // El perill d'allaus d'una ruta. La imatge es mira qualsevol altre dia: en lloc d'«avui» hi va el dia, i a sota, de quin butlletí
+  // de l'ICGC surt i fins quan val. Sense grau (encara carrega, ha caducat o no ha arribat), no hi va res.
+  function allaus(el) {
+    var emes = txt(el.querySelector('.rt-bpa-emes'));
+    if (!el.querySelector('.rt-grau') || !emes) { return null; }
+    var dia = new Date().toLocaleDateString(T.loc, { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
+    var zones = [].map.call(el.querySelectorAll('.rt-bpa-zona'), function (z) { return z.firstChild.nodeValue; }).join('; ') || el.querySelector('.detall').firstChild.nodeValue.replace(/[\s·]+$/, '');
+    return [T.allaus.replace('{0}', lang === 'ca' ? (window.elDia ? window.elDia('el', dia) : dia) : lang === 'es' ? 'el ' + dia : dia), txt(el.querySelector('.valor')).replace(/^(\d)\s*/, '$1\u00a0· '), emes + ' ' + zones.charAt(0).toUpperCase() + zones.slice(1) + '.'];
+  }
+
   // Cims i estacions (pàgines generades per scripts/llocs.py)
   function dadesLloc() {
     var L = window.LLOC, sec = document.getElementById('neu');
     var ind = sec.querySelector('.m-indicador'), gran = ind ? ind.getAttribute('aria-label') : '';
     var pct = parseFloat(String(gran).replace(',', '.'));
     var xifres = [].slice.call(sec.querySelectorAll('.estat .xifra')).map(function (el) {
+      if (el.id === 'rt-bpa') { return allaus(el); }
       return [txt(el.querySelector('.etiqueta')), txt(el.querySelector('.valor')).replace(/(\d)(?=[a-zA-Z%°])/, '$1\u00a0'), txt(el.querySelector('.detall'))];
-    }).filter(function (f) { return f[1] && f[1] !== '–' && !/^\d[\d.,\s]*m$/.test(f[1]); });
+    }).filter(function (f) { return f && f[1] && f[1] !== '–' && !/^\d[\d.,\s]*m$/.test(f[1]); });
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.querySelector('header h1'));
     var d = {
       zonaMapa: L.zona,
       nom: nom, sub: txt(document.querySelector('header .subtitol')), gran: gran, pct: isNaN(pct) ? null : pct,
-      granD: L.tipus === 'cim' ? T.gCim : L.tipus === 'refugi' ? T.gLloc : T.gPistes, frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
+      granD: L.tipus === 'cim' ? T.gCim : L.tipus === 'refugi' ? T.gLloc : L.tipus === 'ruta' ? T.gRuta : T.gPistes, frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
     };
     if (L.tipus === 'cim' || L.tipus === 'refugi') {
       d.caixa = { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km };

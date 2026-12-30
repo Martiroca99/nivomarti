@@ -132,6 +132,12 @@ jobs:
       # Les fitxes de refugis i rutes: llistes de més a prop a més lluny, la mateixa xifra a tot arreu, i el traçat visible sobre la neu
       - name: Llistes de refugis i rutes
         run: python3 .github/scripts/prova_llistes.py
+      # Cap traçat dins d'un llac, i les frases de rutes i refugis d'acord amb les xifres; el cercle de 500 m, on el dibuixa el mapa
+      - name: Rutes i refugis (traçats, frases i cercle de 500 m)
+        run: |
+          python3 -c "import PIL, numpy" 2>/dev/null || pip install -q -c requirements.txt pillow numpy
+          python3 .github/scripts/prova_rutes_refugis.py
+          python3 .github/scripts/prova_cercle_500.py
       # Amb zones de l'est d'una imatge més nova, cada fitxa porta la data de la seva; amb una de sola, també; i sense cap, res de nou
       - name: Data de la imatge de cada lloc
         run: python3 .github/scripts/prova_est_llocs.py

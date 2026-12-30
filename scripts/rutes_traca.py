@@ -13,7 +13,7 @@ Les dades del dia (neu sobre la ruta) les calcula scripts/llocs.py.
 """
 import heapq, json, math, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = os.path.join(ARREL, 'dades', 'relleu')
@@ -41,7 +41,7 @@ RUTES = [
     ['puigpedros-malniu', 'Puigpedrós des de Malniu', 'Puigpedrós', ['Refugi de Malniu', 42.4644, 1.7860], [], 'puigpedros'],
     ['puigllancada-coll-pal', 'Puigllançada des del Coll de Pal', 'Puigllançada', ['Coll de Pal', 42.3039, 1.9222], [], None],
     ['vulturo-prat-aguilo', "Vulturó des del Prat d'Aguiló", 'Vulturó', ["Refugi Prat d'Aguiló", 42.2972, 1.7141], [[None, 42.29175, 1.71485]], 'vulturo'],
-    ['pica-estats-vallferrera', "Pica d'Estats des de la Vallferrera", "Pica d'Estats", ['Pla de Boet', 42.6178, 1.3910], [['Refugi de Vallferrera', 42.6251, 1.3879, 'camins'], ['Estany de Sotllo', 42.651, 1.38335, 'nom'],
+    ['pica-estats-vallferrera', "Pica d'Estats des de la Vallferrera", "Pica d'Estats", ['Aparcament de la Molinassa', 42.62379, 1.38392, 'camins'], [['Refugi de Vallferrera', 42.6251, 1.3879, 'camins'], ['Estany de Sotllo', 42.651, 1.38335, 'nom'],
         ["Estany d'Estats", 42.65754, 1.38978, 'nom'], ['Port de Sotllo', 42.66877, 1.39187, 'camins'], ['Coll de Riufred', 42.6708, 1.40223, 'camins']], 'pica-estats'],
     ['monteixo-pla-selva', 'Monteixo des del Pla de la Selva', 'Monteixo', ['Pla de la Selva', 42.6210, 1.3435], [], 'monteixo'],
     ['certascan-graus', 'Certascan des de Graus', 'Pic de Certascan', ['Masia Bordes de Graus', 42.6706, 1.2351], [['Cabana de Guerossos', 42.69918, 1.25802], [None, 42.69832, 1.27307], ['Coll de Certascan', 42.70591, 1.28116]], 'certascan'],
@@ -52,7 +52,7 @@ RUTES = [
     ['montardo-restanca', 'Montardo per la Restanca', 'Montardo', ['Pònt deth Ressèc', 42.65463, 0.87023, 'camins'], [['Refugi de la Restanca', 42.6347, 0.8547], ['Coret de Uelhicrestada', 42.62621, 0.87546]], 'montardo'],
     ['molieres-hospital', 'Tuc de Molières des de l\'Hospital de Vielha', 'Tuc de Molières', ['Hospital de Vielha', 42.6230, 0.7680], [['Refugi de Molières', 42.62805, 0.7193, 'camins+'],
         ['Coret de Molières', 42.63165, 0.69988, 'camins+']], 'molieres'],
-    ['comaloforno-cavallers', 'Comaloforno des de Cavallers', 'Pic de Comaloforno', ['Presa de Cavallers', 42.5853, 0.8547], [[None, 42.58489, 0.85707, 'camins'], ['Estany de Malavesina', 42.60378, 0.83784, 'nom'],
+    ['comaloforno-cavallers', 'Comaloforno des de Cavallers', 'Pic de Comaloforno', ['Aparcament de la presa de Cavallers', 42.58423, 0.85512, 'camins'], [[None, 42.58411, 0.85586, 'recta'], [None, 42.58436, 0.85648, 'recta'], [None, 42.58489, 0.85707, 'camins'], ['Estany de Malavesina', 42.60378, 0.83784, 'nom'],
         [None, 42.60491, 0.83767], [None, 42.59236, 0.82669, 'camins+']], 'comaloforno'],
     ['mauberme-bagergue', 'Maubèrme des de Bagergue', 'Pic de Maubermé', ['Bagergue', 42.7290, 0.9150], [['Còth de Maubèrme', 42.78496, 0.91827, 'camins']], 'mauberme'],
     ['vaciver-beret', 'Tuc de Bacivèr des del Pla de Beret', 'Tuc de Bacivèr', ['Pla de Beret', 42.7112, 0.9472], [], None],
@@ -103,22 +103,32 @@ def pendent(A, lat):
     return np.degrees(np.arctan(np.hypot(gx, gy)))
 
 
-AIGUA = '/vsicurl/https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_0E_50Nv1_4_2021.tif'
-
-
 def aigua(forma, x0, y0):
-    """Màscara de l'aigua permanent (JRC Global Surface Water, present com a mínim la meitat del temps) a la graella del relleu."""
-    import rasterio     # només cal per refer traçats
-    from rasterio.windows import Window
+    """Els estanys i embassaments (dades/rutes/aigua.json, scripts/aigua_rutes.py): les cel·les del relleu amb una cinquena part d'aigua
+    o més, i una funció que diu si una recta entre dos punts en travessa. Abans era un mapa mundial de 30 m (JRC) que no en veia la vora
+    ni els estanys petits, i set traçats els travessaven."""
     H, W = forma
-    with rasterio.open(AIGUA) as d:
-        t = d.transform
-        la = I['nord'] - (np.arange(H) + y0 + 0.5) * I['pas_lat']
-        lo = I['oest'] + (np.arange(W) + x0 + 0.5) * I['pas_lon']
-        f, c = ((la - t.f) / t.e).astype(int), ((lo - t.c) / t.a).astype(int)
-        a = d.read(1, window=Window(c[0], f[0], c[-1] - c[0] + 1, f[-1] - f[0] + 1))
-    a = a[f - f[0]][:, c - c[0]]
-    return (a >= 50) & (a <= 100)
+    K = 5       # cada cel·la, en 5 x 5 trossos
+    im = Image.new('L', (W * K, H * K), 0)
+    d = ImageDraw.Draw(im)
+    px = lambda a: [((lo - I['oest']) / I['pas_lon'] * K - x0 * K - 0.5, (I['nord'] - la) / I['pas_lat'] * K - y0 * K - 0.5) for la, lo in a]
+    for vores in llegeix('dades', 'rutes', 'aigua.json')['aigua']:
+        for k, a in enumerate(vores):       # la primera vora és la de fora; les altres, illes
+            q = px(a)
+            if max(x for x, _ in q) < 0 or min(x for x, _ in q) > W * K or max(y for _, y in q) < 0 or min(y for _, y in q) > H * K:
+                break
+            d.polygon(q, fill=0 if k else 1)
+    fi = np.asarray(im)
+
+    def mulla(p, q):
+        n = max(1, int(math.hypot((q[0] - p[0]) * 110574, (q[1] - p[1]) * 111320 * math.cos(math.radians(p[0]))) / 4))
+        for k in range(n + 1):
+            i = int(((I['nord'] - p[0] - (q[0] - p[0]) * k / n) / I['pas_lat'] - y0) * K)
+            j = int(((p[1] + (q[1] - p[1]) * k / n - I['oest']) / I['pas_lon'] - x0) * K)
+            if 0 <= i < H * K and 0 <= j < W * K and fi[i, j]:
+                return True
+        return False
+    return fi.reshape(H, K, W, K).mean(axis=(1, 3)) >= 0.2, mulla
 
 
 def marca_osm(A, x0, y0, trams):
@@ -182,6 +192,7 @@ def cami(A, S, a, b, lat, M=None):
     dx = I['pas_lon'] * 111320 * math.cos(math.radians(lat))
     dy = I['pas_lat'] * 110574
     pen = np.where(S > 20, ((S - 20) / 8.0) ** 2, 0) + np.where(S > 45, 200, 0)
+    pen = np.where(S >= 90, 1e4, pen)       # aigua: abans un pas dret que travessar-la
     pen = np.where(np.isnan(A), 1e6, pen)
     fac = (M if M is not None else np.ones(A.shape)).tolist()
     pen = pen.tolist()
@@ -215,8 +226,8 @@ def cami(A, S, a, b, lat, M=None):
     return out[::-1]
 
 
-def simplifica(p, tol):
-    """Douglas-Peucker sobre [[lat, lon]] (tolerància en metres)."""
+def simplifica(p, tol, mulla=lambda a, b: False):
+    """Douglas-Peucker sobre [[lat, lon]] (tolerància en metres), sense escurçar per dins d'un estany."""
     if len(p) < 3:
         return p
     la0 = p[0][0]
@@ -231,9 +242,10 @@ def simplifica(p, tol):
         v = d(p[i], p[0], p[-1])
         if v > dm:
             dm, im = v, i
-    if dm <= tol:
+    if dm <= tol and not mulla(p[0], p[-1]):
         return [p[0], p[-1]]
-    return simplifica(p[:im + 1], tol)[:-1] + simplifica(p[im:], tol)
+    im = im or len(p) // 2
+    return simplifica(p[:im + 1], tol, mulla)[:-1] + simplifica(p[im:], tol, mulla)
 
 
 def horn(A, lat):
@@ -365,9 +377,12 @@ def main():
         coord = lambda i, j: [I['nord'] - (i + y0 + 0.5) * I['pas_lat'], I['oest'] + (j + x0 + 0.5) * I['pas_lon']]
         tot, ll = [], []
         com = [sort[3:]] + [q[3:] for q in fites]       # com es va de cada punt al següent
-        Sa = np.where(aigua(A.shape, x0, y0), 90, S)    # l'aigua, com una paret: el traçat la voreja
+        Ag, mulla = aigua(A.shape, x0, y0)
+        Sa = np.where(Ag, 90, S)    # l'aigua, com una paret: el traçat la voreja
         for k, (q1, q2) in enumerate(zip(punts, punts[1:])):
-            if com[k]:
+            if com[k] == ['recta']:
+                t, c = [list(q1), list(q2)], [cel(q1), cel(q2)]
+            elif com[k]:
                 t = [list(q) for q in per_camins(cx['camins'], q1, q2, com[k] == ['camins+'])]
                 c = [cel(q) for q in t]
             else:
@@ -378,7 +393,7 @@ def main():
         part_osm = sum(1 for i, j in tot if M[i, j]) / len(tot)
         part_cami = sum(1 for i, j in tot if M[i, j] or Mc[i, j]) / len(tot)
         ll[0], ll[-1] = [sl, so], [cl, co]
-        ll = simplifica(ll, 12)
+        ll = simplifica(ll, 12, mulla)
         ll = [[round(a, 5), round(b, 5)] for a, b in ll]
         ms = mostres(ll, A, x0, y0, (s + n) / 2, zones)
         alts = [m[3] for m in ms]

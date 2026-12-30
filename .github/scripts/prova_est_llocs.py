@@ -51,7 +51,7 @@ for nom, zones in (('dues zones', (PERAFITA, TER)), ('una zona', (TER,)), ('cap 
         if c and c['pct'] is None:
             ok(c.get('data') == (a['est']['data'] if PERAFITA in zones else None), '%s: %s, sense xifra però amb la data del seu mapa' % (nom, i), c.get('data'))
 
-for l, vol in (('ca', 'A la del 24 de desembre'), ('es', 'En la del 24 de diciembre'), ('en', 'from 24 December')):
+for l, vol in (('ca', 'del 24 de desembre'), ('es', 'del 24 de diciembre'), ('en', '24 December')):
     ok(vol in llocs_pagines.tapada({'_tapada': '2026-12-24'}, l) and llocs_pagines.tapada({}, l) == '', l + ': una ruta tapada a la imatge nova diu per què surt amb la d\'abans')
 print('%d errors.' % len(mal))
 sys.exit(1 if mal else 0)

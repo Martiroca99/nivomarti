@@ -74,7 +74,7 @@ def comprova_gruix(text, on):
         if not re.search(r'<span class="detall">.*?\b%d\b' % int(caixa[1]), resta, re.S):
             mal = 1
             print('::error %s::Una casella del gruix (%s) no porta la data' % (on, mena))
-    desc = re.search(r'<meta name="description" content="[^"]*?: ([^":]*?) \((\d+) [^)]*\)\. ', text)
+    desc = re.search(r'<meta name="description" content="[^"]*?: ([^":]*?) \((\d+) [^)]*\)\.(?=[ "])', text)      # els refugis i les rutes no hi posen res més si no hi cap
     if not desc or int(desc[2]) != int(caixa[1]) or (re.findall(r'\d+', desc[1]) or ['0']) != valors:
         mal = 1
         print('::error %s::El gruix de la descripció no és el de la pàgina: «%s» i «%s»' % (on, desc[1] if desc else 'cap', ', '.join(valors)))

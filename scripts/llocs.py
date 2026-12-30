@@ -197,15 +197,18 @@ class NeuGeneral:
         s, w, n, e = self.lim[0][0], self.lim[0][1], self.lim[1][0], self.lim[1][1]
         if lat < s or lat > n or lon < w or lon > e:
             return None
-        px, py = (lon - w) / (e - w) * self.w, (n - lat) / (n - s) * self.h
+        # La capa és en Web Mercator (com Gruix i Neu20): la fila no va amb la latitud. Comptada en línia recta, el cercle queia
+        # fins a 122 m massa al nord del que es dibuixa al mapa (.github/scripts/prova_cercle_500.py)
+        alt = (merc(n) - merc(s)) / self.h
+        px, py = (lon - w) / (e - w) * self.w, (merc(n) - merc(lat)) / alt
         rx = radi / (111320 * math.cos(math.radians(lat))) / ((e - w) / self.w)
-        ry = radi / 110574 / ((n - s) / self.h)
+        ry = math.radians(radi / 110574) / math.cos(math.radians(lat)) / alt
         tot = neu = dubte = 0
         for y in range(math.floor(py - ry), math.ceil(py + ry) + 1):
             for x in range(math.floor(px - rx), math.ceil(px + rx) + 1):
                 if x < 0 or y < 0 or x >= self.w or y >= self.h:
                     continue
-                dx, dy = (x - px) / rx, (y - py) / ry
+                dx, dy = (x + 0.5 - px) / rx, (y + 0.5 - py) / ry      # des del centre del píxel
                 if dx * dx + dy * dy > 1:
                     continue
                 r, g, b, a = self.px[x, y]
@@ -490,6 +493,8 @@ class Habitual:
         return {'avui': round(v_avui), 'iguals': iguals, 'mitjana': round(mitj), 'terc': [round(t) for t in terc] if terc else None,
                 'posicio': posicio, 'max': [round(max(vals)), max(altres, key=lambda k: -1 if altres[k] is None else altres[k])],
                 'min': [round(min(vals)), min(altres, key=lambda k: 1e9 if altres[k] is None else altres[k])],
+                # quantes temporades tenen el màxim i el mínim (amb la xifra que s'escriu): si són més d'una, no se'n tria cap
+                'max_n': sum(1 for v in vals if round(v) == round(max(vals))), 'min_n': sum(1 for v in vals if round(v) == round(min(vals))),
                 'n': len(vals), 'des_de': min(t for t, v in altres.items() if v is not None),
                 'fins': max(t for t, v in altres.items() if v is not None), 'judici': jud}
 
@@ -631,6 +636,8 @@ def calcula(actual=None):
              'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data)}
         if tapat:       # només hi és si passa
             c['tapat'] = js_round(tapat)
+        elif loc is not None and loc['dubte'] >= 10 and ll['tipus'] == 'refugi':       # tapat en part: la xifra val, però es diu
+            c['nuvol'] = js_round(loc['dubte'])
         if dia != vista.data:       # només si és d'una altra imatge que la de tota l'àrea (res['data'])
             c['data'] = dia
         c['_gx'] = gx.voltant(lat, lon)

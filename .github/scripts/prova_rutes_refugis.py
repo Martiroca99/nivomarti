@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Fitxes de rutes i de refugis: els errors trobats a la revisió del 30-12-2026, perquè no tornin.
+
+  - cap traçat passa per dins d'un estany (deu ho feien; el del Certascan, 330 m) mirant cada tram, no només les mostres;
+  - la descripció que ensenya Google hi cap sencera (160 caràcters) i porta la data de la imatge;
+  - els núvols, el bosc i la data van al primer paràgraf: al mòbil, el segon surt plegat;
+  - una ruta tapada pels núvols no diu «de cap a peus», «cap tram» ni on es calcen els esquís com si s'hagués vist tota;
+  - «neu continuada» només si no hi falta neu, i el porteig és la suma de les dues parts que en surten escrites;
+  - quan la imatge i el gruix semblen contradir-se, la pàgina ho explica, i llocs.js ho decideix igual que Python.
+
+Ús:  python3 .github/scripts/prova_rutes_refugis.py     (cal pillow, numpy i node; sense xarxa)
+"""
+import contextlib, copy, glob, html, io, json, math, os, re, subprocess, sys
+
+ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+import llocs, llocs_pagines as lp  # noqa: E402
+
+mal = []
+
+
+def ok(be, text, detall=''):
+    print(('  bé   ' if be else '  MAL  ') + text + ('' if be else ' · %s' % str(detall)[:600]))
+    if not be:
+        mal.append(text)
+
+
+# ---------- L'aigua ----------
+MARGE = 15      # m: el gruix de la línia de la vora al mapa; més endins, el traçat és a l'aigua
+# Metres que sí que hi són de debò: la ruta del Montardo passa per la coronació de la presa de la Restanca, que la vora de l'embassament inclou
+PRESES = {'montardo-restanca': 120}
+
+
+def endins(la, lo, vores):
+    """Metres des del punt fins a la vora més propera, si és dins de l'estany (0 si és fora o en una illa)."""
+    kx, dins, d = 111320 * math.cos(math.radians(la)), False, 1e9
+    for a in vores:
+        q = [((y - lo) * kx, (x - la) * 110574) for x, y in a]
+        for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]):
+            if (y0 > 0) != (y1 > 0) and x0 - y0 * (x1 - x0) / (y1 - y0) > 0:
+                dins = not dins
+            L = (x1 - x0) ** 2 + (y1 - y0) ** 2
+            t = 0 if not L else max(0, min(1, -(x0 * (x1 - x0) + y0 * (y1 - y0)) / L))
+            d = min(d, math.hypot(x0 + t * (x1 - x0), y0 + t * (y1 - y0)))
+    return d if dins else 0
+
+
+estanys = [(min(p[0] for p in v[0]), max(p[0] for p in v[0]), min(p[1] for p in v[0]), max(p[1] for p in v[0]), v)
+           for v in llocs.llegeix('dades', 'rutes', 'aigua.json')['aigua']]
+
+
+def metres_a_laigua(punts):
+    n = 0
+    for (a, b), (c, d) in zip(punts, punts[1:]):
+        m = math.hypot((c - a) * 110574, (d - b) * 111320 * math.cos(math.radians(a)))
+        k = max(1, int(m // 10))
+        for i in range(k):
+            la, lo = a + (c - a) * i / k, b + (d - b) * i / k
+            if any(s <= la <= n_ and o <= lo <= e and endins(la, lo, v) > MARGE for s, n_, o, e, v in estanys):
+                n += m / k
+    return n
+
+
+traces = llocs.llegeix('dades', 'rutes', 'rutes.json')['rutes']
+molls = {t['id']: round(metres_a_laigua([(q[1], q[2]) for q in t['mostres']])) for t in traces}
+ok(not {k: v for k, v in molls.items() if v > PRESES.get(k, 0)}, 'cap de les %d rutes passa per dins de cap dels %d estanys' % (len(traces), len(estanys)),
+   {k: v for k, v in molls.items() if v > PRESES.get(k, 0)})
+ok(endins(0.0005, 0.0005, [[(0, 0), (0, .001), (.001, .001), (.001, 0)]]) > 50
+   and endins(0.0005, 0.0005, [[(0, 0), (0, .001), (.001, .001), (.001, 0)], [(.0004, .0004), (.0004, .0006), (.0006, .0006), (.0006, .0004)]]) == 0,
+   'la mesura mateixa: dins d\'un estany compta, en una illa no')
+
+# ---------- Les pàgines publicades ----------
+pag = {l: {c: sorted(glob.glob(os.path.join(ARREL, lp.pre(l) + c, '*.html'))) for c in ('rutes', 'refugis')} for l in lp.IDIOMES}
+ll = llocs.llegeix('dades', 'llocs.json')
+nou = lambda k, i: (ll.get('est') or {}).get(k, {}).get(i) or ll[k][i]        # a l'est, la fitxa pot sortir d'una imatge més nova
+MESOS = '|'.join(('gener|febrer|març|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre',
+                  'enero|febrero|marzo|mayo|junio|julio|septiembre|noviembre|diciembre',
+                  'January|February|March|April|May|June|July|August|September|October|November|December'))
+llargues, sense_data, amagat, forats, sumes = [], [], [], [], []
+net = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).replace('\u00a0', ' ')
+for l, cs in pag.items():
+    for carpeta, fitxers in cs.items():
+        for p in fitxers:
+            nom, s = os.path.relpath(p, ARREL), open(p, encoding='utf-8').read()
+            d = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', s).group(1))
+            if len(d) > 160:
+                llargues.append((nom, len(d)))
+            if not re.search(r'\d (?:de )?(?:%s)' % MESOS, d.replace('\u00a0', ' ')):
+                sense_data.append(nom)
+            ps = [net(x) for x in re.findall(r'<p class="m-explica">(.*?)</p>', s, re.S)]
+            idd = os.path.basename(p)[:-5]
+            if carpeta == 'refugis':
+                if len(ps) != 2 or not re.search(r'Sentinel-2.*(?:%s)' % MESOS, ps[0]):
+                    amagat.append(nom)
+                c = dict(ll['refugis'][idd], **nou('refugis', idd))
+                if c['bosc'] >= lp.BOSC_DENS and re.search(r'<p class="m-frase">(?:Sense neu|Sin nieve|No snow|Gairebé sense neu|Casi sin nieve|Almost no snow)</p>', s):
+                    forats.append(nom)
+            else:
+                c = nou('rutes', idd)
+                if c['calca'] and c['calca']['nu_pct'] >= 5 and re.search(r'la neu (hi )?és continuada|la nieve es continua|snow is continuous', ps[0]):
+                    forats.append(nom)
+                t = lp.TR[l]['k_port']
+                caixa = re.search(r'<span class="etiqueta">%s</span><span class="valor">(.*?)</span><span class="detall">(.*?)</span>' % re.escape(html.escape(t)), s)
+                q = [float(x.replace(',', '.')) for x in re.findall(r'(\d+[.,]\d) km', net(caixa[1]) + ' ' + net(caixa[2]))]
+                if len(q) == 3 and abs(q[0] - q[1] - q[2]) > 0.001:
+                    sumes.append((nom, q))
+n = sum(len(f) for cs in pag.values() for f in cs.values())
+ok(n >= 200 and not llargues, 'les %d descripcions fan 160 caràcters o menys' % n, llargues)
+ok(not sense_data, 'totes porten la data de la imatge', sense_data)
+ok(not amagat, 'refugis: els avisos i la data de la imatge, al primer paràgraf', amagat)
+ok(not forats, 'ni «neu continuada» si en falta, ni «sense neu» on el bosc no deixa veure-ho', forats)
+ok(not sumes, 'el porteig és la suma de les dues parts escrites', sumes)
+sant_maurici = [t for t in traces if t['sortida'] == 'Refugi Ernest Mallafré']
+ok(len(sant_maurici) >= 1 and all('Prat de Pierró' in open(os.path.join(ARREL, 'rutes', t['id'] + '.html'), encoding='utf-8').read() for t in sant_maurici),
+   'les rutes que surten d\'on no arriba el cotxe diuen com s\'hi va')
+
+# ---------- Una ruta amb núvols ----------
+with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+    r = llocs.calcula()
+    T = lp.prepara(r)
+P = {l: lp.plantilla(l) for l in lp.IDIOMES}
+idd = next(k for k, c in r['rutes'].items() if c['pct'] is not None)
+
+
+def ruta(l, **canvis):
+    c = copy.deepcopy(r['rutes'][idd])
+    c.update(canvis)
+    s = lp.pagina_ruta(P[l], lp.r_de(r, c), l, idd, c, T[idd])
+    s = s[s.index('<main') if '<main' in s else 0:]
+    return net(re.search(r'<p class="m-frase">(.*?)</p>', s).group(1)), net(re.search(r'<p class="m-explica">(.*?)</p>', s).group(1)), s
+
+
+n = len(r['rutes'][idd]['estat'])
+baix, dalt = 'v' * (4 * n // 10) + 'n' * (n - 4 * n // 10), 's' * (6 * n // 10) + 'v' * (n - 6 * n // 10)
+port = lambda m: {'m': m, 'puja': 300, 'dalt': 0, 'tapat': m}
+cal = {'d': 25 * (4 * n // 10), 'alt': 2000, 'nu_pct': 0, 'tall_m': 0}
+for l in lp.IDIOMES:
+    t = lp.TR[l]
+    a = ruta(l, pct=100, parts={'neu': 60, 'clapes': 0, 'sense': 0, 'nuvol': 40, 'fora': 0}, estat=baix, calca=cal, porteig=port(cal['d']))
+    ok(a[0] == t['fr_part'][0] and '40 %' in a[1] and t['fr'][0] != a[0], l + ': 40 % tapat a baix, la resta nevada: només parla del que es veu', a[:2])
+    b = ruta(l, pct=0, parts={'neu': 0, 'clapes': 0, 'sense': 60, 'nuvol': 40, 'fora': 0}, estat=dalt, calca=None, porteig=None)
+    ok(b[0] == t['fr_part'][3] and net(lp.e(t['calca_no'])) not in b[1], l + ': 40 % tapat a dalt: no diu que no hi hagi cap tram llarg de neu', b[:2])
+    c = ruta(l, pct=None, parts={'neu': 0, 'clapes': 0, 'sense': 0, 'nuvol': 100, 'fora': 0}, estat='v' * n, calca=None, porteig=None, dret_pct=None)
+    ok(c[0] == lp.T[l]['fr_tapat'] and '– %' not in net(c[2]) and 'None' not in net(c[2]) and '100 %' in c[1], l + ': tota tapada: «no se sap», sense «– %» enlloc', c[:2])
+
+# ---------- La imatge i el gruix, el mateix avís a Python i a llocs.js ----------
+js = open(os.path.join(ARREL, 'llocs.js'), encoding='utf-8').read()
+regla = re.search(r"var baix = L0\.gx\.p\[0\].*?textContent = (L0\.pct == null.*?);\n", js, re.S)
+casos = []
+for tipus in ('ruta', 'refugi'):
+    for pct in (None, 0, 3, 39, 40, 99):
+        for v in ([0], [5], [10], [10, 0], [0, 10], [15], [0, 15], [5, 40], [10, 30]):
+            for vistes in (0, 1, 2, 3, 10):
+                casos.append((tipus, pct, v, [[2000, 0, 1]] * vistes + [[2000, 0, 0]] * (10 - vistes)))
+py = [lp.avis_gruix({'pct': p, '_gx': [q], '_gd': {'grups': [{'g': x} for x in v]}}, tp) for tp, p, v, q in casos]
+cos = regla.group(0)[:regla.group(0).index("gx.querySelector('.gx-nova')")]
+prog = 'const casos = %s; const t = { nova: "nova", poca: "poca" };\nconsole.log(JSON.stringify(casos.map(([tipus, pct, v, q]) => { const L0 = { tipus, pct, gx: { p: [q] } };\n%s\nreturn %s; })));' % (
+    json.dumps(casos), cos, regla.group(1))
+fora = subprocess.run(['node', '-e', prog], capture_output=True, text=True)
+js_r = json.loads(fora.stdout) if fora.returncode == 0 else fora.stderr
+ok(js_r == py and {'nova', 'poca', ''} == set(py), 'l\'avís del gruix surt igual a la pàgina i al navegador en %d casos' % len(casos),
+   js_r if isinstance(js_r, str) else [(c[:3], a, b) for c, a, b in zip(casos, py, js_r) if a != b][:3])
+print('%d errors.' % len(mal))
+sys.exit(1 if mal else 0)

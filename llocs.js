@@ -113,7 +113,11 @@
         var h = document.querySelector('.lh-gx');
         if (h) { h.querySelector('b').textContent = txt[txt.length - 1]; h.querySelector('i').textContent = ara; h.hidden = false; }
         // La imatge no hi veia neu i ara surt gruix: al model només pot ser neu caiguda després. Cal dir-ho, o les dues xifres semblen contradir-se.
-        gx.querySelector('.gx-nova').textContent = t.nova && L0.pct != null && L0.pct < 5 && v[v.length - 1] >= 10 ? t.nova : '';
+        // I al revés: la imatge hi veu neu i de gruix gairebé no n'hi ha. La mateixa regla que avis_gruix (llocs_pagines.py), amb el gruix d'ara.
+        var baix = L0.gx.p[0], vista1 = baix.filter(function (q) { return q[2] === 1; }).length / baix.length;
+        var nova = L0.tipus === 'refugi' || L0.tipus === 'ruta' ? v[0] >= 10 && vista1 < (L0.tipus === 'ruta' ? 0.1 : 0.25) : L0.pct < 5 && v[v.length - 1] >= 10;
+        var poca = L0.pct >= 40 && Math.min.apply(null, v) === 0 && Math.max.apply(null, v) <= 10;
+        gx.querySelector('.gx-nova').textContent = L0.pct == null ? '' : t.nova && nova ? t.nova : t.poca && poca ? t.poca : '';
         // Canvi en 24 h i en 7 dies: el número només surt quan és prou gran per saber si puja o baixa (gruix.js «canvis»)
         [].forEach.call(gx.querySelectorAll('[data-canvi]'), function (c) {
           var x = r.canvi && r.canvi[c.dataset.canvi];
@@ -178,8 +182,8 @@
       ev.preventDefault();
       var NOM = { n: 'neu', c: 'clapes', s: 'sense', v: 'nuvol', f: 'fora' };
       var punts = L0.m.map(function (q, i) { return { lat: q[0], lon: q[1], alt: L0.a[i], d: L0.pas[i], pmax: L0.p[i], neu: NOM[L0.e[i]] || 'fora' }; });
-      var calca = null;
-      if (L0.calca) { punts.forEach(function (p) { if (!calca && p.d >= L0.calca.d) { calca = { lat: p.lat, lon: p.lon, alt: L0.calca.alt }; } }); }
+      var calca = null;      // «talls»: la mateixa regla que te_talls (llocs_pagines.py), perquè el GPX no digui «neu continuada» si la pàgina no ho diu
+      if (L0.calca) { punts.forEach(function (p) { if (!calca && p.d >= L0.calca.d) { calca = { lat: p.lat, lon: p.lon, alt: L0.calca.alt, talls: L0.calca.nu_pct >= 15 || L0.calca.tall_m >= 250 }; } }); }
       var fes = function () { window.GpxNeu.desa({ nom: L0.nom, data: L0.data, punts: punts, calca: calca, fitxer: bg.getAttribute('data-gpx-neu') }); };
       if (window.GpxNeu) { fes(); return; }
       var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=6'; sc.onload = fes;
@@ -193,7 +197,10 @@
   if (bpa && L0) {
     var norm = function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, ''); };
     var GR = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
-    var valor = bpa.querySelector('.valor'), zones = String(bpa.getAttribute('data-zona') || '').split('|').map(function (t) { return norm(t).slice(0, 8); });   // una ruta pot tocar dues zones («A|B»)
+    var valor = bpa.querySelector('.valor'), det = bpa.querySelector('.detall'), zones = String(bpa.getAttribute('data-zona') || '').split('|').map(function (t) { return norm(t).slice(0, 8); });   // una ruta pot tocar dues zones («A|B»)
+    // El detall ja porta de fàbrica la zona i l'enllaç al butlletí: aquí només s'hi afegeix, perquè l'enllaç hi sigui sempre, també si falla
+    var linia = function (text, classe) { var l = document.createElement('span'); l.className = classe; l.style.display = 'block'; l.textContent = text; det.appendChild(l); return l; };
+    valor.textContent = L0.carrega;
     // bpa.js: grau i vigència del butlletí, la mateixa regla a tot el web
     new Promise(function (ok, ko) {
       if (window.Bpa) { ok(); return; }
@@ -208,24 +215,21 @@
         var b = document.createElement('i'); b.className = 'rt-grau rt-grau-n g' + g; b.style.background = GR[g]; b.textContent = g; if (g === 5) { b.style.outline = '2px solid #e11d48'; }
         valor.appendChild(b);
         valor.appendChild(document.createTextNode(String(L0.graus[g]).replace(/^\s*\d\s*·\s*/, '')));
-        var det = bpa.querySelector('.detall');
-        if (det && zones.length > 1) {
+        if (zones.length > 1) {
           var noms = String(bpa.getAttribute('data-zona')).split('|');
           noms.forEach(function (nom, i) {
-            var q = hi.filter(function (x) { return norm(x.nom_zona).slice(0, 8) === zones[i]; })[0], gq = Bpa.grau(q), l = document.createElement('span');
-            l.className = 'rt-bpa-zona'; l.style.display = 'block';
-            l.textContent = nom.trim() + ': ' + (gq ? String(L0.graus[gq]) : q ? L0.sense_grau : L0.no_bpa);
-            det.appendChild(l);
+            var q = hi.filter(function (x) { return norm(x.nom_zona).slice(0, 8) === zones[i]; })[0], gq = Bpa.grau(q);
+            var l = linia(nom.trim() + ': ' + (gq ? String(L0.graus[gq]) : q ? L0.sense_grau : L0.no_bpa), 'rt-bpa-zona');
             if (q && Bpa.frase(q)) { l.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(q)); }
           });
-        } else if (det && Bpa.frase(z)) { det.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(z)); }
+        } else if (Bpa.frase(z)) { det.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(z)); }
         var em = Bpa.emissio(hi);      // de quin butlletí surt el grau
-        if (det && em) { var le = document.createElement('span'); le.className = 'rt-bpa-emes'; le.style.display = 'block'; le.setAttribute('translate', 'no'); le.textContent = em; det.appendChild(le); }
+        if (em) { linia(em, 'rt-bpa-emes').setAttribute('translate', 'no'); }
       } else { valor.textContent = z ? L0.sense_grau : L0.no_bpa; }
     }).catch(function (e) {
-      var cad = window.Bpa ? Bpa.motiu(e) : '', det = bpa.querySelector('.detall');
-      valor.textContent = cad && det ? '–' : L0.no_bpa;
-      if (cad && det) { det.textContent = cad; }
+      var cad = window.Bpa ? Bpa.motiu(e) : '';
+      valor.textContent = cad ? '–' : e && e.message === 'buit' ? L0.no_bpa : L0.bpa_falla;
+      if (cad) { linia(window.elsDies ? window.elsDies(cad) : cad, 'rt-bpa-emes'); }      // «va caducar l'1 de gener»
     });
   }
 
@@ -303,9 +307,12 @@
     if (!g || !tip) { return; }
     function amaga() { tip.hidden = true; if (sel) { sel.classList.remove('sel'); sel = null; } }
     function mostra(ev) {
-      var c = ev.target.closest && ev.target.closest('.lh-c[data-t]');
+      // Amb el dit, el navegador continua dient la casella on ha començat el gest: es mira quina hi ha ara a sota
+      var q = ev.pointerType === 'mouse' ? ev.target : document.elementFromPoint(ev.clientX, ev.clientY), c = q && q.closest && q.closest('.lh-c[data-t]');
       if (!c) { if (ev.type === 'pointermove' && ev.pointerType === 'mouse') { amaga(); } return; }
-      if (c === sel) { return; }
+      if (c !== sel) { tria(c); }
+    }
+    function tria(c) {
       amaga();
       sel = c; c.classList.add('sel');
       tip.textContent = c.getAttribute('data-t');
@@ -319,6 +326,21 @@
     g.addEventListener('pointermove', mostra);
     g.addEventListener('pointerdown', mostra);
     g.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { amaga(); } });
+    // Resseguir les setmanes amb el dit no ha de passar a la fitxa del costat (app.js, «lliscar amb el dit»)
+    g.addEventListener('touchstart', function (ev) { ev.stopPropagation(); }, { passive: true });
+    // Amb el teclat: esquerra i dreta, d'una setmana a l'altra; amunt i avall, la mateixa setmana d'una altra temporada (30 caselles per fila)
+    var cs = [].slice.call(g.querySelectorAll('.lh-c'));
+    tip.setAttribute('role', 'status'); g.setAttribute('tabindex', '0');
+    g.addEventListener('blur', amaga);
+    g.addEventListener('keydown', function (ev) {
+      var p = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 30, ArrowUp: -30 }[ev.key], i = cs.indexOf(sel);
+      if (ev.key === 'Escape') { amaga(); return; }
+      if (!p) { return; }
+      ev.preventDefault();
+      if (i < 0) { i = 0; p = cs[0].dataset.t ? 0 : 1; }
+      for (i += p; p && cs[i] && !cs[i].dataset.t; i += p) {}
+      if (cs[i]) { tria(cs[i]); }
+    });
     document.addEventListener('pointerdown', function (ev) { if (!tip.hidden && !g.contains(ev.target)) { amaga(); } }, true);
   });
 
@@ -336,8 +358,14 @@
     svg.style.touchAction = 'pan-y'; svg.style.cursor = 'crosshair';
     function amaga() { tip.hidden = true; cursor.setAttribute('visibility', 'hidden'); if (alMapa) { alMapa(null); } }
     function mostra(ev) {
-      var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (ev.clientX - r.left) / r.width * vb.width;
-      var d = Math.max(0, Math.min(1, (x - q[0]) / (q[1] - q[0]))) * fi, i = Math.min(L0.pas.length - 1, Math.round(d / 25));
+      var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * svg.viewBox.baseVal.width;
+      var d = Math.max(0, Math.min(1, (x - q[0]) / (q[1] - q[0]))) * fi;
+      tecles = false; posa(Math.min(L0.pas.length - 1, Math.round(d / 25)));
+    }
+    var ara = 0, tecles = false;   // tecles: obert amb el teclat; amb el dit, el punt es queda encara que es toqui el mapa
+    function posa(i) {
+      ara = i;
+      var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
       var cx = q[0] + (q[1] - q[0]) * L0.pas[i] / fi, cy = q[2] + (q[3] - q[2]) * (1 - (L0.a[i] - q[4]) / Math.max(1, q[5] - q[4]));
       ratlla.setAttribute('x1', cx); ratlla.setAttribute('x2', cx);
       punt.setAttribute('cx', cx); punt.setAttribute('cy', cy);
@@ -352,6 +380,16 @@
     }
     svg.addEventListener('pointerdown', mostra);
     svg.addEventListener('pointermove', mostra);
+    // Amb el teclat: les fletxes avancen 100 m; Re Pàg i Av Pàg, 1 km; Inici i Fi, la sortida i el cim
+    tip.setAttribute('role', 'status'); svg.setAttribute('tabindex', '0');
+    svg.addEventListener('focus', function () { if (svg.matches(':focus-visible')) { tecles = true; posa(ara); } });
+    svg.addEventListener('blur', function () { if (tecles) { tecles = false; amaga(); } });
+    svg.addEventListener('keydown', function (ev) {
+      var n = L0.pas.length - 1, k = { ArrowRight: ara + 4, ArrowLeft: ara - 4, PageUp: ara + 40, PageDown: ara - 40, Home: 0, End: n }[ev.key];
+      if (ev.key === 'Escape') { amaga(); return; }
+      if (k == null) { return; }
+      ev.preventDefault(); tecles = true; posa(Math.max(0, Math.min(n, k)));
+    });
     svg.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { amaga(); } });
     // Amb el dit, el punt es queda (per mirar-lo al mapa) fins que es toca una altra banda; si el gest era baixar per la pàgina, no
     svg.addEventListener('pointercancel', amaga);
@@ -408,7 +446,9 @@
         if (!(L0.m || L0.caixa ? mapa.getBounds().intersects(L0.m || L0.caixa) : mapa.getBounds().contains([L0.lat, L0.lon]))) { enquadra(); }
       };
     };
-    fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
+    // Si no arriba, l'avís del mapa ho diu i deixa tornar-ho a provar (comu.js, «neu-falla»): un mapa sense neu semblaria que no n'hi ha
+    function posaNeu() { fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
+      if (!a.mapa) { throw new Error('mapa'); }
       // Si no es veu una part de l'àmbit, es diu en paraules (el mapa no hi pinta res)
       if (window.partNoVista && window.partNoVista(window.vistaZona(a, L0.zona), window.vistaZona(a, L0.zona) === a ? null : L0.zona)) { document.querySelectorAll('.llegenda-neu .ln-falta').forEach(function (i) { i.hidden = false; }); }
       if (a.mapa && a.mapa.capes && window.capaNeu) {
@@ -416,7 +456,8 @@
         var neu = window.capaNeu(window.mapaDeZona(a, L0.zona), { noms: true, opacity: 0.62, className: 'capa-neu', attribution: window.credit('s2') }).addTo(mapa);
         if (window.colorNeuSegonsFons && orto) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
       }
-    }).catch(function () {});
+    }).catch(function () { el.dispatchEvent(new CustomEvent('neu-falla', { bubbles: true, detail: posaNeu })); }); }
+    posaNeu();
     if (L0.tipus === 'ruta') {
       // Traçat pintat amb la neu de cada mostra de 25 m (la mateixa que el perfil), sobre una vora blanca com al planificador (ruta.js):
       // amb la vora fosca d'abans, els trams amb neu es perdien sobre el blau de la neu. El fil fosc de fora el separa de la neu blanca de l'ortofoto
