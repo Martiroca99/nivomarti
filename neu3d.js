@@ -1787,8 +1787,9 @@ function neuPendent(clau, tot) { const u = 'neu://' + clau + '/', es = (q) => q.
 function oblida(clau) { if (clau !== 'avui' && capes[clau]) { delete capes[clau]; avisaTots({ tipus: 'oblida', clau }); } }
 // El rètol de l'última imatge. Cada regió pot tenir la seva data: de prop es diu la del lloc que mires, i la resta surt en tocar «Dates per
 // regió» (tota la llista tapava els cims del fons, i al mòbil un terç del mapa). De lluny es veuen totes alhora: surt de quin dia a quin dia
-const ZOOM_TOTES = 10.2, rotul = { lloc: null, obert: false, torn: 0 };
+const ZOOM_TOTES = 10.2, rotul = { lloc: null, obert: false, torn: 0, espera: null };
 function rotulAra() {
+  if (rotul.espera && $('n3-data').innerHTML === rotul.espera) { return; }   // la neu nova encara no hi és tota: ho escriurà esperaRetol
   if (rotul.lloc && rotul.lloc.fora) { $('n3-data').innerHTML = '<b>' + CT.fora + '</b>'; avisLloc(null); return; }
   const llista = datesRegions(), l = rotul.lloc, obert = !!llista && rotul.obert, dies = [E.avuiData, E.actual.est && E.actual.est.data, ...E.regions.flatMap((g) => g.dies)].filter(Boolean).sort();
   const data = l ? l.data : dies[0], reserva = !!window.imatgeReserva && data === window.imatgeReserva, quan = l || !llista ? dataCat(data) : interval(dies[0], dies.at(-1));
@@ -1820,12 +1821,14 @@ function posaFontNeu() {
   const nova = f.serialize().tiles[0] !== u; if (nova) { f.setTiles([u]); }   // tornar-hi a posar la mateixa feia calcular dos cops tota la neu
   revisaPosant(); return nova;
 }
-// Fins que la neu del dia triat no és sencera es continua veient la d'abans, i la data ho ha de dir (com treu(), a neu3d-moviment.js)
+// Fins que la neu del dia triat no és sencera es continua veient la d'abans, i la data ho ha de dir (com treu(), a neu3d-moviment.js).
+// Mentrestant rotulAra no hi toca: en saber de quin dia és la imatge del lloc (revisaRotul), el rètol s'avançava a la neu
 async function esperaRetol(clau, vell, passat) {
   const torn = ++tornRetol, dada = $('n3-data'), nou = dada.innerHTML, nouPassat = dada.classList.contains('passat'), t0 = performance.now(), fa = () => performance.now() - t0;
-  dada.innerHTML = vell; dada.classList.toggle('passat', passat); const posat = dada.innerHTML;
+  dada.innerHTML = vell; dada.classList.toggle('passat', passat); const posat = rotul.espera = dada.innerHTML;
   while (torn === tornRetol && fa() < 20000 && (fa() < 150 || neuPendent(clau) || !mapa.isSourceLoaded('neu'))) { await new Promise((ok) => setTimeout(ok, 80)); }
-  if (torn === tornRetol && dada.innerHTML === posat) { dada.innerHTML = nou; dada.classList.toggle('passat', nouPassat); }
+  if (torn !== tornRetol) { return; }
+  rotul.espera = null; if (dada.innerHTML === posat) { dada.innerHTML = nou; dada.classList.toggle('passat', nouPassat); if (E.clau === 'avui') { rotulAra(); } }
 }
 function triaData(d) {
   if (!d) { return Promise.resolve(); }
