@@ -708,6 +708,51 @@ def aigua_zones(br, B, ok):
             pg.ctx.close()
 
 
+def aigua_tria(br, B, ok):
+    """Hidrologia: la nota de les barres parla de la zona triada, la tria es conserva, el 29 de febrer no corre els dies i un volum nul no surt."""
+    ARAN = 'Aran - Franja Nord de la Pallaresa'
+    d = llegeix('dades/swe_alta.json')
+    t = d['temporades'][max(d['temporades'])]
+    for k, (z, s) in enumerate(sorted(t['zones'].items())):
+        for camp in s:
+            s[camp] = [0] * len(t['dies'])
+        s['mm'][-2:] = [40 if z == ARAN else 2 + k, None if z == ARAN else 60 + k]
+    abans, ultima = [dt.date.fromisoformat(x).day for x in t['dies'][-2:]]
+    # L'ACA, amb el volum d'un embassament buit l'últim dia (el camp no hi és, com fa el servidor)
+    avui = dt.datetime.now(dt.timezone.utc).date()
+    emb = re.findall(r"'(Embassament [^']+)'", open(os.path.join(ARREL, 'hidrologia.js'), encoding='utf-8').read())[:5]
+    aca = [dict({'dia': '%sT00:00:00.000' % (avui - dt.timedelta(n)), 'estaci': e, 'percentatge_volum_embassat': '60'}, **({} if n == 0 and e == emb[3] else {'volum_embassat': '60'})) for n in (2, 1, 0) for e in emb]
+    pg = Pagina(br, B, 'hidrologia.html#zona=Aran%20-%20Franja%20Nord%20de%20la%20Pallaresa&unitats=mm', FA3, dades={'dades/swe_alta.json': json.dumps(d), 'gn9e-3qhr.json': json.dumps(aca)}, ample=1280)
+    net = lambda s: re.sub(r'\s+', ' ', pg.p.evaluate('(s) => document.querySelector(s).textContent', s))
+    tria = lambda: pg.p.evaluate("() => ['h-zona', 'h-temp', 'h-unitat'].map((i) => document.getElementById(i).value)")
+    pinta = lambda: (pg.p.wait_for_function("() => /\\d/.test(document.getElementById('n-barres').textContent)", timeout=30000), pg.p.wait_for_timeout(600))
+    pinta()
+    ok(tria()[0] == ARAN and tria()[2] == 'mm', "hidrologia: l'enllaç amb la zona i les unitats les obre", str(tria()))
+    n = net('#n-barres')
+    ok('%d ' % abans in n and 'setmana del %d ' % ultima not in n, "hidrologia: amb l'Aran triat, la nota de les barres no parla d'una setmana que l'Aran no té", n)
+    e = net('#k-emb') + ' ' + net('#k-emb-d')
+    ok('60' in e and 'NaN' not in e and str((avui - dt.timedelta(1)).day) in e, "hidrologia: el dia amb el volum buit d'un embassament no surt", e)
+    # La tria és a l'adreça: en recarregar no es perd
+    pg.p.reload(wait_until='load')
+    pinta()
+    ok(tria()[0] == ARAN and tria()[2] == 'mm', 'hidrologia: en recarregar es conserven la zona i les unitats', str(tria()))
+    # Enrere: torna la tria d'abans, i el que hi ha pintat també
+    pg.p.evaluate("() => { location.hash = '#metode'; }")
+    pg.p.wait_for_timeout(400)
+    pg.p.select_option('#h-zona', 'Pallaresa')
+    pg.p.go_back()
+    ok(ARAN in pg.text('#r-zona', conte=ARAN) and tria()[0] == ARAN, "hidrologia: en tornar enrere, la pàgina ensenya la zona del selector", net('#r-zona') + ' / ' + tria()[0])
+    # 2023-24 té 29 de febrer: el pic dibuixat és el dia que diu la frase i el que hi ha a les dades (sortia un dia tard)
+    s = llegeix('dades/clima/temporada_2023.json')['era5']["Tota l'àrea"]['swe']
+    pic = dt.date(2023, 10, 1) + dt.timedelta(max(range(len(s)), key=lambda k: s[k] or 0))
+    dia = '%d %s' % (pic.day, MESOS[pic.month - 1][:3])
+    pg.p.evaluate("() => { for (const [i, v] of [['h-temp', '2023'], ['h-zona', \"Tota l'àrea\"]]) { const e = document.getElementById(i); e.value = v; e.dispatchEvent(new Event('change')); } document.getElementById('g-corba').scrollIntoView(); }")
+    pg.p.wait_for_function("() => { const c = window.Chart && Chart.getChart('g-corba'); return c && c.data.datasets.at(-1).label === '2023-24'; }", timeout=20000)
+    g = pg.p.evaluate("() => { const c = Chart.getChart('g-corba').data, d = c.datasets.at(-1).data; return c.labels[d.indexOf(Math.max(...d.filter((x) => x != null)))]; }")
+    ok(g[:len(dia)] == dia and dia in net('#f-corba'), 'hidrologia: amb un 29 de febrer, el pic surt el dia que toca (%s)' % dia, g + ' / ' + net('#f-corba'))
+    pg.ctx.close()
+
+
 def obre_portada(br, B, ample, xema, tactil=False):      # «/» i no «/index.html»: és l'adreça de qui hi entra
     ctx = br.new_context(viewport={'width': ample, 'height': 900}, service_workers='block', locale='ca-ES', **({'has_touch': True, 'is_mobile': True} if tactil else {}))
     ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
@@ -865,7 +910,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, sense_dades, sense_resposta, mapa_incomplet, gestos_estacions, gestos_zona, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, aigua_zones)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, sense_dades, sense_resposta, mapa_incomplet, gestos_estacions, gestos_zona, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, aigua_zones, aigua_tria)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 
