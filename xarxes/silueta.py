@@ -102,7 +102,7 @@ def fons(w, h, cota=2500, alt=250, terra=TERRA, estels=True, cel_baix=None, font
             a = rnd.uniform(.2, .65) * (1 - y / H)
             c = tuple(round(255 * a + v * (1 - a)) for v in im.getpixel((int(x), int(y))))
             dr.ellipse((x - r, y - r, x + r, y + r), fill=c)
-    sx, sy, y0 = W / 1440, A / 220, H - A
+    sx, sy, y0 = W / franges[0]['xs'][-1], A / 220, H - A      # l'amplada de l'SVG (scripts/skyline.py): els noms dels cims van en % d'aquesta amplada
     P = lambda x, y: (x * sx, y0 + y * sy)
     for i, f in enumerate(franges):
         a, b, op, opn = FRANGES[i]

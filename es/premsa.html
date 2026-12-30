@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=957034ce"></script>
+  <script src="i18n/es.js?v=b032375a"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Prensa: datos, imágenes y logotipos · La nieve en cifras</title>
@@ -633,13 +633,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main>
 
-  <p class="premsa-intro">Material para medios, blogs y divulgadores que quieran hablar de La nieve en cifras: una descripción lista para copiar, las cifras clave (se actualizan solas), imágenes en alta resolución y el logo.</p>
+  <p class="premsa-intro">Material para medios, blogs y divulgadores que quieran hablar de La nieve en cifras: una descripción lista para copiar, las cifras clave (se actualizan solas), el informe de cada mes en PDF, imágenes en alta resolución y el logo.</p>
 
   <h2 id="resum">En pocas palabras</h2>
   <h3>Descripción corta</h3>
-  <div class="premsa-text"><p id="desc-curta">La nieve en cifras es una web gratuita que muestra cada día cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo se compara con lo habitual, a partir de imágenes del satélite Sentinel-2 y de datos abiertos.</p><button type="button" class="boto-play premsa-copia" data-copia="desc-curta">Copiar</button></div>
+  <div class="premsa-text"><p id="desc-curta">La nieve en cifras es una web gratuita que muestra cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo se compara con lo habitual, a partir de imágenes del satélite Sentinel-2 y de datos abiertos.</p><button type="button" class="boto-play premsa-copia" data-copia="desc-curta">Copiar</button></div>
   <h3>Descripción larga</h3>
-  <div class="premsa-text"><p id="desc-llarga">La nieve en cifras es un proyecto personal y sin ánimo de lucro del geógrafo Martí Roca Camps. Cada día que el satélite europeo Sentinel-2 pasa por el Pirineo de Cataluña con el cielo despejado, un programa automático hecho con Google Earth Engine detecta la nieve con una resolución de 20 metros, calcula su superficie y la cota para cada orientación y la compara con lo habitual. La web también ofrece una vista en 3D del Pirineo de Cataluña, la nieve lugar por lugar para quien va a la montaña, más de 25 años de historia con el satélite MODIS y un laboratorio para hacer gráficos propios. Los resultados se validan con el espesor de nieve medido en las estaciones automáticas del Servei Meteorològic de Catalunya, y los datos se pueden descargar libremente. Disponible en catalán, castellano e inglés.</p><button type="button" class="boto-play premsa-copia" data-copia="desc-llarga">Copiar</button></div>
+  <div class="premsa-text"><p id="desc-llarga">La nieve en cifras es un proyecto personal y sin ánimo de lucro del geógrafo Martí Roca Camps. Cada día que el satélite europeo Sentinel-2 pasa por el Pirineo de Cataluña con el cielo despejado, un programa automático hecho con Google Earth Engine detecta la nieve con una resolución de 20 metros, calcula su superficie y la cota para cada orientación y la compara con lo habitual. La web también tiene mapas de nieve de Andorra, Aragón, la Cataluña Norte, Ariège y el Pirineo de Luchon a Navarra, un mapa en 3D, la nieve lugar por lugar para quien va a la montaña, una estimación del espesor y del agua de la nieve (en fase beta), una crónica semanal, más de 25 años de historia con los sensores MODIS y VIIRS y un laboratorio para hacer gráficos propios. Los resultados se validan con el espesor de nieve medido en las estaciones automáticas del Servei Meteorològic de Catalunya, y los datos se pueden descargar libremente. Disponible en catalán, castellano e inglés.</p><button type="button" class="boto-play premsa-copia" data-copia="desc-llarga">Copiar</button></div>
 
   <h2 id="xifres">Cifras clave</h2>
   <p>Se actualizan solas con los mismos datos que el resto de la web.</p>
@@ -647,10 +647,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de nieve en la última imagen Sentinel-2 de todo el Pirineo catalán (<span id="px-data">–</span>)<span id="px-nota" translate="no"></span></span></div>
     <div class="xifra" id="px-pos-x" hidden translate="no"><span class="valor" id="px-pos">–</span><span class="etiqueta" id="px-pos-t"></span></div>
     <div class="xifra"><span class="valor" id="px-hab">–</span><span class="etiqueta">de la superficie nevada habitual para esta fecha (<span id="px-data-h">–</span>)</span></div>
-    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días, Sentinel-2 acierta si hay nieve en el punto de una estación XEMA (validación con <span id="px-est">–</span> estaciones)</span></div>
+    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días despejados, Sentinel-2 acierta si hay nieve en el punto de una estación XEMA (validación con <span id="px-est">–</span> estaciones)</span></div>
     <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">tamaño del píxel del mapa de nieve (Sentinel-2)</span></div>
-    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporadas de historia, desde 2000 (MODIS)</span></div>
-    <div class="xifra"><span class="valor">3</span><span class="etiqueta">idiomas: catalán, castellano e inglés</span></div>
+    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporadas de historia, desde 2000 (MODIS y VIIRS)</span></div>
   </div>
 
   <h2 id="informe">Informe mensual</h2>
@@ -658,16 +657,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="premsa-informes" id="informes" aria-live="polite"></ul>
 
   <h2 id="imatges">Imágenes en alta resolución</h2>
-  <p>Capturas reales de la web. Toca una imagen para descargarla a tamaño completo.</p>
+  <p>Capturas reales de la web, en catalán. Toca una imagen para descargarla a tamaño completo.</p>
   <div class="premsa-galeria">
-    <figure><a href="img/premsa/portada.jpg?v=2" download><img src="img/premsa/portada_petita.webp?v=2" alt="Portada de La nieve en cifras con la nieve del Pirineo respecto a lo habitual, el 26 de diciembre de 2026" loading="lazy" width="1200" height="750"></a><figcaption>Portada del 26 de diciembre de 2026, con la imagen del día 15 <a href="img/premsa/portada.jpg?v=2" download>JPG · 2880 × 1800</a></figcaption></figure>
+    <figure><a href="img/premsa/portada.jpg?v=3" download><img src="img/premsa/portada_petita.webp?v=3" alt="Portada de La nieve en cifras con la nieve del Pirineo respecto a lo habitual, el 26 de diciembre de 2026" loading="lazy" width="1200" height="749"></a><figcaption>Portada del 26 de diciembre de 2026, con la imagen del día 15 <a href="img/premsa/portada.jpg?v=3" download>JPG · 2880 × 1798</a></figcaption></figure>
     <figure><a href="img/premsa/neu3d.jpg?v=3" download><img src="img/premsa/neu3d_petita.webp?v=3" alt="Vista en 3D de la nieve de Sentinel-2 en el pico de Subenuix y Aigüestortes" loading="lazy" width="1200" height="616"></a><figcaption>Nieve en 3D: el pico de Subenuix y Aigüestortes, 15 de diciembre de 2026 <a href="img/premsa/neu3d.jpg?v=3" download>JPG · 2070 × 1062</a></figcaption></figure>
-    <figure><a href="img/premsa/abans-ara.jpg?v=3" download><img src="img/premsa/abans-ara_petita.webp?v=3" alt="Comparador antes y ahora de dos imágenes despejadas de Sentinel-2" loading="lazy" width="1200" height="507"></a><figcaption>Antes y ahora: 7 y 15 de diciembre de 2026 <a href="img/premsa/abans-ara.jpg?v=3" download>JPG · 2264 × 956</a></figcaption></figure>
-    <figure><a href="img/premsa/clima-tendencia.jpg" download><img src="img/premsa/clima-tendencia_petita.webp" alt="Gráfico de días de nieve por temporada desde 2000 con la línea de tendencia" loading="lazy" width="1200" height="604"></a><figcaption>Días de nieve por temporada desde 2000 <a href="img/premsa/clima-tendencia.jpg" download>JPG · 2268 × 1142</a></figcaption></figure>
-    <figure><a href="img/premsa/atles.jpg" download><img src="img/premsa/atles_petita.webp" alt="Atlas de la nieve: superficie nevada por día y temporada desde 2000" loading="lazy" width="1200" height="451"></a><figcaption>Atlas: cada fila, una temporada desde 2000 <a href="img/premsa/atles.jpg" download>JPG · 2268 × 852</a></figcaption></figure>
+    <figure><a href="img/premsa/abans-ara.jpg?v=3" download><img src="img/premsa/abans-ara_petita.webp?v=3" alt="Comparador antes y ahora de dos imágenes despejadas de Sentinel-2" loading="lazy" width="1200" height="507"></a><figcaption>Antes y ahora: a la izquierda, el oeste el 7 de diciembre de 2026; a la derecha, el este el día 15. En total, la nieve pasó de 766 a 532 km² <a href="img/premsa/abans-ara.jpg?v=3" download>JPG · 2264 × 956</a></figcaption></figure>
+    <figure><a href="img/premsa/clima-tendencia.jpg?v=2" download><img src="img/premsa/clima-tendencia_petita.webp?v=2" alt="Gráfico de días de nieve por temporada desde 2000 con la línea de tendencia" loading="lazy" width="1200" height="442"></a><figcaption>Días de nieve por temporada desde 2000: 10 días menos por década, una tendencia significativa (95 %), pero por poco y en un periodo corto <a href="img/premsa/clima-tendencia.jpg?v=2" download>JPG · 2292 × 844</a></figcaption></figure>
+    <figure><a href="img/premsa/atles.jpg?v=2" download><img src="img/premsa/atles_petita.webp?v=2" alt="Atlas de la nieve: superficie nevada por día y temporada desde 2000" loading="lazy" width="1200" height="575"></a><figcaption>Atlas: cada fila es una temporada desde 2000 y cada columna, un día; cuanto más oscuro, más superficie nevada <a href="img/premsa/atles.jpg?v=2" download>JPG · 2340 × 1122</a></figcaption></figure>
     <figure class="premsa-mobil"><a href="img/premsa/portada-mobil.jpg?v=2" download><img src="img/premsa/portada-mobil_petita.webp?v=2" alt="La nieve en cifras en el móvil, el 26 de diciembre de 2026" loading="lazy" width="640" height="1385"></a><figcaption>En el móvil (se puede instalar como una app) <a href="img/premsa/portada-mobil.jpg?v=2" download>JPG · 1170 × 2532</a></figcaption></figure>
     <figure><a href="img/og_es.jpg" download><img src="img/og_es.jpg" alt="Tarjeta con las cifras de la última imagen Sentinel-2" loading="lazy" width="1200" height="630"></a><figcaption>Tarjeta del día: se actualiza sola con cada imagen nueva. JPG · 2400 × 1260<br><a href="img/og.jpg" download>catalán</a> · <a href="img/og_es.jpg" download>castellano</a> · <a href="img/og_en.jpg" download>inglés</a></figcaption></figure>
-    <figure class="premsa-mobil"><a href="img/story_es.jpg" download="neu-pirineu-story.jpg"><img src="img/story_es.jpg" alt="Story vertical con la superficie nevada, la cota de nieve y el mapa de la última imagen Sentinel-2" loading="lazy" width="416" height="740"></a><figcaption>Story del día para Instagram: se hace sola con cada imagen nueva. JPG · 1080 × 1920<br><a href="img/story.jpg" download="neu-pirineu-story.jpg">catalán</a> · <a href="img/story_es.jpg" download="nieve-pirineo-story.jpg">castellano</a> · <a href="img/story_en.jpg" download="snow-pyrenees-story.jpg">inglés</a></figcaption></figure>
+    <figure class="premsa-mobil"><a href="img/story_es.jpg" download="nieve-pirineo-story.jpg"><img src="img/story_es.jpg" alt="Story vertical con la superficie nevada, la cota de nieve y el mapa de la última imagen Sentinel-2" loading="lazy" width="416" height="740"></a><figcaption>Story del día para Instagram: se hace sola con cada imagen nueva. JPG · 1080 × 1920<br><a href="img/story.jpg" download="neu-pirineu-story.jpg">catalán</a> · <a href="img/story_es.jpg" download="nieve-pirineo-story.jpg">castellano</a> · <a href="img/story_en.jpg" download="snow-pyrenees-story.jpg">inglés</a></figcaption></figure>
   </div>
 
   <h2 id="logo">Logo</h2>
@@ -678,7 +677,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <h2 id="us">Cómo usarlas</h2>
-  <p>Puedes usar estas imágenes, el logo y las cifras para informar sobre el proyecto, citando <strong>La nieve en cifras</strong> y el enlace <a href="es/">laneuenxifres.cat</a>. Los datos y los gráficos de la web tienen licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a>, y los datos originales (Copernicus, NASA, ECMWF, Meteocat, ICGC) conservan la suya. La forma de citarlo está en <a href="es/sobre.html#citar">Cómo citarlo</a>, y cómo se calcula todo, en <a href="es/com-funciona.html">Cómo funciona</a> y en la <a href="docs/nota-tecnica-metode.pdf">nota técnica del método</a> (PDF).</p>
+  <p>Puedes usar estas imágenes, el logo y las cifras para informar sobre la nieve del Pirineo o sobre el proyecto, citando <strong>La nieve en cifras</strong> y el enlace <a href="es/">laneuenxifres.cat</a>. Al pie de una imagen basta con «La nieve en cifras, con datos modificados de Copernicus Sentinel <span class="cr-any">2026</span>» o, en los gráficos desde 2000, «La nieve en cifras, con datos de la NASA». Los datos y los gráficos de la web tienen licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a>, y los datos originales (Copernicus, NASA, ECMWF, Meteocat, ICGC) conservan la suya. La forma de citarlo está en <a href="es/sobre.html#citar">Cómo citarlo</a>, y cómo se calcula todo, en <a href="es/com-funciona.html">Cómo funciona</a> y en la <a href="docs/nota-tecnica-metode.pdf">nota técnica del método</a> (PDF, en catalán).</p>
 
   <h2 id="contacte">Contacto</h2>
   <p>Para entrevistas, datos o cualquier pregunta, las formas de contactar con el autor están en <a href="es/sobre.html#autor">Sobre el proyecto</a>.</p>
@@ -696,6 +695,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=229"></script><i id="comu-llest" hidden></i>
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=24" defer></script>
+<script src="premsa.js?v=25" defer></script>
 </body>
 </html>

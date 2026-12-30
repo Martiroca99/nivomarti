@@ -1,6 +1,7 @@
 // Galeria de postals del dia (postals.html).
 // - La llista és dades/postals.json, que escriu scripts/postal.py (arxiva) cada cop que hi ha una postal nova:
-//   {d: data, cim, nom, alt, y: on queda el cim (fracció de l'alçada), f: 1600x900, p: miniatura 640x360}.
+//   {d: data, cim, nom, alt, y: on queda el cim (fracció de l'alçada), f: 1600x900, p: miniatura 960x540,
+//   h: 3200x1800}, i v, la versió del revelat, que va a l'adreça de cada foto.
 // - Graella per temporades (la més nova, gran), miniatures amb càrrega diferida i un visor amb fletxes, teclat i
 //   lliscament. Cada postal té enllaç propi (postals.html#2026-12-07) i es pot compartir com a imatge 1080x1350
 //   amb la mateixa finestra de targeta.js. Tot al navegador: cap consulta a l'Earth Engine.
@@ -10,17 +11,17 @@
   var LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[lang] || 'ca-ES';
   var T = {
     ca: { temporada: 'Temporada', nova: 'La més nova', compte: '{0} postals des del {1}', una: '1 postal, del {0}', cap: 'Encara no hi ha cap postal.',
-      error: "No s'han pogut carregar les postals.", cim: 'Pàgina del cim', comp: 'Comparteix', baixa: 'Baixa en HD', cimC: 'El cim', baixaC: 'Baixa', tanca: 'Tanca', pc: 'Pantalla completa', pcSurt: 'Surt de la pantalla completa',
+      error: "No s'han pogut carregar les postals.", falla: "La foto no s'ha pogut carregar.", cim: 'Pàgina del cim', comp: 'Comparteix', baixa: 'Baixa en HD', cimC: 'El cim', baixaC: 'Baixa', tanca: 'Tanca', pc: 'Pantalla completa', pcSurt: 'Surt de la pantalla completa',
       pista: 'Llisca per passar de postal · pessiga o fes doble toc per ampliar', pistaO: 'Fletxes per passar de postal · roda del ratolí o doble clic per ampliar', ant: 'Anterior', seg: 'Següent',
       veure: 'Veure la postal de {0}, {1}', font: 'Sentinel-2 · color real · 10\u00a0m per píxel', titol: 'Postal del dia', web: 'La neu en xifres',
       text: '{0} des de l\'espai, {1}' },
     es: { temporada: 'Temporada', nova: 'La más nueva', compte: '{0} postales desde el {1}', una: '1 postal, del {0}', cap: 'Todavía no hay ninguna postal.',
-      error: 'No se han podido cargar las postales.', cim: 'Página de la cumbre', comp: 'Comparte', baixa: 'Descarga en HD', cimC: 'La cumbre', baixaC: 'Descarga', tanca: 'Cerrar', pc: 'Pantalla completa', pcSurt: 'Sal de la pantalla completa',
+      error: 'No se han podido cargar las postales.', falla: 'La foto no se ha podido cargar.', cim: 'Página de la cumbre', comp: 'Comparte', baixa: 'Descarga en HD', cimC: 'La cumbre', baixaC: 'Descarga', tanca: 'Cerrar', pc: 'Pantalla completa', pcSurt: 'Sal de la pantalla completa',
       pista: 'Desliza para pasar de postal · pellizca o toca dos veces para ampliar', pistaO: 'Flechas para pasar de postal · rueda del ratón o doble clic para ampliar', ant: 'Anterior', seg: 'Siguiente',
       veure: 'Ver la postal de {0}, {1}', font: 'Sentinel-2 · color real · 10\u00a0m por píxel', titol: 'Postal del día', web: 'La nieve en cifras',
       text: '{0} desde el espacio, {1}' },
     en: { temporada: 'Season', nova: 'Newest', compte: '{0} pictures since {1}', una: '1 picture, from {0}', cap: 'There are no pictures yet.',
-      error: 'The pictures could not be loaded.', cim: 'Peak page', comp: 'Share', baixa: 'Download in HD', cimC: 'Peak', baixaC: 'Download', tanca: 'Close', pc: 'Full screen', pcSurt: 'Exit full screen',
+      error: 'The pictures could not be loaded.', falla: 'The picture could not be loaded.', cim: 'Peak page', comp: 'Share', baixa: 'Download in HD', cimC: 'Peak', baixaC: 'Download', tanca: 'Close', pc: 'Full screen', pcSurt: 'Exit full screen',
       pista: 'Swipe to change picture · pinch or double-tap to zoom', pistaO: 'Arrow keys to change picture · mouse wheel or double-click to zoom', ant: 'Previous', seg: 'Next',
       veure: 'View the picture of {0}, {1}', font: 'Sentinel-2 · true colour · 10\u00a0m per pixel', titol: 'Picture of the day', web: 'Snow in Numbers',
       text: '{0} from space, {1}' }
@@ -28,7 +29,8 @@
   var cont = document.getElementById('postals');
   if (!T || !cont) { return; }
 
-  var llista = [];
+  var llista = [], versio = '';
+  function adreca(f) { return f + versio; }   // ?v= de postals.json: si es tornen a revelar les fotos, no surt la vella de la memòria cau
   function fmt(s) { var a = arguments; s = s.replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); return window.elsDies ? window.elsDies(s) : s; }   // «de l'1 de gener», no «del 1» (comu.js)
   function dia(d, llarg) {
     return new Date(d + 'T12:00:00').toLocaleDateString(LOC, llarg ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' });
@@ -62,12 +64,12 @@
       b.title = fmt(T.veure, p.nom, dia(p.d, true));
       var img = el('img');
       img.alt = ''; img.decoding = 'async'; img.width = 640; img.height = 360;
-      img.dataset.src = i === 0 ? p.f : p.p;
+      img.dataset.src = adreca(i === 0 ? p.f : p.p);
       if (i === 0) { img.fetchPriority = 'high'; }
       // La foto neta; el nom, l'altitud i el dia, a sota
       var marc = el('span', 'postal-im'); marc.appendChild(img); b.appendChild(marc);
       var tx = el('span', 'postal-text'), nom = el('b', null, p.nom);
-      nom.appendChild(el('small', null, metres(p.alt)));
+      nom.appendChild(document.createTextNode(' ')); nom.appendChild(el('small', null, metres(p.alt)));
       var tm = el('time', null, dia(p.d)); tm.dateTime = p.d;
       tx.appendChild(nom); tx.appendChild(tm);
       if (i === 0) { tx.appendChild(el('span', 'xip-nova', T.nova)); }
@@ -81,7 +83,7 @@
     // i aleshores es carrega la imatge gran (1.600 px) perquè no es vegi borrosa.
     Array.prototype.forEach.call(cont.querySelectorAll('.postals-graella'), function (g) {
       var t = g.querySelectorAll('.postal-t:not(.nova)');
-      if (t.length % 2 === 1) { var u = t[t.length - 1]; u.classList.add('sola'); u.querySelector('img').dataset.src = u._p.f; }
+      if (t.length % 2 === 1) { var u = t[t.length - 1]; u.classList.add('sola'); u.querySelector('img').dataset.src = adreca(u._p.f); }
       Array.prototype.forEach.call(g.querySelectorAll('.postal-t'), function (b) {
         var img = b.querySelector('img');
         if (io && !b.classList.contains('nova')) { io.observe(img); } else { carrega(img); }
@@ -91,6 +93,7 @@
   function carrega(img) {
     if (!img.dataset.src) { return; }
     img.onload = function () { img.classList.add('carregada'); };
+    img.onerror = function () { var m = img.closest('.postal-im'); if (m) { m.dataset.falla = T.falla; } };   // el requadre blau, amb el motiu
     img.src = img.dataset.src; delete img.dataset.src;
     if (img.complete && img.naturalWidth) { img.classList.add('carregada'); }
   }
@@ -137,6 +140,7 @@
       mides();
       if (!(history.state && history.state.pv)) {
         history.replaceState(history.state, '', location.pathname + location.search);   // la galeria, sense #data
+        recorda('manual');   // en tornar a la galeria, que el navegador no la desplaci pel seu compte (vegeu tanca())
         history.pushState({ pv: 1 }, '', '#' + llista[i].d);
       }
       pista(true);
@@ -151,16 +155,26 @@
     inerts.forEach(function (e) { e.inert = si; });
     if (!si) { inerts = []; }
   }
+  function recorda(com) { try { history.scrollRestoration = com; } catch (e) {} }
   function tanca(desDeHistorial) {
     if (!pv || !pv.parentNode) { return; }
+    var era = actual, enrere = false;
     if (document.fullscreenElement === pv && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
     pv.remove(); actual = -1;
     document.documentElement.classList.remove('pv-obert'); fonsInert(false);
     if (desDeHistorial !== true) {
-      if (history.state && history.state.pv) { history.back(); }
+      if (history.state && history.state.pv) { enrere = true; history.back(); }
       else if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
     }
-    if (anterior && anterior.focus) { anterior.focus({ preventScroll: true }); }
+    // Obert des d'un enllaç (postals.html#data): la galeria queda a la postal que es mirava, no a dalt de tot
+    var t = anterior === document.body && cont.querySelectorAll('.postal-t')[era];
+    var situa = function () { if (t) { t.scrollIntoView({ block: 'center', behavior: 'instant' }); } };
+    situa();
+    if (t) { t.focus({ preventScroll: true }); } else if (anterior && anterior.focus) { anterior.focus({ preventScroll: true }); }
+    // En tornar enrere, el navegador recupera a poc a poc (scroll-behavior: smooth) el desplaçament d'abans d'obrir-la. Amb
+    // «manual» a l'entrada de la galeria no ho fa; el popstate dels fulls (comu.js) hi torna a posar «auto», i per això es repeteix
+    var torna = function () { recorda('manual'); situa(); requestAnimationFrame(function () { situa(); recorda('auto'); }); };
+    if (desDeHistorial === true) { torna(); } else if (enrere) { window.addEventListener('popstate', torna, { once: true }); }
     anterior = null;
   }
   window.addEventListener('popstate', function () {
@@ -180,15 +194,14 @@
       '<div class="pv-dalt"><span class="pv-compte"></span><span class="pv-botons">' +
         (potPC ? boto('pv-boto pv-pc', 'pc', T.pc) : '') + boto('pv-boto pv-tanca', 'tanca', T.tanca) + '</span></div>' +
       boto('pv-fletxa pv-ant', 'ant', T.ant) + boto('pv-fletxa pv-seg', 'seg', T.seg) +
-      '<div class="pv-baix"><div class="pv-peu"><h3 class="pv-titol" id="pv-t"><a></a><small></small></h3><div class="pv-accions">' +
+      '<div class="pv-baix"><div class="pv-peu"><h3 class="pv-titol"><a id="pv-t"></a><small></small></h3><div class="pv-accions">' +
         '<a class="pv-cim">' + ICONES.cim + '<span class="llarg"></span><span class="curt"></span></a>' +
         '<button type="button" class="pv-principal pv-comp">' + ICONES.comp + '<span class="llarg"></span><span class="curt"></span></button>' +
         '<a class="pv-baixa">' + ICONES.baixa + '<span class="llarg"></span><span class="curt"></span></a></div></div><div class="pv-tira"></div></div>' +
-      '<p class="pv-pista" aria-hidden="true"></p>';
+      '<p class="pv-pista" aria-hidden="true"></p><p class="nomes-lector" role="status"></p>';
     // Al mòbil vertical, etiquetes curtes sota la icona (tres botons en una fila)
     [['.pv-cim', T.cim, T.cimC], ['.pv-comp', T.comp, T.comp], ['.pv-baixa', T.baixa, T.baixaC]].forEach(function (b) {
       var e = pv.querySelector(b[0]); e.querySelector('.llarg').textContent = b[1]; e.querySelector('.curt').textContent = b[2];
-      if (b[1] !== b[2]) { e.setAttribute('aria-label', b[1]); }
     });
     var cinta = pv.querySelector('.pv-cinta');
     diapos = llista.map(function (p, i) {
@@ -197,6 +210,8 @@
       var pin = el('span', 'pv-pin', p.nom);
       zm.appendChild(im); zm.appendChild(pin); d.appendChild(zm); cinta.appendChild(d);
       d.setAttribute('aria-hidden', 'true');
+      im.addEventListener('load', function () { delete d.dataset.falla; });
+      im.addEventListener('error', function () { im.removeAttribute('src'); d.dataset.falla = T.falla; });   // sense src: en tornar-hi, es torna a provar
       return { el: d, zoom: zm, img: im, pin: pin, p: p, hd: false };
     });
     pv.querySelector('.pv-tanca').addEventListener('click', function () { tanca(); });
@@ -211,12 +226,17 @@
       });
     }
     // Tira de miniatures a sota: totes les postals, la que es veu marcada; en tocar-ne una, s'hi salta
+    // (les que no es veuen a la tira no es baixen fins que s'hi acosta: amb mala connexió, primer és la foto gran)
     var tira = pv.querySelector('.pv-tira');
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { carrega(e.target); io.unobserve(e.target); } });
+    }, { root: tira, rootMargin: '0px 80px' }) : null;
     llista.forEach(function (p, i) {
       var b = el('button', 'pv-mini'); b.type = 'button';
       b.setAttribute('aria-label', fmt(T.veure, p.nom, dia(p.d, true)));
-      var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = p.p; im.width = 96; im.height = 54;
+      var im = el('img'); im.alt = ''; im.decoding = 'async'; im.dataset.src = adreca(p.p); im.width = 96; im.height = 54;
       b.appendChild(im);
+      if (io) { io.observe(im); } else { carrega(im); }
       b.addEventListener('click', function (e) { e.stopPropagation(); mostra(i); });
       tira.appendChild(b);
     });
@@ -224,6 +244,7 @@
     document.addEventListener('keydown', function (e) {
       if (!pv.parentNode || document.querySelector('.tg-fons') || e.altKey || e.ctrlKey || e.metaKey) { return; }
       var k = e.key;
+      if (k === 'Tab') { pv.classList.remove('net'); return; }   // amb els botons amagats, el tabulador els torna a ensenyar
       if (k === 'Escape') { if (document.fullscreenElement !== pv) { tanca(); } }
       else if (k === 'ArrowRight') { if (z.s > 1.01) { panTecla(-1, 0); } else { mou(1); } }
       else if (k === 'ArrowLeft') { if (z.s > 1.01) { panTecla(1, 0); } else { mou(-1); } }
@@ -288,18 +309,22 @@
   function panTecla(sx, sy) { z.x += sx * W * 0.2; z.y += sy * H * 0.2; limita(); pintaZoom(true); }
 
   // Carrega la imatge d'una diapositiva (la de 1.600 px) i, si cal, la de 3.200 px quan ja està descodificada
-  function carregaDiapo(d) {
+  function carregaDiapo(d, i) {
     if (!d || d.img.getAttribute('src')) { return; }
-    d.img.src = d.p.f;
+    // Mentre no arriba, s'hi veu la miniatura que la graella ja té baixada, i no una pantalla negra
+    var mini = cont.querySelectorAll('.postal-t img')[i];
+    if (mini && mini.complete && mini.naturalWidth) { d.img.style.backgroundImage = 'url("' + mini.currentSrc + '")'; }
+    if (i === actual) { d.img.fetchPriority = 'high'; }
+    d.img.src = adreca(d.p.f);
     var dpr = window.devicePixelRatio || 1;
     if (caixa().w * dpr > 1700) { hd(d); }
   }
   function hd(d, ara) {
     if (!d || d.hd || !d.p.h) { return; }
     d.hd = true;
-    var im = new Image(); im.decoding = 'async'; im.src = d.p.h;
-    var posa = function () { d.img.src = d.p.h; };
-    (im.decode ? im.decode() : new Promise(function (ok) { im.onload = ok; })).then(posa, function () { d.hd = false; });
+    var im = new Image(); im.decoding = 'async'; im.src = adreca(d.p.h);
+    var posa = function () { d.img.src = im.src; };
+    (im.decode ? im.decode() : new Promise(function (ok) { im.onload = ok; })).then(posa, function () { /* es queda la de 1.600 px */ });
     if (ara) { im.fetchPriority = 'high'; }
   }
 
@@ -310,7 +335,7 @@
     actual = i; z = { s: 1, x: 0, y: 0 }; dxPista = 0;
     pv.classList.remove('ampliada');
     var p = llista[i];
-    [i, i + 1, i - 1].forEach(function (j) { carregaDiapo(diapos[j]); });
+    [i, i + 1, i - 1].forEach(function (j) { carregaDiapo(diapos[j], j); });
     diapos[i].el.removeAttribute('aria-hidden');
     posaPins();
     pintaCinta(!sensaAnim && abans >= 0 && Math.abs(abans - i) === 1);
@@ -323,10 +348,12 @@
     });
     pv.querySelector('.pv-cim').href = CIMS + p.cim + '.html';
     var bx = pv.querySelector('.pv-baixa'), fh = p.h || p.f;
-    bx.href = fh; bx.setAttribute('download', 'postal-' + p.cim + '-' + p.d + '.webp');
+    bx.href = adreca(fh); bx.setAttribute('download', 'postal-' + p.cim + '-' + p.d + '.webp');
     pv.querySelector('.pv-compte').textContent = (i + 1) + ' / ' + llista.length;
-    pv.querySelector('.pv-ant').disabled = i === 0;
-    pv.querySelector('.pv-seg').disabled = i === llista.length - 1;
+    var ant = pv.querySelector('.pv-ant'), seg = pv.querySelector('.pv-seg'), focus = document.activeElement;
+    ant.disabled = i === 0; seg.disabled = i === llista.length - 1;
+    if (focus === ant && ant.disabled) { seg.focus(); } else if (focus === seg && seg.disabled) { ant.focus(); }   // a la primera o la darrera, el focus no es perd
+    if (!sensaAnim) { pv.querySelector('[role=status]').textContent = p.nom + ', ' + dia(p.d, true) + ', ' + (i + 1) + ' / ' + llista.length; }
     var minis = pv.querySelectorAll('.pv-mini');
     [].forEach.call(minis, function (m, j) { if (j === i) { m.setAttribute('aria-current', 'true'); } else { m.removeAttribute('aria-current'); } });
     var mi = minis[i], tr = mi && mi.parentNode;
@@ -464,7 +491,7 @@
   function fesTargeta(p) {
     // La foto en HD (3.200 x 1.800): retallada a la mida de la targeta encara té més píxels dels que calen
     function foto(u) { return new Promise(function (ok, ko) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = ko; im.src = u; }); }
-    return (p.h ? foto(p.h).catch(function () { return foto(p.f); }) : foto(p.f)).then(function (im) {
+    return (p.h ? foto(adreca(p.h)).catch(function () { return foto(adreca(p.f)); }) : foto(adreca(p.f))).then(function (im) {
       var W = 1080, H = 1350, FH = 1000, M = 54, c = document.createElement('canvas'); c.width = W; c.height = H;
       var x = c.getContext('2d');
       x.fillStyle = '#0b1f3d'; x.fillRect(0, 0, W, H);
@@ -497,10 +524,22 @@
     var url = location.href.split('#')[0] + '#' + p.d;
     window.TargetaNeu.obre({ nom: p.nom, url: url, text: fmt(T.text, p.nom, dia(p.d, true)), fitxer: 'postal-' + p.cim + '-' + p.d + '.jpg',
       fes: function () { return fesTargeta(p); } });
+    // La finestra, dins del visor: a pantalla completa només es veu el que hi ha a dins. Mentre és oberta, la resta del visor no rep el focus.
+    var f = document.querySelector('.tg-fons'); if (!f) { return; }
+    var altres = [].filter.call(pv.children, function (e) { return !e.inert; });
+    pv.appendChild(f); altres.forEach(function (e) { e.inert = true; });
+    f.querySelector('.tg-tanca').focus();
+    var ob = new MutationObserver(function () {
+      if (f.parentNode) { return; }
+      ob.disconnect(); altres.forEach(function (e) { e.inert = false; });
+      if (pv.parentNode) { pv.querySelector('.pv-comp').focus({ preventScroll: true }); }
+    });
+    ob.observe(pv, { childList: true });
   }
 
   // ------------------------------------------------------------------ inici
   fetch('dades/postals.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (j) {
+    versio = j.v ? '?v=' + encodeURIComponent(j.v) : '';
     llista = (j.postals || []).filter(function (p) { return p && p.d && p.f; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
     pinta();
     var h = location.hash.slice(1), k = -1;   // una data (2026-12-24): no hi ha res per descodificar, i un enllaç tallat no ha de deixar la galeria buida
