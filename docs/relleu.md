@@ -23,7 +23,7 @@ Cal refer tot això, en aquest ordre. Cap pas no fa servir Earth Engine.
 | 9 | `scripts/bosc.py` | `dades/bosc/` (el tall de 1.000 m) |
 | 10 | `qualitat/gruix/fiabilitat_mapa.py FULLES` | `dades/gruix/fiable.*` |
 | 11 | esborrar `dades/nevades/relleu.webp` i `scripts/nevades.py --tot` | l'ombra dels mapes de nevades |
-| 12 | `scripts/rutes_traca.py`, i després `scripts/bosc.py` un altre cop | traçats de les rutes, GPX i el % de bosc de cada ruta. Compareu els traçats amb els d'abans |
+| 12 | `scripts/rutes_traca.py`, i després `scripts/bosc.py` un altre cop | traçats de les rutes, GPX i el % de bosc de cada ruta. Compareu els traçats amb els d'abans. La làmina d'aigua (`scripts/aigua_rutes.py`) no depèn del relleu: només cal refer-la si una ruta va per un lloc nou |
 | 13 | `scripts/neu_rutes.py`, `scripts/llocs_historia.py`, `scripts/persistencia.py --forca` | neu de les rutes, història i dies seguits amb neu |
 | 14 | `scripts/panorama.py estatic` i `scripts/panorama.py` | vistes des del cim |
 | 15 | `scripts/llocs.py` | fitxes de cims, estacions, rutes i refugis |

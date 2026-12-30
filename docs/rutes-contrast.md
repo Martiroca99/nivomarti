@@ -14,7 +14,7 @@ Continuen sent traçats aproximats: no copien cap traça i no serveixen per orie
 | Puigpedrós des de Malniu | [Pànxing, amb esquís](https://www.panxing.net/turisme-actiu/muntanya-esquis-puigpedros-vall-campcardos/) | Bé |
 | Puigllançada des del Coll de Pal | [Xiruca](https://media.xiruca.com/sites/default/files/track/Puigllancada_imprimir.pdf) | Bé |
 | Vulturó des del Prat d'Aguiló | OSM; [Reptes Muntanyencs](https://reptesmuntanyencs.cat/vulturo/) i [Engarrista](https://www.engarrista.com/node/554) hi passen des d'altres sortides | Bé, sense cap ressenya de la ruta sencera |
-| Pica d'Estats des de la Vallferrera | [Rutes Pirineus](https://www.rutespirineus.cat/images/pica-estats-desde-el-refugio-de-la-vall-ferrera/RUTAS-PIRINEOS-pica-estats-desde-el-refugio-de-la-vall-ferrera_ca.pdf) | Corregida abans (PR 630) |
+| Pica d'Estats des de la Vallferrera | [Rutes Pirineus](https://www.rutespirineus.cat/images/pica-estats-desde-el-refugio-de-la-vall-ferrera/RUTAS-PIRINEOS-pica-estats-desde-el-refugio-de-la-vall-ferrera_ca.pdf) | Corregida abans (PR 630) i, el 30 de desembre, la sortida |
 | Monteixo des del Pla de la Selva | [CE Badalona, amb esquís](https://cebadalona.cat/piulada/271/MONTEIXO) | Bé |
 | Certascan des de Graus | [CE Badalona, amb esquís](https://www.cebadalona.cat/piulada/1176/Certascan) | **Retocada**: travessava l'embassament de Graus |
 | Peguera des de Sant Maurici | [Rutes Pirineus](https://www.rutespirineus.cat/images/pico-de-peguera-y-pico-de-monestero/RUTAS-PIRINEOS-pico-de-peguera-y-pico-de-monestero_ca.pdf) | **Retocada**: el tram final segueix la grimpada de la via normal |
@@ -45,6 +45,31 @@ Triades perquè hi ha una guia o una ressenya d'hivern que en descriu el recorre
 
 El Tuc deth Rosari té dos colls a tocar al nord: s'ha fet servir el Coll del Rosari, on puja el camí d'OpenStreetMap; Topopyrénées
 parla del coll dels Estanys de Rosari, uns 290 m més al nord. A la Carabassa, la meitat de dalt no té camí: el traçat segueix el llom.
+
+## Estanys i embassaments (30 de desembre del 2026)
+
+Els traçats evitaven l'aigua amb un mapa mundial de 30 m (JRC Global Surface Water) que no veu bona part dels estanys petits ni la vora dels
+grans. Comparats amb la làmina d'aigua de l'ICGC (topogràfic 1:5.000; a França i Andorra, la d'OpenStreetMap), dotze en travessaven algun.
+S'han refet amb aquesta làmina (`scripts/aigua_rutes.py`, `dades/rutes/aigua.json`); les altres divuit rutes no han canviat.
+
+| Ruta | Metres per dins d'un llac, abans | Ara |
+|---|---|---|
+| Bassiero i Ratera (estany de Sant Maurici) | 659 i 603 | 0 |
+| Montardo per la Restanca | 390 | 103, per la corona de la presa |
+| Certascan des de Graus | 328 | 3 |
+| Comaloforno des de Cavallers | 302 | 21, per la corona de la presa |
+| Gran Tuc de Colomèrs | 151 | 0 |
+| Peguera des de Sant Maurici | 139 | 0 |
+| Puigpedrós des de Malniu | 51 | 0 |
+| Maubèrme des de Bagergue | 48 | 0 |
+| Coma del Forn | 45 | 3 |
+| Tuc deth Rosari | 30 | 0 |
+
+També canvien dues sortides. La Pica d'Estats sortia del Pla de Boet, i la guia de contrast ho fa de l'aparcament de la Molinassa
+(1.805 m), on s'arriba en cotxe segons la [FEEC](https://www.feec.cat/refugi/refugi-vallferrera/): ara hi comença (42,62379 N, 1,38392 E).
+El Comaloforno sortia de dalt de la presa de Cavallers i ara, de l'aparcament (42,58423 N, 0,85512 E).
+
+A l'hivern hi ha qui passa per sobre d'un estany glaçat. El traçat no ho fa: el web no sap com és el gel i no ho ha de suggerir.
 
 ## Porteig estimat
 

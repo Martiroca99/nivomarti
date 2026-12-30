@@ -6,7 +6,8 @@
   - si «dades/actual.json» no arribava, el mapa sortia sense neu i sense dir res, com si no n'hi hagués;
   - el perfil i la graella de setmanes no es podien llegir amb el teclat;
   - al mòbil, l'avís del bosc quedava plegat, i «A la muntanya» deia «sense neu» on la fitxa del refugi deia que no es veu;
-  - al paper, la graella de setmanes i les llegendes sortien en blanc.
+  - al paper, la graella de setmanes i les llegendes sortien en blanc;
+  - «laneuenxifres.cat/rutes/» i «/refugis/» acabaven a la pàgina d'error.
 El butlletí és inventat i la resta de fonts externes es tallen.
 
 python3 .github/scripts/prova_fitxes_tacte.py   (cal: pip install playwright && playwright install chromium)
@@ -162,6 +163,20 @@ def main():
         pg.wait_for_timeout(2500)
         ok('neu' in avis and pg.evaluate("!!document.querySelector('#ll-mapa .capa-neu')"), 'si la capa de neu no arriba, el mapa ho diu i es pot tornar a provar', avis)
         ctx.close()
+
+        # Una adreça retallada: GitHub Pages hi serveix 404.html, i d'allà a la llista
+        with open(os.path.join(ARREL, '404.html'), encoding='utf-8') as f:
+            pagina = f.read()
+        for tros, on in (('rutes/', 'muntanya.html#llocs-rutes'), ('es/refugis', 'es/muntanya.html#llocs-refugis'), ('en/cims/', 'en/muntanya.html#llocs-cims')):
+            ctx, pg = obre(br, base, 'com-funciona.html')
+            ctx.route(base + tros, lambda r: r.fulfill(status=404, content_type='text/html', body=pagina))
+            pg.goto(base + tros, wait_until='commit')
+            try:
+                pg.wait_for_url(base + on, timeout=15000)
+                ok(pg.locator('#' + on.split('#')[1]).count() == 1, '/%s porta a la llista' % tros)
+            except Exception:
+                ok(False, '/%s porta a la llista' % tros, pg.url)
+            ctx.close()
 
         # Un refugi dins del bosc: la mateixa frase a la fitxa i a «A la muntanya», i l'avís sense plegar
         with open(os.path.join(ARREL, 'dades', 'llocs.json'), encoding='utf-8') as f:

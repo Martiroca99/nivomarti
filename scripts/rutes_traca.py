@@ -22,11 +22,14 @@ R = os.path.join(ARREL, 'dades', 'relleu')
 # Un punt de pas pot dur un quart camp, que diu com es va d'allà al següent:
 #   'camins'  pels camins d'OpenStreetMap, el més curt (cap de grimpada difícil: SAC_FORA)
 #   'camins+' igual, però amb les grimpades: només on la via normal n'és una (Peguera, Comaloforno, Molières)
+#   'recta'   en línia recta: per on el mapa de camins no arriba i el relleu de 30 m no hi veu el pas (la corona de la presa de Cavallers)
 #   'nom'     no és cap punt del traçat, només s'anomena (un estany que la ruta voreja)
 # Un punt sense nom (None) només força el traçat i no surt a la fitxa.
 # Els de Certascan, Bassiero, Ratera i Vulturó fixen la variant contrastada: dues opcions costen gairebé igual i un canvi petit del relleu
 # (docs/relleu.md) en triava una altra, sense camí a sota o per una altra vall.
-# La sortida també pot dur-lo. Els trams que surten del relleu mai no travessen aigua permanent (estanys i embassaments).
+# La sortida també pot dur-lo. Els trams que surten del relleu voregen els estanys i els embassaments de dades/rutes/aigua.json
+# (scripts/aigua_rutes.py). On la ruta passa per la corona d'una presa, el mapa d'aigua hi arriba arran i és correcte: la Restanca i
+# Cavallers. .github/scripts/prova_rutes_refugis.py mira que cap traçat no torni a passar per dins d'un llac.
 # Rutes contrastades amb guies i ressenyes el desembre del 2026: docs/rutes-contrast.md.
 # Pica d'Estats: del Port de Sotllo NO es puja per la cresta. Es baixa uns metres al vessant francès, es flanqueja per
 # sota la cara nord fins al coll de Riufred (2.981 m) i d'allà al cim pel carener (guia de Rutes Pirineus i camins
