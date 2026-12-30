@@ -6,6 +6,10 @@
   3. «Neu de cap a peus» només amb el 95 % o més de la ruta nevada i sense trams pelats més amunt: sortia amb un 70 %.
   4. La posició entre temporades: al terç de baix es compta des de baix, i amb un 0 % igual que altres anys no es diu «la 4a amb més neu».
   5. Cap títol amb dos parèntesis seguits.
+  6. Si els núvols tapaven el cim, ho diuen el veredicte, la foto del mòbil i el peu del mapa: el 30-12-2026 el Pedraforca només ho
+     deia a l'ordinador, i al mòbil el mapa sense gens de blau semblava dir que no hi havia neu.
+  7. La fletxa d'un botó va enganxada a l'última paraula (espai dur): si no, al mòbil quedava sola en una altra línia.
+  8. «Com ho calculem» no explica gràfics que la pàgina no té (Lles i Aransa parlaven de «Neu per altitud»).
 
 python3 .github/scripts/prova_textos_llocs.py
 """
@@ -17,7 +21,7 @@ from pathlib import Path
 ARREL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ARREL / 'scripts'))
 from cims_osm import NOMS  # noqa: E402
-from llocs_pagines import NOM_CURT, RUTA_SENCERA, TR, classe, etiqueta_cim, frase_posicio, te_talls  # noqa: E402
+from llocs_pagines import NOM_CURT, RUTA_SENCERA, T, TR, classe, etiqueta_cim, frase_posicio, te_talls  # noqa: E402
 
 mal = []
 llegeix = lambda p: (ARREL / p).read_text(encoding='utf-8')
@@ -72,6 +76,7 @@ ok(rutes >= 60, 'només %d rutes llegides' % rutes)
 
 # 4 i 5
 frases()
+tapats = 0
 for d in ('cims', 'refugis', 'estacions', 'rutes'):
     for pre in ('', 'es/', 'en/'):
         for p in (ARREL / pre / d).glob('*.html'):
@@ -80,8 +85,21 @@ for d in ('cims', 'refugis', 'estacions', 'rutes'):
             ok('.capes.neu' not in s[:s.index('</head>')], '%s%s/%s: la capçalera demana la capa de neu abans d\'hora, com muntanya.html' % (pre, d, p.name))
             t = re.search(r'<title>(.*?)</title>', s).group(1)
             ok(') (' not in t, '%s%s/%s: «%s»' % (pre, d, p.name, t))
+            on = '%s%s/%s' % (pre, d, p.name)
+            soles = re.findall(r'class="v3d-obre"[^>]*>([^<]*) →<|class="ll-sortir">.*?</i>([^<]*) →<', s)
+            ok(d in ('rutes', 'refugis') or not soles, '%s: la fletxa es pot quedar sola en una línia: %s' % (on, soles[:2]))
+            com = s[s.index('<details class="fd-com">'):] if '<details class="fd-com">' in s else ''
+            alt = T[(pre or 'ca').strip('/')]['g_alt']
+            ok(alt not in com[:com.find('</details>')] or '<h3>%s</h3>' % alt in s, '%s: «Com ho calculem» explica «%s», que la pàgina no té' % (on, alt))
+            if d == 'cims':
+                nuvol = T[(pre or 'ca').strip('/')]['expl_tapat'].split('{0}')[0].strip()
+                if nuvol in s[s.index('<p class="m-explica">'):][:900]:
+                    tapats += 1
+                    foto, mapa = re.search(r'<p class="lh-expl">(.*?)</p>', s), s[s.index('id="ll-mapa"'):][:1500]
+                    ok(not foto or nuvol in foto.group(1), '%s: la foto del mòbil no diu que els núvols tapaven el cim' % on)
+                    ok(T[(pre or 'ca').strip('/')]['g_mapa_tapat'].split('{0}')[0].strip() in mapa, '%s: el peu del mapa no diu que els núvols tapaven el cim' % on)
 
 for x in mal:
     print('::error::' + x)
-print('%d etiquetes, %d rutes, %d problemes' % (etiquetes, rutes, len(mal)))
+print('%d etiquetes, %d rutes, %d fitxes de cim amb núvols, %d problemes' % (etiquetes, rutes, tapats, len(mal)))
 sys.exit(1 if mal else 0)
