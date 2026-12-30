@@ -86,7 +86,7 @@
     'Treu la corba {0}': ["Quita la curva {0}", "Remove the curve {0}"],
     'No s\'han pogut carregar: {0}. Torna-ho a provar.': ["No se han podido cargar: {0}. Vuelve a intentarlo.", "Could not be loaded: {0}. Please try again."],
     'Abans del 15 de novembre del 2021 falten els dies amb més de 60\u00a0cm: es van descartar en validar les dades i encara s\'han de recuperar.': ["Antes del 15 de noviembre de 2021 faltan los días con más de 60\u00a0cm: se descartaron al validar los datos y aún hay que recuperarlos.", "Before 15 November 2021, days with more than 60\u00a0cm are missing: they were discarded when the data were validated and still have to be recovered."],
-    'Alguns punts ({0}) són de dies amb més de la meitat de la zona tapada: allà el valor és sobretot estimat.': ["Algunos puntos ({0}) son de días con más de la mitad de la zona tapada: ahí el valor es sobre todo estimado.", "Some points ({0}) are from days with more than half of the zone hidden by cloud: there the value is mostly estimated."],
+    'Punts buits ({0}): dies amb més de la meitat de la zona tapada. El valor és sobretot estimat i no es compta com a màxim.': ["Puntos vacíos ({0}): días con más de la mitad de la zona tapada. El valor es sobre todo estimado y no se cuenta como máximo.", "Hollow points ({0}): days with more than half of the zone hidden by clouds. The value is mostly estimated and is not counted as the maximum."],
     'Cota a les obagues (N)': ["Cota en las umbrías (N)", "Snow line on shady slopes (N)"],
     'Cota a les solanes (S)': ["Cota en las solanas (S)", "Snow line on sunny slopes (S)"],
     "Respecte a l'habitual": ["Respecto a lo habitual", "Compared with usual"],
@@ -227,7 +227,7 @@
   function sumaDies(d, n) { var x = parseData(d); x.setDate(x.getDate() + n); return iso(x); }
   function colors() {
     var f = fosc();
-    return { pal: f ? PAL_F : PAL_C, text: f ? '#dfe7f2' : '#1d2330', suau: f ? '#9aabc2' : '#5b6475', gris: f ? '#9aabc2' : '#6b7280',
+    return { pal: f ? PAL_F : PAL_C, text: f ? '#dfe7f2' : '#1d2330', suau: f ? '#9aabc2' : '#5b6475', gris: f ? '#9aabc2' : '#6b7280', fons: f ? '#122036' : '#ffffff',
              reixa: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' };
   }
   function perZona(obj, z) {
@@ -737,7 +737,9 @@
         var serieD = v.est ? ambTalls(pts) : ambForats(pts);
         if (!v.est && teForats(serieD)) { nota.push(F('Línia de punts: més de 15 dies sense cap valor fiable.')); }
         ds.push({ label: etiquetaCurta(cb, corbes), data: serieD, borderColor: col, backgroundColor: col, yAxisID: eix ? 'y1' : 'y', spanGaps: !v.est, segment: { borderDash: FORAT },
-          pointRadius: v.punts ? 2.5 : 0, borderWidth: i === 0 ? 2.2 : 1.7, unitat: v.u, dec: v.dec, order: 1 });
+          // Buits, els punts que la frase de dalt no compta com a màxim (més de mitja zona tapada)
+          pointRadius: v.punts ? function (x) { return x.raw && x.raw.tapat ? 3 : 2.5; } : 0, pointBackgroundColor: function (x) { return x.raw && x.raw.tapat ? c.fons : col; }, pointBorderColor: col, pointBorderWidth: 1.4,
+          borderWidth: i === 0 ? 2.2 : 1.7, unitat: v.u, dec: v.dec, order: 1 });
         if (E.h && !E.dif && hab) {
           var clau = cb.v + cb.z + cb.o;
           if (!ds.some(function (d) { return d.clauHab === clau; })) {
@@ -769,7 +771,7 @@
       dibuixa('g-lab-s', { type: 'line', data: { datasets: ds }, options: o });
       var txt = [];
       if (ctx) { txt.push(F('MODIS i ERA5-Land són context climàtic: la xifra de referència del web és la de Sentinel-2.')); }
-      if (nTapats) { txt.push(F('Alguns punts ({0}) són de dies amb més de la meitat de la zona tapada: allà el valor és sobretot estimat.', nTapats)); }
+      if (nTapats) { txt.push(F('Punts buits ({0}): dies amb més de la meitat de la zona tapada. El valor és sobretot estimat i no es compta com a màxim.', nTapats)); }
       txt = txt.concat(nota.filter(function (x, i, a) { return a.indexOf(x) === i; }));
       $('s-nota').innerHTML = frases(txt) + (beta ? ' <span>' + F('Algunes dades són estimacions') + '</span> ' + BETA : '');
       var uniq = function (f) { return corbes.map(f).filter(function (x, i, a) { return a.indexOf(x) === i; }); };

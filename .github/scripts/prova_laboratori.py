@@ -177,6 +177,8 @@ def superficie(br, B):
             ok(sum(p['y'] is None for p in pts) == forats and sum(p['y'] is not None for p in pts) == len(t), '%s, %s: línia tallada als %d forats de més de 15 dies' % (z, nt(a), forats), [p for p in pts if p['y'] is None])
             ok(('Línia de punts' in e['nota']) == (forats > 0), '%s, %s: la nota explica la línia de punts només si n\'hi ha' % (z, nt(a)), e['nota'])
             ok(abs(num(e['frase'].split('màxim de')[-1]) - max(y for _, y in bons(z, a))) <= 0.51, '%s, %s: el màxim, sense els dies massa tapats' % (z, nt(a)), (e['frase'], max(y for _, y in bons(z, a))))
+            nb, buits = len(t) - len(bons(z, a)), lab.p.evaluate("() => { const c = Chart.getChart('g-lab-s'); return c.getDatasetMeta(0).data.filter((x, i) => c.data.datasets[0].data[i].y != null && x.options.backgroundColor !== c.data.datasets[0].borderColor).length; }")
+            ok(buits == nb and ('Punts buits (%d)' % nb in e['nota']) == (nb > 0), '%s, %s: els %d dies massa tapats, amb el punt buit i explicats' % (z, nt(a), nb), (buits, e['nota']))
         # «Temporada a temporada»: totes les zones i temporades
         mal_mitjana, mal_max, n = [], [], 0
         for k, z in enumerate(ZONES):
