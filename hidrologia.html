@@ -33,6 +33,34 @@
   <link rel="stylesheet" href="estil.min.css?v=ef194e70">
   <link rel="stylesheet" href="dades.css?v=38">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <script>(function () {
+    // Les dades de la xifra de dalt es demanen ja, mentre es baixen els scripts (dades-web.js i hidrologia.js les recullen)
+    var pre = {};
+    function demana(f, cau) { return pre[f] = fetch(f, { cache: cau, priority: 'low' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); }); }
+    function passat(t) { return demana(JSON.parse(t).passat, 'force-cache'); }
+    if (!window.fetch) { return; }
+    window.dadesPrecarregades = function (f) { var p = pre[f]; delete pre[f]; return p ? p.then(JSON.parse) : null; };
+    ['resum', 'serie'].forEach(function (n) { demana('dades/web/' + n + '_ara.json', 'no-cache').then(passat).catch(function () {}); });
+    ['dades/swe_alta.json', 'dades/actual.json'].forEach(function (f) { demana(f, 'default').catch(function () {}); });
+  })();</script>
+  <style>
+    /* Mòbil: «Compara», una rodona com «?»; amb la paraula, el títol del gràfic feia quatre línies */
+    @media (max-width: 700px) {
+      .cap-grafic > .cap-titol:has(~ .boto-lab) { flex: 1 1 0; }
+      .cap-grafic > .boto-lab { flex: none; width: 38px; height: 38px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
+      .cap-grafic > .boto-lab::before { font-size: 1rem; }
+    }
+    /* La neu, del mateix lila que l'estimació a tots els gràfics (els embassaments, en verd) */
+    #w-comp { --alta: #7c3aed; }
+    :root[data-tema="fosc"] #w-comp { --alta: #b69cff; }
+    @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #w-comp { --alta: #b69cff; } }
+    #w-comp .m-comp-neu .m-barra i { background: var(--alta); }
+    #w-comp .m-comp-neu2 .m-barra i { background: color-mix(in srgb, var(--alta) 45%, transparent); }
+    #h-zoom:not([aria-pressed="true"]) { color: color-mix(in srgb, var(--neu-text) 75%, var(--text)); }   /* sobre la barra blavosa, el blau sol feia 3,6:1 */
+    #metode .fonts-taula td:nth-child(4) { white-space: nowrap; }
+    @media (min-width: 701px) and (max-width: 1100px) { .tria-clima { gap: 8px 10px; } .tria-clima #h-zona { max-width: 222px; } .tria-clima #h-unitat { max-width: 160px; } }
+    @media (min-width: 701px) and (max-width: 900px) { #balanc .estat { grid-template-columns: 1fr 1fr; } #c-taula td.ajusta { min-width: 0; } #c-taula :is(th, td) { padding-inline: 6px; } }
+  </style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/hidrologia.html", "name": "Hidrologia nival", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/hidrologia.html#molla"}, "description": "Hidrologia nival del Pirineu català: equivalent en aigua de la neu (SWE) en hm³, anomalia respecte als hiverns des del 2000, balanç d'acumulació i fusió, volum per conques i comparació amb els embassaments.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Hidrologia nival", "item": "https://laneuenxifres.cat/hidrologia.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/hidrologia.html">
@@ -590,13 +618,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="reserva" data-xifres>
   <h2>Quanta aigua hi ha a la neu ara</h2>
-  <div class="avis" data-avis-dada hidden></div>
   <div class="avis" id="h-avis" hidden></div>
   <div class="resposta espera" id="h-resposta" aria-live="polite">
     <p class="resposta-cap" id="r-zona"></p>
     <p class="resposta-text" id="r-quant">Carregant…</p>
     <p class="resposta-peu" id="k-alta-d"></p>
   </div>
+  <div class="avis" data-avis-dada hidden></div>
   <div class="estat">
     <div class="xifra"><span class="etiqueta" id="k-anom-et">Neu comparada amb l'habitual per a aquesta data</span><span class="valor" id="k-anom">–</span><span class="detall" id="k-anom-d"></span></div>
     <div class="xifra"><span class="etiqueta">Embassaments de capçalera (Ter i Llobregat)</span><span class="valor" id="k-emb">–</span><span class="detall" id="k-emb-d"></span></div>
@@ -605,7 +633,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <summary>Com llegir aquesta pàgina</summary>
     <ul>
       <li><b>Aigua de la neu (<abbr title="Snow Water Equivalent">SWE</abbr>).</b> L'aigua que sortiria si es fongués tota la neu de cop. Es dona en hm³ (1 hm³ = mil milions de litres) o en mm de làmina d'aigua (1 mm = 1 litre per m²).</li>
-      <li><b>Dues preguntes, dues fonts.</b> <i>Hi ha molta o poca neu?</i> La superfície nevada del satèl·lit Sentinel-2, comparada amb la mitjana de les altres temporades a la mateixa data: és la mateixa xifra que a la portada, i el mapa d'on surt s'ha comprovat amb les estacions de neu. A quatre zones de l'est pot ser d'un dia més nou que la de tot el Pirineu català (<a href="com-funciona.html#est">per què</a>). <i>Quanta aigua guarda?</i> La <span class="t-lila">millor estimació</span>: on hi ha neu ho diu Sentinel-2 i quin gruix té, les estacions automàtiques del Meteocat. És setmanal i comença el 2021. El model <span class="t-blau">ERA5-Land</span> (des del 2000) queda més avall, només com a context.</li>
+      <li><b>Dues preguntes, dues fonts.</b> <i>Hi ha molta o poca neu?</i> La superfície nevada del satèl·lit Sentinel-2, comparada amb la mitjana de les altres temporades a la mateixa data: és la mateixa xifra que a la portada, i el mapa d'on surt s'ha comprovat amb les estacions de neu. A quatre zones de l'est pot ser d'un dia més nou que la de tot el Pirineu català (<a href="com-funciona.html#est">per què</a>). <i>Quanta aigua guarda?</i> La <span class="t-lila">millor estimació</span>: on hi ha neu ho diu Sentinel-2 i quin gruix té, les estacions automàtiques del Meteocat. És setmanal (els set dies fins a la data que surt) i comença el 2021. El model <span class="t-blau">ERA5-Land</span> (des del 2000) queda més avall, només com a context.</li>
       <li><b>Quina precisió té l'aigua.</b> Poca: és una estimació BETA. El gruix surt d'una dotzena d'estacions en llocs plans i s'aplica a tot el territori. Comparat amb els parts de neu de la Confederació Hidrogràfica de l'Ebre (programa ERHIN), segueix bé com puja i baixa la neu, però el volum no coincideix (<a href="validacio.html#productes">comparació</a>). Per això en donem només l'ordre de magnitud. Serveix per veure com evoluciona la temporada, no per fer un balanç hídric.</li>
       <li><b>Què no hi surt.</b> Aquesta pàgina només és del Pirineu català: a Andorra, a l'Aragó i a les altres regions donem la superfície nevada, però no l'aigua. I el gruix que fa servir no és el del mapa <a href="index.html#gruix">Gruix de neu</a> de la portada, que és un càlcul més nou: l'hem provat per calcular aigua en quatre sensors i no hem pogut demostrar que sigui millor.</li>
     </ul>
@@ -637,16 +665,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic clau-grafic">Xifres del model ERA5-Land: serveixen per veure el ritme de la temporada, no el volum. La millor estimació del volum és la de dalt de tot.</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">El que queda és la diferència entre la neu caiguda i la fosa. Així es veu, per exemple, si ha nevat molt i s'ha fos de seguida.</p></details>
   <div class="estat">
-    <div class="xifra"><span class="etiqueta">Neu caiguda (en aigua)</span><span class="valor" id="b-acu">–</span><span class="detall" id="b-acu-d"></span></div>
+    <div class="xifra"><span class="etiqueta">Neu caiguda, segons el model</span><span class="valor" id="b-acu">–</span><span class="detall" id="b-acu-d"></span></div>
     <div class="xifra"><span class="etiqueta">Ja fosa</span><span class="valor" id="b-abl">–</span><span class="detall" id="b-abl-d"></span></div>
-    <div class="xifra"><span class="etiqueta">Encara a la neu</span><span class="valor" id="b-emm">–</span><span class="detall" id="b-emm-d"></span></div>
+    <div class="xifra"><span class="etiqueta">Encara a la neu, segons el model</span><span class="valor" id="b-emm">–</span><span class="detall" id="b-emm-d"></span></div>
     <div class="xifra"><span class="etiqueta">Ritme de fusió (7 dies fins a l'última dada)</span><span class="valor" id="b-taxa">–</span><span class="detall" id="b-taxa-d"></span></div>
   </div>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-balanc">Neu caiguda, fosa i que queda</h3><div class="ajuda" id="aj-balanc" hidden><p><b>Què mostra.</b> Des de l'1 d'octubre, quanta neu ha caigut, quanta s'ha fos i quanta en queda, tot en aigua.</p><p><b>Com llegir-lo.</b> La neu caiguda (blau) i la fosa (taronja) només poden pujar. La diferència entre totes dues és, aproximadament, la neu que queda (en verd). Quan la línia taronja s'enfila de pressa, és època de desglaç.</p><p><b>Compte.</b> Són dades del model ERA5-Land. El balanç no quadra del tot: la sublimació i la pluja sobre la neu no hi surten.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-fusio">Més al glossari →</a></p></div></div>
       <p class="ind-titular" id="f-balanc"></p>
       <div class="lloc lloc-alt"><canvas id="g-balanc"></canvas></div>
-      <p class="nota-grafic">Totals acumulats des de l'1 d'octubre. La neu fosa és, aproximadament, l'aigua que la neu ja ha cedit als rius i al sòl.</p><p class="g-fonts" data-fonts="era5"><a href="com-funciona.html#dades">Fonts</a>: conté informació modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
+      <p class="g-fonts" data-fonts="era5"><a href="com-funciona.html#dades">Fonts</a>: conté informació modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
 </section>
 
@@ -655,7 +683,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">L'aigua guardada a la neu de cada zona del Pirineu català (per sobre de 1.000 m) i el riu que en recull la fusió.</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">La Val d'Aran drena cap a la Garona (vessant atlàntic); les Nogueres i el Segre cap a l'Ebre; el Ter i el Llobregat són conques internes de Catalunya.</p></details>
   <div class="grafics">
-    <div class="grafic"><h3>Cada zona comparada amb l'habitual (model ERA5-Land)</h3>
+    <div class="grafic"><h3>Cada zona comparada amb la mitjana (model ERA5-Land)</h3>
       <p class="ind-titular" id="f-mapa"></p>
       <div class="m-mapa-lloc" id="c-mapa"></div>
       <div class="bpa-escala" id="c-escala"></div><p class="nota-grafic" id="n-mapa"></p><p class="g-fonts" data-fonts="era5"><a href="com-funciona.html#dades">Fonts</a>: conté informació modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
@@ -665,7 +693,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <details class="plec plec-mobil" id="c-taula-plec"><summary>Totes les xifres, zona per zona</summary>
   <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
-    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estacions del Meteocat">Volum (millor estimació)</th><th class="n" title="Respecte a la mitjana del mateix dia des del 2000 (model ERA5-Land)">Model vs. habitual</th><th class="n" title="Model ERA5-Land">Aigua (model)</th><th class="n" title="Model ERA5-Land">Volum (model)</th><th class="n" id="c-th-max">Màxim temporada passada</th><th class="n">Àrea &gt; 1.000 m</th><th>Riu principal (vessant)</th></tr></thead>
+    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estacions del Meteocat">Volum (millor estimació)</th><th class="n" title="Respecte a la mitjana del mateix dia des del 2000 (model ERA5-Land)">Model vs. mitjana</th><th class="n" title="Model ERA5-Land">Aigua (model)</th><th class="n" title="Model ERA5-Land">Volum (model)</th><th class="n" id="c-th-max">Màxim temporada passada</th><th class="n">Àrea &gt; 1.000 m</th><th>Riu principal (vessant)</th></tr></thead>
     <tbody></tbody></table></div>
   </details>
   <script>(function(){var d=document.getElementById('c-taula-plec'),m=window.matchMedia('(min-width:701px)');function f(){if(m.matches){d.open=true;}}f();if(m.addEventListener){m.addEventListener('change',f);}})();</script>
@@ -673,9 +701,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-franges">On és l'aigua: volum per franja de cota</span> <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3></div>
       <p class="ind-titular" id="f-franges"></p>
       <div class="lloc"><canvas id="g-franges"></canvas></div>
-      <p class="nota-grafic" id="n-franges"></p><p class="g-fonts" data-fonts="s2 xema"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
+      <p class="nota-grafic" id="n-franges"></p><p class="g-fonts" data-fonts="s2 xema era5"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · conté informació modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
-  <p class="peu">Toca una fila o una zona del mapa per veure-la a la resta de la pàgina. Assignació a conques aproximada: algunes zones (Prepirineu, Ribagorçana – Vall Fosca) drenen cap a més d'una.</p>
+  <p class="peu">Toca una fila o una zona del mapa per veure-la a la resta de la pàgina. Assignació a conques aproximada: l'Aran i la Franja Nord drenen a la Garona i a l'Ebre, i el Prepirineu, a l'Ebre i a les conques internes.</p>
 </section>
 
 <section class="dades revela" id="historic" data-xifres>
@@ -692,12 +720,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="nota-grafic">Cada barra va del dia en què la neu guardava més aigua fins al primer dia en què en queda menys del 10 % d'aquell màxim, segons el model. No vol dir que ja no hi hagi neu: després pot tornar a nevar. Com més avall, més tard s'ha fos.</p><p class="g-fonts" data-fonts="era5"><a href="com-funciona.html#dades">Fonts</a>: conté informació modificada del Copernicus Climate Change Service 2000–<span class="cr-any">2026</span> (ERA5-Land)</p></div>
   </div>
   <div class="records" id="h-records"></div>
-  <p class="peu">Rècords segons el model ERA5-Land. La data de fusió és el primer dia, després del màxim, en què l'aigua baixa del 10 % del màxim. Algun hivern, com el 2024-25, hi pot sortir massa baix: ho expliquem a <a href="#metode">Com es calcula</a>.</p>
+  <p class="peu">Rècords segons el model ERA5-Land. Algun hivern, com el 2024-25, hi pot sortir massa baix: ho expliquem a <a href="#metode">Com es calcula</a>.</p>
 </section>
 
 <section class="dades revela" id="embassaments">
   <h2>Neu i embassaments</h2>
-  <p class="intro-clima">La neu actua com un embassament natural que regula el règim dels rius: reté la precipitació hivernal i l'allibera a la primavera. Aquí es compara la reserva nival de tot el Pirineu català amb els embassaments. És una comparació de volums: la neu de cada zona només va als embassaments del seu riu, i la que drena cap a la Garona no n'omple cap d'aquests.</p>
+  <p class="intro-clima">La neu reté l'aigua de l'hivern i la deixa anar a la primavera, com un embassament. Aquí només es comparen volums: la neu de cada zona va als embassaments del seu riu, i la que drena cap a la Garona no n'omple cap d'aquests.</p>
   <div class="grafics">
     <div class="grafic ample"><h3>Aigua a la neu (hm³) i embassaments de capçalera (% ple), últims 15 mesos</h3>
       <p class="ind-titular" id="f-graf"></p>
@@ -736,7 +764,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p><b>Limitacions.</b> Amb cel·les de 9 km el relleu queda molt suavitzat: les carenes i les cotes altes, on hi ha més neu, pesen poc, i ERA5-Land tendeix a subestimar el SWE absolut al Pirineu. Els valors s'han de llegir sobretot com un índex relatiu (comparació entre anys i zones) més que com un volum exacte. La fusió no equival directament a cabal: part s'infiltra, s'evapora o arriba als rius setmanes després.</p>
     <p id="m-alta-p" hidden><b>Millor estimació (alta resolució).</b> Amb cel·les de 9 km, ERA5-Land dona a les estacions de la XEMA un <span id="m-era5-biaix">65</span> % menys de gruix de neu del que s'hi mesura. Per això també es calcula el volum a 50 m de resolució. On hi ha neu ho diu la màscara de Sentinel-2 del web: l'última observació clara de cada píxel dels 7 dies anteriors (els píxels tapats per núvols prenen la fracció nevada de la mateixa zona, franja de cota i orientació). El gruix surt de les estacions automàtiques de la XEMA: és la mitjana de les estacions de més de 2.100 m amb neu. Per sota de 1.900 m es redueix al factor que s'observa a les estacions baixes (≈ 0,2), i entre 1.900 i 2.200 m varia linealment. Es descarten les lectures de més de 4 m, que corresponen a sensors encallats, i els salts de gruix que no justifica la precipitació (ERA5-Land al punt de l'estació). La densitat segueix el model de neu alpina de Sturm et al. (2010), segons el gruix i la data. Es calcula un cop per setmana des de la temporada 2021-22: d'abans només se'n poden refer algunes setmanes, que són a les dades per descarregar. En falten moltes, sovint les de més neu, i per això no serveixen per calcular màxims ni mitjanes de temporada. La banda d'incertesa (80 %) surt de la validació creuada i inclou un ±15 % per la densitat, que les estacions no mesuren. Les estacions són en llocs plans entre 1.000 i 2.550 m: les carenes escombrades pel vent, les acumulacions i les cotes més altes no hi estan representades. També es va provar de corregir ERA5-Land amb la cota, però en validació no millorava la mitjana de les estacions.</p>
     <p id="m-alta-v" hidden></p>
-    <p><b>Embassaments.</b> Volum diari dels embassaments de les conques internes (<a href="https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr" target="_blank" rel="noopener">ACA, dades obertes</a>). Les capacitats dels d'aquestes conques surten de les mateixes dades (volum dividit pel % ple); les dels de la conca de l'Ebre, de la CHE.</p>
+    <p><b>Embassaments.</b> Volum diari dels embassaments de les conques internes (<a href="https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr" target="_blank" rel="noopener">ACA, dades obertes</a>). Les capacitats dels d'aquestes conques surten de les mateixes dades (volum dividit pel % ple); les dels de la conca de l'Ebre, de la taula d'<a href="https://www.idescat.cat/indicadors/?id=aec&amp;n=15190" target="_blank" rel="noopener">Idescat</a>, amb dades de la CHE.</p>
   </div>
   </details>
   <p class="peu">Més detalls de com es calcula tot a <a href="com-funciona.html">Com funciona</a>, la comparació amb les estacions a <a href="validacio.html">Validació</a> i la tendència a llarg termini a <a href="clima.html#aigua">Clima i tendències</a>.</p>
@@ -749,13 +777,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=226"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=229"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=18" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=5" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="hidrologia.js?v=63" defer></script>
+<script src="hidrologia.js?v=64" defer></script>
 </body>
 </html>

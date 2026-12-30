@@ -167,6 +167,14 @@ jobs:
       # El mapa 3D: relleu correcte a la vora de les dades i cap tessel·la calculada per res
       - name: Relleu i cua del mapa 3D
         run: node .github/scripts/prova_neu3d.js
+      - name: Relleu fi, neu, noms i cercador del mapa 3D
+        run: node .github/scripts/prova_neu3d_fi.js
+      # La neu que es veu ha de ser la del dia i la llum que diu el rètol, i el que no es pot baixar s'ha de dir i tornar a demanar
+      - name: Dia, llum i talls de connexió del mapa 3D
+        run: |
+          node .github/scripts/prova_neu3d_adreca.js
+          node .github/scripts/prova_neu3d_faltes.js
+          node .github/scripts/prova_sw_relleu.js
       # Només dies amb una imatge clara de veritat, i un vol que no toca a terra ni fa ballar la càmera
       - name: Mapa 3D en moviment (dies i càmera)
         run: node .github/scripts/prova_neu3d_moviment.mjs
