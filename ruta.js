@@ -599,19 +599,22 @@
   }
   // L'adreça porta la ruta clàssica (#classica=ID) des que es demana, com la dibuixada (#traca=…, ruta-traca.js): es pot compartir i
   // recarregar, també si no s'ha pogut baixar. Sense cap de les dues, que no hi quedi la d'abans
-  var escrites = {};
   function posaHash(id) {
     if (!history.replaceState || (!id && !/^#(traca|classica)=/.test(location.hash))) { return; }
-    history.replaceState(history.state, '', location.pathname + location.search + (id ? '#classica=' + id : '#ruta'));
-    escrites[location.hash] = true;
+    history.replaceState(marca(), '', location.pathname + location.search + (id ? '#classica=' + id : '#ruta'));
   }
-  // Un enllaç a una altra ruta enganxat a la mateixa pestanya: les rutes es llegeixen en carregar la pàgina. Si l'adreça ja era d'aquesta
-  // visita (en tancar el mapa gran o un full es torna a l'entrada d'abans), no es recarrega: es perdria la ruta que s'acaba de fer
+  // Marca de l'historial: aquesta adreça ja l'ha tinguda la pàgina, i en quina càrrega (ruta-traca.js hi posa la mateixa)
+  function marca() { return Object.assign({}, history.state, { ruta: performance.timeOrigin }); }
+  function marcaEntrada() { if (history.replaceState && /^#(traca|classica)=./.test(location.hash)) { history.replaceState(marca(), ''); } }
+  // Un enllaç a una altra ruta enganxat a la mateixa pestanya (una entrada sense estat): les rutes es llegeixen en carregar la pàgina.
+  // Si es torna a una adreça que la pàgina ja havia tingut (en tancar el mapa gran o un full, o amb «enrere»), no es recarrega: es
+  // perdria la ruta que s'acaba de fer. D'abans de recarregar la pàgina, només si no hi ha cap fitxer ni dibuix per perdre
   window.addEventListener('hashchange', function () {
     var h = location.hash, id = (h.match(ES_CLASSICA) || [])[1], T = window.RutaTraca, dib = T && (dibuix.actiu || deDibuix) ? T.estat().hash : '';
     if (!id && !/^#traca=./.test(h) || id && id === classica || !id && h === dib) { return; }
-    if (h !== HASH0 && !escrites[h] && !(T && T.escrita(h))) { location.reload(); return; }
-    history.replaceState(history.state, '', location.pathname + location.search + (classica ? '#classica=' + classica : dib || '#ruta'));
+    var E = history.state, abans = E && E.ruta && E.ruta !== performance.timeOrigin;
+    if (!E || abans && (classica || !(ruta || dibuix.actiu))) { location.reload(); return; }
+    history.replaceState(marca(), '', location.pathname + location.search + (classica ? '#classica=' + classica : dib || '#ruta'));
   });
   // origen: 'dibuix', l'ID d'una ruta clàssica o res (un fitxer, l'exemple)
   function processa(nom, punts, activitat, avisos, recta, origen) {
@@ -958,6 +961,7 @@
   // es fa quan ho són; si no s'han pogut carregar, es tornen a demanar. Només compta l'última cosa demanada
   var llest = false, engegada = null, pendent = null;
   var ES_CLASSICA = /^#classica=([a-z0-9-]{1,60})$/, HASH0 = location.hash, CLASSICA = (HASH0.match(ES_CLASSICA) || [])[1];   // es llegeix ara: muntanya.js pot canviar el hash
+  marcaEntrada(); window.addEventListener('pageshow', function () { setTimeout(marcaEntrada); });   // comu.js hi pot treure l'estat
   function quanLlest(fn) {
     if (llest) { fn(); return; }
     pendent = fn;
@@ -984,7 +988,7 @@
       // dibuixada, un lloc), mana ella i no el ?gpx= que hi ha quedat
       var gpxId = CLASSICA || /^(#ruta)?$/.test(HASH0) && (location.search.match(/[?&]gpx=([a-z0-9-]{1,60})(?:&|$)/) || [])[1];
       if (gpxId) {
-        var valida = nova(false, gpxId);
+        var valida = nova(true, gpxId);   // la tria la pàgina: el que s'hagi començat a omplir (sortida, GPS) continua
         if (CLASSICA) { $('ruta').scrollIntoView({ block: 'start' }); }
         fetch('dades/rutes/gpx/' + gpxId + '.gpx').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
           .then(function (t) { var g = llegeixGpx(t); if (g.punts.length < 2) { throw new Error('buida'); } if (valida()) { processa(g.nom, g.punts, undefined, null, 0, gpxId); } })

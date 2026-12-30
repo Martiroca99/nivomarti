@@ -86,7 +86,7 @@
   // S.p: punts de control [[lat, lon]]; S.m: mode de cada tram ('cami' | 'recte'), un menys que punts; S.a: activitat
   var S = { p: [], m: [], a: 'esqui' }, modeNou = 'cami';
   var desfer = [], refer = [];
-  var mapa = null, O = {}, actiu = false, delLink = false, escrites = {}, grup = null, UI = null, TIRA = null, sel = -1, menu = null, tMenu = 0, carregat = false;
+  var mapa = null, O = {}, actiu = false, delLink = false, grup = null, UI = null, TIRA = null, sel = -1, menu = null, tMenu = 0, carregat = false;
   var marcadors = [], trams = [], arrossega = null;
   var cache = {}, nCache = 0, demanat = {}, perId = {}, seqId = 0, worker = null, workerMort = false, avisos = [];
   var tArr = 0, desn = { puja: null, baixa: null, clau: '' }, tDesn = 0, nDesn = 0, rafPendent = 0, analitzaQuanAcabi = false, nomRuta = null;
@@ -116,7 +116,7 @@
     if (O.hash === false || !history.replaceState) { return; }
     // Mentre es dibuixa, la ruta mana sobre el hash (p. ex. el del lloc que hi posa muntanya.js, que ja es desa a part)
     var ara = location.hash;
-    if (h && ara !== h) { history.replaceState(history.state, '', location.pathname + location.search + h); escrites[location.hash] = true; }
+    if (h && ara !== h) { history.replaceState(Object.assign({}, history.state, { ruta: performance.timeOrigin }), '', location.pathname + location.search + h); }   // la marca: vegeu ruta.js
     else if (!h && /^#traca=/.test(ara)) { history.replaceState(history.state, '', location.pathname + location.search + '#ruta'); }
   }
   function llegeixDesat() {
@@ -659,7 +659,6 @@
     actiu: function () { return actiu; },
     // Hi ha una ruta a l'enllaç amb què s'ha obert la pàgina (#traca=…)
     enllac: function () { return !!llegeixHash(HASH_INICIAL); },
-    escrita: function (h) { return !!escrites[h]; },   // l'adreça l'ha posada el dibuix, en aquesta visita
     geometria: function () { return geometria().map(function (q) { return { lat: q[0], lon: q[1] }; }); },
     punts: function () { return S.p.map(function (q) { return { lat: q[0], lon: q[1] }; }); },
     estat: function () { return { punts: S.p.length, pendents: pendents(), dist: distancia(), desnivell: desn.puja, modes: S.m.slice(), activitat: S.a, desfer: desfer.length, refer: refer.length, hash: textHash(S) }; },

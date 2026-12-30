@@ -451,7 +451,7 @@
       return;
     }
     if (!navigator.geolocation) { $('s-gps').textContent = 'Aquest dispositiu no té GPS.'; return; }
-    V.negat = false;
+    V.negat = false; estatMode();
     b.textContent = '📍 Deixa de seguir-me'; b.setAttribute('aria-pressed', 'true');
     $('s-gps').textContent = 'Buscant el senyal del GPS…';
     var primer = true;

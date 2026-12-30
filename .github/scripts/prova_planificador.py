@@ -576,6 +576,86 @@ def reoberts(p, base, cap):
     pg.wait_for_timeout(500)
     if pg.evaluate("() => !document.querySelector('#ruta-res').hidden") or 'classica' in adreca():
         cap('en esborrar el text del destí, la ruta no marxa')
+    # «Comença on soc» tocat mentre la ruta de l'enllaç encara es carrega
+    aturat = []
+    pg.context.route('**/dades/relleu/index.json*', lambda r: aturat.append(r))
+    nou('muntanya.html?gpx=puigmal-nuria#ruta')
+    pg.locator('.rd-gps').click()
+    fins(pg, lambda: aturat)
+    pg.context.unroute('**/dades/relleu/index.json*')
+    for r in aturat:
+        r.continue_()
+    nom_ruta(pg, 'Puigmal', cap, 'ruta de l\'enllaç amb el GPS demanat')
+    pg.evaluate('() => window.__fix()')
+    try:
+        pg.wait_for_function("() => document.querySelector('#ruta-desti [data-camp=inici] input').value === 'On soc'", timeout=8000)
+    except Exception:
+        cap('«Comença on soc», tocat mentre es carrega la ruta de l\'enllaç, es perd sense dir res')
+    # Un fitxer pujat no marxa en esborrar el que s'ha escrit al cercador. La ruta que n'ha sortit, sí, encara que el text ja s'hagi retocat
+    exemple = os.path.join(ARREL, 'dades', 'relleu', 'exemple-nuria-puigmal.gpx')
+    cos = re.sub(r'<name>[^<]*</name>', '<name>La meva</name>', open(exemple, encoding='utf-8').read())
+    puja = lambda: pg.locator('#ruta-fitxer').set_input_files({'name': 'meva.gpx', 'mimeType': 'application/gpx+xml', 'buffer': cos.encode()})
+    destiC, surtida = pg.locator('#ruta-desti [data-camp=desti] input'), lambda: pg.evaluate("() => !document.querySelector('#ruta-res').hidden && document.querySelector('#ruta-nom').textContent")
+    nou('muntanya.html#ruta')
+    puja()
+    nom_ruta(pg, 'La meva', cap, 'fitxer pujat')
+    for com in ('Escape', 'la creu'):
+        destiC.fill('Mont')
+        pg.wait_for_selector('#ruta-desti [data-camp=desti] [role=option]')
+        if com == 'Escape':
+            destiC.press('Escape')
+            destiC.press('Escape')
+        else:
+            pg.locator('#ruta-desti [data-camp=desti] .rd-esborra').click()
+        pg.wait_for_timeout(400)
+        if surtida() != 'La meva' or destiC.input_value():
+            cap('amb %s al cercador marxa el fitxer pujat, o el text no s\'esborra: %s' % (com, surtida()))
+    destiC.fill('Montardo')
+    pg.locator('#ruta-desti [data-camp=desti] [role=option]').first.click()
+    pg.locator('.rd-prop.rd-op-classica').first.click()
+    nom_ruta(pg, 'Montardo', cap, 'ruta del cercador')
+    destiC.fill('Monta')
+    pg.locator('#ruta-desti [data-camp=desti] .rd-esborra').click()
+    pg.wait_for_timeout(400)
+    if surtida():
+        cap('en retocar el destí i esborrar-lo amb la creu, la ruta del cercador no marxa')
+    # Pàgina recarregada a mitja visita (o pestanya que el mòbil havia descartat) i «enrere»: no es perd ni el fitxer ni el dibuix
+    nou('muntanya.html#classica=montardo-restanca')
+    nom_ruta(pg, 'Montardo', cap, 'abans de recarregar')
+    pg.evaluate("() => { location.hash = '#avui'; }")
+    pg.reload()
+    pg.wait_for_function('() => window.planificaFins', timeout=30000)
+    puja()
+    nom_ruta(pg, 'La meva', cap, 'fitxer pujat després de recarregar')
+    pg.evaluate('() => { window.VIU = 1; history.back(); }')
+    pg.wait_for_timeout(1500)
+    if not pg.evaluate('() => window.VIU') or surtida() != 'La meva':
+        cap('després de recarregar la pàgina, «enrere» fa perdre el fitxer pujat')
+    # Una ruta que ja s'havia vist, enganxada un altre cop: s'obre
+    nou('muntanya.html#classica=montardo-restanca')
+    nom_ruta(pg, 'Montardo', cap, 'enllaç')
+    destiC.fill('Puigmal')
+    pg.locator('#ruta-desti [data-camp=desti] [role=option]').first.click()
+    pg.locator('.rd-prop.rd-op-classica').first.click()
+    nom_ruta(pg, 'Puigmal', cap, 'ruta triada damunt de la de l\'enllaç')
+    pg.evaluate("() => { location.hash = '#classica=montardo-restanca'; }")
+    nom_ruta(pg, 'Montardo', cap, 'enllaç enganxat per segona vegada a la mateixa visita')
+    posa = "(p) => RutaTraca.posa(p.map((q) => ({ lat: q[0], lon: q[1] })), { mode: 'recte' })"
+    punts = [[42.36, 2.15], [42.37, 2.14], [42.375, 2.13], [42.3833, 2.1168]]
+    nou('muntanya.html#ruta')
+    pg.wait_for_function('() => window.planificaFins', timeout=30000)
+    pg.locator('#ruta-dibuixa').click()
+    pg.wait_for_selector('#ruta-mapa.rt-dibuixant', timeout=30000)
+    pg.evaluate(posa, punts[:2])
+    pg.evaluate("() => { location.hash = '#avui'; }")
+    pg.evaluate(posa, punts)
+    seu = pg.evaluate('() => RutaTraca.estat().hash')
+    pg.reload()
+    nom_ruta(pg, 'Ruta dibuixada', cap, 'dibuix després de recarregar')
+    pg.evaluate('() => { window.VIU = 1; history.back(); }')
+    pg.wait_for_timeout(1500)
+    if not pg.evaluate('() => window.VIU') or pg.evaluate('() => [RutaTraca.estat().hash, location.hash]') != [seu, seu]:
+        cap('després de recarregar la pàgina, «enrere» torna a un dibuix més vell')
     b.close()
     # Mòbil: es retoca el dibuix amb el mapa gran i es tanca. L'adreça torna a la d'abans i no s'ha de recarregar la pàgina
     b, pg = obre(p, base, 390, 844, cap)
@@ -708,7 +788,7 @@ def butlleti(p, base, cap):
 
 GPS = """() => { const ws = {}; let n = 0; window.__ult = null;
   Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { clearWatch(i) { delete ws[i]; }, getCurrentPosition(ok, ko) { __ult ? ok(__ult) : ko({ code: 3 }); },
-    watchPosition(ok, ko) { ws[++n] = ok; window.__perd = () => ko({ code: 2 }); if (__ult) { setTimeout(() => ok(__ult), 0); } return n; } } });
+    watchPosition(ok, ko) { ws[++n] = ok; window.__perd = () => ko({ code: 2 }); window.__nega = () => ko({ code: 1 }); if (__ult) { setTimeout(() => ok(__ult), 0); } return n; } } });
   window.__gps = (lat, lon, acc, alt) => { __ult = { coords: { latitude: lat, longitude: lon, accuracy: acc, altitude: alt, altitudeAccuracy: null, heading: null, speed: null }, timestamp: Date.now() }; Object.values(ws).forEach((ok) => ok(__ult)); }; }"""
 
 
@@ -795,6 +875,17 @@ def desada(p, base, cap):
     t = pg.locator('#s-gps').inner_text()
     if 'Buscant' not in t:
         cap('amb el GPS acabat d\'engegar, la sortida ensenya la posició d\'abans: ' + ' '.join(t.split()))
+    # Sense permís d'ubicació i, quan ja s'ha donat, «Buscant» (en un mòbil que no pot tenir la pantalla encesa)
+    pg.evaluate('() => { delete Navigator.prototype.wakeLock; }')
+    pg.locator('#s-mode').click()
+    pg.evaluate('() => __nega()')
+    e1 = pg.locator('#ms-estat').inner_text()
+    pg.locator('.ms-tanca').click()
+    pg.locator('#s-mode').click()
+    pg.wait_for_timeout(500)
+    e2 = pg.locator('#ms-estat').inner_text()
+    if 'permís' not in e1 or 'Buscant' not in e2:
+        cap('sense permís el «Mode sortida» diu «%s» i, quan ja en té, «%s»' % (e1, e2))
     b.close()
 
 

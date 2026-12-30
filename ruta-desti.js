@@ -336,7 +336,7 @@
     if (!cont) { return null; }
     opcions = opcions || {};
     if (opcions.base != null) { D.base = opcions.base; }
-    var n = ++comptador, sel = { inici: null, desti: null }, ultimaTria = '';
+    var n = ++comptador, sel = { inici: null, desti: null }, ultimaTria = '', delCamp = false;   // delCamp: la ruta del mapa s'ha demanat des d'aquí
     cont.classList.add('rd');
     cont.innerHTML =
       '<div class="rd-camps">' +
@@ -379,7 +379,8 @@
       inp.addEventListener('input', function () {
         esb.hidden = !inp.value;
         if (qui === 'inici') { nInici++; }
-        if (sel[qui] && inp.value !== sel[qui].nom) { sel[qui] = null; canvi(); if (!inp.value) { buidat(); } }
+        if (sel[qui] && inp.value !== sel[qui].nom) { sel[qui] = null; canvi(); }
+        if (!inp.value) { buidat(); }
         carrega().then(function () { busca(C); });
       });
       inp.addEventListener('keydown', function (e) {
@@ -405,7 +406,8 @@
       esb.addEventListener('click', function () { esborra(C); buidat(); inp.focus(); });
     });
 
-    function buidat() { if (typeof opcions.onBuida === 'function') { opcions.onBuida(); } }
+    // Sense sortida o sense destí, la ruta que n'havia sortit ja no val. Un fitxer, una clàssica o un dibuix no són d'aquí: es queden
+    function buidat() { if (delCamp && typeof opcions.onBuida === 'function') { opcions.onBuida(); } delCamp = false; }
     var nInici = 0;   // canvis de la sortida: la posició del GPS que arriba tard no ha de trepitjar la que s'ha triat mentrestant
     function esborra(C) {
       if (C.qui === 'inici') { nInici++; }
@@ -531,7 +533,7 @@
         resum.hidden = false;
         var clau = a.nom + '|' + a.punt.lat + '|' + b.nom + '|' + b.punt.lat + '|' + (a.ruta ? a.ruta.id : '');
         if (clau !== ultimaTria) {
-          ultimaTria = clau;
+          ultimaTria = clau; delCamp = true;
           if (typeof opcions.onTria === 'function') { opcions.onTria(copia(a.punt, a.ruta), copia(b.punt)); }
         }
       } else { resum.hidden = true; ultimaTria = ''; }
@@ -610,7 +612,7 @@
 
     return {
       posaDesti: posaDesti,
-      oblida: function () { ultimaTria = ''; nInici++; },
+      oblida: function () { ultimaTria = ''; delCamp = false; nInici++; },
       inici: function () { return sel.inici ? copia(sel.inici.punt, sel.inici.ruta) : null; },
       desti: function () { return sel.desti ? copia(sel.desti.punt) : null; },
       neteja: function () { esborra(camps.inici); esborra(camps.desti); mostraAvis(''); }
