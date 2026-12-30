@@ -170,17 +170,19 @@ def main():
                     pg.p.wait_for_function("(k) => document.getElementById('s-frase').textContent.replace(/[.,](?=\\d{3})/g, '').includes(k)", arg=str(km))
                     t = text(pg, '#s-frase')
                     ok((MES_NOVA[l] in t) == hi_es and (not hi_es or dies_a(t)[:1] == [VELL]) and HAB[l] in t, q + 'el laboratori, la frase de «Tot»', t)
-                # «Gruix per cota»: el dia de la imatge de l'est, només a les seves zones, i surt sol en triar-les
+                # «Gruix per cota»: el dia és l'últim que mesuren les estacions, a totes les zones; al detall, la imatge de satèl·lit
+                # més propera, que a l'est (només a les seves zones) és la més nova
                 with Obre(br, B, pre + 'laboratori.html#m=g', ara, x) as pg:
-                    pg.p.wait_for_function("() => document.querySelectorAll('#g-dia option').length > 10", timeout=30000)
-                    d = lambda: pg.p.evaluate("() => [document.getElementById('g-dia').value, [...document.querySelectorAll('#g-dia option')].slice(0, 2).map((o) => o.value)]")
+                    IM = '() => { const e = document.getElementById("g-imatge"), m = document.getElementById("mode-g"); return /\\d/.test(e.textContent) && !m.querySelector(".lab-espera"); }'
+                    d = lambda: (pg.p.wait_for_function(IM, timeout=30000), [pg.p.evaluate("() => document.getElementById('g-dia').value"), dies_a(text(pg, '#g-imatge'))])[1]
                     i = lambda z: str((llegeix('dades/serie.json')['zones']).index(z))
                     r = [d()]
                     for z in ('Ter - Freser', OEST):
                         tria(pg, 'g-zona', i(z))
                         pg.p.wait_for_timeout(300)
                         r.append(d())
-                    ok(r[1][0] == str(NOU if hi_es else VELL) and r[0][0] == r[2][0] == str(VELL) and str(NOU) not in r[0][1] + r[2][1], q + 'el laboratori, els dies de cada zona', r)
+                    ahir = str((ara - dt.timedelta(days=1)).date())
+                    ok([y[0] for y in r] == [ahir] * 3 and [y[1] for y in r] == [[VELL], [NOU if hi_es else VELL], [VELL]], q + 'el laboratori, el dia de les estacions i la imatge de cada zona', r)
         br.close()
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1

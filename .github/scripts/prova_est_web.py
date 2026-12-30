@@ -192,8 +192,9 @@ def altres_pagines(br, B, ara, a):
         pg.ctx.close()
         pg = obre('panell.html?zona=tot&idioma=' + l)
         pg.p.wait_for_selector('.full.fz')
-        t = text(pg, '.dates b')
-        ok(dies_a(t) == [VELL, NOU] and {'ca': 'de tot el Pirineu', 'es': 'de todo el Pirineo', 'en': 'of the whole'}[l] in (text(pg, '.edat') or {'ca': 'de tot el Pirineu', 'es': 'de todo el Pirineo', 'en': 'of the whole'}[l]),
+        # El full és tot de la imatge que veu el Pirineu sencer; la més nova de l'est es diu al peu del mapa
+        t = text(pg, '.dates b') + ' ' + ' '.join(pg.p.eval_on_selector_all('.fz-dues .peu', "e => e.map((x) => x.textContent.replace(/\\s/g, ' '))")[:1])
+        ok(dies_a(text(pg, '.dates b')) == [VELL] and dies_a(t) == [VELL, NOU] and {'ca': 'de tot el Pirineu', 'es': 'de todo el Pirineo', 'en': 'of the whole'}[l] in (text(pg, '.edat') or {'ca': 'de tot el Pirineu', 'es': 'de todo el Pirineo', 'en': 'of the whole'}[l]),
            l + ': el full de tot el Pirineu diu que l\'est té una imatge més nova', (t, text(pg, '.edat')))
         pg.ctx.close()
         pg = obre(pre + 'com-funciona.html#estat-dades')
@@ -211,7 +212,7 @@ def altres_pagines(br, B, ara, a):
     pg.ctx.close()
     pg = Pagina(br, B, 'panell.html', ara, dades=dd)
     pg.p.wait_for_selector('table.zones')
-    ok(text(pg, '.nou-est') == '', 'sense imatge parcial, el panell és el de sempre', text(pg, '.nou-est'))
+    ok('última imatge' not in text(pg, '.nou-est') and "a l'est" not in text(pg, '.full'), 'sense imatge parcial, el panell no parla de cap altra imatge', text(pg, '.nou-est'))
     pg.ctx.close()
 
 

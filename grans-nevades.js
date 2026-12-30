@@ -23,7 +23,7 @@
   // el que es mesura, i no la situació sinòptica, que no es mira.
   var T = {
     ca: { atlantica: 'Per l\'oest', mediterrania: 'Per l\'est', general: 'General', local: 'Local', fusio: 'Fusió ràpida',
-      atlantica_l: 'sobretot a l\'oest (Aran i Ribagorçana)', mediterrania_l: 'sobretot a l\'est (Ter-Freser i Perafita)',
+      atlantica_l: 'sobretot a l\'oest ({0})', mediterrania_l: 'sobretot a l\'est ({0})', i: ' i ',
       general_l: 'a gairebé tot el Pirineu', local_l: 'només a unes quantes zones',
       nevada: 'Nevada', fus: 'Fusió ràpida', guany: '+{0}\u00a0km² de terreny nevat (de {1} a {2}\u00a0km²)', perdua: '−{0}\u00a0km² de neu (de {1} a {2}\u00a0km²)',
       rang1n: 'La nevada més extensa des del 2000', rangn: 'La {0} nevada més extensa des del 2000', rang1f: 'La fusió ràpida més extensa des del 2000', rangf: 'La {0} fusió ràpida més extensa des del 2000',
@@ -38,7 +38,7 @@
       regpeu: 'Des del 2000, el {2}\u00a0% dels km² guanyats són de nevades generals; el {0}\u00a0%, de nevades per l\'oest; el {1}\u00a0%, per l\'est, i el {3}\u00a0%, locals.',
       graf: 'Per temporada i data: {0} grans nevades i {1} fusions ràpides (MODIS, km²). Les més grans: {2}.', y: 'Temporada', pct: '% dels km² guanyats' },
     es: { atlantica: 'Por el oeste', mediterrania: 'Por el este', general: 'General', local: 'Local', fusio: 'Fusión rápida',
-      atlantica_l: 'sobre todo en el oeste (Arán y Ribagorçana)', mediterrania_l: 'sobre todo en el este (Ter-Freser y Perafita)',
+      atlantica_l: 'sobre todo en el oeste ({0})', mediterrania_l: 'sobre todo en el este ({0})', i: ' y ',
       general_l: 'en casi todo el Pirineo', local_l: 'solo en algunas zonas',
       nevada: 'Nevada', fus: 'Fusión rápida', guany: '+{0}\u00a0km² de terreno nevado (de {1} a {2}\u00a0km²)', perdua: '−{0}\u00a0km² de nieve (de {1} a {2}\u00a0km²)',
       rang1n: 'La nevada más extensa desde 2000', rangn: 'La {0} nevada más extensa desde 2000', rang1f: 'La fusión rápida más extensa desde 2000', rangf: 'La {0} fusión rápida más extensa desde 2000',
@@ -53,7 +53,7 @@
       regpeu: 'Desde 2000, el {2}\u00a0% de los km² ganados son de nevadas generales; el {0}\u00a0%, de nevadas por el oeste; el {1}\u00a0%, por el este, y el {3}\u00a0%, locales.',
       graf: 'Por temporada y fecha: {0} grandes nevadas y {1} fusiones rápidas (MODIS, km²). Las mayores: {2}.', y: 'Temporada', pct: '% de los km² ganados' },
     en: { atlantica: 'In the west', mediterrania: 'In the east', general: 'Widespread', local: 'Local', fusio: 'Rapid melt',
-      atlantica_l: 'mostly in the west (Aran and Ribagorçana)', mediterrania_l: 'mostly in the east (Ter-Freser and Perafita)',
+      atlantica_l: 'mostly in the west ({0})', mediterrania_l: 'mostly in the east ({0})', i: ' and ',
       general_l: 'across almost all the Pyrenees', local_l: 'only in a few zones',
       nevada: 'Snowfall', fus: 'Rapid melt', guany: '+{0}\u00a0km² of snow-covered ground (from {1} to {2}\u00a0km²)', perdua: '−{0}\u00a0km² of snow (from {1} to {2}\u00a0km²)',
       rang1n: 'The most extensive snowfall since 2000', rangn: 'The {0} most extensive snowfall since 2000', rang1f: 'The most extensive rapid melt since 2000', rangf: 'The {0} most extensive rapid melt since 2000',
@@ -179,7 +179,14 @@
             title: function (it) { var e = it[0].raw.e; return (e.tipus === 'fusio' ? L.fus : L.nevada) + ' · ' + interval(e.inici, e.fi); },
             label: function (it) { var e = it.raw.e; return (e.tipus === 'fusio' ? '−' : '+') + nf(e.km2) + '\u00a0km²' + (e.classe ? ' · ' + L[e.classe] : '') + ' · ' + (e.rang === 1 ? '1' : rang(e.rang)) + ' / ' + (e.tipus === 'fusio' ? D.n.fusions : D.n.nevades); }
           } } },
-        onClick: function (ev, el) { if (el && el.length) { var p = graf.data.datasets[el[0].datasetIndex].data[el[0].index]; fitxa(p.e, true); } },
+        onClick: function (ev, el) {
+          // Amb el dit costa encertar els punts petits (n'hi ha de 10 px): si no se n'ha tocat cap, val el més proper a menys de 14 px de la vora
+          if (!el || !el.length) {
+            el = graf.getElementsAtEventForMode(ev.native || ev, 'nearest', { intersect: false }, false)
+              .filter(function (q) { return Math.hypot(q.element.x - ev.x, q.element.y - ev.y) <= q.element.options.radius + 14; });
+          }
+          if (el.length) { var p = graf.data.datasets[el[0].datasetIndex].data[el[0].index]; fitxa(p.e, true); }
+        },
         onHover: function (ev, el) { ev.native && (ev.native.target.style.cursor = el && el.length ? 'pointer' : ''); },
         scales: {
           x: { type: 'linear', min: 0, max: 273, grid: { color: gr }, ticks: { color: tc, autoSkip: false, maxRotation: 0, callback: function (v) { var i = MES_X.indexOf(v); return i >= 0 ? MES[LANG][i] : ''; } },
@@ -235,6 +242,8 @@
     var zs = ZN.map(function (z, i) { var v = (e.zones_pct || {})[z]; return { n: ZC[LANG][i] || ZC.ca[i], v: v == null ? 0 : (nev ? v : -v) }; });
     var mx = Math.max.apply(null, zs.map(function (z) { return z.v; }).concat([1]));
     var afect = ZN.map(function (z, i) { return e.zones.indexOf(z) >= 0 ? (ZC[LANG][i] || ZC.ca[i]) : null; }).filter(Boolean);
+    // A l'oest o a l'est, només les zones que han guanyat neu de debò: una nevada «per l'oest» pot no haver passat de l'Aran
+    var costat = ({ atlantica: [0, 1], mediterrania: [6, 4] }[e.classe] || []).filter(function (i) { return e.zones.indexOf(ZN[i]) >= 0; }).map(function (i) { return ZC[LANG][i] || ZC.ca[i]; }).join(L.i);
     var meteo = [];
     if (nev && e.neu_mm != null) { meteo.push(f(L.era, nf(e.neu_mm, 1))); }
     if (!nev && e.fusio_mm != null) { meteo.push(f(L.fusmm, nf(e.fusio_mm, 1))); }
@@ -246,7 +255,7 @@
       '<h4>' + esc((nev ? L.nevada : L.fus) + ' · ' + interval(e.inici, e.fi)) + '</h4>' +
       '<p><b>' + esc(f(nev ? L.guany : L.perdua, nf(e.km2), nf(e.km2_abans), nf(e.km2_despres))) + '</b></p>' +
       '<p class="gn-rang">' + esc(r) + ' (' + esc(nf(e.rang)) + '/' + esc(nf(n)) + ') · ' + esc(rt) + '</p>' +
-      (nev ? '<p>' + esc(f(L.entrada, L[e.classe + '_l'])) + '</p>' : '') +
+      (nev ? '<p>' + esc(f(L.entrada, f(L[e.classe + '_l'], costat))) + '</p>' : '') +
       '<p class="gn-s2">' + esc(nev ? L.zb : L.zbf) + '</p>' +
       '<div class="gn-zb">' + zs.map(function (z) {
         return '<span>' + esc(z.n) + '</span><i><b style="width:' + Math.max(0, 100 * z.v / mx).toFixed(1) + '%"></b></i><em>' + esc(nf(Math.max(0, z.v), z.v < 10 ? 1 : 0)) + '\u00a0%</em>';
@@ -263,7 +272,10 @@
     el.innerHTML = htmlFitxa(e, e.tipus === 'nevada' ? D.n.nevades : D.n.fusions);
     el.setAttribute('translate', 'no');
     el.hidden = false; el.classList.remove('gn-espera');
-    el.querySelector('.gn-x').addEventListener('click', function () { el.hidden = true; triat = null; pinta(); });
+    el.querySelector('.gn-x').addEventListener('click', function () {
+      el.hidden = true; triat = null; pinta();
+      $('gn-graf').tabIndex = -1; $('gn-graf').focus({ preventScroll: true });   // el botó premut desapareix: el focus torna al gràfic
+    });
     pinta();
     if (desplaca && el.getBoundingClientRect().top > window.innerHeight - 80) { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   }

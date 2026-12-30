@@ -23,6 +23,7 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - amb el teclat, les estacions del mapa són una sola parada, i s'hi va amb les fletxes, Retorn i Escapada;
   - el butlletí imprès no tapa el peu de cap full, ni amb la setmana amb més text (28-12-2026: una setmana de núvols, el text hi passava per sobre);
   - Hidrologia reparteix l'aigua per zones amb una sola setmana (29-12-2026: amb dues, la Pallaresa hi sortia amb el 48 % del total).
+  - Validació avisa, amb botó per reintentar, si no li arriben els resultats, i no hi deixa cap gràfic buit ni cap «Calculant…» (30-12-2026).
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
 Ús:  python .github/scripts/prova_estats.py      (cal: pip install playwright pillow && playwright install chromium)
@@ -495,39 +496,216 @@ def butlleti_est(br, B, ok):
 
 
 def cronica_est(br, B, ok):
-    """La mateixa setmana a la crònica: ni el peu del mapa ni les stories diuen que no hi ha cap imatge nova, i cap xifra de dies diferents surt sense data."""
+    """La mateixa setmana a la crònica: ni el peu del mapa ni les stories diuen que no hi ha cap imatge nova, i cap xifra de dies diferents surt sense data.
+    Es prova amb el mapa compost (l'est de la seva imatge, a la llista «est» d'imatges.json) i sense, com quan no s'ha pogut fer."""
     sys.path.insert(0, os.path.join(ARREL, 'scripts'))
     import nota_est
     vell, nou = '2026-12-15', '2026-12-24'
     c = llegeix('dades/croniques/2026-12-28.json')
-    c['xifres'].update(imatge=vell, est={'data': nou, 'km2': 77, 'km2_ant': 0, 'zones': {TER: {'neu_est_ha': 7700, 'pct_nevat': 17.7}}})
+    c['xifres'].update(imatge=vell, km2=532, est={'data': nou, 'km2': 77, 'km2_ant': 0, 'zones': {TER: {'neu_est_ha': 7700, 'pct_nevat': 17.7}}})
+    cat = llegeix('dades/timelapse/imatges.json')
+    capa = next(e['f'] for e in cat['imatges'] if e['d'] == vell)
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, reduced_motion='reduce', service_workers='block')
-    for l in ('ca', 'es', 'en'):
+    for l, compost in [(l, k) for l in ('ca', 'es', 'en') for k in (True, False)]:
+        qui = '%s%s' % (l, '' if compost else ', sense el mapa compost')
         p, errors = ctx.new_page(), []
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.route(lambda u: not u.startswith(B), lambda r: r.abort())
         p.route('**/dades/croniques/2026-12-28.json*', lambda r: r.fulfill(json=c))
+        p.route('**/dades/timelapse/imatges.json*', lambda r: r.fulfill(json=dict(cat, est=[{'d': nou, 'f': capa, 'base': vell}] if compost else [])))
         p.goto(B + ('' if l == 'ca' else l + '/') + 'cronica.html#2026-12-28')
         p.wait_for_selector('#cr-film figcaption')
         n = nota_est.nota({'data': vell, 'est': {'data': nou, 'zones': {TER: {}}}}, l)
+        dies = [nota_est.del_dia(d, l).split(' ', 1)[1] for d in (vell, nou)]
         t = p.inner_text('#cr-film figcaption')
-        ok(n['frase'] in t and nota_est.del_dia(vell, l).split(' ', 1)[1] in t.split(n['frase'])[0], 'crònica %s: el peu del mapa diu de quin dia és i que l\'est té una imatge més nova' % l, t)
-        ok(p.evaluate("document.getElementById('cf-dia').hidden"), 'crònica %s: el mapa no porta la data de la crònica' % l)
+        if compost:
+            ok(all(d in t for d in dies), 'crònica %s: el peu del mapa diu el dia de cada part' % qui, t)
+            f, x = p.inner_text('#cf-font'), p.inner_text('.cr-film-xifres').replace('\u00a0', ' ')
+            ok('15' in f and '24' in f, 'crònica %s: el mapa porta les dues dates' % qui, f)
+            ok(bool(re.match(r'77\s.*\n\+77\s.*15.*\n532\s.*15', re.sub(r'\n(?=km)', ' ', re.sub(r'\n+', '\n', x)))), 'crònica %s: les xifres de l\'est i la de tot el Pirineu, amb el seu dia' % qui, x)
+            frase = ''      # a la portada de les stories el mapa no es mou: la frase no és ben bé la mateixa, però diu els dos dies
+        else:
+            frase = n['frase']
+            ok(frase in t and dies[0] in t.split(frase)[0], 'crònica %s: el peu del mapa diu de quin dia és i que l\'est té una imatge més nova' % qui, t)
+            ok(p.evaluate("document.getElementById('cf-dia').hidden"), 'crònica %s: el mapa no porta la data de la crònica' % qui)
+        z = p.inner_text('.cr-zones')
+        ok(bool(re.search(r'24.*Ter-Freser.*\b15 .*Pallaresa', z, re.S)) and z.count('Ter-Freser') == 1, 'crònica %s: la taula de zones, en dos grups amb el seu dia i cap zona dues vegades' % qui, z)
         p.click('#cr-st-obre')
         p.wait_for_selector('.cr-st-sl .cr-st-tit')
-        ok(n['frase'] in p.inner_text('.cr-st-sl'), 'stories %s: la portada diu que l\'est té una imatge més nova' % l, p.inner_text('.cr-st-sl'))
+        x = p.inner_text('.cr-st-sl .cr-st-sub')
+        ok(frase in x and (not compost or all(d in x for d in dies)), 'stories %s: la portada diu el mateix que el peu del mapa' % qui, x)
         p.wait_for_timeout(300)
-        ok(bool(p.query_selector('.cr-st-sl .cr-st-tit')), 'stories %s: amb «reduir moviment» no passen soles' % l)
+        ok(bool(p.query_selector('.cr-st-sl .cr-st-tit')), 'stories %s: amb «reduir moviment» no passen soles' % qui)
         v = []
         for _ in c['paragrafs'][l]:
             p.keyboard.press('ArrowRight')
             v.append(p.evaluate("(document.querySelector('.cr-st-vis') || {innerText: ''}).innerText.replace(/\\s+/g, ' ')"))
         v = dict(zip(c['tipus'], v))
-        ok('77km²' in v['setmana'] and '24' in v['setmana'] and '15' in v['setmana'], 'stories %s: cada xifra de km², amb el seu dia' % l, v['setmana'])
+        ok('77km²' in v['setmana'] and '24' in v['setmana'] and '15' in v['setmana'], 'stories %s: cada xifra de km², amb el seu dia' % qui, v['setmana'])
         z = v['zones']
-        ok(bool(re.search(r'^24.*Ter-Freser.*\b15 .*Pallaresa', z)) and z.count('Ter-Freser') == 1, 'stories %s: les zones, en dos grups amb el seu dia' % l, z)
-        ok(not errors, 'crònica %s: sense errors' % l, errors)
+        ok(bool(re.search(r'^24.*Ter-Freser.*\b15 .*Pallaresa', z)) and z.count('Ter-Freser') == 1, 'stories %s: les zones, en dos grups amb el seu dia' % qui, z)
+        ok(not errors, 'crònica %s: sense errors' % qui, errors)
         p.close()
+    ctx.close()
+
+
+def stories_petites(br, B, ok):
+    """Les stories de l'última crònica en un mòbil petit: no hi ha scroll, i tot el text hi ha de cabre. Amb «reduir moviment», la lletra
+    es quedava sempre a la mida mínima o el text sortia per sota (la mida nova no es mesurava fins al fotograma següent)."""
+    ctx = br.new_context(viewport={'width': 320, 'height': 568}, has_touch=True, is_mobile=True, reduced_motion='reduce', service_workers='block')
+    for l in ('ca', 'es', 'en'):
+        p = ctx.new_page()
+        p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+        p.goto(B + ('' if l == 'ca' else l + '/') + 'cronica.html')
+        p.wait_for_selector('#cr-film figcaption')
+        p.click('#cr-st-obre')
+        p.wait_for_selector('.cr-st-sl .cr-st-tit')
+        surt = []
+        for i in range(p.locator('.cr-st-barres i').count()):
+            p.wait_for_timeout(120)
+            d = p.evaluate("(() => { const e = document.querySelector('.cr-st-sl'); return e.scrollHeight - e.clientHeight; })()")
+            if d > 1:
+                surt.append((i, d, p.inner_text('.cr-st-sl')[:60]))
+            p.keyboard.press('ArrowRight')
+        ok(not surt, 'stories %s, 320 × 568: tot el text hi cap' % l, surt)
+        p.close()
+    ctx.close()
+
+
+def cronica_xarxa(br, B, ok):
+    """La crònica quan la xarxa és lenta o falla (auditoria del 30-12-2026): dos tocs no obren dues stories, un mapa que no arriba no deixa la
+    data i les xifres d'un altre, i una setmana que no es pot baixar es torna a demanar. També el botó d'aturar les stories (WCAG 2.2.2)."""
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, service_workers='block')
+
+    def pagina(hash_='', **rutes):
+        p, errors = ctx.new_page(), []
+        p.on('pageerror', lambda e: errors.append(str(e)))
+        p.route(lambda u: not u.startswith(B), lambda r: r.abort())
+        for patro, f in rutes.get('rutes', ()):
+            p.route(patro, f)
+        p.goto(B + 'cronica.html' + hash_)
+        return p, errors
+
+    esperen = []
+    p, errors = pagina(rutes=[('**/timelapse/imatges.json*', lambda r: esperen.append(r))])
+    p.wait_for_selector('#cr-cos p')
+    p.tap('#cr-st-obre')
+    p.tap('#cr-st-obre')
+    p.wait_for_timeout(200)
+    for r in esperen:
+        r.continue_()
+    p.wait_for_selector('.cr-st-tit')
+    p.wait_for_timeout(300)
+    ok(p.locator('.cr-st').count() == 1, 'stories: dos tocs amb la xarxa lenta n\'obren una de sola')
+    marxa = "getComputedStyle(document.querySelector('.cr-st-barres .ara b')).animationPlayState"
+    v = [p.evaluate(marxa)]
+    p.tap('.cr-st-p')
+    p.keyboard.press('ArrowRight')
+    v.append(p.evaluate(marxa))
+    ok(v == ['running', 'paused'], 'stories: el botó les atura, també la següent', v)
+    p.tap('.cr-st-t')
+    p.wait_for_function("!document.querySelector('.cr-st')")
+    ok(not p.evaluate("[...document.body.children].some(e => e.inert)"), 'stories: en tancar-les, la pàgina torna a respondre')
+    ok(not errors, 'stories amb la xarxa lenta: sense errors', errors)
+    p.close()
+
+    c, cat = llegeix('dades/croniques/2026-12-28.json'), llegeix('dades/timelapse/imatges.json')
+    capa = next(e['f'] for e in cat['imatges'] if e['d'] == '2026-12-15')
+    c['xifres'].update(imatge='2026-12-15', km2=532, est={'data': '2026-12-24', 'ref': '2026-12-23', 'km2': 77, 'km2_ant': 90, 'dif_km2': -13, 'zones': {TER: {'neu_est_ha': 7700, 'pct_nevat': 17.7}}})
+    rutes = [('**/dades/croniques/2026-12-28.json*', lambda r: r.fulfill(json=c)),
+             ('**/dades/timelapse/imatges.json*', lambda r: r.fulfill(json=dict(cat, est=[{'d': d, 'f': capa + '?' + d, 'base': '2026-12-15'} for d in ('2026-12-23', '2026-12-24')])))]
+    p, errors = pagina('#2026-12-28', rutes=rutes)
+    p.wait_for_selector('#cf-ll')
+    p.wait_for_timeout(300)
+    veu = "(i) => { const e = document.getElementById('cf-ll'); e.value = i; e.dispatchEvent(new Event('input')); return document.getElementById('cf-font').textContent; }"
+    v = [p.evaluate(veu, i) for i in (2, 3)]
+    ok('23' in v[0] and '24' in v[1], 'crònica: dues imatges seguides de l\'est, cadascuna des del seu dia', v)
+    p.wait_for_timeout(600)
+    ok(re.sub(r'\s', '', p.inner_text('.cr-film-xifres')).startswith('77km²nevatsal\'est·24dedes.−13km²desdel23'), 'crònica: el canvi és des de la imatge anterior de l\'est', p.inner_text('.cr-film-xifres'))
+    ok(not errors, 'crònica amb dues imatges de l\'est: sense errors', errors)
+    p.close()
+    p, errors = pagina('#2026-12-28', rutes=rutes + [('**/*?2026-12-2*', lambda r: r.fulfill(status=404, body=''))])
+    p.wait_for_function("(document.getElementById('cf-font') || {textContent: '24'}).textContent.search(/24|23/) < 0")
+    ok('15' in p.inner_text('#cf-font') and p.evaluate("document.querySelector('.cr-film-capa.vis').naturalWidth > 0"), 'crònica: si el mapa de l\'est no arriba, el del 15 amb la seva data', p.inner_text('#cf-font'))
+    p.close()
+
+    falla = [1]
+    p, errors = pagina(rutes=[('**/dades/croniques/2026-12-21.json*', lambda r: r.fulfill(status=500, body='') if falla else r.continue_())])
+    p.wait_for_selector('#cr-film figcaption')
+    p.evaluate("document.querySelector('#cr-arxiu a[data-dia=\"2026-12-21\"]').click()")
+    p.wait_for_selector('#cr-cos button')
+    ok(p.evaluate("['cr-film', 'cr-grafic', 'cr-titol'].every(i => document.getElementById(i).hidden) && location.hash") == '#2026-12-21', 'crònica que no es pot baixar: res de la d\'abans, i l\'adreça és la seva')
+    falla.clear()
+    p.click('#cr-cos button')      # torna a carregar la pàgina
+    p.wait_for_function("(document.getElementById('cr-data') || {textContent: ''}).textContent.includes('14 al 21')")
+    ok(not errors, 'crònica que no es pot baixar: «Torna-ho a provar» porta la mateixa', errors)
+    p.close()
+
+    # Les stories d'una setmana no s'obren sobre una altra, ni quan ja s'ha tornat enrere (revisió del 30-12-2026)
+    esperen = []
+    p, errors = pagina(rutes=[('**/timelapse/imatges.json*', lambda r: esperen.append(r))])
+    p.wait_for_selector('#cr-cos p')
+    p.tap('#cr-st-obre')
+    p.evaluate("document.getElementById('cr-ant').click()")
+    p.wait_for_function("document.getElementById('cr-data').textContent.includes('14 al 21')")
+    for r in esperen:
+        r.continue_()
+    p.wait_for_timeout(500)
+    ok(p.locator('.cr-st').count() == 0, 'stories: si mentrestant s\'ha triat una altra setmana, no s\'obren les de la d\'abans')
+    ok(not errors, 'stories d\'una altra setmana: sense errors', errors)
+    p.close()
+    esperen = []
+    p, errors = pagina(rutes=[('**/dades/croniques/2026-12-21.json*', lambda r: esperen.append(r))])
+    p.wait_for_selector('#cr-cos p')
+    p.wait_for_function("!document.getElementById('cr-st-obre').hidden && document.querySelector('.cr-film-xifres')")
+    p.tap('#cr-st-obre')
+    p.wait_for_selector('.cr-st')
+    for _ in range(12):
+        p.keyboard.press('ArrowRight') if not p.locator('[data-acc="ant"]').count() else None
+    p.tap('[data-acc="ant"]')
+    p.wait_for_function("!document.querySelector('.cr-st')")
+    p.evaluate('history.back()')
+    p.wait_for_timeout(300)
+    for r in esperen:
+        r.continue_()
+    p.wait_for_function("document.getElementById('cr-data').textContent.includes('14 al 21')")
+    p.wait_for_timeout(500)
+    ok(p.locator('.cr-st').count() == 0 and 'cronica.html' in p.url, 'stories: «enrere» mentre arriba la setmana anterior les deixa tancades', p.url)
+    ok(not errors, 'stories i «enrere»: sense errors', errors)
+    p.close()
+
+    # Un avís de la crònica que ja es veu també hi porta; i al mòbil es veu el nom de tots els apartats
+    av = llegeix('dades/avisos.json')
+    av['darrers'] = [{'tipus': 'cronica', 'data': d + 'T07:00Z', 'click': {'ca': B + 'cronica.html'}, 'titol': {'ca': 'Prova'}} for d in ('2026-12-28', '2026-12-21')]
+    p, errors = pagina('#2026-12-21', rutes=[('**/dades/avisos.json*', lambda r: r.fulfill(json=av))])
+    p.wait_for_selector('#av-darrers a >> nth=1')
+    p.wait_for_selector('#cr-cos .plega-boto')
+    ok(p.evaluate("[...document.querySelectorAll('#cr-cos .cr-et')].length > 3 && [...document.querySelectorAll('#cr-cos .cr-et')].every(e => e.checkVisibility())"), 'crònica al mòbil: el nom de cada apartat es veu, amb el text plegat')
+    v = []
+    for i, dia in ((1, '14 al 21'), (0, '21 al 28'), (0, '21 al 28')):
+        p.evaluate('window.scrollTo(0, document.body.scrollHeight)')
+        p.locator('#av-darrers a').nth(i).evaluate('e => e.click()')
+        p.wait_for_function("document.activeElement.id === 'cr-titol' && document.getElementById('cr-data').textContent.includes('%s')" % dia)
+        p.wait_for_function("Math.abs(document.getElementById('cronica').getBoundingClientRect().top) < 200")
+        v.append(dia)
+        p.evaluate('document.activeElement.blur()')
+    ok(len(v) == 3 and not errors, 'avisos: porten a la seva crònica, encara que sigui la que ja es veu', errors)
+    p.close()
+
+    # Chart.js que arriba tard no torna a pintar la corba d'una altra setmana
+    esperen = []
+    p, errors = pagina(rutes=[('**/chart.umd*', lambda r: esperen.append(r))])
+    p.wait_for_selector('#cr-film figcaption')
+    p.locator('#cr-grafic').scroll_into_view_if_needed()
+    p.wait_for_timeout(300)
+    p.evaluate("document.querySelector('#cr-arxiu a[data-dia=\"2026-11-09\"]').click()")
+    p.wait_for_function("location.hash === '#2026-11-09'")
+    ok(len(esperen) == 1, 'crònica: el gràfic espera Chart.js', len(esperen))
+    for r in esperen:
+        r.continue_()
+    p.wait_for_function('!!window.Chart')
+    p.wait_for_timeout(500)
+    ok(p.evaluate("document.getElementById('cr-grafic').hidden") and not errors, 'crònica amb una sola imatge: el gràfic d\'una altra setmana no hi surt', errors)
     ctx.close()
 
 
@@ -714,6 +892,23 @@ def aigua_zones(br, B, ok):
             ok(len(linies) == (2 if buida else 1), q + 'cada frase de la nota a la seva línia', ' / '.join(linies))
             fila = net('#c-taula tr[data-z="%s"] td:nth-child(2)' % ARAN)
             ok(bool(re.search(r'hm³ ?%d ' % dia[0], fila)) == buida, q + 'la data de la zona a la taula', fila)
+            pg.ctx.close()
+
+
+def validacio_caiguda(br, B, ok):
+    """Sense un dels fitxers de resultats, Validació ho diu i amaga el que en depèn; la resta es continua llegint."""
+    PENDENT = """() => [...document.querySelectorAll('main *')].filter((e) => !e.children.length && /Calculant|Calculando|Calculating|undefined|NaN/.test(e.textContent) && !e.closest('script, style, [hidden]')).map((e) => e.id + ': ' + e.textContent.slice(0, 60))"""
+    for pre in ('', 'es/', 'en/'):
+        for falla, avis, grafics in ((r'/dades/validacio\.json', '#v-avis', 0), (r'/dades/validacio_productes\.json', '#t-productes', 6)):
+            q = '%svalidacio sense %s: ' % (pre, falla.split('/')[-1].replace('\\', ''))
+            pg = Pagina(br, B, pre + 'validacio.html', FA3, falla=falla)
+            boto = pg.text(avis + ' .carregant.error button')
+            ok(bool(boto), q + "ho diu i es pot tornar a provar", pg.text(avis, False))
+            pg.p.wait_for_timeout(1500)
+            vistos = pg.p.evaluate("() => [...document.querySelectorAll('main .grafic canvas')].filter((c) => c.offsetParent !== null).length")
+            ok(vistos == grafics, q + 'gràfics a la vista', '%s en lloc de %s' % (vistos, grafics))
+            queden = pg.p.evaluate(PENDENT)
+            ok(not queden, q + 'cap text a mig calcular', queden)
             pg.ctx.close()
 
 
@@ -921,7 +1116,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, sense_dades, sense_resposta, mapa_incomplet, gestos_estacions, gestos_zona, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, aigua_zones, aigua_tria)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, sense_dades, sense_resposta, mapa_incomplet, gestos_estacions, gestos_zona, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, stories_petites, cronica_xarxa, aigua_zones, aigua_tria, validacio_caiguda)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 

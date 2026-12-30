@@ -84,7 +84,7 @@ function panell(min) {
       const pg = await ctx.newPage();
       await pg.goto(BASE + t.p, { waitUntil: 'load', timeout: 45000 });
       // Mentre el mapa 3D s'obre, els controls són amagats: es miren quan ja hi són. Si sortien mentre axe llegia, en donava la barra d'eines per buida
-      await pg.waitForFunction(() => { const c = document.getElementById('n3-carrega'); return !c || c.hidden; }, null, { timeout: 25000 }).catch(() => {});
+      await pg.waitForFunction(() => { const c = document.getElementById('n3-carrega'); return !c || c.hidden; }, null, { timeout: 45000 }).catch(() => {});
       await pg.waitForTimeout(1200);
       await pg.evaluate(async () => {
         // El menú «Altres regions» flota damunt del mapa: es mira a part, obert, perquè no tapi els botons de sota
@@ -109,7 +109,9 @@ function panell(min) {
         }));
         await pg.evaluate(AXE);
         mal = mal.concat(await pg.evaluate(async (regles) => {
-          const mira = async (on) => (await axe.run(on, { runOnly: regles, resultTypes: ['violations'] })).violations, menu = document.getElementById('regions'), v = await mira(document);
+          const mira = async (on) => (await axe.run(on, { runOnly: regles, resultTypes: ['violations'] })).violations, menu = document.getElementById('regions');
+          const obrint = () => { const c = document.getElementById('n3-carrega'); return !!c && !c.hidden; }, abans = obrint(); let v = await mira(document);
+          if (obrint() !== abans) { await new Promise((r) => setTimeout(r, 600)); v = await mira(document); }   // el mapa 3D s'ha acabat d'obrir mentre axe llegia: el que ha vist és mig d'abans i mig de després
           if (menu) { menu.open = true; await new Promise((r) => setTimeout(r, 600)); v.push(...await mira(menu)); }
           return v; }, REGLES).then((vs) => vs.map((v) =>
           v.id + ' (' + v.nodes.length + '): ' + v.nodes[0].target.join(' ') + ' — ' + ((v.nodes[0].any[0] || v.nodes[0].all[0] || v.nodes[0].none[0] || {}).message || v.help).slice(0, 200))));

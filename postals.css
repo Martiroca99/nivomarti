@@ -9,12 +9,15 @@
 .postal-im { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #1b3459 linear-gradient(135deg, #1b3459, #2f5487); }
 .postal-t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.02); transition: opacity .5s ease, transform .6s ease; }
 .postal-t img.carregada { opacity: 1; transform: none; }
+/* Una foto que no arriba: el motiu, al mig del requadre (postals.js hi posa el text) */
+[data-falla]::after { content: attr(data-falla); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; color: #dfe9f7; font-size: .95rem; font-weight: 600; text-align: center; }
+[data-falla] .pv-pin { visibility: hidden; }
 .postal-t:hover img.carregada, .postal-t:focus-visible img.carregada { transform: scale(1.035); }
 .postal-t:focus-visible { outline: none; }
 .postal-t:focus-visible .postal-im { outline: 3px solid var(--neu); outline-offset: 2px; }
 .postal-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 12px; padding: 8px 2px 0; -webkit-hyphens: none; hyphens: none; }
 .postal-t b { font-size: 1.05rem; line-height: 1.25; }
-.postal-t b small { font-weight: 500; color: var(--suau); font-size: .88rem; margin-left: 7px; white-space: nowrap; }
+.postal-t b small { font-weight: 500; color: var(--suau); font-size: .88rem; margin-left: 3px; white-space: nowrap; }
 .postal-t time { font-size: .88rem; color: var(--suau); white-space: nowrap; }
 .postal-t .xip-nova { font-size: .88rem; font-weight: 700; color: var(--neu-text, var(--neu)); white-space: nowrap; }
 /* La més nova, gran */
@@ -47,7 +50,7 @@ html.pv-obert { overflow: hidden; }
 .pv-cinta { display: flex; height: 100%; will-change: transform; }
 .pv-diapo { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; }
 .pv-zoom { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
-.pv-zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.pv-zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: 50% 50% / contain no-repeat; pointer-events: none; }
 .pv-pin { position: absolute; transform: translate(-50%, calc(-100% - 10px)); padding: 3px 10px; border-radius: 999px; background: rgba(8, 22, 46, .62); font-size: .86rem; font-weight: 700;
   white-space: nowrap; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: opacity .2s; }
 .pv-pin::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 7px; height: 7px; margin-left: -4.5px; border: 1px solid #fff; border-radius: 50%;

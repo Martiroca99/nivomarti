@@ -121,10 +121,15 @@ def tuit_cronica():
     cr = llegeix('dades', 'croniques', darrera['data'] + '.json')
     text = f'📅 Crònica de la setmana · {curta(cr["data"])}\n{cr["titol"]["ca"]}\n'
     p = cr['tipus'].index(cr['titol_de']) if cr.get('titol_de') else 0      # el paràgraf d'on surt el titular
-    for f in frases(cr['paragrafs']['ca'][p]):
-        if longitud(text + '\n' + f + '\n\n' + ETIQUETES) > MAX:
-            break
-        text += '\n' + f
+    # Les frases que hi càpiguen amb les etiquetes. Si no n'hi cap cap (titular i primera frase llargs), la primera sense etiquetes:
+    # una piulada amb només el titular no diu ni el dia de la imatge
+    fr = frases(cr['paragrafs']['ca'][p])
+    n = 0
+    while n < len(fr) and longitud('\n'.join([text] + fr[:n + 1]) + '\n\n' + ETIQUETES) <= MAX:
+        n += 1
+    if not n and fr and longitud(text + '\n' + fr[0]) <= MAX:
+        n = 1
+    text = '\n'.join([text] + fr[:n]) if n else text.rstrip()
     if longitud(text + '\n\n' + ETIQUETES) <= MAX:
         text += '\n\n' + ETIQUETES
     img = os.path.join(ARREL, 'img', 'og', 'cronica.jpg')

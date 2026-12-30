@@ -35,8 +35,13 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
+  <link rel="stylesheet" href="estil.min.css?v=4419e789">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
+  <style>/* Targeta «Validació»: les altres icones són a estil.css */
+    main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); }
+    :root[data-tema="fosc"] main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); }
+    @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); } }
+    @media print { .enllac-pagina { break-inside: avoid; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/sobre.html">
@@ -79,6 +84,8 @@
         <a href="#metode">El mètode</a>
         <a href="#fonts">Fonts de dades</a>
         <a href="#citar">Com citar-lo</a>
+        <a href="#llicencia">Llicència</a>
+        <a href="#privadesa">Privadesa</a>
       </div>
     </nav>
   </div>
@@ -584,11 +591,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main class="amb-icones">
 
-  <p class="intro-sobre">La neu en xifres és un web gratuït que mostra cada dia quanta neu hi ha al Pirineu de Catalunya, a quina cota arriba i com es compara amb l'habitual, a partir d'imatges del satèl·lit Sentinel-2 i de dades obertes.</p>
+  <p class="intro-sobre">La neu en xifres és un web gratuït que mostra quanta neu hi ha al Pirineu de Catalunya, a quina cota arriba i com es compara amb l'habitual, a partir d'imatges del satèl·lit Sentinel-2 i de dades obertes.</p>
 
   <h2 id="autor">L'autor</h2>
   <p>Em dic <strong>Martí Roca Camps</strong> i soc geògraf, col·legiat núm. 3933 del Col·legi de Geògrafs. Soc un apassionat del muntanyisme i de la neu, i també dels sistemes d'informació geogràfica (SIG) i de la teledetecció. La neu en xifres neix d'ajuntar aquestes passions: mirar el Pirineu des del satèl·lit per entendre millor la neu que trepitjo a la muntanya.</p>
-  <p>Si vols comentar alguna cosa, proposar millores o fer servir les dades, escriu-me:</p>
+  <p>Per fer servir les dades no cal demanar permís, només <a href="#citar">citar-les</a>. Si vols comentar alguna cosa, avisar d'un error, proposar millores o fer una consulta de premsa, escriu-me:</p>
   <ul>
     <li><strong>Correu</strong>: <a href="mailto:maartiroca@gmail.com">maartiroca@gmail.com</a></li>
     <li><strong>Instagram</strong>: <a href="https://www.instagram.com/martiroca_/" target="_blank" rel="noopener me">@martiroca_</a></li>
@@ -596,12 +603,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
 
   <h2 id="projecte">El projecte</h2>
-  <p>La neu en xifres és un projecte personal i sense ànim de lucre que vol posar a l'abast de tothom, amb xifres senzilles, quanta neu hi ha al Pirineu de Catalunya, a quina cota arriba i com canvia d'un any a l'altre.</p>
-  <details class="plec"><summary>Més detalls</summary><p>Les dades s'actualitzen soles a partir d'imatges de satèl·lit i dades obertes: el mapa de neu, cada dia que hi ha imatge nova, i la resta, cada dia o cada setmana.</p></details>
+  <p>La neu en xifres és un projecte personal i sense ànim de lucre que vol posar a l'abast de tothom, amb xifres senzilles, quanta neu hi ha al Pirineu de Catalunya, a quina cota arriba i com canvia d'un any a l'altre. No és un servei oficial ni diu si una sortida és segura: per a això hi ha el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí d'allaus de l'ICGC</a>.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Les dades s'actualitzen soles a partir d'imatges de satèl·lit i dades obertes: el mapa de neu, cada dia que hi ha imatge nova, i la resta, cada dia o cada setmana. Les estacions i el butlletí d'allaus es consulten en directe. També hi ha mapes d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a>, la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a> i el <a href="luchon-navarra/">Pirineu de Luchon a Navarra</a>.</p></details>
   <div class="xifres premsa-xifres sobre-xifres">
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de neu a l'última imatge Sentinel-2 de tot el Pirineu català (<span id="px-data">–</span>)<span id="px-nota" translate="no"></span></span></div>
-    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">dels dies, Sentinel-2 encerta si hi ha neu al punt d'una estació XEMA (validació amb <span id="px-est">–</span> estacions)</span></div>
-    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporades d'història, des del 2000 (MODIS)</span></div>
+    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">dels dies clars, Sentinel-2 encerta si hi ha neu al punt d'una estació XEMA (validació amb <span id="px-est">–</span> estacions)</span></div>
+    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporades d'història, des del 2000 (MODIS i VIIRS)</span></div>
     <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">mida del píxel del mapa de neu (Sentinel-2)</span></div>
   </div>
   <div class="pagines-sobre revela">
@@ -619,7 +626,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="muntanya.html">
         <strong>A la muntanya</strong>
-        <span>Hi ha neu on vas? Cims, estacions i refugis: neu del satèl·lit, cota per orientació, perill d'allaus i simulador.</span>
+        <span>Hi ha neu on vas? Cims, estacions i refugis: neu del satèl·lit, cota per orientació, perill d'allaus, simulador i planificador de rutes.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -646,19 +653,26 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <span>Com es detecta la neu i es calcula la cota, com s'utilitza el visor, limitacions i dades i crèdits.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
+
+      <a class="enllac-pagina" href="validacio.html">
+        <strong>Validació</strong>
+        <span>Quantes vegades encerta el satèl·lit, comparat amb el gruix de neu que mesuren les estacions.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
   </div>
 
   <h2 id="metode">El mètode, en resum</h2>
   <p>Cada dia que hi ha imatges noves, un programa automàtic agafa les imatges Sentinel-2, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.</p>
-  <details class="plec"><summary>Més detalls</summary><p>Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS. L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.</p></details>
-  <p>Tots els detalls, les fórmules i les limitacions són a <a href="com-funciona.html">Com funciona</a>.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS; des del 2024-25, de novembre a febrer surt de VIIRS, perquè MODIS hi veia neu falsa als vessants ombrívols. El gruix de neu surt de les estacions; on no n'hi ha, és una estimació (BETA). L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.</p></details>
+  <p>Tots els detalls, les fórmules i les limitacions són a <a href="com-funciona.html">Com funciona</a>, i la comparació amb les estacions, a <a href="validacio.html">Validació</a>.</p>
 
   <h2 id="fonts">Fonts de dades</h2>
+  <p>La neu surt sobretot de les imatges de Sentinel-2, i es completa amb altres satèl·lits, models meteorològics i estacions automàtiques, tot amb dades obertes.</p>
   <details class="plec"><summary>Fonts i detalls</summary>
   <ul>
     <li><strong>Sentinel-2</strong> (Copernicus, ESA): imatges de 10–20 m cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), processades amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Núvols amb Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): superfície nevada diària a 500 m des del 2000.</li>
-    <li><strong>VIIRS</strong> (NASA): superfície nevada dels últims hiverns i cota de neu dia a dia, entre imatges Sentinel-2.</li>
+    <li><strong>VIIRS</strong> (NASA): superfície nevada de novembre a febrer des del 2024-25, i cota de neu i foto del Pirineu dia a dia, entre imatges Sentinel-2.</li>
     <li><strong>Landsat</strong> (USGS / NASA): neu mitjana de cada hivern del 1984 al 2021 i fotos antigues.</li>
     <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): aigua a la neu, neu caiguda, fusió i temperatura, a uns 9 km.</li>
     <li><strong>XEMA</strong> (Servei Meteorològic de Catalunya, dades obertes): gruix de neu, temperatura i vent a les estacions automàtiques.</li>
@@ -666,7 +680,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>BPA</strong> (Butlletí de Perill d'Allaus, ICGC): perill d'allaus per zones.</li>
     <li><strong>ACA</strong> (Agència Catalana de l'Aigua, dades obertes): volum dels embassaments.</li>
     <li><strong>Model digital d'elevacions de 5 m</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
-    <li><strong>Límits de les zones nivoclimàtiques</strong> i àrea d'estudi: Institut Cartogràfic i Geològic de Catalunya (ICGC), segons les seves <a href="https://www.icgc.cat/en/ICGC/Public-Information/Transparency/Re-use-information" target="_blank" rel="noopener">condicions generals de reutilització</a>.</li>
+    <li><strong>Límits de les zones nivoclimàtiques</strong> i àrea d'estudi: Institut Cartogràfic i Geològic de Catalunya (ICGC), segons les seves <a href="https://www.icgc.cat/ca/LICGC/Informacio-publica/Transparencia/Reutilitzacio-de-la-informacio" target="_blank" rel="noopener">condicions generals de reutilització</a>.</li>
   </ul>
   </details>
   <p>La llista completa de crèdits i llicències és a <a href="com-funciona.html#dades">Dades i crèdits</a>.</p>
@@ -677,24 +691,24 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>I recorda citar també les fonts originals de les dades (Copernicus, NASA, ECMWF, Meteocat, ICGC, ACA) segons les seves llicències.</p>
   <p>Les dades es poden baixar en CSV o llegir en JSON des de <a href="com-funciona.html#descarrega">Descarrega i reutilitza les dades</a>, on també s'explica què vol dir cada camp.</p>
   <details class="plec"><summary>Més detalls</summary>
-  <p><strong>Versió del mètode.</strong> v2.0 (desembre de 2026): neu per NDSI amb Sentinel-2 i Cloud Score+, llindars diferents per a bosc i terreny obert i regla per a la neu a l'ombra profunda, cota de neu per franges de 100 m i sèrie històrica MODIS des del 2000. Els detalls són a la <a href="docs/nota-tecnica-metode.pdf">nota tècnica del mètode</a> (PDF).</p>
-  <p>La sèrie Sentinel-2 publicada encara fa servir el llindar NDSI general de 0,5: als fitxers de dades s'identifica com a <code>2.0-ndsi0.5</code>. Quan es recalculi amb 0,4, serà la v2.1. Al repositori hi ha també un fitxer <a href="https://github.com/martiroca99/nivomarti/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> amb la cita.</p>
+  <p><strong>Versió del mètode.</strong> v2.0 (desembre de 2026): neu per NDSI amb Sentinel-2 i Cloud Score+, llindars diferents per a bosc i terreny obert i regla per a la neu a l'ombra profunda, cota de neu per franges de 100 m i sèrie històrica des del 2000 amb MODIS, corregida amb VIIRS als hiverns des del 2024-25. Els detalls són a la <a href="docs/nota-tecnica-metode.pdf">nota tècnica del mètode</a> (PDF), que té numeració pròpia.</p>
+  <p>La sèrie Sentinel-2 publicada encara fa servir el llindar NDSI general de 0,5: als fitxers de dades s'identifica com a <code>2.0-ndsi0.5</code>. Quan es recalculi amb 0,4, serà la v2.1. La cita també es pot baixar en un fitxer <a href="CITATION.cff" download>CITATION.cff</a>, que llegeixen els gestors de referències.</p>
   </details>
 
   <h2 id="llicencia">Llicència</h2>
   <p>Les dades, els mapes i els gràfics elaborats en aquest web es publiquen amb llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">Creative Commons Reconeixement 4.0 (CC BY 4.0)</a>: els pots fer servir, copiar i adaptar per a qualsevol ús, també comercial, sempre que en citis l'autoria i indiquis si hi has fet canvis.</p>
   <details class="plec"><summary>Més detalls</summary>
-  <p>Les dades originals conserven la seva pròpia llicència: Copernicus Sentinel-2 (ESA) i ERA5-Land (ECMWF / Copernicus), MODIS (NASA), XEMA (Meteocat, dades obertes de la Generalitat), InfoGruixNEU i Butlletí de Perill d'Allaus (ICGC) i embassaments (ACA). La llista completa és a <a href="com-funciona.html#dades">Dades i crèdits</a>.</p>
+  <p>Les dades originals conserven la seva pròpia llicència: Copernicus Sentinel-2 (ESA) i ERA5-Land (ECMWF / Copernicus), MODIS i VIIRS (NASA), Landsat (USGS), XEMA (Meteocat, dades obertes de la Generalitat), InfoGruixNEU i Butlletí de Perill d'Allaus (ICGC) i embassaments (ACA). La llista completa és a <a href="com-funciona.html#dades">Dades i crèdits</a>.</p>
   </details>
 
   <h2 id="privadesa">Privadesa</h2>
-  <p>Ni aquest web ni la seva app demanen cap registre, fan servir galetes de publicitat o venen dades a ningú. El que tries (idioma, racó preferit, sortides desades) es guarda només al teu mòbil o ordinador.</p>
+  <p>Ni aquest web ni la seva app demanen cap registre, ni fan servir galetes de publicitat ni venen dades a ningú. El que tries (racó preferit, sortides desades, mode fosc) es guarda només al teu mòbil o ordinador, tret de la zona del racó si n'actives els avisos.</p>
   <details class="plec"><summary>Més detalls</summary>
   <p><strong>Visites.</strong> El comptador GoatCounter compta les visites de manera anònima, sense galetes i sense guardar dades personals.</p>
-  <p><strong>Ubicació.</strong> Només es fa servir si la demanes («On soc», mode sortida o una observació de camp) i es queda al teu dispositiu, tret que tu mateix l'afegeixis a una observació.</p>
-  <p><strong>Avisos al mòbil.</strong> Si actives «Avisa'm al mòbil», el servei ntfy.sh guarda la subscripció per poder-te enviar els avisos. Els pots desactivar quan vulguis.</p>
-  <p><strong>Observacions de camp.</strong> S'envien com a incidències públiques de GitHub amb el teu propi compte de GitHub. El teu nom d'usuari hi queda a la vista i, si l'observació es publica, també surt al web.</p>
-  <p><strong>Mapes i dades externes.</strong> El navegador baixa els mapes i les dades directament dels seus proveïdors (ICGC, OpenStreetMap, Meteocat, Open-Meteo, Google Earth Engine), que, com qualsevol web, en reben l'adreça IP.</p>
+  <p><strong>Ubicació.</strong> Només es fa servir si la demanes («On soc», planificador, mode sortida o una observació de camp). Les coordenades no surten del teu dispositiu, tret que obris el formulari d'una observació des d'on ets o comparteixis l'enllaç d'una ruta que hi comença. El mapa, però, baixa les peces de la zona on ets, i el seu proveïdor en pot deduir el lloc aproximat.</p>
+  <p><strong>Avisos al mòbil.</strong> Si actives «Avisa'm al mòbil», el servei ntfy.sh guarda l'adreça d'enviament que el navegador dona al teu aparell i els avisos que has triat (amb l'idioma i, si són del racó, la zona), sense nom ni correu. T'arriben pel servei de notificacions del teu navegador (Google, Apple, Mozilla o Microsoft). Els pots desactivar quan vulguis.</p>
+  <p><strong>Observacions de camp.</strong> S'envien com a incidències públiques de GitHub amb el teu propi compte de GitHub. El teu nom d'usuari, el text, la foto i les coordenades hi queden a la vista i, si l'observació es publica, també surten al web.</p>
+  <p><strong>Mapes i dades externes.</strong> El web està allotjat a GitHub, i el navegador baixa mapes i dades directament dels seus proveïdors, segons la pàgina i la capa que obris: ICGC, dades obertes de la Generalitat (Meteocat i ACA), Open-Meteo, Projecte 4 Estacions (càmeres), Amazon (relleu del 3D), IGN francès (foto del 3D a la banda francesa), NASA, OpenStreetMap, OpenTopoMap, Waymarked Trails, OpenSnowMap i Google Earth Engine. Com qualsevol web, en reben l'adreça IP.</p>
   <p>Per a qualsevol dubte, o per demanar que s'esborri alguna dada, escriu-me a l'adreça de <a href="sobre.html#autor">l'autor</a>.</p>
   </details>
 
@@ -710,7 +724,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=24" defer></script>
+<script src="premsa.js?v=25" defer></script>
 <script src="comu.js?v=229"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

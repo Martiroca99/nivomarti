@@ -13,8 +13,8 @@ import hashlib, os, re, subprocess, sys
 from collections import defaultdict
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# També les cadenes dins de scripts (scriptsDiferits, createElement('script')…), no només src=/href=
-REF = re.compile(r'(?:src=|href=)?["\'](?:\.\./)*([a-z0-9_\-/]+\.(?:js|css))\?v=([0-9a-z]+)["\']', re.I)
+# També les cadenes dins de scripts (scriptsDiferits, createElement('script')…), no només src=/href=, i els mòduls que es demanen amb ./ (neu3d.js)
+REF = re.compile(r'(?:src=|href=)?["\'](?:\.{1,2}/)*([a-z0-9_\-/]+\.(?:js|css))\?v=([0-9a-z]+)["\']', re.I)
 
 
 def git(*a):

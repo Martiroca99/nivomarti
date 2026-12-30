@@ -474,6 +474,7 @@ def signatura(idx, completes, actual_t, dia=None):
         if os.path.exists(ruta_dia(dia)):
             with open(ruta_dia(dia), 'rb') as fh:
                 h.update(fh.read())
+            clau.append('classes de la imatge')     # d'on surt la neu que es compara: si canvia, el web ha de baixar el mapa nou (?v=)
         clau.append(h.hexdigest())
     txt = json.dumps(clau, sort_keys=True)
     return hashlib.sha1(txt.encode('utf-8')).hexdigest()[:16]
@@ -537,10 +538,10 @@ def main():
                 if millor and abs(dia_temporada(millor['d'], t) - dd) <= ANOM_DIES:
                     triats[str(t)] = millor['d']
                     passats.append(classes_png(ruta_fotograma(millor), mida_hd))
-            avui_c = classes_png(ruta_fotograma(fd), mida_hd)
-            if fd.get('ara') and os.path.exists(ruta_dia(fd['d'])):
-                # On la imatge no veia el terra, el fotograma «ara» porta la neu de la setmana d'abans: allà no se sap si en falta
-                avui_c = np.where(classes_png(ruta_dia(fd['d']), mida_hd) == NV, NV, avui_c)
+            # Altres regions: les classes de la imatge mateixa, amb la mateixa regla que les setmanes d'abans. El fotograma «ara» porta la
+            # neu de la setmana anterior on la imatge no veia el terra i, en reduir-lo, els empats hi surten com a neu
+            dia = ruta_dia(fd['d']) if fd.get('ara') else None
+            avui_c = classes_png(dia if dia and os.path.exists(dia) else ruta_fotograma(fd), mida_hd)
             cls, habitual = anomalia(avui_c, passats, ambit_hd)
             desa_anomalia(cls, os.path.join(DIR, 'anomalia_hd.png'))
             cls1, _ = anomalia(majoria(avui_c), [majoria(c) for c in passats], ambit)
