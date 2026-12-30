@@ -9,14 +9,20 @@ Fins al 27-XII-2026 tot el relleu del web era mig píxel (15 m) massa al nord i 
 columna del meridià 1° E (scripts/relleu_dem.py diu per què). No es veia en cap mapa; sí en comparar-lo amb la neu i l'ortofoto.
 relleu_control.json guarda quadres de 7 x 7 altituds de les fulles originals, triats on es podria trencar: a banda i banda dels canvis de
 fulla i al mig de cada una. Si es canvia res del relleu, cal refer tot el que en surt: docs/relleu.md.
+
+També mira les peces del mapa 3D (dades/relleu/fi), que són a part: cada una ha de ser el mateix terreny que les quatre del zoom següent, i on
+s'ajunten dues peces no hi pot haver cap graó que no sigui al terreny. Fins al 30-XII-2026 n'hi havia de 138 m (scripts/relleu_fi.py, referencia).
 """
+import io
 import json
 import os
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
-import numpy as np
-from PIL import Image
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')    # un procés per nucli: si cada un n'obre quatre fils més, triga deu vegades més
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ARREL = os.path.dirname(os.path.dirname(AQUI))
@@ -89,6 +95,88 @@ def errors(mou=(0, 0), desfas=0):
     return out
 
 
+# ---------- Les peces del mapa 3D ----------
+FI = os.path.join(ARREL, 'dades', 'relleu', 'fi')
+T, N = 512, 32
+U = np.clip((np.arange(T) + .5) / (T // N) - .5, 0, N - 1)
+BAIX = np.minimum(U.astype(int), N - 2)
+REF = np.zeros((T, N), np.float32)      # de les 32 altituds de referència a les 512 files (com relleuPropi, a neu3d-tesseles.js)
+REF[np.arange(T), BAIX] = 1 - (U - BAIX)
+REF[np.arange(T), BAIX + 1] += U - BAIX
+# Un cim de cada font i el seu mapa: l'altitud oficial, que el relleu de 7 m ha de tocar
+CIMS = [('Aneto', 42.6312, 0.6567, 3404), ('Mont Perdut', 42.6759, 0.0346, 3355), ('Vignemale', 42.7738, -0.1472, 3298), ('Comapedrosa', 42.5918, 1.4437, 2942),
+        ('Canigó', 42.519, 2.4566, 2784), ("Pica d'Estats", 42.667, 1.3979, 3143), ('Pedraforca', 42.2399, 1.7029, 2506), ('Puigmal', 42.3833, 2.1168, 2909)]
+# Error quadràtic mitjà que pot tenir cada zoom respecte de les quatre peces del següent (m)
+MAX_DIF = {12: 1.5, 11: 1.5, 10: 1.5, 9: 2, 8: 3, 7: 5, 6: 8, 5: 12, 4: 20}
+
+
+def salt(a):
+    """Entre la tercera i la quarta de sis files, quant salta l'altitud de més respecte del que ja canvia a banda i banda (m, el punt pitjor)."""
+    d = np.abs(np.diff(a, axis=0))
+    return float((d[2] - np.maximum.reduce([d[0], d[1], d[3], d[4]])).max())
+
+
+def llegeix_fi(k):
+    """(altituds de referència, el que hi falta) d'una peça (zoom, x, y)."""
+    d = open(os.path.join(FI, '%d_%d_%d.bin' % k), 'rb').read()
+    c = 4 + 2 * N * N
+    b = REF @ np.frombuffer(d[4:c], '<i2').reshape(N, N).astype(np.float32) @ REF.T
+    return b, (np.asarray(Image.open(io.BytesIO(d[c:])).convert('RGB'))[..., 0].astype(np.float32) - 128) * np.frombuffer(d[:4], '<f4')[0]
+
+
+def peca_fi(a):
+    """(peça, tres files i tres columnes de cada vora, el salt a les dues línies del mig, mitjanes de 8 x 8 píxels). trenca, només per a --prova."""
+    k, trenca = a
+    b, r = llegeix_fi(k)
+    if trenca == 'retallat':
+        q = np.quantile(np.abs(r), .998)
+        r = np.clip(r, -q, q)
+    h = b + r
+    if trenca == 'mogut' and k[0] % 2:
+        h = np.roll(h, 1, 1)
+    m = slice(T // 2 - 3, T // 2 + 3)
+    return k, (h[:3], h[-3:], h[:, :3].T, h[:, -3:].T), (salt(h[m]), salt(h[:, m].T)), h.reshape(T // 8, 8, T // 8, 8).mean((1, 3))
+
+
+def errors_fi(trenca=None, zooms=range(4, 14)):
+    i = json.load(open(os.path.join(FI, 'index.json'), encoding='utf-8'))['peces']
+    peces = [(int(z), x, int(y)) for z in i if int(z) in zooms for y, t in i[z].items() for a, b in t for x in range(a, b + 1)]
+    with ProcessPoolExecutor() as p:
+        R = {k: v for k, *v in p.map(peca_fi, [(k, trenca) for k in peces], chunksize=16)}
+    out = []
+    for nom, lat, lon, cota in CIMS if 13 in zooms else ():
+        x, y = (lon + 180) / 360 * 2 ** 13, (1 - np.arcsinh(np.tan(np.radians(lat))) / np.pi) / 2 * 2 ** 13
+        c, f = int(x % 1 * T), int(y % 1 * T)
+        h = sum(llegeix_fi((13, int(x), int(y))))[max(0, f - 6):f + 7, max(0, c - 6):c + 7].max()
+        if '--mesura' in sys.argv:
+            print('%s: %.0f m (%d)' % (nom, h, cota))
+        if not cota - 15 < h < cota + 10:
+            out.append('fi: el %s hi fa %.0f m, i en fa %d' % (nom, h, cota))
+    for z in sorted({k[0] for k in peces}):
+        juntes, dins, dif = [], [], []
+        for x, y in (k[1:] for k in peces if k[0] == z):
+            nord, sud, oest, est = R[z, x, y][0]
+            dins += R[z, x, y][1]
+            if (z, x + 1, y) in R:
+                juntes.append(salt(np.concatenate([est, R[z, x + 1, y][0][2]])))
+            if (z, x, y + 1) in R:
+                juntes.append(salt(np.concatenate([sud, R[z, x, y + 1][0][0]])))
+            for q in range(4):
+                f = R.get((z + 1, 2 * x + q % 2, 2 * y + q // 2))
+                if f:
+                    a, b = q // 2 * 32, q % 2 * 32
+                    dif.append(float(np.sqrt(np.mean((R[z, x, y][2][a:a + 32, b:b + 32] - f[2].reshape(32, 2, 32, 2).mean((1, 3))) ** 2))))
+        # De parets de debò n'hi ha arreu: una junta entre dues peces no n'ha de tenir més que una línia qualsevol del mig d'una peça
+        j, d = (float(np.mean(np.maximum(v, 0))) for v in (juntes, dins))
+        if '--mesura' in sys.argv:
+            print('zoom %d | salt a les juntes %.1f m, a dins %.1f m | diferència amb el zoom següent %.2f m' % (z, j, d, np.mean(dif) if dif else 0))
+        if z > 6 and j > 1.35 * d + 2.5:
+            out.append('fi, zoom %d: les juntes entre peces fan graons falsos (salt mitjà %.1f m, i a dins de les peces %.1f)' % (z, j, d))
+        if dif and np.mean(dif) > MAX_DIF[z]:
+            out.append('fi, zoom %d: no és el mateix terreny que al zoom següent (%.1f m de diferència)' % (z, np.mean(dif)))
+    return out
+
+
 def control(dir_tifs):
     sys.path.insert(0, os.path.join(ARREL, 'scripts'))
     from relleu_dem import llegeix_dem
@@ -111,9 +199,12 @@ if __name__ == '__main__':
         cecs = [n for n, c in casos.items() if not errors(**c)]
         if cecs:
             sys.exit('La prova no veu el relleu mogut: ' + ', '.join(cecs))
-        print('La prova troba el relleu mogut:', ', '.join(casos))
+        cecs = [n for n, z in (('retallat', (12, 13)), ('mogut', (10, 11, 12))) if not errors_fi(n, z)]
+        if cecs:
+            sys.exit('La prova no veu les peces del 3D malament: ' + ', '.join(cecs))
+        print('La prova troba el relleu mogut:', ', '.join(casos), 'i les peces del 3D retallades o mogudes')
     else:
-        e = errors()
+        e = errors() + errors_fi()
         if e:
             sys.exit('El relleu no és al seu lloc:\n  ' + '\n  '.join(e))
-        print('El relleu és al seu lloc: 3 graelles, %d quadres de control i el pendent' % len(json.load(open(CONTROL, encoding='utf-8'))['quadres']))
+        print('El relleu és al seu lloc: 3 graelles, %d quadres de control, el pendent i les peces del 3D' % len(json.load(open(CONTROL, encoding='utf-8'))['quadres']))
