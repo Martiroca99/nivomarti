@@ -1094,6 +1094,8 @@
     var sem = document.getElementById('seq-semafor'), tit = document.getElementById('seq-titular');
     sem.innerHTML = ''; tit.textContent = '';
     var av = S.actual || {};
+    // Cada zona s'atura al seu últim dia clar: si no és el mateix per a totes, la data va al costat de cada una
+    var dates = ind.zones.map(function (z) { return av[z] && av[z].data; }).filter(function (d, i, l) { return d && l.indexOf(d) === i; });
     ind.zones.forEach(function (z) {
       var e = av[z]; if (!e) { return; }
       var li = document.createElement('li'); if (z === zona) { li.className = 'triada'; }
@@ -1101,6 +1103,7 @@
       span(li, nomCurt(z), 'sem-zona');
       span(li, e.classe === '4' ? 'rècord de poca neu' : SEQ[e.classe] ? SEQ[e.classe][1] : '–', 'sem-classe');
       if (e.classe !== 'n' && e.classe !== '-') { span(li, e.classe === '0' ? 'des ' + dEl('del', dataCurta(e.des_de)) : 'en sequera: ' + num(e.sequera_dies) + (e.sequera_dies === 1 ? ' dia' : ' dies'), 'sem-des'); }
+      if (dates.length > 1 && e.data) { span(li, 'dada ' + dEl('del', dataCurta(e.data)), 'sem-des'); }
       sem.appendChild(li);
     });
     var ez = av[zona];
