@@ -9,6 +9,7 @@ Cada cas és un error que va sortir a la revisió del 30-12-2026. L'esperat es t
   - «Temporades semblants» diu quines temporades no s'han pogut comparar;
   - «Gruix per cota» s'obre amb l'últim dia sencer de les estacions i compara dos dies només amb les estacions que hi són tots dos; una
     consulta penjada es torna a demanar, i si la font falla es diu;
+  - la temporada en curs de MODIS i VIIRS s'atura a l'últim dia clar (els dies tapats en repetien el valor i sortia com si fos del 23-12);
   - amb dues unitats i la diferència amb l'habitual, el zero dels dos eixos és a la mateixa altura;
   - amb el teclat s'ordena la taula i el focus no es perd; la zona triada es recupera després d'un indicador que només és de tota l'àrea;
   - als mòbils petits la llegenda no talla cap nom (a 320 px, de «29 des. 2026» i «29 des. 2025» no se'n veia l'any);
@@ -125,8 +126,9 @@ class Lab:
 def estacions(br, B):
     val, hist = llegeix('dades/validacio.json'), llegeix('dades/gruix/historia_2009_2020.json')
     anys = [int(t[:4]) for t in val['temporades']]
-    # La temporada més nova, Boí el 2016-17 (dies de més de 60 cm) i una estació que abans del 2021 només és als fitxers de la validació
-    casos = [('Z1', anys[-1]), ('Z2', 2016), ('Z2', 2023), ('DP', 2017)]
+    # La temporada més nova, Boí el 2016-17 (dies de més de 60 cm), una estació que abans del 2021 només és als fitxers de la validació i
+    # Molló - Fabert el 2024-25, sense cap valor bo a la seva fitxa (sortien els de la validació, que el filtre de la fitxa descarta)
+    casos = [('Z1', anys[-1]), ('Z2', 2016), ('Z2', 2023), ('DP', 2017), ('CG', 2024)]
     with Lab(br, B, '#m=s') as lab:
         for codi, a in casos:
             e = lab.va('#m=s&c=est.%s.t.%d' % (codi, a))
@@ -140,12 +142,14 @@ def estacions(br, B):
             if g and any(y is not None for y in g):
                 bo = {str(dt.date(a, 11, 1) + dt.timedelta(days=i)): y for i, y in enumerate(g) if y is not None}
                 ok(pts == bo, 'estació %s: cada dia, el gruix de la seva fitxa (%d dies, fins al %s)' % (nom, len(bo), max(bo)), {d: (pts.get(d), bo.get(d)) for d in sorted(set(pts) | set(bo)) if pts.get(d) != bo.get(d)})
-                if a < anys[-1]:
+                if a != ACT:        # al novembre, les estacions ja mesuren i de la temporada nova encara no hi ha cap imatge
                     ok(num(e['frase'].split('màxim de')[-1]) == round(max(bo.values())) and 'dies amb dades' not in e['frase'], 'estació %s: el màxim de la frase' % nom, (e['frase'], max(bo.values())))
                 else:
                     ok(num(e['frase'].split(': ')[1]) == round(bo[max(bo)]), 'estació %s: la frase dona l\'última lectura' % nom, (e['frase'], bo[max(bo)]))
+            elif g:
+                ok(not pts and 'Sense dades' in e['nota'], 'estació %s: sense cap valor bo a la seva fitxa, cap corba' % nom, (len(pts), e['frase'], e['nota']))
             elif pts:
-                ok('només entre els dies amb dades' in e['frase'] and '60 cm' in net(e['nota']), 'estació %s: sense els dies de més de 60 cm, el màxim ho diu' % nom, (e['frase'], e['nota']))
+                ok('només entre els dies amb dades' in e['frase'] and '): fins al 15 de novembre del 2021 falten els dies amb més de 60 cm' in net(e['nota']), 'estació %s: sense els dies de més de 60 cm, el màxim ho diu' % nom, (e['frase'], e['nota']))
         e = lab.va('#m=s&c=est.XX.t.%d' % anys[-1])
         ok(e['corbes'] and e['corbes'][0]['punts'], 'un enllaç amb una estació que no existeix n\'ensenya una que sí', e['buit'])
 
@@ -178,6 +182,9 @@ def superficie(br, B):
             ok(('Línia de punts' in e['nota']) == (forats > 0), '%s, %s: la nota explica la línia de punts només si n\'hi ha' % (z, nt(a)), e['nota'])
             ok(abs(num(e['frase'].split('màxim de')[-1]) - max(y for _, y in bons(z, a))) <= 0.51, '%s, %s: el màxim, sense els dies massa tapats' % (z, nt(a)), (e['frase'], max(y for _, y in bons(z, a))))
             nb, buits = len(t) - len(bons(z, a)), lab.p.evaluate("() => { const c = Chart.getChart('g-lab-s'); return c.getDatasetMeta(0).data.filter((x, i) => c.data.datasets[0].data[i].y != null && x.options.backgroundColor !== c.data.datasets[0].borderColor).length; }")
+            lab.p.wait_for_timeout(260)      # la descripció del gràfic s'escriu una mica després
+            aria = net(lab.p.evaluate(ESTAT)['aria'])
+            ok(net(e['frase']) in aria, '%s, %s: la descripció del gràfic diu el mateix que la frase' % (z, nt(a)), aria)
             ok(buits == nb and ('Punts buits (%d)' % nb in e['nota']) == (nb > 0), '%s, %s: els %d dies massa tapats, amb el punt buit i explicats' % (z, nt(a), nb), (buits, e['nota']))
         # «Temporada a temporada»: totes les zones i temporades
         mal_mitjana, mal_max, n = [], [], 0
@@ -245,8 +252,9 @@ def relacions(br, B):
                 mal.append((x, y, ZONES[k], e['nota']))
         ok(not mal and len(vistos) > 1, 'relació entre indicadors: r, temporades i si pot ser casualitat, en %d casos (%s)' % (len(casos), ', '.join(sorted(vistos))), mal[:3])
         ok(all(abs(p_valor(t / math.sqrt(gl + t * t), gl + 2) - 0.05) < 0.0002 for gl, t in taula_t()), 'els valors crítics de la t de Student del codi són els del 95 %', taula_t())
-        # La temporada en curs no té data de fusió, ni de màxim, ni d'arribada: encara no se saben
-        for k in ('inici', 'data_max', 'data_swe_max', 'fusio'):
+        # La temporada en curs no té data de fusió, ni de màxim, ni d'arribada: encara no se saben (de l'agost a l'octubre ja és acabada)
+        fi = llegeix('dades/clima/resum.json')['indicadors'].get(str(ACT), {}).get("Tota l'àrea", {}).get('complet')
+        for k in () if fi else ('inici', 'data_max', 'data_swe_max', 'fusio'):
             e = lab.va('#m=t&x=any&y=%s&z=0' % k)
             ok(len(e['corbes']) == 1 and 'La temporada en curs no hi és' in e['nota'], '«%s»: la temporada en curs no hi és, i es diu' % k, (e['nota'], [c['nom'] for c in e['corbes']]))
         # Un indicador que només és de tota l'àrea: el menú ho ensenya i després torna la zona triada
@@ -293,7 +301,7 @@ def semblants(br, B):
                 n += 1
                 if [x[0] for x in files] != [nt(b) for b in ordre] or any(abs(num(v) - difs[b]) > 0.51 for (_, v), b in zip(files, ordre)):
                     mal.append((k, a, files, difs))
-                elif ordre and (nt(ordre[0]) not in f or (('Només s\'han pogut comparar %d de les altres %d' % (len(ordre), len(sers) - 1)) in f) != bool(fora)):
+                elif ordre and (nt(ordre[0]) not in f or ((("Només s'ha pogut comparar una de les altres %d" % (len(sers) - 1) if len(ordre) == 1 else 'Només s\'han pogut comparar %d de les altres %d' % (len(ordre), len(sers) - 1))) in f) != bool(fora)):
                     mal.append((k, a, f, fora))
                 elif any(nt(b) not in e['nota'] for b in fora):
                     mal.append((k, a, e['nota'], fora))
@@ -352,6 +360,40 @@ def cota(br, B):
 
 
 # ---------- 6. sèries: dos eixos, teclat i botons
+def ultim_clar(br, B):
+    # La temporada en curs, preparada: 84 dies d'una de sencera i els set últims amb núvols (la sèrie hi repeteix el valor, com omple())
+    temps = llegeix('dades/clima/resum.json')['temporades']
+    a, n = temps[-1], 84
+    t = llegeix('dades/clima/temporada_%d.json' % temps[-2])
+    t.update(temporada=a, inici='%d-10-01' % a, complet=False)
+    dia = lambda i: str(dt.date(a, 10, 1) + dt.timedelta(days=i))
+    for o in t['modis']['zones'].values():
+        for k in [k for k in o if isinstance(o[k], list)]:
+            v = [x if x is not None else 0 for x in o[k][:n]]
+            o[k] = v[:n - 7] + [v[n - 8]] * 7
+    t['modis']['clar'] = [90] * (n - 7) + [40, 10, 0, 5, 30, 45, 20]
+    t['modis'].pop('ultim_clar', None)
+    ultims = "() => { const p = Chart.getChart('g-lab-s').data.datasets.filter((d) => !d.amagaLlegenda && !d.clauHab).map((d) => d.data.filter((q) => q && q.y != null).pop().d); return p; }"
+    for clars in (None, {ZONES[0]: dia(n - 8), ZONES[1]: dia(n - 4)}):      # sense la data de cada zona i amb la data (scripts/clima_viirs.py)
+        if clars:
+            t['modis']['ultim_clar'] = clars
+        fi = [clars[z] if clars else dia(n - 8) for z in ZONES[:2]]
+
+        def ruta(r, u):
+            if 'dades/clima/temporada_%d.json' % a not in u:
+                return False
+            r.fulfill(json=t)
+            return True
+        nom = 'amb la data de cada zona' if clars else 'sense la data de cada zona'
+        with Lab(br, B, '#m=s&c=modis_pct.0.t.%d~modis_pct.1.N.%d~modis_pct.0.t.%d' % (a, a, temps[-3]), ruta=ruta) as lab:
+            e, u = lab.p.evaluate(ESTAT), lab.p.evaluate(ultims)
+            ok(u[:2] == fi, 'MODIS i VIIRS, %s: la corba s\'atura a l\'últim dia clar' % nom, (u, fi))
+            ok(net(e['nota']).count('MODIS i VIIRS arriben fins') == 2, 'MODIS i VIIRS, %s: la nota ho diu, i només de la temporada en curs' % nom, e['nota'])
+            e = lab.va('#m=p&z=1&f=modis&a=%d' % a)
+            d = dt.date.fromisoformat(fi[1])
+            ok(re.search(r'Fins (al |a l.)%d \S+ %d' % (d.day, d.year), net(e['frase'])), 'temporades semblants amb MODIS, %s: compara fins a l\'últim dia clar' % nom, (e['frase'], fi[1]))
+
+
 def series(br, B):
     a = [x for x in llegeix('dades/clima/resum.json')['temporades']][-2]
     with Lab(br, B, '#m=s&c=era5_t.0.t.%d~era5_swe.0.t.%d&d=1' % (a, a)) as lab:
@@ -378,15 +420,23 @@ def llegendes(br, B):
     dia = dt.date(2026, 12, 20)
     dades = {str(dia): {'A1': 100}, '2025-12-20': {'A1': 50}}
     talls = "() => { const g = Chart.getChart([...document.querySelectorAll('.lab-mode')].find((x) => !x.hidden).querySelector('canvas')); return g.legend.legendHitBoxes.map((c, i) => [g.legend.legendItems[i].text, Math.round(c.left), Math.round(c.left + c.width), g.width]).filter((x) => x[1] < 0 || x[2] > x[3] + 1); }"
+    rètols = "() => Chart.getChart([...document.querySelectorAll('.lab-mode')].find((x) => !x.hidden).querySelector('canvas')).legend.legendItems.map((x) => x.text)"
     for pre in ('', 'es/', 'en/'):
-        mal = []
+        mal, iguals = [], []
         for ample in (320, 390):
             with Lab(br, B, '#m=g&z=0&dia=2026-12-20&dia2=2025-12-20', pre=pre, ara=migdia(dia + dt.timedelta(days=3)), ruta=Xema(dades), ample=ample) as lab:
-                for h in (None, '#m=s&c=s2_km2.0.t.%d~s2_km2.0.t.%d&h=1' % (ANYS[-1], ANYS[-2]), '#m=z&za=1&zb=5', '#m=t&x=s2_max&y=s2_mitjana&z=0', '#m=p&z=0&f=s2',
-                          '#m=s&c=s2_km2.1.t.2019&h=1', '#m=s&c=est.DP.t.2023~s2_km2.1.t.2019~modis_pct.5.t.2022&h=1'):
+                for h in (None, '#m=s&c=s2_km2.0.t.%d~s2_km2.0.t.%d&h=1' % (ANYS[-1], ANYS[-2]), '#m=z&za=1&zb=5', '#m=t&x=s2_max&y=s2_mitjana&z=0', '#m=p&z=0&f=s2&a=%d' % ANYS[-2],
+                          '#m=s&c=s2_km2.1.t.2019&h=1', '#m=s&c=est.DP.t.2023~s2_km2.1.t.2019~modis_pct.5.t.2022&h=1',
+                          # La mateixa variable de dues fonts, dues orientacions i dues variables amb l'habitual: escurçades, es deien igual
+                          '#m=s&c=alta_mm.0.t.2024~era5_swe.0.t.2024~alta_mm.4.t.2024', '#m=s&c=s2_km2.5.t.2024~modis_pct.5.t.2024~s2_km2.1.t.2023',
+                          '#m=s&c=modis_pct.7.N.2024~modis_pct.7.S.2024~modis_pct.4.N.2023', '#m=s&c=era5_swe.6.t.2022~era5_t.5.t.2024&h=1'):
                     if h:
                         lab.va(h)
                     mal += [(ample, h, x) for x in lab.p.evaluate(talls)]
+                    noms = lab.p.evaluate(rètols)
+                    if len(set(noms)) != len(noms):
+                        iguals.append((ample, h, noms))
+        ok(not iguals, (pre or 'ca/') + ' mòbils de 320 i 390 px: cada corba, amb un nom diferent a la llegenda', iguals)
         ok(not mal, (pre or 'ca/') + ' mòbils de 320 i 390 px: cap nom de la llegenda tallat', mal)
     # Al mòbil les notes llargues es pleguen (comu.js) i la nota canvia amb cada tria: cap «Llegeix més» sense text amagat
     botons = "() => [...document.querySelectorAll('.lab-mode:not([hidden]) .plega-boto')].filter((b) => b.getClientRects().length).map((b) => { const p = b.previousElementSibling; return [p.id, p.scrollHeight - p.clientHeight, Math.round(b.getBoundingClientRect().top - p.getBoundingClientRect().bottom)]; })"
@@ -437,6 +487,23 @@ def carrega(br, B):
         e = lab.llest()
         ok(e['mode'] == 't' and e['corbes'] and not e['buit'], 'i tornar-hi les torna a demanar', (e['mode'], e['buit']))
 
+    # Una casella i un botó tocats abans que arribin les dades: cap error i, quan arriben, el que deia l'enllaç
+    penjades.clear()
+    atura['mode'] = 'penja'
+    with Lab(br, B, '#m=s&c=s2_km2.1.t.%d' % ANYS[-2], ruta=ruta, espera=False) as lab:
+        lab.p.wait_for_timeout(300)
+        lab.p.evaluate("() => { document.getElementById('s-habitual').click(); document.getElementById('s-afegeix').click(); document.getElementById('p-font').dispatchEvent(new Event('change')); }")
+        atura['mode'] = 'passa'
+        for r in penjades:
+            r.continue_()
+        e = lab.llest()
+        ok(e['corbes'] and ZONES[1] in e['frase'] and nt(ANYS[-2]) in e['frase'], 'tocar els controls abans d\'hora no fa perdre l\'enllaç', e['frase'])
+    # Els fitxers de MODIS no arriben: la conclusió de Sentinel-2 d'abans no s'hi pot quedar
+    with Lab(br, B, '#m=p&z=0&f=s2&a=%d' % ANYS[-2], ruta=lambda r, u: 'dades/clima/temporada_' in u and (r.fulfill(status=500, body='x') or True)) as lab:
+        abans = lab.p.evaluate(ESTAT)
+        e = lab.va('#m=p&z=0&f=modis')
+        ok(abans['frase'] and "No s'han pogut carregar" in e['buit'] and not e['frase'] and not e['corbes'], 'temporades semblants: si MODIS no arriba, es diu i no queda la conclusió d\'abans', (e['buit'], e['frase']))
+
 
 # ---------- 8. idiomes
 def idiomes(br, B):
@@ -455,7 +522,7 @@ def idiomes(br, B):
         ok(len(usats) > 120 and not falten, '%s: els %d textos del codi tenen traducció' % (l, len(usats)), falten)
         with Lab(br, B, '#m=t&x=s2_max&y=s2_mitjana&z=1', pre=l + '/') as lab:
             mal = []
-            for h in ('#m=t&x=s2_max&y=s2_mitjana&z=1', '#m=t&x=any&y=data_max&z=0', '#m=t&x=isoterma_hivern&y=dies_neu&z=0', '#m=p&z=0&f=s2', '#m=s&c=est.DP.t.2017~est.Z2.t.2016', '#m=s&c=s2_km2.1.t.2019~s2_km2.1.t.2021&h=1'):
+            for h in ('#m=t&x=s2_max&y=s2_mitjana&z=1', '#m=t&x=any&y=data_max&z=0', '#m=t&x=isoterma_hivern&y=dies_neu&z=0', '#m=p&z=0&f=s2&a=%d' % ANYS[-2], '#m=s&c=est.DP.t.2017~est.Z2.t.2016', '#m=s&c=s2_km2.1.t.2019~s2_km2.1.t.2021&h=1'):
                 lab.va(h)
                 lab.p.wait_for_timeout(500)      # el traductor repassa el que s'acaba d'escriure
                 e = lab.p.evaluate(ESTAT)
@@ -470,7 +537,7 @@ def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     B = 'http://127.0.0.1:%d/' % srv.server_port
-    proves = [estacions, superficie, relacions, semblants, cota, series, llegendes, carrega, idiomes]
+    proves = [estacions, superficie, relacions, semblants, cota, ultim_clar, series, llegendes, carrega, idiomes]
     if len(sys.argv) > 1:       # només algunes: python prova_laboratori.py cota series
         proves = [p for p in proves if p.__name__ in sys.argv[1:]]
     with sync_playwright() as pw:
