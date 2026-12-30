@@ -159,6 +159,9 @@ details.plec.obre-ja::details-content, details.mes-context.obre-ja::details-cont
    són la conclusió i l'enllaç al PDF, i el farciment de la caixa deixava veure mitja quarta línia */
 html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; max-height: none; overflow: visible; }
 html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p + .plega-boto, html.app-mobil .nota-tecnica.plega-p + .plega-boto { display: none; }
+/* Laboratori: la conclusió no es plega mai, i el títol del gràfic que la segueix tampoc (el «Llegeix més» sortia sol, al final del bloc) */
+html.app-mobil .lab-veredicte.plega-p + .lab-titol.plega-seg:not(.plega-obert):not(:empty) { display: block; }
+html.app-mobil .lab-veredicte.plega-p + .lab-titol.plega-seg + .plega-boto { display: none; }
 @supports (-webkit-touch-callout: none) { html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { text-align: justify; } }
 
 /* Hidrologia · «Quants embassaments hi caben»: els 4 més grans a la vista, la resta plegada */
@@ -174,7 +177,7 @@ html.app-mobil :is(.v-veredicte, .ind-titular, .gn-titular, .lab-veredicte).pleg
   #mode-s .grafic.ample > .lab-lloc { order: 2; }
   #mode-s .grafic.ample > #s-corbes { order: 3; margin-top: 14px; }
   #mode-s .grafic.ample > .lab-opcions { order: 4; }
-  #mode-s .grafic.ample > #s-nota { order: 5; }
+  #mode-s .grafic.ample > #s-nota, #mode-s .grafic.ample > #s-nota + .plega-boto { order: 5; }
   #mode-s .grafic.ample > .lab-accions { order: 6; }
 }
 

@@ -378,13 +378,26 @@ def llegendes(br, B):
     talls = "() => { const g = Chart.getChart([...document.querySelectorAll('.lab-mode')].find((x) => !x.hidden).querySelector('canvas')); return g.legend.legendHitBoxes.map((c, i) => [g.legend.legendItems[i].text, Math.round(c.left), Math.round(c.left + c.width), g.width]).filter((x) => x[1] < 0 || x[2] > x[3] + 1); }"
     for pre in ('', 'es/', 'en/'):
         mal = []
-        for ample in (320, 360):
+        for ample in (320, 390):
             with Lab(br, B, '#m=g&z=0&dia=2026-12-20&dia2=2025-12-20', pre=pre, ara=migdia(dia + dt.timedelta(days=3)), ruta=Xema(dades), ample=ample) as lab:
-                for h in (None, '#m=s&c=s2_km2.0.t.%d~s2_km2.0.t.%d&h=1' % (ANYS[-1], ANYS[-2]), '#m=z&za=1&zb=5', '#m=t&x=s2_max&y=s2_mitjana&z=0', '#m=p&z=0&f=s2'):
+                for h in (None, '#m=s&c=s2_km2.0.t.%d~s2_km2.0.t.%d&h=1' % (ANYS[-1], ANYS[-2]), '#m=z&za=1&zb=5', '#m=t&x=s2_max&y=s2_mitjana&z=0', '#m=p&z=0&f=s2',
+                          '#m=s&c=s2_km2.1.t.2019&h=1', '#m=s&c=est.DP.t.2023~s2_km2.1.t.2019~modis_pct.5.t.2022&h=1'):
                     if h:
                         lab.va(h)
                     mal += [(ample, h, x) for x in lab.p.evaluate(talls)]
-        ok(not mal, (pre or 'ca/') + ' mòbils de 320 i 360 px: cap nom de la llegenda tallat', mal)
+        ok(not mal, (pre or 'ca/') + ' mòbils de 320 i 390 px: cap nom de la llegenda tallat', mal)
+    # Al mòbil les notes llargues es pleguen (comu.js) i la nota canvia amb cada tria: cap «Llegeix més» sense text amagat
+    botons = "() => [...document.querySelectorAll('.lab-mode:not([hidden]) .plega-boto')].filter((b) => b.getClientRects().length).map((b) => { const p = b.previousElementSibling; return [p.id, p.scrollHeight - p.clientHeight, Math.round(b.getBoundingClientRect().top - p.getBoundingClientRect().bottom)]; })"
+    with Lab(br, B, '#m=s&c=est.DP.t.2023~s2_km2.1.t.2019~modis_pct.5.t.2022&h=1', ample=390) as lab:
+        lab.p.wait_for_function("() => document.querySelector('#s-nota.plega-p')", timeout=15000)
+        lab.p.wait_for_timeout(300)
+        v = lab.p.evaluate(botons)
+        ok(len(v) == 1 and v[0][0] == 's-nota' and v[0][1] > 4 and 0 <= v[0][2] < 20, 'mòbil: el «Llegeix més» és sota la nota que amaga', v)
+        ok(lab.p.is_visible('#s-titol'), 'mòbil: el títol del gràfic no es plega')
+        lab.va('#m=s&c=est.Z1.t.2016')
+        lab.p.wait_for_timeout(300)
+        v = lab.p.evaluate(botons)
+        ok(not v, 'mòbil: amb una nota curta o buida, cap «Llegeix més» sol', v)
 
 
 # ---------- 7. càrrega lenta i dades que no arriben
