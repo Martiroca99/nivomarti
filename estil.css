@@ -4216,7 +4216,7 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 @media (prefers-reduced-motion: reduce) { .webcam img:not(.ok), .n3-cam-img img:not(.ok) { animation: none; } }
 @media print { .reintenta, .fons-ko { display: none !important; } }
 /* 3D: quan el mapa tarda molt, el missatge i els botons dins la pantalla de càrrega */
-.n3-escena-caixa > .v3d-carrega .n3-lent { max-width: 34em; font-weight: 500; font-size: .9rem; line-height: 1.4; text-align: justify; text-align-last: center; color: #dbe7f6; position: relative; z-index: 1; }
+.n3-escena-caixa > .v3d-carrega .n3-lent { max-width: 34em; font-weight: 500; font-size: .9rem; line-height: 1.4; color: #dbe7f6; position: relative; z-index: 1; }
 .n3-escena-caixa > .v3d-carrega .n3-lent-botons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
 .v3d-carrega .reintenta { border-color: #8cc0ff; color: #cfe4ff; position: relative; z-index: 1; }
 .v3d-carrega .reintenta:hover, .v3d-carrega .reintenta:focus-visible { background: #8cc0ff; color: #0d1e34; }
