@@ -6,6 +6,35 @@
    "data": "2026-12-30",
    "tipus": "error",
    "titol": {
+    "ca": "«On falta la neu» a les altres regions: els píxels mig nevats",
+    "es": "«Dónde falta la nieve» en las otras regiones: los píxeles medio nevados",
+    "en": "“Where snow is missing” in the other regions: half-covered pixels"
+   },
+   "abans": {
+    "ca": "Imatge del 15 de desembre: en faltava a 410 km² de l'Aragó. Imatge del 25 de desembre: a 106 km² de Luchon a Navarra.",
+    "es": "Imagen del 15 de diciembre: faltaba en 410 km² de Aragón. Imagen del 25 de diciembre: en 106 km² de Luchon a Navarra.",
+    "en": "Image of 15 December: snow missing on 410 km² in Aragon. Image of 25 December: on 106 km² from Luchon to Navarre."
+   },
+   "ara": {
+    "ca": "457 km² i 128 km².",
+    "es": "457 km² y 128 km².",
+    "en": "457 km² and 128 km²."
+   },
+   "motiu": {
+    "ca": "En reduir la imatge a la mida del mapa, els píxels mig nevats es comptaven sempre com a neu. Ara la neu que es compara és la mateixa que diu la xifra d'aquella imatge.",
+    "es": "Al reducir la imagen al tamaño del mapa, los píxeles medio nevados se contaban siempre como nieve. Ahora la nieve que se compara es la misma que dice la cifra de esa imagen.",
+    "en": "When the image was scaled down to the size of the map, half-covered pixels were always counted as snow. The snow compared is now the same as in the figure for that image."
+   },
+   "abast": {
+    "ca": "La capa «On falta la neu» (BETA) dels mapes d'Andorra, l'Aragó, de Luchon a Navarra i de la Catalunya Nord i l'Arieja. No canvia cap altre mapa ni cap altra xifra.",
+    "es": "La capa «Dónde falta la nieve» (BETA) de los mapas de Andorra, Aragón, de Luchon a Navarra y de la Cataluña Norte y Ariège. No cambia ningún otro mapa ni ninguna otra cifra.",
+    "en": "The “Where snow is missing” layer (BETA) on the maps of Andorra, Aragon, Luchon to Navarre, and Northern Catalonia and Ariège. No other map or figure changes."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
     "ca": "Km² dels mapes setmanals de l'Aragó, de Luchon a Navarra i de la Catalunya Nord i l'Arieja",
     "es": "Km² de los mapas semanales de Aragón, de Luchon a Navarra y de la Cataluña Norte y Ariège",
     "en": "Weekly map km² for Aragon, Luchon to Navarre, and Northern Catalonia and Ariège"
