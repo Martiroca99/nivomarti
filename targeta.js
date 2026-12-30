@@ -406,7 +406,7 @@
     x.fillText(d.granD || '', cx, cy + 34);
     if (d.frase) {
       x.fillStyle = '#fff'; var mf = encaixa(x, d.frase, 36, '700', 2 * R + 60), tf = [d.frase];
-      if (mf < 24) { mf = 28; x.font = '700 28px ' + FONT; tf = linies(x, d.frase, 2 * R + 60); }      // «Neu a bona part del que es veu de la ruta»: en dues línies
+      if (mf < 24) { mf = 30; do { mf -= 2; x.font = '700 ' + mf + 'px ' + FONT; tf = linies(x, d.frase, 2 * R + 60); } while (tf.length > 2 && mf > 20); }      // «Neu a bona part del que es veu de la ruta»: en dues línies, també amb una lletra més ampla
       tf.forEach(function (t, n) { x.fillText(t, cx, cy + (tf.length > 1 ? 84 : 92) + n * (mf + 6)); });
     }
     x.textAlign = 'left';
