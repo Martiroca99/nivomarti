@@ -76,9 +76,13 @@ def km2_sencers():
 
 
 def funcio(fitxer, nom):
+    """El codi de window.nom: una línia sola, fins al «};» que la tanca o, si és dins d'un «(function () {…})();», el bloc sencer."""
     s = open(os.path.join(ARREL, fitxer), encoding='utf-8').read()
-    m = re.search(r'^window\.%s = function .*?^};' % nom, s, re.S | re.M)
-    return m and m.group(0)
+    m = re.search(r'^( *)window\.%s = function .*' % nom, s, re.M)
+    if not m or (not m.group(1) and m.group(0).endswith('};')):
+        return m and m.group(0)
+    ini, fi = (s.rindex('\n(function () {', 0, m.start()) + 1, '\n})();') if m.group(1) else (m.start(), '\n};')
+    return s[ini:s.index(fi, m.start()) + len(fi)]
 
 
 def main():
@@ -127,7 +131,7 @@ def main():
     for f in ('scripts/llocs.py', 'scripts/cronica.py', 'laboratori.js', 'index.html', 'full-zona.js'):
         if re.search(r"<= 50 (\?|else) *'?molt|'molt_menys' if", open(os.path.join(ARREL, f), encoding='utf-8').read()):
             errors.append('%s torna a tenir una còpia de la regla «molt per sota»: ha de fer servir judici de serie_s2' % f)
-    for nom in ('netejaGruix', 'gruixAra'):
+    for nom in ('altXema', 'netejaGruix', 'gruixAra', 'insisteix', 'lecturesGruix'):
         a, b = funcio('comu.js', nom), funcio('panell.html', nom)
         if not a or a != b:
             errors.append('%s de panell.html no és igual que la de comu.js: copia-hi la de comu.js' % nom)

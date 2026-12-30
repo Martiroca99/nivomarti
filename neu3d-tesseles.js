@@ -3,7 +3,7 @@
 //   dem://z/x/y          relleu, en codificació Terrarium: les peces de dades/relleu/fi (el relleu fi de prop i el de lluny); on no n'hi ha, el
 //                        Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, i més enllà, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, orto, idxRel, cau} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url, espera, cru} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
+// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, premul, memoria} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url, espera, cru} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
@@ -28,6 +28,13 @@ async function baixa(u) {
 }
 const mercY = (lat) => { const r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); };
 const bitmap = (u) => imatges[u] || (imatges[u] = baixa(new URL(u, BASE)).then((b) => createImageBitmap(b)).catch((e) => { delete imatges[u]; throw e; }));
+// Dibuixa a cx un tros de la imatge f. Si el tros en surt (un marge, una peça a cavall de la vora), la norma diu de retallar-lo, però el Safari no dibuixa res d'un
+// ImageBitmap: la foto que tenyeix la neu hi quedava negra i, de lluny, hi faltava neu. Es retalla aquí, amb la mateixa escala. El 0,002 és perquè el Safari ho
+// compta amb menys decimals, i un arrodoniment no l'ha de tornar a fer sortir
+function dibuixaTros(cx, f, sx, sy, sw, sh, dx, dy, dw, dh) {
+  const a = Math.max(0, sx), b = Math.max(0, sy), c = Math.min(f.width, sx + sw), d = Math.min(f.height, sy + sh), ex = dw / sw, ey = dh / sh;
+  if (c - a > 0.01 && d - b > 0.01) { cx.drawImage(f, a, b, Math.min(c, f.width - 0.002) - a, Math.min(d, f.height - 0.002) - b, dx + (a - sx) * ex, dy + (b - sy) * ey, (c - a) * ex, (d - b) * ey); }
+}
 
 // De lluny (z < 12) cal la imatge sencera de cada peça, uns 20 MB, i no es deixava anar mai: mirar tot el Pirineu en deixava més de 300 MB
 // ocupats. Al cap de 15 s sense fer-la servir s'allibera; si torna a caldre, surt de la memòria cau del navegador
@@ -355,7 +362,7 @@ function llenc(T) {
   cx.globalCompositeOperation = 'source-over'; cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'low'; cx.clearRect(0, 0, T, T); return cx;
 }
 function deixaLlenc(cx) { const T = cx.canvas.width, l = llencos[T] || (llencos[T] = []); if (l.length < 12 && !l.includes(cx)) { l.push(cx); } }
-// La foto d'una peça, amb tot el que hi posa el mapa: l'ortofoto de l'ICGC i, a sobre, la de fora de Catalunya o la del 2023. De lluny, la pròpia sola
+// La foto d'una peça, amb tot el que hi posa el mapa: l'ortofoto de l'ICGC i, a sobre, la de fora de Catalunya o la del 2019. De lluny, la pròpia sola
 // Torna el que s'ha de dibuixar (im) i com deixar-ho anar (fi)
 async function terra(z, x, y) {
   const propia = z >= 14 ? hiHaFina(z, x, y) : null; if (propia) { propia.catch(() => {}); } const tapada = z >= 12 && await aCella('opac', z, x, y), sola = z >= 14 && await propia;
@@ -378,7 +385,7 @@ async function arbres(z, x, y, T) {
   let p = pecesArbres.get(za + '/' + n);
   if (!p) { p = baixa(new URL('img/fons-regions/arbres/' + za + '/' + n + '.webp', BASE)).then((b) => createImageBitmap(b)); pecesArbres.set(za + '/' + n, p); p.catch(() => pecesArbres.delete(za + '/' + n)); if (pecesArbres.size > 12) { pecesArbres.delete(pecesArbres.keys().next().value); } }
   const f = await p, cx = llenc(T), q = f.width / 2 ** k, e = T / q;
-  cx.imageSmoothingQuality = 'high'; cx.drawImage(f, (x - ((x >> k) << k)) * q - 1, (y - ((y >> k) << k)) * q - 1, q + 2, q + 2, -e, -e, T + 2 * e, T + 2 * e);
+  cx.imageSmoothingQuality = 'high'; dibuixaTros(cx, f, (x - ((x >> k) << k)) * q - 1, (y - ((y >> k) << k)) * q - 1, q + 2, q + 2, -e, -e, T + 2 * e, T + 2 * e);
   const d = cx.getImageData(0, 0, T, T).data; deixaLlenc(cx); return d;
 }
 // Desenfocament de caixa separable de radi R
@@ -459,9 +466,12 @@ const senseImatge = (d, k) => d[k + 3] < 255 || (d[k] > 247 && d[k + 1] > 247 &&
 // del tot, com la neu sencera. La pàgina ho comprova (premulCal, a neu3d.js) i llavors es multipliquen aquí. createImageBitmap també ho
 // arreglava, però al WebKit hi sortien peces de soroll i peces d'un altre lloc
 let PREMUL = false;
+// Al WebKit, les peces es fan en un llenç de memòria (willReadFrequently). Amb un de la targeta gràfica, més de la meitat de les de foto fina ensenyaven la d'un
+// altre lloc: la targeta reaprofita la memòria del llenç abans que el mapa se l'hagi copiada. Al Chrome no passa, i allà frenaria el gir entre un 6 i un 11 %
+let MEMORIA = null;
 function imatgeDe(c, d) {
   if (PREMUL) { const p = d.data; for (let k = 0; k < p.length; k += 4) { const a = p[k + 3]; if (a && a < 255) { p[k] = p[k] * a / 255; p[k + 1] = p[k + 1] * a / 255; p[k + 2] = p[k + 2] * a / 255; } } }
-  c.getContext('2d').putImageData(d, 0, 0);
+  c.getContext('2d', MEMORIA).putImageData(d, 0, 0);
   return c.transferToImageBitmap();
 }
 // Mitjana de lluminositat de cada cel·la de 28 m d'una peça de zoom 14 de l'ortofoto (64 × 64; 0, sense imatge). Surt sempre d'aquí, sigui quin sigui el
@@ -485,18 +495,18 @@ function graella(font, x, y) {
   }
   return g;
 }
-// L'ortofoto del 2023 de l'ICGC, feta sense neu, on la vigent en porta de vella (scripts/foto_neta.py). La nostra foto de 14 m del zoom 12 ja diu
+// L'ortofoto del 2019 de l'ICGC, feta gairebé sense neu i amb el sol alt, on la vigent en porta de vella (scripts/foto_neta.py). La nostra foto de 14 m del zoom 12 ja diu
 // on va i amb quina opacitat; aquí se n'agafa el detall, amb els mateixos tons. És un servei WMS: es demana amb les coordenades de la peça
 const MERC = 20037508.342789244;
 function ortoNeta(z, x, y) {
   const s = 2 * MERC / 2 ** z;
-  return baixa('https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?service=WMS&version=1.1.1&request=GetMap&layers=ortofoto_25cm_color_2023&styles=&srs=EPSG:3857&width=256&height=256&format=image/jpeg&bbox='
+  return baixa('https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?service=WMS&version=1.1.1&request=GetMap&layers=ortofoto_25cm_color_2019&styles=&srs=EPSG:3857&width=256&height=256&format=image/jpeg&bbox='
     + [x * s - MERC, MERC - (y + 1) * s, (x + 1) * s - MERC, MERC - y * s].map((v) => v.toFixed(3)).join(',')).then((b) => createImageBitmap(b));
 }
 async function posaNeta(cx, z, x, y, T) {
   const k = z - 12, f = await fotoPropia('neta', 12, x >> k, y >> k); if (!f) { return; }
   const c2 = new OffscreenCanvas(T, T).getContext('2d', { willReadFrequently: true }), q = f.width / 2 ** k, e = T / q;
-  c2.imageSmoothingQuality = 'high'; c2.drawImage(f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e);
+  c2.imageSmoothingQuality = 'high'; dibuixaTros(c2, f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e);
   const A = c2.getImageData(0, 0, T, T).data; let hi = false; for (let i = 3; i < A.length && !hi; i += 4) { hi = A[i] > 0; }
   if (!hi) { return; }
   const im = await ortoNeta(z, x, y); c2.globalCompositeOperation = 'copy'; c2.drawImage(im, 0, 0, T, T); im.close();
@@ -509,7 +519,7 @@ async function posaNeta(cx, z, x, y, T) {
   }
   cx.putImageData(R, 0, 0);
 }
-// fina://{z}/{x}/{y}: la foto de fora de Catalunya i la del 2023 de l'ICGC; fina://neta/{z}/{x}/{y}: només aquesta (el mapa de la portada)
+// fina://{z}/{x}/{y}: la foto de fora de Catalunya i la del 2019 de l'ICGC; fina://neta/{z}/{x}/{y}: només aquesta (el mapa de la portada)
 async function tesselaFina(url) {
   const p = url.slice('fina://'.length).split('/'), [z, x, y] = p.slice(-3).map(Number);
   const d = await (p[0] === 'neta' ? fesFina(z, x, y, []) : dadesFina(z, x, y));
@@ -534,6 +544,35 @@ const cellaDe = () => cella || (cella = baixa(new URL('img/fons-regions/fina.jso
 const aCella = async (nom, z, x, y) => { const k = z - 12, f = ((await cellaDe())[nom] || {})[y >> k]; return !!f && f.some(([a, b]) => (x >> k) >= a && (x >> k) <= b); };
 const ortosDe = async (z, x, y) => (await Promise.all([['ign', 'ign'], ['detall', 'icgc']].map(async ([l, o]) => ((await aCella(l, z, x, y)) ? o : '')))).filter(Boolean);
 const hiHaFina = async (z, x, y) => (await ortosDe(z, x, y)).length > 0 || !!(await fotoPropia('neta', 12, x >> (z - 12), y >> (z - 12)));
+// Al mig d'Andorra, la foto de l'ICGC passa de 25 cm a 10 m en línia recta, amb una ratlla negra al mig: la neu hi perdia el gra de cop. En els últims 115 m, el gra de 25 cm s'apaga
+// de mica en mica fins al detall gruixut que hi ha a l'altra banda, i la ratlla s'omple amb el del voltant.
+// Rectangles de la part de 10 m (oest, sud, est; cap al nord surten d'Andorra), mesurats full per full a la foto del 2025
+const FOTO10 = [[1.4384, 42.6049, 1.8], [1.4801, 42.4381, 1.5199], [1.4801, 42.4797, 1.645], [1.4801, 42.5215, 1.8], [1.73, 42.5005, 1.8]];
+function apagaVora(R, T, z, x, y) {
+  const n = 2 ** z, lon = (i) => (x + (i + 0.5) / T) / n * 360 - 180, lat = (j) => Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + (j + 0.5) / T) / n))) * 180 / Math.PI;
+  const prop = FOTO10.filter(([o, s, e]) => lon(T) > o - 0.0015 && lon(0) < e && lat(0) > s - 0.0011); if (!prop.length) { return; }
+  // D: metres fins a la part de 10 m; a dins, negatius fins a la vora
+  const D = camp(T * T), cols = prop.map(([o, , e]) => Float64Array.from({ length: T }, (_, i) => Math.max(o - lon(i), lon(i) - e) * 82000)); let vora = false;
+  for (let j = 0, q = 0; j < T; j++) {
+    const l = lat(j), sud = prop.map(([, s]) => (s - l) * 111100);
+    for (let i = 0; i < T; i++, q++) {
+      let d = 1e4; for (let k = 0; k < sud.length; k++) { const a = cols[k][i], b = sud[k], v = a > 0 && b > 0 ? Math.hypot(a, b) : Math.max(a, b); if (v < d) { d = v; } }
+      D[q] = d; if (d > -18 && d < 115) { vora = true; }
+    }
+  }
+  if (vora) {
+    // Sumes acumulades del detall (S) i dels píxels que en tenen (N), sense els 18 m de cada banda de la ratlla: la mitjana de qualsevol quadrat, de cop
+    const A = T + 1, S = new Float64Array(A * A), N = new Float64Array(A * A), m = 295e5 / n / T;
+    for (let j = 0, q = 0; j < T; j++) { for (let i = 0, s = 0, c = 0; i < T; i++, q++) { if (R[q] && Math.abs(D[q]) > 18) { s += R[q]; c++; } const p = (j + 1) * A + i + 1; S[p] = S[p - A] + s; N[p] = N[p - A] + c; } }
+    for (let q = 0; q < T * T; q++) {
+      const d = D[q]; if (d <= -18 || d >= 115) { continue; }
+      const i = q % T, j = (q - i) / T, r = Math.max(1, Math.round(Math.max(12, 36 - Math.abs(d)) / m)), a = Math.max(0, i - r), b = Math.min(T, i + r + 1), e = Math.max(0, j - r) * A, f = Math.min(T, j + r + 1) * A;
+      const c = N[f + b] - N[f + a] - N[e + b] + N[e + a], v = c ? (S[f + b] - S[f + a] - S[e + b] + S[e + a]) / c : 1, t = Math.max(0, Math.min(1, (d - 18) / 97));
+      R[q] = v + ((R[q] || v) - v) * t * t * (3 - 2 * t);
+    }
+  }
+  deixa(D);
+}
 // El detall que dona una ortofoto a cada píxel de la peça: quantes vegades és més clar que la mitjana dels 28 m del voltant (0: aquí no té imatge)
 async function detallDe(font, z, x, y, T) {
   const im = await ORTOS[font](z, x, y), R = camp(T * T, true); if (!im) { return R; }
@@ -555,6 +594,7 @@ async function detallDe(font, z, x, y, T) {
       R[q] = w > 1.7 ? 1.7 : w > 0.45 ? w : 0.45;
     }
   }
+  if (icgc) { apagaVora(R, T, z, x, y); }
   return R;
 }
 // La foto pròpia de Sentinel-2, a qualsevol zoom
@@ -563,7 +603,7 @@ async function posaPropia(cx, z, x, y, T) {
   const fotos = await Promise.all(FONTS.map(([nom, zf]) => fotoPropia(nom, zf, x >> (z - zf), y >> (z - zf))));
   cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
   // Amb dos píxels de marge: sense els veïns, l'ampliació fa un graó a la vora de cada peça
-  fotos.forEach((f, i) => { if (f) { const k = z - FONTS[i][1], q = f.width / 2 ** k, e = T / q; cx.drawImage(f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e); } });
+  fotos.forEach((f, i) => { if (f) { const k = z - FONTS[i][1], q = f.width / 2 ** k, e = T / q; dibuixaTros(cx, f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e); } });
 }
 async function posaFina(cx, z, x, y, T, ortos) {
   const [detalls] = await Promise.all([Promise.all(ortos.map((o) => detallDe(o, z, x, y, T))), posaPropia(cx, z, x, y, T)]);
@@ -644,7 +684,10 @@ function pintaNeu(px, T, hd, to, tex, pal, LL, real, FT) {
         // no en posa, i on és sencera no en treu
         if (f > 0 && f < 1) { f += 0.6 * D * (1 - Math.abs(2 * f - 1)); f = f < 0 ? 0 : f > 1 ? 1 : f; }
         if (hd && cob < 1) { cob = (cob - 0.5) * 1.5 + 0.5 + 0.6 * D; if (cob <= 0) { continue; } if (cob > 1) { cob = 1; } }
-        op = C3 + (A3 - C3) * f; if (f < 1) { op *= 1 + 0.9 * (1 - f) * D; if (op > 255) { op = 255; } }
+        // On només n'hi ha a clapes, taques en lloc d'un vel gris: neu a les canals i terra als esperons, amb la mateixa opacitat mitjana que abans
+        op = C3 + (A3 - C3) * f;
+        if (f < 1 && real) { const c0 = op / 255, taques = rampa((c0 + (1 - f) * (1.15 * D + 0.35 * (tex ? tex.taca[q] : 0)) - 0.55) / 0.44 + 0.5); op = Math.min(255, 255 * (c0 + (taques - c0) * 0.85 * (1 - f))); }
+        else if (f < 1) { op *= 1 + 0.9 * (1 - f) * D; if (op > 255) { op = 255; } }
       } else { op = C3 + (A3 - C3) * f; }
       let R = C0 + (A0 - C0) * f, G = C1 + (A1 - C1) * f, B = C2 + (A2 - C2) * f;
       if (to) { R = O0 + (S0 * R / 255 - O0) * t; G = O1 + (S1 * G / 255 - O1) * t; B = O2 + (S2 * B / 255 - O2) * t; }   // el color de la neu (o de les clapes) tenyit per la llum
@@ -685,7 +728,7 @@ async function tesselaNeu(url, espera) {
         const W = im.width, H = im.height;
         const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
         const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
-        cx.drawImage(im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T); res = true;
+        dibuixaTros(cx, im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T); res = true;
       }
     }
     if (res) {
@@ -867,9 +910,9 @@ function pixelsNeu(u) {
     return { w, h, d: cx.getImageData(0, 0, w, h).data };
   }).catch((e) => { delete pixNeu[u]; throw e; }));   // si falla, el perfil també: «fora de l'àrea» no seria veritat
 }
-async function neuEn(capa, lat, lon) {
-  // Al límit entre dues regions, un punt pot ser dins de dues peces: val la que hi té alguna cosa
-  const ps = capa ? capa.parts.filter((q) => lat >= q.limits[0][0] && lat <= q.limits[1][0] && lon >= q.limits[0][1] && lon <= q.limits[1][1]) : [];
+async function neuEn(capa, lat, lon, de) {
+  // Al límit entre dues regions, un punt pot ser dins de dues peces: val la que hi té alguna cosa, si no es diu de quina regió ha de ser (de)
+  const ps = capa ? capa.parts.filter((q) => (!de || q.url.startsWith(de)) && lat >= q.limits[0][0] && lat <= q.limits[1][0] && lon >= q.limits[0][1] && lon <= q.limits[1][1]) : [];
   let millor = null;
   for (const p of ps) { const r = await neuEnPeca(p, lat, lon); if (r && r !== 'sense') { return r; } millor = millor || r; }
   return millor;
@@ -926,7 +969,7 @@ async function perfil(punts, clau) {
   const capa = capes[clau] || capes.avui, out = [];
   for (const p of punts) {
     let r = null; for (const f of FONTS) { r = f(p); if (r) { break; } }
-    const q = String(await neuEn(capa, p.lat, p.lon) || '').split('+');   // «nuvol+1»: no es veu, i la neu que s'hi pinta és de la imatge 1
+    const q = String(await neuEn(capa, p.lat, p.lon, p.de) || '').split('+');   // «nuvol+1»: no es veu, i la neu que s'hi pinta és de la imatge 1
     out.push({ alt: r && r.alt, pmax: r && r.pmax, neu: q[0] || null, ...(q[1] ? { ple: Number(q[1]) } : null) });
   }
   return out;
@@ -945,7 +988,7 @@ function oblida(clau) {
 
 self.onmessage = async (e) => {
   const d = e.data;
-  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; PREMUL = !!d.premul; return; }
+  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; PREMUL = !!d.premul; MEMORIA = d.premul || d.memoria ? { willReadFrequently: true } : null; return; }
   if (d.tipus === 'perfil') {
     try { self.postMessage({ id: d.id, perfil: await perfil(d.punts, d.clau) }); } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
     return;

@@ -20,7 +20,7 @@
   var resumP = null;
   function resum() { return resumP || (resumP = dadesNeu.resum()); }
   function temporada(a) {   // un segon intent abans de deixar la fila buida
-    var u = 'dades/clima/temporada_' + a + '.json', baixa = function () { return json(u).then(function (t) { if (!t || !t.modis || !t.modis.zones) { throw new Error(u); } return t; }); };
+    var u = 'dades/clima/temporada_' + a + '.json', baixa = function () { return json(u).then(function (t) { if (!t || !t.modis || !t.modis.zones) { throw new Error(u); } return window.finsUltimClar ? window.finsUltimClar(t) : t; }); };
     return baixa().catch(function () { return new Promise(function (r) { setTimeout(r, 1500); }).then(baixa); });
   }
 

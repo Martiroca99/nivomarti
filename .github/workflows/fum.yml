@@ -4,7 +4,7 @@ name: Prova de fum (errors JS i 404)
 # del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_ahir.py', '.github/scripts/prova_est_web.py', '.github/scripts/prova_imatge_recent.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_planificador.py', '.github/scripts/prova_zoom_neu.py', '.github/scripts/prova_carrega_neta.py', '.github/scripts/prova_canvi_pagina.py', '.github/scripts/prova_mobil_girat.py', '.github/scripts/prova_foto_dia.py', 'img/foto-dia/llista.json', '.github/scripts/prova_foto_neta.py', 'img/foto-neta/**', '.github/scripts/prova_revisio.py', '.github/scripts/prova_gruix_punt.py', '.github/scripts/prova_viirs.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_est_dades.py', '.github/scripts/prova_imatges_compartir.py', '.github/scripts/prova_fitxes_tacte.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', '.github/scripts/prova_parts.py', 'scripts/avisos.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_ahir.py', '.github/scripts/prova_est_web.py', '.github/scripts/prova_imatge_recent.py', '.github/scripts/prova_mapa_gran.py', '.github/scripts/prova_planificador.py', '.github/scripts/prova_zoom_neu.py', '.github/scripts/prova_carrega_neta.py', '.github/scripts/prova_canvi_pagina.py', '.github/scripts/prova_mobil_girat.py', '.github/scripts/prova_foto_dia.py', 'img/foto-dia/llista.json', '.github/scripts/prova_foto_neta.py', 'img/foto-neta/**', '.github/scripts/prova_revisio.py', '.github/scripts/prova_gruix_punt.py', '.github/scripts/prova_viirs.py', '.github/scripts/prova_talls_mobil.py', '.github/scripts/prova_est_dades.py', '.github/scripts/prova_laboratori.py', '.github/scripts/prova_imatges_compartir.py', '.github/scripts/prova_fitxes_tacte.py', '.github/scripts/prova_iphone.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/prova_cau_ahir.py', '.github/scripts/navegador.sh', '.github/scripts/prova_parts.py', 'scripts/avisos.py', '.github/workflows/fum.yml', '.github/scripts/prova_fitxa_viva.py', '.github/scripts/prova_full_zona.py']
   workflow_call:          # publica.yml la passa abans de cada publicació, sobre el commit que es publicarà
     inputs:
       ref:
@@ -123,9 +123,15 @@ jobs:
       - name: El gruix d'un punt i d'una ruta, igual al mòbil que a l'ordinador
         if: matrix.part == 'gruix i foto'
         run: python3 .github/scripts/prova_gruix_punt.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_gruix_punt.py; }
+      - name: Fitxes de les estacions de gruix (lectura d'ara, tornar a la pàgina i gràfic)
+        if: matrix.part == 'gruix i foto'
+        run: python3 .github/scripts/prova_fitxa_viva.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_fitxa_viva.py; }
       - name: Clima, Hidrologia, laboratori, Sobre i Premsa amb la data de la imatge de cada zona
         if: matrix.part == 'mòbil i retorn'
         run: python3 .github/scripts/prova_est_dades.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_est_dades.py; }
+      - name: Laboratori (corbes, frases i taules iguals que les dades; teclat, connexió lenta i idiomes)
+        if: matrix.part == 'mapa gran i estats'
+        run: python3 .github/scripts/prova_laboratori.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_laboratori.py; }
       - name: Talls al mòbil (textos fora de la targeta, botons partits)
         if: matrix.part == 'mòbil i retorn'
         run: python3 .github/scripts/prova_talls_mobil.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_talls_mobil.py; }
@@ -165,3 +171,6 @@ jobs:
       - run: timeout -k 10 420 node .github/scripts/prova_justificat.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 420 node .github/scripts/prova_justificat.js; }
       - name: Clima i Laboratori (cada gràfic amb la conclusió a sobre)
         run: timeout -k 10 180 node .github/scripts/prova_conclusions.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 180 node .github/scripts/prova_conclusions.js; }
+      # Dades preparades: últim dia clar, conclusions poc fiables, taules en tauletes, focus i episodis amb el dit
+      - name: Clima amb dades preparades
+        run: timeout -k 10 120 node .github/scripts/prova_clima.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 120 node .github/scripts/prova_clima.js; }

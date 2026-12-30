@@ -155,9 +155,13 @@
         // l'esperen més de 3 s: si arriba després, ja hi serà quan se'n toqui el punt
         var falten = llista.filter(function (e) { return e.senseDades && !e.darrera; });
         return Promise.race([new Promise(function (ok) { setTimeout(ok, 3000); }), Promise.all(falten.map(function (e) {
-          return socrata('nzvn-apee', { $select: 'valor_lectura, data_lectura',
-            $where: "codi_estacio='" + e.codi + "' AND codi_variable='" + V_GRUIX + "'", $order: 'data_lectura DESC', $limit: 1 }, true)
-            .then(function (r) { if (r[0]) { e.darrera = { v: Math.max(0, Math.round(Number(r[0].valor_lectura))), t: dataXema(r[0].data_lectura).getTime() }; } else { e.mai = true; } })
+          return socrata('nzvn-apee', { $select: 'valor_lectura, data_lectura, codi_estat',
+            $where: "codi_estacio='" + e.codi + "' AND codi_variable='" + V_GRUIX + "'", $order: 'data_lectura DESC', $limit: 12 }, true)
+            .then(function (r) {      // unes quantes, per no quedar-se amb un pic del sensor: la mateixa neteja que les dels últims dies
+              var s = r.map(function (l) { return { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }; }).reverse();
+              var u = window.netejaGruix && window.gruixAra ? gruixAra(netejaGruix(s)) : s[s.length - 1];
+              if (u) { e.darrera = { v: Math.max(0, Math.round(u.y)), t: u.x }; } else if (!r.length) { e.mai = true; }
+            })
             .catch(function () {});
         }))]).then(function () { return llista; });
       });

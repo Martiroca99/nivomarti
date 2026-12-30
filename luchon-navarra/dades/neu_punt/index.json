@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-30T13:18:49Z",
- "signatura": "0d4d065465c67e5e",
+ "generat": "2026-12-30T19:17:36Z",
+ "signatura": "348b6be09613b497",
  "limits": [
   [
    42.67418,
@@ -117,66 +117,66 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 106.4,
-    "poc_habitual": 31.2,
-    "com_sempre": 1181.1,
+    "falta": 128.0,
+    "poc_habitual": 18.8,
+    "com_sempre": 1150.6,
     "no_vist": 1584.6,
     "habitual": 1030.0,
-    "neu_avui": 1400.6,
+    "neu_avui": 1340.3,
     "ambit": 4491.1
    },
    "Luchon": {
-    "falta": 10.6,
-    "poc_habitual": 0.7,
-    "com_sempre": 68.2,
+    "falta": 11.9,
+    "poc_habitual": 0.3,
+    "com_sempre": 66.2,
     "no_vist": 193.4,
     "habitual": 56.3,
-    "neu_avui": 74.8,
+    "neu_avui": 72.0,
     "ambit": 393.6
    },
    "Aura - Louron": {
-    "falta": 11.9,
-    "poc_habitual": 4.8,
-    "com_sempre": 130.4,
+    "falta": 13.7,
+    "poc_habitual": 2.9,
+    "com_sempre": 126.9,
     "no_vist": 282.4,
     "habitual": 99.3,
-    "neu_avui": 155.1,
+    "neu_avui": 146.8,
     "ambit": 751.2
    },
    "Alta Bigorra": {
-    "falta": 73.8,
-    "poc_habitual": 1.3,
-    "com_sempre": 493.2,
+    "falta": 90.5,
+    "poc_habitual": 0.7,
+    "com_sempre": 474.1,
     "no_vist": 826.8,
     "habitual": 509.4,
-    "neu_avui": 502.7,
+    "neu_avui": 481.5,
     "ambit": 1560.8
    },
    "Aspa - Ossau": {
-    "falta": 8.6,
-    "poc_habitual": 13.6,
-    "com_sempre": 425.2,
+    "falta": 10.3,
+    "poc_habitual": 7.6,
+    "com_sempre": 420.0,
     "no_vist": 94.9,
     "habitual": 316.9,
-    "neu_avui": 491.9,
+    "neu_avui": 474.3,
     "ambit": 1036.1
    },
    "País Basc Nord": {
-    "falta": 0.3,
-    "poc_habitual": 8.7,
-    "com_sempre": 22.4,
+    "falta": 0.2,
+    "poc_habitual": 6.7,
+    "com_sempre": 22.2,
     "no_vist": 185.2,
     "habitual": 10.8,
-    "neu_avui": 98.0,
+    "neu_avui": 91.6,
     "ambit": 626.5
    },
    "Navarra": {
-    "falta": 1.2,
-    "poc_habitual": 2.1,
-    "com_sempre": 41.6,
+    "falta": 1.3,
+    "poc_habitual": 0.6,
+    "com_sempre": 41.2,
     "no_vist": 1.9,
     "habitual": 37.3,
-    "neu_avui": 78.1,
+    "neu_avui": 74.2,
     "ambit": 123.0
    }
   }

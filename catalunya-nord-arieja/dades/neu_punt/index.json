@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-30T13:18:53Z",
- "signatura": "081d38cbfd974b14",
+ "generat": "2026-12-30T19:17:38Z",
+ "signatura": "198431b7b006d693",
  "limits": [
   [
    42.33276,
@@ -117,57 +117,57 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 13.2,
-    "poc_habitual": 312.5,
-    "com_sempre": 1170.0,
+    "falta": 14.8,
+    "poc_habitual": 275.1,
+    "com_sempre": 1159.8,
     "no_vist": 1367.5,
     "habitual": 898.1,
-    "neu_avui": 1692.9,
+    "neu_avui": 1640.5,
     "ambit": 4686.6
    },
    "Coserans": {
-    "falta": 0.1,
-    "poc_habitual": 29.0,
-    "com_sempre": 85.9,
+    "falta": 0.0,
+    "poc_habitual": 28.2,
+    "com_sempre": 86.3,
     "no_vist": 1226.0,
     "habitual": 44.8,
-    "neu_avui": 141.7,
+    "neu_avui": 141.8,
     "ambit": 1464.2
    },
    "Alta Arieja": {
-    "falta": 0.1,
-    "poc_habitual": 60.7,
-    "com_sempre": 368.0,
+    "falta": 0.0,
+    "poc_habitual": 55.9,
+    "com_sempre": 368.3,
     "no_vist": 45.9,
     "habitual": 318.7,
-    "neu_avui": 469.6,
+    "neu_avui": 465.6,
     "ambit": 638.7
    },
    "Orlu - Sant Bartomeu": {
     "falta": 0.6,
-    "poc_habitual": 101.6,
-    "com_sempre": 225.6,
+    "poc_habitual": 93.1,
+    "com_sempre": 225.7,
     "no_vist": 77.7,
     "habitual": 160.1,
-    "neu_avui": 380.6,
+    "neu_avui": 373.2,
     "ambit": 697.6
    },
    "Capcir - Pimorent": {
-    "falta": 2.6,
-    "poc_habitual": 112.5,
-    "com_sempre": 344.8,
+    "falta": 2.9,
+    "poc_habitual": 93.3,
+    "com_sempre": 342.2,
     "no_vist": 15.7,
     "habitual": 264.0,
-    "neu_avui": 527.7,
+    "neu_avui": 503.0,
     "ambit": 923.1
    },
    "Cerdanya - Canigó": {
-    "falta": 9.9,
-    "poc_habitual": 8.6,
-    "com_sempre": 145.6,
+    "falta": 11.3,
+    "poc_habitual": 4.6,
+    "com_sempre": 137.4,
     "no_vist": 2.2,
     "habitual": 110.5,
-    "neu_avui": 173.3,
+    "neu_avui": 156.9,
     "ambit": 963.0
    }
   }
