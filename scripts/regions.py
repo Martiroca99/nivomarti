@@ -187,6 +187,14 @@ SCRIPT = '''<script>/* Regió: les peticions de «dades/…» van a %(carpeta)s/
     function cami(u) { return typeof u === 'string' && /^dades\\/(?!relleu\\/)/.test(u) ? R + u : u; }
     window.regio = '%(carpeta)s';
     window.regioAllaus = %(allaus)s;
+    window.cotaBaixa = %(cota_min)d;      // l'altitud més baixa que s'analitza (grafics-diu.js)
+    // El menú també porta al mapa 3D: que s'obri a la regió, com el botó del mapa, i no al centre de Catalunya
+    ['pointerdown', 'click'].forEach(function (t) {
+      document.addEventListener(t, function (e) {
+        var a = e.target.closest && e.target.closest('a[href$="neu3d.html"]');
+        if (a) { a.href += '#z=%(z3d)s'; }
+      }, true);
+    });
     window.fetch = function (u, op) {
       var v = cami(u);
       if (v === u) { return baixa.apply(this, arguments); }
@@ -250,7 +258,7 @@ def genera(html, carpeta):
 
     # ---- capçalera del document
     p.canvia('<html lang="ca">', '<html lang="ca" data-regio="%s">\n%s' % (r['carpeta'], AVIS))
-    p.canvia('  <meta charset="utf-8">\n', '  <meta charset="utf-8">\n  <base href="../">\n' + SCRIPT % dict(r, allaus=json.dumps(r['allaus'], ensure_ascii=False)))
+    p.canvia('  <meta charset="utf-8">\n', '  <meta charset="utf-8">\n  <base href="../">\n' + SCRIPT % dict(r, allaus=json.dumps(r['allaus'], ensure_ascii=False), z3d=quote(r['nom'])))
     p.patro(r'<title>.*?</title>', '<title>%s</title>' % r['titol'])
     p.patro(r'(<meta (?:property|name)="(?:og|twitter):description" content=")[^"]*', lambda m: m[1] + r['descripcio'], 2)
     p.patro(r'(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*', lambda m: m[1] + 'La neu %s en xifres' % r['a'], 2)
@@ -387,6 +395,13 @@ def genera(html, carpeta):
     if c0 != 1000:
         p.canvia('m(1000)', 'm(%d)' % c0, None)      # «< 800 m»: neu fins a l'altitud més baixa que s'analitza
         p.canvia('Math.max(1000, Math.min(', 'Math.max(%d, Math.min(' % c0)
+        p.canvia('baix: v <= 1000 }', 'baix: v <= %d }' % c0)      # les frases de sobre dels gràfics i la del mapa, igual
+        p.canvia("typeof v === 'number' && v > 1000 && v < ", "typeof v === 'number' && v > %d && v < " % c0)
+        p.canvia('meitat != null && meitat > 1000', 'meitat != null && meitat > %d' % c0)
+        p.canvia('iniciZona(z.perfil) > 1000', 'iniciZona(z.perfil) > %d' % c0)
+    # «On falta la neu»: aquí una bona part del terreny pot quedar fora de la passada del satèl·lit, i no per núvols
+    p.canvia("'<span><i class=\"a-nv\"></i>Núvol: no es veu</span>'", "'<span><i class=\"a-nv\"></i>No es veu</span>'")
+    p.canvia("on gairebé sempre n\\'hi ha</span></p>'", "on gairebé sempre n\\'hi ha</span>' + (k.no_vist >= 1 ? ' <span>(sense comptar el terreny que no es veu)</span>' : '') + '</p>'")
     # Sense estacions ni sèrie MODIS, els seus gràfics no es pinten
     p.patro(r'function pintaEstacio\([^)]*\) \{', lambda m: m[0] + ' return;')
     p.canvia("var mesCtx = document.getElementById('mes-context');", 'var mesCtx = null; resumAra = function () {};')
