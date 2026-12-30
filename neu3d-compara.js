@@ -41,17 +41,17 @@ const TXT = {
 };
 const ESTIL = '.n3-cmp-linia{position:absolute;top:0;bottom:0;left:50%;width:0;pointer-events:none}' +
   '.n3-cmp-linia::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(8,17,32,.35),0 0 10px rgba(8,17,32,.45)}' +
-  '.n3-cmp-pom{position:absolute;top:54%;left:-24px;width:48px;height:48px;margin:-24px 0 0;padding:0;border:0;border-radius:50%;background:none;cursor:ew-resize;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}' +
+  '.n3-cmp-pom{position:absolute;z-index:5;top:54%;left:-24px;width:48px;height:48px;margin:-24px 0 0;padding:0;border:0;border-radius:50%;background:none;cursor:ew-resize;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}' +
   '.n3-cmp-pom::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;box-shadow:0 1px 8px rgba(8,17,32,.5)}' +
   '.n3-cmp-pom svg{position:absolute;inset:4px;width:40px;height:40px;fill:none;stroke:#0a1628;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
   '.n3-cmp-pom:focus-visible{outline:3px solid #ffd43b;outline-offset:0}' +
-  '.n3-cmp-dates{display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding-right:46px}' +
+  '.n3-cmp-dates{display:flex;justify-content:space-between;gap:10px}' +
   '.n3-cmp-dates select{pointer-events:auto;appearance:none;-webkit-appearance:none;max-width:48%;min-height:38px;padding:0 32px 0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.34);color:#fff;font:600 .92rem/1.2 inherit;font-family:inherit;cursor:pointer;text-overflow:ellipsis;' +
   'background:rgba(8,17,32,.78) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 12 12\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'1.8\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M2.5 4.5 6 8l3.5-3.5\'/%3E%3C/svg%3E") no-repeat right 12px center/12px}' +
   '.n3-cmp-dates select:focus-visible{outline:3px solid #ffd43b;outline-offset:1px}.n3-cmp-dates option,.n3-cmp-dates optgroup{color:#0a1628;background:#fff}' +
   '.n3-cmp-dates select.n3-cmp-ve{opacity:.55}.n3-cmp-carrega{display:table;margin:8px 0 0;padding:5px 12px;border-radius:999px;background:rgba(8,17,32,.78);color:#fff;font-weight:600;font-size:.88rem;line-height:1.3}' +
   '.n3-cmp-on .n3-data,.n3-cmp-on .n3-llum{display:none}.n3-cmp-linia,.n3-cmp-dates select{transition:opacity .15s}.n3-cmp-nomes .n3-cmp-linia{opacity:0}.n3-cmp-nomes .n3-cmp-dates select:first-child{opacity:.35}' +
-  '@media (max-width:700px){.n3-cmp-dates{padding-right:0}.n3-cmp-dates{gap:8px}.n3-cmp-dates select{flex:1 1 0;min-width:0;max-width:170px;min-height:44px;font-size:16px}.n3-cmp-on.n3-escena-caixa .maplibregl-ctrl-top-right{top:6rem}}' +
+  '@media (max-width:700px),(max-height:500px){.n3-cmp-dates{gap:8px}.n3-cmp-dates select{flex:1 1 0;min-width:0;max-width:170px;min-height:44px;font-size:16px}}' +
   // A les pantalles estretes l'any s'ha de llegir sencer
   '@media (max-width:385px){.n3-cmp-dates select{padding:0 22px 0 9px;background-position:right 8px center;background-size:10px}}@media (max-width:345px){.n3-cmp-dates select{padding:0 5px;background-image:none;text-align:center;text-align-last:center}}';
 
@@ -157,11 +157,14 @@ export async function creaCompara(c, inici) {
     const falla = (e) => { if (noves.some((q) => q.id === e.sourceId)) { trencada = true; console.warn('neu 3D', e.error); } };
     mapa.on('error', falla);
     try {
-      for (let be = 0; be < 2;) {
+      const falten = (tot) => noves.some((q) => c.pendents(q.clau, tot) || !mapa.getSource(q.id) || !mapa.isSourceLoaded(q.id));
+      for (let be = 0, llisa = 0; be < 2;) {
         await new Promise((ok) => setTimeout(ok, 50)); if (!meva()) { return; }
         if (mapa.isMoving()) { t0 = Math.max(t0, performance.now() - 1000); }   // amb el mapa en moviment, cada cop calen trossos nous: no és que fallin
         if (trencada || noves.some((q) => c.incompletes.has(q.clau)) || performance.now() - t0 > LIMIT) { throw new Error('incompleta'); }
-        be = performance.now() - t0 > 100 && noves.every((q) => !c.pendents(q.clau) && mapa.getSource(q.id) && mapa.isSourceLoaded(q.id)) ? be + 1 : 0;
+        if (performance.now() - t0 < 100 || falten()) { be = llisa = 0; continue; }
+        // Ja hi és tota. El detall s'espera com a molt un segon i mig: perquè la neu no passi de detallada a llisa, però sense fer esperar qui té la connexió lenta
+        llisa = llisa || performance.now(); be = !falten(true) || performance.now() - llisa > 1500 ? be + 1 : 0;
       }
     } finally { mapa.off('error', falla); }
   }
@@ -331,9 +334,10 @@ export async function creaCompara(c, inici) {
 
   // ----- Un moviment curt, el primer cop, perquè es vegi que la línia es mou -----
   let anim = 0;
-  const atura = () => { cancelAnimationFrame(anim); anim = 0; };
+  let tocada = false;   // ja l'has moguda: no cal ensenyar-ho, i no se n'ha d'anar sola al mig
+  const atura = () => { tocada = true; cancelAnimationFrame(anim); anim = 0; };
   function ensenya() {
-    if (!viva || c.reduit || inici.p != null || arrossega) { return; }
+    if (!viva || tocada || c.reduit || inici.p != null || arrossega) { return; }
     const t0 = performance.now(), D = 1300;
     const pas = (t) => { const f = Math.min(1, Math.max(0, (t - t0) / D)); mou(0.5 + 0.12 * Math.sin(f * Math.PI * 2) * (1 - f * 0.4)); anim = f < 1 && viva ? requestAnimationFrame(pas) : 0; };
     anim = requestAnimationFrame(pas);
