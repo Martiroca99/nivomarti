@@ -67,6 +67,8 @@ def obre(br, base, pag, ample=390, bpa=None, tapa=(), mobil=True):
     ctx.route('**/*', respon)
     ctx.add_init_script(ESPIA)
     ctx.add_init_script("const f = CanvasRenderingContext2D.prototype.fillText; window.__t = []; CanvasRenderingContext2D.prototype.fillText = function (t) { window.__t.push(String(t)); return f.apply(this, arguments); };")
+    # window.__ample: separació entre lletres, per imitar un mòbil o un servidor amb una lletra de sistema més ampla
+    ctx.add_init_script("for (const m of ['measureText', 'fillText']) { const f = CanvasRenderingContext2D.prototype[m]; CanvasRenderingContext2D.prototype[m] = function () { this.letterSpacing = window.__ample || '0px'; return f.apply(this, arguments); }; }")
     pg = ctx.new_page()
     pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
@@ -99,11 +101,11 @@ def main():
             ok(any(re.search(titol, x) for x in t) and any(emes in x for x in t), l + ': el perill d\'allaus de la imatge porta el dia i el butlletí', t)
             ok(not im['errors'], l + ': cap text de la imatge no en trepitja un altre', im['errors'])
             # Amb una part de la ruta tapada pels núvols, els titulars són més llargs i també hi han de cabre
-            for frase in TR[l]['fr_part']:
-                pg.evaluate("(f) => { window.__imatge = null; window.__t = []; document.querySelector('.m-frase').textContent = f; document.querySelector('.tg-obre').click(); }", frase)
+            for frase, ample in [(f, None) for f in TR[l]['fr_part']] + [(max(TR[l]['fr_part'], key=len), '1.5px')]:
+                pg.evaluate("([f, a]) => { window.__imatge = null; window.__t = []; window.__ample = a; document.querySelector('.m-frase').textContent = f; document.querySelector('.tg-obre').click(); }", [frase, ample])
                 pg.wait_for_function('window.__imatge', timeout=30000)
                 t, im = net(' '.join(pg.evaluate('window.__t'))), pg.evaluate('window.__imatge')
-                ok(net(frase) in t and not im['errors'], l + ': el titular «%s» cap a la imatge' % frase, im['errors'] or t)
+                ok(net(frase) in t and not im['errors'], l + ': el titular «%s» cap a la imatge%s' % (frase, ' amb una lletra més ampla' if ample else ''), im['errors'] or t)
             ok(not pg.errors, l + ': cap error de JavaScript', pg.errors)
             ctx.close()
 
