@@ -5,7 +5,7 @@
   'use strict';
   function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
-  var XEMA_DADES = 'nzvn-apee', XEMA_ESTACIONS = 'yqwd-vj5e', V_GRUIX = '38';
+  var XEMA_ESTACIONS = 'yqwd-vj5e';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
   var CAMS = 'https://app.projecte4estacions.com/snapshots/';
   var METEO = 'https://api.open-meteo.com/v1/';
@@ -202,7 +202,8 @@
     return fetch(u, c ? { signal: c.signal } : undefined).then(function (r) { clearTimeout(t); if (!r.ok) { throw new Error(r.status); } return r.json(); },
       function (e) { clearTimeout(t); throw e; });
   }
-  function socrata(taula, p) { return json(SOCRATA + taula + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
+  // El servidor de dades obertes té estones molt lentes: s'hi insisteix (comu.js), com a la portada
+  function socrata(taula, p) { return window.insisteix(SOCRATA + taula + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
   function dataLlarga(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }); }
   function dataCat(iso) { var p = iso.slice(0, 10).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
   function km(a, b, c, d) {
@@ -402,8 +403,8 @@
 
   // Un punt de fora de les zones pot ser d'una altra regió del web (dades/regions.geojson): se'n desa el nom i la pàgina
   var regionsP = null;
-  function mostraPunt(ll) {
-    if (zonaDe(ll.lat, ll.lon).dins) { mostra(ll); return; }
+  function mostraPunt(ll, desat) {
+    if (zonaDe(ll.lat, ll.lon).dins) { mostra(ll, desat); return; }
     var meu = tornTria;
     regionsP = regionsP || json('dades/regions.geojson').then(function (g) { return g.features; }, function () { regionsP = null; return []; });
     regionsP.then(function (fs) {
@@ -412,25 +413,26 @@
         return (x.geometry.type === 'Polygon' ? [x.geometry.coordinates] : x.geometry.coordinates).some(function (p) { return dinsAnell(ll.lon, ll.lat, p[0]); });
       })[0];
       ll.regio = f ? f.properties : null;
-      mostra(ll);
+      mostra(ll, desat);
     });
   }
 
   // Punt lliure: altitud, orientació i pendent amb el relleu de 30 m del web (punt.js); fora d'aquest
   // relleu (zones baixes), amb 5 altituds d'Open-Meteo (MDE de 90 m)
   var tornTria = 0;   // el relleu i Open-Meteo poden arribar tard: si mentrestant s'ha triat un altre lloc, no el tapem
-  function triaPunt(lat, lon) {
-    var nom = 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), meu = ++tornTria;
+  // trobat: el lloc de la cerca que hi ha en aquest punt ({nom, alt, tipus}), si s'hi ha arribat pel nom
+  function triaPunt(lat, lon, desat, trobat) {
+    var nom = trobat ? trobat.nom : 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), meu = ++tornTria;
     $('m-cerca').value = '';
     (window.Punt ? window.Punt.relleu(lat, lon) : Promise.resolve(null)).catch(function () { return null; }).then(function (r) {
       if (meu !== tornTria) { return; }
-      if (!r || r.pend == null) { triaPuntMeteo(lat, lon); return; }
+      if (!r || r.pend == null) { triaPuntMeteo(lat, lon, desat, trobat); return; }
       var or = r.pend < 4 ? null : ['N', 'E', 'S', 'O'][Math.round(r.az / 90) % 4];
-      mostraPunt({ id: null, nom: nom, tipus: 'punt', lat: lat, lon: lon, alt: Math.round(r.alt), or: or, pendent: r.pend, az: r.az });
+      mostraPunt({ id: null, nom: nom, tipus: 'punt', trobat: trobat, lat: lat, lon: lon, alt: Math.round(trobat && trobat.alt || r.alt), or: or, pendent: r.pend, az: r.az }, desat);
     });
   }
-  function triaPuntMeteo(lat, lon) {
-    var d = 0.0012, lats = [lat, lat + d, lat - d, lat, lat], lons = [lon, lon, lon, lon + d / Math.cos(lat * Math.PI / 180), lon - d / Math.cos(lat * Math.PI / 180)], meu = tornTria;
+  function triaPuntMeteo(lat, lon, desat, trobat) {
+    var nom = trobat ? trobat.nom : 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), d = 0.0012, lats = [lat, lat + d, lat - d, lat, lat], lons = [lon, lon, lon, lon + d / Math.cos(lat * Math.PI / 180), lon - d / Math.cos(lat * Math.PI / 180)], meu = tornTria;
     $('m-cerca').value = '';
     json(METEO + 'elevation?latitude=' + lats.map(function (x) { return x.toFixed(5); }).join(',') + '&longitude=' + lons.map(function (x) { return x.toFixed(5); }).join(','))
       .then(function (r) {
@@ -440,15 +442,18 @@
         var pend = Math.atan(Math.sqrt(gx * gx + gy * gy)) * 180 / Math.PI;
         var az = (Math.atan2(-gx, -gy) * 180 / Math.PI + 360) % 360;     // cap on baixa el vessant
         var or = pend < 4 ? null : ['N', 'E', 'S', 'O'][Math.round(az / 90) % 4];
-        mostraPunt({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: Math.round(z[0]), or: or, pendent: pend, az: az });
+        mostraPunt({ id: null, nom: nom, tipus: 'punt', trobat: trobat, lat: lat, lon: lon, alt: Math.round(trobat && trobat.alt || z[0]), or: or, pendent: pend, az: az }, desat);
       })
-      .catch(function () { if (meu !== tornTria) { return; } mostraPunt({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: null, or: null, sensealt: true }); });
+      .catch(function () { if (meu !== tornTria) { return; } mostraPunt({ id: null, nom: nom, tipus: 'punt', trobat: trobat, lat: lat, lon: lon, alt: null, or: null, sensealt: true }, desat); });
   }
 
   // ---------- La fitxa ----------
   var racoAra = null, pintaRaco = null;
-  function mostra(ll) {
+  // desat: el teu racó o l'últim lloc, que s'obren sols en entrar. La pàgina no s'hi mou, i si l'enllaç porta a un bloc
+  // (#ruta, #avui, una ruta compartida…) l'adreça tampoc no canvia
+  function mostra(ll, desat) {
     actualLloc = ll; tornTria++;
+    var bloc = desat ? blocDe(location.hash) : null, aLloc = bloc && Math.abs(bloc.getBoundingClientRect().top) < window.innerHeight * 0.6;
     ll.av = ll.av || avalua(ll);
     var av = ll.av, z = av.zona;
     $('fitxa').hidden = false; $('previsio').hidden = false;
@@ -457,8 +462,8 @@
     var lluny = esFora(ll, z), avis = document.querySelector('[data-avis-dada]');
     if (lluny && avis) { avis.hidden = true; } else if (window.avisDada) { window.avisDada(avis, diaDe(z.nom), actual.est ? 'zona' : false); }
     document.querySelectorAll('.nav-lloc').forEach(function (a) { a.hidden = false; });
-    $('f-tipus').textContent = TIPUS[ll.tipus];
-    $('f-nom').textContent = ll.tipus === 'punt' ? fw(LW.punt, ll.lat.toFixed(4) + ', ' + ll.lon.toFixed(4)) : ll.nom;
+    $('f-tipus').textContent = TIPUS[ll.trobat && ll.trobat.tipus] || (ll.trobat ? 'Lloc' : TIPUS[ll.tipus]);
+    $('f-nom').textContent = ll.tipus === 'punt' && !ll.trobat ? fw(LW.punt, ll.lat.toFixed(4) + ', ' + ll.lon.toFixed(4)) : ll.nom;
     var sub = ll.sensealt ? [] : [(LANG === 'ca' ? nf : nfl)(ll.alt) + '\u00a0m'];
     if (ll.or) { sub.push(fw(ll.tipus === 'punt' ? LW.vessant : LW.orientacio, LW.or[ll.or])); } else if (ll.tipus === 'punt' && !ll.sensealt) { sub.push(LW.pla); }
     if (ll.pendent != null) {
@@ -473,10 +478,10 @@
       noTrad('f-sub', 'f-explica', 'k-cota-d', 'f-nom');
     }
     $('f-sub').textContent = sub.join(' · ');
-    history.replaceState(null, '', ll.id ? '#' + ll.id : '#punt=' + ll.lat.toFixed(4) + ',' + ll.lon.toFixed(4));
-    try { localStorage.setItem('muntanya', location.hash); } catch (e) {}
+    if (!bloc) { history.replaceState(null, '', hashDe(ll)); }
+    try { localStorage.setItem('muntanya', hashDe(ll)); } catch (e) {}
     // El meu racó (raco.js): l'estrella de la fitxa; si aquest lloc ja és el racó, se'n desa la xifra d'avui per a la portada
-    racoAra = { t: 'lloc', id: ll.id || null, hash: ll.id ? null : location.hash, tipus: ll.tipus, nom: $('f-nom').textContent, pct: av.pct, data: diaDe(z.nom), zona: z.dins ? z.nom : null, lat: ll.lat, lon: ll.lon, alt: ll.sensealt ? null : ll.alt };
+    racoAra = { t: 'lloc', id: ll.id || null, hash: ll.id ? null : hashDe(ll), tipus: ll.tipus, nom: $('f-nom').textContent, trobat: ll.trobat && ll.trobat.tipus || undefined, pct: av.pct, data: diaDe(z.nom), zona: z.dins ? z.nom : null, lat: ll.lat, lon: ll.lon, alt: ll.sensealt ? null : ll.alt };
     if (window.Raco) { window.Raco.actualitza(racoAra); if (!pintaRaco) { pintaRaco = window.Raco.boto($('f-raco'), function () { return racoAra; }); } else { pintaRaco(); } }
 
     // Lluny de les zones (Andorra, Aragó, França; «lluny»): sense xifra pròpia, tampoc no s'hi ensenya la cota, els gràfics ni la confiança de la zona del costat
@@ -536,11 +541,15 @@
       document.dispatchEvent(new CustomEvent('muntanya:lloc', { detail: ll }));
     };
     if (document.documentElement.classList.contains('app-mobil')) { requestAnimationFrame(function () { setTimeout(resta, 0); }); } else { resta(); }
+    if (desat) {   // la fitxa que s'acaba d'obrir a sobre no s'emporta avall el bloc que es mirava
+      if (aLloc) { bloc.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+      quedatALaRuta();
+      return;
+    }
     $('fitxa').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     // Mentre baixa, els blocs de dalt (resposta de «Vull sortir…», mapa) encara creixen i la fitxa queda més avall:
     // si l'usuari no ha tocat res, s'hi torna a portar perquè s'aturi just al títol
     var mogut = false, atura = function () { mogut = true; };
-    aturaRealinea = atura;
     ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
     // Al mòbil la fitxa s'atura sota la capçalera plegada (scroll-padding-top), no a dalt de tot: si no, quedava tapada
     var dalt = document.documentElement.classList.contains('app-mobil') ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;
@@ -548,7 +557,23 @@
       setTimeout(function () { var t = $('fitxa').getBoundingClientRect().top - dalt; if (!mogut && Math.abs(t) > 40) { $('fitxa').scrollIntoView({ block: 'start' }); } }, ms);
     });
   }
-  var actualLloc = null, aturaRealinea = function () {};   // en reobrir l'últim lloc la pàgina es queda a dalt
+  // Una ruta compartida (#traca=…, #classica=…) amb un lloc desat: la fitxa de sobre encara creix uns segons i, si el navegador no
+  // aguanta la posició (Safari), s'emportava la ruta avall. Mentre no s'ha tocat res des que s'ha obert, es torna al mapa de la ruta
+  var mogut = false;
+  ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { mogut = true; }, { once: true, passive: true }); });
+  function quedatALaRuta() {
+    if (!/^#(traca|classica)=/.test(location.hash)) { return; }
+    var mira = function () {
+      if (mogut) { return; }
+      var el = $('ruta-res').hidden ? $('ruta') : $('ruta-mapa'), t = el.getBoundingClientRect().top;
+      if (t < -40 || t > window.innerHeight * 0.5) { el.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    }, torna = function () { [0, 700, 1600, 3000].forEach(function (ms) { setTimeout(mira, ms); }); };
+    torna(); document.addEventListener('ruta:pintada', torna, { once: true });
+  }
+  function hashDe(ll) { return ll.id ? '#' + ll.id : '#punt=' + ll.lat.toFixed(4) + ',' + ll.lon.toFixed(4); }
+  var actualLloc = null;
+  // El bloc de la pàgina on porta l'enllaç, si no és un lloc: #ruta, #avui, #simulador… o una ruta (#traca=…, #classica=…)
+  function blocDe(h) { return /^#(traca|classica)=/.test(h) ? $('ruta') : h.length > 1 ? document.getElementById(h.slice(1)) : null; }
   window.llocMuntanya = function () { return actualLloc; };
   window.actualMuntanya = function () { return actual; };
   window.mapaMuntanya = function () { return actual && window.mapaDeZona(actual, actualLloc && actualLloc.av && actualLloc.av.zona && actualLloc.av.zona.nom); };   // per desar el lloc (sortida.js)
@@ -660,23 +685,40 @@
     if (D.serie) { pintaCotaTemp(); } else { carregaSerie().then(function () { if (actualLloc === ll) { pintaCotaTemp(); } }); }
   }
 
-  // Gruix: estació XEMA amb gruix de neu més propera (pes a la diferència d'altitud)
-  var xema = null, MASSA_VELL_H = 12;   // una lectura de més de 12 h no és el gruix d'ara (com xema-mapa.js)
+  // Gruix: la mateixa tria que la fitxa de cada lloc (gruix.js, propera), perquè el mateix lloc no digui dos gruixos: l'estació
+  // més propera (amb la mateixa mesura: a la Molina, dues són a 19,2 km) d'entre les de 1.900 m o més, de la XEMA o d'Andorra, sense les que són en una carena escombrada pel vent
+  // («vent» a dades/gruix_v6.json; prova_planificador.py comprova que són les mateixes). Una sola diferència: la pàgina del lloc també se
+  // salta l'estació que en les últimes 24 h ha fet un salt de més de 20 cm entre lectures (xema-mapa.js, est.salt), que és molt rar
+  var ALT_ESTACIO = 1900, ESCOMBRADES = ['Z7', 'ZB', '99130019', '99130024'], ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
+  function gruixAndorra() {   // si falla, queden les de la XEMA
+    return json(ANDORRA).then(function (d) {
+      return d.estacions.map(function (e) {
+        var u = gruixAra(netejaGruix(e.gruix.map(function (p) { return { x: p[0] * 1000, y: p[1] }; })));
+        return u && Date.now() - u.x <= MASSA_VELL_H * 3600000 ? { codi: e.codi, nom: e.nom, alt: e.alt, lat: e.lat, lon: e.lon, g: { val: u.y, t: new Date(u.x) } } : null;
+      }).filter(Boolean);
+    }).catch(function () { return []; });
+  }
+  var xema = null, MASSA_VELL_H = 12, VELL_H = 3;   // una lectura de més de 12 h no és el gruix d'ara; de més de 3, només si no n'hi ha cap de més nova (com xema-mapa.js)
   function carregaXema() {
     if (xema) { return xema; }
-    var desde = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 19);   // 4 dies: per trobar-hi trams validats (netejaGruix)
-    xema = socrata(XEMA_DADES, { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura > '" + desde + "'", $order: 'data_lectura DESC', $limit: 20000 })
+    var andorra = gruixAndorra();
+    var pet = xema = window.lecturesGruix(Date.now() - 4 * 86400000)   // 4 dies: per trobar-hi trams validats (netejaGruix)
       .then(function (r) {
         var series = {}, ult = {};   // sèrie de 4 dies per estació, sense els pics impossibles del sensor; ens quedem l'última (com a meteo.cat)
-        r.forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).unshift({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
+        r.forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
         Object.keys(series).forEach(function (c) { var s = netejaGruix(series[c]), u = gruixAra(s); if (u && Date.now() - u.x <= MASSA_VELL_H * 3600000) { ult[c] = { val: u.y, t: new Date(u.x) }; } });
-        var codis = Object.keys(ult); if (!codis.length) { return []; }
-        return socrata(XEMA_ESTACIONS, { $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (es) {
+        var codis = Object.keys(ult); if (!codis.length) { return andorra; }
+        return Promise.all([Promise.race([andorra, new Promise(function (ok) { setTimeout(function () { ok(null); }, 3000); })]), socrata(XEMA_ESTACIONS, { $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (es) {
           return es.map(function (e) { return { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/g, ''), alt: window.altXema(e.altitud), lat: Number(e.latitud), lon: Number(e.longitud), g: ult[e.codi_estacio] }; })
-            .filter(function (e) { return isFinite(e.lat) && e.alt >= 1200; });
+            .filter(function (e) { return isFinite(e.lat); });
+        })]).then(function (r) {
+          // Les d'Andorra no poden fer esperar la resta: si arriben més tard, s'hi afegeixen i es torna a triar
+          if (!r[0]) { andorra.then(function (l) { if (l.length && xema === pet) { xema = Promise.resolve(r[1].concat(l)); if (actualLloc) { gruix(actualLloc, true); } } }); }
+          return r[1].concat(r[0] || []);
         });
       });
-    return xema;
+    pet.catch(function () { if (xema === pet) { xema = null; } });   // error de xarxa: el lloc següent ho torna a provar
+    return pet;
   }
   // En directe (comu.js xemaViu): cada 10 min es tornen a demanar les lectures i es repinta el gruix del lloc obert
   var xemaViuApuntat = false;
@@ -685,9 +727,10 @@
     if (!refresc) { $('k-gruix').textContent = '…'; $('k-gruix-d').textContent = 'Consultant la XEMA'; }
     carregaXema().then(function (es) {
       if (actualLloc !== ll) { return; }
-      var best = null, sc = 1e9;
-      es.forEach(function (e) { var d = km(ll.lat, ll.lon, e.lat, e.lon), s = d + (ll.alt == null ? 0 : Math.abs(e.alt - ll.alt) / 100); if (s < sc) { sc = s; best = e; best.km = d; } });
-      if (!best || best.km > 40) { $('k-gruix').textContent = '–'; $('k-gruix-d').textContent = 'Cap estació amb gruix a prop'; return; }
+      var bones = es.filter(function (e) { e.km = Math.hypot((e.lon - ll.lon) * 82.1, (e.lat - ll.lat) * 111.3); return e.alt >= ALT_ESTACIO && e.km <= 40 && ESCOMBRADES.indexOf(e.codi) < 0; })
+        .sort(function (a, b) { return a.km - b.km; });
+      var best = bones.filter(function (e) { return Date.now() - e.g.t <= VELL_H * 3600000; })[0] || bones[0];
+      if (!best) { $('k-gruix').textContent = '–'; $('k-gruix-d').textContent = 'Cap estació amb gruix a prop'; return; }
       var h = Math.round((Date.now() - best.g.t) / 3600000);
       $('k-gruix').innerHTML = nf(best.g.val) + '<span class="unitat">cm</span>';
       // Trossos separats perquè idioma.js els pugui traduir (el nom de l'estació no es tradueix)
@@ -868,7 +911,23 @@
         mostra(t);
         if (document.documentElement.classList.contains('app-mobil')) { tancaTeclat = true; cerca.blur(); tancaTeclat = false; }
       }
-      else if (cerca.setCustomValidity) { cerca.setCustomValidity(NO_TROBAT); cerca.reportValidity(); }
+      else { buscaFora(cerca, cerca.value); }
+    }
+    // Els cims, colls, refugis i pobles que no tenen fitxa: la mateixa llista que el planificador (ruta-desti.js), que només es baixa si cal
+    var buscant = '';
+    function buscaFora(cerca, q) {
+      if (buscant === q) { return; }   // Retorn i, tot seguit, «change»
+      buscant = q;
+      var meu = ++tornTria;   // el racó que s'està obrint sol ja no ha de passar davant del que es busca
+      var no = function () { if (cerca.setCustomValidity) { cerca.setCustomValidity(NO_TROBAT); cerca.reportValidity(); } };
+      (window.RutaDesti ? window.RutaDesti.cerca(q) : Promise.resolve([])).catch(function () { return []; }).then(function (l) {
+        buscant = '';
+        if (cerca.value !== q || meu !== tornTria) { return; }   // mentrestant ha escrit o triat una altra cosa
+        var p = l[0]; if (!p) { no(); return; }
+        var t = LLOCS.filter(function (x) { return km(x.lat, x.lon, p.lat, p.lon) < 0.15 && (x.tipus === p.tipus || norm(x.nom) === norm(p.nom)); })[0];
+        if (t) { mostra(t); } else { triaPunt(p.lat, p.lon, false, { nom: p.nom, alt: p.alt, tipus: p.tipus }); }
+        if (document.documentElement.classList.contains('app-mobil')) { tancaTeclat = true; cerca.blur(); tancaTeclat = false; }
+      });
     }
     $('m-cerca').addEventListener('input', function () { if (this.setCustomValidity) { this.setCustomValidity(''); } });
     $('m-cerca').addEventListener('change', busca);
@@ -881,18 +940,28 @@
       });
     });
     $('f-comparteix').addEventListener('click', function () {
-      var b = $('f-comparteix'), u = location.href;
+      // L'adreça del lloc obert, no la del navegador: un clic a «Previsió» o «Avui» hi deixa el nom d'aquell bloc
+      var b = $('f-comparteix'), u = actualLloc ? location.href.split('#')[0] + hashDe(actualLloc) : location.href;
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = 'Enllaç copiat ✓'; }, function () { b.textContent = u; })
         .then(function () { setTimeout(function () { b.textContent = 'Copia l\'enllaç'; }, 2500); });
     });
   }
   // També un lloc (#pica-estats): en tornar enrere des de «Fitxa completa del punt» es torna a veure el lloc d'abans
-  window.addEventListener('hashchange', function () { var h = location.hash; if (/^#punt=/.test(h) || (actual && perId(h.slice(1)))) { obreHash(h); } });
-  function obreHash(h) {
-    if (!h || h.length < 2) { return false; }
-    var m = h.match(/^#punt=(-?[\d.]+),(-?[\d.]+)$/);
-    if (m) { triaPunt(Number(m[1]), Number(m[2])); return true; }
-    var ll = perId(h.slice(1)); if (ll) { mostra(ll); return true; }
+  window.addEventListener('hashchange', function () { if (actual) { obreHash(location.hash); } });
+  // Un enllaç enganxat des d'un xat pot arribar amb la coma o els espais codificats, amb paràmetres al darrere o amb majúscules.
+  // Fora del voltant del Pirineu (coordenades girades o mal copiades) no hi ha res a ensenyar: s'obre com sense enllaç
+  function obreHash(h, desat) {
+    var t = String(h || '').replace(/^#/, ''); if (!t) { return false; }
+    try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch (e) { /* es llegeix tal com ve */ }
+    var m = t.match(/^punt=\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*(?:$|[&?])/i);
+    if (m) {
+      var la = Number(m[1]), lo = Number(m[2]);
+      if (la < 40 || la > 45 || lo < -3 || lo > 5) { return false; }
+      // El teu racó, si és un lloc que es va trobar pel nom: l'adreça només en porta les coordenades
+      var rc = window.Raco && window.Raco.llegeix(), seu = rc && rc.hash === '#punt=' + la.toFixed(4) + ',' + lo.toFixed(4) && !/\d\.\d{4}, /.test(rc.nom);
+      triaPunt(la, lo, desat, seu ? { nom: rc.nom, alt: rc.alt, tipus: rc.trobat } : null); return true;
+    }
+    var ll = perId(t.split(/[&?]/)[0].trim().toLowerCase()); if (ll) { mostra(ll, desat); return true; }
     return false;
   }
 
@@ -926,10 +995,9 @@
     if (!obreHash(location.hash)) {
       // Sense enllaç: primer el teu racó (raco.js), si no l'últim lloc que vas mirar
       var rc = window.Raco && window.Raco.llegeix(), hr = rc && rc.t === 'lloc' ? (rc.id ? '#' + rc.id : rc.hash) : null;
-      if (hr && obreHash(hr)) { aturaRealinea(); window.scrollTo(0, 0); }
-      else {
+      if (!hr || !obreHash(hr, true)) {
         var h = null; try { h = localStorage.getItem('muntanya'); } catch (e) {}
-        if (h && /^#punt=/.test(h) === false && perId(h.slice(1))) { var ll = perId(h.slice(1)); mostra(ll); aturaRealinea(); window.scrollTo(0, 0); }
+        if (h && !/^#punt=/.test(h)) { obreHash(h, true); }
       }
     }
   }).catch(function (e) {

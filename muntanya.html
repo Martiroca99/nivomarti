@@ -70,7 +70,7 @@
     }).catch(function () {});
   })(); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
+  <link rel="stylesheet" href="estil.min.css?v=e250ec47">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/muntanya.html#pagina", "url": "https://laneuenxifres.cat/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://laneuenxifres.cat/muntanya.html"}]}]}</script>
@@ -675,7 +675,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="estat ll-endreca" id="f-xifres">
     <div class="xifra" data-salta="g-cota"><span class="etiqueta">Cota de neu a la seva orientació</span><span class="valor" id="k-cota">–</span><span class="detall" id="k-cota-d"></span></div>
-    <div class="xifra"><span class="etiqueta">Gruix a l'estació més propera</span><span class="valor" id="k-gruix">–</span><span class="detall" id="k-gruix-d"></span></div>
+    <div class="xifra"><span class="etiqueta">Gruix a l'estació alta més propera</span><span class="valor" id="k-gruix">–</span><span class="detall" id="k-gruix-d"></span></div>
     <div class="xifra" data-salta="f-bpa"><span class="etiqueta" id="k-bpa-et">Perill d'allaus (BPA)</span><span class="valor" id="k-bpa">–</span><span class="detall" id="k-bpa-d"></span></div>
     <div class="xifra" data-salta="previsio"><span class="etiqueta">Previsió del temps</span><span class="valor">Meteocat</span><span class="detall">La predicció oficial de muntanya</span></div>
   </div>
@@ -891,7 +891,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </div>
 
 <section class="bloc-main">
-  <details class="plec"><summary>Fonts i detalls</summary><p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA i zones d'allaus del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA 4.0); altituds dels punts tocats d'Open-Meteo (només el relleu; la previsió és la del Meteocat); superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.</p></details>
+  <details class="plec"><summary>Fonts i detalls</summary><p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix de les estacions de la XEMA (Meteocat, dades obertes) i d'Andorra (Servei Meteorològic Nacional d'Andorra); perill d'allaus del BPA i zones d'allaus del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA 4.0); altituds dels punts tocats d'Open-Meteo (només el relleu; la previsió és la del Meteocat); superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.</p></details>
   <p class="peu m-credits">Aquesta pàgina no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
 </section>
 </main>
@@ -907,25 +907,25 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=18" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=42" defer></script>
+<script src="punt.js?v=43" defer></script>
 <script src="terreny.js?v=4" defer></script>
 <script src="raco.js?v=25" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=3" defer></script>
 <script src="topo-net.js?v=2" defer></script>
-<script src="muntanya.js?v=109" defer></script>
-<script src="muntanya-seccions.js?v=44" defer></script>
+<script src="muntanya.js?v=110" defer></script>
+<script src="muntanya-seccions.js?v=45" defer></script>
 <script src="simulador.js?v=19" defer></script>
 <script src="ruta-analisi.js?v=4" defer></script>
-<script src="ruta-traca.js?v=9" defer></script>
-<script src="ruta-desti.js?v=15" defer></script>
+<script src="ruta-traca.js?v=10" defer></script>
+<script src="ruta-desti.js?v=16" defer></script>
 <script src="ruta-capes.js?v=6" defer></script>
-<script src="ruta.js?v=87" defer></script>
+<script src="ruta.js?v=88" defer></script>
 <script src="fusio.js?v=13" defer></script>
 <script src="parcs.js?v=5" defer></script>
-<script src="sortida.js?v=32" defer></script>
+<script src="sortida.js?v=33" defer></script>
 <script src="assistent.js?v=13" defer></script>
 <script src="camp.js?v=9" defer></script>
-<script src="targeta.js?v=33" defer></script>
+<script src="targeta.js?v=34" defer></script>
 </body>
 </html>
