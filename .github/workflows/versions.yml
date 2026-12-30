@@ -146,6 +146,9 @@ jobs:
           python3 .github/scripts/prova_limits.py
           pip install -q numpy Pillow
           python3 .github/scripts/prova_capes_regions.py
+      # El monitor de sequera de Clima donava com a dada d'avui un valor vist una setmana abans, amb núvols des de llavors
+      - name: La temporada en curs s'atura a l'últim dia clar
+        run: pip install -q -c requirements.txt numpy pillow && python3 .github/scripts/prova_ultim_clar.py
       # Tres cims del mapa 3D tenien una altitud impossible (d'OpenStreetMap): cap pot apartar-se 300 m del relleu
       - name: Altitud dels cims
         run: python3 .github/scripts/prova_cims.py

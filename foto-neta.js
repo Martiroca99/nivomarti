@@ -1,8 +1,8 @@
-// Mapa 2D: tapa la neu vella de l'ortofoto de l'ICGC (vol del 2025) amb la del 2023, que es va fer sense neu, perquè no sembli neu del dia.
+// Mapa 2D: tapa la neu vella de l'ortofoto de l'ICGC (vol del 2025) amb la del 2019, que es va fer gairebé sense neu, perquè no sembli neu del dia.
 // Són les mateixes peces i els mateixos tons que al mapa 3D (scripts/foto_neta.py), només als cims d'Aran a la Pica d'Estats. La portada
 // baixa aquest fitxer quan l'ortofoto ja s'ha pintat: no fa esperar el mapa. Si res no arriba, queda l'ortofoto vigent.
 //   de lluny  img/foto-neta/{z}/{x}/{y}.webp, 512 píxels per rajola: ja són nítides a les pantalles denses
-//   de prop   l'ortofoto del 2023 del servei de l'ICGC, feta pel treballador del 3D (neu3d-tesseles.js, «fina://neta»)
+//   de prop   l'ortofoto del 2019 del servei de l'ICGC, feta pel treballador del 3D (neu3d-tesseles.js, «fina://neta»)
 window.fotoNeta = function (mapa, orto) {
   var ZMAX = 12;   // l'últim zoom de les peces pròpies (14 m); més a prop, les de l'ICGC
   return fetch('img/foto-neta/neta.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (neta) {
@@ -21,10 +21,10 @@ window.fotoNeta = function (mapa, orto) {
       var obrer = null, espera = {}, n = 0, mes = dens ? 1 : 0;
       var demana = function (z, x, y, fet) {
         if (!obrer) {
-          obrer = new Worker('neu3d-tesseles.js?v=26');
+          obrer = new Worker('neu3d-tesseles.js?v=28');
           obrer.onmessage = function (e) { var f = espera[e.data.id]; delete espera[e.data.id]; if (f) { f(e.data.bm); } else if (e.data.bm) { e.data.bm.close(); } };
           obrer.onerror = function () { var tot = espera; espera = {}; Object.keys(tot).forEach(function (k) { tot[k](); }); };
-          obrer.postMessage({ tipus: 'config', base: document.baseURI });
+          obrer.postMessage({ tipus: 'config', base: document.baseURI, memoria: true });   // memoria: al Safari hi sortirien peces d'un altre lloc (imatgeDe)
         }
         espera[++n] = fet;
         obrer.postMessage({ tipus: 'tessel·la', id: n, url: 'fina://neta/' + z + '/' + x + '/' + y });

@@ -17,8 +17,8 @@ Tres coses que es corregeixen, i per què:
 
 Fa dades/relleu/fi/{zoom}_{x}_{y}.bin (zoom 13, 7 m per píxel, i zoom 12, 14 m; tessel·les web de 512 píxels) i index.json. Cada fitxer:
   float32  pas, en metres
-  int16    32 × 32 altituds mitjanes (m), una per quadre de 16 × 16 píxels
-  WebP     gris de 512 × 512: altitud = mitjana interpolada (bilineal) + (gris - 128) · pas
+  int16    32 × 32 altituds de referència (m), una per quadre de 16 × 16 píxels
+  WebP     gris de 512 × 512: altitud = referència interpolada (bilineal) + (gris - 128) · pas
 Totes les peces de les zones i les regions del web amb més d'un 5 % del terreny a 1.200 m o més. S'executa a mà, un sol cop (una hora, i 3 GB a la
 carpeta de feina); el terreny no canvia, no cal refer-ho:
   pip install rasterio pyproj shapely scipy scikit-image pillow numpy ; python3 scripts/relleu_fi.py CARPETA_DE_FEINA
@@ -256,14 +256,23 @@ def interpola(b):
     return map_coordinates(b, np.meshgrid(c, c, indexing='ij'), order=1, mode='nearest')
 
 
-def codifica(h):
+def referencia(h):
+    """La mitjana de cada quadre, moguda perquè el terreny en surti tant per dalt com per baix. Als últims vuit píxels de la peça la referència és plana, i a
+    les parets el terreny se n'allunyava tant que no hi cabia: es retallava, i entre dues peces hi quedaven graons falsos de fins a 138 m."""
     n = T // N
-    b = np.round(h.reshape(N, n, N, n).mean((1, 3))).astype('<i2')
+    b = h.reshape(N, n, N, n).mean((1, 3))
+    for _ in range(6):
+        r = (h - interpola(b)).reshape(N, n, N, n)
+        b = b + 0.3 * (r.max((1, 3)) + r.min((1, 3)))
+    return np.round(b).astype('<i2')
+
+
+def codifica(h, qualitat=QUALITAT):
+    b = referencia(h)
     r = h - interpola(b.astype(float))
-    pas = min(1.0, max(0.25, float(np.quantile(np.abs(r), 0.9995)) / 127))
-    g = np.clip(np.round(r / pas) + 128, 0, 255).astype(np.uint8)
+    pas = max(0.25, float(np.abs(r).max()) / 127)   # hi ha de cabre tot, sense retallar res
     o = io.BytesIO()
-    Image.fromarray(g).convert('RGB').save(o, 'WEBP', quality=QUALITAT, method=6)
+    Image.fromarray((np.round(r / pas) + 128).astype(np.uint8)).convert('RGB').save(o, 'WEBP', quality=qualitat, method=6)
     return struct.pack('<f', pas) + b.tobytes() + o.getvalue()
 
 

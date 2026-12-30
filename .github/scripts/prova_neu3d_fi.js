@@ -5,7 +5,7 @@ const llegeix = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8')
 class ImageData { constructor(w, h) { this.width = w; this.height = h; this.data = new Uint8ClampedArray(w * h * 4); } }
 const n3 = llegeix('neu3d.js'), tros = (a, b) => { const i = n3.indexOf(a), j = n3.indexOf(b, i); assert(i >= 0 && j > i, 'no trobo «' + a + '» a neu3d.js'); return n3.slice(i, j); };
 const quiet = () => new Promise((ok) => setImmediate(ok));
-const treballador = () => { const c = vm.createContext({ self: {}, ImageData, URL, console, setTimeout, clearTimeout }); vm.runInContext(llegeix('neu3d-tesseles.js'), c); return c; };
+const treballador = (mes) => { const c = vm.createContext({ self: {}, ImageData, URL, console, setTimeout, clearTimeout, ...mes }); vm.runInContext(llegeix('neu3d-tesseles.js'), c); return c; };
 const Altituds = vm.runInNewContext(tros('class Altituds {', '// I el relleu, un sol cop') + '\nAltituds', { Uint8Array });
 
 async function relleuFi() {
@@ -109,4 +109,83 @@ function noms() {
   const punt = (s) => { const c = coordenades(s); return c && [c.lat, c.lon].join(); }; assert.deepStrictEqual(['42,6311 0,6567', '42.6311, 0.6567', '42.6311 N 0.05 W', 'aneto', '42'].map(punt), ['42.6311,0.6567', '42.6311,0.6567', '42.6311,-0.05', null, null]);
 }
 
-(async () => { malla(); noms(); await relleuFi(); await neuPerBlocs(); await carregaDirecta(); console.log('Relleu fi, neu per blocs, càrrega directa, malla, noms i cercador: correcte'); process.exit(0); })().catch((e) => { console.error(e); process.exit(1); });
+async function retalls() {
+  // Si el tros que es demana d'un ImageBitmap surt de la imatge, la norma diu de retallar-lo i el Safari no en dibuixa res: la foto que tenyeix la neu hi quedava
+  // negra i, de lluny, hi faltava la neu de les peces que cavalquen la vora d'una imatge. Tot s'ha de demanar ja retallat, sense moure res de lloc
+  const fets = [], f32 = Math.fround;
+  class OffscreenCanvas {
+    constructor(w, h) { this.width = w; this.height = h; }
+    getContext(tipus, o) { this.memoria = this.memoria === undefined ? !!(o && o.willReadFrequently) : this.memoria; return { canvas: this, clearRect() {}, putImageData() {}, getImageData: (x, y, w, h) => { const q = new ImageData(w, h); q.data.fill(255); return q; }, drawImage: (f, ...a) => { if (a.length === 8) { fets.push([f, ...a]); } } }; }
+    // Un llenç de la targeta gràfica es reaprofita abans que el mapa se n'hagi copiat la peça: al WebKit, 62 de 106 peces de foto fina ensenyaven un altre lloc
+    transferToImageBitmap() { enviades++; assert(this.memoria, 'una peça surt cap al mapa en un llenç de la targeta gràfica: li falta willReadFrequently'); return {}; }
+  }
+  let enviades = 0; const cx = treballador({ OffscreenCanvas, performance, setInterval: () => 1, clearInterval() {}, AbortController }), imatge = (w, h) => ({ width: w, height: h, close() {} });
+  // porta(u, eix): on va a parar el punt u de la imatge, a cada eix, en una peça de T píxels
+  const comprova = (nom, n, T, porta) => {
+    assert.strictEqual(fets.length, n, nom + ': ' + fets.length + ' trossos dibuixats');
+    fets.splice(0).forEach(([f, sx, sy, sw, sh, dx, dy, dw, dh]) => {
+      assert(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && f32(f32(sx) + f32(sw)) <= f.width && f32(f32(sy) + f32(sh)) <= f.height, nom + ': el tros surt de la imatge i el Safari no dibuixaria res: ' + [sx, sy, sw, sh]);
+      [[sx, sw, dx, dw, f.width], [sy, sh, dy, dh, f.height]].forEach(([s, w, d, l, m], eix) => {
+        assert(Math.abs(d - porta(s, eix)) < 0.2 && Math.abs(d + l - porta(s + w, eix)) < 0.2, nom + ': la imatge es mou de lloc');
+        assert(d < Math.max(0, porta(0, eix)) + 0.1 && d + l > Math.min(T, porta(m, eix)) - 0.1, nom + ': en queda un tros sense pintar');
+      });
+    });
+  };
+  Object.assign(cx, { imatge, foto: imatge(256, 256) });
+  vm.runInContext(`fotoPropia = async () => foto; ortoNeta = async () => foto; TONS = [0, 1, 2].map(() => new Uint8Array(256).fill(90));
+    llistaArbres = Promise.resolve({ 9: ['259/189'], 11: ['1036/756'] }); pecesArbres.set('9/259/189', Promise.resolve(foto)); pecesArbres.set('11/1036/756', Promise.resolve(foto));`, cx);
+  for (const z of [9, 11, 12, 13, 14, 16]) {
+    for (const v of [0, 1, 2, 3]) {   // les quatre cantonades de la imatge: hi surt el marge per a cada banda
+      const lloc = (m, X, Y) => { const k = Math.max(0, z - m), q = 2 ** k; return { k, x: X * q + (v & 1 ? q - 1 : 0), y: Y * q + (v >> 1 ? q - 1 : 0), e: q, d: [v & 1 ? q - 1 : 0, v >> 1 ? q - 1 : 0] }; };
+      if (z <= 11) { const l = lloc(z === 9 ? 9 : 11, z === 9 ? 259 : 1036, z === 9 ? 189 : 756); await vm.runInContext(`posaPropia(llenc(256), ${z}, ${l.x}, ${l.y}, 256)`, cx); comprova('foto pròpia z' + z, 3, 256, (u) => u); }
+      if (z >= 12) {
+        const l = lloc(12, 2072, 1512); await vm.runInContext(`posaNeta(llenc(256), ${z}, ${l.x}, ${l.y}, 256)`, cx); comprova('foto del 2023 z' + z, 1, 256, (u, eix) => u * l.e - 256 * l.d[eix]);
+      }
+      const a = lloc(z >= 11 ? 11 : 9, z >= 11 ? 1036 : 259, z >= 11 ? 756 : 189); await vm.runInContext(`arbres(${z}, ${a.x}, ${a.y}, 512)`, cx); comprova('arbres z' + z, 1, 512, (u, eix) => 2 * u * a.e - 512 * a.d[eix]);
+    }
+  }
+  // La neu de lluny: una peça a cavall de la vora de la imatge, per cada banda
+  cx.lluny = imatge(700, 610); const n = 2 ** 9, lon = (x) => x / n * 360 - 180, lat = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, X = 257, Y = 189;
+  vm.runInContext('imatgeLluny = async () => lluny; llumNeu = async () => null; textura = async () => null;', cx);
+  for (const [x0, x1, y0, y1] of [[0.4, 1.7, 0.3, 1.2], [-0.6, 0.5, -0.8, 0.7], [0.2, 0.8, 0.1, 0.9], [-1, 2, -1, 2]]) {
+    cx.l = [[lat(Y + y1), lon(X + x0)], [lat(Y + y0), lon(X + x1)]]; vm.runInContext("capes.avui = { parts: [{ url: 'p.png', limits: l }] };", cx);
+    await vm.runInContext(`tesselaNeu('neu://avui/real0@180.0,30.0/9/${X}/${Y}', 0)`, cx); comprova('neu de lluny', 1, 512, (u, eix) => 512 * (eix ? y0 + u / 610 * (y1 - y0) : x0 + u / 700 * (x1 - x0)));
+  }
+  // La foto fina, tal com la demanen al Safari el mapa 3D (premul, de premulCal) i el de la portada (memoria, foto-neta.js)
+  assert(llegeix('foto-neta.js').includes("tipus: 'config', base: document.baseURI, memoria: true"), 'el mapa de la portada ha de demanar les peces en un llenç de memòria');
+  const neus = enviades; vm.runInContext('dadesFina = async () => new ImageData(256, 256)', cx);
+  for (const mes of [{ premul: true }, { memoria: true }]) { await cx.self.onmessage({ data: { tipus: 'config', base: 'https://x/', ...mes } }); await vm.runInContext("tesselaFina('fina://16/33036/24186')", cx); }
+  assert(neus === 4 && enviades === 6, 'les peces de neu i de foto han de sortir per aquí');
+}
+
+// On el satèl·lit diu «neu a clapes», el 3D hi pinta taques i no un vel del mateix gris a tot arreu, sense que hi hagi més neu ni menys que la que diu la imatge
+function clapes() {
+  const cx = treballador(), S = 66, T = 128, F = Float32Array.from({ length: S * S }, (_, q) => Math.sin((q % S) / 3) * Math.cos(Math.floor(q / S) / 4)), ple = (v, n) => new Float32Array(n).fill(v);
+  Object.assign(cx, { T, to: { S, s: 64, F, t: ple(0.8, S * S), E: ple(0, S * S), P: ple(0, S * S) }, hd: { cob: ple(1, T * T), fneu: ple(0, T * T) } });
+  const op = (mode, sencera) => { cx.hd.fneu.fill(sencera ? 1 : 0); const d = vm.runInContext(`(() => { const px = new Uint8ClampedArray(T * T * 4); pintaNeu(px, T, hd, to, null, COLORS.${mode}, LLUM_FIXA, ${mode === 'real'}, 0); return px; })()`, cx);
+    const o = Array.from({ length: T * T }, (_, q) => d[q * 4 + 3] / 255), m = o.reduce((x, y) => x + y) / o.length; return { m, desv: Math.sqrt(o.reduce((x, y) => x + (y - m) ** 2, 0) / o.length), nu: o.filter((x) => x < 0.4).length / o.length, plena: o.filter((x) => x > 0.8).length / o.length }; };
+  const r = op('real'), dada = vm.runInContext('COLORS.real.clapes[3] / 255', cx); assert(Math.abs(r.m - dada) < 0.06, 'a les clapes hi ha de quedar tanta neu com diu la imatge: ' + r.m.toFixed(2) + ' i no ' + dada.toFixed(2));
+  assert(r.nu > 0.12 && r.plena > 0.12 && r.desv > 0.15, 'les clapes són un vel gris: ' + JSON.stringify(r)); assert.strictEqual(op('real', true).m, 1, 'la neu sencera no canvia');
+  const m = op('mapa'), llegenda = vm.runInContext('COLORS.mapa.clapes[3] / 255', cx); assert(Math.abs(m.m - llegenda) < 0.03 && m.nu === 0, 'al mapa per colors, les clapes han de tenir el color de la llegenda');
+}
+
+// Al mig d'Andorra la foto francesa s'acaba i la de l'ICGC hi és a mitges: la neu hi perdia el gra de cop. I on s'ajunten les dues de l'ICGC hi ha una ratlla negra
+async function andorra() {
+  const { detall, ign } = J('img/fons-regions/fina.json'), hi = (d, c) => { const [x, y] = c.split('/').map(Number); return (d[y] || []).some(([a, b]) => x >= a && x <= b); };
+  J('img/fons-regions/llista.json').andorra['12'].forEach((c) => assert(hi(detall, c) || hi(ign, c), "cel·la d'Andorra sense detall: " + c));
+  ['2064/1511', '2065/1511', '2066/1511', '2065/1512', '2066/1512', '2067/1512', '2065/1513'].forEach((c) => assert(hi(detall, c), "la foto francesa no hi arriba o no hi és sencera, i no es demana la de l'ICGC: " + c));
+  class OffscreenCanvas {
+    constructor(w, h) { this.width = w; this.height = h; }
+    getContext() { return { canvas: this, clearRect() {}, drawImage() {}, getImageData: (x, y, w, h) => { const q = new ImageData(w, h); q.data.forEach((_, k) => { const i = (k >> 2) % w; q.data[k] = k % 4 === 3 ? 255 : w === 128 && i > 54 && i < 58 ? 2 : (k >> 2) % 7 ? 120 : 90; }); return q; } }; }
+  }
+  const cx = treballador({ OffscreenCanvas }); vm.runInContext('ORTOS.icgc = async () => ({ width: 256, height: 256, close() {} })', cx);
+  const peca = async (x) => Float32Array.from(await vm.runInContext(`detallDe('icgc', 16, ${x}, 24185, 128)`, cx)), fila = (M, i) => Array.from({ length: 128 }, (_, j) => M[j * 128 + i]), gra = (M, i) => Math.max(...fila(M, i)) - Math.min(...fila(M, i));
+  // A l'oest d'Arinsal, la foto de 25 cm s'acaba a la columna 56 d'aquesta peça (3,5 m per columna), amb una ratlla negra. A l'est queda igual; a l'oest, el gra s'apaga de mica en mica
+  const vora = await peca(33037), lluny = await peca(33137), ple = gra(lluny, 90), prop = [54, 45, 40, 35, 30, 20, 0].map((i) => gra(vora, i) / ple);
+  assert(ple > 0.2 && gra(lluny, 0) > 0.9 * ple && lluny[56] < 0.5, "fora d'Andorra, el detall de la foto no s'ha de tocar");
+  assert(fila(vora, 90).every((v, j) => v === fila(lluny, 90)[j]), 'la part de 10 m no ha de perdre el detall que té');
+  for (let i = 50; i < 64; i++) { assert(Math.min(...fila(vora, i)) > 0.7, 'la ratlla negra es veu a la columna ' + i); }
+  assert(prop[0] < 0.1 && prop[6] > 0.9 && prop.every((v, i) => !i || v >= prop[i - 1] - 0.05) && prop[3] > 0.2 && prop[3] < 0.8, "la neu perd el gra de cop on s'acaba la foto de 25 cm: " + prop.map((v) => v.toFixed(2)));
+}
+
+(async () => { malla(); noms(); clapes(); await andorra(); await relleuFi(); await neuPerBlocs(); await carregaDirecta(); await retalls(); console.log('Relleu fi, neu per blocs, càrrega directa, retalls per al Safari, clapes, foto d\'Andorra, malla, noms i cercador: correcte'); process.exit(0); })().catch((e) => { console.error(e); process.exit(1); });

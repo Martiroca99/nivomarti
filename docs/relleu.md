@@ -37,7 +37,8 @@ En acabat, `python3 .github/scripts/prova_relleu.py`, i puja `RELLEU` a `sw.js`:
 `dades/relleu/fi/` és a part: ve dels models oficials de 5 m (ICGC, IGN Espanya i IGN França), no del GLO-30, i només serveix per dibuixar la malla de
 prop i la llum del mapa 3D. Cap altitud, pendent ni orientació del web en surt. El fa `scripts/relleu_fi.py CARPETA`, que diu les fonts, les correccions i
 el format dels fitxers. El 29 de desembre del 2026 se n'han refet nou blocs de cap a peus (Catalunya, Aragó, Andorra, França i les vores) i surten idèntics,
-octet per octet.
+octet per octet. L'endemà se'n van tornar a codificar 1.396 peces, les que feien graons on se n'ajunten dues (`referencia` a `relleu_fi.py`); les altres són
+les d'abans, i refer-les totes dona el mateix terreny amb el doble de pes al repositori.
 
 Els zooms 4 a 11 de la mateixa carpeta són el relleu llunyà: `scripts/relleu_lluny.py CARPETA`, que s'executa després. Surt del relleu fi on n'hi ha i del
 Copernicus GLO-30 a la resta, i arriba fins a on es pot veure des del Pirineu. Si canvia el relleu fi, cal tornar-lo a fer.
