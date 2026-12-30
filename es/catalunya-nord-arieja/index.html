@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=737a72f9"></script>
+  <script src="i18n/es.js?v=1d1b4797"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
 <script>/* Regió: les peticions de «dades/…» van a catalunya-nord-arieja/dades/ (el relleu és el mateix per a tota la Catalunya Nord i l\'Arieja) */
   (function () {
@@ -13,6 +13,14 @@
     function cami(u) { return typeof u === 'string' && /^dades\/(?!relleu\/)/.test(u) ? R + u : u; }
     window.regio = 'catalunya-nord-arieja';
     window.regioAllaus = "<a href=\"https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche\" target=\"_blank\" rel=\"noopener\">Butlletí d'allaus de Météo-France</a>";
+    window.cotaBaixa = 1000;      // l'altitud més baixa que s'analitza (grafics-diu.js)
+    // El menú també porta al mapa 3D: que s'obri a la regió, com el botó del mapa, i no al centre de Catalunya
+    ['pointerdown', 'click'].forEach(function (t) {
+      document.addEventListener(t, function (e) {
+        var a = e.target.closest && e.target.closest('a[href$="neu3d.html"]');
+        if (a) { a.href += '#z=Catalunya%20Nord%20i%20Arieja'; }
+      }, true);
+    });
     window.fetch = function (u, op) {
       var v = cami(u);
       if (v === u) { return baixa.apply(this, arguments); }
@@ -1236,8 +1244,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=5', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=42', 'terreny.js?v=4', 'xema-mapa.js?v=39',
-  'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=5', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
+window.scriptsDiferits = ['serie-s2.js?v=5', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=43', 'terreny.js?v=4', 'xema-mapa.js?v=39',
+  'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=6', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
 quanScripts(function () {
@@ -3185,11 +3193,11 @@ quanScripts(function () {
         var dia = new Date(an.data + 'T12:00:00').toLocaleDateString('ca-ES', { day: 'numeric', month: 'long' });
         var t0 = ix.temporades || [], nT = an.n_temporades || t0.length;
         diuAnom('<div class="anom-lleg"><span><i class="a-falta"></i>Falta neu</span><span><i class="a-poc"></i>Neu poc habitual</span><span><i class="a-sempre"></i>Neu com sempre</span>' +
-          (k.no_vist >= 1 ? '<span><i class="a-nv"></i>Núvol: no es veu</span>' : '') + '</div>' +
+          (k.no_vist >= 1 ? '<span><i class="a-nv"></i>No es veu</span>' : '') + '</div>' +
           '<p><span>' + (notaTot() ? ETIQUETA_TOT + ',' : 'Imatge del mapa,') + '</span> <span translate="no">' + dia + '</span> <span>comparada amb la mateixa setmana de les ' + nT + ' temporades des del ' + t0[0] + '.</span> ' +
           (notaTot() ? '<span translate="no">' + notaTot().frase + '</span> ' : '') +
           '<a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a></p>' +
-          (k.habitual ? '<p><b>Falta neu a ' + nf0(k.falta) + '\u00a0km²</b> <span>dels ' + nf0(k.habitual) + '\u00a0km² on gairebé sempre n\'hi ha</span></p>' : ''));
+          (k.habitual ? '<p><b>Falta neu a ' + nf0(k.falta) + '\u00a0km²</b> <span>dels ' + nf0(k.habitual) + '\u00a0km² on gairebé sempre n\'hi ha</span>' + (k.no_vist >= 1 ? ' <span>(sense comptar el terreny que no es veu)</span>' : '') + '</p>' : ''));
       }).catch(function () { /* encara no hi ha dades: la capa queda buida */ });
     });
     gAnom.on('remove', function () { if (anomLleg) { anomLleg.remove(); } if (anomFora) { anomFora.hidden = true; } });
