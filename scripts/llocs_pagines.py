@@ -953,7 +953,7 @@ def botons_rutes(r, l, cim_id):
     """Rutes d'esquí de muntanya que acaben en aquest cim: enllaç d'anada i tornada amb la pàgina de la ruta
     (la ruta ja enllaça el cim amb «Pàgina del cim»)."""
     t = TR[l]
-    return ''.join('<a class="v3d-obre" href="%s">%s\u00a0→<small>%s</small></a>' % (cami(l, 'rutes', k), e(nom_ruta(r['rutes'][k]['nom'], l)), e(t['b_ruta_d']))
+    return ''.join('<a class="v3d-obre" style="text-align:justify" href="%s">%s\u00a0→<small>%s</small></a>' % (cami(l, 'rutes', k), e(nom_ruta(r['rutes'][k]['nom'], l)), e(t['b_ruta_d']))
                    for k in r.get('_rutes_cim', {}).get(cim_id, []) if k in r.get('rutes', {}))
 
 
