@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=28b04621"></script>
+  <script src="i18n/es.js?v=6bd8e980"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
 <script>/* Regió: les peticions de «dades/…» van a arago/dades/ (el relleu és el mateix per a tot el Pirineu aragonès) */
   (function () {
@@ -2068,12 +2068,13 @@ quanScripts(function () {
     }).join('');
     var liF = feT && ol.querySelector('li[data-t="' + feT + '"] .rank-b'); if (liF) { liF.focus({ preventScroll: true }); }   // el focus del teclat no es perd en repintar
     var mesN = files.filter(function (f) { return !f.enCurs; });
-    document.getElementById('rank-nota').textContent = (modeRank === 'mitjana'
-      ? 'Superfície nevada mitjana entre l\'1 de novembre i l\'1 de juny.'
-      : 'Superfície nevada màxima de la temporada.') +
-      (mesN.length ? ' La més nevada: ' + mesN[0].t + '. La menys nevada: ' + mesN[mesN.length - 1].t + '.' : '') +
-      (modeRank === 'mitjana' ? ' Els dies sense imatge clara s\'omplen amb la mitjana de les altres temporades. Les del mig es diferencien poc: el seu ordre pot canviar d\'un mètode a un altre.' : '') +
-      ' La temporada en curs només compta fins a l\'última imatge: encara no es pot comparar amb les altres. Toca una fila per veure-la als gràfics.';
+    // Cada frase, un node de text: idioma.js les tradueix d'una en una, i tota la nota seguida passava dels 400 caràcters que admet el diccionari
+    var nota = document.getElementById('rank-nota'); nota.textContent = '';
+    [modeRank === 'mitjana' ? 'Superfície nevada mitjana entre l\'1 de novembre i l\'1 de juny.' : 'Superfície nevada màxima de la temporada.',
+      mesN.length ? 'La més nevada: ' + mesN[0].t + '. La menys nevada: ' + mesN[mesN.length - 1].t + '.' : '',
+      modeRank === 'mitjana' ? 'Els dies sense imatge clara s\'omplen amb la mitjana de les altres temporades. Les del mig es diferencien poc: el seu ordre pot canviar d\'un mètode a un altre.' : '',
+      'La temporada en curs només compta fins a l\'última imatge: encara no es pot comparar amb les altres. Toca una fila per veure-la als gràfics.'
+    ].filter(Boolean).forEach(function (f, i) { nota.appendChild(document.createTextNode((i ? ' ' : '') + f)); });
   }
   document.addEventListener('click', function (e) {
     var li = e.target.closest && e.target.closest('#ranking li');
