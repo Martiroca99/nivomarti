@@ -41,7 +41,7 @@ const TXT = {
 };
 const ESTIL = '.n3-cmp-linia{position:absolute;top:0;bottom:0;left:50%;width:0;pointer-events:none}' +
   '.n3-cmp-linia::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(8,17,32,.35),0 0 10px rgba(8,17,32,.45)}' +
-  '.n3-cmp-pom{position:absolute;top:54%;left:-24px;width:48px;height:48px;margin:-24px 0 0;padding:0;border:0;border-radius:50%;background:none;cursor:ew-resize;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}' +
+  '.n3-cmp-pom{position:absolute;z-index:5;top:54%;left:-24px;width:48px;height:48px;margin:-24px 0 0;padding:0;border:0;border-radius:50%;background:none;cursor:ew-resize;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}' +
   '.n3-cmp-pom::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;box-shadow:0 1px 8px rgba(8,17,32,.5)}' +
   '.n3-cmp-pom svg{position:absolute;inset:4px;width:40px;height:40px;fill:none;stroke:#0a1628;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
   '.n3-cmp-pom:focus-visible{outline:3px solid #ffd43b;outline-offset:0}' +
@@ -334,9 +334,10 @@ export async function creaCompara(c, inici) {
 
   // ----- Un moviment curt, el primer cop, perquè es vegi que la línia es mou -----
   let anim = 0;
-  const atura = () => { cancelAnimationFrame(anim); anim = 0; };
+  let tocada = false;   // ja l'has moguda: no cal ensenyar-ho, i no se n'ha d'anar sola al mig
+  const atura = () => { tocada = true; cancelAnimationFrame(anim); anim = 0; };
   function ensenya() {
-    if (!viva || c.reduit || inici.p != null || arrossega) { return; }
+    if (!viva || tocada || c.reduit || inici.p != null || arrossega) { return; }
     const t0 = performance.now(), D = 1300;
     const pas = (t) => { const f = Math.min(1, Math.max(0, (t - t0) / D)); mou(0.5 + 0.12 * Math.sin(f * Math.PI * 2) * (1 - f * 0.4)); anim = f < 1 && viva ? requestAnimationFrame(pas) : 0; };
     anim = requestAnimationFrame(pas);

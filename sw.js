@@ -217,8 +217,8 @@ function relleu(req, e) {
         return r;
       });
       if (desat) { e.waitUntil(xarxa.catch(function () {})); return desat; }
-      return xarxa.catch(function (err) {
-        return deSortides(req.url).then(function (r) { if (r) { return r; } throw err; });
+      return xarxa.catch(function (err) {   // també les còpies que han deixat a CAU_DADES la versió anterior i la primera visita (desa-pagina)
+        return caches.match(req.url).then(function (r) { if (r) { return r; } throw err; });
       });
     });
   });
@@ -434,6 +434,7 @@ self.addEventListener('message', function (e) {
     var cami = u.pathname.slice(ARREL.length), cau, clau;
     if (cami === 'sw.js' || /^dades\/csv\//.test(cami)) { return null; }
     if (/\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) { cau = CAU_PAGINES; u.hash = ''; clau = clauPagina({ url: u.href }); }
+    else if (ES_RELLEU.test(cami)) { cau = CAU_RELLEU; u.hash = ''; clau = u.href; }
     else if (ES_DADES.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami)) { cau = CAU_DADES; u.hash = ''; clau = u.href; }
     else if (/\.(css|m?js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) { cau = CAU_ESTATIC; u.hash = ''; clau = u.href; }
     else { return null; }

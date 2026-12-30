@@ -60,7 +60,7 @@ const ESTIL = `
 .amb-mou .maplibregl-ctrl-bottom-right,.amb-mou .maplibregl-ctrl-bottom-left{bottom:var(--mou-h,7rem)!important}
 .n3-data.gran span{font-size:.82rem}
 .n3-data.gran>span{display:block}
-.n3-data.gran b{display:block;font-size:min(1.5rem,5.3vw);line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.n3-data.gran>b{display:block;font-size:min(1.5rem,5.3vw);line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.amb-mou .n3-data:not(.gran){font-size:.74rem}}
 .n3-vol{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;margin:.25rem 0 .1rem;text-shadow:0 1px 3px rgba(4,10,20,.85)}
 .n3-vol div{display:flex;flex-direction:column}
@@ -170,7 +170,7 @@ export function crea(ctx) {
     const B = barra({ nom: T.film, etiqueta: T.data, max: D, para, tanca, mida: eix, clic: () => (F.juga ? para() : juga()),
       valor: (v) => {   // a la imatge més propera; amb les fletxes del teclat, a la del costat
         let k = 0; pos.forEach((p, i) => { if (Math.abs(p - v) < Math.abs(pos[k] - v)) { k = i; } });
-        if (B.tecla && k === F.i && v !== pos[k]) { k = Math.max(0, Math.min(llista.length - 1, k + Math.sign(v - pos[k]))); }
+        if (B.tecla && k === F.dem && v !== pos[k]) { k = Math.max(0, Math.min(llista.length - 1, k + Math.sign(v - pos[k]))); }
         para(); B.rang.value = pos[k]; ves(k);
       } });
     B.rang.addEventListener('keydown', () => { B.tecla = true; }); B.rang.addEventListener('pointerdown', () => { B.tecla = false; });
@@ -239,7 +239,7 @@ export function crea(ctx) {
       F.velles = F.velles.filter((c) => c !== E.clau).concat(E.clau); while (F.velles.length > 3) { const c = F.velles.shift(); if (c !== 'avui') { ctx.oblida(c); } }
     }
     async function ves(k) {
-      const torn = ++F.torn; if (k === F.i) { if (!F.juga) { detall(true); } return true; }
+      F.dem = k; const torn = ++F.torn; B.nota.textContent = ''; if (k === F.i) { if (!F.juga) { detall(true); } return true; }
       detall(false);
       const lent = setTimeout(() => { if (torn === F.torn && viu()) { B.nota.textContent = T.carrega; } }, 900);
       try { while (!(await prepara(k)) && torn === F.torn && viu()) { if (F.prep && F.prep.k === k) { F.prep = null; } await espera(50); } }   // s'ha de tornar a preparar (sense la pausa, la pestanya es penjava)
@@ -258,7 +258,7 @@ export function crea(ctx) {
       }
       if (viu()) { para(true); }
     }
-    function para(fi) { if (F.juga) { F.juga = false; F.torn++; detall(true); } B.icona(fi === true || F.i === llista.length - 1 ? 'torna' : 'play'); if (!F.tancat && F.i >= 0) { ctx.desaURL(); } }
+    function para(fi) { B.nota.textContent = ''; if (F.juga) { F.juga = false; F.torn++; detall(true); } B.icona(fi === true || F.i === llista.length - 1 ? 'torna' : 'play'); if (!F.tancat && F.i >= 0) { ctx.desaURL(); } }
     function tanca() { return F.tancat ? tancant : (tancant = treu()); }
     async function treu() {
       para(); F.torn++; F.prep = null; F.tancat = true; actiu = null; B.treu();

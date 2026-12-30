@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7c14317f"></script>
+  <script src="i18n/en.js?v=187c8199"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
@@ -187,7 +187,7 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .n3-escena-caixa:not(.amb-mou,.n3-cmp-on) .n3-sobre:has(>.n3-data-mes:not([hidden])){padding-right:46px}
 .n3-escena-caixa .n3-data{margin:3px 0 0;font-size:.86rem;line-height:1.45;color:var(--v-suau);text-shadow:none}
 .n3-escena-caixa .n3-data b{color:var(--v-text);font-weight:600}
-.n3-escena-caixa .n3-data.passat>b:first-child,.n3-escena-caixa .n3-data.gran b{color:var(--v-sol)}
+.n3-escena-caixa .n3-data.passat>b:first-child,.n3-escena-caixa .n3-data.gran>b{color:var(--v-sol);text-align:left}
 .n3-data-r{display:block;margin-top:2px}
 .n3-novist{display:block;margin-top:2px;color:#ffe08a}
 .n3-data-lloc{white-space:nowrap}
@@ -222,7 +222,7 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .n3-escena-caixa .maplibregl-ctrl-group button{width:42px;height:40px}
 .n3-escena-caixa .maplibregl-ctrl-group button+button{border-top-color:var(--v-vora)}
 .n3-escena-caixa .maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1)}
-.n3-escena-caixa .maplibregl-ctrl-group .maplibregl-ctrl-compass .maplibregl-ctrl-icon{filter:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 3.5 18.6 14.5H10.4z' fill='%23ff6b5e'/%3E%3Cpath d='M14.5 25.5 10.4 14.5H18.6z' fill='%23fff'/%3E%3C/svg%3E")}
+.pag-escena .n3-escena-caixa .maplibregl-ctrl-group button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{filter:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 3.5 18.6 14.5H10.4z' fill='%23ff6b5e'/%3E%3Cpath d='M14.5 25.5 10.4 14.5H18.6z' fill='%23fff'/%3E%3C/svg%3E")}
 .pag-escena .n3-escena-caixa .maplibregl-ctrl-bottom-right{z-index:5;right:calc(var(--m) + var(--sa-r));bottom:calc(var(--n3-peu) + 10px + var(--sa-b))}
 .n3-escena-caixa .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin:0}
 .n3-escena-caixa .maplibregl-ctrl-attrib.maplibregl-compact{min-height:28px;padding:0 28px 0 0;border-radius:14px;background:rgba(9,20,38,.94);color:var(--v-suau)}
@@ -272,10 +272,16 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 
 /* Llegenda, només quan el mapa pinta dades amb colors, i la nota de la comparació */
 .n3-clau{position:absolute;z-index:4;left:calc(var(--m) + var(--sa-l));bottom:calc(var(--n3-peu) + 8px + var(--sa-b));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;max-width:min(440px,calc(100% - 2*var(--m)));padding:10px 14px;border:1px solid var(--v-vora);border-radius:12px;background:var(--v-nit);font-size:.83rem;line-height:1.45;color:var(--v-suau)}
+@media (min-width:701px) and (max-width:980px){.n3-clau{bottom:calc(var(--n3-peu) + 58px + var(--sa-b))}}
+.n3-paper{display:none}
+@media print{.n3-paper{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}.n3-escena-caixa>:not(#n3-escena):not(.n3-sobre),#n3-escena .maplibregl-control-container{display:none!important}.n3-sobre .n3-titol{color:#fff!important}}
+@media (forced-colors:active){.n3-escena-caixa .maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:none!important}}
+@media (forced-colors:active) and (prefers-color-scheme:light){.n3-escena-caixa .maplibregl-ctrl-attrib-button{filter:none}}
 .n3-clau[hidden],.n3-cmp-peu:has(.n3-cmp-nota[hidden]){display:none}
 .n3-mes{align-self:start;display:none;place-items:center;width:32px;height:32px;margin:-6px -8px -6px 0;padding:0;border:0;border-radius:9px;background:none;color:var(--v-glac);cursor:pointer}
 .n3-mes svg{width:14px;height:14px;transition:transform .2s}
 .n3-mes[aria-expanded="true"] svg{transform:rotate(180deg)}
+.n3-clau:not([hidden])+.n3-cmp-peu{margin-bottom:49px}
 .n3-cmp-peu .n3-mes{display:grid}
 .n3-cmp-peu .n3-cmp-nota{margin:0}
 .n3-cmp-peu:not(.sencera) .n3-cmp-nota>span:nth-of-type(n+2){display:none}
@@ -286,7 +292,7 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .n3-escena-caixa .n3-capa-nota b{color:var(--v-text)}
 
 /* Panells */
-.n3-escena-caixa .n3-panell{position:absolute;z-index:6;top:calc(var(--m) + var(--sa-t) + 52px);right:calc(var(--m) + var(--sa-r));width:348px;max-height:calc(100% - var(--m) - var(--sa-t) - 52px - var(--n3-peu) - 10px - var(--sa-b));margin:0;padding:0 16px 16px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--v-vora);border-radius:14px;background:rgba(9,20,38,.96);box-shadow:0 14px 34px rgba(3,9,20,.35);scrollbar-width:thin;outline:0}
+.n3-escena-caixa .n3-panell{position:absolute;z-index:6;top:calc(var(--m) + var(--sa-t) + 52px);right:calc(var(--m) + var(--sa-r));width:348px;max-height:calc(100% - var(--m) - var(--sa-t) - 52px - var(--n3-peu) - 56px - var(--sa-b));margin:0;padding:0 16px 16px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--v-vora);border-radius:14px;background:#0a1527;box-shadow:0 14px 34px rgba(3,9,20,.35);scrollbar-width:thin;outline:0}
 .n3-escena-caixa .n3-panell[hidden]{display:none}
 .pag-escena .n3-escena-caixa:has(.n3-panell:not([hidden])) .maplibregl-ctrl-top-right{right:calc(var(--m) + var(--sa-r) + 358px)}
 .n3-panell-cap{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -16px 6px;padding:10px 8px 6px 16px;background:linear-gradient(#0a1527 70%,rgba(10,21,39,0))}
@@ -300,6 +306,8 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .n3-panell .n3-fons label:hover>span{transform:none;border-color:var(--v-glac)}
 .n3-panell .n3-fons label input:checked+span{border-color:var(--v-text);background:var(--v-text);color:#0a1628;font-weight:600}
 .n3-panell .n3-tries{margin:0 0 12px;border-top:1px solid var(--v-vora)}
+.n3-escena-caixa #n3-p-capes .n3-tries label input:checked+span{color:var(--v-text)}
+.n3-escena-caixa .beta{color:#fbbf24}
 .n3-panell .n3-tries label{display:flex;width:100%;min-height:40px;border-bottom:1px solid var(--v-vora)}
 .n3-panell .n3-tries label>span{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;border-radius:0;background:none;color:var(--v-text);font-size:.89rem;transform:none}
 .n3-escena-caixa .n3-panell .n3-tries label input+span::before,.n3-escena-caixa .n3-panell .n3-tries label input:not(:checked)+span::before{content:"";order:2;display:block;flex:none;width:36px;height:20px;margin:0;border-radius:99px;background:radial-gradient(circle at 10px 50%,#dfe9f7 0 7px,transparent 7.6px) #2b405f;transition:background .15s}
@@ -362,7 +370,7 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .n3-eina:hover{background:var(--v-nit)}
 .n3-eina:is([aria-expanded="true"],:has(input:checked)):hover{background:var(--v-text)}
 .n3-escena-caixa .maplibregl-ctrl-group button{width:44px;height:44px}
-.n3-escena-caixa .n3-controls,.n3-escena-caixa .n3-dates{display:none}
+.n3-escena-caixa .n3-controls,.n3-escena-caixa .n3-dates{display:none;z-index:5}
 .n3-escena-caixa .n3-controls.obert{display:flex;left:calc(var(--m) + var(--sa-l));right:calc(var(--m) + var(--sa-r));bottom:calc(var(--n3-peu) + var(--sa-b));flex-wrap:wrap;gap:8px 12px;padding:12px 14px;border:1px solid var(--v-vora);border-radius:14px;background:rgba(9,20,38,.95);justify-content:space-between}
 .n3-escena-caixa .n3-controls.obert .v3d-mira{flex-wrap:wrap;gap:6px;padding:0;border:0;background:none}
 .n3-escena-caixa .n3-controls.obert .v3d-mira>span{flex:1 0 100%;margin:0}
@@ -377,6 +385,7 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .n3-escena-caixa .n3-barra-d{flex:1 0 62px;width:auto;max-width:96px;scroll-snap-align:start}
 .n3-escena-caixa .n3-col{height:44px}
 .n3-escena-caixa .n3-play{height:44px;padding:0 14px}
+@media (max-width:359px){.n3-escena-caixa .n3-dates.obert :is(.n3-dates-cap,.n3-play){grid-column:1/-1}.n3-escena-caixa .n3-dates.obert .n3-play{grid-row:3}}
 .n3-escena-caixa .n3-panell{top:auto;left:calc(var(--m) + var(--sa-l));right:calc(var(--m) + var(--sa-r));bottom:calc(var(--n3-peu) + var(--sa-b));width:auto;max-height:min(62%,calc(100% - var(--n3-peu) - 72px))}
 .pag-escena .n3-escena-caixa:has(.n3-panell:not([hidden])) .maplibregl-ctrl-top-right{right:calc(var(--m) + var(--sa-r))}
 .n3-tanca{width:44px;height:44px}
@@ -386,7 +395,8 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .n3-busca-op{padding:11px 10px}
 .n3-clau{right:calc(var(--m) + var(--sa-r) + 38px);max-width:none;bottom:calc(var(--n3-peu) + var(--sa-b));padding:8px 12px;font-size:.8rem}
 .n3-mes{display:grid;width:44px;height:44px;margin:-8px -12px -8px 0}
-.n3-clau:not(.sencera) .n3-capa-nota>span:nth-of-type(n+2),.n3-clau:not(.sencera) .n3-llegenda-sol+.n3-capa-nota>span{display:none}
+.n3-escena-caixa .n3-clau .n3-llegenda{gap:4px 8px}
+.n3-clau:not(.sencera) .n3-capa-nota>span:nth-of-type(n+2):not(.n3-allaus),.n3-clau:not(.sencera) .n3-llegenda-sol+.n3-capa-nota>span{display:none}
 .n3-clau:has(>#n3-clau-panell>.n3-capa-nota[hidden])>.n3-mes{display:none}
 .n3-escena-caixa:has(.n3-panell:not([hidden]),.n3-dates.obert,.n3-controls.obert)>.n3-clau{display:none}
 .n3-escena-caixa.amb-mou>:is(.n3-cerca,.n3-eines){display:none}
@@ -400,7 +410,10 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 html.app-mobil .pag-escena .n3-escena-caixa{height:calc(100vh - 66px - var(--ba-h) - 40px);height:calc(100svh - 66px - var(--ba-h) - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:300px}
 html.app-mobil .pag-escena .n3-escena-caixa .maplibregl-ctrl-group button{width:44px;height:44px}
 @media (max-height:500px){.pag-escena .n3-escena-caixa,html.app-mobil .pag-escena .n3-escena-caixa{height:calc(100vh - var(--ba-h,0px) - 40px);height:calc(100svh - var(--ba-h,0px) - 40px);min-height:230px}
+:where(:root:not(.app-mobil)) .pag-escena .n3-escena-caixa{height:calc(100svh - var(--cap-h) - 12px)}
 .n3-cerca{right:auto;width:min(300px,44%)}
+.pag-escena .n3-escena-caixa.n3-cmp-on .maplibregl-ctrl-top-right{display:flex;flex-direction:row-reverse;gap:8px}
+.n3-cmp-on>#n3-clau{top:calc(var(--m) + var(--sa-t) + 56px);left:calc(var(--m) + var(--sa-l) + 180px);right:auto;bottom:auto}.n3-clau:not([hidden])+.n3-cmp-peu{margin-bottom:0}
 .n3-escena-caixa .n3-panell,.n3-escena-caixa .n3-controls.obert,.n3-escena-caixa .n3-dates.obert{left:auto;width:min(420px,58%);max-height:calc(100% - var(--n3-peu) - 8px)}}
 .pag-escena .n3-escena-caixa:is(:fullscreen,.maplibregl-pseudo-fullscreen),html.app-mobil .pag-escena .n3-escena-caixa:is(:fullscreen,.maplibregl-pseudo-fullscreen){height:100%;min-height:0}
 @media (prefers-reduced-motion:reduce){.n3-escena-caixa>*,.pag-escena .n3-escena-caixa .maplibregl-ctrl-top-right{transition:none}.n3-posant::before{animation:none}}
@@ -971,6 +984,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <h2 class="n3-titol" id="n3-nom">–</h2>
     <div class="n3-data" id="n3-data"></div>
     <button type="button" class="n3-data-mes" id="n3-data-mes" aria-expanded="false" aria-controls="n3-data" title="Dates by region" hidden><span>Dates by region</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <p class="n3-falta" id="n3-avis" role="status" hidden>Part of the terrain could not be loaded: some areas may look flat.</p>
   </div>
 
   <div class="n3-clau" id="n3-clau" hidden><button type="button" class="n3-mes" aria-expanded="false" aria-label="Explanation"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button></div>
@@ -1050,7 +1064,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="neu3d">
   <div class="avis" data-avis-dada hidden></div>
-  <p class="nota-grafic" id="n3-avis" hidden>Part of the terrain could not be loaded: some areas may look flat.</p>
   <p class="intro-clima">The snow seen by the Sentinel-2 satellite, draped over the terrain of the whole Pyrenees.</p>
   <details class="plec"><summary>How to read it</summary><p class="intro-clima">Go wherever you like: drag to move, rotate and tilt with two fingers (or with the right mouse button) and zoom in until you see every slope. Search for a peak, a hut, a village, a lake or a valley by name, or tap any point to see its altitude and snow.</p>
   <p class="intro-clima">Each bar in “How the snow has changed” is a day with a clear Sentinel-2 image. Its height is the snow-covered area of the Catalan Pyrenees between 1,000 and 3,200 m, not counting the other regions: the same figure as on the home page. Tap it to see that day in 3D; the last one opens the current map, with the newest image of each zone.</p></details>

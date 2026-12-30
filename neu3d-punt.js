@@ -71,7 +71,7 @@ export function creaPunt(c) {
 
   // On no es veia el terreny el mapa no hi posa cap color: només ho diu aquest text. En un mapa setmanal, o si a la regió la imatge pot
   // no arribar-hi, no se sap si era un núvol
-  const estat = (f) => (f.neu === 'pendent' ? '<span class="n3-cim-calc">…</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.neu === 'nuvol' && (f.dia || f.potserFora) ? 'nuvolFora' : f.neu] : T.fora);
+  const estat = (f) => (f.neu === 'pendent' ? '<span class="n3-cim-calc">…</span>' : f.neu && T.estat[f.neu] ? '<i class="n3-cim-estat e-' + f.neu + '"></i>' + T.estat[f.foraImatge ? 'passada' : f.neu === 'nuvol' && (f.dia || f.potserFora) ? 'nuvolFora' : f.neu] : T.fora);
   // Quan es comparen dues dates, una columna per a cada una: es llegeixen de costat, com al mapa
   function taula(files) {
     const g = files.map((f) => (f.gruix === undefined ? null : filaGruix(f.gruix, c, true, f.neu))), ambMarge = files.map((f) => f.gruix && f.gruix.g && !f.gruix.nou);
@@ -117,7 +117,7 @@ export function creaPunt(c) {
     // Les dates que es miren ara: l'última imatge, una setmana passada, o les dues de la comparació
     // El gruix es calcula al Pirineu català i a Andorra. Just a l'altra banda del límit el mapa encara en pinta una franja: si
     // en aquell punt n'hi ha, es diu el mateix valor; si no, la fila no surt
-    const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu, potserFora: !!o.potserFora,
+    const seu = !!(o.zona || (o.regio && o.regio.href === 'andorra/')), l = E.actual.mapa.limits, calcula = seu || (o.regio && lat > l[0][0] && lat < l[1][0] && lon > l[0][1] && lon < l[1][1]), files = c.dates().map((d) => ({ ...d, neu: d.dia ? 'pendent' : o.neu, potserFora: !!o.potserFora, foraImatge: !d.dia && !!o.foraImatge,
       cap: d.dia ? c.dataL(d.dia) + ' ' + d.dia.slice(0, 4) + (c.dates().length === 2 ? '' : ' <span>· ' + (d.imatge ? 'Sentinel-2' : T.setm) + '</span>') : '',
       gruix: !seu ? undefined : d.dia && d.dia < '2021-11-01' ? 'no2021' : 'pendent' }));
     const pinta = () => { if (meu === torn) { el.innerHTML = html(o, files); } };

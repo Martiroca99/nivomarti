@@ -33,13 +33,13 @@ const bitmap = (u) => imatges[u] || (imatges[u] = baixa(new URL(u, BASE)).then((
 // ocupats. Al cap de 15 s sense fer-la servir s'allibera; si torna a caldre, surt de la memòria cau del navegador
 const usades = {}; let neteja = 0;
 function imatgeLluny(u) {
-  usades[u] = performance.now();
+  const p = bitmap(u), q = usades[u] = { p, t: Infinity }, ja = () => { q.t = performance.now(); }; p.then(ja, ja);   // Infinity: encara arriba
   neteja = neteja || setInterval(() => {
     const ara = performance.now();
-    for (const k in usades) { if (ara - usades[k] > 15000) { const p = imatges[k]; delete usades[k]; delete imatges[k]; if (p) { p.then((b) => b.close(), () => {}); } } }
+    for (const k in usades) { const v = usades[k]; if (ara - v.t > 15000) { delete usades[k]; if (imatges[k] === v.p) { delete imatges[k]; v.p.then((b) => b.close(), () => {}); } } }
     if (!Object.keys(usades).length) { clearInterval(neteja); neteja = 0; }
   }, 5000);
-  return bitmap(u);
+  return p;
 }
 
 // ---------- Neu ----------
@@ -82,7 +82,7 @@ const SUAU_OMBRA = 14;   // m d'alçada en què l'ombra s'esvaeix: menys que l'e
 const ombres = new Map();   // les quatre peces de neu del zoom 14 (i les 16 del 15) fan servir la mateixa
 function solVist(zd, x, y, im, res, SOL) {
   const k = [zd, x, y, SOL].join(); let p = ombres.get(k);
-  if (!p) { p = calculaOmbra(zd, x, y, im, res, SOL); ombres.set(k, p); if (ombres.size > 24) { ombres.delete(ombres.keys().next().value); } p.then((v) => { if (v === undefined) { ombres.delete(k); } }); }
+  if (!p) { p = calculaOmbra(zd, x, y, im, res, SOL); ombres.set(k, p); if (ombres.size > 24) { ombres.delete(ombres.keys().next().value); } p.then((v) => { if (v === undefined || im.pla) { ombres.delete(k); } }); }
   return p;
 }
 async function calculaOmbra(zd, x, y, im, res, SOL) {
@@ -158,13 +158,13 @@ const midaPx = (z, y, T) => 40075016.686 * Math.cos(Math.atan(Math.sinh(Math.PI 
 async function llumNeu(z, x, y, SOL, espera) {
   const zd = Math.min(z, 13); if (zd < 9) { return null; }
   const k = z - zd, s = T_DEM >> k, ox = (x - ((x >> k) << k)) * s, oy = (y - ((y >> k) << k)) * s, W = T_DEM;
-  let im; try { im = await demImatge(zd, x >> k, y >> k); } catch (e) { return null; }
+  let im; try { im = await demImatge(zd, x >> k, y >> k); } catch (e) { return undefined; }   // sense relleu, la neu surt llisa: s'ha de tornar a demanar
   const d = im.data, H = new Float32Array(W * W), res = midaPx(z, y, s);
   for (let q = 0, p = 0; q < H.length; q++, p += 4) { H[q] = d[p] * 256 + d[p + 1] + d[p + 2] / 256; }
   const r = campsLlum(H, W, res, SOL, ox, oy, s), S = r.S, V = new Float32Array(S * S).fill(1), dins = (v) => (v < 0 ? 0 : v > W - 1 ? W - 1 : v);
   const vist = espera < 0 ? undefined : await ambLimit(solVist(zd, x >> k, y >> k, im, res, SOL), espera);
   if (vist) { for (let j = -1, q = 0; j <= s; j++) { for (let i = -1; i <= s; i++, q++) { V[q] = 0.2 + 0.8 * vist[dins(oy + j) * W + dins(ox + i)]; } } }   // dins l'ombra hi queda una mica de relleu, com amb la claror del cel
-  r.V = V; r.falta = vist === undefined && zd >= 12;
+  r.V = V; r.falta = !!im.pla || (vist === undefined && zd >= 12);
   return r;
 }
 // Relleu fi: peces pròpies d'uns 12 kB, de zoom 12 i 13 (scripts/relleu_fi.py), fetes amb el relleu oficial de 5 m: ICGC a Catalunya, IGN Espanya (també Andorra) i IGN França
@@ -279,7 +279,7 @@ async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
     const W = im.W, H = im.H;
     // Cada peça té la seva mida de píxel: la vora (al 50 %) es talla abans d'ajuntar-les. VS i VF, com de dret és el tall de la neu i el de neu i clapes,
     // que és més ample: no és una vora del terreny
-    const aug = Math.max(1, T / (sx1 - sx)), tou = Math.max(1, VORA_NEU / mpx), VS = aug / tou, VF = VS / 2, F0 = Math.max(0, 0.5 - 0.5 * VF), F1 = Math.min(1, 0.5 + 0.5 * VF);
+    const aug = Math.max(1, T / (sx1 - sx)), tou = Math.max(1, VORA_NEU / mpx), VS = aug / tou, VF = Math.max(1, VS / 2), F0 = Math.max(0, 0.5 - 0.5 * VF), F1 = Math.min(1, 0.5 + 0.5 * VF);
     const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) { continue; }
     res = true;
     const K = im.K, KA = new Uint8Array(w * h), KN = new Uint8Array(w * h); let hi = 0;   // KA: hi ha neu o clapes · KN: hi ha neu
@@ -358,7 +358,7 @@ function deixaLlenc(cx) { const T = cx.canvas.width, l = llencos[T] || (llencos[
 // La foto d'una peça, amb tot el que hi posa el mapa: l'ortofoto de l'ICGC i, a sobre, la de fora de Catalunya o la del 2023. De lluny, la pròpia sola
 // Torna el que s'ha de dibuixar (im) i com deixar-ho anar (fi)
 async function terra(z, x, y) {
-  const propia = z >= 14 ? hiHaFina(z, x, y) : null, tapada = z >= 12 && await aCella('opac', z, x, y), sola = z >= 14 && await propia;
+  const propia = z >= 14 ? hiHaFina(z, x, y) : null; if (propia) { propia.catch(() => {}); } const tapada = z >= 12 && await aCella('opac', z, x, y), sola = z >= 14 && await propia;
   const im = tapada ? null : await ORTOS.icgc(z, x, y);
   if (sola) {
     const f = await dadesFina(z, x, y), cx = llenc(256), c2 = llenc(256); c2.putImageData(f, 0, 0); if (im) { cx.drawImage(im, 0, 0); im.close(); } cx.drawImage(c2.canvas, 0, 0); deixaLlenc(c2);
@@ -403,7 +403,7 @@ async function textura(z, x, y, T, espera) {
   if (!ORTO || z < 9 || z > 18) { return null; }
   if (espera < 0) { return undefined; }   // el mapa s'està obrint: ni es demana, que passaria davant del relleu i de la neu
   const boscos = arbres(z, x, y, T).catch(() => null), h = T >> 1;
-  let ims; try { ims = await ambLimit(Promise.all(z < 13 ? [terra(z, x, y)] : [0, 1, 2, 3].map((k) => terra(z + 1, 2 * x + (k & 1), 2 * y + (k >> 1)))), espera); } catch (e) { return null; }
+  let ims; try { ims = await ambLimit(Promise.all(z < 13 ? [terra(z, x, y)] : [0, 1, 2, 3].map((k) => terra(z + 1, 2 * x + (k & 1), 2 * y + (k >> 1)))), espera); } catch (e) { return undefined; }   // ha fallat: que la pàgina la torni a demanar (com a molt tres cops per parada)
   if (!ims) { return undefined; }   // encara no ha arribat
   const A = await boscos, cx = llenc(T); cx.imageSmoothingQuality = 'high';
   ims.forEach((m, k) => { if (ims.length === 1) { cx.drawImage(m.im, 0, 0, T, T); } else { cx.drawImage(m.im, (k & 1) * h, (k >> 1) * h, h, h); } m.fi(); });
@@ -416,7 +416,7 @@ async function textura(z, x, y, T, espera) {
       const l = L[q], v = (l - B[q]) / 255, w = (l - B2[q]) / 40;
       // Un arbre sol o un bloc és més fosc que el que té a banda i banda; la vora de l'ombra d'una paret, només que el d'un costat
       const e = B[o + (i < 6 ? 0 : i - 6)], d1 = B[o + (i > u - 6 ? u : i + 6)], n = B[s0 + i], m = B[s1 + i], h = e < d1 ? e : d1, k = n < m ? n : m, g = (h > k ? h : k) + 6;
-      surt[q] = l >= 0.9 * g ? 0 : FS * rampa((0.9 - l / g) / 0.36); if (A) { bosc[q] = A[q * 4] / 255 * (0.3 + 0.5 * rampa((92 - l) / 45)); }
+      surt[q] = l >= 0.9 * g ? 0 : FS * rampa((0.9 - l / g) / 0.36); if (A) { bosc[q] = A[q * 4] / 255 * (0.1 + 0.45 * rampa((70 - l) / 45)); }
       L[q] = v < -0.05 ? -0.05 : v > 0.05 ? 0.05 : v; taca[q] = w < -1 ? -1 : w > 1 ? 1 : w;
     }
   }
@@ -569,7 +569,7 @@ async function posaFina(cx, z, x, y, T, ortos) {
   const [detalls] = await Promise.all([Promise.all(ortos.map((o) => detallDe(o, z, x, y, T))), posaPropia(cx, z, x, y, T)]);
   const im = cx.getImageData(0, 0, T, T), o = im.data;
   for (let q = 0; q < T * T; q++) {
-    const r = detalls[0][q] || (detalls[1] ? detalls[1][q] : 0); if (!r) { continue; }
+    const r = detalls[0][q] || (detalls[1] ? detalls[1][q] : 0) || 1;   // sense detall, el mateix to que al voltant: si no, hi quedaven quadrats clars
     // Els tons molt clars es comprimeixen: el granit de la Maladeta sortia gairebé blanc i semblava neu. La neu és una altra capa i no s'hi toca
     const l = (0.3 * o[q * 4] + 0.59 * o[q * 4 + 1] + 0.11 * o[q * 4 + 2]) * r, s = l > 150 ? r * (150 + (l - 150) * 0.4) / l : r;
     o[q * 4] *= s; o[q * 4 + 1] *= s; o[q * 4 + 2] *= s;
@@ -692,7 +692,7 @@ async function tesselaNeu(url, espera) {
       const calGra = !hd || hd.gruix;
       const [llum, fina] = mode === 'real' && (!hd || hd.algun) ? await Promise.all([llumNeu(z, x, y, LL.v, espera), hd && hd.gruix ? llumFina(z, x, y, LL.v, espera) : null]) : [null, null];
       const tex = mode === 'real' && calGra ? await textura(z, x, y, T, espera) : null;
-      faltaGra = tex === undefined || fina === undefined || !!(llum && llum.falta);   // sense gra, sense l'ombra de les muntanyes o sense el relleu fi: es posen quan el mapa és quiet
+      faltaGra = tex === undefined || fina === undefined || llum === undefined || !!(llum && llum.falta);   // sense gra, sense l'ombra de les muntanyes o sense el relleu fi: es posen quan el mapa és quiet
       if (hd) { fets = fulla(T); if (hd.algun) { pintaNeu(fets.data, T, hd, llum ? toNeu(llum, fina, LL.amb) : null, tex, pal, LL, mode === 'real', forcaTextura(z)); } } else {
         fets = cx.getImageData(0, 0, T, T); pintaNeu(fets.data, T, null, llum ? toNeu(llum, fina, LL.amb) : null, tex, pal, LL, mode === 'real', forcaTextura(z));
       }
@@ -721,14 +721,14 @@ function pecaRel(k, f = 1, I = idxRel) {
     cx.drawImage(im, 0, 0);
     const d = cx.getImageData(0, 0, c.width, c.height).data, alt = new Int16Array(c.width * c.height);
     for (let i = 0; i < alt.length; i++) { alt[i] = d[i * 4] * 256 + d[i * 4 + 1]; }
-    delete imatges[fitxer];
+    delete imatges[fitxer]; im.close();
     return { w: c.width, h: c.height, alt };
   }, () => { delete pecesRel[nom]; return FALLADA; }));   // ha fallat, no és que no n'hi hagi: es tornarà a demanar
 }
 const FALLADA = { fallada: true, w: 0, h: 0, alt: [] };
 async function awsPixels(z, x, y) {
   const bm = await createImageBitmap(await baixa(DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y))), c = new OffscreenCanvas(T_DEM, T_DEM), cx = c.getContext('2d', { willReadFrequently: true });
-  cx.drawImage(bm, 0, 0, T_DEM, T_DEM);
+  cx.drawImage(bm, 0, 0, T_DEM, T_DEM); bm.close();
   return cx.getImageData(0, 0, T_DEM, T_DEM).data;
 }
 // Altituds de les peces de dades/relleu/fi per a una tessel·la de T_DEM píxels: { H, P, falta }. P: quant pesen (null: del tot), que baixa cap a on no
@@ -861,10 +861,10 @@ function relleuCru(im) {
 // en ~60 m al voltant de cada punt i estat de la neu en una finestra de 3 × 3 píxels.
 const pixNeu = {};
 function pixelsNeu(u) {
-  return pixNeu[u] || (pixNeu[u] = bitmap(u).then((im) => {
-    const c = new OffscreenCanvas(im.width, im.height), cx = c.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(im, 0, 0);
-    return { w: im.width, h: im.height, d: cx.getImageData(0, 0, im.width, im.height).data };
+  return pixNeu[u] || (pixNeu[u] = baixa(new URL(u, BASE)).then((b) => createImageBitmap(b)).then((im) => {   // una de seva, per poder-la tancar
+    const w = im.width, h = im.height, c = new OffscreenCanvas(w, h), cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(im, 0, 0); im.close(); setTimeout(() => { delete pixNeu[u]; }, 60000);   // 20 MB per peça
+    return { w, h, d: cx.getImageData(0, 0, w, h).data };
   }).catch((e) => { delete pixNeu[u]; throw e; }));   // si falla, el perfil també: «fora de l'àrea» no seria veritat
 }
 async function neuEn(capa, lat, lon) {

@@ -9,17 +9,17 @@ export function creaPanells(escena, enObrir) {
   const botons = [...escena.querySelectorAll('.n3-eina[aria-controls]')], cos = (b) => $(b.getAttribute('aria-controls')), esPanell = (b) => cos(b).classList.contains('n3-panell');
   const F = $('n3-p-fitxa'), dins = F.querySelector('.n3-fitxa-cos');
   const marca = (b, si) => { b.setAttribute('aria-expanded', si); if (esPanell(b)) { cos(b).hidden = !si; } else { cos(b).classList.toggle('obert', si); } };
-  let obert = null, fi = null;
+  let obert = null, fi = null, treuCapa = null;
   const P = {
     obert: () => (obert ? cos(obert).id : null),
     tanca(torna) {
-      const b = obert, f = !F.hidden; obert = null; P.fitxa.tanca();
+      const b = obert, f = !F.hidden; obert = null; P.fitxa.tanca(); if (treuCapa) { const q = treuCapa; treuCapa = null; q(); }
       if (b) { marca(b, false); }
       if (torna && (b || f)) { (b || escena.querySelector('canvas.maplibregl-canvas') || escena).focus({ preventScroll: true }); }
     },
     obre(id) {
       const b = botons.find((x) => x.getAttribute('aria-controls') === id); if (!b || b === obert) { return; }
-      P.tanca(); obert = b; marca(b, true);
+      P.tanca(); obert = b; marca(b, true); if (PETIT.matches && window.fullApp && window.fullApp.capa) { treuCapa = window.fullApp.capa(() => { treuCapa = null; P.tanca(); }); }
       const el = cos(b); el.scrollTop = 0; el.tabIndex = -1; el.focus({ preventScroll: true });
       if (enObrir) { enObrir(id); }
     },
@@ -32,7 +32,7 @@ export function creaPanells(escena, enObrir) {
   };
   botons.forEach((b) => b.addEventListener('click', () => { if (obert === b) { P.tanca(); } else { P.obre(b.getAttribute('aria-controls')); } }));
   escena.querySelectorAll('.n3-tanca').forEach((x) => x.addEventListener('click', () => P.tanca(true)));
-  escena.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (obert || !F.hidden) && !e.defaultPrevented) { e.preventDefault(); P.tanca(true); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (obert || !F.hidden) && !e.defaultPrevented) { e.preventDefault(); P.tanca(true); } });
   PETIT.addEventListener('change', () => { if (obert && !esPanell(obert)) { P.tanca(); } });   // en gran, les dates i la vista hi són sempre
   return P;
 }
@@ -64,7 +64,7 @@ export function creaNotes(escena) { escena.querySelectorAll('.n3-mes').forEach((
 
 // ---------- L'hora de la llum ----------
 // La franja és el dia d'avui: el cel de cada hora i el camí del sol. llumA(minuts) → { h, cel, horitzo }; tria(minuts) quan es deixa anar
-export function creaLlum({ llumA, tria, T }) {
+export function creaLlum({ llumA, tria, T, migdia }) {
   const pista = $('n3-llum-tria'), cv = $('n3-llum-dia'), hhmm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   function dibuixa() {
     const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 3); if (!W) { return; }
@@ -86,7 +86,7 @@ export function creaLlum({ llumA, tria, T }) {
   }
   pista.addEventListener('input', () => { $('n3-llum-hora').textContent = hhmm(Number(pista.value)); $('n3-llum-moment').textContent = llumA(Number(pista.value)).moment; });
   pista.addEventListener('change', () => tria(hhmm(Number(pista.value))));
-  $('n3-llum-migdia').addEventListener('click', () => tria('12:30'));
+  $('n3-llum-migdia').addEventListener('click', () => tria(migdia));
   $('n3-llum-real').addEventListener('click', () => tria('ara'));
   return {
     dibuixa,
@@ -94,7 +94,7 @@ export function creaLlum({ llumA, tria, T }) {
     posa(e) {
       const p = e.hora.split(':').map(Number); pista.value = p[0] * 60 + p[1]; pista.setAttribute('aria-valuetext', e.hora + ', ' + e.moment);
       $('n3-llum-hora').textContent = e.hora; $('n3-llum-moment').textContent = e.moment; $('n3-llum-eina').textContent = e.hora;
-      $('n3-llum-real').setAttribute('aria-pressed', e.real); $('n3-llum-migdia').setAttribute('aria-pressed', !e.real && e.hora === '12:30');
+      $('n3-llum-real').setAttribute('aria-pressed', e.real); $('n3-llum-migdia').setAttribute('aria-pressed', !e.real && e.hora === migdia);
       $('n3-llum-nota').textContent = e.auto ? T.auto : T.nota;
       [pista, $('n3-llum-real'), $('n3-llum-migdia')].forEach((x) => { x.disabled = e.atura; });
     }
@@ -103,14 +103,14 @@ export function creaLlum({ llumA, tria, T }) {
 
 // ---------- Cercador ----------
 const TXT = {
-  ca: { refugi: 'refugi', estacio: 'estació d\'esquí', poble: 'poble', coll: 'coll', vall: 'vall', estany: 'estany', paratge: 'paratge', coord: 'coordenades', cap: 'No hi ha cap lloc amb aquest nom. Prova-ho només amb el nom propi: «Aneto», «Amitges».', fora: 'Aquest punt queda fora del mapa.', carrega: 'Carregant els llocs…', n: '{n} resultats' },
-  es: { refugi: 'refugio', estacio: 'estación de esquí', poble: 'pueblo', coll: 'collado', vall: 'valle', estany: 'lago', paratge: 'paraje', coord: 'coordenadas', cap: 'No hay ningún lugar con este nombre. Prueba solo con el nombre propio: «Aneto», «Amitges».', fora: 'Este punto queda fuera del mapa.', carrega: 'Cargando los lugares…', n: '{n} resultados' },
-  en: { refugi: 'hut', estacio: 'ski resort', poble: 'village', coll: 'pass', vall: 'valley', estany: 'lake', paratge: 'place', coord: 'coordinates', cap: 'No place with that name. Try just the proper name: “Aneto”, “Amitges”.', fora: 'That point is outside the map.', carrega: 'Loading the places…', n: '{n} results' }
+  ca: { refugi: 'refugi', estacio: 'estació d\'esquí', poble: 'poble', coll: 'coll', vall: 'vall', estany: 'estany', paratge: 'paratge', coord: 'coordenades', cap: 'No hi ha cap lloc amb aquest nom. Prova-ho només amb el nom propi: «Aneto», «Amitges».', fora: 'Aquest punt queda fora del mapa.', carrega: 'Carregant els llocs…', ko: 'Ara no s\'ha pogut baixar tota la llista de llocs. Torna-ho a provar.', n: '{n} resultats' },
+  es: { refugi: 'refugio', estacio: 'estación de esquí', poble: 'pueblo', coll: 'collado', vall: 'valle', estany: 'lago', paratge: 'paraje', coord: 'coordenadas', cap: 'No hay ningún lugar con este nombre. Prueba solo con el nombre propio: «Aneto», «Amitges».', fora: 'Este punto queda fuera del mapa.', carrega: 'Cargando los lugares…', ko: 'Ahora no se ha podido descargar toda la lista de lugares. Vuelve a probarlo.', n: '{n} resultados' },
+  en: { refugi: 'hut', estacio: 'ski resort', poble: 'village', coll: 'pass', vall: 'valley', estany: 'lake', paratge: 'place', coord: 'coordinates', cap: 'No place with that name. Try just the proper name: “Aneto”, “Amitges”.', fora: 'That point is outside the map.', carrega: 'Loading the places…', ko: 'The full list of places could not be loaded just now. Please try again.', n: '{n} results' }
 };
 export const norma = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f·]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Paraules que no diuen quin lloc és: els articles no compten mai, i les genèriques només si amb elles es troba alguna cosa
 const BUIDES = new Set(['de', 'd', 'del', 'dels', 'des', 'du', 'la', 'le', 'el', 'l', 'les', 'els', 'los', 'las', 'era', 'eth', 'i', 'y', 'et', 'the', 'of']);
-const GENERIQUES = new Set(['pic', 'pico', 'pique', 'puig', 'tuc', 'tuca', 'tuqueta', 'mont', 'monte', 'punta', 'pointe', 'cim', 'cima', 'peak', 'refugi', 'refugio', 'refuge', 'hut', 'vall', 'valle', 'vallee', 'val', 'valley', 'coll', 'collado', 'col', 'port', 'puerto', 'estany', 'lac', 'lago', 'ibon', 'lake', 'poble', 'pueblo', 'village', 'estacio', 'estacion', 'station', 'esqui', 'ski']);
+const GENERIQUES = new Set(['pic', 'pica', 'pico', 'pique', 'puig', 'tuc', 'tuca', 'tuqueta', 'mont', 'monte', 'punta', 'pointe', 'cim', 'cima', 'peak', 'refugi', 'refugio', 'refuge', 'hut', 'vall', 'valle', 'vallee', 'val', 'valley', 'coll', 'collado', 'col', 'port', 'puerto', 'estany', 'lac', 'lago', 'ibon', 'lake', 'poble', 'pueblo', 'village', 'estacio', 'estacion', 'station', 'esqui', 'ski']);
 // Iguals tret d'una lletra (canviada, de més o de menys)
 export function aUnaLletra(a, b) {
   if (Math.abs(a.length - b.length) > 1) { return false; }
@@ -153,7 +153,7 @@ export function coordenades(s) {
 export function creaCercador({ LANG, grups, llocs, tria, dins, nf, pobleDe }) {
   const T = TXT[LANG] || TXT.ca, camp = $('n3-busca'), llista = $('n3-busca-llista'), treu = $('n3-busca-x'), viu = document.createElement('span');
   viu.className = 'n3-busca-viu'; viu.setAttribute('role', 'status'); camp.parentNode.append(viu);
-  let tots = null, opcions = [], act = -1;
+  let tots = null, opcions = [], act = -1, espera = false;   // espera: s'ha premut Enter abans que arribin els llocs
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const detall = (x) => [x.oficial && x.oficial !== x.nom ? esc(x.oficial) : '', x.mena && x.mena !== 'cim' ? T[x.mena] : '', x.alt ? nf(x.alt) + '\u00a0m' : '', x.repetit ? esc(pobleDe(x)) : ''].filter(Boolean).join(' · ');
   const opcio = (x) => { opcions.push(x); const i = opcions.length - 1, d = detall(x); return '<div class="n3-busca-op" role="option" id="n3-op-' + i + '" data-i="' + i + '" aria-selected="false"><span>' + esc(x.nom) + '</span>' + (d ? '<small>' + d + '</small>' : '') + '</div>'; };
@@ -172,20 +172,24 @@ export function creaCercador({ LANG, grups, llocs, tria, dins, nf, pobleDe }) {
     } else {
       const c = coordenades(s), l = c ? (dins(c.lat, c.lon) ? [{ nom: nf(c.lat, 4) + ', ' + nf(c.lon, 4), lat: c.lat, lon: c.lon, mena: 'coord' }] : []) : tots ? busca(tots, s) : [];
       l.forEach((x) => { x.repetit = !!pobleDe && x.mena !== 'coord' && l.some((y) => y !== x && y.mena === x.mena && y.nom === x.nom); });
-      const m = c ? T.fora : tots ? T.cap : T.carrega; llista.innerHTML = l.length ? l.map(opcio).join('') : avis(m); viu.textContent = l.length ? T.n.replace('{n}', l.length) : m;
+      const m = c ? T.fora : !tots ? T.carrega : tots.falta ? T.ko : T.cap; llista.innerHTML = l.length ? l.map(opcio).join('') : avis(m); viu.textContent = l.length ? T.n.replace('{n}', l.length) : m;
     }
     llista.hidden = false; camp.setAttribute('aria-expanded', 'true'); llista.scrollTop = 0; marca(s.trim() && opcions.length ? 0 : -1);
   }
   function posa(x) { if (!x) { return; } camp.value = ''; treu.hidden = true; tanca(); camp.blur(); tria(x); }
-  const demana = () => { if (!tots) { llocs().then((l) => { tots = l; if (!llista.hidden && camp.value.trim()) { pinta(); } }, () => {}); } };
+  let demanant = false;
+  const demana = () => {
+    if ((tots && !tots.falta) || demanant) { return; } demanant = true;
+    llocs().then((l) => { demanant = false; tots = l; if (!llista.hidden && camp.value.trim()) { pinta(); if (espera && act >= 0) { posa(opcions[act]); } } espera = false; }, () => { demanant = false; });
+  };
   camp.addEventListener('focus', () => { demana(); pinta(); });
   camp.addEventListener('click', () => { if (llista.hidden) { pinta(); } });
-  camp.addEventListener('input', () => { demana(); pinta(); });
+  camp.addEventListener('input', () => { espera = false; demana(); pinta(); });
   camp.addEventListener('blur', tanca);
   camp.addEventListener('keydown', (e) => {
     if (e.isComposing) { return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (llista.hidden) { pinta(); return; } const n = opcions.length; if (n) { marca((act + (e.key === 'ArrowDown' ? 1 : act < 0 ? 0 : -1) + n) % n, true); } }
-    else if (e.key === 'Enter') { e.preventDefault(); if (!llista.hidden && act >= 0) { posa(opcions[act]); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (!llista.hidden && act >= 0) { posa(opcions[act]); } else if (!tots && camp.value.trim()) { espera = true; } }
     else if (e.key === 'Escape' && (!llista.hidden || camp.value)) { e.preventDefault(); e.stopPropagation(); if (camp.value) { camp.value = ''; pinta(); } else { tanca(); } }
   });
   // El camp no perd el focus en prémer la llista: si no, es tancaria abans del clic
