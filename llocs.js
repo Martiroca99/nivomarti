@@ -197,7 +197,7 @@
     // bpa.js: grau i vigència del butlletí, la mateixa regla a tot el web
     new Promise(function (ok, ko) {
       if (window.Bpa) { ok(); return; }
-      var sc = document.createElement('script'); sc.src = 'bpa.js?v=3'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'bpa.js?v=4'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
     }).then(function () { return fetch('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + Bpa.avui() + ';1'); }).then(function (r) { return r.json(); }).then(function (llista) {
       var hi = Bpa.vigents(llista).filter(function (x) { return zones.indexOf(norm(x.nom_zona).slice(0, 8)) >= 0; })
         .sort(function (a, b) { return Bpa.grau(b) - Bpa.grau(a); });
