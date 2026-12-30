@@ -284,7 +284,7 @@
     };
     if (document.readyState === 'complete') { mira(); } else { window.addEventListener('load', mira); }
   }
-  quanPugui(desaEstat);
+  (window.desaMesTard || Promise.resolve()).then(function () { quanPugui(desaEstat); });
 
   // ---------- 5. Les xifres han canviat des de l'última visita ----------
   // Es compara la imatge Sentinel-2 que es veu ara amb la de l'última visita (la mateixa regla d'una sola veritat: les

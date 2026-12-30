@@ -728,6 +728,9 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
     "terrain": ["https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "", "Terrain Tiles (EU-DEM, amb dades de Copernicus finançades per la Unió Europea)", "Terrain Tiles (EU-DEM, con datos de Copernicus financiados por la Unión Europea)", "Terrain Tiles (EU-DEM, using Copernicus data funded by the European Union)"],
     "mdt05": ["https://www.scne.es/", "", "MDT05, CC BY 4.0 scne.es"],
     "rgealti": ["https://geoservices.ign.fr/rgealti", "", "RGE ALTI, IGN-F (Licence Ouverte 2.0)"],
+    "bdortho": ["https://geoservices.ign.fr/bdortho", "", "BD ORTHO 2024-2025, IGN-F (Licence Ouverte 2.0)"],
+    "bdtopo": ["https://geoservices.ign.fr/bdtopo", "", "BD TOPO 2026, IGN-F (Licence Ouverte 2.0)"],
+    "worldcover": ["https://esa-worldcover.org/en/data-access", "", "© ESA WorldCover 2021 (CC BY 4.0)"],
     "mf": ["https://meteo.data.gouv.fr/", "", "Météo-France (Licence Ouverte 2.0)"],
     "smn": ["https://www.meteo.ad/climatologia", "", "Servei Meteorològic Nacional d'Andorra", "Servicio Meteorológico Nacional de Andorra", "Andorran National Meteorological Service"],
     "aemet": ["https://www.aemet.es/es/nota_legal", "", "© AEMET"],
@@ -1866,7 +1869,8 @@ window.insisteix = function (url) {
       if ((voltes >= 3 && quiet >= 2) || voltes >= 20) { clearInterval(iv); (window.requestIdleCallback || setTimeout)(pestanyes, { timeout: 2500 }); }
     }, 1000);
   };
-  if (document.readyState === 'complete') { ara(); } else { window.addEventListener('load', ara); }
+  var comenca = function () { if (window.desaMesTard) { window.desaMesTard.then(ara); } else { ara(); } };   // al mapa 3D, quan s'ha obert
+  if (document.readyState === 'complete') { comenca(); } else { window.addEventListener('load', comenca); }
 })();
 
 // App instal·lable (PWA): service worker, botó «Instal·la l'app» al peu i, al mòbil, un avís discret
@@ -1874,7 +1878,7 @@ window.insisteix = function (url) {
   var js = document.currentScript && document.currentScript.src;
   if (!js || !('serviceWorker' in navigator)) { return; }
   var sw = new URL('sw.js', js);
-  window.addEventListener('load', function () {
+  var installa = function () {
     // Primera visita: la pàgina s'ha carregat abans que el service worker existís, així que ni ella ni els seus
     // fitxers s'han desat. Quan en pren el control, li passem la llista perquè la pàgina també funcioni sense connexió.
     if (!navigator.serviceWorker.controller) {
@@ -1887,7 +1891,9 @@ window.insisteix = function (url) {
       });
     }
     navigator.serviceWorker.register(sw.href, { scope: new URL('./', sw).pathname }).catch(function () {});
-  });
+  };
+  // El mapa 3D l'ajorna fins que s'ha obert (desaMesTard, una promesa): baixar mig MB de pàgines per a sense connexió li prenia la cobertura
+  window.addEventListener('load', function () { if (window.desaMesTard) { window.desaMesTard.then(installa); } else { installa(); } });
 
   var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if (dins) { return; }   // ja s'està fent servir com a app
@@ -4486,7 +4492,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=10'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=11'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

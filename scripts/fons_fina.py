@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""On l'ortofoto de l'ICGC té detall de debò fora de Catalunya, i on la foto pròpia ja la tapa: img/fons-regions/fina.json.
+"""On hi ha una ortofoto amb detall de debò fora de Catalunya, i on la foto pròpia ja tapa la de l'ICGC: img/fons-regions/fina.json.
 
-El mapa 3D (neu3d.js, capa «foto-fina») hi posa el detall de l'ortofoto amb els colors de la foto pròpia (fons_regions.py). Més enllà
-d'on arriba l'ortofoto fina, el servei estira una foto de 10 m fins al zoom 17 i a partir del 18 torna rajoles transparents: això diu
-fins on n'hi ha. Dues llistes de cel·les del zoom 12, per files: {"y": [[x0, x1], ...]}, extrems inclosos.
+El mapa 3D (neu3d.js, capa «foto-fina») hi posa el detall de l'ortofoto amb els colors de la foto pròpia (fons_regions.py). A l'Aragó i
+Navarra, el de la de l'ICGC, que hi porta la de l'IGN espanyol a 25 cm; més enllà el servei estira una foto de 10 m fins al zoom 17 i a
+partir del 18 torna rajoles transparents: això diu fins on n'hi ha. A França, el de la BD ORTHO de l'IGN francès, a 20 cm, que és blanca
+fora del país. Tres llistes de cel·les del zoom 12, per files: {"y": [[x0, x1], ...]}, extrems inclosos.
 
-    detall   les cinc rajoles de prova del zoom 18 (el centre i els quatre quarts) hi són
+    detall   les cinc rajoles de prova del zoom 18 de l'ICGC (el centre i els quatre quarts) hi són
+    ign      la BD ORTHO hi té imatge, ni que sigui en un tros (la resta, el treballador ho veu píxel a píxel)
     opac     la foto pròpia la tapa sencera: l'ortofoto de sota no es veuria i no cal baixar-la
 
-    python scripts/fons_fina.py        (uns 3.000 fitxers petits; s'ha de refer només si canvia fons_regions.py o l'ortofoto)
+    python scripts/fons_fina.py        (uns 4.000 fitxers petits; s'ha de refer només si canvia fons_regions.py o l'ortofoto)
 """
 import io
 import json
@@ -23,6 +25,8 @@ from PIL import Image
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOTOS = os.path.join(ARREL, 'img', 'fons-regions')
 ORTO = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/orto/MON3857NW/%d/%d/%d.png'
+IGN = ('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal'
+       '&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX=%d&TILECOL=%d&TILEROW=%d')
 
 
 def alfa(nom, z, x, y):
@@ -43,6 +47,20 @@ def hi_es(x, y):
                 return False
             time.sleep(2 * (i + 1))
     raise SystemExit('sense resposta: %d/%d' % (x, y))
+
+
+def hi_es_ign(x, y):
+    """La rajola del zoom 13 de la BD ORTHO té imatge? Fora de França és blanca (al zoom 12 i de més lluny, no: hi porta una altra foto)."""
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(IGN % (13, x, y), timeout=30) as r:
+                b = r.read()
+            return (np.asarray(Image.open(io.BytesIO(b)).convert('RGB')).min(axis=2) < 250).mean() > 0.002
+        except OSError as e:
+            if getattr(e, 'code', 0) == 404:
+                return False
+            time.sleep(2 * (i + 1))
+    raise SystemExit('sense resposta de l\'IGN: %d/%d' % (x, y))
 
 
 def files(cel):
@@ -70,10 +88,12 @@ def main():
     prova = {(x * 64 + i, y * 64 + j): (x, y) for x, y in cel for i, j in ((32, 32), (12, 12), (52, 12), (12, 52), (52, 52))}
     with ThreadPoolExecutor(6) as p:
         res = dict(zip(prova, p.map(lambda t: hi_es(*t), prova)))
+        quarts = [(2 * x + i, 2 * y + j) for x, y in sorted(cel) for i in (0, 1) for j in (0, 1)]
+        ign = {(x >> 1, y >> 1) for (x, y), v in zip(quarts, p.map(lambda c: hi_es_ign(*c), quarts)) if v}
     detall = cel - {prova[t] for t, v in res.items() if not v}
     with open(os.path.join(FOTOS, 'fina.json'), 'w', encoding='utf-8') as f:
-        json.dump({'detall': files(detall), 'opac': files(opac)}, f, separators=(',', ':'))
-    print('cel·les', len(cel), '· amb detall', len(detall), '· tapades', len(opac))
+        json.dump({'detall': files(detall), 'ign': files(ign), 'opac': files(opac)}, f, separators=(',', ':'))
+    print('cel·les', len(cel), '· amb detall de l\'ICGC', len(detall), '· de l\'IGN francès', len(ign), '· tapades', len(opac))
 
 
 if __name__ == '__main__':
