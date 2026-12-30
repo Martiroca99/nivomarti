@@ -86,7 +86,7 @@
   // S.p: punts de control [[lat, lon]]; S.m: mode de cada tram ('cami' | 'recte'), un menys que punts; S.a: activitat
   var S = { p: [], m: [], a: 'esqui' }, modeNou = 'cami';
   var desfer = [], refer = [];
-  var mapa = null, O = {}, actiu = false, grup = null, UI = null, TIRA = null, sel = -1, menu = null, tMenu = 0, carregat = false;
+  var mapa = null, O = {}, actiu = false, delLink = false, grup = null, UI = null, TIRA = null, sel = -1, menu = null, tMenu = 0, carregat = false;
   var marcadors = [], trams = [], arrossega = null;
   var cache = {}, nCache = 0, demanat = {}, perId = {}, seqId = 0, worker = null, workerMort = false, avisos = [];
   var tArr = 0, desn = { puja: null, baixa: null, clau: '' }, tDesn = 0, nDesn = 0, rafPendent = 0, analitzaQuanAcabi = false, nomRuta = null;
@@ -103,23 +103,25 @@
     refer = [];
     despres();
   }
-  function despres() { sel = Math.min(sel, S.p.length - 1); pinta(); desa(); programaDesnivell(); barra(); }
+  // Si la ruta canvia mentre «Analitza» espera els camins, ja no s'analitza sola: seria una altra ruta
+  function despres() { analitzaQuanAcabi = false; delLink = false; sel = Math.min(sel, S.p.length - 1); pinta(); desa(); programaDesnivell(); barra(); }
   function fesDesfer() { if (!desfer.length) { return; } tancaMenu(); refer.push(copia(S)); S = desfer.pop(); despres(); anuncia('Desfet'); }
   function fesRefer() { if (!refer.length) { return; } tancaMenu(); desfer.push(copia(S)); S = refer.pop(); despres(); anuncia('Refet'); }
 
   // ---------- Desar: adreça i localStorage ----------
   function desa() {
     var h = textHash(S);
-    try { if (S.p.length) { localStorage.setItem(CLAU, JSON.stringify({ v: 1, t: h })); } else { localStorage.removeItem(CLAU); } } catch (e) { /* res */ }
+    // La ruta que algú ha compartit no trepitja el dibuix propi que hi havia desat fins que es retoca
+    if (!delLink) { try { if (S.p.length) { localStorage.setItem(CLAU, JSON.stringify({ v: 1, t: h })); } else { localStorage.removeItem(CLAU); } } catch (e) { /* res */ } }
     if (O.hash === false || !history.replaceState) { return; }
     // Mentre es dibuixa, la ruta mana sobre el hash (p. ex. el del lloc que hi posa muntanya.js, que ja es desa a part)
     var ara = location.hash;
-    if (h && ara !== h) { history.replaceState(history.state, '', location.pathname + location.search + h); }
+    if (h && ara !== h) { history.replaceState(Object.assign({}, history.state, { ruta: performance.timeOrigin }), '', location.pathname + location.search + h); }   // la marca: vegeu ruta.js
     else if (!h && /^#traca=/.test(ara)) { history.replaceState(history.state, '', location.pathname + location.search + '#ruta'); }
   }
   function llegeixDesat() {
     var d = llegeixHash(HASH_INICIAL);
-    if (d) { return d; }
+    if (d) { delLink = true; return d; }
     try { var j = JSON.parse(localStorage.getItem(CLAU) || 'null'); return j && j.t ? llegeixHash(j.t) : null; } catch (e) { return null; }
   }
 
@@ -163,7 +165,7 @@
   function falla(d, txt) {
     clearTimeout(d.t); delete perId[d.id]; delete demanat[d.k];
     desaCache(d.k, falla1(d.a, d.b));
-    if (txt) { avisa(txt); }
+    if (txt && S.m.some(function (m, i) { return clauDe(i) === d.k; })) { avisa(txt); }   // no el d'un tram que ja s'ha desfet
     programaPinta();
   }
   function rep(m) {
@@ -189,7 +191,9 @@
     demana(a, b, S.a);
     return cache[k] || null;   // null = s'està calculant
   }
-  function pendents() { return Object.keys(perId).length; }
+  function clauDe(i) { return clauTram(S.p[i], S.p[i + 1], S.m[i], S.a); }
+  // Els trams de la ruta d'ara que encara es calculen (no els d'un punt que ja s'ha desfet)
+  function pendents() { return S.m.filter(function (m, i) { return m !== 'recte' && !cache[clauDe(i)]; }).length; }
 
   // ---------- Dibuix al mapa ----------
   function iconaPunt(i, n) {
@@ -487,14 +491,19 @@
   }
   function calculaDesnivell() {
     var g = geometria(), clau = g.length + '|' + (g.length ? g[0].join() + g[g.length - 1].join() : '') + '|' + Math.round(llarg(g));
-    if (g.length < 2) { desn = { puja: null, baixa: null, clau: '' }; barra(); return; }
+    var n = ++nDesn;   // abans de res: el càlcul que encara estigui en marxa és d'una altra ruta
+    if (g.length < 2) { senseDesnivell(); return; }
     if (clau === desn.clau) { return; }
-    var n = ++nDesn;
-    Promise.resolve(O.desnivell(g.map(function (q) { return { lat: q[0], lon: q[1] }; }))).then(function (d) {
-      if (n !== nDesn || !d) { return; }
+    // Si triga (relleu per baixar), que no es quedi escrit el desnivell de la ruta d'abans
+    var espera = setTimeout(function () { if (n === nDesn) { senseDesnivell(); } }, 400);
+    Promise.resolve(O.desnivell(g.map(function (q) { return { lat: q[0], lon: q[1] }; }))).catch(function () { return null; }).then(function (d) {
+      clearTimeout(espera);
+      if (n !== nDesn) { return; }
+      if (!d) { senseDesnivell(); return; }   // sense relleu: només la distància
       desn = { puja: d.puja, baixa: d.baixa, clau: clau }; barra();
-    }, function () { /* sense relleu: només la distància */ });
+    });
   }
+  function senseDesnivell() { desn = { puja: null, baixa: null, clau: '' }; barra(); }
 
   // ---------- Barra d'eines ----------
   function creaBarra(cont) {
@@ -579,7 +588,7 @@
     if (tactil.matches && !pend && n < 2) { t += ' Mou el mapa amb dos dits.'; }
     if (UI.ajuda.textContent !== t) { UI.ajuda.textContent = t; }
     UI.cont.classList.toggle('rt-calculant', !!pend);
-    if (analitzaQuanAcabi && !pend) { setTimeout(analitza, 0); }
+    if (analitzaQuanAcabi && !pend) { setTimeout(function () { if (analitzaQuanAcabi) { analitza(); } }, 0); }
   }
   function avisa(t) { if (!t) { return; } avisos.push(t); if (avisos.length > 3) { avisos.shift(); } clearTimeout(avisa.t); avisa.t = setTimeout(function () { avisos = []; barra(); }, 6000); barra(); }
   function anuncia(t) { if (!UI) { return; } UI.viu.textContent = ''; setTimeout(function () { if (UI) { UI.viu.textContent = t; } }, 30); }
@@ -629,7 +638,10 @@
     if (S.p.length > 1 && O.encaixa !== false) { mapa.fitBounds(L.latLngBounds(S.p).pad(0.2), { maxZoom: 15 }); }
     return API;
   }
+  // S'ha demanat una altra cosa (un fitxer, l'exemple…): la ruta que esperava els camins ja no s'ha d'analitzar
+  function cancella() { if (analitzaQuanAcabi) { analitzaQuanAcabi = false; barra(); } }
   function desactiva() {
+    cancella();
     if (!actiu) { return; }
     actiu = false; tancaMenu();
     if (grup && mapa) { mapa.removeLayer(grup); }
@@ -652,6 +664,8 @@
     estat: function () { return { punts: S.p.length, pendents: pendents(), dist: distancia(), desnivell: desn.puja, modes: S.m.slice(), activitat: S.a, desfer: desfer.length, refer: refer.length, hash: textHash(S) }; },
     esborra: esborra,
     posa: posa,
+    analitza: analitza,
+    cancella: cancella,
     desfes: fesDesfer,
     refes: fesRefer,
     // per a les proves

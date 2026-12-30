@@ -97,7 +97,7 @@
     return [a.z * (Math.min(z / 1000 + (p == null ? a.salt * nord : 0), a.cap) - 2), a.lat * (lat - 42.5), p == null ? 0 : a.pat * (p - 1), a.tpi * t[0], a.tpi * t[1], a.tpi * t[2]];
   }
   // Sensors que en aquests mesos mesuren l'herba que creix, no la neu: als dies passats ja no hi són (HERBA, scripts/gruix_sensors.py)
-  var HERBA = { CG: [5], DP: [5] };
+  var HERBA = { CG: [5], DP: [5], YN: [5], 99130026: [5] };
   function esHerba(codi, dia) { return (HERBA[codi] || []).indexOf(Number(dia.slice(5, 7))) >= 0; }
   function rampa(pend) { return Math.max(0, Math.min(1, (pend - 10) / 15)); }
   function donants(V, val, sense, mena) {

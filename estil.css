@@ -927,6 +927,7 @@ header .primer-pla { fill: var(--terra); }
   background: var(--targeta-b); color: var(--text); max-width: 62vw;
 }
 .intro-clima { margin: 2px 0 6px; color: var(--suau); }
+.dades .avis + .intro-clima { margin-top: 12px; }
 .franges { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 20px; margin: 8px 0 18px; position: relative; }
 .franges i { display: block; border-radius: 3px; }
 .franges span { position: absolute; top: 22px; font-size: .72rem; color: var(--suau); }
@@ -976,8 +977,11 @@ section[hidden] { display: none !important; }
 .m-cam .webcam img { aspect-ratio: 16 / 9; }
 .m-bpa { display: flex; flex-direction: column; gap: 8px; }
 /* Lloc guardat mentre arriba el butlletí: sense això, la pàgina saltava una pantalla sencera en baixar */
-.m-bpa.espera { min-height: 920px; }
-@media (min-width: 701px) { .m-bpa.espera { min-height: 640px; } }
+.m-bpa.espera { min-height: 1300px; }
+@media (max-width: 375px) { .m-bpa.espera { min-height: 1420px; } }
+@media (min-width: 521px) { .m-bpa.espera { min-height: 930px; } }
+@media (min-width: 701px) { .m-bpa.espera { min-height: 880px; } }
+@media (min-width: 901px) { .m-bpa.espera { min-height: 590px; } }
 .m-bpa details p { white-space: pre-line; margin: 6px 0 0; font-size: .9rem; }
 .m-bpa summary { cursor: pointer; color: var(--neu); }
 .m-dies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin-top: 10px; }
@@ -1021,7 +1025,6 @@ section[hidden] { display: none !important; }
 .m-setm i { display: block; width: 100%; border-radius: 3px 3px 0 0; }
 .m-setm span { position: absolute; top: 100%; left: 0; font-size: .7rem; color: var(--suau); margin-top: 3px; white-space: nowrap; }
 .m-bpa-text p { white-space: pre-line; margin: 6px 0 0; font-size: .88rem; }
-.m-bpa-text { max-height: 260px; overflow: auto; }
 .m-comp { display: flex; flex-direction: column; gap: 6px; }
 .m-comp-fila { display: grid; grid-template-columns: minmax(120px, 15em) 1fr 6em; grid-template-areas: "n b v" ". s s"; align-items: center; gap: 0 10px; font-size: .9rem; }
 .m-comp-fila > span:first-child { grid-area: n; }
@@ -1403,6 +1406,8 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 @media (max-width: 700px) { .ruta-mapa { height: 360px; } }
 .ruta-pendents { image-rendering: auto; }
 .ruta-calca { display: grid; place-items: center; background: #fff; border: 2px solid var(--neu); border-radius: 50%; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+/* On comença la neu continuada (planificador i sortida desada): la mateixa icona de línia que a les fitxes de ruta (llocs.js) */
+.ruta-calca:empty::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; content: ''; width: 17px; height: 17px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312345f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='15.5' cy='4.5' r='1.7'/%3E%3Cpath d='M3 16.5l17.5 5M7.5 11.5l3.5-3 3.5 1.5-2 4 3.5 3M11 8.5l-.5-2.5M14.5 10l3 1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
 #ruta-res .estat { margin-top: 10px; }
 .ruta-llegenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: .82rem; color: var(--suau); }
 .ruta-llegenda i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
@@ -1429,6 +1434,8 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .ruta-trams ol { margin: 0; padding-left: 1.3em; font-size: .9rem; }
 .ruta-trams li { margin: 4px 0; }
 .ruta-trams li.amb-neu .ruta-et { color: #e11d48; font-weight: 600; }
+:root[data-tema="fosc"] .ruta-trams li.amb-neu .ruta-et { color: #fb7185; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ruta-trams li.amb-neu .ruta-et { color: #fb7185; } }
 .ruta-trams .ruta-et { color: var(--suau); }
 .ruta-ok { margin: 0; font-weight: 600; color: #16a34a; }
 .ruta-bpa { display: flex; flex-direction: column; gap: 10px; }
@@ -1688,7 +1695,7 @@ html[data-tema="fosc"] .t-lila { color: #b69cff; }
 /* Rosa nival (muntanya.html · Allaus): % nevat per orientació i altitud */
 .rosa-nival h4 { margin: 4px 0 6px; font-size: .92rem; }
 .rosa-nival .rn-cos { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.rosa-nival svg { width: min(270px, 100%); height: auto; aspect-ratio: 1; flex: none; }   /* 270 px: els números dels anells hi caben a 11 px */
+.rosa-nival svg { width: min(270px, 100%); height: auto; aspect-ratio: 1; flex: none; overflow: visible; }   /* 270 px: els números dels anells hi caben a 11 px; la «W» de l'oest (en) surt una mica del marc */
 .rosa-nival .rn-cel { fill: #1d4ed8; stroke: var(--targeta-b); stroke-width: 1.2; }
 .rosa-nival .rn-num { font-size: 10px; font-weight: 600; text-anchor: middle; fill: var(--text); pointer-events: none; }
 .rosa-nival .rn-num.rn-clar { fill: #fff; }
@@ -2080,6 +2087,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-molla { font-size: .82rem; color: var(--suau); margin: 0 0 4px; }
 .ll-molla a { color: var(--neu-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 .ll-molla a:hover { text-decoration: underline; }
+html.app-mobil #neu .ll-molla a { display: inline-block; padding: 14px 0; margin: -14px 0; }   /* 44 px per al dit sense que la línia creixi; a gruix/ no, que els dos enllaços fan dues línies i un taparia l'altre */
 .ll-temp { display: block; width: 100%; height: auto; margin-top: 4px; }
 .ll-reixa { stroke: var(--vora); stroke-width: 1; }
 .ll-eix { fill: var(--suau); font-size: 11px; font-family: inherit; }
@@ -2091,8 +2099,12 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-q-rang { background: rgba(31, 111, 235, .09); }
 .ll-q-any { border-top: 1px solid var(--suau); opacity: .6; height: 0 !important; vertical-align: 3px !important; }
 .ll-posicio { margin: 2px 0 6px; font-size: .92rem; color: var(--text); }
-:root[data-tema="fosc"] .ll-rang { fill: rgba(120, 170, 255, .09); }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ll-rang { fill: rgba(120, 170, 255, .09); } }
+:root[data-tema="fosc"] .ll-rang { fill: rgba(120, 170, 255, .14); }
+:root[data-tema="fosc"] .ll-q-rang { background: rgba(120, 170, 255, .14); box-shadow: inset 0 0 0 1px rgba(154, 171, 194, .55); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .ll-rang { fill: rgba(120, 170, 255, .14); }
+  :root:not([data-tema="clar"]) .ll-q-rang { background: rgba(120, 170, 255, .14); box-shadow: inset 0 0 0 1px rgba(154, 171, 194, .55); }
+}
 .ll-mitjana { fill: none; stroke: var(--suau); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .ll-meva { fill: none; stroke: var(--neu); stroke-width: 2.5; stroke-linejoin: round; }
 .ll-punt { fill: var(--neu); }
@@ -2101,7 +2113,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-llegenda i { display: inline-block; width: 18px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
 .ll-q-meva { background: var(--neu); height: 3px !important; vertical-align: 3px !important; }
 .ll-q-banda { background: rgba(31, 111, 235, .18); }
-.ll-q-mitj { border-top: 2px dashed var(--suau); height: 0 !important; vertical-align: 3px !important; }
+.ll-q-mitj { height: 2px !important; border-radius: 0 !important; vertical-align: 3px !important; background: repeating-linear-gradient(90deg, var(--suau) 0 5px, transparent 5px 8px); }
 .ll-barres { display: grid; gap: 8px; margin: 8px 0 4px; }
 .ll-barra { display: grid; grid-template-columns: 7.5em 1fr 4.5em; align-items: center; gap: 10px; font-size: .88rem; }
 .ll-barra span { color: var(--suau); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -2705,6 +2717,14 @@ header.nevant .estels { visibility: hidden; }
 .rt-avis { font-size: .86rem; color: var(--suau); border-left: 3px solid #e0b84a; padding: 6px 12px; margin: 14px 0; background: var(--targeta); border-radius: 0 8px 8px 0; }
 .rt-grau { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: 7px; vertical-align: .02em; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
 #rt-bpa .valor { font-size: 1.15rem; }
+/* A l'ordinador, el grau a l'esquerra i el text oficial al costat: a sota, deixava mig requadre buit i baixava el perfil */
+@media (min-width: 701px) {
+  #rt-bpa { display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 28px; align-items: start; }
+  #rt-bpa :is(.etiqueta, .valor) { grid-column: 1; }
+  #rt-bpa .detall { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+}
+/* Mòbil girat: el dibuix sencer, amb el títol i la llegenda, dins de la pantalla. Amb el dit: una finestra d'ordinador ampliada al 200 % també fa menys de 500 px */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { svg.rt-perfil, svg.ll-temp { width: auto; height: auto; max-width: 100%; max-height: min(56vh, 334px); margin-inline: auto; } }
 .ll-anima .rt-perfil .rt-tram { transition: opacity .6s ease; }
 
 /* ===== Portada polida (Dec 13) ===== */
@@ -2828,10 +2848,13 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .camp-fitxa a:hover, .sortida-llista:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sortida-desa { margin: 0 0 1rem; }
 .sortida-llista { font-size: .88rem; }
-/* Allaus (ordinador): el mapa omple la seva targeta, sense forat blanc a sota */
+/* Allaus (ordinador): el mapa, apaïsat com el Pirineu, a tota l'amplada; a sota, el butlletí de la zona al costat de la rosa de neu */
 @media (min-width: 901px) {
-  #allaus .grafics > .grafic:first-child { display: flex; flex-direction: column; }
-  #allaus #al-mapa { flex: 1 1 auto; min-height: 300px; height: auto; }
+  #allaus .grafics > .grafic:nth-child(-n+2) { grid-column: 1 / -1; }
+  #allaus #al-mapa { height: min(440px, var(--gir, 440px)); }
+  #al-zona:has(> .rosa-nival) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px; align-content: start; align-items: start; }
+  #al-zona > * { grid-column: 1; }
+  #al-zona > .rosa-nival { grid-column: 2; grid-row: 1 / span 6; }
 }
 /* Cota prevista: targetes de dia sense paraules òrfenes; noms de zona llegibles a la taula */
 @media (max-width: 380px) { .ll-altres:not(.ll-rutes) b::before { display: none; } }
@@ -3833,6 +3856,14 @@ html.app-mobil .leaflet-control-layers-expanded :is(input[type="radio"], input[t
   .ruta-full > span { padding-top: 6px; }
   .ruta-full + .ruta-full { margin-left: 20px; }
 }
+/* Els mateixos cinc (o quatre) botons a la tauleta i a les finestres estretes: 3 + 2, o 2 + 2 + 1 */
+@media (min-width: 926px) and (max-width: 1099px) {
+  .ll-botons:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ll-botons:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .ll-botons:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; }
+  .ll-botons:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) and (max-width: 925px) { .ll-botons > :nth-child(5):last-child { grid-column: 1 / -1; } }
 /* «Com ho calculem» de les fitxes, amb el mateix plec (fletxa fina) que «Fonts i detalls» i no el triangle del navegador */
 details.fd-com > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: var(--t-s, .8rem); font-weight: 600; color: var(--neu); }
 details.fd-com > summary::-webkit-details-marker { display: none; }
@@ -4018,7 +4049,12 @@ html.app-mobil header .idiomes .boto-tema { display: none; }
   html.ll-anima .ll-meva { stroke-dashoffset: 0 !important; }
   canvas { max-width: 100% !important; }
   .leaflet-container { background: #fff !important; }
-  footer { border-top: 0.75pt solid #d6dbe4; margin-top: 10pt; padding-top: 6pt; color: #4b5563 !important; font-size: 8.5pt; }
+  footer { border-top: 0.75pt solid #d6dbe4; margin-top: 10pt; padding: 6pt 0 0 !important; background: none !important; color: #4b5563 !important; font-size: 8.5pt; }
+  footer :is(a, time) { color: inherit !important; border: 0 !important; }
+  body::before, footer::before, footer::after { display: none !important; }
+  .fd-com:not([open]) { display: none !important; }   /* plegat, al paper només n'hi queda el títol */
+  /* Dades pintades amb el fons (graelles de setmanes, mostres de les llegendes, grau d'allaus): sense això surten en blanc */
+  :is(.ll-llegenda, .llegenda-neu, .lh-g, .lh-ll) i, .rt-grau, .ll-barra :is(div, i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 /* Icones unificades (14 des.): els glifs que quedaven (☆★ ⌂ ▶ ⏸ ⤢ ⛶ ⬇ 🥇🥈🥉, ☾☀ i ⚠ de càrrega) també són icones de línia */
 .boto-tema svg { display: block; }

@@ -30,6 +30,7 @@ from silueta import fons as fons_silueta
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(ARREL, 'scripts'))
+import cronica_portada  # noqa: E402
 import nota_est  # noqa: E402
 import serie_s2  # noqa: E402
 from serie_s2 import dia_temporada as dies_des_1nov, temporada  # noqa: E402
@@ -288,9 +289,9 @@ PAGINES = {
     'premsa': {'ca': ('Premsa', 'Logo, imatges en alta resolució i xifres clau de La neu en xifres, a punt per descarregar.'),
                'es': ('Prensa', 'Logo, imágenes en alta resolución y cifras clave de La nieve en cifras, listas para descargar.'),
                'en': ('Press', 'Logo, high-resolution images and key figures from Snow in Numbers, ready to download.')},
-    'postals': {'ca': ('Postals del dia', "El Pirineu nevat des de l'espai: una imatge Sentinel-2 en color real per cada dia clar."),
-                'es': ('Postales del día', 'El Pirineo nevado desde el espacio: una imagen Sentinel-2 en color real por cada día despejado.'),
-                'en': ('Pictures of the day', 'The snowy Pyrenees from space: one true-colour Sentinel-2 image for every clear day.')},
+    'postals': {'ca': ('Postals del dia', "El Pirineu nevat des de l'espai: imatges Sentinel-2 en color real, cim a cim."),
+                'es': ('Postales del día', 'El Pirineo nevado desde el espacio: imágenes Sentinel-2 en color real, cumbre a cumbre.'),
+                'en': ('Pictures of the day', 'The snowy Pyrenees from space: true-colour Sentinel-2 images, peak by peak.')},
 }
 FRANJA = {
     'ca': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevats', 'pos': '{p} temporades', 'hab': "{v} % de l'habitual",
@@ -380,11 +381,11 @@ def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
 
 
 def ultima_cronica(llengua):
-    """(titular, «Setmana del 21 de desembre del 2026») de l'última crònica, amb les paraules de la pàgina, o None."""
+    """(titular, «Setmana del 14 al 21 de desembre del 2026») de l'última crònica, amb les paraules de la pàgina, o None."""
     try:
         with open(os.path.join(ARREL, 'dades', 'croniques', 'index.json'), encoding='utf-8') as fh:
             c = max(json.load(fh), key=lambda x: x['data'])
-        return c['titol'][llengua], del_dia({'ca': 'Setmana del {d}', 'es': 'Semana del {d}', 'en': 'Week of {d}'}[llengua], c['data'], llengua)
+        return c['titol'][llengua], cronica_portada.setmana(c['data'], llengua)
     except (OSError, ValueError, KeyError):
         return None
 

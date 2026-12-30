@@ -52,6 +52,23 @@ mira('MODIS d\'abans de la imatge: no surt', C.modis_encaixa({'dia': '2026-12-17
 mira('MODIS diu el contrari: no surt', C.modis_encaixa({'dia': '2026-12-28', 'rang': 26, 'n': 27}, h, '2026-12-27'), False)
 mira('MODIS hi encaixa: surt', C.modis_encaixa({'dia': '2026-12-28', 'rang': 5, 'n': 27}, h, '2026-12-27'), True)
 mira('sense posició de Sentinel-2: surt', C.modis_encaixa({'dia': '2026-12-28', 'rang': 26, 'n': 27}, {}, '2026-12-27'), True)
+# --- Dies tapats de MODIS i VIIRS: repeteixen l'últim valor vist i no són cap dada d'aquell dia (30-12-2026) ---
+E = copy.copy(D)
+E.temp = dict(D.temp)
+N = 84                                             # de l'1 d'octubre al 23 de desembre
+en_curs = {'temporada': 2026, 'inici': '2026-10-01', 'complet': False, 'modis': {'clar': [90] * (N - 7) + [24, 38, 39, 32, 5, 45, 37], 'zones': {C.TOT: {'total': [20.0] * (N - 7) + [24.8] * 7}}}}
+E.temp[2026] = en_curs
+mira('MODIS tapat: s\'atura a l\'últim dia clar', [E.modis(dt.date(2026, 12, 28))[k] for k in ('dia', 'pct')], ['2026-12-16', 20.0])
+mira('MODIS tapat: un dia d\'abans no canvia', E.modis(dt.date(2026, 12, 7))['dia'], '2026-12-07')
+en_curs['modis']['ultim_clar'] = {C.TOT: '2026-12-15'}
+mira('MODIS tapat: si el fitxer porta l\'últim dia clar, mana', E.modis(dt.date(2026, 12, 28))['dia'], '2026-12-15')
+en_curs['complet'] = True
+mira('MODIS: una temporada acabada no es talla', E.modis(dt.date(2026, 12, 28))['dia'], '2026-12-23')
+en_curs['complet'], en_curs['modis']['clar'] = False, [5] * N
+del en_curs['modis']['ultim_clar']
+mira('MODIS: cap dia clar encara, cap xifra', E.modis(dt.date(2026, 12, 28)), None)
+cr = C.cronica(D, dt.date(2026, 12, 14), False)['xifres']
+mira('MODIS: el rànquing és del dia que diu el paràgraf, no del dilluns', cr['modis']['dia'], cr['habitual']['dia'])
 # --- Gruix ---
 import gruix_estacions as G  # noqa: E402
 ZONES = list(C.ZONA_CURT)
@@ -154,6 +171,9 @@ mira('si el càlcul falla, la crònica surt sense l\'estimació', G.compara_cims
 G.subprocess.run = bo
 # --- Zones de l'est amb una imatge més nova que la de tot el Pirineu (actual.est, scripts/est.py) ---
 import nota_est  # noqa: E402
+import cronica_portada as P  # noqa: E402
+sys.path.insert(0, os.path.join(ARREL, 'xarxes'))
+import tuit  # noqa: E402
 TER, CADI = 'Ter - Freser', 'Vessant Nord del Cadí - Moixeró'
 DL = dt.date(2026, 12, 28)
 
@@ -189,6 +209,105 @@ c = C.cronica(amb(est(2, TER)), dt.date(2026, 12, 21), True)
 mira('una imatge posterior al dilluns no entra a la crònica', 'est' in c['xifres'] or '24 de desembre' in ' '.join(c['paragrafs']['ca']), False)
 mira('sense «est», el titular és el de les estacions', [abans['titol'][l] for l in C.IDI], [G.titol(abans['xifres']['gruix'], l) for l in C.IDI])
 mira('els mesos, com els de nota_est.py', [C.data_txt('2026-04-11', l) in nota_est.del_dia('2026-04-11', l) for l in C.IDI], [True] * 3)
+# --- El que podia confondre qui llegeix (auditoria del 30-12-2026) ---
+def passos(d, **p):
+    E = copy.copy(D)
+    E.passades = dict({k: v for k, v in D.passades.items() if k <= '2026-12-15'}, **{k.replace('_', '-')[1:]: v for k, v in p.items()})
+    return C.cronica(E, d, True)
+
+
+def net(c, l='ca'):
+    return ' '.join(c['paragrafs'][l]).replace('\u00a0', ' ')
+
+
+t = net(passos(DL, d2026_12_17=2, d2026_12_20=28, d2026_12_25=4, d2026_12_27=0))
+mira('passades ennuvolades: quatre es resumeixen amb la millor', '4 passades més' in t and 'la del 20 de desembre, deixava veure el 28 %' in t and '17 de desembre (2 %' not in t, True)
+mira('passades ennuvolades: dues es diuen una per una', 'el 17 de desembre (2 % visible) i el 20 de desembre (28 % visible)' in net(passos(DL, d2026_12_17=2, d2026_12_20=28)), True)
+mira('ha nevat després de la imatge: es diu', 'Després del 15 de desembre ha nevat' in net(abans), True)
+mira('no ha nevat després de la imatge: no es diu', 'ha nevat' in net(C.cronica(D, dt.date(2026, 12, 14), True)), False)
+avui = {q: C.gruix_estacions.compara(dt.date(2026, 12, 15), dt.date(2026, 12, 27))[q] for q in ('cm0', 'cm')}
+compara, C.gruix_estacions.compara = C.gruix_estacions.compara, lambda i, f, a=False: dict(lectures(0, 0, 0, 0, 0, 0), cm0=66, cm=22) if i.isoformat() == '2026-12-15' else compara(i, f, a)
+mira('ha nevat després de la imatge, però ja s\'ha fos més neu que la que va caure: no es diu', ['ha nevat, i ara' in net(C.cronica(D, DL, True)), avui['cm'] >= avui['cm0']], [False, True])
+C.gruix_estacions.compara = compara
+# Una imatge més nova mig tapada mou el dia de l'habitual, però el % de cada zona va al costat de la xifra de la imatge del text
+E = copy.copy(D)
+E.serie_tota = [d for d in D.serie_tota if d['data'] <= '2026-12-15']
+bona = C.cronica(E, DL, True)
+E.serie_tota, E.passades = E.serie_tota + [dict(imatge('2026-12-26', 2), visible=65)], dict(D.passades, **{'2026-12-26': 65})
+mig = C.cronica(E, DL, True)
+mira('imatge nova mig tapada: el % de l\'habitual de cada zona és del dia de la imatge', [mig['xifres']['imatge'], mig['xifres']['zones']], [bona['xifres']['imatge'], bona['xifres']['zones']])
+mira('imatge nova mig tapada: la prova en mou el dia', [x['xifres']['habitual']['dia'] for x in (bona, mig)], ['2026-12-15', '2026-12-26'])
+# L'est té imatge nova, però encara no els seus cims: els de l'altra imatge porten la data
+E = amb(est(2, TER, CADI))
+c = C.cronica(E, DL, True)
+for l in C.IDI:
+    mira('cims d\'una altra imatge que la del titular, %s: en diu el dia' % l, C.data_txt('2026-12-15', l) in c['paragrafs'][l][c['tipus'].index('cims')], True)
+    mira('cims de la mateixa imatge, %s: no cal' % l, C.data_txt('2026-12-15', l) in bona['paragrafs'][l][bona['tipus'].index('cims')], False)
+c = C.cronica(D, dt.date(2026, 12, 21), True)
+mira('titular amb una imatge de fa sis dies: diu fins a quin dia', c['titol']['ca'], 'La neu recula fins al 15 de desembre: −234 km²')
+mira('el canvi de superfície es diu amb paraules, sense el signe', 'ha minvat 234 km²' in net(c) and 'ha variat' not in net(c), True)
+c = C.cronica(amb(est(2, TER, CADI)), dt.date(2027, 1, 4), True)
+for l, x in (('ca', 'Cap de les dues imatges és nova'), ('es', 'Ninguna de las dos imágenes es nueva'), ('en', 'Neither image is new')):
+    mira('una setmana després, les mateixes dues imatges, %s: ho diu' % l, x in net(c, l), True)
+    mira('i la primera setmana, %s: no' % l, x in net(C.cronica(amb(est(2, TER, CADI)), DL, True), l), False)
+# Dues setmanes seguides amb imatge nova només a l'est: el canvi és respecte a la de la crònica passada, no a la del 15 de desembre
+primera = C.cronica(amb(est(2, TER, CADI)), DL, True)
+DL2 = dt.date(2027, 1, 4)
+for nom, fac, diu in (('recula', .3, 'recula'), ('guanya', 4, 'guanya terreny')):
+    e = est(2 * fac, TER, CADI, data='2027-01-03')
+    c = C.cronica(amb(e), DL2, True, None, False, primera)
+    a, b = primera['xifres']['est']['km2'], c['xifres']['est']['km2']
+    mira('dues setmanes d\'est, %s: la comparació és amb la imatge anterior de l\'est' % nom, [c['xifres']['est'].get(k) for k in ('ref', 'km2_ant', 'dif_km2')], ['2026-12-24', a, b - a])
+    mira('dues setmanes d\'est, %s: el text ho diu' % nom, 'El 24 de desembre n\'hi havia %s.' % C.nf(a, 'ca') in net(c), True)
+    mira('dues setmanes d\'est, %s: el titular no diu el contrari' % nom, diu in c['titol']['ca'] or c['titol']['ca'] == C.T['ca']['est_nou'], True)
+e = est(2, TER, CADI, ZONES[0], data='2027-01-03')
+c = C.cronica(amb(e), DL2, True, None, False, primera)
+mira('dues setmanes d\'est amb zones diferents: no es compara', ['km2_ant' in c['xifres']['est'], c['titol']['ca']], [False, C.T['ca']['est_nou']])
+c = C.cronica(amb(est(2, TER, CADI)), DL2, True, None, False, primera)
+mira('la mateixa imatge de l\'est dues setmanes: la mateixa comparació', [c['xifres']['est'][k] for k in ('km2_ant', 'dif_km2')], [primera['xifres']['est'][k] for k in ('km2_ant', 'dif_km2')])
+# L'etiqueta de la setmana, també quan canvia l'any
+for d, l, x in (('2026-12-28', 'ca', 'Setmana del 21 al 28 de desembre del 2026'), ('2027-01-04', 'ca', 'Setmana del 28 de desembre del 2026 al 4 de gener del 2027'),
+                ('2027-01-04', 'es', 'Semana del 28 de diciembre de 2026 al 4 de enero de 2027'), ('2027-01-04', 'en', 'Week of 28 December 2026 – 4 January 2027'),
+                ('2029-01-01', 'ca', "Setmana del 25 de desembre del 2028 a l'1 de gener del 2029"), ('2027-05-03', 'ca', "Setmana del 26 d'abril al 3 de maig del 2027")):
+    mira('setmana de la crònica, %s %s' % (d, l), P.setmana(d, l), x)
+# La piulada de la crònica: sempre amb alguna frase, encara que el titular i la primera frase siguin llargs
+obre = tuit.llegeix
+for nom, c in (('l\'est guanya neu', primera), ('sense imatge nova', abans), ('una setmana normal', C.cronica(D, dt.date(2026, 12, 14), True))):
+    tuit.llegeix = lambda *cami: [{'data': c['data']}] if cami[-1] == 'index.json' else c
+    t = tuit.tuit_cronica()['text']
+    primera_frase = tuit.frases(c['paragrafs']['ca'][c['tipus'].index(c['titol_de']) if c.get('titol_de') else 0])[0]
+    mira('la piulada de la crònica, %s: el titular i la primera frase, sencers' % nom, [c['titol']['ca'] in t, primera_frase in t, '\n\n\n' in t, tuit.longitud(t) <= 280], [True, True, False, True])
+tuit.llegeix = obre
+# La mitjana de les estacions pot haver fet un pic entremig: la nevada del 17 al 23 va arribar a 27 cm, i de diumenge a diumenge només es veu de 17 a 20
+if G.nevades(2026):
+    g = G.compara(dt.date(2026, 12, 20), dt.date(2026, 12, 27), True)
+    mira('gruix: el màxim de la setmana i la nevada que l\'hi ha portat', g.get('pic'), {'dia': '2026-12-23', 'cm': 27, 'nevada': ['2026-12-17', '2026-12-23']})
+    mira('gruix: la frase', 'Entremig, el 23 de desembre, havia arribat a 27 cm amb la nevada del 17 al 23 de desembre.' in G.frase_mesurat(g, 'ca', C.data_txt, C.dates_ep).replace('\u00a0', ' '), True)
+    mira('gruix: sense pic, cap frase', 'pic' in G.compara(dt.date(2026, 12, 13), dt.date(2026, 12, 20), True), False)
+# L'encert del canvi estimat només s'ha comprovat fins a 2.700 m
+def alts(*z):
+    c = {k: {'v': 10, 'p10': -5, 'p90': 30, 'zona': ZONES[0], 'alt': a} for k, a in zip(C.CIM_NOM, z)}
+    return G.frase_cims({'llindar': 10, 'encert': .86, 'cims': c}, 'ca', C.a_cim, C.on_zona, ZONES).replace('\u00a0', ' ')
+
+
+mira('cims: tots per sobre de 2.700 m, cap percentatge d\'encert', '86 %' in alts(2880, 2914) or 'Tots dos passen dels 2.700 m' not in alts(2880, 2914), False)
+mira('cims: un per sobre i un per sota, l\'encert i quants en queden fora', '86 %' in alts(2880, 2500) and 'i un d\'aquests 2 cims hi és' in alts(2880, 2500), True)
+mira('cims: tots per sota, només l\'encert', '86 %' in alts(2600, 2500) and 'aquests' not in alts(2600, 2500), True)
+e4, e5 = empat([100] * 5 + [97]), empat([12] + [0] * 5)
+mira('cims: tots nevats menys un, només se\'n diu un', 'surten del tot nevats (100 %), i l\'altre és' in e4['ca'] and '(97 %)' in e4['ca'] and 'els que tenen menys' not in e4['ca'], True)
+mira('cims: només un amb neu', 'només se\'n veu a' in e5['ca'] and '(12 %)' in e5['ca'] and 'els més blancs' not in e5['ca'], True)
+mira('cims de sobre: cap forat per omplir', any('{' in v[l] or '  ' in v[l] or '()' in v[l] for v in (e4, e5) for l in v), False)
+# Totes les temporades: cap forat, cap «de el», i cap posició comptada des de dalt a la meitat de baix
+dolents, d = [], dt.date(2017, 11, 6)
+E = C.Dades()
+while d <= dt.date(2026, 12, 28):
+    c = C.cronica(E, d, False) if d.month > 9 or d.month < 7 else None
+    for l in C.IDI if c else ():
+        t = c['titol'][l] + ' ' + net(c, l)
+        if re.search(r'[{}]|  |None|\bnan\b|\.\.|\bde el\b', t) or re.search(r'(\d+)a temporada amb més neu (?:en aquesta data, de|de les) (\d+)', t) and (lambda m: 2 * int(m[1]) > int(m[2]) + 1)(re.search(r'(\d+)a temporada amb més neu (?:en aquesta data, de|de les) (\d+)', t)):
+            dolents.append((d.isoformat(), l))
+    d += dt.timedelta(days=7)
+mira('totes les temporades: cap frase mal feta', dolents, [])
 # --- Canal RSS ---
 ix = C.llegeix('dades', 'croniques', 'index.json')[:3]
 cr = {e['data']: C.llegeix('dades', 'croniques', e['data'] + '.json') for e in ix}

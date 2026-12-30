@@ -262,8 +262,9 @@ def xifres(D, perfils, mes):
                          'n': len(al), 'rang': 1 + sum(1 for v in al.values() if v > h['km2']),
                          'any_abans': al.get(C.temporada_s2(h['dia']) - 1)}
         m = cx.get('modis')
-        # Si Sentinel-2 ja la situa a un extrem, no es dona el rànquing MODIS, que podria dir el contrari (com la crònica)
-        if m and m['normal'] >= C.MIN_NORMAL and 1 < x['habitual']['rang'] <= len(al):
+        # Si Sentinel-2 ja la situa a un extrem, no es dona el rànquing MODIS, que podria dir el contrari; tampoc si aquell dia
+        # MODIS i VIIRS no el van poder veure (com la crònica)
+        if m and m['normal'] >= C.MIN_NORMAL and 1 < x['habitual']['rang'] <= len(al) and C.modis_encaixa(m, cx['habitual'], h['dia']):
             x['modis'] = {'rang': m['rang'], 'n': m['n'], 'dia': m['dia']}
     pd = perfils['dies'][ul['data']]
     for z in [TOT] + ZONES:

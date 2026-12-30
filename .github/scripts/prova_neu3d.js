@@ -28,17 +28,8 @@ async function altitud(lat, lon) {
 { const dir = path.join(__dirname, '../../dades/relleu/fi'), I = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')).peces, noms = new Set(fs.readdirSync(dir)); let n = 0;
   for (const z in I) { for (const y in I[z]) { I[z][y].forEach(([a, b]) => { for (let x = a; x <= b; x++) { n++; assert(noms.has(z + '_' + x + '_' + y + '.bin'), 'falta la peça ' + z + '/' + x + '/' + y); } }); } }
   assert.strictEqual(n, noms.size - 1, 'hi ha peces fora de l\'índex');
-  // De lluny, cada peça ha de ser el mateix terreny que les quatre del zoom següent: ni desplaçat ni tallat a la vora (un quadre són 16 píxels)
-  const quadres = (z, x, y) => { const f = path.join(dir, z + '_' + x + '_' + y + '.bin'); if (!noms.has(path.basename(f))) { return null; } const b = fs.readFileSync(f); return Array.from({ length: 1024 }, (_, q) => b.readInt16LE(4 + 2 * q)); };
-  for (let z = 4; z <= 11; z++) { let s = 0, k = 0, pitjor = 0;
-    for (const y in I[z]) { I[z][y].forEach(([a, b]) => { for (let x = a; x <= b; x++) { const P = quadres(z, x, +y);
-      for (let q = 0; q < 4; q++) { const F = quadres(z + 1, 2 * x + (q & 1), 2 * y + (q >> 1)); if (!F) { continue; }
-        for (let j = 0; j < 16; j++) { for (let i = 0; i < 16; i++) { const o = 64 * j + 2 * i, e = Math.abs(P[(j + 16 * (q >> 1)) * 32 + i + 16 * (q & 1)] - (F[o] + F[o + 1] + F[o + 32] + F[o + 33]) / 4); s += e * e; k++; pitjor = Math.max(pitjor, e); } } } } }); }
-    assert(k > 900 && Math.sqrt(s / k) < 1 && pitjor < 30, 'el relleu de lluny, a zoom ' + z + ': ' + [k, Math.sqrt(s / k), pitjor]); }
-  // Els cims grans hi són, a totes les fonts, i amb la seva altitud (la mitjana de quadres de 110 m queda per sota del cim)
-  [['Aneto', 42.6312, 0.6567, 3404], ['Mont Perdut', 42.6759, 0.0346, 3355], ['Vignemale', 42.7738, -0.1472, 3298], ['Comapedrosa', 42.5918, 1.4437, 2942], ['Canigó', 42.519, 2.4566, 2784], ["Pica d'Estats", 42.667, 1.3979, 3143], ['Pedraforca', 42.2399, 1.7029, 2506], ['Puigmal', 42.3833, 2.1168, 2909]].forEach(([nom, lat, lon, alt]) => {
-    const X = tx(lon) * 2, Y = ty(lat) * 2, b = fs.readFileSync(path.join(dir, '13_' + Math.floor(X) + '_' + Math.floor(Y) + '.bin')), pas = b.readFloatLE(0), h = b.readInt16LE(4 + 2 * (Math.floor((Y % 1) * 32) * 32 + Math.floor((X % 1) * 32)));
-    assert(pas >= 0.25 && pas <= 1 && b.toString('latin1', 2052, 2056) === 'RIFF', nom + ': fitxer mal format'); assert(h < alt && h > alt - 150, nom + ': ' + h + ' m'); });
+  noms.forEach((f) => { if (f !== 'index.json') { const b = Buffer.alloc(2056), h = fs.openSync(path.join(dir, f)); fs.readSync(h, b, 0, 2056, 0); fs.closeSync(h); const pas = b.readFloatLE(0); assert(pas >= 0.25 && pas < 60 && b.toString('latin1', 2052) === 'RIFF', f + ': fitxer mal format'); } });
+  // El terreny de dins (cims, juntes i un zoom respecte de l'altre) el mira prova_relleu.py, que sap llegir les imatges
 }
 
 // ---------- Interns de MapLibre: resolució, reintents i memòria ----------
@@ -155,6 +146,17 @@ assert(/espera: q\.gra \? 0 : gra\.obert \? ESPERA_GRA : -1/.test(s) && /if \(es
   const c0 = geo(cat).features.map((f) => f.properties.i), c1 = punts.filter((f) => f.properties.i < cat.length).map((f) => f.properties.i);
   assert(c0.filter((i) => !c1.includes(i)).length < 40, 'els noms de les altres regions en tapen massa del Pirineu català');   // només els de la ratlla de la frontera
   assert(ms < 500, 'triar els noms ha trigat ' + ms + ' ms');
+  // El 30-12-2026, a la vista general, ni l'Aneto ni el Mont Perdut no tenien nom: amb un sol lloc possible, el tapava un número de gruix o un altre cim. Ara els
+  // que tothom busca van davant dels números, i cada cim surt en una de les tres capes i només en una
+  const caps = punts.filter((f) => f.properties.cap); assert.strictEqual(caps.length, s.match(/const CAPS = new Set\(\[(.*?)\]\)/)[1].split(', ').length, 'un nom de CAPS no és a EMBLEMES');
+  assert(caps.every((f) => f.properties.z === 7) && ['Aneto', 'Mont Perdut', "Pica d'Estats"].every((n) => caps.some((f) => f.properties.nom === n)));
+  const CIM = vm.runInNewContext('((c) => { const NIVELLS = [[13, -1], [12, 2300], [11, 2700], [7, 3000]], NOM_CIM = {}, NOM_GRAN = {}, VORA = {}; ' + s.match(/const CAP_LLUNY = .*;/)[0] + ' return [' + s.slice(s.indexOf("{ id: 'cims', type"), s.indexOf('\n    ],', s.indexOf("{ id: 'cims', type"))) + ']; })()');
+  const val = (e, z, p) => (!Array.isArray(e) ? e : { all: () => e.slice(1).every((x) => val(x, z, p)), '!': () => !val(e[1], z, p), get: () => p[e[1]], zoom: () => z, '==': () => val(e[1], z, p) === val(e[2], z, p),
+    '>=': () => val(e[1], z, p) >= val(e[2], z, p), '>': () => val(e[1], z, p) > val(e[2], z, p), '<': () => val(e[1], z, p) < val(e[2], z, p) }[e[0]]());
+  assert.strictEqual(CIM.map((q) => q.id).join(), s.match(/CIMS = \[(.*?)\]/)[1].replace(/[' ]/g, ''), 'capes de cims');
+  for (let z = 7; z <= 14; z++) { for (const f of punts) { const en = CIM.filter((q) => val(q.filter, z, f.properties)).length; assert.strictEqual(en, z >= f.properties.z ? 1 : 0, f.properties.nom + ' al zoom ' + z + ': surt a ' + en + ' capes'); } }
+  assert(llegeix('vendor/maplibre/maplibre-gl.mjs').includes(s.match(/COSTAT_ML = '([^']+)'/)[1]), 'MapLibre ha canviat per dins: un nom al costat d\'un cim llunyà en quedaria separat (COSTAT, a neu3d.js)');
+  assert(/mapa\.getLayer\('cims-caps'\) \? 'cims-caps' : undefined/.test(llegeix('neu3d-estacions.js')), 'els números de gruix van sota els noms que tothom busca');
   assert(punts.every((f) => { const c = tots[f.properties.i]; return c[3] >= 1200 && c[1] > 42 && c[1] < 43.3 && c[2] > -1.5 && c[2] < 2.8; })); console.log('noms de cims: ' + punts.length + ' (' + punts.filter((f) => f.properties.z === 7).length + ' de lluny), ' + ms + ' ms; catalans que cedeixen el lloc: ' + c0.filter((i) => !c1.includes(i)).map((i) => cat[i][0]).join(', ')); }
 
 // ---------- El gruix mesurat, amb números (neu3d-estacions.js) ----------
@@ -198,6 +200,11 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
   const camps = (a, b) => vm.runInContext(`campsHD(capes.x, ${a}, ${b}, mercY(42.6), mercY(42.5), 8)`, cx);
   const cc = await camps(1.4, 1.5); assert(cc.falta && cc.cob.every((v) => v === 0)); assert.strictEqual(await camps(5, 5.1), null);
   await assert.rejects(vm.runInContext("neuEn(capes.x, 42.5, 1.5)", cx)); assert.strictEqual(await vm.runInContext("neuEn(capes.x, 42.5, 5)", cx), null);
+  // A la frontera, un punt és dins de peces de dues regions: la fitxa d'un cim ha de dir la neu de la seva (30-12-2026: 141 de 6.554 no quadraven amb
+  // la fitxa del punt, i 32 deien «neu» i «sense neu» al mateix lloc)
+  assert.deepStrictEqual([...await vm.runInContext(`(async () => { const l = [[42, 1], [43, 2]], q = neuEnPeca; neuEnPeca = async (p) => (p.url.startsWith('dades/') ? 'sense' : 'neu');
+    capes.z = { parts: [{ url: 'dades/neu/a.png', limits: l }, { url: 'arago/dades/neu/b.png', limits: l }] };
+    const r = [await neuEn(capes.z, 42.5, 1.5, 'dades/'), await neuEn(capes.z, 42.5, 1.5, 'arago/'), await neuEn(capes.z, 42.5, 1.5)]; neuEnPeca = q; delete capes.z; return r; })()`, cx)], ['sense', 'neu', 'neu']);
   assert.strictEqual((await vm.runInContext(`demImatge(12, ${Math.floor(tx(2.2329))}, ${Math.floor(ty(42.4262))})`, cx)).pla, undefined);
   // El que no es veu no es pinta (s'hi veu l'ortofoto), però en tocar-ho no és «sense neu»: ni el núvol ni fora de la passada (±1 per l'alfa)
   const cl = (...v) => vm.runInContext(`classe(${v}, 141)`, cx);
@@ -377,6 +384,16 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     assert.strictEqual(mapaRegio({}, '2026-12-25') || null, null);
     const nova = (tria, est, dies) => vm.runInNewContext('(' + /const mesNova = (.*);/.exec(t)[1] + ')()', { tria, ultima: '2026-12-15', E: { actual: { est }, regions: [{ dies }] } });
     assert.deepStrictEqual([nova({ a: '2025-12-14', b: '2026-12-15' }, { data: '2026-12-24' }, []), nova({ a: '2025-12-14', b: '2026-12-15' }, null, ['2026-12-25']), nova({ a: '2025-12-14', b: '2026-12-06' }, { data: '2026-12-24' }, []), nova({ a: '2025-12-14', b: '2026-12-15' }, null, ['2026-12-15'])], [true, true, false, false]);
+  }
+  {
+    // Un dia passat: cada regió hi posa el mateix mapa setmanal que el Pirineu català i el rètol diu fins a quin dia arriba (30-12-2026: el 24 de
+    // novembre portava neu de fins al 7 de desembre i res no ho deia). Sense el mateix, un de posterior hi posaria neu que encara no havia caigut
+    const i = s.indexOf('function setmanaRegio('), j = s.indexOf('\n}\n', s.indexOf('function fontDia(')); assert(i > 0 && j > i, 'no trobo setmanaRegio i fontDia');
+    const R = { setmanes: { '2026-11-22': [1], '2026-11-29': [2], '2026-12-06': [3] } }, cx = vm.createContext({ E: { regions: [R] }, Object, Math, window: {}, dataCat: (d) => d, diesEntre: (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5 });
+    vm.runInContext(s.slice(i, j + 3), cx); const m = (d, setmana) => cx.setmanaRegio(R, { d, setmana });
+    assert.deepStrictEqual([m('2026-11-24', '2026-11-29'), m('2026-12-02'), m('2026-12-08', '2026-12-08'), m('2026-11-20'), m('2026-12-14')], ['2026-11-29', '2026-11-29', '2026-12-06', '2026-11-22', null]);
+    assert(/setmanal fins al 2026-11-29/.test(cx.fontDia({ d: '2026-11-24', setmana: '2026-11-29' })), 'el rètol ha de dir fins a quin dia arriba el mapa setmanal');
+    assert(/^Sentinel-2.*altres regions, mapa setmanal fins al 2026-11-29/.test(cx.fontDia({ d: '2026-12-02' })), 'amb imatge pròpia, el rètol ha de dir què hi ha a les altres regions');
   }
   // Fluïdesa: mentre et mous, malla més grollera i repintats espaiats; en parar, tot sencer i res pendent
   {

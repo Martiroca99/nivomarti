@@ -20,6 +20,7 @@ import dates_pagines   # data real de l'últim canvi de cada pàgina (lastmod de
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
 IDIOMES = {'es': {'nom': 'Español', 'locale': 'es_ES', 'app': 'Nieve en cifras'}, 'en': {'nom': 'English', 'locale': 'en_GB', 'app': 'Snow in Numbers'}}
+STORY = {'es': 'nieve-pirineo-story.jpg', 'en': 'snow-pyrenees-story.jpg'}   # nom del fitxer de la story en baixar-la
 EXCLOSES = re.compile(r'^(google[0-9a-f]+|404|offline|widget|butlleti|panell|full-sortida)\.html$')
 INLINE = {'a', 'b', 'i', 'strong', 'em', 'span', 'code', 'sub', 'sup', 'br', 'abbr', 'small', 'u', 'mark', 'time', 'kbd', 'q', 's', 'wbr'}
 ATRIBUTS = ('title', 'alt', 'aria-label', 'placeholder')
@@ -311,15 +312,17 @@ def genera(idioma, dic, falten):
         nou = re.sub(r'<html lang="ca"', '<html lang="%s"' % idioma, nou, count=1)
         nou = nou.replace('content="ca_ES"', 'content="%s"' % IDIOMES[idioma]['locale'])
         nou = nou.replace('"inLanguage": "ca"', '"inLanguage": "%s"' % idioma)
+        nou = nou.replace('"@id": "%s#pagina"' % url_pagina(pag, 'ca'), '"@id": "%s#pagina"' % url_pagina(pag, idioma))   # dades estructurades escrites a mà (sobre.html)
         for prop in ('canonical', ):
             nou = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m.group(1) + url_pagina(pag, idioma), nou)
         nou = nou.replace('/img/og.jpg"', '/img/og_%s.jpg"' % idioma)
         # Botó «Story» de la portada: la imatge vertical en l'idioma de la pàgina (xarxes/story.py fa story_es/story_en)
         nou = nou.replace('id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg"',
-                          'id="rd-story" href="img/story_%s.jpg" download="%s"' % (idioma, {'es': 'nieve-pirineo-story.jpg', 'en': 'snow-pyrenees-story.jpg'}[idioma]))   # targeta per a xarxes en l'idioma (xarxes/targeta.py)
+                          'id="rd-story" href="img/story_%s.jpg" download="%s"' % (idioma, STORY[idioma]))   # targeta per a xarxes en l'idioma (xarxes/targeta.py)
         # Premsa: la targeta i la story que s'ensenyen són les de l'idioma de la pàgina (els enllaços de sota ja donen les tres)
         nou = re.sub(r'<a href="img/(og|story)\.jpg"( download(?:="[^"]*")?)><img src="img/\1\.jpg"',
                      lambda m: '<a href="img/{0}_{1}.jpg"{2}><img src="img/{0}_{1}.jpg"'.format(m.group(1), idioma, m.group(2)), nou)
+        nou = nou.replace('<a href="img/story_%s.jpg" download="neu-pirineu-story.jpg">' % idioma, '<a href="img/story_%s.jpg" download="%s">' % (idioma, STORY[idioma]))
         nou = re.sub(r'/img/og/([\w-]+)\.jpg"', lambda m: '/img/og/%s_%s.jpg"' % (m.group(1), idioma), nou)   # targeta pròpia de la pàgina
         # App instal·lable: manifest de l'idioma (es/manifest.webmanifest) i nom a la pantalla d'inici
         nou = nou.replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)

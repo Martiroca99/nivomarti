@@ -192,6 +192,7 @@
     var g;
     try { g = JSON.parse(text0); } catch (e) { throw err('El fitxer GeoJSON no es pot llegir (JSON mal format).'); }
     var trossos = [], punts = [], nom = '';
+    function txt(v) { return typeof v === 'string' || typeof v === 'number' ? String(v).trim() : ''; }   // un nom que és un objecte ({ca: …}) sortiria com a «[object Object]»
     function cp(c, t) { return c && c.length >= 2 ? punt(num(c[1]), num(c[0]), num(c[2]), t != null ? (typeof t === 'number' ? t : temps(t)) : undefined) : null; }
     function linia(cs, tt) { var l = []; (cs || []).forEach(function (c, i) { var p = cp(c, tt && tt[i]); if (p) { l.push(p); } }); if (l.length) { trossos.push(l); } }
     function geom(o, props) {
@@ -202,8 +203,8 @@
       else if (o.type === 'Point') { var p = cp(o.coordinates); if (p) { punts.push(p); } }
       else if (o.type === 'MultiPoint') { (o.coordinates || []).forEach(function (c) { var p = cp(c); if (p) { punts.push(p); } }); }
       else if (o.type === 'GeometryCollection') { (o.geometries || []).forEach(function (x) { geom(x, null); }); }
-      else if (o.type === 'Feature') { if (!nom && o.properties) { nom = o.properties.name || o.properties.nom || o.properties.title || ''; } geom(o.geometry, o.properties); }
-      else if (o.type === 'FeatureCollection') { if (!nom && o.name) { nom = o.name; } (o.features || []).forEach(function (f) { geom(f, null); }); }
+      else if (o.type === 'Feature') { if (!nom && o.properties) { nom = txt(o.properties.name) || txt(o.properties.nom) || txt(o.properties.title); } geom(o.geometry, o.properties); }
+      else if (o.type === 'FeatureCollection') { if (!nom) { nom = txt(o.name); } (o.features || []).forEach(function (f) { geom(f, null); }); }
     }
     if (!g || typeof g !== 'object' || !g.type) { throw err('El fitxer JSON no és GeoJSON.'); }
     geom(g, null);
