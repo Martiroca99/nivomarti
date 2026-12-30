@@ -23,6 +23,7 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - amb el teclat, les estacions del mapa són una sola parada, i s'hi va amb les fletxes, Retorn i Escapada;
   - el butlletí imprès no tapa el peu de cap full, ni amb la setmana amb més text (28-12-2026: una setmana de núvols, el text hi passava per sobre);
   - Hidrologia reparteix l'aigua per zones amb una sola setmana (29-12-2026: amb dues, la Pallaresa hi sortia amb el 48 % del total).
+  - Validació avisa, amb botó per reintentar, si no li arriben els resultats, i no hi deixa cap gràfic buit ni cap «Calculant…» (30-12-2026).
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
 Ús:  python .github/scripts/prova_estats.py      (cal: pip install playwright pillow && playwright install chromium)
@@ -894,6 +895,23 @@ def aigua_zones(br, B, ok):
             pg.ctx.close()
 
 
+def validacio_caiguda(br, B, ok):
+    """Sense un dels fitxers de resultats, Validació ho diu i amaga el que en depèn; la resta es continua llegint."""
+    PENDENT = """() => [...document.querySelectorAll('main *')].filter((e) => !e.children.length && /Calculant|Calculando|Calculating|undefined|NaN/.test(e.textContent) && !e.closest('script, style, [hidden]')).map((e) => e.id + ': ' + e.textContent.slice(0, 60))"""
+    for pre in ('', 'es/', 'en/'):
+        for falla, avis, grafics in ((r'/dades/validacio\.json', '#v-avis', 0), (r'/dades/validacio_productes\.json', '#t-productes', 6)):
+            q = '%svalidacio sense %s: ' % (pre, falla.split('/')[-1].replace('\\', ''))
+            pg = Pagina(br, B, pre + 'validacio.html', FA3, falla=falla)
+            boto = pg.text(avis + ' .carregant.error button')
+            ok(bool(boto), q + "ho diu i es pot tornar a provar", pg.text(avis, False))
+            pg.p.wait_for_timeout(1500)
+            vistos = pg.p.evaluate("() => [...document.querySelectorAll('main .grafic canvas')].filter((c) => c.offsetParent !== null).length")
+            ok(vistos == grafics, q + 'gràfics a la vista', '%s en lloc de %s' % (vistos, grafics))
+            queden = pg.p.evaluate(PENDENT)
+            ok(not queden, q + 'cap text a mig calcular', queden)
+            pg.ctx.close()
+
+
 def aigua_tria(br, B, ok):
     """Hidrologia: la nota de les barres parla de la zona triada, la tria es conserva, el 29 de febrer no corre els dies i un volum nul no surt."""
     ARAN = 'Aran - Franja Nord de la Pallaresa'
@@ -1098,7 +1116,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, sense_dades, sense_resposta, mapa_incomplet, gestos_estacions, gestos_zona, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, stories_petites, cronica_xarxa, aigua_zones, aigua_tria)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, sense_dades, sense_resposta, mapa_incomplet, gestos_estacions, gestos_zona, imatge_nova, entrada, enllac_nevada, comparador_mobil, enllac_seccio, teclat_mapa, butlleti_ple, butlleti_est, cronica_est, stories_petites, cronica_xarxa, aigua_zones, aigua_tria, validacio_caiguda)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 
