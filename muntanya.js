@@ -305,7 +305,7 @@
     for (var y = Math.floor(py - ry); y <= Math.ceil(py + ry); y++) {
       for (var x = Math.floor(px - rx); x <= Math.ceil(px + rx); x++) {
         if (x < 0 || y < 0 || x >= pixels.w || y >= pixels.h) { continue; }
-        var dx = (x + 0.5 - px) / rx, dy = (y + 0.5 - py) / ry; if (dx * dx + dy * dy > 1) { continue; }
+        var dx = (x + 0.5 - px) / rx, dy = (y + 0.5 - py) / ry; if (dx * dx + dy * dy > 1 && !(x === Math.floor(px) && y === Math.floor(py))) { continue; }      // el píxel del punt, sempre
         var i = (y * pixels.w + x) * 4, r = pixels.d[i], g = pixels.d[i + 1], b = pixels.d[i + 2], a = pixels.d[i + 3];
         tot++;
         if (a > 40) { if (b > r + 40) { neu += r < 100 ? 1 : 0.5; } else if (r > 150 && g > 120 && b < 110) { dubte++; } else { neu += 0.5; } }

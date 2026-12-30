@@ -209,7 +209,7 @@ class NeuGeneral:
                 if x < 0 or y < 0 or x >= self.w or y >= self.h:
                     continue
                 dx, dy = (x + 0.5 - px) / rx, (y + 0.5 - py) / ry      # des del centre del píxel
-                if dx * dx + dy * dy > 1:
+                if dx * dx + dy * dy > 1 and (x, y) != (math.floor(px), math.floor(py)):      # el píxel del punt, sempre: en una imatge gruixuda pot ser l'únic
                     continue
                 r, g, b, a = self.px[x, y]
                 tot += 1
