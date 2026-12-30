@@ -23,8 +23,9 @@ A) SEQUERA DE NEU (MODIS, superfície; NO és aigua)
    19753-19759, doi:10.1073/pnas.1915921117, que classifica D0-D4 a l'estil del US Drought Monitor), però amb
    superfície nevada MODIS en lloc d'equivalent en aigua (SWE): diu «menys terreny blanc que l'habitual», no
    «menys aigua».
-   Per temporada: dies en S1 o pitjor i la tirada seguida més llarga. Temporada en curs: classe de l'últim dia amb
-   dada i des de quan dura (mateixa classe) i des de quan dura la sequera (S1 o pitjor), si n'hi ha.
+   Per temporada: dies en S1 o pitjor i la tirada seguida més llarga. Temporada en curs: classe de l'últim dia clar de
+   la zona (els de després, tapats, repeteixen el seu valor i no es classifiquen), des de quan dura (mateixa classe) i
+   des de quan dura la sequera (S1 o pitjor), si n'hi ha.
    Format compacte per pintar: una cadena per zona i temporada, un caràcter per dia
    ('.' sense dada, '-' sense temporada, 'n' normal, '0'..'4' = S0..S4). Els dies de VIIRS (novembre-febrer des del
    2024-25) la classe més alta és S3: del 2018-19 al 2023-24, un de cada tres rècords de VIIRS de novembre i desembre no
@@ -234,6 +235,16 @@ def classe(v, ref):
     return 'n', pct, med
 
 
+def dies_clars(t, z):
+    """Dies de la temporada en curs fins a l'últim que es va veure almenys la meitat de la zona (clima_viirs.py, ultim_clar;
+    si no hi és, el de tota l'àrea: «clar»). Els de després repeteixen el valor d'aquell dia i no són cap observació."""
+    d = (t['modis'].get('ultim_clar') or {}).get(z)
+    if d:
+        return (dt.date.fromisoformat(d) - dt.date.fromisoformat(t['inici'])).days + 1
+    clar = t['modis'].get('clar') or []
+    return max((i for i, x in enumerate(clar) if x is not None and x >= 50), default=-1) + 1
+
+
 def sequera(temps, zones, completes, actual):
     mob = {}
     for a, t in temps.items():
@@ -247,7 +258,10 @@ def sequera(temps, zones, completes, actual):
         per_z = {}
         for z in zones:
             m = mob[(a, z)]
-            n_dies = len(sense_29f(temps[a], (temps[a]['modis']['zones'].get(z) or {}).get('total') or []))
+            serie = (temps[a]['modis']['zones'].get(z) or {}).get('total') or []
+            if a == actual and not temps[a].get('complet'):   # després de l'últim dia clar la sèrie només repeteix valor
+                serie = serie[:dies_clars(temps[a], z)]
+            n_dies = len(sense_29f(temps[a], serie))
             codis, pcts, meds = [], [], []
             for d in range(304):
                 if d >= n_dies:          # cap classe més enllà de l'últim dia amb dada

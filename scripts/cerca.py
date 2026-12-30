@@ -8,6 +8,7 @@ Hi posa, en català, castellà i anglès:
   - les estacions automàtiques que mesuren el gruix de neu (pàgines gruix/);
   - els altres refugis i cabanes d'OpenStreetMap (dades/refugis.json) dins les zones que no són a LLOCS: obren la fitxa del punt;
   - les 7 zones nivoclimàtiques (obren la fitxa de la zona a la portada);
+  - les pàgines de les altres regions (Andorra, Aragó, França i Navarra) i les seves zones;
   - les pàgines del menú, les seccions de cada pàgina («En aquesta pàgina») i els termes del glossari,
     llegits de les pàgines ja traduïdes (es/, en/), perquè els textos siguin els mateixos que es veuen.
 
@@ -16,8 +17,10 @@ rutes o de seccions, el cercador la segueix. El % nevat d'avui no hi és: cerca.
 sola veritat amb les fitxes).
 """
 import html, json, math, os, re
+from urllib.parse import quote
 
 import fitxes_gruix
+import regions
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDIOMES = ('ca', 'es', 'en')
@@ -34,7 +37,14 @@ CLAUS = {
     'cronica.html#avisos': 'avis avisos aviso alerta alertas alert alerts notificacions notificaciones notifications',
     'cronica.html#subscriu': 'correu correo email newsletter rss',
     'clima.html#isoterma': 'zero degree freezing level',
+    'andorra/': 'principat principado principality andorra',
+    'arago/': 'pirineu pirineo pyrenees aragon aragonese aragones osca huesca benasc benasque ordesa',
+    'luchon-navarra/': 'pirineu pirineo pyrenees navarra navarre nafarroa bearn bigorra bigorre gavarnie pais basc vasco basque frança francia france frances french hautes',
+    'catalunya-nord-arieja/': 'pirineu pirineos pyrenees orientales canigo canigou conflent capcir vallespir rossello rosellon roussillon arieja ariege coserans couserans frança francia france frances french',
 }
+# Zones d'altres regions que no es posen al cercador: es diuen gairebé com un lloc d'aquí i li passarien al davant (en castellà,
+# «Cerdaña» deixava de trobar Lles de Cerdanya). El Canigó i el Conflent porten a la pàgina de la regió.
+ZONES_FORA = ('Cerdanya - Canigó', 'Ribagorça')
 # Perill d'allaus: porta al butlletí oficial (pestanya BPA d'Observació en directe); el web no en fa cap valoració
 ALLAUS = {'ca': "Perill d'allaus (butlletí de l'ICGC)", 'es': 'Peligro de aludes (boletín del ICGC)', 'en': 'Avalanche danger (ICGC bulletin)'}
 CLAUS_ALLAUS = 'allau allaus alud aludes avalancha avalanche avalanches bpa butlleti boletin bulletin perill peligro danger risc riesgo risk icgc'
@@ -209,6 +219,16 @@ def main():
             if pag == 'com-funciona.html':
                 for gid, t in re.findall(r'<dt id="(glossari-[^"]+)"[^>]*>(.*?)</dt>', s, re.S):
                     llista.append(['glossari', net(t), pag + '#' + gid, None])
+        # Les altres regions (scripts/regions.py) i les seves zones, que obren la pàgina de la regió amb la zona triada
+        for carpeta, r in regions.REGIONS.items():
+            if r.get('en_revisio') or not os.path.exists(ruta(pre, carpeta, 'index.html') if pre else ruta(carpeta, 'index.html')):
+                continue
+            nom = tr[l].get(r['nom'], r['nom'])
+            llista.append(['pagina', nom, carpeta + '/', None, CLAUS[carpeta + '/']])
+            for f in json.load(open(ruta(carpeta, 'dades', 'zones.geojson'), encoding='utf-8'))['features']:
+                z = f['properties']['nom']
+                if z not in ZONES_FORA:
+                    llista.append(['seccio', tr[l].get(z, z), '%s/#zona=%s' % (carpeta, quote(z)), nom])
         pags[l] = llista
 
     sortida = {'llocs': llocs, 'zones': {l: [tr[l].get(n, n) for n in noms_zona] for l in IDIOMES}, 'pagines': pags}

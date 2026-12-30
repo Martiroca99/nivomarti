@@ -32,6 +32,180 @@
    }
   },
   {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Laboratori: gruix a les estacions i superfície de cada temporada",
+    "es": "Laboratorio: espesor en las estaciones y superficie de cada temporada",
+    "en": "Data lab: depth at the stations and area of each season"
+   },
+   "abans": {
+    "ca": "Boí, 2016-17: màxim de 39 cm. Tot el Pirineu català, 2017-18: 1.946 km² de mitjana. Aran, 2019-20: màxim de 822 km².",
+    "es": "Boí, 2016-17: máximo de 39 cm. Todo el Pirineo catalán, 2017-18: 1.946 km² de media. Aran, 2019-20: máximo de 822 km².",
+    "en": "Boí, 2016-17: peak of 39 cm. All the Catalan Pyrenees, 2017-18: 1,946 km² on average. Aran, 2019-20: peak of 822 km²."
+   },
+   "ara": {
+    "ca": "Boí, 2016-17: màxim de 174 cm. Tot el Pirineu català, 2017-18: 1.663 km² de mitjana. Aran, 2019-20: màxim de 690 km².",
+    "es": "Boí, 2016-17: máximo de 174 cm. Todo el Pirineo catalán, 2017-18: 1.663 km² de media. Aran, 2019-20: máximo de 690 km².",
+    "en": "Boí, 2016-17: peak of 174 cm. All the Catalan Pyrenees, 2017-18: 1,663 km² on average. Aran, 2019-20: peak of 690 km²."
+   },
+   "motiu": {
+    "ca": "Les corbes de les estacions sortien dels fitxers de la validació, on faltaven els dies amb més de 60 cm. La mitjana no omplia els dies sense imatge clara, i el màxim comptava dies amb més de mitja zona sota els núvols. Ara són les mateixes dades i regles de les fitxes de les estacions i de la portada.",
+    "es": "Las curvas de las estaciones salían de los ficheros de la validación, donde faltaban los días con más de 60 cm. La media no rellenaba los días sin imagen clara, y el máximo contaba días con más de media zona bajo las nubes. Ahora son los mismos datos y reglas de las fichas de las estaciones y de la portada.",
+    "en": "The station curves came from the validation files, where days with more than 60 cm were missing. The average did not fill in the days without a clear image, and the peak counted days with more than half of the zone under cloud. They now use the same data and rules as the station pages and the home page."
+   },
+   "abast": {
+    "ca": "La pàgina Laboratori: les corbes i la comparació de temporades. També la sèrie de MODIS i VIIRS, que ara s'atura a l'últim dia clar. Les xifres de la portada i de les fitxes de les estacions no canvien.",
+    "es": "La página Laboratorio: las curvas y la comparación de temporadas. También la serie de MODIS y VIIRS, que ahora se detiene en el último día despejado. Las cifras de la portada y de las fichas de las estaciones no cambian.",
+    "en": "The Data lab page: the curves and the comparison of seasons. Also the MODIS and VIIRS series, which now stops at the last clear day. The figures on the home page and the station pages do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Monitor de sequera de neu: de quin dia és la dada",
+    "es": "Monitor de sequía de nieve: de qué día es el dato",
+    "en": "Snow drought monitor: the date of the figure"
+   },
+   "abans": {
+    "ca": "Totes les zones, amb data del 23 de desembre. Tot el Pirineu català, 24 dies seguits en sequera; l'Aran, sequera moderada.",
+    "es": "Todas las zonas, con fecha del 23 de diciembre. Todo el Pirineo catalán, 24 días seguidos en sequía; Aran, sequía moderada.",
+    "en": "Every zone, dated 23 December. All the Catalan Pyrenees, 24 days in a row in drought; Aran, moderate drought."
+   },
+   "ara": {
+    "ca": "Cada zona, amb el seu últim dia clar. Tot el Pirineu català, 17 dies seguits en sequera el 16 de desembre; l'Aran, sequera extrema el 19.",
+    "es": "Cada zona, con su último día despejado. Todo el Pirineo catalán, 17 días seguidos en sequía el 16 de diciembre; Aran, sequía extrema el 19.",
+    "en": "Each zone, at its last clear day. All the Catalan Pyrenees, 17 days in a row in drought on 16 December; Aran, extreme drought on the 19th."
+   },
+   "motiu": {
+    "ca": "Els últims dies hi havia núvols i la sèrie de MODIS i VIIRS repetia l'últim valor vist, que es comparava amb dies en què no s'havia mesurat res. Ara tot s'atura a l'últim dia que es va veure almenys la meitat de la zona.",
+    "es": "Los últimos días había nubes y la serie de MODIS y VIIRS repetía el último valor visto, que se comparaba con días en los que no se había medido nada. Ahora todo se detiene en el último día en que se vio al menos la mitad de la zona.",
+    "en": "It had been cloudy in the last few days and the MODIS and VIIRS series repeated the last value seen, which was compared with days when nothing had been measured. Everything now stops at the last day when at least half of the zone was seen."
+   },
+   "abast": {
+    "ca": "El monitor de sequera, el gràfic de la superfície nevada dia a dia i l'atles de la pàgina Clima. Les xifres de Sentinel-2 i les de la portada no canvien.",
+    "es": "El monitor de sequía, el gráfico de la superficie nevada día a día y el atlas de la página Clima. Las cifras de Sentinel-2 y las de la portada no cambian.",
+    "en": "The drought monitor, the day-by-day snow-covered area chart and the atlas on the Climate page. The Sentinel-2 figures and those on the home page do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "«On falta la neu» a les altres regions: els píxels mig nevats",
+    "es": "«Dónde falta la nieve» en las otras regiones: los píxeles medio nevados",
+    "en": "“Where snow is missing” in the other regions: half-covered pixels"
+   },
+   "abans": {
+    "ca": "Imatge del 15 de desembre: en faltava a 410 km² de l'Aragó. Imatge del 25 de desembre: a 106 km² de Luchon a Navarra.",
+    "es": "Imagen del 15 de diciembre: faltaba en 410 km² de Aragón. Imagen del 25 de diciembre: en 106 km² de Luchon a Navarra.",
+    "en": "Image of 15 December: snow missing on 410 km² in Aragon. Image of 25 December: on 106 km² from Luchon to Navarre."
+   },
+   "ara": {
+    "ca": "457 km² i 128 km².",
+    "es": "457 km² y 128 km².",
+    "en": "457 km² and 128 km²."
+   },
+   "motiu": {
+    "ca": "En reduir la imatge a la mida del mapa, els píxels mig nevats es comptaven sempre com a neu. Ara la neu que es compara és la mateixa que diu la xifra d'aquella imatge.",
+    "es": "Al reducir la imagen al tamaño del mapa, los píxeles medio nevados se contaban siempre como nieve. Ahora la nieve que se compara es la misma que dice la cifra de esa imagen.",
+    "en": "When the image was scaled down to the size of the map, half-covered pixels were always counted as snow. The snow compared is now the same as in the figure for that image."
+   },
+   "abast": {
+    "ca": "La capa «On falta la neu» (BETA) dels mapes d'Andorra, l'Aragó, de Luchon a Navarra i de la Catalunya Nord i l'Arieja. No canvia cap altre mapa ni cap altra xifra.",
+    "es": "La capa «Dónde falta la nieve» (BETA) de los mapas de Andorra, Aragón, de Luchon a Navarra y de la Cataluña Norte y Ariège. No cambia ningún otro mapa ni ninguna otra cifra.",
+    "en": "The “Where snow is missing” layer (BETA) on the maps of Andorra, Aragon, Luchon to Navarre, and Northern Catalonia and Ariège. No other map or figure changes."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Km² dels mapes setmanals de l'Aragó, de Luchon a Navarra i de la Catalunya Nord i l'Arieja",
+    "es": "Km² de los mapas semanales de Aragón, de Luchon a Navarra y de la Cataluña Norte y Ariège",
+    "en": "Weekly map km² for Aragon, Luchon to Navarre, and Northern Catalonia and Ariège"
+   },
+   "abans": {
+    "ca": "Setmana del 26 de febrer de 2023: 3.894 km² de Luchon a Navarra. Setmana del 9 de febrer de 2025: 2.512 km² a l'Aragó.",
+    "es": "Semana del 26 de febrero de 2023: 3.894 km² de Luchon a Navarra. Semana del 9 de febrero de 2025: 2.512 km² en Aragón.",
+    "en": "Week of 26 February 2023: 3,894 km² from Luchon to Navarre. Week of 9 February 2025: 2,512 km² in Aragon."
+   },
+   "ara": {
+    "ca": "3.157 km² i 2.486 km².",
+    "es": "3.157 km² y 2.486 km².",
+    "en": "3,157 km² and 2,486 km²."
+   },
+   "motiu": {
+    "ca": "S'hi sumava la neu de sota de 1.000 m, que la xifra de cada imatge i les sèries d'aquestes regions no compten.",
+    "es": "Se sumaba la nieve por debajo de 1.000 m, que la cifra de cada imagen y las series de estas regiones no cuentan.",
+    "en": "Snow below 1,000 m was added in, although the figure for each image and the series for these regions do not count it."
+   },
+   "abast": {
+    "ca": "Els km² i el % de terreny vist dels mapes setmanals d'aquestes tres regions. La xifra de cada imatge, les sèries i els mapes no canvien, ni tampoc Andorra ni el Pirineu català.",
+    "es": "Los km² y el % de terreno visto de los mapas semanales de estas tres regiones. La cifra de cada imagen, las series y los mapas no cambian, ni tampoco Andorra ni el Pirineo catalán.",
+    "en": "The km² and the % of ground seen on the weekly maps of these three regions. The figure for each image, the series and the maps do not change, and neither do Andorra or the Catalan Pyrenees."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "«On falta la neu» a les altres regions",
+    "es": "«Dónde falta la nieve» en las otras regiones",
+    "en": "“Where snow is missing” in the other regions"
+   },
+   "abans": {
+    "ca": "Imatges del 24 i el 25 de desembre: en faltava a 159 km² de la Catalunya Nord i l'Arieja i a 347 km² de Luchon a Navarra.",
+    "es": "Imágenes del 24 y el 25 de diciembre: faltaba en 159 km² de la Cataluña Norte y Ariège y en 347 km² de Luchon a Navarra.",
+    "en": "Images of 24 and 25 December: snow missing on 159 km² in Northern Catalonia and Ariège and on 347 km² from Luchon to Navarre."
+   },
+   "ara": {
+    "ca": "13 km² i 106 km², només amb el terreny que es veia.",
+    "es": "13 km² y 106 km², solo con el terreno que se veía.",
+    "en": "13 km² and 106 km², counting only the ground that could be seen."
+   },
+   "motiu": {
+    "ca": "On la imatge no veia el terreny, s'hi comptava la neu de la setmana anterior com si fos la d'aquell dia.",
+    "es": "Donde la imagen no veía el terreno, se contaba la nieve de la semana anterior como si fuera la de ese día.",
+    "en": "Where the image could not see the ground, the previous week's snow was counted as if it were that day's."
+   },
+   "abast": {
+    "ca": "La capa «On falta la neu» (BETA) dels mapes d'Andorra, l'Aragó, de Luchon a Navarra i de la Catalunya Nord i l'Arieja. Ara el terreny que no es veia hi surt en gris.",
+    "es": "La capa «Dónde falta la nieve» (BETA) de los mapas de Andorra, Aragón, de Luchon a Navarra y de la Cataluña Norte y Ariège. Ahora el terreno que no se veía sale en gris.",
+    "en": "The “Where snow is missing” layer (BETA) on the maps of Andorra, Aragon, Luchon to Navarre, and Northern Catalonia and Ariège. Ground that could not be seen is now shown in grey."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Andorra: el % de neu en tocar un punt del mapa",
+    "es": "Andorra: el % de nieve al tocar un punto del mapa",
+    "en": "Andorra: the % of snow when you tap a point on the map"
+   },
+   "abans": {
+    "ca": "Imatge del 24 de desembre, un punt d'Encamp a 2.050 m, cara est: neu al 24 % del terreny d'aquella altitud i orientació.",
+    "es": "Imagen del 24 de diciembre, un punto de Encamp a 2.050 m, cara este: nieve en el 24 % del terreno de esa altitud y orientación.",
+    "en": "24 December image, a point in Encamp at 2,050 m, facing east: snow on 24 % of the ground at that altitude and aspect."
+   },
+   "ara": {
+    "ca": "87 %.",
+    "es": "87 %.",
+    "en": "87 %."
+   },
+   "motiu": {
+    "ca": "La fitxa llegia l'altitud de 200 m més avall: a Andorra les franges comencen a 800 m, i no a 1.000 m.",
+    "es": "La ficha leía la altitud de 200 m más abajo: en Andorra las franjas empiezan a 800 m, y no a 1.000 m.",
+    "en": "The card was reading the altitude 200 m further down: in Andorra the bands start at 800 m, not 1,000 m."
+   },
+   "abast": {
+    "ca": "La fitxa d'un punt al mapa d'Andorra i les frases que hi deien que 1.000 m és l'altitud més baixa que s'analitza. No canvia cap mapa ni cap altra xifra.",
+    "es": "La ficha de un punto en el mapa de Andorra y las frases que decían que 1.000 m es la altitud más baja que se analiza. No cambia ningún mapa ni ninguna otra cifra.",
+    "en": "The card for a point on the Andorra map and the sentences there saying that 1,000 m is the lowest altitude analysed. No map or other figure changes."
+   }
+  },
+  {
    "data": "2026-12-29",
    "tipus": "error",
    "titol": {
