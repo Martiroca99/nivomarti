@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=86286608"></script>
+  <script src="i18n/es.js?v=053ab6b7"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Laboratorio de datos de la nieve del Pirineo · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=ef194e70">
-  <link rel="stylesheet" href="dades.css?v=38">
+  <link rel="stylesheet" href="dades.css?v=41">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/laboratori.html#pagina", "url": "https://laneuenxifres.cat/es/laboratori.html", "name": "Laboratorio de datos", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/laboratori.html#molla"}, "description": "Compara la nieve del Pirineo de Cataluña como quieras: superpone zonas, temporadas y fuentes (Sentinel-2, estaciones XEMA, MODIS y ERA5-Land), busca temporadas parecidas y descarga el gráfico o los datos.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/laboratori_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/laboratori.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Laboratorio de datos", "item": "https://laneuenxifres.cat/es/laboratori.html"}]}]}</script>
@@ -604,7 +604,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label><input type="checkbox" id="s-habitual"> Muestra lo habitual</label>
           <label><input type="checkbox" id="s-dif"> Diferencia con lo habitual</label>
         </div>
-        <p class="lab-veredicte" id="s-frase"></p>
+        <p class="lab-veredicte" id="s-frase" aria-live="polite"></p>
         <p class="lab-sub lab-titol" id="s-titol"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-s"></canvas><div class="sense-dades" id="s-buit" hidden><span id="s-buit-t">Cargando…</span></div></div>
         <p class="nota-grafic" id="s-nota"></p>
@@ -622,7 +622,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label>Día: <select id="g-dia"></select></label>
           <label>Comparar con: <select id="g-dia2"></select></label>
         </div>
-        <p class="lab-veredicte" id="g-veredicte"></p>
+        <p class="lab-veredicte" id="g-veredicte" aria-live="polite"></p>
         <div class="lloc lab-lloc lab-lloc-b"><canvas id="g-lab-b"></canvas><div class="sense-dades" id="g-buit" hidden><span id="g-buit-t">Cargando…</span></div></div>
         <p class="nota-grafic" id="g-nota"></p>
         <div class="lab-accions" data-mode="g"></div>
@@ -637,6 +637,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
             <div class="lab-panell">
               <h4>Terreno nevado por franja de altitud</h4>
               <p class="lab-sub">Sentinel-2, % de la superficie de cada franja de 200 m</p>
+              <p class="lab-sub" id="g-imatge"></p>
               <label class="lab-zona-s2">Zona: <select id="g-zona"></select></label>
               <div class="lloc lab-lloc lab-lloc-s"><canvas id="g-lab-n"></canvas></div>
             </div>
@@ -657,7 +658,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label>Eje horizontal: <select id="t-x"></select></label>
           <label>Zona: <select id="t-zona"></select></label>
         </div>
-        <p class="lab-veredicte" id="t-veredicte"></p>
+        <p class="lab-veredicte" id="t-veredicte" aria-live="polite"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-t"></canvas><div class="sense-dades" id="t-buit" hidden><span id="t-buit-t">Cargando…</span></div></div>
         <p class="nota-grafic" id="t-nota"></p>
         <div class="lab-accions" data-mode="t"></div>
@@ -670,13 +671,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="lab-mode" id="mode-p" hidden>
     <h2 id="semblants">Temporadas parecidas</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>¿A qué temporada se parece?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>Qué muestra.</b> Compara la curva de una temporada, hasta el último día con datos, con la de todas las demás temporadas durante los mismos días, y las ordena de más a menos parecidas.</p><p><b>Cómo leerlo.</b> La diferencia media es cuánto se alejan las dos curvas de media cada día (en km² o en puntos de %). Cuanto más pequeña, más parecidas. Las curvas de las temporadas parecidas continúan hasta el final, para que veas cómo acabaron.</p><p><b>Atención.</b> Es una comparación, no una previsión: que el comienzo se parezca no significa que el resto de la temporada vaya a ir igual.</p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>¿A qué temporada se parece?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>Qué muestra.</b> Compara la curva de una temporada, hasta el último día con datos, con la de las demás temporadas que tienen datos de esos mismos días, y las ordena de más a menos parecidas.</p><p><b>Cómo leerlo.</b> La diferencia media es cuánto se alejan las dos curvas de media cada día (en km² o en puntos de %). Cuanto más pequeña, más parecidas. Las curvas de las temporadas parecidas continúan hasta el final, para que veas cómo acabaron.</p><p><b>Atención.</b> Es una comparación, no una previsión: que el comienzo se parezca no significa que el resto de la temporada vaya a ir igual.</p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Temporada: <select id="p-temp"></select></label>
           <label>Zona: <select id="p-zona"></select></label>
           <label>Datos: <select id="p-font"><option value="s2">Sentinel-2 · superficie nevada (desde 2017)</option><option value="modis">MODIS · % nevado (contexto, desde 2000)</option></select></label>
         </div>
-        <p class="lab-veredicte" id="p-veredicte"></p>
+        <p class="lab-veredicte" id="p-veredicte" aria-live="polite"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-p"></canvas><div class="sense-dades" id="p-buit" hidden><span id="p-buit-t">Cargando…</span></div></div>
         <p class="nota-grafic" id="p-nota"></p>
         <div class="lab-accions" data-mode="p"></div>
@@ -694,7 +695,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label>Lugar A: <select id="z-a"></select></label>
           <label>Lugar B: <select id="z-b"></select></label>
         </div>
-        <p class="lab-veredicte" id="z-veredicte"></p>
+        <p class="lab-veredicte" id="z-veredicte" aria-live="polite"></p>
         <div class="lab-zones" id="z-fitxes"></div>
         <h4 class="lab-zones-t" id="z-tit">La temporada en cada zona</h4>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-z"></canvas><div class="sense-dades" id="z-buit" hidden><span id="z-buit-t">Cargando…</span></div></div>
@@ -712,11 +713,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p>El laboratorio no mide nada nuevo: usa los mismos ficheros y el mismo cálculo del espesor que el resto de la web, y puedes descargarlos en CSV.</p>
     <ul>
       <li><b>Sentinel-2</b> (desde 2017) es la fuente principal de la web: superficie nevada, % nevado y cota de nieve de cada imagen despejada. La cota solo sale los días en que es fiable, como en el gráfico de la portada.</li>
-      <li><b>Estaciones XEMA</b>: espesor de nieve medido cada día, con el mismo filtro de lecturas erróneas que el resto de la web. En «Espesor por cota» se consultan en directo (datos abiertos del Meteocat) y se hace la media de las lecturas de 09:00 a 12:59 UTC, la misma ventana de la validación.</li>
+      <li><b>Estaciones XEMA</b>: espesor de nieve medido cada día, de noviembre a mayo: la mediana de las 8 a las 14 h UTC, el mismo valor que en la ficha de cada estación. En «Espesor por cota» se consultan en directo (datos abiertos del Meteocat) y se hace la media de las lecturas de 09:00 a 12:59 UTC, la misma ventana de la validación.</li>
       <li><b>Agua en la nieve, mejor estimación</b> (Sentinel-2 + XEMA, desde 2021) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>: el mismo cálculo semanal de la página de hidrología. El espesor por franja que resulta es el espesor de las estaciones de más de 2.100 m multiplicado por un factor de cota (≈ 0,2 por debajo de 1.900 m, que sube hasta 1 a 2.200 m).</li>
       <li><b>MODIS</b> (desde 2000) y <b>ERA5-Land</b> (modelo) son contexto climático: sirven para comparar con el pasado, pero tienen menos detalle.</li>
       <li><b>Lo habitual</b> de Sentinel-2 es la media de las demás temporadas Sentinel-2, interpoladas día a día entre imágenes despejadas separadas 15 días o menos, el mismo cálculo que el «% de lo habitual» de la portada. El de MODIS, ERA5-Land y la isoterma es la climatología de las temporadas desde 2000 (la misma de la página Clima): la media y el rango de 8 de cada 10 temporadas.</li>
-      <li><b>La r de Pearson</b> mide la relación lineal entre dos indicadores, solo con las temporadas terminadas.</li>
+      <li><b>La r de Pearson</b> mide la relación lineal entre dos indicadores, solo con las temporadas terminadas. Con pocas temporadas, dos indicadores pueden parecer relacionados por casualidad: cuando no se puede descartar (prueba t al 95 %), se dice.</li>
       <li><b>El parecido</b> entre temporadas es la diferencia absoluta media entre las dos curvas durante los mismos días (deben coincidir al menos 8 de cada 10 días).</li>
     </ul>
   </details>
@@ -736,6 +737,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=5" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="laboratori.js?v=97" defer></script>
+<script src="laboratori.js?v=103" defer></script>
 </body>
 </html>

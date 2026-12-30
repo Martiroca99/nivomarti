@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b1ec527c"></script>
+  <script src="i18n/en.js?v=83df758b"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pyrenees snow data lab · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=ef194e70">
-  <link rel="stylesheet" href="dades.css?v=38">
+  <link rel="stylesheet" href="dades.css?v=41">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/laboratori.html#pagina", "url": "https://laneuenxifres.cat/en/laboratori.html", "name": "Data lab", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/laboratori.html#molla"}, "description": "Compare snow in the Catalan Pyrenees any way you like: overlay zones, seasons and sources (Sentinel-2, XEMA stations, MODIS and ERA5-Land), find similar seasons and download the chart or the data.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/laboratori_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/laboratori.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Data lab", "item": "https://laneuenxifres.cat/en/laboratori.html"}]}]}</script>
@@ -604,7 +604,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label><input type="checkbox" id="s-habitual"> Show normal</label>
           <label><input type="checkbox" id="s-dif"> Difference from normal</label>
         </div>
-        <p class="lab-veredicte" id="s-frase"></p>
+        <p class="lab-veredicte" id="s-frase" aria-live="polite"></p>
         <p class="lab-sub lab-titol" id="s-titol"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-s"></canvas><div class="sense-dades" id="s-buit" hidden><span id="s-buit-t">Loading…</span></div></div>
         <p class="nota-grafic" id="s-nota"></p>
@@ -622,7 +622,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label>Day: <select id="g-dia"></select></label>
           <label>Compare with: <select id="g-dia2"></select></label>
         </div>
-        <p class="lab-veredicte" id="g-veredicte"></p>
+        <p class="lab-veredicte" id="g-veredicte" aria-live="polite"></p>
         <div class="lloc lab-lloc lab-lloc-b"><canvas id="g-lab-b"></canvas><div class="sense-dades" id="g-buit" hidden><span id="g-buit-t">Loading…</span></div></div>
         <p class="nota-grafic" id="g-nota"></p>
         <div class="lab-accions" data-mode="g"></div>
@@ -637,6 +637,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
             <div class="lab-panell">
               <h4>Snow-covered ground by altitude band</h4>
               <p class="lab-sub">Sentinel-2, % of the area of each 200 m band</p>
+              <p class="lab-sub" id="g-imatge"></p>
               <label class="lab-zona-s2">Zone: <select id="g-zona"></select></label>
               <div class="lloc lab-lloc lab-lloc-s"><canvas id="g-lab-n"></canvas></div>
             </div>
@@ -657,7 +658,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label>Horizontal axis: <select id="t-x"></select></label>
           <label>Zone: <select id="t-zona"></select></label>
         </div>
-        <p class="lab-veredicte" id="t-veredicte"></p>
+        <p class="lab-veredicte" id="t-veredicte" aria-live="polite"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-t"></canvas><div class="sense-dades" id="t-buit" hidden><span id="t-buit-t">Loading…</span></div></div>
         <p class="nota-grafic" id="t-nota"></p>
         <div class="lab-accions" data-mode="t"></div>
@@ -670,13 +671,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="lab-mode" id="mode-p" hidden>
     <h2 id="semblants">Similar seasons</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Which season does it look like?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>What it shows.</b> It compares one season's curve, up to its last day with data, with every other season over the same days, and ranks them from most to least similar.</p><p><b>How to read it.</b> The mean difference is how far apart the two curves are on an average day (in km² or % points). The smaller, the more alike. The similar seasons' curves run to the end so you can see how they finished.</p><p><b>Keep in mind.</b> It is a comparison, not a forecast: a similar start does not mean the rest of the season will go the same way.</p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Which season does it look like?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>What it shows.</b> It compares one season's curve, up to its last day with data, with the other seasons that have data for those same days, and ranks them from most to least similar.</p><p><b>How to read it.</b> The mean difference is how far apart the two curves are on an average day (in km² or % points). The smaller, the more alike. The similar seasons' curves run to the end so you can see how they finished.</p><p><b>Keep in mind.</b> It is a comparison, not a forecast: a similar start does not mean the rest of the season will go the same way.</p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Season: <select id="p-temp"></select></label>
           <label>Zone: <select id="p-zona"></select></label>
           <label>Data: <select id="p-font"><option value="s2">Sentinel-2 · snow-covered area (since 2017)</option><option value="modis">MODIS · % snow-covered (context, since 2000)</option></select></label>
         </div>
-        <p class="lab-veredicte" id="p-veredicte"></p>
+        <p class="lab-veredicte" id="p-veredicte" aria-live="polite"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-p"></canvas><div class="sense-dades" id="p-buit" hidden><span id="p-buit-t">Loading…</span></div></div>
         <p class="nota-grafic" id="p-nota"></p>
         <div class="lab-accions" data-mode="p"></div>
@@ -694,7 +695,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <label>Place A: <select id="z-a"></select></label>
           <label>Place B: <select id="z-b"></select></label>
         </div>
-        <p class="lab-veredicte" id="z-veredicte"></p>
+        <p class="lab-veredicte" id="z-veredicte" aria-live="polite"></p>
         <div class="lab-zones" id="z-fitxes"></div>
         <h4 class="lab-zones-t" id="z-tit">The season in each zone</h4>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-z"></canvas><div class="sense-dades" id="z-buit" hidden><span id="z-buit-t">Loading…</span></div></div>
@@ -712,11 +713,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p>The lab measures nothing new: it uses the same files and the same depth calculation as the rest of the site, and you can download them as CSV.</p>
     <ul>
       <li><b>Sentinel-2</b> (since 2017) is the site's main source: snow-covered area, % snow cover and snow line from each clear image. The snow line is only shown on days when it is reliable, as on the home page chart.</li>
-      <li><b>XEMA stations</b>: snow depth measured every day, with the same filter for faulty readings as the rest of the site. In “Depth by altitude” they are queried live (Meteocat open data) and readings from 09:00 to 12:59 UTC are averaged, the same window as the validation.</li>
+      <li><b>XEMA stations</b>: snow depth measured every day, from November to May: the median from 08:00 to 14:00 UTC, the same value as on each station's page. In “Depth by altitude” they are queried live (Meteocat open data) and readings from 09:00 to 12:59 UTC are averaged, the same window as the validation.</li>
       <li><b>Water in the snow, best estimate</b> (Sentinel-2 + XEMA, since 2021) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>: the same weekly calculation as on the hydrology page. The band depth it gives is the depth at stations above 2,100 m multiplied by an altitude factor (≈ 0.2 below 1,900 m, rising to 1 at 2,200 m).</li>
       <li><b>MODIS</b> (since 2000) and <b>ERA5-Land</b> (model) are climate context: useful for comparing with the past, but with less detail.</li>
       <li><b>Normal</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated day by day between clear images no more than 15 days apart, the same calculation as the home page's “% of normal”. For MODIS, ERA5-Land and the 0 °C isotherm it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
-      <li><b>Pearson's r</b> measures the linear relationship between two indicators, using completed seasons only.</li>
+      <li><b>Pearson's r</b> measures the linear relationship between two indicators, using completed seasons only. With few seasons, two indicators can look related by chance: when that cannot be ruled out (t-test at 95 %), it says so.</li>
       <li><b>Similarity</b> between seasons is the mean absolute difference between the two curves over the same days (at least 8 out of 10 days must overlap).</li>
     </ul>
   </details>
@@ -736,6 +737,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=5" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="laboratori.js?v=97" defer></script>
+<script src="laboratori.js?v=103" defer></script>
 </body>
 </html>
