@@ -674,12 +674,21 @@ def teclat_mapa(br, B, ok):
     ctx.close()
 
 
+def dues_setmanes(d):
+    """La temporada en curs de swe_alta.json, amb dues setmanes com a mínim: a l'octubre encara en té una i les proves en comparen dues."""
+    any_ = max(d['temporades'])
+    t = d['temporades'][any_]
+    while len(t['dies']) < 2:
+        t['dies'].append(str(dt.date.fromisoformat(t['dies'][-1]) + dt.timedelta(7)) if t['dies'] else '%s-10-01' % any_)
+    return t
+
+
 def aigua_zones(br, B, ok):
     """Els núvols deixen l'Aran sense estimació l'última setmana: les barres comparen totes les zones la setmana d'abans, i ho diuen."""
     TOT, ARAN = "Tota l'àrea", 'Aran - Franja Nord de la Pallaresa'
     for buida in (True, False):
         d = llegeix('dades/swe_alta.json')
-        t = d['temporades'][max(d['temporades'])]
+        t = dues_setmanes(d)
         vist = {}
         for k, (z, s) in enumerate(sorted(t['zones'].items())):
             # Dues setmanes inventades: a la primera mana l'Aran; a la segona ha nevat a tot arreu
@@ -697,7 +706,7 @@ def aigua_zones(br, B, ok):
             pg.p.wait_for_function("() => /\\d/.test(document.getElementById('n-barres').textContent)", timeout=30000)
             pg.p.wait_for_timeout(600)
             net = lambda s: re.sub(r'\s+', ' ', pg.p.evaluate('(s) => document.querySelector(s).textContent', s))
-            f, n = net('#f-barres'), net('#n-barres')
+            f, n = net('#f-barres'), re.sub(r"de l'(11?) ", r'del \1 ', net('#n-barres'))      # «de l'11 febr.» també val
             ok(mes in f and '(%d %%' % round(100 * zones[mes] / sum(zones.values())) in f, q + 'la zona amb més aigua', f)
             ok(setmana % dia[i] in n.split('. ')[0] + ' ' and (setmana % dia[1] in n) and ('dalt' in n or 'arriba' in n or 'above' in n) == buida, q + 'de quina setmana és', n)
             # En una línia pròpia: en anglès la frase d'abans no acaba en punt i es llegien enganxades
@@ -712,7 +721,7 @@ def aigua_tria(br, B, ok):
     """Hidrologia: la nota de les barres parla de la zona triada, la tria es conserva, el 29 de febrer no corre els dies i un volum nul no surt."""
     ARAN = 'Aran - Franja Nord de la Pallaresa'
     d = llegeix('dades/swe_alta.json')
-    t = d['temporades'][max(d['temporades'])]
+    t = dues_setmanes(d)
     for k, (z, s) in enumerate(sorted(t['zones'].items())):
         for camp in s:
             s[camp] = [0] * len(t['dies'])
@@ -733,9 +742,11 @@ def aigua_tria(br, B, ok):
     e = net('#k-emb') + ' ' + net('#k-emb-d')
     ok('60' in e and 'NaN' not in e and str((avui - dt.timedelta(1)).day) in e, "hidrologia: el dia amb el volum buit d'un embassament no surt", e)
     # La tria és a l'adreça: en recarregar no es perd
+    pg.p.select_option('#h-temp', '2022')
+    pg.p.select_option('#h-unitat', 'hm3')
     pg.p.reload(wait_until='load')
     pinta()
-    ok(tria()[0] == ARAN and tria()[2] == 'mm', 'hidrologia: en recarregar es conserven la zona i les unitats', str(tria()))
+    ok(tria() == [ARAN, '2022', 'hm3'], 'hidrologia: en recarregar es conserven la zona, la temporada i les unitats', str(tria()))
     # Enrere: torna la tria d'abans, i el que hi ha pintat també
     pg.p.evaluate("() => { location.hash = '#metode'; }")
     pg.p.wait_for_timeout(400)
@@ -746,7 +757,7 @@ def aigua_tria(br, B, ok):
     s = llegeix('dades/clima/temporada_2023.json')['era5']["Tota l'àrea"]['swe']
     pic = dt.date(2023, 10, 1) + dt.timedelta(max(range(len(s)), key=lambda k: s[k] or 0))
     dia = '%d %s' % (pic.day, MESOS[pic.month - 1][:3])
-    pg.p.evaluate("() => { for (const [i, v] of [['h-temp', '2023'], ['h-zona', \"Tota l'àrea\"]]) { const e = document.getElementById(i); e.value = v; e.dispatchEvent(new Event('change')); } document.getElementById('g-corba').scrollIntoView(); }")
+    pg.p.evaluate("() => { for (const [i, v] of [['h-zona', \"Tota l'àrea\"], ['h-temp', '2023']]) { const e = document.getElementById(i); e.value = v; e.dispatchEvent(new Event('change')); } document.getElementById('g-corba').scrollIntoView(); }")
     pg.p.wait_for_function("() => { const c = window.Chart && Chart.getChart('g-corba'); return c && c.data.datasets.at(-1).label === '2023-24'; }", timeout=20000)
     g = pg.p.evaluate("() => { const c = Chart.getChart('g-corba').data, d = c.datasets.at(-1).data; return c.labels[d.indexOf(Math.max(...d.filter((x) => x != null)))]; }")
     ok(g[:len(dia)] == dia and dia in net('#f-corba'), 'hidrologia: amb un 29 de febrer, el pic surt el dia que toca (%s)' % dia, g + ' / ' + net('#f-corba'))
