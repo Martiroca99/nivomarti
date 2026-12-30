@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-28T04:41:36Z",
- "signatura": "b795cb966182d773",
+ "generat": "2026-12-30T13:18:57Z",
+ "signatura": "bd0f2dd120f2760a",
  "limits": [
   [
    42.41987,
@@ -120,73 +120,73 @@
   "n_temporades": 10,
   "km2": {
    "Tota l'àrea": {
-    "falta": 1.8,
-    "poc_habitual": 29.5,
-    "com_sempre": 280.1,
-    "no_vist": 0.0,
-    "habitual": 229.0,
-    "neu_avui": 350.2,
+    "falta": 1.3,
+    "poc_habitual": 28.9,
+    "com_sempre": 279.9,
+    "no_vist": 9.1,
+    "habitual": 228.4,
+    "neu_avui": 349.0,
     "ambit": 469.0
    },
    "Canillo": {
-    "falta": 0.5,
+    "falta": 0.1,
     "poc_habitual": 2.9,
-    "com_sempre": 91.1,
-    "no_vist": 0.0,
-    "habitual": 72.7,
-    "neu_avui": 105.1,
+    "com_sempre": 91.0,
+    "no_vist": 1.7,
+    "habitual": 72.1,
+    "neu_avui": 104.9,
     "ambit": 108.8
    },
    "Encamp": {
     "falta": 0.5,
     "poc_habitual": 3.2,
     "com_sempre": 62.3,
-    "no_vist": 0.0,
+    "no_vist": 0.4,
     "habitual": 57.2,
     "neu_avui": 69.2,
     "ambit": 81.6
    },
    "Ordino": {
     "falta": 0.1,
-    "poc_habitual": 4.6,
-    "com_sempre": 58.4,
-    "no_vist": 0.0,
+    "poc_habitual": 4.4,
+    "com_sempre": 58.3,
+    "no_vist": 2.9,
     "habitual": 47.1,
-    "neu_avui": 72.2,
+    "neu_avui": 71.8,
     "ambit": 85.1
    },
    "La Massana": {
-    "falta": 0.1,
-    "poc_habitual": 8.0,
+    "falta": 0.0,
+    "poc_habitual": 7.8,
     "com_sempre": 30.2,
-    "no_vist": 0.0,
-    "habitual": 20.7,
-    "neu_avui": 46.9,
+    "no_vist": 2.5,
+    "habitual": 20.6,
+    "neu_avui": 46.5,
     "ambit": 65.0
    },
    "Andorra la Vella": {
     "falta": 0.1,
     "poc_habitual": 2.7,
     "com_sempre": 1.8,
-    "no_vist": 0.0,
+    "no_vist": 0.1,
     "habitual": 1.1,
     "neu_avui": 6.1,
     "ambit": 24.5
    },
    "Sant Julià de Lòria": {
     "falta": 0.1,
-    "poc_habitual": 5.9,
+    "poc_habitual": 5.7,
     "com_sempre": 7.1,
-    "no_vist": 0.0,
+    "no_vist": 1.5,
     "habitual": 3.9,
-    "neu_avui": 15.6,
+    "neu_avui": 15.4,
     "ambit": 55.9
    },
    "Escaldes-Engordany": {
     "falta": 0.3,
     "poc_habitual": 2.2,
     "com_sempre": 29.2,
-    "no_vist": 0.0,
+    "no_vist": 0.1,
     "habitual": 26.5,
     "neu_avui": 35.0,
     "ambit": 48.2
