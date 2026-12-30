@@ -27,6 +27,7 @@
       localI: ', i ', localHi: 'Hi ha neu: ', dubte: ' a la part visible (els núvols en tapaven el {0}\u00a0%)', imatge: '. Imatge Sentinel-2 del {0}', dates: 'del {0}; a les zones de l\'est, del {1}', vessants: 'Vessants {0}', vessantsMin: 'vessants {0}',
       punt: 'Punt {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevat no arriba al 50 %', 'no es pot ajustar una cota fiable': 'només passa del 50\u00a0% en algunes franges: no es pot calcular una cota fiable', 'dades insuficients': 'dades insuficients' },
       fr: ['Aquest punt queda fora de la zona que analitzem.', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.', 'Només clapes als racons obacs i a les canals.', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'],
+      bosc: 'Un {0}\u00a0% del voltant és bosc dens: sota els arbres hi pot haver neu que el satèl·lit no veu.', frBosc: ['No s\'hi veu neu', 'Gairebé no s\'hi veu neu'],
       cota: { titol: 'Cota de neu i {0} ({1}\u00a0m)', linia: 'Cota de neu', sense: 'Sense cota calculable', baix: 'Neu per sota de 1.000\u00a0m', del: { cim: 'del cim', lloc: 'del lloc' },
         avui: ['Avui la cota de neu és a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'Avui la cota de neu és a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'Avui la cota de neu és a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'Avui no es pot calcular la cota de neu: la neu no cobreix prou terreny.', 'Avui la neu arriba per sota de 1.000\u00a0m.'],
         dia: ['El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'El {3} la cota de neu era a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'El {3} no es podia calcular la cota de neu: la neu no cobria prou terreny.', 'El {3} la neu arribava per sota de 1.000\u00a0m.'],
@@ -39,6 +40,7 @@
       localI: ', y ', localHi: 'Hay nieve: ', dubte: ' en la parte visible (las nubes tapaban el {0}\u00a0%)', imatge: '. Imagen Sentinel-2 del {0}', dates: 'del {0}; en las zonas del este, del {1}', vessants: 'Vertientes {0}', vessantsMin: 'vertientes {0}',
       punt: 'Punto {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevado no llega al 50\u00a0%', 'no es pot ajustar una cota fiable': 'solo pasa del 50\u00a0% en algunas franjas: no se puede calcular una cota fiable', 'dades insuficients': 'datos insuficientes' },
       fr: ['Este punto queda fuera de la zona que analizamos.', 'La mayor parte del terreno de esta altitud y orientación está nevado.', 'Hay nieve, pero no es continua: cuenta con tramos de roca o hierba.', 'Solo manchas en los rincones umbríos y en las canales.', 'A esta altitud y orientación el terreno está prácticamente pelado.'],
+      bosc: 'Un {0}\u00a0% de los alrededores es bosque denso: bajo los árboles puede haber nieve que el satélite no ve.', frBosc: ['No se ve nieve', 'Casi no se ve nieve'],
       cota: { titol: 'Cota de nieve y {0} ({1}\u00a0m)', linia: 'Cota de nieve', sense: 'Sin cota calculable', baix: 'Nieve por debajo de 1.000\u00a0m', del: { cim: 'de la cima', lloc: 'del lugar' },
         avui: ['Hoy la cota de nieve está a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'Hoy la cota de nieve está a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'Hoy la cota de nieve está a {0}\u00a0m, prácticamente a la altitud {2}.', 'Hoy no se puede calcular la cota de nieve: la nieve no cubre suficiente terreno.', 'Hoy la nieve llega por debajo de 1.000\u00a0m.'],
         dia: ['El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, prácticamente a la altitud {2}.', 'El {3} no se podía calcular la cota de nieve: la nieve no cubría suficiente terreno.', 'El {3} la nieve llegaba por debajo de 1.000\u00a0m.'],
@@ -51,6 +53,7 @@
       localI: ', and ', localHi: 'There is snow: ', dubte: ' in the visible part (clouds hid {0}\u00a0%)', imatge: '. Sentinel-2 image from {0}', dates: '{0}; in the eastern zones, {1}', vessants: 'Slopes facing {0}', vessantsMin: '{0}-facing slopes',
       punt: 'Point {0}', textos: { 'el % nevat no arriba al 50 %': 'less than 50\u00a0% is snow-covered', 'no es pot ajustar una cota fiable': 'only some bands exceed 50\u00a0%: no reliable snow line can be computed', 'dades insuficients': 'not enough data' },
       fr: ['This point is outside the area we analyse.', 'Most of the ground at this altitude and aspect is snow-covered.', 'There is snow, but it is patchy: expect stretches of rock or grass.', 'Only patches in shady corners and gullies.', 'At this altitude and aspect the ground is practically bare.'],
+      bosc: '{0}\u00a0% of the surroundings is dense forest: there may be snow under the trees that the satellite cannot see.', frBosc: ['No snow visible', 'Almost no snow visible'],
       cota: { titol: 'Snow line and {0} ({1}\u00a0m)', linia: 'Snow line', sense: 'No snow line computable', baix: 'Snow below 1,000\u00a0m', del: { cim: 'the summit', lloc: 'this place' },
         avui: ['Today the snow line is at {0}\u00a0m, {1}\u00a0m below {2}.', 'Today the snow line is at {0}\u00a0m, {1}\u00a0m above {2}.', 'Today the snow line is at {0}\u00a0m, practically at the altitude of {2}.', 'Today no snow line can be computed: snow does not cover enough ground.', 'Today snow reaches below 1,000\u00a0m.'],
         dia: ['On {3} the snow line was at {0}\u00a0m, {1}\u00a0m below {2}.', 'On {3} the snow line was at {0}\u00a0m, {1}\u00a0m above {2}.', 'On {3} the snow line was at {0}\u00a0m, practically at the altitude of {2}.', 'On {3} no snow line could be computed: snow did not cover enough ground.', 'On {3} snow reached below 1,000\u00a0m.'],
@@ -122,7 +125,7 @@
     ['ref-ulldeter', "Refugi d'Ulldeter", 'refugi', 42.4197, 2.2577, 2236, 'E'],
     ['ref-coma-vaca', 'Refugi de Coma de Vaca', 'refugi', 42.3854, 2.2190, 1991, 'S'],
     // Els altres refugis de dades/refugis.json dins les zones; orientació: la més repetida en 250 m (relleu de 30 m)
-    ['ref-cal-tendre', 'Cal Tendre Sidró', 'refugi', 42.4040, 1.7661, 1585, 'E'],
+    ['ref-cal-tendre', 'Refugi Cal Pere Sidró', 'refugi', 42.4040, 1.7661, 1585, 'E'],
     ['ref-basseta', 'Refugi de la Basseta', 'refugi', 42.4177, 1.2873, 1720, 'E'],
     ['ref-bordes-de-graus', 'Masia Bordes de Graus', 'refugi', 42.6706, 1.2351, 1335, 'E'],
     ['ref-montgarri', 'Refugi Amics de Montgarri', 'refugi', 42.7594, 0.9944, 1648, 'S'],
@@ -295,13 +298,15 @@
     if (!pixels) { return null; }
     var s = pixels.lim[0][0], w = pixels.lim[0][1], n = pixels.lim[1][0], e = pixels.lim[1][1];
     if (lat < s || lat > n || lon < w || lon > e) { return null; }
-    var px = (lon - w) / (e - w) * pixels.w, py = (n - lat) / (n - s) * pixels.h;
-    var rx = radi / (111320 * Math.cos(lat * Math.PI / 180)) / ((e - w) / pixels.w), ry = radi / 110574 / ((n - s) / pixels.h);
+    // La capa és en Web Mercator: la fila no va amb la latitud (scripts/llocs.py NeuGeneral.local, la mateixa regla)
+    var RAD = Math.PI / 180, merc = function (f) { return Math.log(Math.tan(Math.PI / 4 + f * RAD / 2)); }, alt = (merc(n) - merc(s)) / pixels.h;
+    var px = (lon - w) / (e - w) * pixels.w, py = (merc(n) - merc(lat)) / alt;
+    var rx = radi / (111320 * Math.cos(lat * RAD)) / ((e - w) / pixels.w), ry = radi / 110574 * RAD / Math.cos(lat * RAD) / alt;
     var tot = 0, neu = 0, dubte = 0;
     for (var y = Math.floor(py - ry); y <= Math.ceil(py + ry); y++) {
       for (var x = Math.floor(px - rx); x <= Math.ceil(px + rx); x++) {
         if (x < 0 || y < 0 || x >= pixels.w || y >= pixels.h) { continue; }
-        var dx = (x - px) / rx, dy = (y - py) / ry; if (dx * dx + dy * dy > 1) { continue; }
+        var dx = (x + 0.5 - px) / rx, dy = (y + 0.5 - py) / ry; if (dx * dx + dy * dy > 1 && !(x === Math.floor(px) && y === Math.floor(py))) { continue; }      // el píxel del punt, sempre
         var i = (y * pixels.w + x) * 4, r = pixels.d[i], g = pixels.d[i + 1], b = pixels.d[i + 2], a = pixels.d[i + 3];
         tot++;
         if (a > 40) { if (b > r + 40) { neu += r < 100 ? 1 : 0.5; } else if (r > 150 && g > 120 && b < 110) { dubte++; } else { neu += 0.5; } }
@@ -855,11 +860,18 @@
     e.preventDefault(); window.planificaFins(actualLloc);
   });
   function paginaLloc(ll) {
+    $('f-frase').removeAttribute('translate');
     $('f-ruta').hidden = ll.tipus !== 'cim' && ll.tipus !== 'refugi';
     var el = $('f-pagina'), k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[ll.tipus], idp = String(ll.id).replace(/^ref-/, '');
     var c = LL && LL[k] && LL[k][idp];
     el.hidden = !c;
     if (!c) { return; }
+    // Un refugi dins del bosc: «sense neu» diria més del que veu el satèl·lit. Les mateixes frases que a la seva pàgina (llocs_pagines.py, BOSC_DENS)
+    if (ll.tipus === 'refugi' && c.bosc >= 50 && c.pct != null && c.pct < 15) {
+      $('f-frase').setAttribute('translate', 'no');
+      $('f-frase').textContent = LW.frBosc[c.pct ? 1 : 0];
+      $('f-explica').textContent = $('f-explica').textContent.replace(LW.fr[4], fw(LW.bosc, c.bosc));
+    }
     var a = el.querySelector('a');
     a.href = PRE + k + '/' + idp + '.html';
     a.textContent = k === 'estacions' && c.pct == null ? { ca: 'Pàgina de l\'estació →', es: 'Página de la estación →', en: 'Resort page →' }[LANG]

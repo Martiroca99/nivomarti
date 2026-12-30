@@ -361,7 +361,7 @@ window.fullZona = function (P) {
     var d = { fes: imatge, nom: nom, titol: X.comp, text: X.titol + ' · ' + nom, url: 'https://' + url, fitxer: 'hivern-' + P.slug + '-' + im + '.jpg' };
     if (window.TargetaNeu) { window.TargetaNeu.obre(d); return; }
     bC.disabled = true;
-    var sc = document.createElement('script'); sc.src = 'targeta.js?v=34';
+    var sc = document.createElement('script'); sc.src = 'targeta.js?v=36';
     sc.onload = function () { bC.disabled = false; window.TargetaNeu.obre(d); }; sc.onerror = function () { bC.disabled = false; sc.remove(); };
     document.head.appendChild(sc);
   });
