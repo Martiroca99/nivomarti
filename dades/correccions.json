@@ -6,6 +6,35 @@
    "data": "2026-12-30",
    "tipus": "error",
    "titol": {
+    "ca": "Gruix a les estacions d'Andorra: més dies en què el sensor no mesurava neu",
+    "es": "Espesor en las estaciones de Andorra: más días en que el sensor no medía nieve",
+    "en": "Snow depth at the Andorran stations: more days when the sensor was not measuring snow"
+   },
+   "abans": {
+    "ca": "Rècord de Setúria, 146 cm (11 de desembre de 2021). Rècord de Coll Pa, 193 cm (15 de febrer de 2026).",
+    "es": "Récord de Setúria, 146 cm (11 de diciembre de 2021). Récord de Coll Pa, 193 cm (15 de febrero de 2026).",
+    "en": "Setúria record, 146 cm (11 December 2021). Coll Pa record, 193 cm (15 February 2026)."
+   },
+   "ara": {
+    "ca": "Setúria, 87 cm (28 de gener de 2026). Coll Pa, 174 cm (24 de març de 2026). En els dos casos, com a mínim: hi ha dies sense dada bona.",
+    "es": "Setúria, 87 cm (28 de enero de 2026). Coll Pa, 174 cm (24 de marzo de 2026). En los dos casos, como mínimo: hay días sin dato bueno.",
+    "en": "Setúria, 87 cm (28 January 2026). Coll Pa, 174 cm (24 March 2026). Both are minimum values: some days have no good reading."
+   },
+   "motiu": {
+    "ca": "Sensors encallats, amb el zero desplaçat o amb salts impossibles d'una hora a l'altra. S'ha comprovat amb les lectures hora a hora i les estacions veïnes. Aquells dies surten sense dada.",
+    "es": "Sensores atascados, con el cero desplazado o con saltos imposibles de una hora a otra. Se ha comprobado con las lecturas hora a hora y las estaciones vecinas. Esos días salen sin dato.",
+    "en": "Sensors stuck, with a shifted zero or with impossible jumps from one hour to the next. Checked against the hourly readings and the neighbouring stations. Those days now show no data."
+   },
+   "abast": {
+    "ca": "Les fitxes de deu estacions d'Andorra (rècords, màxims i dies amb neu dels hiverns des del 2021-22) i el mapa «Gruix de neu» d'aquells dies, també els de maig a Vielha (herba). No canvia el gruix d'avui.",
+    "es": "Las fichas de diez estaciones de Andorra (récords, máximos y días con nieve de los inviernos desde 2021-22) y el mapa «Espesor de nieve» de esos días, también los de mayo en Vielha (hierba). No cambia el espesor de hoy.",
+    "en": "The pages of ten Andorran stations (records, maxima and days with snow of the winters since 2021-22) and the “Snow depth” map for those days, including May at Vielha (grass). Today's depth does not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
     "ca": "Laboratori: gruix a les estacions i superfície de cada temporada",
     "es": "Laboratorio: espesor en las estaciones y superficie de cada temporada",
     "en": "Data lab: depth at the stations and area of each season"
