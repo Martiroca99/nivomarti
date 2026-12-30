@@ -54,7 +54,9 @@ jobs:
         run: python3 .github/scripts/prova_serie_s2.py
       # Dues imatges clares la mateixa setmana, o MODIS endarrerit: la crònica no pot dir coses que no són
       - name: Crònica amb imatges noves
-        run: python3 .github/scripts/prova_cronica.py
+        run: |
+          pip install -q -c requirements.txt pillow numpy     # per a xarxes/tuit.py, que fa la piulada de la crònica
+          python3 .github/scripts/prova_cronica.py
       # Les zones de l'est amb una imatge més nova que la del total (scripts/est.py): regles, fitxers i mapa
       - name: Zones de l'est amb la imatge parcial
         run: |
@@ -132,6 +134,12 @@ jobs:
       # Les fitxes de refugis i rutes: llistes de més a prop a més lluny, la mateixa xifra a tot arreu, i el traçat visible sobre la neu
       - name: Llistes de refugis i rutes
         run: python3 .github/scripts/prova_llistes.py
+      # Cap traçat dins d'un llac, i les frases de rutes i refugis d'acord amb les xifres; el cercle de 500 m, on el dibuixa el mapa
+      - name: Rutes i refugis (traçats, frases i cercle de 500 m)
+        run: |
+          python3 -c "import PIL, numpy" 2>/dev/null || pip install -q -c requirements.txt pillow numpy
+          python3 .github/scripts/prova_rutes_refugis.py
+          python3 .github/scripts/prova_cercle_500.py
       # Amb zones de l'est d'una imatge més nova, cada fitxa porta la data de la seva; amb una de sola, també; i sense cap, res de nou
       - name: Data de la imatge de cada lloc
         run: python3 .github/scripts/prova_est_llocs.py
@@ -146,6 +154,9 @@ jobs:
           python3 .github/scripts/prova_limits.py
           pip install -q numpy Pillow
           python3 .github/scripts/prova_capes_regions.py
+      # El monitor de sequera de Clima donava com a dada d'avui un valor vist una setmana abans, amb núvols des de llavors
+      - name: La temporada en curs s'atura a l'últim dia clar
+        run: pip install -q -c requirements.txt numpy pillow && python3 .github/scripts/prova_ultim_clar.py
       # Tres cims del mapa 3D tenien una altitud impossible (d'OpenStreetMap): cap pot apartar-se 300 m del relleu
       - name: Altitud dels cims
         run: python3 .github/scripts/prova_cims.py

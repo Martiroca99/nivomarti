@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 BASE = 'https://www.meteo.ad'
 # Coordenades i altitud de la fitxa de cada estació (meteo.ad/estacions/<codi>). Totes hi declaren el gruix de neu
 ESTACIONS = {
-    '99130011': ('Aixàs', 1538, 42.4837, 1.4771),
+    '99130011': ('Aixàs', 1564, 42.4837, 1.4771),
     '99130026': ('Setúria', 1900, 42.5470, 1.4438),
     '99130022': ('Coll Ordino', 1901, 42.5564, 1.5686),
     '99130012': ('Bony de les Neres', 2080, 42.5494, 1.5717),

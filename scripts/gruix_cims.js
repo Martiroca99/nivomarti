@@ -24,7 +24,7 @@ function canviCims(fi) {
   for (const [id, o] of Object.entries(L.llocs)) {
     if (o.tipus !== 'cim') { continue; }
     const cru = G.canvi(aj, o.lat, o.lon, o.alt), x = G.xifraCanvi(C, cru, g1(o), g0(o));
-    cims[id] = { ...(x.v === null ? { v: null } : { v: x.v, p10: x.p10, p90: x.p90 }), zona: o.zona };
+    cims[id] = { ...(x.v === null ? { v: null } : { v: x.v, p10: x.p10, p90: x.p90 }), zona: o.zona, alt: o.alt };
     if (process.env.DETALL) { Object.assign(cims[id], { cru, g0: g0(o), g1: g1(o) }); }
   }
   return { dia0: inici, dia: fi, llindar: C.llindar, encert: C.encert, n: aj.n, cims };

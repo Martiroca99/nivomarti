@@ -505,7 +505,8 @@ def capes_mapa(c, data):
 
 def postal_dia(c, data, limits):
     """Postal del dia (scripts/postal.py): tria el cim en local i en baixa una sola miniatura de 10 m.
-    Primer el producte de reflectància de superfície (L2A); si encara no hi és, el de sempre (L1C)."""
+    Sempre la reflectància a dalt de l'atmosfera (L1C): la de superfície (L2A) aplana el relleu de la neu i deixa a zero
+    les obagues, i les postals barrejades no es podien comparar entre elles."""
     cim = postal.tria_cim(limits)
     if not cim:
         print('Postal del dia: cap cim amb prou neu ben vista.')
@@ -513,10 +514,8 @@ def postal_dia(c, data, limits):
     w, s, e, n = postal.regio(cim)
     regio = ee.Geometry.Rectangle([w, s, e, n], 'EPSG:4326', False)
     d0 = ee.Date(data)
-    sr = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(regio).filterDate(d0, d0.advance(1, 'day'))
-    toa = ee.ImageCollection('COPERNICUS/S2_HARMONIZED').filterBounds(regio).filterDate(d0, d0.advance(1, 'day'))
-    col = ee.ImageCollection(ee.Algorithms.If(sr.size().gte(toa.size()), sr, toa))    # L2A només si ja hi és tot
-    rgb = col.select(['B4', 'B3', 'B2']).mosaic().visualize(**postal.VIS)
+    col = ee.ImageCollection('COPERNICUS/S2_HARMONIZED').filterBounds(regio).filterDate(d0, d0.advance(1, 'day'))
+    rgb = col.select(['B4', 'B3', 'B2']).mosaic().visualize(**postal.VIS_L1C)
     url = rgb.getThumbURL({'region': regio, 'dimensions': '%dx%d' % postal.PX, 'format': 'png', 'crs': 'EPSG:3857'})
     with urllib.request.urlopen(url, timeout=300) as r:
         contingut = r.read()

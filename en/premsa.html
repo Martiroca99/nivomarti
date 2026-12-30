@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=886924a6"></script>
+  <script src="i18n/en.js?v=45395320"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Press: data, images and logos · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
+  <link rel="stylesheet" href="estil.min.css?v=4419e789">
   <style>
   .premsa-intro { font-size: 1.05rem; }
   .premsa-text { position: relative; background: var(--fons); border-left: 4px solid var(--neu); border-radius: 0 8px 8px 0; padding: 10px 14px 12px; margin: 6px 0 14px; }
@@ -633,13 +633,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main>
 
-  <p class="premsa-intro">Material for media, blogs and science communicators who want to write about Snow in Numbers: a ready-to-copy description, key figures (they update themselves), high-resolution images and the logo.</p>
+  <p class="premsa-intro">Material for media, blogs and science communicators who want to write about Snow in Numbers: a ready-to-copy description, key figures (they update themselves), each month's report as a PDF, high-resolution images and the logo.</p>
 
   <h2 id="resum">In a nutshell</h2>
   <h3>Short description</h3>
-  <div class="premsa-text"><p id="desc-curta">Snow in Numbers is a free website that shows every day how much snow there is in the Catalan Pyrenees, how low it reaches and how it compares with normal, based on Sentinel-2 satellite images and open data.</p><button type="button" class="boto-play premsa-copia" data-copia="desc-curta">Copy</button></div>
+  <div class="premsa-text"><p id="desc-curta">Snow in Numbers is a free website that shows how much snow there is in the Catalan Pyrenees, how low it reaches and how it compares with normal, based on Sentinel-2 satellite images and open data.</p><button type="button" class="boto-play premsa-copia" data-copia="desc-curta">Copy</button></div>
   <h3>Long description</h3>
-  <div class="premsa-text"><p id="desc-llarga">Snow in Numbers is a personal, non-profit project by geographer Martí Roca Camps. Every day the European Sentinel-2 satellite passes over the Catalan Pyrenees under clear skies, an automatic program built with Google Earth Engine detects the snow at 20-metre resolution, computes its area and the snow line for each aspect, and compares it with normal. The site also offers a 3D view of the Catalan Pyrenees, snow place by place for people heading to the mountains, over 25 years of history from the MODIS satellite and a lab for making your own charts. Results are validated against snow depth measured at the automatic weather stations of the Catalan Meteorological Service, and the data can be downloaded freely. Available in Catalan, Spanish and English.</p><button type="button" class="boto-play premsa-copia" data-copia="desc-llarga">Copy</button></div>
+  <div class="premsa-text"><p id="desc-llarga">Snow in Numbers is a personal, non-profit project by geographer Martí Roca Camps. Every day the European Sentinel-2 satellite passes over the Catalan Pyrenees under clear skies, an automatic program built with Google Earth Engine detects the snow at 20-metre resolution, computes its area and the snow line for each aspect, and compares it with normal. The site also has snow maps of Andorra, Aragon, Northern Catalonia, Ariège and the Pyrenees from Luchon to Navarre, a 3D map, snow place by place for people heading to the mountains, an estimate of snow depth and of the water held in the snow (in beta), a weekly chronicle, over 25 years of history from the MODIS and VIIRS sensors and a lab for making your own charts. Results are validated against snow depth measured at the automatic weather stations of the Meteorological Service of Catalonia, and the data can be downloaded freely. Available in Catalan, Spanish and English.</p><button type="button" class="boto-play premsa-copia" data-copia="desc-llarga">Copy</button></div>
 
   <h2 id="xifres">Key figures</h2>
   <p>They update themselves with the same data as the rest of the site.</p>
@@ -647,10 +647,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² of snow in the latest Sentinel-2 image of the whole Catalan Pyrenees (<span id="px-data">–</span>)<span id="px-nota" translate="no"></span></span></div>
     <div class="xifra" id="px-pos-x" hidden translate="no"><span class="valor" id="px-pos">–</span><span class="etiqueta" id="px-pos-t"></span></div>
     <div class="xifra"><span class="valor" id="px-hab">–</span><span class="etiqueta">of the normal snow-covered area for this date (<span id="px-data-h">–</span>)</span></div>
-    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">of days, Sentinel-2 correctly tells whether there is snow at an XEMA station's point (validated with <span id="px-est">–</span> stations)</span></div>
+    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">of clear days, Sentinel-2 correctly tells whether there is snow at an XEMA station's point (validated with <span id="px-est">–</span> stations)</span></div>
     <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">pixel size of the snow map (Sentinel-2)</span></div>
-    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">seasons of history, since 2000 (MODIS)</span></div>
-    <div class="xifra"><span class="valor">3</span><span class="etiqueta">languages: Catalan, Spanish and English</span></div>
+    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">seasons of history, since 2000 (MODIS and VIIRS)</span></div>
   </div>
 
   <h2 id="informe">Monthly report</h2>
@@ -658,16 +657,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="premsa-informes" id="informes" aria-live="polite"></ul>
 
   <h2 id="imatges">High-resolution images</h2>
-  <p>Real screenshots of the site. Tap an image to download it at full size.</p>
+  <p>Real screenshots of the site, in Catalan. Tap an image to download it at full size.</p>
   <div class="premsa-galeria">
-    <figure><a href="img/premsa/portada.jpg?v=2" download><img src="img/premsa/portada_petita.webp?v=2" alt="Snow in Numbers home page showing Pyrenees snow relative to normal, 26 December 2026" loading="lazy" width="1200" height="750"></a><figcaption>Home page on 26 December 2026, with the image of the 15th <a href="img/premsa/portada.jpg?v=2" download>JPG · 2880 × 1800</a></figcaption></figure>
+    <figure><a href="img/premsa/portada.jpg?v=3" download><img src="img/premsa/portada_petita.webp?v=3" alt="Snow in Numbers home page showing Pyrenees snow relative to normal, 26 December 2026" loading="lazy" width="1200" height="749"></a><figcaption>Home page on 26 December 2026, with the image of the 15th <a href="img/premsa/portada.jpg?v=3" download>JPG · 2880 × 1798</a></figcaption></figure>
     <figure><a href="img/premsa/neu3d.jpg?v=3" download><img src="img/premsa/neu3d_petita.webp?v=3" alt="Sentinel-2 snow in 3D around Pic de Subenuix and Aigüestortes" loading="lazy" width="1200" height="616"></a><figcaption>Snow in 3D: Pic de Subenuix and Aigüestortes, 15 December 2026 <a href="img/premsa/neu3d.jpg?v=3" download>JPG · 2070 × 1062</a></figcaption></figure>
-    <figure><a href="img/premsa/abans-ara.jpg?v=3" download><img src="img/premsa/abans-ara_petita.webp?v=3" alt="Then-and-now slider comparing two clear Sentinel-2 images" loading="lazy" width="1200" height="507"></a><figcaption>Then and now: 7 and 15 December 2026 <a href="img/premsa/abans-ara.jpg?v=3" download>JPG · 2264 × 956</a></figcaption></figure>
-    <figure><a href="img/premsa/clima-tendencia.jpg" download><img src="img/premsa/clima-tendencia_petita.webp" alt="Chart of snow days per season since 2000 with the trend line" loading="lazy" width="1200" height="604"></a><figcaption>Snow days per season since 2000 <a href="img/premsa/clima-tendencia.jpg" download>JPG · 2268 × 1142</a></figcaption></figure>
-    <figure><a href="img/premsa/atles.jpg" download><img src="img/premsa/atles_petita.webp" alt="Snow atlas: snow-covered area by day and season since 2000" loading="lazy" width="1200" height="451"></a><figcaption>Atlas: each row is a season since 2000 <a href="img/premsa/atles.jpg" download>JPG · 2268 × 852</a></figcaption></figure>
+    <figure><a href="img/premsa/abans-ara.jpg?v=3" download><img src="img/premsa/abans-ara_petita.webp?v=3" alt="Then-and-now slider comparing two clear Sentinel-2 images" loading="lazy" width="1200" height="507"></a><figcaption>Then and now: on the left, the west on 7 December 2026; on the right, the east on the 15th. Overall, snow cover went from 766 to 532 km² <a href="img/premsa/abans-ara.jpg?v=3" download>JPG · 2264 × 956</a></figcaption></figure>
+    <figure><a href="img/premsa/clima-tendencia.jpg?v=2" download><img src="img/premsa/clima-tendencia_petita.webp?v=2" alt="Chart of snow days per season since 2000 with the trend line" loading="lazy" width="1200" height="442"></a><figcaption>Snow days per season since 2000: 10 fewer days per decade, a significant trend (95 %), but only just and over a short period <a href="img/premsa/clima-tendencia.jpg?v=2" download>JPG · 2292 × 844</a></figcaption></figure>
+    <figure><a href="img/premsa/atles.jpg?v=2" download><img src="img/premsa/atles_petita.webp?v=2" alt="Snow atlas: snow-covered area by day and season since 2000" loading="lazy" width="1200" height="575"></a><figcaption>Atlas: each row is a season since 2000 and each column a day; the darker, the more snow-covered area <a href="img/premsa/atles.jpg?v=2" download>JPG · 2340 × 1122</a></figcaption></figure>
     <figure class="premsa-mobil"><a href="img/premsa/portada-mobil.jpg?v=2" download><img src="img/premsa/portada-mobil_petita.webp?v=2" alt="Snow in Numbers on a phone, 26 December 2026" loading="lazy" width="640" height="1385"></a><figcaption>On a phone (installable as an app) <a href="img/premsa/portada-mobil.jpg?v=2" download>JPG · 1170 × 2532</a></figcaption></figure>
     <figure><a href="img/og_en.jpg" download><img src="img/og_en.jpg" alt="Card with the figures from the latest Sentinel-2 image" loading="lazy" width="1200" height="630"></a><figcaption>Card of the day: updates itself with each new image. JPG · 2400 × 1260<br><a href="img/og.jpg" download>Catalan</a> · <a href="img/og_es.jpg" download>Spanish</a> · <a href="img/og_en.jpg" download>English</a></figcaption></figure>
-    <figure class="premsa-mobil"><a href="img/story_en.jpg" download="neu-pirineu-story.jpg"><img src="img/story_en.jpg" alt="Vertical story with the snow-covered area, the snow line and the map of the latest Sentinel-2 image" loading="lazy" width="416" height="740"></a><figcaption>Daily Instagram story: made automatically with each new image. JPG · 1080 × 1920<br><a href="img/story.jpg" download="neu-pirineu-story.jpg">Catalan</a> · <a href="img/story_es.jpg" download="nieve-pirineo-story.jpg">Spanish</a> · <a href="img/story_en.jpg" download="snow-pyrenees-story.jpg">English</a></figcaption></figure>
+    <figure class="premsa-mobil"><a href="img/story_en.jpg" download="snow-pyrenees-story.jpg"><img src="img/story_en.jpg" alt="Vertical story with the snow-covered area, the snow line and the map of the latest Sentinel-2 image" loading="lazy" width="416" height="740"></a><figcaption>Daily Instagram story: made automatically with each new image. JPG · 1080 × 1920<br><a href="img/story.jpg" download="neu-pirineu-story.jpg">Catalan</a> · <a href="img/story_es.jpg" download="nieve-pirineo-story.jpg">Spanish</a> · <a href="img/story_en.jpg" download="snow-pyrenees-story.jpg">English</a></figcaption></figure>
   </div>
 
   <h2 id="logo">Logo</h2>
@@ -678,7 +677,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <h2 id="us">How to use them</h2>
-  <p>You can use these images, the logo and the figures to report on the project, crediting <strong>Snow in Numbers</strong> with the link <a href="en/">laneuenxifres.cat</a>. The data and charts on the site are licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a>, and the original data (Copernicus, NASA, ECMWF, Meteocat, ICGC) keep their own licences. See <a href="en/sobre.html#citar">How to cite</a> for how to cite it, and <a href="en/com-funciona.html">How it works</a> and the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan) for how everything is computed.</p>
+  <p>You can use these images, the logo and the figures to report on snow in the Pyrenees or on the project, crediting <strong>Snow in Numbers</strong> with the link <a href="en/">laneuenxifres.cat</a>. As a caption credit, “Snow in Numbers, with modified Copernicus Sentinel data <span class="cr-any">2026</span>” is enough or, for the charts since 2000, “Snow in Numbers, with NASA data”. The data and charts on the site are licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a>, and the original data (Copernicus, NASA, ECMWF, Meteocat, ICGC) keep their own licences. See <a href="en/sobre.html#citar">How to cite</a> for how to cite it, and <a href="en/com-funciona.html">How it works</a> and the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan) for how everything is computed.</p>
 
   <h2 id="contacte">Contact</h2>
   <p>For interviews, data or any question, ways to contact the author are on <a href="en/sobre.html#autor">About</a>.</p>
@@ -696,6 +695,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=229"></script><i id="comu-llest" hidden></i>
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=24" defer></script>
+<script src="premsa.js?v=25" defer></script>
 </body>
 </html>

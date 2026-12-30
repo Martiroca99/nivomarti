@@ -69,7 +69,7 @@ const ESTIL = `
 .n3-vol small{font-size:.8rem;color:#c7d6e8;min-height:1.2em;font-variant-numeric:tabular-nums}
 .n3-vol em{font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:.05em;padding:1px 5px;border-radius:99px;background:#ffd43b;color:#0d1e34;text-shadow:none;vertical-align:1px}
 .n3-vol-punt{width:18px;height:18px;border-radius:50%;background:#ffd43b;border:3px solid #0d1e34;box-shadow:0 0 0 2px #fff;pointer-events:none}
-@media(max-width:600px){.n3-data.gran span{font-size:.76rem}.n3-data.gran .n3-font{display:none}.n3-vol b{font-size:1.25rem}.n3-mou-nota{font-size:.76rem}}
+@media(max-width:600px){.n3-data.gran span{font-size:.76rem}.n3-data.gran .n3-sep{display:none}.n3-data.gran .n3-font{display:block}.n3-vol b{font-size:1.25rem}.n3-mou-nota{font-size:.76rem}}
 @media(max-width:350px){.n3-data.gran .n3-on{display:none}.n3-vol{column-gap:.6rem}.n3-vol b{font-size:1.1rem}.n3-vol span,.n3-vol small{font-size:.7rem}.n3-vol em{font-size:.55rem;padding:1px 4px}}
 @media(max-height:500px){.n3-mou-nota{margin-top:.1rem}.n3-vol{float:left;margin-right:1.4rem}}
 `;
@@ -231,7 +231,7 @@ export function crea(ctx) {
       opaca(nou, 1); opaca(F.davant, 0); if (F.i < 0) { ctx.pintaLlum(); }
       F.davant = nou; F.prep = null; F.i = k; E.clau = clau(k); ctx.oblidaNeu();
       dada.classList.add('gran');   // i no abans: el rètol que hi havia, tan gran, no hi cap
-      dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-font"> · </span>' : '') + '<span class="n3-font">Sentinel-2</span></span>' + (x.ara && ctx.datesRegions() ? '<span class="n3-novist">' + ctx.datesRegions() + '</span>' : '') + ctx.noVist(x);
+      dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-sep"> · </span>' : '') + '<span class="n3-font">' + (x.ara ? 'Sentinel-2' : ctx.fontDia(x)) + '</span></span>' + (x.ara && ctx.datesRegions() ? '<span class="n3-novist">' + ctx.datesRegions() + '</span>' : '') + ctx.noVist(x);
       B.rang.value = pos[k]; B.rang.setAttribute('aria-valuetext', ctx.dataAny(x.d) + (x.km2 != null ? ', ' + nf(x.km2) + '\u00a0km²' : ''));
       B.graf.querySelectorAll('i').forEach((q, i) => q.classList.toggle('ara', i === k)); B.nota.textContent = '';
       ctx.barraActiva(); if (!F.juga) { ctx.desaURL(); }

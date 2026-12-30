@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=05cc9c91"></script>
+  <script src="i18n/es.js?v=71a827ce"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sobre el proyecto y el autor · La nieve en cifras</title>
@@ -26,7 +26,7 @@
   <meta name="twitter:description" content="Quién hace La nieve en cifras, por qué existe, de dónde salen los datos y cómo citarlo.">
   <meta name="twitter:image" content="https://laneuenxifres.cat/img/og/sobre_es.jpg">
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://laneuenxifres.cat/sobre.html#autor", "name": "Martí Roca Camps", "givenName": "Martí", "familyName": "Roca Camps", "jobTitle": "Geógrafo", "description": "Geógrafo colegiado (n.º 3933 del Colegio de Geógrafos), apasionado del montañismo, la nieve, los sistemas de información geográfica y la teledetección.", "memberOf": {"@type": "Organization", "name": "Colegio de Geógrafos"}, "knowsAbout": ["Geografía", "Montañismo", "Nieve", "Sistemas de información geográfica", "Teledetección", "Google Earth Engine"], "url": "https://laneuenxifres.cat/es/sobre.html", "email": "mailto:maartiroca@gmail.com", "sameAs": ["https://www.linkedin.com/in/mart%C3%AD-roca-camps-05831314a/", "https://www.instagram.com/martiroca_/"]}, {"@type": "AboutPage", "@id": "https://laneuenxifres.cat/sobre.html#pagina", "url": "https://laneuenxifres.cat/es/sobre.html", "name": "Sobre el proyecto", "inLanguage": "es", "isPartOf": {"@id": "https://laneuenxifres.cat/#web"}, "about": {"@id": "https://laneuenxifres.cat/#web"}, "mainEntity": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}, "author": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}}]}
+  {"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://laneuenxifres.cat/sobre.html#autor", "name": "Martí Roca Camps", "givenName": "Martí", "familyName": "Roca Camps", "jobTitle": "Geógrafo", "description": "Geógrafo colegiado (n.º 3933 del Colegio de Geógrafos), apasionado del montañismo, la nieve, los sistemas de información geográfica y la teledetección.", "memberOf": {"@type": "Organization", "name": "Colegio de Geógrafos"}, "knowsAbout": ["Geografía", "Montañismo", "Nieve", "Sistemas de información geográfica", "Teledetección", "Google Earth Engine"], "url": "https://laneuenxifres.cat/es/sobre.html", "email": "mailto:maartiroca@gmail.com", "sameAs": ["https://www.linkedin.com/in/mart%C3%AD-roca-camps-05831314a/", "https://www.instagram.com/martiroca_/"]}, {"@type": "AboutPage", "@id": "https://laneuenxifres.cat/es/sobre.html#pagina", "url": "https://laneuenxifres.cat/es/sobre.html", "name": "Sobre el proyecto", "inLanguage": "es", "isPartOf": {"@id": "https://laneuenxifres.cat/#web"}, "about": {"@id": "https://laneuenxifres.cat/#web"}, "mainEntity": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}, "author": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}}]}
   </script>
   <meta name="theme-color" content="#12345f">
   <link rel="manifest" href="es/manifest.webmanifest">
@@ -36,8 +36,13 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
+  <link rel="stylesheet" href="estil.min.css?v=4419e789">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
+  <style>/* Targeta «Validació»: les altres icones són a estil.css */
+    main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); }
+    :root[data-tema="fosc"] main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); }
+    @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); } }
+    @media print { .enllac-pagina { break-inside: avoid; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/sobre.html">
@@ -80,6 +85,8 @@
         <a href="es/sobre.html#metode">El método</a>
         <a href="es/sobre.html#fonts">Fuentes de datos</a>
         <a href="es/sobre.html#citar">Cómo citarlo</a>
+        <a href="es/sobre.html#llicencia">Licencia</a>
+        <a href="es/sobre.html#privadesa">Privacidad</a>
       </div>
     </nav>
   </div>
@@ -585,11 +592,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main class="amb-icones">
 
-  <p class="intro-sobre">La nieve en cifras es una web gratuita que muestra cada día cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo se compara con lo habitual, a partir de imágenes del satélite Sentinel-2 y de datos abiertos.</p>
+  <p class="intro-sobre">La nieve en cifras es una web gratuita que muestra cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo se compara con lo habitual, a partir de imágenes del satélite Sentinel-2 y de datos abiertos.</p>
 
   <h2 id="autor">El autor</h2>
   <p>Me llamo <strong>Martí Roca Camps</strong> y soy geógrafo, colegiado n.º 3933 del Colegio de Geógrafos. Soy un apasionado del montañismo y de la nieve, y también de los sistemas de información geográfica (SIG) y de la teledetección. La nieve en cifras nace de juntar estas pasiones: mirar el Pirineo desde el satélite para entender mejor la nieve que piso en la montaña.</p>
-  <p>Si quieres comentar algo, proponer mejoras o usar los datos, escríbeme:</p>
+  <p>Para usar los datos no hace falta pedir permiso, solo <a href="es/sobre.html#citar">citarlos</a>. Si quieres comentar algo, avisar de un error, proponer mejoras o hacer una consulta de prensa, escríbeme:</p>
   <ul>
     <li><strong>Correo</strong>: <a href="mailto:maartiroca@gmail.com">maartiroca@gmail.com</a></li>
     <li><strong>Instagram</strong>: <a href="https://www.instagram.com/martiroca_/" target="_blank" rel="noopener me">@martiroca_</a></li>
@@ -597,12 +604,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
 
   <h2 id="projecte">El proyecto</h2>
-  <p>La nieve en cifras es un proyecto personal y sin ánimo de lucro que quiere poner al alcance de todos, con cifras sencillas, cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo cambia de un año a otro.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Los datos se actualizan solos a partir de imágenes de satélite y datos abiertos: el mapa de nieve, cada día que hay imagen nueva, y el resto, cada día o cada semana.</p></details>
+  <p>La nieve en cifras es un proyecto personal y sin ánimo de lucro que quiere poner al alcance de todos, con cifras sencillas, cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo cambia de un año a otro. No es un servicio oficial ni dice si una salida es segura: para eso está el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de aludes del ICGC</a>.</p>
+  <details class="plec"><summary>Más detalles</summary><p>Los datos se actualizan solos a partir de imágenes de satélite y datos abiertos: el mapa de nieve, cada día que hay imagen nueva, y el resto, cada día o cada semana. Las estaciones y el boletín de aludes se consultan en directo. También hay mapas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a>, la <a href="es/catalunya-nord-arieja/">Cataluña Norte y Ariège</a> y el <a href="es/luchon-navarra/">Pirineo de Luchon a Navarra</a>.</p></details>
   <div class="xifres premsa-xifres sobre-xifres">
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de nieve en la última imagen Sentinel-2 de todo el Pirineo catalán (<span id="px-data">–</span>)<span id="px-nota" translate="no"></span></span></div>
-    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días, Sentinel-2 acierta si hay nieve en el punto de una estación XEMA (validación con <span id="px-est">–</span> estaciones)</span></div>
-    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporadas de historia, desde 2000 (MODIS)</span></div>
+    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días despejados, Sentinel-2 acierta si hay nieve en el punto de una estación XEMA (validación con <span id="px-est">–</span> estaciones)</span></div>
+    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporadas de historia, desde 2000 (MODIS y VIIRS)</span></div>
     <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">tamaño del píxel del mapa de nieve (Sentinel-2)</span></div>
   </div>
   <div class="pagines-sobre revela">
@@ -620,7 +627,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="es/muntanya.html">
         <strong>En la montaña</strong>
-        <span>¿Hay nieve donde vas? Cumbres, estaciones y refugios: nieve del satélite, cota por orientación, peligro de aludes y simulador.</span>
+        <span>¿Hay nieve donde vas? Cumbres, estaciones y refugios: nieve del satélite, cota por orientación, peligro de aludes, simulador y planificador de rutas.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -647,19 +654,26 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <span>Cómo se detecta la nieve y se calcula la cota, cómo se usa el visor, limitaciones y datos y créditos.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
+
+      <a class="enllac-pagina" href="es/validacio.html">
+        <strong>Validación</strong>
+        <span>Cuántas veces acierta el satélite, comparado con el espesor de nieve que miden las estaciones.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
   </div>
 
   <h2 id="metode">El método, en resumen</h2>
   <p>Cada día que hay imágenes nuevas, un programa automático toma las imágenes Sentinel-2, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Después reparte el territorio en franjas de 100 m de altitud, por zona nivoclimática, orientación y bosque o terreno abierto, y calcula la <strong>cota de nieve</strong> como la altitud donde más de la mitad del terreno está blanco. La serie histórica desde 2000 sale de MODIS. El agua acumulada en la nieve se estima con Sentinel-2 y las estaciones del Meteocat (BETA); el reanálisis ERA5-Land aporta el contexto histórico.</p></details>
-  <p>Todos los detalles, las fórmulas y las limitaciones están en <a href="es/com-funciona.html">Cómo funciona</a>.</p>
+  <details class="plec"><summary>Más detalles</summary><p>Después reparte el territorio en franjas de 100 m de altitud, por zona nivoclimática, orientación y bosque o terreno abierto, y calcula la <strong>cota de nieve</strong> como la altitud donde más de la mitad del terreno está blanco. La serie histórica desde 2000 sale de MODIS; desde 2024-25, de noviembre a febrero sale de VIIRS, porque MODIS veía nieve falsa en las laderas umbrías. El espesor de nieve sale de las estaciones; donde no hay, es una estimación (BETA). El agua acumulada en la nieve se estima con Sentinel-2 y las estaciones del Meteocat (BETA); el reanálisis ERA5-Land aporta el contexto histórico.</p></details>
+  <p>Todos los detalles, las fórmulas y las limitaciones están en <a href="es/com-funciona.html">Cómo funciona</a>, y la comparación con las estaciones, en <a href="es/validacio.html">Validación</a>.</p>
 
   <h2 id="fonts">Fuentes de datos</h2>
+  <p>La nieve sale sobre todo de las imágenes de Sentinel-2, y se completa con otros satélites, modelos meteorológicos y estaciones automáticas, todo con datos abiertos.</p>
   <details class="plec"><summary>Fuentes y detalles</summary>
   <ul>
     <li><strong>Sentinel-2</strong> (Copernicus, ESA): imágenes de 10–20 m cada 5 días (más a menudo en la mitad este del Pirineo catalán, donde se solapan dos órbitas), procesadas con <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Nubes con Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): superficie nevada diaria a 500 m desde 2000.</li>
-    <li><strong>VIIRS</strong> (NASA): superficie nevada de los últimos inviernos y cota de nieve día a día, entre imágenes Sentinel-2.</li>
+    <li><strong>VIIRS</strong> (NASA): superficie nevada de noviembre a febrero desde 2024-25, y cota de nieve y foto del Pirineo día a día, entre imágenes Sentinel-2.</li>
     <li><strong>Landsat</strong> (USGS / NASA): nieve media de cada invierno de 1984 a 2021 y fotos antiguas.</li>
     <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): agua en la nieve, nieve caída, fusión y temperatura, a unos 9 km.</li>
     <li><strong>XEMA</strong> (Servei Meteorològic de Catalunya, datos abiertos): espesor de nieve, temperatura y viento en las estaciones automáticas.</li>
@@ -667,7 +681,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>BPA</strong> (Boletín de Peligro de Aludes, ICGC): peligro de aludes por zonas.</li>
     <li><strong>ACA</strong> (Agència Catalana de l'Aigua, datos abiertos): volumen de los embalses.</li>
     <li><strong>Modelo digital de elevaciones de 5 m</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
-    <li><strong>Límites de las zonas nivoclimáticas</strong> y área de estudio: Institut Cartogràfic i Geològic de Catalunya (ICGC), según sus <a href="https://www.icgc.cat/en/ICGC/Public-Information/Transparency/Re-use-information" target="_blank" rel="noopener">condiciones generales de reutilización</a>.</li>
+    <li><strong>Límites de las zonas nivoclimáticas</strong> y área de estudio: Institut Cartogràfic i Geològic de Catalunya (ICGC), según sus <a href="https://www.icgc.cat/es/El-ICGC/Informacion-publica/Transparencia/Reutilizacion-de-la-informacion" target="_blank" rel="noopener">condiciones generales de reutilización</a>.</li>
   </ul>
   </details>
   <p>La lista completa de créditos y licencias está en <a href="es/com-funciona.html#dades">Datos y créditos</a>.</p>
@@ -678,24 +692,24 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Recuerda citar también las fuentes originales de los datos (Copernicus, NASA, ECMWF, Meteocat, ICGC, ACA) según sus licencias.</p>
   <p>Los datos se pueden descargar en CSV o leer en JSON desde <a href="es/com-funciona.html#descarrega">Descarga y reutiliza los datos</a>, donde también se explica qué significa cada campo.</p>
   <details class="plec"><summary>Más detalles</summary>
-  <p><strong>Versión del método.</strong> v2.0 (diciembre de 2026): nieve por NDSI con Sentinel-2 y Cloud Score+, umbrales distintos para bosque y terreno abierto y regla para la nieve en sombra profunda, cota de nieve por franjas de 100 m y serie histórica MODIS desde 2000. Los detalles están en la <a href="docs/nota-tecnica-metode.pdf">nota técnica del método</a> (PDF, en catalán).</p>
-  <p>La serie Sentinel-2 publicada todavía usa el umbral NDSI general de 0,5: en los archivos de datos se identifica como <code>2.0-ndsi0.5</code>. Cuando se recalcule con 0,4, será la v2.1. En el repositorio hay también un archivo <a href="https://github.com/martiroca99/nivomarti/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> con la cita.</p>
+  <p><strong>Versión del método.</strong> v2.0 (diciembre de 2026): nieve por NDSI con Sentinel-2 y Cloud Score+, umbrales distintos para bosque y terreno abierto y regla para la nieve en sombra profunda, cota de nieve por franjas de 100 m y serie histórica desde 2000 con MODIS, corregida con VIIRS en los inviernos desde 2024-25. Los detalles están en la <a href="docs/nota-tecnica-metode.pdf">nota técnica del método</a> (PDF, en catalán), que tiene numeración propia.</p>
+  <p>La serie Sentinel-2 publicada todavía usa el umbral NDSI general de 0,5: en los archivos de datos se identifica como <code>2.0-ndsi0.5</code>. Cuando se recalcule con 0,4, será la v2.1. La cita también se puede descargar en un archivo <a href="CITATION.cff" download>CITATION.cff</a>, que leen los gestores de referencias.</p>
   </details>
 
   <h2 id="llicencia">Licencia</h2>
   <p>Los datos, mapas y gráficos elaborados en esta web se publican con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">Creative Commons Reconocimiento 4.0 (CC BY 4.0)</a>: puedes usarlos, copiarlos y adaptarlos para cualquier uso, también comercial, siempre que cites su autoría e indiques si has hecho cambios.</p>
   <details class="plec"><summary>Más detalles</summary>
-  <p>Los datos originales conservan su propia licencia: Copernicus Sentinel-2 (ESA) y ERA5-Land (ECMWF / Copernicus), MODIS (NASA), XEMA (Meteocat, datos abiertos de la Generalitat), InfoGruixNEU y Boletín de Peligro de Aludes (ICGC) y embalses (ACA). La lista completa está en <a href="es/com-funciona.html#dades">Datos y créditos</a>.</p>
+  <p>Los datos originales conservan su propia licencia: Copernicus Sentinel-2 (ESA) y ERA5-Land (ECMWF / Copernicus), MODIS y VIIRS (NASA), Landsat (USGS), XEMA (Meteocat, datos abiertos de la Generalitat), InfoGruixNEU y Boletín de Peligro de Aludes (ICGC) y embalses (ACA). La lista completa está en <a href="es/com-funciona.html#dades">Datos y créditos</a>.</p>
   </details>
 
   <h2 id="privadesa">Privacidad</h2>
-  <p>Ni esta web ni su app piden registrarse, ni usan cookies de publicidad ni venden datos a nadie. Lo que eliges (idioma, rincón favorito, salidas guardadas) se guarda solo en tu móvil u ordenador.</p>
+  <p>Ni esta web ni su app piden registrarse, ni usan cookies de publicidad ni venden datos a nadie. Lo que eliges (rincón favorito, salidas guardadas, modo oscuro) se guarda solo en tu móvil u ordenador, salvo la zona del rincón si activas sus avisos.</p>
   <details class="plec"><summary>Más detalles</summary>
   <p><strong>Visitas.</strong> El contador GoatCounter cuenta las visitas de forma anónima, sin cookies y sin guardar datos personales.</p>
-  <p><strong>Ubicación.</strong> Solo se usa si la pides («Dónde estoy», modo salida o una observación de campo) y se queda en tu dispositivo, salvo que tú mismo la añadas a una observación.</p>
-  <p><strong>Avisos en el móvil.</strong> Si activas «Avísame en el móvil», el servicio ntfy.sh guarda la suscripción para poder enviarte los avisos. Puedes desactivarlos cuando quieras.</p>
-  <p><strong>Observaciones de campo.</strong> Se envían como incidencias públicas de GitHub con tu propia cuenta de GitHub. Tu nombre de usuario queda a la vista y, si la observación se publica, también sale en la web.</p>
-  <p><strong>Mapas y datos externos.</strong> El navegador descarga los mapas y los datos directamente de sus proveedores (ICGC, OpenStreetMap, Meteocat, Open-Meteo, Google Earth Engine), que, como cualquier web, reciben la dirección IP.</p>
+  <p><strong>Ubicación.</strong> Solo se usa si la pides («Dónde estoy», planificador, modo salida o una observación de campo). Las coordenadas no salen de tu dispositivo, salvo que abras el formulario de una observación desde donde estás o compartas el enlace de una ruta que empieza allí. El mapa, sin embargo, descarga las piezas de la zona donde estás, y su proveedor puede deducir el lugar aproximado.</p>
+  <p><strong>Avisos en el móvil.</strong> Si activas «Avísame en el móvil», el servicio ntfy.sh guarda la dirección de envío que el navegador da a tu dispositivo y los avisos que has elegido (con el idioma y, si son del rincón, la zona), sin nombre ni correo. Te llegan por el servicio de notificaciones de tu navegador (Google, Apple, Mozilla o Microsoft). Puedes desactivarlos cuando quieras.</p>
+  <p><strong>Observaciones de campo.</strong> Se envían como incidencias públicas de GitHub con tu propia cuenta de GitHub. Tu nombre de usuario, el texto, la foto y las coordenadas quedan a la vista y, si la observación se publica, también salen en la web.</p>
+  <p><strong>Mapas y datos externos.</strong> La web está alojada en GitHub, y el navegador descarga mapas y datos directamente de sus proveedores, según la página y la capa que abras: ICGC, datos abiertos de la Generalitat (Meteocat y ACA), Open-Meteo, Projecte 4 Estacions (cámaras), Amazon (relieve del 3D), IGN francés (foto del 3D en el lado francés), NASA, OpenStreetMap, OpenTopoMap, Waymarked Trails, OpenSnowMap y Google Earth Engine. Como cualquier web, reciben la dirección IP.</p>
   <p>Para cualquier duda, o para pedir que se borre algún dato, escríbeme a la dirección que encontrarás en <a href="es/sobre.html#autor">El autor</a>.</p>
   </details>
 
@@ -710,7 +724,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=24" defer></script>
+<script src="premsa.js?v=25" defer></script>
 <script src="comu.js?v=229"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

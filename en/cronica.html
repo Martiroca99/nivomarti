@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en-cronica.js?v=e2d316ab"></script>
+  <script src="i18n/en-cronica.js?v=e122f5c2"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weekly Pyrenees snow report · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="en/cronica.xml">
-  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
+  <link rel="stylesheet" href="estil.min.css?v=4419e789">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
     /* El «Destacat» va sota el mapa i sempre sencer (comu.js no el plega). Fins que arriba el text se'n guarda el lloc, i el que
        hi ha a sota gairebé no es mou */
@@ -44,10 +44,32 @@
     /* Al mòbil, amb la lletra del web (estreta i igual a tot arreu): amb la del sistema, segons el mòbil, també tapava l'Aran */
     @media (max-width: 600px) { .cr-film-dia { font-family: var(--lletra-t); } }
     @media (max-width: 374px) { .cr-film-dia { font-size: .74rem; padding: 3px 8px; white-space: nowrap; } .cr-film-dia small { font-size: .68rem; } }
+    .cr-zones { width: 100%; border-collapse: collapse; margin: .2rem 0 1rem; font-size: .95rem; font-variant-numeric: tabular-nums; }
+    .cr-zones caption { text-align: left; font-weight: 700; padding: 0 0 .3rem; }
+    .cr-zones th { text-align: left; font-weight: 400; padding: 5px 10px 5px 0; white-space: nowrap; }
+    .cr-zones td { padding: 5px 0; white-space: nowrap; text-align: right; } .cr-zones td:nth-child(2) { width: 100%; font-weight: 700; }
+    .cr-zones td div { display: flex; align-items: center; gap: 10px; } .cr-zones td div span { min-width: 3em; }
+    .cr-zones td:nth-child(3) { position: relative; } .cr-zones sup { position: absolute; right: 0; top: 4px; line-height: 1; }
+    .cr-zones :is(td, th):nth-child(3) { padding-left: 14px; padding-right: 8px; text-align: right; }
+    @media (max-width: 600px) { .cr-z-ll { display: none; } } .cr-data { text-wrap: balance; }
+    .cr-zones thead th { font-size: .8rem; line-height: 1.3; color: var(--suau); border-bottom: 1px solid var(--vora); white-space: normal; vertical-align: bottom; }
+    @media (min-width: 600px) { .cr-zones thead th { white-space: nowrap; } }
+    .cr-zones td i { flex: 1; height: 9px; border-radius: 5px; background: rgba(127, 127, 127, .16); overflow: hidden; } .cr-zones td i b { display: block; height: 100%; border-radius: 5px; background: var(--neu); }
+    .cr-zones .cr-z-dia th { padding-top: 10px; font-size: .82rem; font-weight: 700; color: var(--suau); }
+    @media (max-width: 350px) { .cr-zones td i { display: none; } } /* no hi queda lloc: la barra feia 1 px */
+    @media (max-width: 319px) { .cr-zones { font-size: .84rem; } .cr-zones thead th { font-size: .7rem; } .cr-zones th { padding-right: 4px; } .cr-zones :is(td, th):nth-child(3) { padding-left: 4px; } .cr-zones td div span { min-width: 0; } }
+    .cr-cos .cr-z-nota { margin: -.6rem 0 1rem; font-size: .82rem; color: var(--suau); }
+    @media (min-width: 901px) { .cr-cos p:has(> .cr-et) { position: relative; padding-left: 11rem; } .cr-et { position: absolute; left: 0; top: 0; width: 9.8rem; text-align: left; line-height: 1.45; } .cr-et span { display: none; } .cr-cos p:has(> .cr-et) { min-height: 2.9em; } }
+    .cr-e { font-style: normal; } .cr-e::before { content: ' · '; } /* mapa amb dues dates: al mòbil, una a cada línia (no tapa les zones de l'est) */
+    @media (max-width: 600px), (pointer: coarse) and (max-height: 500px) { .cr-e { display: block; } .cr-e::before { content: none; } .cr-film-font:has(.cr-e) { border-radius: 10px; } }
+    @media (pointer: coarse) { .cr-film-pista input[type=range] { display: block; height: 34px; margin: -4px 0 -10px; position: relative; } }
+    #cr-titol:focus, #cr-cos:focus { outline: none; } /* hi va el focus en canviar de setmana: no són cap control */
+    :is(#av-com-neva, #av-ntfy)[open] > :is(ul, ol) { padding-left: 30px; } /* els punts i els números, a la dreta de la ratlla del plec */
+    @media print { .cr-film-control { display: none; } :is(.cr-zones td i, .cr-zones td i b, .cr-film-marc > span, .cr-film-ll i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } #nevades:has(#nv-cos > .carregant) { display: none; } }
     #cr-correccio { margin: 1rem 0 0; font-size: .86rem; line-height: 1.5; color: var(--suau); }
     #cr-arxiu .cr-arxiu-data { white-space: nowrap; } @media (min-width: 601px) { #cr-arxiu .cr-arxiu-data { min-width: 13rem; } }
     #cr-arxiu a:is(.actiu, :hover) .cr-delta.puja { background: rgba(31, 111, 235, .05); } /* la fila ja és blava: amb els dos fons sumats, el text no arriba a 4,5:1 */
-    .cr-st-obre { display: none; }
+    .cr-st-obre { display: none; } .cr-st-obre[aria-busy="true"] { opacity: .6; }
     @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .cr-st-obre { display: inline-flex; align-items: center; gap: 8px; margin: -.3rem 0 1rem; } .cr-st-obre svg { width: 20px; height: 20px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -88,6 +110,7 @@
       </div>
       <div class="seccions"><span class="et-seccions">On this page:</span>
         <a href="en/cronica.html#cronica">Latest report</a>
+        <a href="en/cronica.html#nevades">Snowfalls</a>
         <a href="en/cronica.html#arxiu">All reports</a>
         <a href="en/cronica.html#subscriu">Get it every Monday</a>
         <a href="en/cronica.html#avisos">Alert me on my phone</a>
@@ -595,28 +618,28 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </header>
 
 <main>
-  <article class="cr-article" id="cronica" aria-live="polite">
-    <p class="cr-data" id="cr-data" data-dia="2026-12-28"><span translate="no">Week of 28 December 2026</span></p>
-    <h2 class="cr-titol" id="cr-titol" translate="no">Eastern Pyrenees gain snow: +248 km²</h2>
+  <article class="cr-article" id="cronica">
+    <p class="cr-data etiqueta" id="cr-data" data-dia="2026-12-28"><span translate="no">Week of 21–28 December 2026</span></p>
+    <h2 class="cr-titol" id="cr-titol" translate="no">Snow gains ground in the eastern Pyrenees: +248 km²</h2>
     <button type="button" id="cr-st-obre" class="m-comparteix cr-st-obre" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5 L15.5 12 L10 15.5 Z" fill="currentColor"/></svg><span>View as stories</span></button>
-    <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/img_2026-12-15.png" alt="" decoding="async"><span class="cr-film-dia vell" hidden>Mon 28 Dec <small>· no new image</small></span><span class="cr-film-font">Sentinel-2 image · 15 Dec</span><span class="cr-film-ll"><i></i>Snow</span></div><div class="cr-film-reserva"></div></figure>
+    <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/est_2026-12-24.png" alt="" decoding="async"><span class="cr-film-dia vell">Mon 28 Dec <small>· no new image</small></span><span class="cr-film-font">Sentinel-2 · 15 Dec<em class="cr-e">east, 24 Dec</em></span><span class="cr-film-ll"><i></i>Snow</span></div><div class="cr-film-reserva"></div></figure>
     <div class="cr-rec-lloc" id="cr-rec-lloc"><p class="cr-records reserva" id="cr-records"></p></div>
     <div class="cr-cos" id="cr-cos"></div>
     <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
     <div id="cr-correccio" translate="no" hidden></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>Snow-covered area this season (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
-      <p class="peu">Each dot is a cloud-free Sentinel-2 image. The highlighted dot is this report's image.</p><p class="g-fonts" data-fonts="s2"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
+      <p class="peu">Each dot is a Sentinel-2 image with 90 % or more of the area free of cloud. The highlighted dot is the latest image of the whole Pyrenees used in this report.</p><p class="g-fonts" data-fonts="s2"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span></p></div>
     <div class="cr-nav">
       <button type="button" class="m-comparteix" id="cr-ant" hidden>← Previous week</button>
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Next week →</button>
       <a class="m-comparteix" id="cr-pdf" href="butlleti.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Bulletin as PDF</a>
     </div>
-    <p class="cr-mes">Go further: <a href="en/#visor">the snow map</a> · <a href="en/clima.html">the snow climate</a> · <a href="en/muntanya.html#fusio">when it will melt</a></p>
+    <p class="cr-mes">Go further: <a href="en/#visor">the snow map</a> · <a href="en/clima.html">the snow climate</a> · <a href="en/muntanya.html#fusio">when it will melt</a> · <a href="en/cronica.html#com-sescriu">how the report is written</a></p>
   </article>
 
   <section id="nevades">
   <h2>This winter’s snowfalls</h2>
-  <p>How much the snow depth grew in each snowfall, measured at the stations, with an estimated map for everywhere else.</p>
+  <p>Each snowfall's figure is how much the snow depth grew, on average, at the stations at 2,000 m or higher. The map estimates the rest.</p>
   <div id="nv-cos" style="min-height:40rem"><p class="carregant">Loading…</p></div>
   <p class="cr-mes" id="grans-nevades">Want to see the snowfalls of every season? See <a href="en/clima.html#grans-nevades">the major snowfalls since 2000</a>, in Climate and trends.</p>
   </section>
@@ -625,7 +648,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Loading…</li></ul>
 
   <h2 id="subscriu">Get it every Monday</h2>
-  <p>The report writes itself every Monday morning, when the new satellite data arrive. To get it without visiting the site, add this feed to your news reader (Feedly, Inoreader, NetNewsWire…):</p>
+  <p>The report writes itself every Monday morning. During the week it is completed if new data arrive, and the title may change.</p>
+  <p>To get it without visiting the site, add this feed to your news reader (Feedly, Inoreader, NetNewsWire…):</p>
   <p class="cr-rss"><a href="en/cronica.xml" class="m-comparteix" id="cr-rss">📰 Weekly report RSS feed</a> <button type="button" class="m-comparteix" id="cr-copia">Copy the address</button></p>
   <p class="peu">If you prefer to get it by email, many free services turn an RSS feed into a weekly email.</p>
 
@@ -634,13 +658,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="av-tipus">
     <li><b>⚠️ Avalanche danger rises:</b> the ICGC bulletin reaches level 3 (Considerable) or higher, and is higher than the day before.</li>
     <li><b>📰 There is a new report:</b> every Monday, when the week's report is written.</li>
+    <li><b>⭐ It has snowed at your spot:</b> if you have one saved (with the ☆ star on In the mountains or on a zone’s card). You can also turn it on with the bell next to your spot on the home page.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Only your spot:</b> if you have saved a spot (the ☆ star on In the mountains or on a zone’s card), the bell next to it on the home page alerts you when it snows in its zone. It knows in two ways:</p>
-  <ul class="av-tipus">
-    <li><b>From the Meteocat stations:</b> the measured snow depth has risen 10 cm or more in 24 hours, it was cold and another nearby station has noticed it too. A single sensor never triggers an alert. There is one per snowfall, and a second one if the depth rises another 30 cm. Depending on the zone, there are about 5 to 30 alerts per winter.</li>
-    <li><b>From the satellite:</b> between two consecutive Sentinel-2 images with at least half of the zone visible, the snow-covered area grows more than the normal noise between images (90th percentile) and the Open-Meteo model (past hours, not a forecast) confirms that it snowed on those days (at least 0.5 cm on some day at 2,000 m). If the stations have already sent an alert, it is not repeated. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></li>
-  </ul>
-  <p>No alerts are sent at night, from 10 pm to 7 am. We do not send forecast alerts: to know when a snowfall is coming, check Meteocat's official forecast on <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Each alert carries the figures. You can unsubscribe whenever you want, with no sign-up and no email.</p>
   <h3 class="m-h3">On your phone, nothing else to install</h3>
   <p>Choose which alerts you want and allow notifications: they will arrive like those of any other app, and tapping one opens the page with the details.</p>
   <div class="av-panell" id="av-panell" hidden>
@@ -657,6 +676,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </ol>
     <button type="button" class="m-comparteix av-boto" id="av-instal">Install the app</button>
   </div>
+  <p>No alerts are sent at night, from 10 pm to 7 am. We do not send forecast alerts: to know when a snowfall is coming, check Meteocat's official forecast on <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Each alert carries the figures. You can unsubscribe whenever you want, with no sign-up and no email.</p>
+  <details class="plec plec-h3" id="av-com-neva"><summary>How we know it has snowed at your spot</summary>
+  <ul class="av-tipus">
+    <li><b>From the Meteocat stations:</b> the measured snow depth has risen 10 cm or more in 24 hours, it was cold and another nearby station has noticed it too. A single sensor never triggers an alert. After an alert there are no more for 48 hours, unless the depth rises another 30 cm. Depending on the zone, there are about 5 to 30 alerts per winter.</li>
+    <li><b>From the satellite:</b> between two consecutive Sentinel-2 images with at least half of the zone visible, the snow-covered area grows more than it usually varies without snowfall (9 times out of 10 it varies less), and the Open-Meteo model (past hours, not a forecast) confirms that it snowed on those days (at least 0.5 cm on some day at 2,000 m). If the stations have already sent an alert, it is not repeated. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></li>
+  </ul>
+  </details>
   <details class="plec plec-h3" id="av-ntfy"><summary>With the ntfy app</summary>
   <p>If you prefer, you can also get them with <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, a free, open-source notifications app.</p>
   <p>The ntfy channel is public and anyone could post to it: before you go out, always check the avalanche danger at <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>.</p>
@@ -669,8 +695,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h3 class="m-h3">Latest alerts</h3>
   <ul class="cr-arxiu av-darrers" id="av-darrers"><li class="carregant">Loading…</li></ul>
 
-  <details class="plec"><summary>Sources and details</summary>
-  <p class="peu">How it is written: every week a program reads the same data the site shows and turns it into sentences. The main figures always come from Sentinel-2: snow-covered area, snow line and comparison with normal (the same as on the <a href="en/">home page</a>) and water in the snow (Sentinel-2 with the stations, the same figure as on <a href="en/hidrologia.html">Hydrology</a>). MODIS and ERA5-Land, less detailed, only appear to place it among the winters since 2000. To describe the week's change it only uses images with more than 90 % of the area free of cloud or, if there are only images of the east, the zones they show. Nobody edits it, so if a figure looks odd, the best thing is to check it on the <a href="en/">map</a>.</p>
+  <details class="plec" id="com-sescriu"><summary>Sources and details</summary>
+  <p class="peu">How it is written: every week a program reads the same data the site shows and turns it into sentences. The main figures always come from Sentinel-2: the snow-covered area and the comparison with normal (the same as on the <a href="en/">home page</a>), the snow line and the water in the snow (with the stations, the same figure as on <a href="en/hidrologia.html">Hydrology</a>). MODIS, less detailed, only appears to place the season among the winters since 2000 and for the big snowfalls and melts. The estimate of when the snow will melt uses MODIS and ERA5-Land. To describe the week's change it only uses images with more than 90 % of the area free of cloud or, if there are only images of the east, the zones they show. Nobody edits it, so if a figure looks odd, the best thing is to check it on the <a href="en/">map</a>.</p>
   <p class="peu">Snow depth appears in two ways that should not be mixed up. The measured depth is the midday reading at each Meteocat station at 2,000&nbsp;m or higher, from Sunday to Sunday; we say it rises or falls from 3&nbsp;cm, because anything less may be sensor noise. The estimated depth is a calculation (BETA) for the peaks, made with the Catalan and Andorran stations, the same one as on each peak's page. We only say whether it rises or falls from 10&nbsp;cm and from December to April, which is when it was checked, and the range covers 8 out of 10 checks made by hiding each station in turn. <a href="en/com-funciona.html#gruix-estimat">How the estimated depth is calculated</a>.</p>
   </details>
 </main>
@@ -686,7 +712,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=18"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=66" defer></script>
-<script src="fitxa-nevada.js?v=6" defer></script>
+<script src="cronica.js?v=70" defer></script>
+<script src="fitxa-nevada.js?v=9" defer></script>
 </body>
 </html>

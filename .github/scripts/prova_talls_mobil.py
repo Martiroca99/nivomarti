@@ -6,7 +6,11 @@
   - xips amb el text descentrat («Total»); botons de la crònica en dues ratlles; franges buides; fórmules partides;
   - pàgina més ampla que la pantalla;
   - fitxa de lloc d'«A la muntanya»: targetes i filtres dins de la pantalla, també amb el grau més llarg («Considerable»);
+  - fitxa d'una estació de gruix: les quatre lectures dins de la targeta també amb 245 cm i 105 km/h, i el gràfic amb el punt d'avui;
   - menú «Altres regions» sencer, dret, girat i a l'ordinador;
+  - foto dels cims al mòbil: nom i text alineats a l'esquerra, i la rodona del cim i la neu de la foto lluny del text, també amb les barres de
+    Safari (390 × 664), on el 30-12-2026 la xifra quedava sobre la neu blanca i no es llegia;
+  - «Neu per altitud» de les estacions: «poques dades» no es trenca per dins d'una paraula;
   - la fletxa de les rajoles d'«Avui al Pirineu» no trepitja l'etiqueta; la temporada d'Hidrologia, traduïda.
 
 python3 .github/scripts/prova_talls_mobil.py   (cal: pip install playwright && playwright install chromium)
@@ -46,6 +50,24 @@ MIRA = r"""() => {
 TRENCAT = r"() => (document.body.innerText.match(/.{0,30}\b(undefined|NaN|\[object Object\]).{0,10}/) || [])[0]"
 
 
+# La portada d'un cim al mòbil: (nom de la prova, x del títol, text contra la rodona del cim, fons fosc sota tot el text)
+FOTO = r"""() => {
+  const o = [], q = s => document.querySelector(s), r = e => e.getBoundingClientRect(), h = q('header.cap-foto'), t = q('.ll-heroi');
+  if (!h || !t || !r(t).height) return ['no hi ha la foto del cim'];
+  const x = r(q('header h1')).left; if (x > 28) o.push('el nom comença a ' + Math.round(x) + ' px de la vora');
+  const pin = q('.ll-foto-pin'), p = r(pin);
+  if (p.width && !/^circle\(0(px)?\b/.test(getComputedStyle(pin).clipPath)) { for (const e of [q('header .subtitol'), ...document.querySelectorAll('.ll-heroi > *')]) { const b = r(e);
+    if (p.bottom > b.top && p.top < b.bottom) { o.push('la rodona del cim trepitja «' + e.textContent.trim().slice(0, 30) + '»'); break; } } }
+  const f = getComputedStyle(t, '::before'); if (!/gradient/.test(f.backgroundImage) || parseFloat(f.top) > -40 || parseFloat(f.width) < innerWidth) o.push('el text no té el fons fosc al darrere');
+  if (+getComputedStyle(q('header .contingut')).zIndex <= +getComputedStyle(t).zIndex) o.push('el fons fosc del text apaga el nom de la zona');
+  if (r(q('.lh-dos')).top < r(q('header .subtitol')).bottom) o.push('la xifra trepitja el nom de la zona');
+  return o;
+}"""
+PARTIDES = r"""() => [...document.querySelectorAll('.ll-barra b')].filter(e => { const n = e.firstChild, g = document.createRange();
+  return e.getBoundingClientRect().width && [...n.data.matchAll(/\S+/g)].some(m => { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); return g.getClientRects().length > 1; });
+}).map(e => 'paraula partida: «' + e.textContent + '»')"""
+
+
 # El perill d'allaus ve de l'ICGC (aquí sense xarxa): s'hi posa el grau amb la paraula més llarga de cada idioma
 FITXA = r"""(grau) => {
   document.getElementById('k-bpa').innerHTML = '<span class="m-grau g3">3</span> ' + grau;
@@ -55,6 +77,17 @@ FITXA = r"""(grau) => {
     if (b.width && b.right > innerWidth - 4) o.push('targeta fora de la pantalla: «' + e.textContent.trim().slice(0, 30) + '»');
     if (b.width && e.scrollWidth > e.clientWidth + 1) o.push('text fora de la targeta: «' + e.textContent.trim().slice(0, 30) + '»'); });
   return [...new Set(o)];
+}"""
+# Fitxa d'una estació de gruix, amb els valors més amples que pot donar (els d'avui poden ser baixos i no ho ensenyarien)
+LECTURA = r"""() => {
+  const N = '\u00a0', posa = (id, v, d) => { const c = document.getElementById(id); c.hidden = false; c.querySelector('.valor').textContent = v; if (d) c.querySelector('.detall').textContent = d; };
+  posa('fg-ara', '245' + N + 'cm'); posa('fg-canvi', '+105' + N + 'cm'); posa('fg-temp', '−22,5' + N + '°C'); posa('fg-vent', '105' + N + 'km/h', 'SO · ratxa 180' + N + 'km/h');
+  const o = [], E = document.querySelector('#estacio .estat').getBoundingClientRect();
+  document.querySelectorAll('#estacio .estat .xifra, #estacio .estat .valor').forEach(e => { const b = e.getBoundingClientRect();
+    if (b.right > E.right + 1 || e.scrollWidth > e.clientWidth + 1) o.push('lectura fora de la targeta: «' + e.textContent.trim().slice(0, 30) + '»'); });
+  const t = document.querySelector('#fg-graf .fg-ult-t'), g = document.querySelector('#fg-graf').getBoundingClientRect(), q = t && t.getBoundingClientRect();
+  if (window.FITXA.ara && (!t || q.left < g.left || q.right > g.right || q.bottom > g.bottom)) o.push('el gràfic no diu quant n\'hi ha avui, o surt del gràfic');
+  return o;
 }"""
 MENU = r"""() => { const d = document.getElementById('regions'); d.open = false; d.scrollIntoView({ block: 'center' }); d.querySelector('summary').click();
   return new Promise(ok => setTimeout(() => { const b = d.querySelector('.regions-menu').getBoundingClientRect(); d.open = false;
@@ -94,7 +127,18 @@ def main():
             for w in AMPLES:
                 pg.set_viewport_size({'width': w, 'height': 800})
                 pg.wait_for_timeout(350)
-                errors += ['%s a %d px: %s' % (nom, w, e) for e in pg.evaluate(MIRA)]
+                errors += ['%s a %d px: %s' % (nom, w, e) for e in pg.evaluate(MIRA) + (pg.evaluate(LECTURA) if 'gruix/' in nom else [])]
+        for nom in ('cims/pedraforca.html', 'cims/pica-estats.html', 'es/cims/taga.html', 'en/cims/montardo.html'):
+            pg.goto(base + nom, wait_until='load', timeout=45000)
+            for w, h in ((320, 568), (360, 640), (390, 664), (390, 844), (430, 932)):
+                pg.set_viewport_size({'width': w, 'height': h})
+                pg.wait_for_timeout(250)
+                errors += ['%s a %d × %d: %s' % (nom, w, h, e) for e in pg.evaluate(FOTO)]
+        for nom in ('estacions/port-comte.html', 'es/estacions/port-comte.html', 'en/estacions/port-comte.html'):
+            pg.goto(base + nom, wait_until='load', timeout=45000)
+            for w in AMPLES:
+                pg.set_viewport_size({'width': w, 'height': 800})
+                errors += ['%s a %d px: %s' % (nom, w, e) for e in pg.evaluate(PARTIDES)]
         for nom, grau in (('muntanya.html', 'Molt fort'), ('es/muntanya.html', 'Muy fuerte'), ('en/muntanya.html', 'Considerable')):
             pg.goto('about:blank')
             pg.goto(base + nom + '#pica-estats', wait_until='load', timeout=45000)
