@@ -10,6 +10,9 @@
   - «D'on surt aquesta xifra» diu el model del terreny de cada pàgina;
   - «Estat actual», a les pàgines d'altres regions, es queda a la regió;
   - el mapa de cada regió dibuixa la neu de les veïnes, amb la data, i no té cap botó a sobre; al mòbil, selector, botons i titular sencers;
+  - a la fitxa d'un punt d'Andorra, el % de neu és el de la seva franja (en deia una de 200 m més avall: comencen a 800 m, i no a 1.000);
+  - a les altres regions, el mòbil baixa la versió petita d'«Abans i ara» i el mapa 3D del menú s'obre a la regió;
+  - el cercador troba les altres regions i les seves zones, en els tres idiomes;
   - Hidrologia avisa si no arriben les zones del mapa;
   - sense cota de neu, els 3.100 m del sostre del gràfic no es diuen enlloc (ⓘ de la capçalera, globus, text del gràfic i CSV);
   - els km² de «Les grans nevades» d'aquesta temporada són els de la sèrie que dibuixa Clima;
@@ -316,6 +319,54 @@ def punt_vei(br, base):
     p.close()
 
 
+def franja_punt(br, base):
+    p = pagina(br, base, 'andorra/index.html')
+    p.evaluate("document.getElementById('mapa-neu').scrollIntoView({block: 'center'})")
+    p.wait_for_function('window.Punt', timeout=30000)
+    zones = json.loads(llegeix('andorra', 'dades', 'actual.json'))['zones']
+    punts = p.evaluate('''() => { const l = []; for (let a = 42.46; a < 42.65; a += .03) { for (let o = 1.45; o < 1.76; o += .05) { l.push([a, o]); } }
+      return Promise.all(l.map(q => Punt.info(q[0], q[1]).then(i => [i.zona, i.alt, i.or4, i.pct, i.neu]))); }''')
+    vistos = 0
+    for zona, alt, or4, pct, neu in punts:
+        if not zona or pct is None or neu == 'nuvol':
+            continue
+        pf = zones[zona]['perfil']
+        k = next((i for i, f in enumerate(pf['franges']) if int(f.split('-')[0]) <= alt < int(f.split('-')[1])), None)
+        val = None if k is None else (pf[or4] if or4 else pf['total'])[k]
+        if val is not None:
+            vistos += 1
+            ok(abs(val - pct) < .1, "Andorra, punt a %d m (%s): diu %s %% de neu en aquella altitud i orientació, i n'hi ha %s %%" % (alt, zona, pct, val))
+    ok(vistos >= 10, 'Andorra: només s\'ha pogut mirar la franja de %d punts' % vistos)
+    p.close()
+
+
+def regions_mobil(br, base):
+    noms = {'andorra': 'Andorra', 'arago': 'Aragó', 'luchon-navarra': 'De Luchon a Navarra', 'catalunya-nord-arieja': 'Catalunya Nord i Arieja'}
+    for r in REGIONS:
+        p = pagina(br, base, r + '/index.html', (390, 844))
+        p.wait_for_function("document.querySelector('#mapa-int .leaflet-control-layers')", timeout=30000)
+        p.evaluate("document.getElementById('comparador-neu').scrollIntoView()")
+        p.wait_for_function("document.getElementById('comp-img-abans').naturalWidth && document.getElementById('comp-img-ara').naturalWidth", timeout=30000)
+        grans = p.evaluate("['comp-img-abans', 'comp-img-ara'].map(i => document.getElementById(i).src).filter(s => /mapa_(anterior|clara|neu)\\.jpg/.test(s)).map(s => s.split('/').pop())")
+        ok(not grans, '%s: el mòbil baixa la imatge gran d\'«Abans i ara» (%s)' % (r, ', '.join(grans)))
+        on = p.evaluate('''() => { const l = [...document.querySelectorAll('a[href*="neu3d.html"]')]; l.forEach(a => a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+          return [...new Set(l.map(a => decodeURIComponent(a.hash)))]; }''')
+        ok(on == ['#z=' + noms[r]], '%s: el mapa 3D del menú no s\'obre a la regió: %s' % (r, on))
+        p.close()
+
+
+def cerca_regions(br, base):
+    casos = {'': (('Andorra', 'andorra/'), ('canigo', 'catalunya-nord-arieja/'), ('Aragó', 'arago/'), ('Sobrarb', 'arago/#zona=Sobrarb'), ('Navarra', 'luchon-navarra/')),
+             'es/': (('Aragón', 'arago/'), ('Ordino', 'andorra/#zona=Ordino')), 'en/': (('Aragon', 'arago/'), ('Luchon', 'luchon-navarra/'))}
+    for idi, proves in casos.items():
+        p = pagina(br, base, idi + 'cronica.html')
+        p.evaluate("(src) => new Promise((f, k) => { const s = document.createElement('script'); s.src = src; s.onload = f; s.onerror = k; document.head.append(s); })", base + 'cerca.js?prova')
+        for q, vol in proves:
+            surt = p.evaluate("q => Cerca.cerca(q).then(l => l.slice(0, 4).map(x => x.href))", q)
+            ok(any(x.startswith(base + idi + vol) for x in surt), 'cercador (%s): «%s» no troba %s, sinó %s' % (idi or 'ca', q, vol, surt))
+        p.close()
+
+
 def hidrologia(br, base):
     p = pagina(br, base, 'hidrologia.html', canvis={'**/dades/zones.geojson*': lambda r: r.abort()})
     p.evaluate("document.getElementById('c-mapa').scrollIntoView()")
@@ -362,7 +413,7 @@ def main():
     base = 'http://127.0.0.1:%d/' % srv.server_port
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-        proves = (planificador, regions, mapa_regions, punt_vei, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
+        proves = (planificador, regions, mapa_regions, punt_vei, franja_punt, regions_mobil, cerca_regions, hidrologia, portada, csv, cota, nevades, comparacio, maxim_clima, aproximat, tapats)
         for prova in [f for f in proves if not sys.argv[1:] or f.__name__ in sys.argv[1:]]:
             try:
                 prova(br, base)

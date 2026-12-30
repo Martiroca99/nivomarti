@@ -2072,7 +2072,7 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=9';
+const JS_PUNT = './neu3d-punt.js?v=10';
 const tancaFitxes = () => { tocCim++; if (popCim) { popCim.remove(); popCim = null; } if (popCam) { popCam.remove(); popCam = null; } };
 let punt = null, puntVol = 0;
 async function obrePunt(ll) {
