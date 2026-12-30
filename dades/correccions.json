@@ -6,6 +6,64 @@
    "data": "2026-12-30",
    "tipus": "error",
    "titol": {
+    "ca": "El % de neu de cims i refugis: els 500 m del voltant",
+    "es": "El % de nieve de cimas y refugios: los 500 m de alrededor",
+    "en": "The % of snow for peaks and huts: the 500 m around them"
+   },
+   "abans": {
+    "ca": "Imatge del 15 de desembre: Comaloforno, 72 %; refugi de la Restanca, 64 %. Imatge del 24 de desembre: Bastiments, 60 %.",
+    "es": "Imagen del 15 de diciembre: Comaloforno, 72 %; refugio de la Restanca, 64 %. Imagen del 24 de diciembre: Bastiments, 60 %.",
+    "en": "15 December image: Comaloforno, 72 %; Restanca hut, 64 %. 24 December image: Bastiments, 60 %."
+   },
+   "ara": {
+    "ca": "68 %, 68 % i 65 %.",
+    "es": "68 %, 68 % y 65 %.",
+    "en": "68 %, 68 % and 65 %."
+   },
+   "motiu": {
+    "ca": "El cercle de 500 m on es mira la neu del voltant quedava desplaçat, fins a 122 m, del cim o del refugi. Ara hi és centrat.",
+    "es": "El círculo de 500 m donde se mira la nieve de alrededor quedaba desplazado, hasta 122 m, de la cima o del refugio. Ahora está centrado.",
+    "en": "The 500 m circle used to look at the surrounding snow was off by up to 122 m from the peak or the hut. It is now centred."
+   },
+   "abast": {
+    "ca": "Amb les imatges d'aquells dies, 14 cims i 17 refugis canvien entre 1 i 5 punts, a la seva fitxa i a «A la muntanya». La manera de calcular-ho i els mapes no canvien.",
+    "es": "Con las imágenes de esos días, 14 cimas y 17 refugios cambian entre 1 y 5 puntos, en su ficha y en «En la montaña». La forma de calcularlo y los mapas no cambian.",
+    "en": "With the images from those days, 14 peaks and 17 huts change by 1 to 5 points, on their own page and on “In the mountains”. The method and the maps do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
+    "ca": "Rutes d'esquí de muntanya: traçats que travessaven estanys",
+    "es": "Rutas de esquí de montaña: trazados que cruzaban lagos",
+    "en": "Ski touring routes: tracks that crossed lakes"
+   },
+   "abans": {
+    "ca": "Imatge del 15 de desembre: neu al 62 % de la ruta al Peguera des de Sant Maurici. Bassiero per Amitges: 6,1 km i 2,0 km de porteig.",
+    "es": "Imagen del 15 de diciembre: nieve en el 62 % de la ruta al Peguera desde Sant Maurici. Bassiero por Amitges: 6,1 km y 2,0 km de porteo.",
+    "en": "15 December image: snow on 62 % of the route up Peguera from Sant Maurici. Bassiero via Amitges: 6.1 km, with a 2.0 km carry."
+   },
+   "ara": {
+    "ca": "58 %. 6,2 km i 2,1 km.",
+    "es": "58 %. 6,2 km y 2,1 km.",
+    "en": "58 %. 6.2 km and 2.1 km."
+   },
+   "motiu": {
+    "ca": "Dotze rutes passaven per dins d'un estany o d'un embassament. Ara els voregen, amb la làmina d'aigua de l'ICGC. La de la Pica d'Estats, a més, surt de l'aparcament de la Molinassa.",
+    "es": "Doce rutas pasaban por dentro de un lago o de un embalse. Ahora los rodean, con la lámina de agua del ICGC. La de la Pica d'Estats, además, sale del aparcamiento de la Molinassa.",
+    "en": "Twelve routes ran through a lake or a reservoir. They now go around it, using the ICGC water layer. The Pica d'Estats route also now starts at the Molinassa car park."
+   },
+   "abast": {
+    "ca": "El traçat, el GPX, la distància, el % de neu, el porteig i les altres temporades d'aquestes dotze rutes. Les altres divuit no canvien.",
+    "es": "El trazado, el GPX, la distancia, el % de nieve, el porteo y las otras temporadas de estas doce rutas. Las otras dieciocho no cambian.",
+    "en": "The track, GPX, distance, % of snow, carry and past seasons of these twelve routes. The other eighteen do not change."
+   }
+  },
+  {
+   "data": "2026-12-30",
+   "tipus": "error",
+   "titol": {
     "ca": "Km² dels mapes setmanals de l'Aragó, de Luchon a Navarra i de la Catalunya Nord i l'Arieja",
     "es": "Km² de los mapas semanales de Aragón, de Luchon a Navarra y de la Cataluña Norte y Ariège",
     "en": "Weekly map km² for Aragon, Luchon to Navarre, and Northern Catalonia and Ariège"
