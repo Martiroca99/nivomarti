@@ -6,6 +6,7 @@
   - xips amb el text descentrat («Total»); botons de la crònica en dues ratlles; franges buides; fórmules partides;
   - pàgina més ampla que la pantalla;
   - fitxa de lloc d'«A la muntanya»: targetes i filtres dins de la pantalla, també amb el grau més llarg («Considerable»);
+  - fitxa d'una estació de gruix: les quatre lectures dins de la targeta també amb 245 cm i 105 km/h, i el gràfic amb el punt d'avui;
   - menú «Altres regions» sencer, dret, girat i a l'ordinador;
   - la fletxa de les rajoles d'«Avui al Pirineu» no trepitja l'etiqueta; la temporada d'Hidrologia, traduïda.
 
@@ -56,6 +57,17 @@ FITXA = r"""(grau) => {
     if (b.width && e.scrollWidth > e.clientWidth + 1) o.push('text fora de la targeta: «' + e.textContent.trim().slice(0, 30) + '»'); });
   return [...new Set(o)];
 }"""
+# Fitxa d'una estació de gruix, amb els valors més amples que pot donar (els d'avui poden ser baixos i no ho ensenyarien)
+LECTURA = r"""() => {
+  const N = '\u00a0', posa = (id, v, d) => { const c = document.getElementById(id); c.hidden = false; c.querySelector('.valor').textContent = v; if (d) c.querySelector('.detall').textContent = d; };
+  posa('fg-ara', '245' + N + 'cm'); posa('fg-canvi', '+105' + N + 'cm'); posa('fg-temp', '−22,5' + N + '°C'); posa('fg-vent', '105' + N + 'km/h', 'SO · ratxa 180' + N + 'km/h');
+  const o = [], E = document.querySelector('#estacio .estat').getBoundingClientRect();
+  document.querySelectorAll('#estacio .estat .xifra, #estacio .estat .valor').forEach(e => { const b = e.getBoundingClientRect();
+    if (b.right > E.right + 1 || e.scrollWidth > e.clientWidth + 1) o.push('lectura fora de la targeta: «' + e.textContent.trim().slice(0, 30) + '»'); });
+  const t = document.querySelector('#fg-graf .fg-ult-t'), g = document.querySelector('#fg-graf').getBoundingClientRect(), q = t && t.getBoundingClientRect();
+  if (window.FITXA.ara && (!t || q.left < g.left || q.right > g.right || q.bottom > g.bottom)) o.push('el gràfic no diu quant n\'hi ha avui, o surt del gràfic');
+  return o;
+}"""
 MENU = r"""() => { const d = document.getElementById('regions'); d.open = false; d.scrollIntoView({ block: 'center' }); d.querySelector('summary').click();
   return new Promise(ok => setTimeout(() => { const b = d.querySelector('.regions-menu').getBoundingClientRect(); d.open = false;
     ok(b.width && b.left >= 0 && b.right <= document.documentElement.clientWidth ? null : 'el menú «Altres regions» surt de la pantalla: ' + Math.round(b.left) + '-' + Math.round(b.right)); }, 200)); }"""
@@ -94,7 +106,7 @@ def main():
             for w in AMPLES:
                 pg.set_viewport_size({'width': w, 'height': 800})
                 pg.wait_for_timeout(350)
-                errors += ['%s a %d px: %s' % (nom, w, e) for e in pg.evaluate(MIRA)]
+                errors += ['%s a %d px: %s' % (nom, w, e) for e in pg.evaluate(MIRA) + (pg.evaluate(LECTURA) if 'gruix/' in nom else [])]
         for nom, grau in (('muntanya.html', 'Molt fort'), ('es/muntanya.html', 'Muy fuerte'), ('en/muntanya.html', 'Considerable')):
             pg.goto('about:blank')
             pg.goto(base + nom + '#pica-estats', wait_until='load', timeout=45000)

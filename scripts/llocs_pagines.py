@@ -389,10 +389,11 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     alt += '  <link rel="alternate" hreflang="x-default" href="%s">\n' % (URL + cami('ca', carpeta, idd))
     # Google talla el títol cap als 60-65 caràcters: si amb la marca no hi cap, la marca va fora (ja surt a og:site_name i al WebSite)
     tt = '%s · %s' % (titol, SITE[l]) if len(titol) + 3 + len(SITE[l]) <= 66 else titol
+    og = ('img/og' if carpeta == 'gruix' else 'img/og/muntanya') + ('.jpg' if l == 'ca' else '_%s.jpg' % l)      # la targeta del web (estacions de gruix) o la d'«A la muntanya»
     for n in jsonld.get('@graph', []):
         if n.get('@type') == 'WebPage':
             n.setdefault('description', desc)
-            n['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': URL + ('img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l), 'width': 2400, 'height': 1260}
+            n['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': URL + og, 'width': 2400, 'height': 1260}
     # Als cims, al mòbil la primera pantalla és la foto: Leaflet (mapa, més avall) i el botó de compartir els demana
     # llocs.js quan la foto ja hi és (LLOC.js), perquè no li prenguin la connexió. A la resta de pàgines, com sempre
     cim = carpeta == 'cims'
@@ -402,7 +403,6 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=50" defer></script>\n%s' % (
         '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
-    og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
     pag = fonts_dades.posa(('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
             '<html lang="%s">\n%s\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '  <base href="%s">\n  %s<title>%s</title>\n  <meta name="description" content="%s">\n  <link rel="canonical" href="%s">\n'
