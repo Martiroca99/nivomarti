@@ -28,6 +28,13 @@ async function baixa(u) {
 }
 const mercY = (lat) => { const r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); };
 const bitmap = (u) => imatges[u] || (imatges[u] = baixa(new URL(u, BASE)).then((b) => createImageBitmap(b)).catch((e) => { delete imatges[u]; throw e; }));
+// Dibuixa a cx un tros de la imatge f. Si el tros en surt (un marge, una peça a cavall de la vora), la norma diu de retallar-lo, però el Safari no dibuixa res d'un
+// ImageBitmap: la foto que tenyeix la neu hi quedava negra i, de lluny, hi faltava neu. Es retalla aquí, amb la mateixa escala. El 0,002 és perquè el Safari ho
+// compta amb menys decimals, i un arrodoniment no l'ha de tornar a fer sortir
+function dibuixaTros(cx, f, sx, sy, sw, sh, dx, dy, dw, dh) {
+  const a = Math.max(0, sx), b = Math.max(0, sy), c = Math.min(f.width, sx + sw), d = Math.min(f.height, sy + sh), ex = dw / sw, ey = dh / sh;
+  if (c - a > 0.01 && d - b > 0.01) { cx.drawImage(f, a, b, Math.min(c, f.width - 0.002) - a, Math.min(d, f.height - 0.002) - b, dx + (a - sx) * ex, dy + (b - sy) * ey, (c - a) * ex, (d - b) * ey); }
+}
 
 // De lluny (z < 12) cal la imatge sencera de cada peça, uns 20 MB, i no es deixava anar mai: mirar tot el Pirineu en deixava més de 300 MB
 // ocupats. Al cap de 15 s sense fer-la servir s'allibera; si torna a caldre, surt de la memòria cau del navegador
@@ -378,7 +385,7 @@ async function arbres(z, x, y, T) {
   let p = pecesArbres.get(za + '/' + n);
   if (!p) { p = baixa(new URL('img/fons-regions/arbres/' + za + '/' + n + '.webp', BASE)).then((b) => createImageBitmap(b)); pecesArbres.set(za + '/' + n, p); p.catch(() => pecesArbres.delete(za + '/' + n)); if (pecesArbres.size > 12) { pecesArbres.delete(pecesArbres.keys().next().value); } }
   const f = await p, cx = llenc(T), q = f.width / 2 ** k, e = T / q;
-  cx.imageSmoothingQuality = 'high'; cx.drawImage(f, (x - ((x >> k) << k)) * q - 1, (y - ((y >> k) << k)) * q - 1, q + 2, q + 2, -e, -e, T + 2 * e, T + 2 * e);
+  cx.imageSmoothingQuality = 'high'; dibuixaTros(cx, f, (x - ((x >> k) << k)) * q - 1, (y - ((y >> k) << k)) * q - 1, q + 2, q + 2, -e, -e, T + 2 * e, T + 2 * e);
   const d = cx.getImageData(0, 0, T, T).data; deixaLlenc(cx); return d;
 }
 // Desenfocament de caixa separable de radi R
@@ -496,7 +503,7 @@ function ortoNeta(z, x, y) {
 async function posaNeta(cx, z, x, y, T) {
   const k = z - 12, f = await fotoPropia('neta', 12, x >> k, y >> k); if (!f) { return; }
   const c2 = new OffscreenCanvas(T, T).getContext('2d', { willReadFrequently: true }), q = f.width / 2 ** k, e = T / q;
-  c2.imageSmoothingQuality = 'high'; c2.drawImage(f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e);
+  c2.imageSmoothingQuality = 'high'; dibuixaTros(c2, f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e);
   const A = c2.getImageData(0, 0, T, T).data; let hi = false; for (let i = 3; i < A.length && !hi; i += 4) { hi = A[i] > 0; }
   if (!hi) { return; }
   const im = await ortoNeta(z, x, y); c2.globalCompositeOperation = 'copy'; c2.drawImage(im, 0, 0, T, T); im.close();
@@ -563,7 +570,7 @@ async function posaPropia(cx, z, x, y, T) {
   const fotos = await Promise.all(FONTS.map(([nom, zf]) => fotoPropia(nom, zf, x >> (z - zf), y >> (z - zf))));
   cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
   // Amb dos píxels de marge: sense els veïns, l'ampliació fa un graó a la vora de cada peça
-  fotos.forEach((f, i) => { if (f) { const k = z - FONTS[i][1], q = f.width / 2 ** k, e = T / q; cx.drawImage(f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e); } });
+  fotos.forEach((f, i) => { if (f) { const k = z - FONTS[i][1], q = f.width / 2 ** k, e = T / q; dibuixaTros(cx, f, (x - ((x >> k) << k)) * q - 2, (y - ((y >> k) << k)) * q - 2, q + 4, q + 4, -2 * e, -2 * e, T + 4 * e, T + 4 * e); } });
 }
 async function posaFina(cx, z, x, y, T, ortos) {
   const [detalls] = await Promise.all([Promise.all(ortos.map((o) => detallDe(o, z, x, y, T))), posaPropia(cx, z, x, y, T)]);
@@ -685,7 +692,7 @@ async function tesselaNeu(url, espera) {
         const W = im.width, H = im.height;
         const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
         const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
-        cx.drawImage(im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T); res = true;
+        dibuixaTros(cx, im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T); res = true;
       }
     }
     if (res) {

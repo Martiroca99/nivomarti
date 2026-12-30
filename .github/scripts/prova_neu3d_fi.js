@@ -5,7 +5,7 @@ const llegeix = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8')
 class ImageData { constructor(w, h) { this.width = w; this.height = h; this.data = new Uint8ClampedArray(w * h * 4); } }
 const n3 = llegeix('neu3d.js'), tros = (a, b) => { const i = n3.indexOf(a), j = n3.indexOf(b, i); assert(i >= 0 && j > i, 'no trobo «' + a + '» a neu3d.js'); return n3.slice(i, j); };
 const quiet = () => new Promise((ok) => setImmediate(ok));
-const treballador = () => { const c = vm.createContext({ self: {}, ImageData, URL, console, setTimeout, clearTimeout }); vm.runInContext(llegeix('neu3d-tesseles.js'), c); return c; };
+const treballador = (mes) => { const c = vm.createContext({ self: {}, ImageData, URL, console, setTimeout, clearTimeout, ...mes }); vm.runInContext(llegeix('neu3d-tesseles.js'), c); return c; };
 const Altituds = vm.runInNewContext(tros('class Altituds {', '// I el relleu, un sol cop') + '\nAltituds', { Uint8Array });
 
 async function relleuFi() {
@@ -109,4 +109,47 @@ function noms() {
   const punt = (s) => { const c = coordenades(s); return c && [c.lat, c.lon].join(); }; assert.deepStrictEqual(['42,6311 0,6567', '42.6311, 0.6567', '42.6311 N 0.05 W', 'aneto', '42'].map(punt), ['42.6311,0.6567', '42.6311,0.6567', '42.6311,-0.05', null, null]);
 }
 
-(async () => { malla(); noms(); await relleuFi(); await neuPerBlocs(); await carregaDirecta(); console.log('Relleu fi, neu per blocs, càrrega directa, malla, noms i cercador: correcte'); process.exit(0); })().catch((e) => { console.error(e); process.exit(1); });
+async function retalls() {
+  // Si el tros que es demana d'un ImageBitmap surt de la imatge, la norma diu de retallar-lo i el Safari no en dibuixa res: la foto que tenyeix la neu hi quedava
+  // negra i, de lluny, hi faltava la neu de les peces que cavalquen la vora d'una imatge. Tot s'ha de demanar ja retallat, sense moure res de lloc
+  const fets = [], f32 = Math.fround;
+  class OffscreenCanvas {
+    constructor(w, h) { this.width = w; this.height = h; }
+    getContext() { return { canvas: this, clearRect() {}, putImageData() {}, getImageData: (x, y, w, h) => { const q = new ImageData(w, h); q.data.fill(255); return q; }, drawImage: (f, ...a) => { if (a.length === 8) { fets.push([f, ...a]); } } }; }
+    transferToImageBitmap() { return {}; }
+  }
+  const cx = treballador({ OffscreenCanvas, performance, setInterval: () => 1, clearInterval() {}, AbortController }), imatge = (w, h) => ({ width: w, height: h, close() {} });
+  // porta(u, eix): on va a parar el punt u de la imatge, a cada eix, en una peça de T píxels
+  const comprova = (nom, n, T, porta) => {
+    assert.strictEqual(fets.length, n, nom + ': ' + fets.length + ' trossos dibuixats');
+    fets.splice(0).forEach(([f, sx, sy, sw, sh, dx, dy, dw, dh]) => {
+      assert(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && f32(f32(sx) + f32(sw)) <= f.width && f32(f32(sy) + f32(sh)) <= f.height, nom + ': el tros surt de la imatge i el Safari no dibuixaria res: ' + [sx, sy, sw, sh]);
+      [[sx, sw, dx, dw, f.width], [sy, sh, dy, dh, f.height]].forEach(([s, w, d, l, m], eix) => {
+        assert(Math.abs(d - porta(s, eix)) < 0.2 && Math.abs(d + l - porta(s + w, eix)) < 0.2, nom + ': la imatge es mou de lloc');
+        assert(d < Math.max(0, porta(0, eix)) + 0.1 && d + l > Math.min(T, porta(m, eix)) - 0.1, nom + ': en queda un tros sense pintar');
+      });
+    });
+  };
+  Object.assign(cx, { imatge, foto: imatge(256, 256) });
+  vm.runInContext(`fotoPropia = async () => foto; ortoNeta = async () => foto; TONS = [0, 1, 2].map(() => new Uint8Array(256).fill(90));
+    llistaArbres = Promise.resolve({ 9: ['259/189'], 11: ['1036/756'] }); pecesArbres.set('9/259/189', Promise.resolve(foto)); pecesArbres.set('11/1036/756', Promise.resolve(foto));`, cx);
+  for (const z of [9, 11, 12, 13, 14, 16]) {
+    for (const v of [0, 1, 2, 3]) {   // les quatre cantonades de la imatge: hi surt el marge per a cada banda
+      const lloc = (m, X, Y) => { const k = Math.max(0, z - m), q = 2 ** k; return { k, x: X * q + (v & 1 ? q - 1 : 0), y: Y * q + (v >> 1 ? q - 1 : 0), e: q, d: [v & 1 ? q - 1 : 0, v >> 1 ? q - 1 : 0] }; };
+      if (z <= 11) { const l = lloc(z === 9 ? 9 : 11, z === 9 ? 259 : 1036, z === 9 ? 189 : 756); await vm.runInContext(`posaPropia(llenc(256), ${z}, ${l.x}, ${l.y}, 256)`, cx); comprova('foto pròpia z' + z, 3, 256, (u) => u); }
+      if (z >= 12) {
+        const l = lloc(12, 2072, 1512); await vm.runInContext(`posaNeta(llenc(256), ${z}, ${l.x}, ${l.y}, 256)`, cx); comprova('foto del 2023 z' + z, 1, 256, (u, eix) => u * l.e - 256 * l.d[eix]);
+      }
+      const a = lloc(z >= 11 ? 11 : 9, z >= 11 ? 1036 : 259, z >= 11 ? 756 : 189); await vm.runInContext(`arbres(${z}, ${a.x}, ${a.y}, 512)`, cx); comprova('arbres z' + z, 1, 512, (u, eix) => 2 * u * a.e - 512 * a.d[eix]);
+    }
+  }
+  // La neu de lluny: una peça a cavall de la vora de la imatge, per cada banda
+  cx.lluny = imatge(700, 610); const n = 2 ** 9, lon = (x) => x / n * 360 - 180, lat = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, X = 257, Y = 189;
+  vm.runInContext('imatgeLluny = async () => lluny; llumNeu = async () => null; textura = async () => null;', cx);
+  for (const [x0, x1, y0, y1] of [[0.4, 1.7, 0.3, 1.2], [-0.6, 0.5, -0.8, 0.7], [0.2, 0.8, 0.1, 0.9], [-1, 2, -1, 2]]) {
+    cx.l = [[lat(Y + y1), lon(X + x0)], [lat(Y + y0), lon(X + x1)]]; vm.runInContext("capes.avui = { parts: [{ url: 'p.png', limits: l }] };", cx);
+    await vm.runInContext(`tesselaNeu('neu://avui/real0@180.0,30.0/9/${X}/${Y}', 0)`, cx); comprova('neu de lluny', 1, 512, (u, eix) => 512 * (eix ? y0 + u / 610 * (y1 - y0) : x0 + u / 700 * (x1 - x0)));
+  }
+}
+
+(async () => { malla(); noms(); await relleuFi(); await neuPerBlocs(); await carregaDirecta(); await retalls(); console.log('Relleu fi, neu per blocs, càrrega directa, retalls per al Safari, malla, noms i cercador: correcte'); process.exit(0); })().catch((e) => { console.error(e); process.exit(1); });

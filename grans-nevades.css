@@ -1,10 +1,13 @@
 /* «Les grans nevades des del 2000» (grans-nevades.js): a Clima i tendències */
-.gn-titular { font-size: 1.05rem; }
+.gn-titular { margin: 6px 0 8px; font-size: 1rem; font-weight: 600; line-height: 1.4; }   /* la conclusió, com .ind-titular (dades.css) */
+/* El mateix panell que la resta de gràfics de la pàgina (estil.css, --panell): gris, sense marc */
+.gn > .gn-grafic, .gn-fitxa { border: 0; border-radius: var(--radi); background: var(--panell); box-shadow: none; --neu: var(--neu-panell); --neu-text: var(--neu-panell); }
+.gn > .gn-grafic { padding: var(--esp-3) var(--esp-3) var(--esp-2); }
 .gn-filtres { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: .6rem 0 .8rem; }
 .gn-grafic { margin: 0 0 12px; }
 .grafic .lloc.gn-lloc { height: 600px; }
 @media (max-width: 700px) { .grafic .lloc.gn-lloc { height: 540px; } }
-.gn-fitxa { position: relative; border: 1px solid var(--targeta-vora); border-radius: 12px; background: var(--targeta-a); padding: 12px 40px 10px 14px; margin: 0 0 14px; }
+.gn-fitxa { position: relative; padding: 12px 40px 10px 14px; margin: 0 0 14px; }
 .gn-espera { visibility: hidden; }   /* lloc guardat mentre arriben les dades (grans-nevades.js, guardaLloc) */
 #gn-xips .xip[aria-pressed="true"] { color: var(--ct, #fff); } #gn-xips .xip[aria-pressed="true"]::before { background: var(--ct, #fff); }
 .gn-fitxa h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--text); }

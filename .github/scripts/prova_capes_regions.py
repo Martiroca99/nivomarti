@@ -135,6 +135,10 @@ def prova_km2(regio, fz, act, tl, punt):
         tapat = float((area * ((zones(fz, lim, mida) > 0) & (classes(dia) == neu_punt.NV))).sum())
         if abs(an['km2']["Tota l'àrea"]['no_vist'] - tapat) > max(5, 0.02 * tapat):
             mal.append('«On falta la neu»: diu que no es veuen %.0f km² i la imatge del %s no en veia %.0f' % (an['km2']["Tota l'àrea"]['no_vist'], an['data'], tapat))
+        # La neu que compara ha de ser la mateixa que diu la xifra gran (el 30-12-2026 n'hi sortia fins a un 10 % de més, pels empats en reduir la imatge)
+        compta, imatge = an['km2']["Tota l'àrea"]['neu_avui'], act['zones']["Tota l'àrea"]['neu_obs_ha'] / 100
+        if abs(compta - imatge) > max(5, 0.01 * imatge):
+            mal.append('«On falta la neu»: compara %.0f km² de neu i la imatge del %s en veu %.0f' % (compta, an['data'], imatge))
     return mal
 
 

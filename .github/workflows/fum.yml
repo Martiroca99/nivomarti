@@ -165,3 +165,6 @@ jobs:
       - run: timeout -k 10 420 node .github/scripts/prova_justificat.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 420 node .github/scripts/prova_justificat.js; }
       - name: Clima i Laboratori (cada gràfic amb la conclusió a sobre)
         run: timeout -k 10 180 node .github/scripts/prova_conclusions.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 180 node .github/scripts/prova_conclusions.js; }
+      # Dades preparades: últim dia clar, conclusions poc fiables, taules en tauletes, focus i episodis amb el dit
+      - name: Clima amb dades preparades
+        run: timeout -k 10 120 node .github/scripts/prova_clima.js || { echo "::warning::Ha fallat i es torna a provar"; timeout -k 10 120 node .github/scripts/prova_clima.js; }
