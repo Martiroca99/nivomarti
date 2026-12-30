@@ -2,7 +2,7 @@
 a partir de dades/llocs.json (scripts/llocs.py). Capçalera, menú i peu: els de muntanya.html de cada idioma, perquè
 les pàgines tinguin exactament el mateix aspecte que la resta del web. El text ja surt traduït (Google l'indexa tal qual).
 """
-import datetime as dt, html, json, math, os, re, subprocess, unicodedata
+import datetime as dt, functools, html, json, math, os, re, subprocess, unicodedata
 import dates_pagines
 
 import credits as fonts_dades   # el text de cada font de dades (i18n/credits.json)
@@ -58,7 +58,7 @@ T = {
         'pos_n': 'En aquesta data, és la temporada amb menys neu de les {1} que es poden comparar des del {2}.', 'pos_ext': ' {5}, {4}\u00a0%; les altres, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
         'tip_any': 'temporada {0}', 'tip_rang': ' · altres anys {0}–{1}\u00a0%',
         'g_alt': 'Neu per altitud a les pistes', 'g_alt_peu': 'Part de les pistes amb neu a cada franja de 200\u00a0m (imatge del {0}).', 'g_alt_poques': 'poques dades',
-        'g_mapa': 'Vist pel satèl·lit', 'g_mapa_peu_cim': 'En blau, la neu detectada el {0}. El cercle marca els 500\u00a0m al voltant del cim.', 'g_mapa_tapat': ' Els núvols en tapaven el {0}\u00a0%: que no hi surti blau no vol dir que no hi hagi neu.',
+        'g_mapa': 'Vist pel satèl·lit', 'g_mapa_peu_cim': 'En blau, la neu detectada el {0}. El cercle marca els 500\u00a0m al voltant del cim.', 'g_mapa_tapat': 'Els núvols tapaven el {0}\u00a0% del cercle de 500\u00a0m: que no hi surti blau no vol dir que no hi hagi neu. ',
         'g_mapa_peu_est': 'En blau, la neu detectada el {0}. Les línies vermelles són les pistes (OpenStreetMap).',
         'sortir': 'Perill d\'allaus per al teu dia de sortida i on mirar la previsió oficial', 'b_fitxa': 'Fitxa completa', 'b_fitxa_d': 'gruix de neu a l\'estació més propera, perill d\'allaus, webcam i previsió del Meteocat',
         'b_3d': 'Mira-ho en 3D', 'b_3d_d': 'gira la muntanya i mira on queda la neu a cada vessant',
@@ -116,7 +116,7 @@ T = {
         'pos_n': 'En esta fecha, es la temporada con menos nieve de las {1} que se pueden comparar desde {2}.', 'pos_ext': ' {5}, {4}\u00a0%; las demás, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
         'tip_any': 'temporada {0}', 'tip_rang': ' · otros años {0}–{1}\u00a0%',
         'g_alt': 'Nieve por altitud en las pistas', 'g_alt_peu': 'Parte de las pistas con nieve en cada franja de 200\u00a0m (imagen del {0}).', 'g_alt_poques': 'pocos datos',
-        'g_mapa': 'Visto por el satélite', 'g_mapa_peu_cim': 'En azul, la nieve detectada el {0}. El círculo marca los 500\u00a0m alrededor de la cumbre.', 'g_mapa_tapat': ' Las nubes tapaban el {0}\u00a0%: que no salga azul no quiere decir que no haya nieve.',
+        'g_mapa': 'Visto por el satélite', 'g_mapa_peu_cim': 'En azul, la nieve detectada el {0}. El círculo marca los 500\u00a0m alrededor de la cumbre.', 'g_mapa_tapat': 'Las nubes tapaban el {0}\u00a0% del círculo de 500\u00a0m: que ahí no salga azul no quiere decir que no haya nieve. ',
         'g_mapa_peu_est': 'En azul, la nieve detectada el {0}. Las líneas rojas son las pistas (OpenStreetMap).',
         'sortir': 'Peligro de aludes para tu día de salida y dónde mirar la previsión oficial', 'b_fitxa': 'Ficha completa', 'b_fitxa_d': 'espesor de nieve en la estación más cercana, peligro de aludes, webcam y previsión del Meteocat',
         'b_3d': 'Míralo en 3D', 'b_3d_d': 'gira la montaña y mira dónde queda la nieve en cada vertiente',
@@ -174,7 +174,7 @@ T = {
         'pos_n': 'On this date, it is the least snowy of the {1} seasons since {2} that can be compared.', 'pos_ext': ' {5}, {4}\u00a0%; the others range from {3}\u00a0% ({2}) to {1}\u00a0% ({0}).',
         'tip_any': '{0} season', 'tip_rang': ' · other years {0}–{1}\u00a0%',
         'g_alt': 'Snow by altitude on the pistes', 'g_alt_peu': 'Share of the pistes with snow in each 200\u00a0m band (image of {0}).', 'g_alt_poques': 'little data',
-        'g_mapa': 'Seen from space', 'g_mapa_peu_cim': 'In blue, snow detected on {0}. The circle marks 500\u00a0m around the summit.', 'g_mapa_tapat': ' Clouds hid {0}\u00a0% of it: no blue there does not mean no snow.',
+        'g_mapa': 'Seen from space', 'g_mapa_peu_cim': 'In blue, snow detected on {0}. The circle marks 500\u00a0m around the summit.', 'g_mapa_tapat': 'Clouds hid {0}\u00a0% of the 500\u00a0m circle: no blue there does not mean no snow. ',
         'g_mapa_peu_est': 'In blue, snow detected on {0}. Red lines are the pistes (OpenStreetMap).',
         'sortir': 'Avalanche danger for your day out and where to check the official forecast', 'b_fitxa': 'Full card', 'b_fitxa_d': 'snow depth at the nearest station, avalanche danger, webcam and Meteocat forecast',
         'b_3d': 'See it in 3D', 'b_3d_d': 'turn the mountain and see where the snow lies on each slope',
@@ -299,6 +299,21 @@ def llegenda_neu(l, mes=''):
     n, c, v = LLEGENDA_NEU[l]
     return ('<p class="llegenda-neu"><span><i class="ln-neu"></i>%s</span><span><i class="ln-clapes"></i>%s</span>'
             '%s<span class="ln-falta" hidden>%s</span></p>') % (e(n), e(c), mes, e(v))
+
+
+@functools.lru_cache(maxsize=None)
+def zones_web():
+    from llocs import Zones
+    return Zones()
+
+
+def marca_fora(l, la0, lo0, la1, lo1):
+    """Mostra grisa a la llegenda del mapa si el requadre surt de les zones: als cims de la ratlla, mig mapa gris no deia què era."""
+    la, lo = (la0, (la0 + la1) / 2, la1), (lo0, (lo0 + lo1) / 2, lo1)
+    if all(zones_web().de(a, b)['dins'] for a in la for b in lo):
+        return ''
+    return '<span><i style="background:#a9adb3"></i>%s</span>' % e(TV[l]['fora'])
+
 
 def color(p):
     if p is None:
@@ -1002,7 +1017,7 @@ FOTO_CSS = ('<style>header .ll-foto,header .ll-heroi{display:none}'
             'html.app-mobil header.cap-foto{min-height:calc(100svh - var(--ba-h,60px) - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;background:#0e2238;padding-bottom:78px!important}'
             'html.app-mobil header.cap-foto>:is(canvas,.estels,.astre,.nuvols,svg.muntanyes,.boira,.cims-sk){display:none!important}'
             'html.app-mobil header.cap-foto :is(.sol-cims,.tecnic,.cel-info){display:none!important}'      # «Què és real en aquest paisatge?» explica el cel i la serra, que aquí no hi són
-            'html.app-mobil header.cap-foto>.contingut{position:relative;z-index:2;width:100%}'      # columna flex: sense amplada, el marge automàtic centrava els noms curts
+            'html.app-mobil header.cap-foto>.contingut{position:relative;z-index:3;width:100%}'      # columna flex: sense amplada, el marge automàtic centrava els noms curts; z-index 3: el fons fosc de .ll-heroi no pot apagar el nom de la zona
             'html.app-mobil header.cap-foto h1,html.app-mobil header.cap-foto .subtitol{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.35)}'
             'html.app-mobil header.cap-foto .ll-foto{display:block;position:absolute;inset:0;z-index:0;overflow:hidden;background:#0e2238}'
             # --puja: a les pantalles baixes (Safari amb les barres, uns 660 px d'alt) la foto i la rodona del cim pugen, perquè el text no
@@ -1012,11 +1027,14 @@ FOTO_CSS = ('<style>header .ll-foto,header .ll-heroi{display:none}'
             'header .ll-foto .lf-bona{opacity:0;transition:opacity .3s ease}'
             'header .ll-foto.ok .lf-bona,header .ll-foto>.lf-bona:first-child{opacity:1}'
             'header .ll-foto::before,header .ll-heroi::before{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}'
-            'header .ll-foto::before{top:0;height:34%;background:linear-gradient(rgba(6,16,32,.72),rgba(6,16,32,.28) 60%,transparent)}'
+            'header .ll-foto::before{top:0;height:max(34%,200px);background:linear-gradient(rgba(6,16,32,.72),rgba(6,16,32,.6) 108px,transparent)}'
             # El fons fosc va amb el text, faci l'alt que faci: lligat a l'alçada de la foto, a les pantalles baixes el text quedava sobre la neu
             'header .ll-heroi::before{z-index:-1;left:-40px;right:-40px;top:-72px;bottom:-78px;background:linear-gradient(transparent,rgba(6,16,32,.58) 78px,rgba(6,16,32,.72) 50%,rgba(6,16,32,.88))}'
             'header .ll-foto-pin{position:absolute;z-index:1;left:50%;top:calc(38% + var(--puja)*.62);width:22px;height:22px;margin:-11px 0 0 -11px;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(0,0,0,.25)}'
-            '@media (max-height:600px){header .ll-foto-pin{display:none}}'      # aquí no queda foto lliure entre el nom i la xifra
+            # Per sota de 650 px d'alt no queda foto lliure entre el nom i la xifra: la rodona es retalla del tot. Amb svh i no amb
+            # max-height, que la faria sortir de cop damunt del text quan el navegador amaga les barres
+            'header .ll-foto-pin{clip-path:circle(clamp(0px,calc((100svh - var(--pin-min,650px))*100),40px))}'
+            '@media (max-width:374px){header .ll-foto-pin{--pin-min:675px}header .ll-foto-pin.sense-xifra{display:none}}'      # nom de la zona en dues línies; sense xifra, el text és més llarg
             'html.app-mobil header.cap-foto .ll-heroi{display:block;position:relative;z-index:2;color:#fff;padding:0 20px;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.5)}'
             '.ll-heroi .lh-pct{margin:0;font-size:clamp(3.6rem,19vw,4.8rem);font-weight:800;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}'
             '.ll-heroi .lh-dos{display:flex;align-items:flex-end;gap:16px}'
@@ -1063,10 +1081,10 @@ def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
         baixa = '<link rel="preload" as="image" type="image/avif" href="%s" %s>' % (prev, media) + baixa
     foto_p = '<img src="%s" alt="" width="540" height="900" loading="lazy" decoding="async" onerror="this.remove()">' % prev if amb_previa else ''
     return ('%s%s<div class="ll-foto">%s<img class="lf-bona" src="%s" alt="%s" width="1080" height="1800" loading="lazy" decoding="async" fetchpriority="high" '
-            'onload="this.parentNode.classList.add(\'ok\')"><i class="ll-foto-pin" aria-hidden="true"></i></div>'
+            'onload="this.parentNode.classList.add(\'ok\')"><i class="ll-foto-pin%s" aria-hidden="true"></i></div>'
             '<div class="ll-heroi" style="--c:%s"><div class="lh-dos"><p class="lh-pct">%s</p>%s</div><p class="lh-frase">%s</p><p class="lh-expl">%s</p><p class="lh-font">%s</p>'
             '<a class="lh-baixa" href="%scims/%s.html#neu">%s<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>\n') % (
-        FOTO_CSS, baixa, foto_p, bona, e(f(t['alt'], c['nom'], data_llarga(d, l))), color(pct), pct_h, gx, e(frase),
+        FOTO_CSS, baixa, foto_p, bona, e(f(t['alt'], c['nom'], data_llarga(d, l))), ' sense-xifra' if pct is None else '', color(pct), pct_h, gx, e(frase),
         e(T[l]['expl_tot_tapat'].format(data_llarga(r['data'], l), c['tapat']) if pct is None and c.get('tapat') else f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '') + (T[l]['expl_tapat'].replace(' ', '. ', 1).format(c['tapat']) if c.get('tapat') else '')), e(font), pre(l), idd, e(t['mes']))
 
 
@@ -1147,7 +1165,7 @@ def pagina_cim(P, r, l, idd, c):
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  <p class="peu">%s</p>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), xifra_gruix(dict(c, _id=idd), l, 'cim') + sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']) + vista_cim(r, l, idd, c),
-        e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_cim'], data_curta(data, l)) + (f(t['g_mapa_tapat'], c['tapat']) if c.get('tapat') else '')), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
+        e(t['g_mapa']), llegenda_neu(l, marca_fora(l, c['lat'] - .0135, c['lon'] - .0185, c['lat'] + .0135, c['lon'] + .0185)), e((f(t['g_mapa_tapat'], c['tapat']) if c.get('tapat') else '') + f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon'], botons_rutes(r, l, idd)), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
         e(t['altres_cims']), e(TR[l]['prop']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None, c), peu_allaus(l, r), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'cims', idd)
@@ -1290,14 +1308,14 @@ NOTA_EST = {
                  'en': 'Alpine skiing at Tavascan has been closed since March 2025 and still had no reopening date on 30 December 2026; since the 26th only the cross-country trails have been open. The figure and the map are for the downhill pistes.'},
 }
 
-# Aransa: OpenStreetMap només té un tros dels circuits (scripts/llocs.py, SENSE_PISTES); canvia aquestes tres frases de SENSE
+# Aransa: OpenStreetMap només té un tros dels circuits (scripts/llocs.py, SENSE_PISTES); canvia aquestes frases de SENSE
 SENSE_TROS = {
     'aransa': {
-        'ca': {'fr': 'Sense xifra: circuits gairebé sense mapar', 'expl': "OpenStreetMap només té dibuixats uns 2,5 dels 31\u00a0km de circuits de {0}, i amb un tros tan petit no podem dir quina part de l'estació té neu. El mapa mostra la neu de l'última imatge Sentinel-2 ({1}) al voltant de la base de l'estació.",
+        'ca': {'fr': 'Sense xifra: circuits gairebé sense mapar', 'com_of': "<b>Les dades de l'estació.</b> Les cotes i els quilòmetres de circuits són els del dossier de la neu d'Ara Lleida (temporada 2025-26).", 'expl': "OpenStreetMap només té dibuixats uns 2,5 dels 31\u00a0km de circuits de {0}, i amb un tros tan petit no podem dir quina part de l'estació té neu. El mapa mostra la neu de l'última imatge Sentinel-2 ({1}) al voltant de la base de l'estació.",
                'desc': "Hi ha neu a {0}? El mapa de neu del Sentinel-2 al voltant de l'estació ({1}). OpenStreetMap només té una petita part dels circuits i no en donem cap percentatge."},
-        'es': {'fr': 'Sin cifra: circuitos casi sin mapear', 'expl': 'OpenStreetMap solo tiene dibujados unos 2,5 de los 31\u00a0km de circuitos de {0}, y con un tramo tan pequeño no podemos decir qué parte de la estación tiene nieve. El mapa muestra la nieve de la última imagen Sentinel-2 ({1}) alrededor de la base de la estación.',
+        'es': {'fr': 'Sin cifra: circuitos casi sin mapear', 'com_of': '<b>Los datos de la estación.</b> Las cotas y los kilómetros de circuitos son los del dosier de la nieve de Ara Lleida (temporada 2025-26).', 'expl': 'OpenStreetMap solo tiene dibujados unos 2,5 de los 31\u00a0km de circuitos de {0}, y con un tramo tan pequeño no podemos decir qué parte de la estación tiene nieve. El mapa muestra la nieve de la última imagen Sentinel-2 ({1}) alrededor de la base de la estación.',
                'desc': '¿Hay nieve en {0}? El mapa de nieve del Sentinel-2 alrededor de la estación ({1}). OpenStreetMap solo tiene una pequeña parte de los circuitos y no damos ningún porcentaje.'},
-        'en': {'fr': 'No figure: trails barely mapped', 'expl': 'OpenStreetMap only has about 2.5 of the 31\u00a0km of trails at {0}, too small a stretch to say what share of the resort has snow. The map shows the snow in the latest Sentinel-2 image ({1}) around the resort base.',
+        'en': {'fr': 'No figure: trails barely mapped', 'com_of': '<b>Resort figures.</b> The altitudes and the kilometres of trails are those in the Ara Lleida snow press kit (2025-26 season).', 'expl': 'OpenStreetMap only has about 2.5 of the 31\u00a0km of trails at {0}, too small a stretch to say what share of the resort has snow. The map shows the snow in the latest Sentinel-2 image ({1}) around the resort base.',
                'desc': 'Is there snow at {0}? The Sentinel-2 snow map around the resort ({1}). OpenStreetMap only has a small part of its trails, so we give no percentage.'},
     },
 }
@@ -1383,7 +1401,7 @@ def pagina_est(P, r, l, idd, c):
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  <p class="peu">%s</p>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), xifra_gruix(c, l, 'estacio') + sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
-        e(t['g_mapa']), llegenda_neu(l), e(f(sp['mapa'] if sp else t['g_mapa_peu_est'], data_curta(data, l))),
+        e(t['g_mapa']), llegenda_neu(l, marca_fora(l, *c['contorn'][0], *c['contorn'][1]) if c.get('contorn') else ''), e(f(sp['mapa'] if sp else t['g_mapa_peu_est'], data_curta(data, l))),
         grafs,
         bloc_historia(r, l, 'estacio', idd, c['mena']), botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % x for x in com),
         e(t['mes_est']), e(TR[l]['prop']), links_llista(r, l, 'estacions', idd), e(t['els_cims']), links_llista(r, l, 'cims', None, c), peu_allaus(l, r), pre(l), e(t['mapa_tot']))

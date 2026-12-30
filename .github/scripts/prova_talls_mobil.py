@@ -55,9 +55,10 @@ FOTO = r"""() => {
   if (!h || !t || !r(t).height) return ['no hi ha la foto del cim'];
   const x = r(q('header h1')).left; if (x > 28) o.push('el nom comença a ' + Math.round(x) + ' px de la vora');
   const pin = q('.ll-foto-pin'), p = r(pin);
-  if (p.width) { for (const e of [q('header .subtitol'), ...document.querySelectorAll('.ll-heroi > *')]) { const b = r(e);
+  if (p.width && !/^circle\(0(px)?\b/.test(getComputedStyle(pin).clipPath)) { for (const e of [q('header .subtitol'), ...document.querySelectorAll('.ll-heroi > *')]) { const b = r(e);
     if (p.bottom > b.top && p.top < b.bottom) { o.push('la rodona del cim trepitja «' + e.textContent.trim().slice(0, 30) + '»'); break; } } }
   const f = getComputedStyle(t, '::before'); if (!/gradient/.test(f.backgroundImage) || parseFloat(f.top) > -40 || parseFloat(f.width) < innerWidth) o.push('el text no té el fons fosc al darrere');
+  if (+getComputedStyle(q('header .contingut')).zIndex <= +getComputedStyle(t).zIndex) o.push('el fons fosc del text apaga el nom de la zona');
   if (r(q('.lh-dos')).top < r(q('header .subtitol')).bottom) o.push('la xifra trepitja el nom de la zona');
   return o;
 }"""

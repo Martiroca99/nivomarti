@@ -10,9 +10,11 @@
      deia a l'ordinador, i al mòbil el mapa sense gens de blau semblava dir que no hi havia neu.
   7. La fletxa d'un botó va enganxada a l'última paraula (espai dur): si no, al mòbil quedava sola en una altra línia.
   8. «Com ho calculem» no explica gràfics que la pàgina no té (Lles i Aransa parlaven de «Neu per altitud»).
+  9. Als cims de la ratlla, la llegenda del mapa diu què és la part grisa (fora de l'àmbit).
 
 python3 .github/scripts/prova_textos_llocs.py
 """
+import html
 import json
 import re
 import sys
@@ -21,7 +23,7 @@ from pathlib import Path
 ARREL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ARREL / 'scripts'))
 from cims_osm import NOMS  # noqa: E402
-from llocs_pagines import NOM_CURT, RUTA_SENCERA, T, TR, classe, etiqueta_cim, frase_posicio, te_talls  # noqa: E402
+from llocs_pagines import NOM_CURT, RUTA_SENCERA, T, TR, TV, classe, etiqueta_cim, frase_posicio, te_talls  # noqa: E402
 
 mal = []
 llegeix = lambda p: (ARREL / p).read_text(encoding='utf-8')
@@ -77,6 +79,7 @@ ok(rutes >= 60, 'només %d rutes llegides' % rutes)
 # 4 i 5
 frases()
 tapats = 0
+cims = json.loads(llegeix('dades/llocs.json'))['cims']
 for d in ('cims', 'refugis', 'estacions', 'rutes'):
     for pre in ('', 'es/', 'en/'):
         for p in (ARREL / pre / d).glob('*.html'):
@@ -90,10 +93,10 @@ for d in ('cims', 'refugis', 'estacions', 'rutes'):
             ok(d in ('rutes', 'refugis') or not soles, '%s: la fletxa es pot quedar sola en una línia: %s' % (on, soles[:2]))
             for est, txt in re.findall(r'</div><b([^>]*)>([^<]*)</b></div>', s):   # barres per altitud sense xifra
                 ok('%' in txt or ('white-space:normal' in est and 'overflow-wrap:normal' in est), '%s: «%s» es trenca per dins de la paraula o surt de la targeta' % (on, txt))
-            com = s[s.index('<details class="fd-com">'):] if '<details class="fd-com">' in s else ''
-            alt = T[(pre or 'ca').strip('/')]['g_alt']
-            ok(alt not in com[:com.find('</details>')] or '<h3>%s</h3>' % alt in s, '%s: «Com ho calculem» explica «%s», que la pàgina no té' % (on, alt))
+            osm = T[(pre or 'ca').strip('/')]['com_of_osm'].strip()[:40]      # «Les franges de «Neu per altitud» només…»
+            ok(osm not in s or 'class="ll-barres"' in s, '%s: «Com ho calculem» explica «Neu per altitud», que la pàgina no té' % on)
             if d == 'cims':
+                ok(not cims[p.stem].get('ratlla') or TV[(pre or 'ca').strip('/')]['fora'] in html.unescape(s[s.index('id="ll-mapa"'):][:900]), '%s: cim a la ratlla, i la llegenda del mapa no diu què és el gris' % on)
                 nuvol = T[(pre or 'ca').strip('/')]['expl_tapat'].split('{0}')[0].strip()
                 if nuvol in s[s.index('<p class="m-explica">'):][:900]:
                     tapats += 1
