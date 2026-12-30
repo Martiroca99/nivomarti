@@ -1280,7 +1280,7 @@
  "Totes les cròniques": "Todas las crónicas",
  "Rep-la cada dilluns": "Recíbela cada lunes",
  "La superfície nevada aquesta temporada (Sentinel-2)": "La superficie nevada esta temporada (Sentinel-2)",
- "Cada punt és una imatge Sentinel-2 amb el 90 % del territori o més sense núvols. El punt ressaltat és la imatge d'aquesta crònica.": "Cada punto es una imagen Sentinel-2 con el 90 % del territorio o más sin nubes. El punto resaltado es la imagen de esta crónica.",
+ "Cada punt és una imatge Sentinel-2 amb el 90 % del territori o més sense núvols. El punt ressaltat és l'última imatge de tot el Pirineu que fa servir aquesta crònica.": "Cada punto es una imagen Sentinel-2 con el 90 % del territorio o más sin nubes. El punto resaltado es la última imagen de todo el Pirineo que usa esta crónica.",
  "← Setmana anterior": "← Semana anterior",
  "Setmana següent →": "Semana siguiente →",
  "Per anar més enllà: <a href=\"./#visor\">el mapa de la neu</a> · <a href=\"muntanya.html#cota-prev\">la cota prevista</a> · <a href=\"clima.html\">el clima de la neu</a> · <a href=\"muntanya.html#fusio\">quan es fondrà</a>": "Para ir más allá: <a href=\"./#visor\">el mapa de la nieve</a> · <a href=\"muntanya.html#cota-prev\">la cota prevista</a> · <a href=\"clima.html\">el clima de la nieve</a> · <a href=\"muntanya.html#fusio\">cuándo se fundirá</a>",

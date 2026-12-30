@@ -129,9 +129,9 @@
     t.style.top = y + '%';
     if (y < 22) { t.classList.add('sota'); }
     marc.querySelector('.nv-punts').appendChild(t);
-    // Centrada al punt, sense sortir mai del mapa
-    var W = marc.clientWidth, w = t.offsetWidth;
-    t.style.left = Math.max(2, Math.min(W - w - 2, x / 100 * W - w / 2)) + 'px';
+    // Centrada al punt, sense sortir mai del mapa (tampoc si es gira el mòbil)
+    var w = t.offsetWidth;
+    t.style.left = 'clamp(2px, ' + x + '% - ' + w / 2 + 'px, 100% - ' + (w + 2) + 'px)';
   }
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { Array.prototype.forEach.call(sec.querySelectorAll('.nv-marc'), function (m) { etiqueta(m, null); }); }

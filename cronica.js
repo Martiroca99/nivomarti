@@ -14,7 +14,7 @@
           setmana: 'Setmana del {0} al {1}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', peu1: 'Mapa de neu de l\'última imatge clara de Sentinel-2: aquesta setmana el satèl·lit no ha vist el terra prou net per fer-ne un de nou.', peuEst: 'Mapa de l\'última imatge que veu tot el Pirineu català, del {0}.',
           imgE: ['Sentinel-2 · {0}', 'a l\'est, {1}'], km2E: 'km² nevats a l\'est', totE: 'km² a tot el Pirineu, el {0}',
           peuE: 'Cada zona hi surt amb la seva última imatge: l\'est, amb la del {1}; la resta, amb la del {0}. Les xifres són de dies diferents i no se sumen.',
-          peuEm: 'Des del {1}, l\'est hi surt amb la imatge d\'aquell dia; la resta, amb la del {0}. Les xifres són de dies diferents i no se sumen.', mapa: 'Mapa de la neu al Pirineu català', carr: 'Carregant…',
+          peuEm: 'Des del {1}, l\'est hi surt amb la imatge d\'aquell dia; la resta, amb la del {0}. Les xifres són de dies diferents i no se sumen.', peuNuv: 'Allà on els núvols tapaven l\'est es veu la imatge del {0}.', mapa: 'Mapa de la neu al Pirineu català', carr: 'Carregant…',
           et: { zones: 'Terreny nevat per zones', cota: 'Cota de neu', gruix: 'Gruix mesurat', gruix_cims: 'Gruix estimat als cims', habitual: 'Respecte a l\'habitual', cims: 'Neu als cims', aigua: 'Aigua a la neu' },
           z: ['Zona', 'Terreny nevat', 'De l\'habitual', 'Comparada amb només {0} temporades anteriors.', 'Imatge del {0}'], rec: 'Destacat', com: 'Com es decideix' },
     es: { pl: '▶ Reproduce la semana', at: '⏸ Para', torna: '↻ Vuelve a verla', km2: 'km² nevados', terr: 'del terreno por encima de 1.000 m', des: 'km² desde el {0}',
@@ -23,7 +23,7 @@
           setmana: 'Semana del {0} al {1}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', peu1: 'Mapa de nieve de la última imagen despejada de Sentinel-2: esta semana el satélite no ha visto el suelo lo bastante despejado para hacer uno nuevo.', peuEst: 'Mapa de la última imagen que ve todo el Pirineo catalán, del {0}.',
           imgE: ['Sentinel-2 · {0}', 'en el este, {1}'], km2E: 'km² nevados en el este', totE: 'km² en todo el Pirineo, el {0}',
           peuE: 'Cada zona sale con su última imagen: el este, con la del {1}; el resto, con la del {0}. Las cifras son de días distintos y no se suman.',
-          peuEm: 'Desde el {1}, el este sale con la imagen de ese día; el resto, con la del {0}. Las cifras son de días distintos y no se suman.', mapa: 'Mapa de la nieve en el Pirineo catalán', carr: 'Cargando…',
+          peuEm: 'Desde el {1}, el este sale con la imagen de ese día; el resto, con la del {0}. Las cifras son de días distintos y no se suman.', peuNuv: 'Donde las nubes tapaban el este se ve la imagen del {0}.', mapa: 'Mapa de la nieve en el Pirineo catalán', carr: 'Cargando…',
           et: { zones: 'Terreno nevado por zonas', cota: 'Cota de nieve', gruix: 'Espesor medido', gruix_cims: 'Espesor estimado en las cimas', habitual: 'Respecto a lo habitual', cims: 'Nieve en las cimas', aigua: 'Agua en la nieve' },
           z: ['Zona', 'Terreno nevado', 'De lo habitual', 'Comparada con solo {0} temporadas anteriores.', 'Imagen del {0}'], rec: 'Destacado', com: 'Cómo se decide' },
     en: { pl: '▶ Play the week', at: '⏸ Pause', torna: '↻ Watch again', km2: 'km² of snow', terr: 'of the ground above 1,000 m', des: 'km² since {0}',
@@ -32,7 +32,7 @@
           setmana: 'Week of {0}–{1}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The weekly report could not be loaded.', cap: 'There are no weekly reports yet.', peu1: 'Snow map from the last clear Sentinel-2 image: this week the satellite did not see the ground clearly enough to make a new one.', peuEst: 'Map from the latest image of the whole Catalan Pyrenees, taken on {0}.',
           imgE: ['Sentinel-2 · {0}', 'east, {1}'], km2E: 'km² of snow in the east', totE: 'km² across the Pyrenees, {0}',
           peuE: 'Each zone is shown with its latest image: the east, from {1}; the rest, from {0}. The figures are from different days and are not added together.',
-          peuEm: 'From {1}, the east is shown with that day\'s image; the rest, with the one from {0}. The figures are from different days and are not added together.', mapa: 'Snow map of the Catalan Pyrenees', carr: 'Loading…',
+          peuEm: 'From {1}, the east is shown with that day\'s image; the rest, with the one from {0}. The figures are from different days and are not added together.', peuNuv: 'Where clouds hid the east, the image from {0} is shown.', mapa: 'Snow map of the Catalan Pyrenees', carr: 'Loading…',
           et: { zones: 'Snow-covered ground by zone', cota: 'Snow line', gruix: 'Measured depth', gruix_cims: 'Estimated depth on the peaks', habitual: 'Compared with normal', cims: 'Snow on the peaks', aigua: 'Water in the snow' },
           z: ['Zone', 'Snow-covered ground', 'Of normal', 'Compared with only {0} earlier seasons.', 'Image from {0}'], rec: 'Highlight', com: 'How it is decided' }
   };
@@ -66,10 +66,14 @@
   // Un sol mapa (també a les stories), o la setmana dia a dia: abans de la seva imatge, l'est encara s'hi veu amb la d'abans
   function peuCompost(x, mou) { return del11((mou ? L.peuEm : L.peuE).replace('{0}', dm(x.imatge)).replace('{1}', dm(x.est.data))); }
   // La frase del peu: si l'est té una imatge més nova, no es diu que «aquesta setmana el satèl·lit no ha vist el terra»
-  function peuFilm(x, mou, compost) {
-    if (compost) { return peuCompost(x, mou); }
+  // Un tros de l'est tapat pels núvols hi surt amb la imatge d'abans (guarda_est, scripts/timelapse_ara.py): si es nota, es diu
+  function peuFilm(x, mou, compost, sol) {
+    if (compost) {
+      var tapat = Object.keys(x.est.zones || {}).some(function (z) { return x.est.zones[z].pct_sense_dades > 5; });
+      return peuCompost(x, mou) + (tapat ? ' ' + del11(L.peuNuv.replace('{0}', dm(x.imatge))) : '');
+    }
     var n = notaDe(x);
-    if (!n) { return mou ? L.peu : L.peu1; }
+    if (!n) { return mou ? L.peu : sol ? del11(L.peuEst.replace('{0}', dm(x.imatge))) : L.peu1; }
     return del11(mou ? L.peu : L.peuEst.replace('{0}', dm(x.imatge))) + ' ' + n.frase;
   }
 
@@ -84,7 +88,11 @@
     if ($('cr-st-obre')) { $('cr-st-obre').hidden = true; }
     filmBuit();
   }
-  function filmBuit() { var fg = $('cr-film'); fg.className = 'cr-film espera'; fg.innerHTML = '<div class="cr-film-marc"></div><div class="cr-film-reserva"></div>'; }
+  function filmBuit() {
+    var fg = $('cr-film'), relleu = fg.querySelector('.cr-film-fons');      // el relleu és el mateix cada setmana: ni es treu ni es torna a baixar
+    fg.className = 'cr-film espera'; fg.innerHTML = '<div class="cr-film-marc"></div><div class="cr-film-reserva"></div>';
+    if (relleu) { fg.firstChild.appendChild(relleu); }
+  }
   // Mentre no arriben les dades, el botó de les stories ja es veu: un toc es recorda i s'obren quan hi són (com a màxim, 15 s després)
   var volStories = 0;
   if ($('cr-st-obre')) { $('cr-st-obre').onclick = function () { volStories = Date.now(); this.setAttribute('aria-busy', 'true'); }; }
@@ -138,7 +146,8 @@
     var tp = c.tipus || [];
     return (c.paragrafs[LANG] || c.paragrafs.ca).map(function (p, i) {
       var et = L.et[tp[i]];
-      return tp[i] === 'zones' && taulaZones(c.xifres || {}) || '<p>' + (et ? '<b class="cr-et">' + esc(et) + '<span>.</span></b> ' : '') + esc(p) + '</p>';
+      // Cada paràgraf, dins la seva capsa: al mòbil es plega sol (comu.js) i el nom de cada tema queda a la vista
+      return tp[i] === 'zones' && taulaZones(c.xifres || {}) || '<div><p>' + (et ? '<b class="cr-et">' + esc(et) + '<span>.</span></b> ' : '') + esc(p) + '</p></div>';
     }).join('');
   }
   function taulaZones(x) {
@@ -160,7 +169,7 @@
   // No s'ha pogut baixar: fora l'esquelet del mapa i un avís amb «Torna-ho a provar»
   function errada(dia, desplaca) {
     torn++;      // el que encara ha d'arribar (el mapa, els rècords) ja no es pinta
-    $('cr-grafic').hidden = true; GRAF = null; $('cr-film').hidden = true; $('cr-rec-lloc').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true; $('cr-correccio').hidden = true;
+    $('cr-grafic').hidden = true; GRAF = null; ACT = null; $('cr-film').hidden = true; $('cr-rec-lloc').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true; $('cr-correccio').hidden = true;
     if ($('cr-st-obre')) { $('cr-st-obre').hidden = true; }
     var cos = $('cr-cos'); cos.textContent = '';
     if (window.avisError) { window.avisError(cos, L.error); } else { cos.textContent = L.error; }
@@ -295,7 +304,7 @@
           '<ol class="cr-film-eix" aria-hidden="true">' + dies.map(function (e, j) {
             return '<li style="--j:' + j + '" class="' + (e.nova ? 'nova' : '') + '">' + esc(diaSet(e.d)) + '</li>';
           }).join('') + '</ol></div></div>' : '') +
-        '<figcaption class="peu">' + esc(peuFilm(x, mou || !abans, compost)) + '</figcaption>';
+        '<figcaption class="peu">' + esc(peuFilm(x, mou, compost, !abans)) + '</figcaption>';
       // Les imatges que ja es veuen es queden (les de la pàgina, o el relleu de la crònica anterior): ni es tornen a baixar ni parpellegen
       if (fonsVell) { fig.querySelector('.cr-film-fons').replaceWith(fonsVell); }
       var ultim = dies[dies.length - 1].f.f, queda = capaVella && capaVella.getAttribute('src') === ultim;
@@ -336,7 +345,7 @@
     if (!e || !e.f) { return; }
     FILM.i = i;
     var ll = $('cf-ll');
-    if (ll) { ll.value = i; ll.setAttribute('aria-valuetext', diaSet(e.d) + ' ' + data(e.d) + (e.f.v == null ? '' : ', ' + dur(nf(e.f.v) + ' km²'))); ll.style.setProperty('--p', (FILM.dies.length > 1 ? i / (FILM.dies.length - 1) * 100 : 100) + '%'); }
+    if (ll) { ll.value = i; ll.setAttribute('aria-valuetext', diaSet(e.d) + ' ' + data(e.d) + (e.f.v == null ? '' : ', ' + nf(e.f.v) + '\u00a0' + (FILM.delEst ? L.km2E : L.km2))); ll.style.setProperty('--p', (FILM.dies.length > 1 ? i / (FILM.dies.length - 1) * 100 : 100) + '%'); }
     Array.prototype.forEach.call(document.querySelectorAll('.cr-film-eix li'), function (li, j) { li.classList.toggle('actiu', j === i); });
     $('cf-dia').innerHTML = esc(diaSet(e.d) + ' ' + data(e.d)) + (e.nova || (FILM.est && e.d >= FILM.est) ? '' : ' <small>· ' + esc(L.nova) + '</small>');
     $('cf-dia').classList.toggle('vell', !e.nova);
@@ -352,7 +361,8 @@
       nova.src = src;
       if (nova.complete && nova.naturalWidth) { nova.onload = null; posa(); }
     }
-    if (!FILM.delEst) { $('cf-km-t').textContent = L.km2 + (e.f.est ? ' · ' + data(e.f.base) : ''); }      // al mapa compost, la xifra continua sent la de tot el Pirineu
+    // La xifra, amb el seu dia quan n'hi ha de dues dates: la de l'est, el del mapa que es veu; si és la de tot el Pirineu, el de la seva imatge
+    $('cf-km-t').textContent = FILM.delEst ? L.km2E + ' · ' + data(e.f.d) : L.km2 + (e.f.est ? ' · ' + data(e.f.base) : '');
     compta(e.f.v, directe || quiet);
   }
   function compta(km, directe) {
@@ -554,7 +564,7 @@
         var files = function (zs, d) { return !zs.length ? '' : dia(d) + zs.map(function (z) { return '<span>' + esc(z.n) + '</span><i><b style="width:' + Math.min(100, z.p).toFixed(1) + '%"></b></i><em>' + esc(pctTxt(z.p)) + '\u00a0%</em>'; }).join(''); };
         vis = '<div class="cr-st-zb">' + (nE ? files(grup(true), x.est.data) : '') + files(grup(false), x.imatge) + '</div>';
       } else if (t === 'habitual' && x.habitual && x.habitual.pct != null) {
-        var h = x.habitual.pct, dH = nE ? curt(x.imatge) : '';
+        var h = x.habitual.pct, dH = nE || (x.habitual.dia && x.habitual.dia !== x.imatge) ? curt(x.habitual.dia || x.imatge) : '';
         var pT = window.posicioText && x.habitual.lloc ? window.posicioText({ lloc: x.habitual.lloc, de: x.habitual.de }) : null, hT = esc(String(h)) + '\u00a0%';
         vis = (pT ? '<div class="cr-st-gran">' + esc(pT.curt) + '</div><div class="cr-st-sub">' + esc(pT.que) + '</div><div class="cr-st-sub">' + hT + ' ' + esc(ST.hab + dH) + '</div>'
           : '<div class="cr-st-gran">' + hT + '</div><div class="cr-st-sub">' + esc(ST.hab + dH) + '</div>') +
@@ -583,17 +593,20 @@
     return v;
   }
   // «obrint»: amb la xarxa lenta, un segon toc n'obria dues, i la de sota no es podia tancar. El mapa s'espera quatre segons; després, sense
-  var obrint = false;
+  // («obrint» és la data de la crònica). Si mentrestant s'ha triat una altra setmana, les d'aquesta ja no s'obren
+  var obrint = null;
   function obreStories(c, nou) {
-    if (obrint) { return; }
-    obrint = true;
+    if (obrint === c.data || c.data !== demanada) { return; }
+    obrint = c.data;
     if (STO) { tancaStories(true); }
     var bo = $('cr-st-obre');
     if (bo) { bo.setAttribute('aria-busy', 'true'); }
     estilStories();
     Promise.race([frameDe(c.xifres || {}), new Promise(function (ok) { setTimeout(ok, 4000, null); })]).then(function (fr) {
-      obrint = false;
+      if (obrint !== c.data) { return; }
+      obrint = null;
       if (bo) { bo.removeAttribute('aria-busy'); }
+      if (c.data !== demanada) { return; }
       var sl = histories(c, fr), el = document.createElement('div');
       el.className = 'cr-st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('translate', 'no');
       el.setAttribute('aria-label', txt(c.titol));
@@ -662,7 +675,19 @@
           Array.prototype.forEach.call(t.querySelectorAll('.plega-boto[aria-expanded="false"]'), function (q) { q.click(); });
           t.tabIndex = -1; t.focus({ preventScroll: true }); t.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }); }
-        else { var ant = h.ant, hi = STO.hist; tancaStories(true); obre(ant, false, function (c2) { if (hi) { try { history.replaceState({ crst: 1 }, '', location.href); } catch (er) {} } obreStories(c2, false); }); }
+        else {
+          // «Enrere» mentre la setmana anterior encara arriba: l'entrada de les stories ja s'ha gastat, i en tancar-les se sortiria de la pàgina
+          var ant = h.ant, hi = STO.hist, enrere = false, bo = $('cr-st-obre'), pop = function () { enrere = true; if (bo) { bo.removeAttribute('aria-busy'); } };
+          tancaStories(true);
+          window.addEventListener('popstate', pop);
+          if (bo) { bo.setAttribute('aria-busy', 'true'); }
+          obre(ant, false, function (c2) {
+            window.removeEventListener('popstate', pop);
+            if (enrere) { return; }
+            if (hi) { try { history.replaceState({ crst: 1 }, '', location.href); } catch (er) {} }
+            obreStories(c2, false);
+          });
+        }
       });
     });
   }
@@ -705,6 +730,7 @@
     var x0, y0, t0, llarg, prem = null;
     el.addEventListener('pointerdown', function (e) {
       if (e.target.closest('button')) { return; }
+      clearTimeout(prem);      // un segon dit: el temps del primer ja no l'ha d'aturar
       x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); llarg = false;
       prem = setTimeout(function () { llarg = true; el.classList.add('pausa'); }, 220);
     });
@@ -754,6 +780,7 @@
   })();
   function grafic(c) {
     var s = c.serie || [];
+    GRAF = null;      // el d'una altra setmana, que encara esperava Chart.js
     $('cr-grafic').hidden = s.length < 2;
     if (s.length < 2) { return; }
     if (!window.Chart) { GRAF = c; return; }
@@ -804,6 +831,13 @@
       // Sense #, l'última (enrere després d'obrir-ne una de passada). Si ja és la que es veu, no es torna a demanar
       var d = location.hash.slice(1) || ix[0].data;
       if (d !== demanada && ix.some(function (e) { return e.data === d; })) { obre(d, !!location.hash); }
+    });
+    // Els últims avisos porten a la crònica de la seva setmana: com l'arxiu, sense tornar a carregar la pàgina. Si és la que ja es veu,
+    // l'adreça pot no canviar i no hi hauria «hashchange»
+    $('av-darrers').addEventListener('click', function (ev) {
+      var a = ev.target.closest('a'), d = a && a.host === location.host && a.pathname === location.pathname && a.hash.slice(1);
+      if (!d || ev.ctrlKey || ev.metaKey || ev.shiftKey || !ix.some(function (e) { return e.data === d; })) { return; }
+      ev.preventDefault(); obre(d, true);
     });
     var h = location.hash.slice(1);
     obre(ix.some(function (e) { return e.data === h; }) ? h : ix[0].data, false);

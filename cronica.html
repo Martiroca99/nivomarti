@@ -53,13 +53,14 @@
     .cr-zones td i { flex: 1; height: 9px; border-radius: 5px; background: rgba(127, 127, 127, .16); overflow: hidden; } .cr-zones td i b { display: block; height: 100%; border-radius: 5px; background: var(--neu); }
     .cr-zones .cr-z-dia th { padding-top: 10px; font-size: .82rem; font-weight: 700; color: var(--suau); }
     @media (max-width: 350px) { .cr-zones td i { display: none; } } /* no hi queda lloc: la barra feia 1 px */
+    @media (max-width: 319px) { .cr-zones { font-size: .84rem; } .cr-zones thead th { font-size: .7rem; } .cr-zones th { padding-right: 4px; } .cr-zones :is(td, th):nth-child(3) { padding-left: 4px; } .cr-zones td div span { min-width: 0; } }
     .cr-cos .cr-z-nota { margin: -.6rem 0 1rem; font-size: .82rem; color: var(--suau); }
     @media (min-width: 901px) { .cr-cos p:has(> .cr-et) { position: relative; padding-left: 11rem; } .cr-et { position: absolute; left: 0; top: 0; width: 9.8rem; text-align: left; line-height: 1.45; } .cr-et span { display: none; } .cr-cos p:has(> .cr-et) { min-height: 2.9em; } }
     .cr-e { font-style: normal; } .cr-e::before { content: ' · '; } /* mapa amb dues dates: al mòbil, una a cada línia (no tapa les zones de l'est) */
     @media (max-width: 600px), (pointer: coarse) and (max-height: 500px) { .cr-e { display: block; } .cr-e::before { content: none; } .cr-film-font:has(.cr-e) { border-radius: 10px; } }
     @media (pointer: coarse) { .cr-film-pista input[type=range] { display: block; height: 34px; margin: -4px 0 -10px; position: relative; } }
     #cr-titol:focus, #cr-cos:focus { outline: none; } /* hi va el focus en canviar de setmana: no són cap control */
-    #avisos details.plec[open] > :is(ul, ol) { padding-left: 30px; }
+    :is(#av-com-neva, #av-ntfy)[open] > :is(ul, ol) { padding-left: 30px; } /* els punts i els números, a la dreta de la ratlla del plec */
     @media print { .cr-film-control { display: none; } :is(.cr-zones td i, .cr-zones td i b, .cr-film-marc > span, .cr-film-ll i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } #nevades:has(#nv-cos > .carregant) { display: none; } }
     #cr-correccio { margin: 1rem 0 0; font-size: .86rem; line-height: 1.5; color: var(--suau); }
     #cr-arxiu .cr-arxiu-data { white-space: nowrap; } @media (min-width: 601px) { #cr-arxiu .cr-arxiu-data { min-width: 13rem; } }
@@ -623,7 +624,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
     <div id="cr-correccio" translate="no" hidden></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>La superfície nevada aquesta temporada (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
-      <p class="peu">Cada punt és una imatge Sentinel-2 amb el 90 % del territori o més sense núvols. El punt ressaltat és la imatge d'aquesta crònica.</p><p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+      <p class="peu">Cada punt és una imatge Sentinel-2 amb el 90 % del territori o més sense núvols. El punt ressaltat és l'última imatge de tot el Pirineu que fa servir aquesta crònica.</p><p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
     <div class="cr-nav">
       <button type="button" class="m-comparteix" id="cr-ant" hidden>← Setmana anterior</button>
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Setmana següent →</button>

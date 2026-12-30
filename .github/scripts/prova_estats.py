@@ -620,7 +620,7 @@ def cronica_xarxa(br, B, ok):
     v = [p.evaluate(veu, i) for i in (2, 3)]
     ok('23' in v[0] and '24' in v[1], 'crònica: dues imatges seguides de l\'est, cadascuna des del seu dia', v)
     p.wait_for_timeout(600)
-    ok(re.sub(r'\s', '', p.inner_text('.cr-film-xifres')).startswith('77km²nevatsal\'est−13km²desdel23'), 'crònica: el canvi és des de la imatge anterior de l\'est', p.inner_text('.cr-film-xifres'))
+    ok(re.sub(r'\s', '', p.inner_text('.cr-film-xifres')).startswith('77km²nevatsal\'est·24dedes.−13km²desdel23'), 'crònica: el canvi és des de la imatge anterior de l\'est', p.inner_text('.cr-film-xifres'))
     ok(not errors, 'crònica amb dues imatges de l\'est: sense errors', errors)
     p.close()
     p, errors = pagina('#2026-12-28', rutes=rutes + [('**/*?2026-12-2*', lambda r: r.fulfill(status=404, body=''))])
@@ -635,9 +635,76 @@ def cronica_xarxa(br, B, ok):
     p.wait_for_selector('#cr-cos button')
     ok(p.evaluate("['cr-film', 'cr-grafic', 'cr-titol'].every(i => document.getElementById(i).hidden) && location.hash") == '#2026-12-21', 'crònica que no es pot baixar: res de la d\'abans, i l\'adreça és la seva')
     falla.clear()
-    p.click('#cr-cos button')
-    p.wait_for_function("document.getElementById('cr-data').textContent.includes('14 al 21')")
+    p.click('#cr-cos button')      # torna a carregar la pàgina
+    p.wait_for_function("(document.getElementById('cr-data') || {textContent: ''}).textContent.includes('14 al 21')")
     ok(not errors, 'crònica que no es pot baixar: «Torna-ho a provar» porta la mateixa', errors)
+    p.close()
+
+    # Les stories d'una setmana no s'obren sobre una altra, ni quan ja s'ha tornat enrere (revisió del 30-12-2026)
+    esperen = []
+    p, errors = pagina(rutes=[('**/timelapse/imatges.json*', lambda r: esperen.append(r))])
+    p.wait_for_selector('#cr-cos p')
+    p.tap('#cr-st-obre')
+    p.evaluate("document.getElementById('cr-ant').click()")
+    p.wait_for_function("document.getElementById('cr-data').textContent.includes('14 al 21')")
+    for r in esperen:
+        r.continue_()
+    p.wait_for_timeout(500)
+    ok(p.locator('.cr-st').count() == 0, 'stories: si mentrestant s\'ha triat una altra setmana, no s\'obren les de la d\'abans')
+    ok(not errors, 'stories d\'una altra setmana: sense errors', errors)
+    p.close()
+    esperen = []
+    p, errors = pagina(rutes=[('**/dades/croniques/2026-12-21.json*', lambda r: esperen.append(r))])
+    p.wait_for_selector('#cr-cos p')
+    p.wait_for_function("!document.getElementById('cr-st-obre').hidden && document.querySelector('.cr-film-xifres')")
+    p.tap('#cr-st-obre')
+    p.wait_for_selector('.cr-st')
+    for _ in range(12):
+        p.keyboard.press('ArrowRight') if not p.locator('[data-acc="ant"]').count() else None
+    p.tap('[data-acc="ant"]')
+    p.wait_for_function("!document.querySelector('.cr-st')")
+    p.evaluate('history.back()')
+    p.wait_for_timeout(300)
+    for r in esperen:
+        r.continue_()
+    p.wait_for_function("document.getElementById('cr-data').textContent.includes('14 al 21')")
+    p.wait_for_timeout(500)
+    ok(p.locator('.cr-st').count() == 0 and 'cronica.html' in p.url, 'stories: «enrere» mentre arriba la setmana anterior les deixa tancades', p.url)
+    ok(not errors, 'stories i «enrere»: sense errors', errors)
+    p.close()
+
+    # Un avís de la crònica que ja es veu també hi porta; i al mòbil es veu el nom de tots els apartats
+    av = llegeix('dades/avisos.json')
+    av['darrers'] = [{'tipus': 'cronica', 'data': d + 'T07:00Z', 'click': {'ca': B + 'cronica.html'}, 'titol': {'ca': 'Prova'}} for d in ('2026-12-28', '2026-12-21')]
+    p, errors = pagina('#2026-12-21', rutes=[('**/dades/avisos.json*', lambda r: r.fulfill(json=av))])
+    p.wait_for_selector('#av-darrers a >> nth=1')
+    p.wait_for_selector('#cr-cos .plega-boto')
+    ok(p.evaluate("[...document.querySelectorAll('#cr-cos .cr-et')].length > 3 && [...document.querySelectorAll('#cr-cos .cr-et')].every(e => e.checkVisibility())"), 'crònica al mòbil: el nom de cada apartat es veu, amb el text plegat')
+    v = []
+    for i, dia in ((1, '14 al 21'), (0, '21 al 28'), (0, '21 al 28')):
+        p.evaluate('window.scrollTo(0, document.body.scrollHeight)')
+        p.locator('#av-darrers a').nth(i).evaluate('e => e.click()')
+        p.wait_for_function("document.activeElement.id === 'cr-titol' && document.getElementById('cr-data').textContent.includes('%s')" % dia)
+        p.wait_for_function("Math.abs(document.getElementById('cronica').getBoundingClientRect().top) < 200")
+        v.append(dia)
+        p.evaluate('document.activeElement.blur()')
+    ok(len(v) == 3 and not errors, 'avisos: porten a la seva crònica, encara que sigui la que ja es veu', errors)
+    p.close()
+
+    # Chart.js que arriba tard no torna a pintar la corba d'una altra setmana
+    esperen = []
+    p, errors = pagina(rutes=[('**/chart.umd*', lambda r: esperen.append(r))])
+    p.wait_for_selector('#cr-film figcaption')
+    p.locator('#cr-grafic').scroll_into_view_if_needed()
+    p.wait_for_timeout(300)
+    p.evaluate("document.querySelector('#cr-arxiu a[data-dia=\"2026-11-09\"]').click()")
+    p.wait_for_function("location.hash === '#2026-11-09'")
+    ok(len(esperen) == 1, 'crònica: el gràfic espera Chart.js', len(esperen))
+    for r in esperen:
+        r.continue_()
+    p.wait_for_function('!!window.Chart')
+    p.wait_for_timeout(500)
+    ok(p.evaluate("document.getElementById('cr-grafic').hidden") and not errors, 'crònica amb una sola imatge: el gràfic d\'una altra setmana no hi surt', errors)
     ctx.close()
 
 

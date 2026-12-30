@@ -225,6 +225,24 @@ mira('passades ennuvolades: quatre es resumeixen amb la millor', '4 passades mé
 mira('passades ennuvolades: dues es diuen una per una', 'el 17 de desembre (2 % visible) i el 20 de desembre (28 % visible)' in net(passos(DL, d2026_12_17=2, d2026_12_20=28)), True)
 mira('ha nevat després de la imatge: es diu', 'Després del 15 de desembre ha nevat' in net(abans), True)
 mira('no ha nevat després de la imatge: no es diu', 'ha nevat' in net(C.cronica(D, dt.date(2026, 12, 14), True)), False)
+avui = {q: C.gruix_estacions.compara(dt.date(2026, 12, 15), dt.date(2026, 12, 27))[q] for q in ('cm0', 'cm')}
+compara, C.gruix_estacions.compara = C.gruix_estacions.compara, lambda i, f, a=False: dict(lectures(0, 0, 0, 0, 0, 0), cm0=66, cm=22) if i.isoformat() == '2026-12-15' else compara(i, f, a)
+mira('ha nevat després de la imatge, però ja s\'ha fos més neu que la que va caure: no es diu', ['ha nevat, i ara' in net(C.cronica(D, DL, True)), avui['cm'] >= avui['cm0']], [False, True])
+C.gruix_estacions.compara = compara
+# Una imatge més nova mig tapada mou el dia de l'habitual, però el % de cada zona va al costat de la xifra de la imatge del text
+E = copy.copy(D)
+E.serie_tota = [d for d in D.serie_tota if d['data'] <= '2026-12-15']
+bona = C.cronica(E, DL, True)
+E.serie_tota, E.passades = E.serie_tota + [dict(imatge('2026-12-26', 2), visible=65)], dict(D.passades, **{'2026-12-26': 65})
+mig = C.cronica(E, DL, True)
+mira('imatge nova mig tapada: el % de l\'habitual de cada zona és del dia de la imatge', [mig['xifres']['imatge'], mig['xifres']['zones']], [bona['xifres']['imatge'], bona['xifres']['zones']])
+mira('imatge nova mig tapada: la prova en mou el dia', [x['xifres']['habitual']['dia'] for x in (bona, mig)], ['2026-12-15', '2026-12-26'])
+# L'est té imatge nova, però encara no els seus cims: els de l'altra imatge porten la data
+E = amb(est(2, TER, CADI))
+c = C.cronica(E, DL, True)
+for l in C.IDI:
+    mira('cims d\'una altra imatge que la del titular, %s: en diu el dia' % l, C.data_txt('2026-12-15', l) in c['paragrafs'][l][c['tipus'].index('cims')], True)
+    mira('cims de la mateixa imatge, %s: no cal' % l, C.data_txt('2026-12-15', l) in bona['paragrafs'][l][bona['tipus'].index('cims')], False)
 c = C.cronica(D, dt.date(2026, 12, 21), True)
 mira('titular amb una imatge de fa sis dies: diu fins a quin dia', c['titol']['ca'], 'La neu recula fins al 15 de desembre: −234 km²')
 mira('el canvi de superfície es diu amb paraules, sense el signe', 'ha minvat 234 km²' in net(c) and 'ha variat' not in net(c), True)
