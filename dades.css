@@ -292,6 +292,13 @@ html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
 }
 @media (min-width: 701px) { .cap-grafic:has(> #h-xips) > #h-xips { order: 5; flex: 1 0 100%; } }
 @media (min-width: 701px) and (max-width: 860px) { .tria-clima #c-zona { max-width: 200px; } }
+/* Entre el mòbil i l'ordinador (tauletes, mòbil de costat) les dues taules eren més amples que la pàgina i l'última columna quedava tallada sense cap avís */
+@media (min-width: 701px) and (max-width: 1060px) {
+  :is(#f-taula, #r-taula) :is(th, td) { padding-inline: 6px; }
+  :is(#f-taula th, #f-taula td:first-child, #r-taula th) { white-space: normal; } :is(#f-taula, #r-taula) th { vertical-align: bottom; }
+}
+@media (min-width: 701px) and (max-width: 760px) { #r-taula :is(th, td) { padding-inline: 4px; } }   /* amb la lletra d'alguns sistemes, més ampla, encara en sobraven 17 px */
+#f-temp:empty { display: none; }
 @media (min-width: 701px) and (max-width: 920px) {
   #context .estat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #h-records { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -343,6 +350,7 @@ html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
 .mf-llista > details.mf[open] > :last-child { margin-bottom: 16px; }
 /* Pantalles de 320-345 px: «29 km²/dia» es partia en «29 km²/di» i «a» */
 @media (max-width: 345px) { #f-taula.taula-targetes td[data-et] { font-size: .78rem; } #f-taula.taula-targetes tr { column-gap: 6px; } }
+@media (max-width: 345px) { .semafor { column-gap: 4px; } .semafor li { padding-left: 15px; } .semafor .sem-des { font-size: .73rem; } }
 /* Accés a la zona Pro: petit, a la dreta de la fila de modes, i només a l'ordinador */
 .lab-pro { display: none; }
 @media (min-width: 961px) {
