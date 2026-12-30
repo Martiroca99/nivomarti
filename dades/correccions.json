@@ -3,6 +3,35 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2026-12-31",
+   "tipus": "metode",
+   "titol": {
+    "ca": "Gruix de neu de cada lloc, a la pàgina A la muntanya",
+    "es": "Espesor de nieve de cada lugar, en la página En la montaña",
+    "en": "Snow depth for each place, on the In the mountains page"
+   },
+   "abans": {
+    "ca": "L'estació de més de 1.200 m més propera, comptant distància i altitud, encara que el vent se n'emportés la neu. El 30 de desembre al vespre, a Espot Esquí: 0 cm (estació d'Espot).",
+    "es": "La estación de más de 1.200 m más cercana, contando distancia y altitud, aunque el viento se llevara la nieve. El 30 de diciembre por la noche, en Espot Esquí: 0 cm (estación de Espot).",
+    "en": "The nearest station above 1,200 m, counting distance and altitude, even if the wind blew its snow away. On the evening of 30 December, at Espot Esquí: 0 cm (Espot station)."
+   },
+   "ara": {
+    "ca": "L'estació més propera de 1.900 m o més, també d'Andorra, sense les que són en una carena on el vent s'emporta la neu. A Espot Esquí, a la mateixa hora: 38 cm (estació de la Bonaigua).",
+    "es": "La estación más cercana de 1.900 m o más, también de Andorra, sin las que están en una cresta donde el viento se lleva la nieve. En Espot Esquí, a la misma hora: 38 cm (estación de la Bonaigua).",
+    "en": "The nearest station at 1,900 m or above, including those in Andorra, leaving out the ones on ridges where the wind blows the snow away. At Espot Esquí, at the same time: 38 cm (Bonaigua station)."
+   },
+   "motiu": {
+    "ca": "La pàgina pròpia de cada lloc ja ho feia així, i un mateix lloc podia donar dos gruixos diferents.",
+    "es": "La página propia de cada lugar ya lo hacía así, y un mismo lugar podía dar dos espesores distintos.",
+    "en": "Each place's own page already did it this way, so the same place could show two different depths."
+   },
+   "abast": {
+    "ca": "El 30 de desembre, el gruix de 22 dels 79 llocs d'A la muntanya. No canvien les pàgines dels llocs, les lectures de les estacions ni el mapa de gruix.",
+    "es": "El 30 de diciembre, el espesor de 22 de los 79 lugares de En la montaña. No cambian las páginas de los lugares, las lecturas de las estaciones ni el mapa de espesor.",
+    "en": "On 30 December, the depth for 22 of the 79 places on In the mountains. The pages for each place, the station readings and the depth map do not change."
+   }
+  },
+  {
    "data": "2026-12-30",
    "tipus": "error",
    "titol": {
