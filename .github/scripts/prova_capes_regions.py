@@ -8,7 +8,13 @@ desplaçats fins a 1 km, i els mòbils que ja tenien la neu de l'Aragó i de Fra
 perquè la imatge nova tenia la mateixa adreça. Es comprova, a cada regió:
   - que el mapa, els fotogrames, la comparació amb l'habitual i les zones tenen els mateixos límits;
   - que cap imatge no té neu ni núvol fora de les zones, i que les zones arriben a totes les vores de la imatge;
+  - que les classes de cada dia (timelapse/dies), d'on surten els mapes setmanals, són a la mateixa graella que ells (el 30-12-2026, les
+    de l'Aragó eren d'abans del canvi de límits: les setmanes del 20 i del 27 tenien la neu fins a 600 m fora de lloc i 591 km² en lloc de 610);
   - que «On falta la neu» i el calendari de cada punt surten dels mapes setmanals d'ara;
+  - que els km² dels mapes setmanals només compten el terreny que s'analitza (fins al 30-12-2026, de Luchon a Navarra sumaven neu de sota
+    de 1.000 m: 3.894 km² el 26-2-2023, més que tot el terreny analitzat);
+  - que «On falta la neu» no compta com a vist el terreny que la imatge no veia (el 30-12-2026, 145 km² al Coserans, tapat al 81 %);
+  - que els mapes d'«Abans i ara» diuen l'amplada: sense, el mòbil baixa la imatge gran (Andorra, 880 kB en lloc de 230);
   - que «v», que va a l'adreça de les imatges, és l'empremta del que hi ha ara;
   - que el relleu amb què es calcula el gruix (dades/gruix/relleu_*.webp) porta les parròquies d'Andorra on són ara.
 """
@@ -87,6 +93,51 @@ def signatura_punt(regio, tl):
     return neu_punt.signatura(tl, completes, None if acabada else tots[-1], None if acabada else llegeix(regio, 'dades/actual.json').get('data'))
 
 
+def altituds(limits, mida):
+    """Altitud (m) de cada píxel d'una imatge en Web Mercator, amb les peces de 30 m de dades/relleu/; 0 on no n'hi ha cap."""
+    (s, w), (n, e) = limits
+    y = merc(n) - (merc(n) - merc(s)) * (np.arange(mida[1]) + .5) / mida[1]
+    lat, lon = np.degrees(2 * np.arctan(np.exp(y)) - np.pi / 2), w + (e - w) * (np.arange(mida[0]) + .5) / mida[0]
+    surt = np.zeros(mida[::-1], int)
+    for carpeta in ('', 'regions', 'oest'):
+        g = llegeix('dades/relleu', carpeta, 'index.json')
+        fila, col, peca = np.floor((g['nord'] - lat) / g['pas_lat']).astype(int), np.floor((lon - g['oest']) / g['pas_lon']).astype(int), g['peca']
+        for clau in g['peces']:
+            a, b = map(int, clau.split('_'))
+            fs, cs = np.flatnonzero(fila // peca == a), np.flatnonzero(col // peca == b)
+            if not len(fs) or not len(cs):
+                continue
+            with Image.open(os.path.join(ARREL, 'dades/relleu', carpeta, 'r_%s.webp' % clau)) as im:
+                p = np.asarray(im.convert('RGB')).astype(int)
+            fs, cs = fs[fila[fs] - a * peca < p.shape[0]], cs[col[cs] - b * peca < p.shape[1]]
+            z = p[np.ix_(fila[fs] - a * peca, col[cs] - b * peca)]
+            q = np.ix_(fs, cs)
+            surt[q] = np.where(surt[q] > 0, surt[q], z[..., 0] * 256 + z[..., 1])
+    return surt
+
+
+def prova_km2(regio, fz, act, tl, punt):
+    """Els km² dels mapes setmanals i de «On falta la neu», tornats a comptar sobre les imatges amb un altre relleu."""
+    import neu_punt
+    mal, mida, lim = [], tuple(tl['mida_hd']), tl['limits']
+    area = neu_punt.area_fila_km2(lim, mida)[:, None]
+    rang = (zones(fz, lim, mida) > 0) & (altituds(lim, mida) > llegeix(regio, 'dades/serie.json')['parametres']['cota_min'])
+
+    def classes(f):
+        return neu_punt.classes_png(os.path.join(ARREL, regio, f), mida)
+    setmanes = [f for fotos in tl['temporades'].values() for f in fotos if not f.get('ara')]
+    for f in (max(setmanes, key=lambda f: f['neu_ha']), max(setmanes, key=lambda f: f['d'])):     # la més nevada i l'última
+        km2 = float((area * (rang & (classes(f['hd']) == neu_punt.NEU))).sum())
+        if abs(f['neu_ha'] / 100 - km2) > max(5, 0.02 * km2):
+            mal.append('mapa setmanal del %s: diu %.0f km² i al terreny que s\'analitza n\'hi ha %.0f' % (f['d'], f['neu_ha'] / 100, km2))
+    an, dia = punt.get('anomalia'), 'dades/timelapse/dies/%s.png' % act['data']
+    if an and an['data'] == act['data'] and os.path.exists(os.path.join(ARREL, regio, dia)):
+        tapat = float((area * ((zones(fz, lim, mida) > 0) & (classes(dia) == neu_punt.NV))).sum())
+        if abs(an['km2']["Tota l'àrea"]['no_vist'] - tapat) > max(5, 0.02 * tapat):
+            mal.append('«On falta la neu»: diu que no es veuen %.0f km² i la imatge del %s no en veia %.0f' % (an['km2']["Tota l'àrea"]['no_vist'], an['data'], tapat))
+    return mal
+
+
 def prova(regio):
     mal = []
     fz, act, tl = llegeix(regio, 'dades/zones.geojson')['features'], llegeix(regio, 'dades/actual.json'), llegeix(regio, 'dades/timelapse/index.json')
@@ -100,6 +151,8 @@ def prova(regio):
     for nom, m in [('mapa', mapa)] + [(k, mapa[k]) for k in ('clara', 'anterior') if mapa.get(k)]:
         if m.get('v') != empremta(regio, m):
             mal.append("%s: «v» no és l'empremta de les seves imatges: els mòbils que ja les tenen no baixarien les noves" % nom)
+        if not m.get('px') and os.path.exists(os.path.join(ARREL, regio, m['fitxer'].replace('.jpg', '_m.jpg'))):
+            mal.append('%s: hi falta «px», i el mòbil baixaria la imatge gran' % nom)
 
     dins = {}
 
@@ -115,11 +168,15 @@ def prova(regio):
         fora = (pintat & ~dins[clau]).sum() / max(1, pintat.sum())
         if fora > FORA:
             mal.append('%s: el %.1f %% del que hi ha pintat és fora de les zones' % (nom, 100 * fora))
+    dies = os.path.join(ARREL, regio, 'dades/timelapse/dies')
+    for f in sorted(os.listdir(dies)) if os.path.isdir(dies) else []:
+        mira('classes del ' + f[:-4], 'dades/timelapse/dies/' + f, tl['limits'], tl['mida_hd'])
     mira('mapa de neu', mapa['capes']['neu'], mapa['limits'])
     for p in mapa['capes']['neu_parts']:
         mira(p['fitxer'], p['fitxer'], p['limits'])
     if punt['signatura'] != signatura_punt(regio, tl):
         mal.append('«On falta la neu» i el calendari de cada punt no estan fets amb els mapes setmanals que hi ha ara (scripts/neu_punt.py)')
+    mal += prova_km2(regio, fz, act, tl, punt)
     n = 0
     for fotos in tl['temporades'].values():
         for f in fotos:

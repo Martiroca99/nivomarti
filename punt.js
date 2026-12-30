@@ -261,7 +261,7 @@
   // i no pas la xifra d'una franja de més avall, que sovint és 0 % (la mateixa regla que muntanya.js i scripts/llocs.py)
   function pctFranja(actual, zona, alt, or4, tapat) {
     var z = actual && actual.zones && actual.zones[zona], p = z && z.perfil; if (!p || alt == null) { return null; }
-    var i = Math.max(0, Math.min(p.franges.length - 1, Math.floor((alt - 1000) / 100)));
+    var i = Math.max(0, Math.min(p.franges.length - 1, Math.floor((alt - parseInt(p.franges[0], 10)) / 100)));      // a Andorra comencen a 800 m
     var s = (or4 && p[or4]) || p.total;
     if (tapat) { return s[i]; }
     for (var k = i; k >= 0; k--) { if (s[k] != null) { return s[k]; } }
