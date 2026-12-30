@@ -624,7 +624,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
     <div id="cr-correccio" translate="no" hidden></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>La superfície nevada aquesta temporada (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
-      <p class="peu">Cada punt és una imatge Sentinel-2 amb el 90 % del territori o més sense núvols. El punt ressaltat és l'última imatge de tot el Pirineu que fa servir aquesta crònica.</p><p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+      <p class="peu">Cada punt és una imatge Sentinel-2 amb el 90 % del territori o més sense núvols. El punt ressaltat és l'última imatge de tot el Pirineu que fa servir aquesta crònica.</p><p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
     <div class="cr-nav">
       <button type="button" class="m-comparteix" id="cr-ant" hidden>← Setmana anterior</button>
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Setmana següent →</button>
@@ -635,7 +635,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <section id="nevades">
   <h2>Les nevades d'aquest hivern</h2>
-  <p>La xifra de cada nevada és quant ha crescut el gruix de neu, de mitjana, a les estacions de 2.000 m o més. El mapa n'estima la resta.</p>
+  <p>La xifra de cada nevada és quant ha crescut el gruix de neu, de mitjana, a les estacions de 2.000 m o més. El mapa n'estima la resta.</p>
   <div id="nv-cos" style="min-height:40rem"><p class="carregant">Carregant…</p></div>
   <p class="cr-mes" id="grans-nevades">Vols veure les nevades de cada temporada? Mira <a href="clima.html#grans-nevades">les grans nevades des del 2000</a>, a Clima i tendències.</p>
   </section>
@@ -672,11 +672,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </ol>
     <button type="button" class="m-comparteix av-boto" id="av-instal">Instal·la l'app</button>
   </div>
-  <p>De nit, de 22 a 7 h, no se n'envia cap. No avisem de previsions: per saber quan ve una nevada, mira la predicció oficial del Meteocat a <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada avís porta les xifres. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.</p>
+  <p>De nit, de 22 a 7 h, no se n'envia cap. No avisem de previsions: per saber quan ve una nevada, mira la predicció oficial del Meteocat a <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada avís porta les xifres. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.</p>
   <details class="plec plec-h3" id="av-com-neva"><summary>Com sabem que ha nevat al teu racó</summary>
   <ul class="av-tipus">
-    <li><b>Per les estacions del Meteocat:</b> el gruix mesurat ha pujat 10 cm o més en 24 hores, feia fred i una altra estació propera també ho ha notat. Un sensor sol no fa saltar mai cap avís. Després d'un avís no n'hi ha cap més en 48 hores, si no és que el gruix puja 30 cm més. Segons la zona, són d'uns 5 a uns 30 avisos per hivern.</li>
-    <li><b>Pel satèl·lit:</b> entre dues imatges seguides de Sentinel-2 amb almenys la meitat de la zona visible, la superfície nevada creix més del que sol variar sense que nevi (9 de cada 10 vegades varia menys), i el model Open-Meteo (hores ja passades, no previsió) confirma que hi ha nevat aquells dies (almenys 0,5 cm en algun dia a 2.000 m). Si les estacions ja n'han avisat, no hi torna. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></li>
+    <li><b>Per les estacions del Meteocat:</b> el gruix mesurat ha pujat 10 cm o més en 24 hores, feia fred i una altra estació propera també ho ha notat. Un sensor sol no fa saltar mai cap avís. Després d'un avís no n'hi ha cap més en 48 hores, si no és que el gruix puja 30 cm més. Segons la zona, són d'uns 5 a uns 30 avisos per hivern.</li>
+    <li><b>Pel satèl·lit:</b> entre dues imatges seguides de Sentinel-2 amb almenys la meitat de la zona visible, la superfície nevada creix més del que sol variar sense que nevi (9 de cada 10 vegades varia menys), i el model Open-Meteo (hores ja passades, no previsió) confirma que hi ha nevat aquells dies (almenys 0,5 cm en algun dia a 2.000 m). Si les estacions ja n'han avisat, no hi torna. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></li>
   </ul>
   </details>
   <details class="plec plec-h3" id="av-ntfy"><summary>Amb l'app ntfy</summary>
@@ -709,6 +709,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="grafics.js?v=18"></script>
 <script src="avisos-web.js?v=8" defer></script>
 <script src="cronica.js?v=69" defer></script>
-<script src="fitxa-nevada.js?v=8" defer></script>
+<script src="fitxa-nevada.js?v=9" defer></script>
 </body>
 </html>
