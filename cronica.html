@@ -40,10 +40,32 @@
     /* Al mòbil, amb la lletra del web (estreta i igual a tot arreu): amb la del sistema, segons el mòbil, també tapava l'Aran */
     @media (max-width: 600px) { .cr-film-dia { font-family: var(--lletra-t); } }
     @media (max-width: 374px) { .cr-film-dia { font-size: .74rem; padding: 3px 8px; white-space: nowrap; } .cr-film-dia small { font-size: .68rem; } }
+    .cr-zones { width: 100%; border-collapse: collapse; margin: .2rem 0 1rem; font-size: .95rem; font-variant-numeric: tabular-nums; }
+    .cr-zones caption { text-align: left; font-weight: 700; padding: 0 0 .3rem; }
+    .cr-zones th { text-align: left; font-weight: 400; padding: 5px 10px 5px 0; white-space: nowrap; }
+    .cr-zones td { padding: 5px 0; white-space: nowrap; text-align: right; } .cr-zones td:nth-child(2) { width: 100%; font-weight: 700; }
+    .cr-zones td div { display: flex; align-items: center; gap: 10px; } .cr-zones td div span { min-width: 3em; }
+    .cr-zones td:nth-child(3) { position: relative; } .cr-zones sup { position: absolute; right: 0; top: 4px; line-height: 1; }
+    .cr-zones :is(td, th):nth-child(3) { padding-left: 14px; padding-right: 8px; text-align: right; }
+    @media (max-width: 600px) { .cr-z-ll { display: none; } } .cr-data { text-wrap: balance; }
+    .cr-zones thead th { font-size: .8rem; line-height: 1.3; color: var(--suau); border-bottom: 1px solid var(--vora); white-space: normal; vertical-align: bottom; }
+    @media (min-width: 600px) { .cr-zones thead th { white-space: nowrap; } }
+    .cr-zones td i { flex: 1; height: 9px; border-radius: 5px; background: rgba(127, 127, 127, .16); overflow: hidden; } .cr-zones td i b { display: block; height: 100%; border-radius: 5px; background: var(--neu); }
+    .cr-zones .cr-z-dia th { padding-top: 10px; font-size: .82rem; font-weight: 700; color: var(--suau); }
+    @media (max-width: 350px) { .cr-zones td i { display: none; } } /* no hi queda lloc: la barra feia 1 px */
+    @media (max-width: 319px) { .cr-zones { font-size: .84rem; } .cr-zones thead th { font-size: .7rem; } .cr-zones th { padding-right: 4px; } .cr-zones :is(td, th):nth-child(3) { padding-left: 4px; } .cr-zones td div span { min-width: 0; } }
+    .cr-cos .cr-z-nota { margin: -.6rem 0 1rem; font-size: .82rem; color: var(--suau); }
+    @media (min-width: 901px) { .cr-cos p:has(> .cr-et) { position: relative; padding-left: 11rem; } .cr-et { position: absolute; left: 0; top: 0; width: 9.8rem; text-align: left; line-height: 1.45; } .cr-et span { display: none; } .cr-cos p:has(> .cr-et) { min-height: 2.9em; } }
+    .cr-e { font-style: normal; } .cr-e::before { content: ' · '; } /* mapa amb dues dates: al mòbil, una a cada línia (no tapa les zones de l'est) */
+    @media (max-width: 600px), (pointer: coarse) and (max-height: 500px) { .cr-e { display: block; } .cr-e::before { content: none; } .cr-film-font:has(.cr-e) { border-radius: 10px; } }
+    @media (pointer: coarse) { .cr-film-pista input[type=range] { display: block; height: 34px; margin: -4px 0 -10px; position: relative; } }
+    #cr-titol:focus, #cr-cos:focus { outline: none; } /* hi va el focus en canviar de setmana: no són cap control */
+    :is(#av-com-neva, #av-ntfy)[open] > :is(ul, ol) { padding-left: 30px; } /* els punts i els números, a la dreta de la ratlla del plec */
+    @media print { .cr-film-control { display: none; } :is(.cr-zones td i, .cr-zones td i b, .cr-film-marc > span, .cr-film-ll i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } #nevades:has(#nv-cos > .carregant) { display: none; } }
     #cr-correccio { margin: 1rem 0 0; font-size: .86rem; line-height: 1.5; color: var(--suau); }
     #cr-arxiu .cr-arxiu-data { white-space: nowrap; } @media (min-width: 601px) { #cr-arxiu .cr-arxiu-data { min-width: 13rem; } }
     #cr-arxiu a:is(.actiu, :hover) .cr-delta.puja { background: rgba(31, 111, 235, .05); } /* la fila ja és blava: amb els dos fons sumats, el text no arriba a 4,5:1 */
-    .cr-st-obre { display: none; }
+    .cr-st-obre { display: none; } .cr-st-obre[aria-busy="true"] { opacity: .6; }
     @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .cr-st-obre { display: inline-flex; align-items: center; gap: 8px; margin: -.3rem 0 1rem; } .cr-st-obre svg { width: 20px; height: 20px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -84,6 +106,7 @@
       </div>
       <div class="seccions"><span class="et-seccions">En aquesta pàgina:</span>
         <a href="#cronica">L'última crònica</a>
+        <a href="#nevades">Les nevades</a>
         <a href="#arxiu">Totes les cròniques</a>
         <a href="#subscriu">Rep-la cada dilluns</a>
         <a href="#avisos">Avisa'm al mòbil</a>
@@ -591,28 +614,28 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </header>
 
 <main>
-  <article class="cr-article" id="cronica" aria-live="polite">
-    <p class="cr-data" id="cr-data" data-dia="2026-12-28"><span translate="no">Setmana del 28 de desembre del 2026</span></p>
-    <h2 class="cr-titol" id="cr-titol" translate="no">L&#x27;est del Pirineu guanya neu: +248 km²</h2>
+  <article class="cr-article" id="cronica">
+    <p class="cr-data etiqueta" id="cr-data" data-dia="2026-12-28"><span translate="no">Setmana del 21 al 28 de desembre del 2026</span></p>
+    <h2 class="cr-titol" id="cr-titol" translate="no">La neu guanya terreny a l&#x27;est del Pirineu: +248 km²</h2>
     <button type="button" id="cr-st-obre" class="m-comparteix cr-st-obre" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5 L15.5 12 L10 15.5 Z" fill="currentColor"/></svg><span>Mira-la en stories</span></button>
-    <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/img_2026-12-15.png" alt="" decoding="async"><span class="cr-film-dia vell" hidden>dl. 28 de des. <small>· sense imatge nova</small></span><span class="cr-film-font">Imatge Sentinel-2 · 15 de des.</span><span class="cr-film-ll"><i></i>Neu</span></div><div class="cr-film-reserva"></div></figure>
+    <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/est_2026-12-24.png" alt="" decoding="async"><span class="cr-film-dia vell">dl. 28 de des. <small>· sense imatge nova</small></span><span class="cr-film-font">Sentinel-2 · 15 de des.<em class="cr-e">a l'est, 24 de des.</em></span><span class="cr-film-ll"><i></i>Neu</span></div><div class="cr-film-reserva"></div></figure>
     <div class="cr-rec-lloc" id="cr-rec-lloc"><p class="cr-records reserva" id="cr-records"></p></div>
     <div class="cr-cos" id="cr-cos"></div>
     <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
     <div id="cr-correccio" translate="no" hidden></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>La superfície nevada aquesta temporada (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
-      <p class="peu">Cada punt és una imatge Sentinel-2 sense núvols. El punt ressaltat és la imatge d'aquesta crònica.</p><p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
+      <p class="peu">Cada punt és una imatge Sentinel-2 amb el 90 % del territori o més sense núvols. El punt ressaltat és l'última imatge de tot el Pirineu que fa servir aquesta crònica.</p><p class="g-fonts" data-fonts="s2"><a href="com-funciona.html#dades">Fonts</a>: conté dades modificades de Copernicus Sentinel 2017–<span class="cr-any">2026</span></p></div>
     <div class="cr-nav">
       <button type="button" class="m-comparteix" id="cr-ant" hidden>← Setmana anterior</button>
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Setmana següent →</button>
       <a class="m-comparteix" id="cr-pdf" href="butlleti.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Butlletí en PDF</a>
     </div>
-    <p class="cr-mes">Per anar més enllà: <a href="./#visor">el mapa de la neu</a> · <a href="clima.html">el clima de la neu</a> · <a href="muntanya.html#fusio">quan es fondrà</a></p>
+    <p class="cr-mes">Per anar més enllà: <a href="./#visor">el mapa de la neu</a> · <a href="clima.html">el clima de la neu</a> · <a href="muntanya.html#fusio">quan es fondrà</a> · <a href="#com-sescriu">com s'escriu la crònica</a></p>
   </article>
 
   <section id="nevades">
   <h2>Les nevades d'aquest hivern</h2>
-  <p>Quant ha crescut el gruix de neu a cada nevada, mesurat a les estacions, i un mapa estimat per a la resta.</p>
+  <p>La xifra de cada nevada és quant ha crescut el gruix de neu, de mitjana, a les estacions de 2.000 m o més. El mapa n'estima la resta.</p>
   <div id="nv-cos" style="min-height:40rem"><p class="carregant">Carregant…</p></div>
   <p class="cr-mes" id="grans-nevades">Vols veure les nevades de cada temporada? Mira <a href="clima.html#grans-nevades">les grans nevades des del 2000</a>, a Clima i tendències.</p>
   </section>
@@ -621,7 +644,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Carregant…</li></ul>
 
   <h2 id="subscriu">Rep-la cada dilluns</h2>
-  <p>La crònica s'escriu sola cada dilluns al matí, quan arriben les dades noves del satèl·lit. Per rebre-la sense haver d'entrar al web, afegeix aquest canal al teu lector de notícies (Feedly, Inoreader, NetNewsWire…):</p>
+  <p>La crònica s'escriu sola cada dilluns al matí. Durant la setmana es completa si arriben dades noves, i el títol pot canviar.</p>
+  <p>Per rebre-la sense haver d'entrar al web, afegeix aquest canal al teu lector de notícies (Feedly, Inoreader, NetNewsWire…):</p>
   <p class="cr-rss"><a href="cronica.xml" class="m-comparteix" id="cr-rss">📰 Canal RSS de la crònica</a> <button type="button" class="m-comparteix" id="cr-copia">Copia l'adreça</button></p>
   <p class="peu">Si prefereixes rebre-la per correu, molts serveis gratuïts converteixen un canal RSS en un correu setmanal.</p>
 
@@ -630,13 +654,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="av-tipus">
     <li><b>⚠️ Puja el perill d'allaus:</b> el butlletí de l'ICGC arriba a grau 3 (marcat) o més, i és més alt que el dia anterior.</li>
     <li><b>📰 Hi ha crònica nova:</b> cada dilluns, quan s'escriu la crònica de la setmana.</li>
+    <li><b>⭐ Ha nevat al teu racó:</b> si en tens un de desat (amb l'estrella ☆ d'A la muntanya o de la fitxa d'una zona). També s'activa amb la campaneta del costat del racó, a la portada.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Només el teu racó:</b> si tens un racó desat (l'estrella ☆ d'A la muntanya o de la fitxa d'una zona), la campaneta del costat del racó, a la portada, t'avisa quan neva a la seva zona. Ho sap de dues maneres:</p>
-  <ul class="av-tipus">
-    <li><b>Per les estacions del Meteocat:</b> el gruix mesurat ha pujat 10 cm o més en 24 hores, feia fred i una altra estació propera també ho ha notat. Un sensor sol no fa saltar mai cap avís. N'hi ha un per nevada, i un segon si el gruix puja 30 cm més. Segons la zona, són d'uns 5 a uns 30 avisos per hivern.</li>
-    <li><b>Pel satèl·lit:</b> entre dues imatges seguides de Sentinel-2 amb almenys la meitat de la zona visible, la superfície nevada creix més que el soroll normal entre imatges (percentil 90) i el model Open-Meteo (hores ja passades, no previsió) confirma que hi ha nevat aquells dies (almenys 0,5 cm en algun dia a 2.000 m). Si les estacions ja n'han avisat, no hi torna. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></li>
-  </ul>
-  <p>De nit, de 22 a 7 h, no se n'envia cap. No avisem de previsions: per saber quan ve una nevada, mira la predicció oficial del Meteocat a <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada avís porta les xifres. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.</p>
   <h3 class="m-h3">Al mòbil, sense instal·lar res més</h3>
   <p>Tria quins avisos vols i accepta el permís de notificacions: t'arribaran com els de qualsevol altra app, i si en toques un s'obre la pàgina amb el detall.</p>
   <div class="av-panell" id="av-panell" hidden>
@@ -653,6 +672,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </ol>
     <button type="button" class="m-comparteix av-boto" id="av-instal">Instal·la l'app</button>
   </div>
+  <p>De nit, de 22 a 7 h, no se n'envia cap. No avisem de previsions: per saber quan ve una nevada, mira la predicció oficial del Meteocat a <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada avís porta les xifres. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.</p>
+  <details class="plec plec-h3" id="av-com-neva"><summary>Com sabem que ha nevat al teu racó</summary>
+  <ul class="av-tipus">
+    <li><b>Per les estacions del Meteocat:</b> el gruix mesurat ha pujat 10 cm o més en 24 hores, feia fred i una altra estació propera també ho ha notat. Un sensor sol no fa saltar mai cap avís. Després d'un avís no n'hi ha cap més en 48 hores, si no és que el gruix puja 30 cm més. Segons la zona, són d'uns 5 a uns 30 avisos per hivern.</li>
+    <li><b>Pel satèl·lit:</b> entre dues imatges seguides de Sentinel-2 amb almenys la meitat de la zona visible, la superfície nevada creix més del que sol variar sense que nevi (9 de cada 10 vegades varia menys), i el model Open-Meteo (hores ja passades, no previsió) confirma que hi ha nevat aquells dies (almenys 0,5 cm en algun dia a 2.000 m). Si les estacions ja n'han avisat, no hi torna. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></li>
+  </ul>
+  </details>
   <details class="plec plec-h3" id="av-ntfy"><summary>Amb l'app ntfy</summary>
   <p>Si ho prefereixes, també els pots rebre amb <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, una app de notificacions gratuïta i de codi obert.</p>
   <p>El canal de ntfy és públic i qualsevol hi podria publicar: abans de sortir, comprova sempre el perill d'allaus a <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>.</p>
@@ -665,8 +691,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h3 class="m-h3">Últims avisos</h3>
   <ul class="cr-arxiu av-darrers" id="av-darrers"><li class="carregant">Carregant…</li></ul>
 
-  <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="peu">Com s'escriu: un programa llegeix cada setmana les mateixes dades que mostra el web i les converteix en frases. Les xifres principals són sempre de Sentinel-2: superfície nevada, cota i comparació amb l'habitual (les mateixes que a la <a href="./">portada</a>) i aigua a la neu (Sentinel-2 amb les estacions, la mateixa xifra que a <a href="hidrologia.html">Hidrologia</a>). MODIS i ERA5-Land, de menys detall, només hi surten per situar-ho entre els hiverns des del 2000. Per explicar el canvi de la setmana només fa servir imatges amb més del 90 % del territori sense núvols o, si només n'hi ha de l'est, les zones que s'hi veuen. No hi intervé ningú, així que si una dada surt estranya, el millor és mirar-la al <a href="./">mapa</a>.</p>
+  <details class="plec" id="com-sescriu"><summary>Fonts i detalls</summary>
+  <p class="peu">Com s'escriu: un programa llegeix cada setmana les mateixes dades que mostra el web i les converteix en frases. Les xifres principals són sempre de Sentinel-2: la superfície nevada i la comparació amb l'habitual (les mateixes que a la <a href="./">portada</a>), la cota de neu i l'aigua de la neu (amb les estacions, la mateixa xifra que a <a href="hidrologia.html">Hidrologia</a>). MODIS, de menys detall, només hi surt per situar la temporada entre els hiverns des del 2000 i a les grans nevades i fusions. El càlcul de quan es fondrà la neu fa servir MODIS i ERA5-Land. Per explicar el canvi de la setmana només fa servir imatges amb més del 90 % del territori sense núvols o, si només n'hi ha de l'est, les zones que s'hi veuen. No hi intervé ningú, així que si una dada surt estranya, el millor és mirar-la al <a href="./">mapa</a>.</p>
   <p class="peu">El gruix de neu hi surt de dues maneres que no s'han de barrejar. El mesurat és el del migdia de cada estació del Meteocat de 2.000&nbsp;m o més, de diumenge a diumenge; diem que puja o baixa a partir de 3&nbsp;cm, perquè amb menys pot ser soroll del sensor. L'estimat és un càlcul (BETA) per als cims, fet amb les estacions catalanes i andorranes, el mateix de la fitxa de cada cim. Només en diem el sentit a partir de 10&nbsp;cm i de desembre a abril, que és quan s'ha comprovat, i el marge és el de 8 de cada 10 comprovacions amagant cada estació. <a href="com-funciona.html#gruix-estimat">Com es calcula el gruix estimat</a>.</p>
   </details>
 </main>
@@ -682,7 +708,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=18"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=66" defer></script>
-<script src="fitxa-nevada.js?v=6" defer></script>
+<script src="cronica.js?v=70" defer></script>
+<script src="fitxa-nevada.js?v=9" defer></script>
 </body>
 </html>

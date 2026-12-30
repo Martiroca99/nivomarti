@@ -18,6 +18,8 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 Z_MIN, MIN_ESTACIONS, ENRERE = 2000, 5, 2     # si aquell dia falta la lectura, la d'un o dos dies abans
 CANVI_CM = 3      # el mateix llindar que el mapa «Canvi 24 h» (com-funciona.html)
 MESOS_CIMS = (12, 1, 2, 3, 4)
+PIC_CM = 5        # si entremig la mitjana ha passat els dos extrems de tants cm o més, es diu: «de 17 a 20 cm» no explica una setmana que ha arribat a 26
+Z_PROVA = 2700    # m: més amunt no hi ha estacions i el sentit del canvi estimat als cims no s'ha pogut comprovar
 
 T = {
     'ca': {'passa': 'A les {0} estacions de neu de 2.000 m o més, el gruix mesurat ha passat de {1} cm de mitjana ({2}) a {3} cm ({4}).',
@@ -58,12 +60,34 @@ def compara(inici, fi, amb_est=False):
             est[e['n']] = (v0, v1)
     if len(est) < MIN_ESTACIONS:
         return None
+    # El dia que la mitjana de les mateixes estacions ha estat més alta entremig, i la nevada que l'hi ha portat (scripts/nevades.py)
+    pic = None
+    if amb_est:
+        series = [e['g'] for codi, e in d['est'].items() if len(codi) == 2 and e['n'] in est]
+        mitj = {k: sum(v) / len(v) for k in range(k0 + 1, k1) for v in [[valor(g, k) for g in series]] if None not in v}
+        extrems = [sum(v[i] for v in est.values()) / len(est) for i in (0, 1)]
+        k = max(mitj, key=mitj.get, default=None)
+        if k is not None and mitj[k] >= max(extrems) + PIC_CM:
+            dia = (ini + dt.timedelta(days=k)).isoformat()
+            pic = {'dia': dia, 'cm': round(mitj[k])}
+            n = [e for e in nevades(a) if e[0] < dia <= e[1]]
+            if n:
+                pic['nevada'] = n[0]
     mes = max(est, key=lambda n: est[n][1])
     empat = sorted(n for n in est if est[n][1] == est[mes][1])      # si n'hi ha més d'una amb el màxim, es diuen totes
     puja = max(est, key=lambda n: est[n][1] - est[n][0])
-    return {**({'est': sorted(([codis[n], n, v[0], v[1]] for n, v in est.items()), key=lambda e: (e[2] - e[3], -e[3], e[1]))} if amb_est else {}),
+    return {**({'pic': pic} if pic else {}), **({'est': sorted(([codis[n], n, v[0], v[1]] for n, v in est.items()), key=lambda e: (e[2] - e[3], -e[3], e[1]))} if amb_est else {}),
             'dia0': inici.isoformat(), 'dia': fi.isoformat(), 'n': len(est), 'cm0': round(sum(v[0] for v in est.values()) / len(est)),
             'cm': round(sum(v[1] for v in est.values()) / len(est)), 'mes': [mes, est[mes][1]], **({'mes_n': empat} if len(empat) > 1 else {}), 'puja': [puja, est[puja][1] - est[puja][0]]}
+
+
+def nevades(any_):
+    """[[primer migdia, últim migdia]] de les nevades mesurades a les estacions (dades/nevades/AAAA.json, scripts/nevades.py)."""
+    try:
+        with open(os.path.join(ARREL, 'dades', 'nevades', '%d.json' % any_), encoding='utf-8') as fh:
+            return [[e['inici'], e['fi']] for e in json.load(fh)['nevades']]
+    except (OSError, ValueError, KeyError):
+        return []
 
 
 def f(t, *v):
@@ -97,7 +121,7 @@ def frase(g, l, data):
 
 # ---------------------------------------------------------------- on puja i on baixa (crònica setmanal)
 P = {
-    'ca': {'u': 'un', 'i': ' i ', 'puja': ' Ha pujat a {0} estacions{1}.', 'puja1': ' Ha pujat {1}.', 'puja_tot': ' Ha pujat a totes{1}.', 'puja0': ' No ha pujat a cap.',
+    'ca': {'u': 'un', 'i': ' i ', 'pic': ' Entremig, el {0}, havia arribat a {1} cm{2}.', 'pic_nevada': ' amb la nevada {0}', 'puja': ' Ha pujat a {0} estacions{1}.', 'puja1': ' Ha pujat {1}.', 'puja_tot': ' Ha pujat a totes{1}.', 'puja0': ' No ha pujat a cap.',
            'baixa': ' Ha baixat a {0} estacions{1}.', 'baixa1': ' Ha baixat {1}.', 'baixa_tot': ' Ha baixat a totes{1}.', 'baixa0': ' No ha baixat a cap.', 'mes': ', sobretot ', 'dos': ': ',
            'cap': ' A cap no ha canviat 3 cm o més, i menys pot ser soroll del sensor.',
            'poc': ' A les altres {0} ha canviat menys de 3 cm, que pot ser soroll del sensor.', 'poc1': ' A l\'altra ha canviat menys de 3 cm, que pot ser soroll del sensor.',
@@ -106,8 +130,9 @@ P = {
            'e_no_baixa': ', i no baixa a cap', 'e_no_puja': ', i no puja a cap', 'e_tots': 'repartits per totes les zones', 'e_resta': '; als altres {0} el canvi no arriba a {1} cm i no se sap si puja o baixa.', 'e_resta1': '; a l\'altre el canvi no arriba a {1} cm i no se sap si puja o baixa.',
            'e_cap': 'On no hi ha estació, el gruix es calcula al mapa (estimació BETA). A cap dels {0} cims amb fitxa no hi surt un canvi prou clar, de {1} cm o més, per dir si puja o baixa.',
            'e_mes': ' On més puja és {0}: uns {1} cm', 'e_menys': ' On més baixa és {0}: uns {1} cm', 'e_mes_s': ' El que més puja són uns {1} cm', 'e_menys_s': ' El que més baixa són uns {1} cm',
-           'e_marge': ', i 8 de cada 10 vegades el canvi real és entre {0} i {1} cm.', 'e_prova': ' Comprovat a les estacions, el sentit d\'un canvi així s\'encerta el {0} % de les vegades; per sobre dels 2.700 m no s\'ha pogut comprovar.'},
-    'es': {'u': 'una', 'i': ' y ', 'puja': ' Ha subido en {0} estaciones{1}.', 'puja1': ' Ha subido {1}.', 'puja_tot': ' Ha subido en todas{1}.', 'puja0': ' No ha subido en ninguna.',
+           'e_marge': ', i 8 de cada 10 vegades el canvi real és entre {0} i {1} cm.', 'e_prova': ' Fins a 2.700 m, comprovat a les estacions, el sentit d\'un canvi així s\'encerta el {0} % de les vegades; més amunt no s\'ha pogut comprovar{1}.', 'e_n': (', i un d\'aquests {1} cims hi és', ', i {0} d\'aquests {1} cims hi són'),
+           'e_alts': (' Aquest cim passa dels 2.700 m, on el càlcul no s\'ha pogut comprovar amb cap estació.', ' Tots dos passen dels 2.700 m, on el càlcul no s\'ha pogut comprovar amb cap estació.', ' Tots aquests cims passen dels 2.700 m, on el càlcul no s\'ha pogut comprovar amb cap estació.')},
+    'es': {'u': 'una', 'i': ' y ', 'pic': ' Entre medias, el {0}, había llegado a {1} cm{2}.', 'pic_nevada': ' con la nevada {0}', 'puja': ' Ha subido en {0} estaciones{1}.', 'puja1': ' Ha subido {1}.', 'puja_tot': ' Ha subido en todas{1}.', 'puja0': ' No ha subido en ninguna.',
            'baixa': ' Ha bajado en {0} estaciones{1}.', 'baixa1': ' Ha bajado {1}.', 'baixa_tot': ' Ha bajado en todas{1}.', 'baixa0': ' No ha bajado en ninguna.', 'mes': ', sobre todo ', 'dos': ': ',
            'cap': ' En ninguna ha cambiado 3 cm o más, y menos puede ser ruido del sensor.',
            'poc': ' En las otras {0} ha cambiado menos de 3 cm, que puede ser ruido del sensor.', 'poc1': ' En la otra ha cambiado menos de 3 cm, que puede ser ruido del sensor.',
@@ -116,8 +141,9 @@ P = {
            'e_no_baixa': ', y no baja en ninguna', 'e_no_puja': ', y no sube en ninguna', 'e_tots': 'repartidas por todas las zonas', 'e_resta': '; en las otras {0} el cambio no llega a {1} cm y no se sabe si sube o baja.', 'e_resta1': '; en la otra el cambio no llega a {1} cm y no se sabe si sube o baja.',
            'e_cap': 'Donde no hay estación, el espesor se calcula en el mapa (estimación BETA). En ninguna de las {0} cimas con ficha sale un cambio lo bastante claro, de {1} cm o más, para decir si sube o baja.',
            'e_mes': ' Donde más sube es {0}: unos {1} cm', 'e_menys': ' Donde más baja es {0}: unos {1} cm', 'e_mes_s': ' Lo que más sube son unos {1} cm', 'e_menys_s': ' Lo que más baja son unos {1} cm',
-           'e_marge': ', y 8 de cada 10 veces el cambio real está entre {0} y {1} cm.', 'e_prova': ' Comprobado en las estaciones, el sentido de un cambio así se acierta el {0} % de las veces; por encima de 2.700 m no se ha podido comprobar.'},
-    'en': {'u': 'one', 'i': ' and ', 'puja': ' It rose at {0} stations{1}.', 'puja1': ' It rose {1}.', 'puja_tot': ' It rose at all of them{1}.', 'puja0': ' It rose at none.',
+           'e_marge': ', y 8 de cada 10 veces el cambio real está entre {0} y {1} cm.', 'e_prova': ' Hasta 2.700 m, comprobado en las estaciones, el sentido de un cambio así se acierta el {0} % de las veces; más arriba no se ha podido comprobar{1}.', 'e_n': (', y una de estas {1} cimas lo supera', ', y {0} de estas {1} cimas lo superan'),
+           'e_alts': (' Esta cima pasa de 2.700 m, donde el cálculo no se ha podido comprobar con ninguna estación.', ' Las dos pasan de 2.700 m, donde el cálculo no se ha podido comprobar con ninguna estación.', ' Todas estas cimas pasan de 2.700 m, donde el cálculo no se ha podido comprobar con ninguna estación.')},
+    'en': {'u': 'one', 'i': ' and ', 'pic': ' In between, on {0}, it had reached {1} cm{2}.', 'pic_nevada': ' with the snowfall {0}', 'puja': ' It rose at {0} stations{1}.', 'puja1': ' It rose {1}.', 'puja_tot': ' It rose at all of them{1}.', 'puja0': ' It rose at none.',
            'baixa': ' It fell at {0} stations{1}.', 'baixa1': ' It fell {1}.', 'baixa_tot': ' It fell at all of them{1}.', 'baixa0': ' It fell at none.', 'mes': ', most of all ', 'dos': ': ',
            'cap': ' At none did it change by 3 cm or more, and less than that may be sensor noise.',
            'poc': ' At the other {0} it changed by less than 3 cm, which may be sensor noise.', 'poc1': ' At the other one it changed by less than 3 cm, which may be sensor noise.',
@@ -126,7 +152,8 @@ P = {
            'e_no_baixa': ', and falls at none', 'e_no_puja': ', and rises at none', 'e_tots': 'spread over every zone', 'e_resta': '; at the other {0} the change is less than {1} cm, too small to tell up from down.', 'e_resta1': '; at the other one the change is less than {1} cm, too small to tell up from down.',
            'e_cap': 'Where there is no station, depth is calculated on the map (BETA estimate). At none of the {0} peaks with their own page is the change clear enough, {1} cm or more, to tell up from down.',
            'e_mes': ' It rises most {0}: about {1} cm', 'e_menys': ' It falls most {0}: about {1} cm', 'e_mes_s': ' The largest rise is about {1} cm', 'e_menys_s': ' The largest fall is about {1} cm',
-           'e_marge': ', and 8 times out of 10 the real change is between {0} and {1} cm.', 'e_prova': ' Checked at the stations, the direction of a change like this is right {0} % of the time; above 2,700 m it could not be checked.'},
+           'e_marge': ', and 8 times out of 10 the real change is between {0} and {1} cm.', 'e_prova': ' Up to 2,700 m, checked at the stations, the direction of a change like this is right {0} % of the time; higher up it could not be checked{1}.', 'e_n': (', and one of these {1} peaks is above that', ', and {0} of these {1} peaks are above that'),
+           'e_alts': (' This peak is above 2,700 m, where no station could check the calculation.', ' Both are above 2,700 m, where no station could check the calculation.', ' All these peaks are above 2,700 m, where no station could check the calculation.')},
 }
 QUANTS = 3      # estacions que es diuen pel nom
 
@@ -159,11 +186,15 @@ def titol(g, l):
     return net(f(TITOL[l][quin], g['cm0'], g['cm']))
 
 
-def frase_mesurat(g, l, data):
-    """La frase de sempre (mitjana dels dos dies) i, a continuació, on ha pujat i on ha baixat. g: compara(..., amb_est=True)."""
+def frase_mesurat(g, l, data, periode=None):
+    """La frase de sempre (mitjana dels dos dies) i, a continuació, on ha pujat i on ha baixat. g: compara(..., amb_est=True).
+    periode(dia0, dia1, l): «del 17 al 23 de desembre», per dir de quina nevada ve el màxim de la setmana."""
     from fitxes_gruix import a_lloc      # «a la Bonaigua», «al Cadí Nord»: com la pàgina de cada estació
     L, F = P[l], T[l]
     t = f(F['cap' if max(g['cm'], g['cm0']) < 3 else 'igual' if g['cm'] == g['cm0'] else 'passa'], g['n'], g['cm0'], data(g['dia0'], l), g['cm'], data(g['dia'], l))
+    if g.get('pic'):
+        p = g['pic']
+        t += f(L['pic'], data(p['dia'], l), p['cm'], f(L['pic_nevada'], periode(*p['nevada'], l)) if periode and p.get('nevada') else '')
     dif = [(a_lloc(c, n, l), b - a) for c, n, a, b in g['est']]
     puja, baixa = [e for e in dif if e[1] >= CANVI_CM], [e for e in dif[::-1] if e[1] <= -CANVI_CM]
     poc = g['n'] - len(puja) - len(baixa)
@@ -233,4 +264,8 @@ def frase_cims(c, l, a_cim, a_zona, zones):
     resta = len(tots) - len(puja) - len(baixa)
     t += f(L['e_resta1' if resta == 1 else 'e_resta'], resta, c['llindar']) if resta else '.'
     t += (extrem(puja, 1, 'e_mes') if puja else '') + (extrem(baixa, -1, 'e_menys') if baixa else '')
-    return net(t + f(L['e_prova'], round(100 * c['encert'])))
+    # L'encert només val fins a Z_PROVA: si tots els cims que canvien són més alts, no es diu cap percentatge
+    n, m = sum((tots[k].get('alt') or 0) > Z_PROVA for k in puja + baixa), len(puja) + len(baixa)
+    if n == m:
+        return net(t + L['e_alts'][min(m, 3) - 1])
+    return net(t + f(L['e_prova'], round(100 * c['encert']), f(L['e_n'][n > 1], n, m) if n else ''))
