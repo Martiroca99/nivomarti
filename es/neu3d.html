@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://geoserveis.icgc.cat" crossorigin>
   <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
   <link rel="modulepreload" href="vendor/maplibre/maplibre-gl.mjs?v=6.22.0">
-  <link rel="modulepreload" href="neu3d-escena.js?v=2">
+  <link rel="modulepreload" href="neu3d-escena.js?v=3">
   <link rel="preload" as="fetch" href="dades/actual.json" crossorigin>
   <link rel="preload" as="fetch" href="dades/relleu/index.json" crossorigin>
   <link rel="preload" as="fetch" href="dades/relleu/regions/index.json" crossorigin>
@@ -1098,7 +1098,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script>window.desaMesTard=new Promise(function(ok){window.mapaObert=ok;setTimeout(ok,45000);});</script>
-<script src="comu.js?v=228"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=229"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=4" defer></script>
 <script>
 // Sense cobertura i sense haver obert mai el 3D, el programa del mapa no arriba: ho diem en lloc de deixar «Carregant…» per sempre
@@ -1114,6 +1114,6 @@ window.addEventListener('error', function n3Antic(e) {
   document.getElementById('n3-carrega').innerHTML = '<span>Aquest navegador és massa antic per al mapa 3D: actualitza\'l (a l\'iPhone, iOS 16.4 o més nou).</span>';
 });
 </script>
-<script type="module" src="neu3d.js?v=117" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=118" onerror="n3SensePrograma()"></script>
 </body>
 </html>
