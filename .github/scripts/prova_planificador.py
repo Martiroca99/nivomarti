@@ -373,10 +373,10 @@ def gran(p, base, cap):
 def nom_ruta(pg, nom, cap, que, espera=20000):
     """Espera que el resultat obert sigui el de la ruta «nom»."""
     try:
-        pg.wait_for_function("(n) => !document.querySelector('#ruta-res').hidden && document.querySelector('#ruta-nom').textContent.includes(n)", arg=nom, timeout=espera)
+        pg.wait_for_function("(n) => { const r = document.querySelector('#ruta-res'); return r && !r.hidden && document.querySelector('#ruta-nom').textContent.includes(n); }", arg=nom, timeout=espera)
         return True
     except Exception:
-        cap('%s: ha de sortir «%s» i surt «%s»' % (que, nom, pg.evaluate("() => document.querySelector('#ruta-res').hidden ? 'cap resultat' : document.querySelector('#ruta-nom').textContent")))
+        cap('%s: ha de sortir «%s» i surt «%s»' % (que, nom, pg.evaluate("() => (document.querySelector('#ruta-res') || { hidden: true }).hidden ? 'cap resultat' : document.querySelector('#ruta-nom').textContent")))
 
 
 def atura(pg, peca):
