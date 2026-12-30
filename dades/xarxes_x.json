@@ -43,6 +43,13 @@
    "14:00": "cim-puigmal",
    "17:30": "landsat-2003-01-14",
    "20:30": "sabies-metode-satellit"
+  },
+  "2026-12-30": {
+   "09:00": "gruix-2026-12-30",
+   "11:30": "zona-extensio-Perafita-Puigpedrós",
+   "14:00": "ruta-bastiments-vallter",
+   "17:30": "mapa-any-2024",
+   "20:30": "sabies-zones-2000"
   }
  },
  "historial": {
@@ -69,6 +76,10 @@
   "zona-vessants-Pallaresa": "2026-12-29",
   "cim-puigmal": "2026-12-29",
   "landsat-2003-01-14": "2026-12-29",
-  "sabies-metode-satellit": "2026-12-29"
+  "sabies-metode-satellit": "2026-12-29",
+  "zona-extensio-Perafita-Puigpedrós": "2026-12-30",
+  "ruta-bastiments-vallter": "2026-12-30",
+  "mapa-any-2024": "2026-12-30",
+  "sabies-zones-2000": "2026-12-30"
  }
 }
