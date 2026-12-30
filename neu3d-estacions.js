@@ -96,9 +96,10 @@ export function creaEstacions(c) {
     fonts = nova;
     if (mapa.getSource(CAPA)) { mapa.getSource(CAPA).setData(data); return; }
     mapa.addSource(CAPA, { type: 'geojson', data, attribution: fonts, maxzoom: 9 });   // poques peces grans (7 m de precisió): cada peça és una crida de dibuix a cada fotograma
-    // A sobre de tot: MapLibre col·loca primer la capa de dalt, i on un número i el nom d'un cim xoquen es queda el número
+    // A sobre de tot: MapLibre col·loca primer la capa de dalt, i on un número i el nom d'un cim xoquen es queda el número. Només els cims que tothom
+    // busca, a la vista general, passen al davant ('cims-caps')
     mapa.addLayer({ id: CAPA, type: 'symbol', source: CAPA, layout: { 'icon-image': ['get', 'icona'], 'icon-anchor': 'bottom', 'icon-padding': 2, 'icon-allow-overlap': false, 'symbol-sort-key': ['get', 'ord'],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 8, c.MOBIL ? 0.8 : 0.86, 12, 1] } });
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 8, c.MOBIL ? 0.8 : 0.86, 12, 1] } }, mapa.getLayer('cims-caps') ? 'cims-caps' : undefined);
   }
   function visible(si) { if (mapa.getLayer(CAPA)) { mapa.setLayoutProperty(CAPA, 'visibility', si ? 'visible' : 'none'); } }
   function llegenda() {

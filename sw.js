@@ -51,7 +51,7 @@ var CAU_PREF = 'app-pref';   // no comença per neu-: no s'esborra en pujar VERS
 var ES_DADES = /^(?:[a-z-]+\/)?dades\//;
 // El relleu no canvia amb el temps: un cop baixat, no es torna a demanar. En una memòria a part, perquè una volta pel mapa 3D
 // (centenars de peces de 12 kB) no expulsi la resta de dades. Si es torna a fer dades/relleu, puja RELLEU (docs/relleu.md)
-var RELLEU = 1;
+var RELLEU = 2;
 var CAU_RELLEU = 'neu-relleu-' + RELLEU;
 var MAX_RELLEU = 700;
 var ES_RELLEU = /^dades\/relleu\/(?!index\.json$)/;
