@@ -25,12 +25,14 @@ import zoneinfo
 from playwright.sync_api import sync_playwright
 
 from prova_imatges_compartir import ESPIA
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'scripts'))
+from llocs_pagines import TR  # noqa: E402
 from prova_mapa_gran import TESELA, Silenci
 
 ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RUTA = 'rutes/gran-tuc-colomers.html'       # dues zones del butlletí, i un nom llarg
 AVUI = dt.datetime.now(zoneinfo.ZoneInfo('Europe/Madrid')).date()
-TEXTOS = {'ca': ('de la ruta amb neu', r"^PERILL D'ALLAUS (EL |L')\d+ (DE |D')", 'emès'), 'es': ('de la ruta con nieve', r'^PELIGRO DE ALUDES EL \d+ DE ', 'emitido'),
+TEXTOS = {'ca': ('de la ruta amb neu', r"^PERILL D'ALLAUS (EL |L['’])\d+ (DE |D['’])", 'emès'), 'es': ('de la ruta con nieve', r'^PELIGRO DE ALUDES EL \d+ DE ', 'emitido'),
           'en': ('of the route with snow', r'^AVALANCHE DANGER, \d+ ', 'issued')}
 mal = []
 
@@ -96,6 +98,12 @@ def main():
             ok(neu in t and not any(re.search(r'pistes|pistas', x) for x in t), l + ': la imatge d\'una ruta parla de la ruta, no de pistes', t)
             ok(any(re.search(titol, x) for x in t) and any(emes in x for x in t), l + ': el perill d\'allaus de la imatge porta el dia i el butlletí', t)
             ok(not im['errors'], l + ': cap text de la imatge no en trepitja un altre', im['errors'])
+            # Amb una part de la ruta tapada pels núvols, els titulars són més llargs i també hi han de cabre
+            for frase in TR[l]['fr_part']:
+                pg.evaluate("(f) => { window.__imatge = null; window.__t = []; document.querySelector('.m-frase').textContent = f; document.querySelector('.tg-obre').click(); }", frase)
+                pg.wait_for_function('window.__imatge', timeout=30000)
+                t, im = net(' '.join(pg.evaluate('window.__t'))), pg.evaluate('window.__imatge')
+                ok(net(frase) in t and not im['errors'], l + ': el titular «%s» cap a la imatge' % frase, im['errors'] or t)
             ok(not pg.errors, l + ': cap error de JavaScript', pg.errors)
             ctx.close()
 
@@ -137,6 +145,15 @@ def main():
         a = net(tip('.rt-perfil-caixa .ll-tip'))
         pg.keyboard.press('End')
         b = net(tip('.rt-perfil-caixa .ll-tip'))
+        # Alt + fletxa i Cmd + fletxa són del navegador (enrere): la pàgina no se les ha de quedar
+        pg.evaluate("window.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) { (window.__k = window.__k || []).push(e.defaultPrevented); } })")
+        for q in ('svg.rt-perfil', '.lh-g[role=img]'):
+            pg.focus(q)
+            pg.keyboard.press('ArrowRight')
+            pg.keyboard.press('Alt+ArrowLeft')
+            pg.keyboard.press('Meta+ArrowLeft')
+        ok(pg.evaluate('window.__k') == [True, False, False] * 2, 'les fletxes amb Alt o Cmd es deixen al navegador', pg.evaluate('window.__k'))
+        pg.focus('svg.rt-perfil')
         pg.keyboard.press('Escape')
         ok(a.startswith('km 0,3') and b.startswith('km 11,') and not tip('.rt-perfil-caixa .ll-tip'), 'el perfil es llegeix amb les fletxes', (a, b))
         pg.focus('.lh-g[role=img]')

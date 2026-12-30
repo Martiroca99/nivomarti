@@ -102,7 +102,11 @@
     };
     var vaGruix = function () {
       var t = L0.gx.t, est = gx.querySelectorAll('.gx-e'), tc = L0.gx.canvi;
-      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.gx.data || L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt, L0.gx.est); }).then(function (r) {
+      // Refugis i rutes: un grup més, el primer, amb els punts de baix on la imatge no hi veia neu, si són la meitat o més (avis_gruix)
+      var amb = L0.tipus === 'refugi' || L0.tipus === 'ruta', pelats = amb ? L0.gx.p[0].filter(function (q) { return q[2] !== 1; }) : [];
+      if (2 * pelats.length < L0.gx.p[0].length) { pelats = []; }
+      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.gx.data || L0.data, L0.lat, L0.lon, (pelats.length ? [pelats] : []).concat(L0.gx.p), L0.gx.alt, L0.gx.est); }).then(function (r) {
+        var pelat = pelats.length ? r.grups.shift().g : 0;
         var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), txt = v.map(function (x) { return x ? '≈\u00a0' + x + '\u00a0cm' : t.gens; }), ara = quan(r.t);
         [].forEach.call(est, function (c, i) {
           c.querySelector('.valor').textContent = txt[i];
@@ -112,11 +116,10 @@
         // La foto del cim (mòbil) porta la mateixa xifra
         var h = document.querySelector('.lh-gx');
         if (h) { h.querySelector('b').textContent = txt[txt.length - 1]; h.querySelector('i').textContent = ara; h.hidden = false; }
-        // La imatge no hi veia neu i ara surt gruix: al model només pot ser neu caiguda després. Cal dir-ho, o les dues xifres semblen contradir-se.
+        // On la imatge no hi veia neu ara surt gruix: al model només pot ser neu caiguda després. Cal dir-ho, o les dues xifres semblen contradir-se.
         // I al revés: la imatge hi veu neu i de gruix gairebé no n'hi ha. La mateixa regla que avis_gruix (llocs_pagines.py), amb el gruix d'ara.
-        var baix = L0.gx.p[0], vista1 = baix.filter(function (q) { return q[2] === 1; }).length / baix.length;
-        var nova = L0.tipus === 'refugi' || L0.tipus === 'ruta' ? v[0] >= 10 && vista1 < (L0.tipus === 'ruta' ? 0.1 : 0.25) : L0.pct < 5 && v[v.length - 1] >= 10;
-        var poca = L0.pct >= 40 && Math.min.apply(null, v) === 0 && Math.max.apply(null, v) <= 10;
+        var nova = amb ? Math.round(pelat / 5) * 5 >= 10 : L0.pct < 5 && v[v.length - 1] >= 10;
+        var poca = (L0.pct >= 40 || L0.tipus === 'ruta' && L0.calca) && Math.min.apply(null, v) === 0 && Math.max.apply(null, v) <= 10;
         gx.querySelector('.gx-nova').textContent = L0.pct == null ? '' : t.nova && nova ? t.nova : t.poca && poca ? t.poca : '';
         // Canvi en 24 h i en 7 dies: el número només surt quan és prou gran per saber si puja o baixa (gruix.js «canvis»)
         [].forEach.call(gx.querySelectorAll('[data-canvi]'), function (c) {
@@ -333,6 +336,7 @@
     tip.setAttribute('role', 'status'); g.setAttribute('tabindex', '0');
     g.addEventListener('blur', amaga);
     g.addEventListener('keydown', function (ev) {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey) { return; }      // Alt o Cmd + fletxa és del navegador (enrere)
       var p = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 30, ArrowUp: -30 }[ev.key], i = cs.indexOf(sel);
       if (ev.key === 'Escape') { amaga(); return; }
       if (!p) { return; }
@@ -385,6 +389,7 @@
     svg.addEventListener('focus', function () { if (svg.matches(':focus-visible')) { tecles = true; posa(ara); } });
     svg.addEventListener('blur', function () { if (tecles) { tecles = false; amaga(); } });
     svg.addEventListener('keydown', function (ev) {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey) { return; }
       var n = L0.pas.length - 1, k = { ArrowRight: ara + 4, ArrowLeft: ara - 4, PageUp: ara + 40, PageDown: ara - 40, Home: 0, End: n }[ev.key];
       if (ev.key === 'Escape') { amaga(); return; }
       if (k == null) { return; }

@@ -2080,7 +2080,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-molla { font-size: .82rem; color: var(--suau); margin: 0 0 4px; }
 .ll-molla a { color: var(--neu-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 .ll-molla a:hover { text-decoration: underline; }
-html.app-mobil .ll-molla a { display: inline-block; padding: 14px 0; margin: -14px 0; }   /* 44 px per al dit sense que la línia creixi */
+html.app-mobil #neu .ll-molla a { display: inline-block; padding: 14px 0; margin: -14px 0; }   /* 44 px per al dit sense que la línia creixi; a gruix/ no, que els dos enllaços fan dues línies i un taparia l'altre */
 .ll-temp { display: block; width: 100%; height: auto; margin-top: 4px; }
 .ll-reixa { stroke: var(--vora); stroke-width: 1; }
 .ll-eix { fill: var(--suau); font-size: 11px; font-family: inherit; }
@@ -2716,8 +2716,8 @@ header.nevant .estels { visibility: hidden; }
   #rt-bpa :is(.etiqueta, .valor) { grid-column: 1; }
   #rt-bpa .detall { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
 }
-/* Mòbil girat: el dibuix sencer, amb el títol i la llegenda, dins de la pantalla */
-@media (orientation: landscape) and (max-height: 500px) { svg.rt-perfil, svg.ll-temp { width: auto; max-width: 100%; height: min(56vh, 334px); margin-inline: auto; } }
+/* Mòbil girat: el dibuix sencer, amb el títol i la llegenda, dins de la pantalla. Amb el dit: una finestra d'ordinador ampliada al 200 % també fa menys de 500 px */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { svg.rt-perfil, svg.ll-temp { width: auto; height: auto; max-width: 100%; max-height: min(56vh, 334px); margin-inline: auto; } }
 .ll-anima .rt-perfil .rt-tram { transition: opacity .6s ease; }
 
 /* ===== Portada polida (Dec 13) ===== */
@@ -3847,13 +3847,13 @@ html.app-mobil .leaflet-control-layers-expanded :is(input[type="radio"], input[t
   .ruta-full + .ruta-full { margin-left: 20px; }
 }
 /* Els mateixos cinc (o quatre) botons a la tauleta i a les finestres estretes: 3 + 2, o 2 + 2 + 1 */
-@media (min-width: 940px) and (max-width: 1099px) {
+@media (min-width: 926px) and (max-width: 1099px) {
   .ll-botons:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .ll-botons:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
   .ll-botons:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; }
   .ll-botons:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 640px) and (max-width: 939px) { .ll-botons:has(> :nth-child(5):last-child) > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 640px) and (max-width: 925px) { .ll-botons:has(> :nth-child(5):last-child) > :last-child { grid-column: 1 / -1; } }
 /* «Com ho calculem» de les fitxes, amb el mateix plec (fletxa fina) que «Fonts i detalls» i no el triangle del navegador */
 details.fd-com > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: var(--t-s, .8rem); font-weight: 600; color: var(--neu); }
 details.fd-com > summary::-webkit-details-marker { display: none; }

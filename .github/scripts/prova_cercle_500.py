@@ -58,7 +58,7 @@ for nom, c, d in casos:
     fora, n = [], 0
     for k in ('cims', 'refugis'):
         for i, x in d.get(k, {}).items():
-            la, lo = ll[k][i]['lat'], ll[k][i]['lon']
+            la, lo, x = ll[k][i]['lat'], ll[k][i]['lon'], dict(ll[k][i], **x)       # «est» només porta el que canvia
             if x.get('local') is None:
                 continue
             n += 1
@@ -67,7 +67,7 @@ for nom, c, d in casos:
                 fora.append((i, x['local'], bo and round(bo, 1)))
             if nom == casos[0][0]:
                 punts.append((i, la, lo, bo))
-    ok(n > 10 and not fora, '%s: el %% en 500 m de %d cims i refugis, igual que calculat a part' % (nom, n), fora)
+    ok((n > 10 or nom != casos[0][0]) and not fora, '%s: el %% en 500 m de %d cims i refugis, igual que calculat a part' % (nom, n), fora)
 
 # muntanya.js: la seva funció, amb la mateixa imatge i als mateixos llocs
 js = open(os.path.join(ARREL, 'muntanya.js'), encoding='utf-8').read()

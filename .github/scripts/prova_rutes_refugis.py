@@ -6,6 +6,7 @@
   - els núvols, el bosc i la data van al primer paràgraf: al mòbil, el segon surt plegat;
   - una ruta tapada pels núvols no diu «de cap a peus», «cap tram» ni on es calcen els esquís com si s'hagués vist tota;
   - «neu continuada» només si no hi falta neu, i el porteig és la suma de les dues parts que en surten escrites;
+  - una ruta que surt de les zones diu per quin país i n'enllaça el butlletí d'allaus oficial;
   - quan la imatge i el gruix semblen contradir-se, la pàgina ho explica, i llocs.js ho decideix igual que Python.
 
 Ús:  python3 .github/scripts/prova_rutes_refugis.py     (cal pillow, numpy i node; sense xarxa)
@@ -85,7 +86,7 @@ for l, cs in pag.items():
             d = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', s).group(1))
             if len(d) > 160:
                 llargues.append((nom, len(d)))
-            if not re.search(r'\d (?:de )?(?:%s)' % MESOS, d.replace('\u00a0', ' ')):
+            if not re.search(r"\d (?:de |d')?(?:%s)" % MESOS, d.replace('\u00a0', ' ')):
                 sense_data.append(nom)
             ps = [net(x) for x in re.findall(r'<p class="m-explica">(.*?)</p>', s, re.S)]
             idd = os.path.basename(p)[:-5]
@@ -96,8 +97,8 @@ for l, cs in pag.items():
                 if c['bosc'] >= lp.BOSC_DENS and re.search(r'<p class="m-frase">(?:Sense neu|Sin nieve|No snow|Gairebé sense neu|Casi sin nieve|Almost no snow)</p>', s):
                     forats.append(nom)
             else:
-                c = nou('rutes', idd)
-                if c['calca'] and c['calca']['nu_pct'] >= 5 and re.search(r'la neu (hi )?és continuada|la nieve es continua|snow is continuous', ps[0]):
+                c = dict(ll['rutes'][idd], **nou('rutes', idd))
+                if c['calca'] and c['calca']['nu_pct'] >= 5 and c['parts']['nuvol'] < lp.NUVOL_PART and re.search(r'la neu (hi )?és continuada|la nieve es continua|snow is continuous', ps[0]):
                     forats.append(nom)
                 t = lp.TR[l]['k_port']
                 caixa = re.search(r'<span class="etiqueta">%s</span><span class="valor">(.*?)</span><span class="detall">(.*?)</span>' % re.escape(html.escape(t)), s)
@@ -121,6 +122,8 @@ with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.St
 P = {l: lp.plantilla(l) for l in lp.IDIOMES}
 # Qualsevol dia i qualsevol xifra, no només els d'avui: una nit de dades noves no ha de poder deixar una descripció tallada
 fora_mida = []
+sintaxi = {'re': re, 'mal': 0}       # la lectura que en fa comprova_sintaxi.py, que també atura la publicació
+exec(re.search(r'def gruix_escrit.*?\n\n\n(?=fitxers)', open(os.path.join(ARREL, '.github', 'scripts', 'comprova_sintaxi.py'), encoding='utf-8').read(), re.S).group(0), sintaxi)
 for l in lp.IDIOMES:
     for tipus, on in (('refugi', 'refugis'), ('ruta', 'rutes')):
         for k, c in r[on].items():
@@ -133,6 +136,9 @@ for l in lp.IDIOMES:
                             d = lp.descripcio(q, l, t, tipus, *((lp.al_refugi(c['nom'], l), lp.nf(c['alt'], l), data) if tipus == 'refugi' else (lp.nom_ruta(c['nom'], l), data)))
                             if len(d) > 160 or data not in d or (pct is not None and '%d\u00a0%%' % pct not in d) or re.search('Gruix|Espesor|depth', d) and not re.search('stima', d) or not d.endswith('.'):
                                 fora_mida.append((l, k, len(d), d))
+                            g = sintaxi['gruix_escrit'](d)
+                            if bool(g) != bool(re.search(r'\d\s*cm\b|%s' % lp.TGX[l]['gens'], d)) or g and ((re.findall(r'\d+', g[1]) or ['0']) != [str(x) for x in lp.cm_gruix(q)] or g[2] != '28' or len(lp.cm_gruix(q)) == 2 and not re.search('baix a dalt|abajo arriba|bottom to top', g[1])):
+                                fora_mida.append((l, k, 'gruix', d))
 ok(not fora_mida, 'les descripcions, també amb xifres i dates d\'altres dies', fora_mida[:3])
 # Un refugi tapat pels núvols, tot o en part: els avisos i la data, encara al primer paràgraf
 for l in lp.IDIOMES:
@@ -153,6 +159,7 @@ def ruta(l, **canvis):
     c = copy.deepcopy(r['rutes'][idd])
     c.update(canvis)
     s = lp.pagina_ruta(P[l], lp.r_de(r, c), l, idd, c, T[idd])
+    sintaxi['comprova_gruix'](s, 'file=rutes/%s.html' % idd)
     s = s[s.index('<main') if '<main' in s else 0:]
     return net(re.search(r'<p class="m-frase">(.*?)</p>', s).group(1)), net(re.search(r'<p class="m-explica">(.*?)</p>', s).group(1)), s
 
@@ -169,23 +176,53 @@ for l in lp.IDIOMES:
     ok(b[0] == t['fr_part'][3] and net(lp.e(t['calca_no'])) not in b[1], l + ': 40 % tapat a dalt: no diu que no hi hagi cap tram llarg de neu', b[:2])
     c = ruta(l, pct=None, parts={'neu': 0, 'clapes': 0, 'sense': 0, 'nuvol': 100, 'fora': 0}, estat='v' * n, calca=None, porteig=None, dret_pct=None)
     ok(c[0] == lp.T[l]['fr_tapat'] and '– %' not in net(c[2]) and 'None' not in net(c[2]) and '100 %' in c[1], l + ': tota tapada: «no se sap», sense «– %» enlloc', c[:2])
+    d = ruta(l, pct=100, parts={'neu': 40, 'clapes': 0, 'sense': 0, 'nuvol': 60, 'fora': 0}, estat='n' * (4 * n // 10) + 'v' * (n - 4 * n // 10), calca=dict(cal, d=0), porteig={'m': 0, 'puja': 0, 'dalt': 0, 'tapat': 0})
+    ok(net(lp.e(t['calca0_amunt'])).replace('\u00a0', ' ') in d[1] and not re.search(r'\b0[.,]0 km', d[1]), l + ': neu des de la sortida i núvols a dalt: no diu «a 0,0 km de la sortida»', d[1])
+    d = ruta(l, pct=None, parts={'neu': 8, 'clapes': 0, 'sense': 0, 'nuvol': 92, 'fora': 0}, estat='v' * (n - n // 12) + 'n' * (n // 12), calca=dict(cal, d=25 * (n - n // 12)), porteig=port(25 * (n - n // 12)), dret_pct=None)
+    ok('</svg>%s</span>' % lp.e(t['m_calca']) not in d[2] and 'class="rt-calca-ic"' not in d[2] and not re.search(r'"calca": ?\{', d[2]), l + ': sense xifra, tampoc no es marca on es calcen els esquís')
+    fi = 25 * (n - 5)
+    d = ruta(l, pct=7, parts={'neu': 5, 'clapes': 0, 'sense': 65, 'nuvol': 30, 'fora': 0}, estat='v' * (3 * n // 10) + 's' * (n - 5 - 3 * n // 10) + 'n' * 5, calca=dict(cal, d=fi), porteig=dict(port(fi), tapat=25 * (3 * n // 10)))
+    ok(t['port_quasi'] not in net(d[2]) and lp.f(t['port_max'], '').strip() in net(d[2]), l + ': una part de baix tapada: el porteig és «com a molt»')
+    # Fora de les zones: el país i el seu butlletí
+    dolents = []
+    for k, c in r['rutes'].items():
+        if c.get('apart', 0) >= 1:
+            s = lp.pagina_ruta(P[l], lp.r_de(r, c), l, k, c, T[k])
+            if k not in lp.PAIS_FORA or 'href="%s"' % lp.FORA[lp.PAIS_FORA[k]]['url'] not in s:
+                dolents.append(k)
+    ok(not dolents, l + ': les rutes que surten de les zones enllacen el butlletí d\'allaus de l\'altre costat', dolents)
+    # Al novembre, abans de la primera setmana de la temporada nova, «aquesta temporada» no pot ser la passada
+    vella = dict(r, data='%d-11-05' % (int(str(r['_historia']['actual'])[:4]) + 1))
+    ok(lp.TH[l]['ultima'].split('{0}')[0] not in html.unescape(lp.bloc_historia(vella, l, 'rutes', idd)), l + ': al novembre, la nota de la fila d\'aquesta temporada no parla de la passada')
+
+ok(not sintaxi['mal'], 'amb núvols, comprova_sintaxi.py també dona per bo el gruix de les descripcions')
 
 # ---------- La imatge i el gruix, el mateix avís a Python i a llocs.js ----------
 js = open(os.path.join(ARREL, 'llocs.js'), encoding='utf-8').read()
-regla = re.search(r"var baix = L0\.gx\.p\[0\].*?textContent = (L0\.pct == null.*?);\n", js, re.S)
+triats = re.search(r"var amb = L0\.tipus.*?\n.*?\n", js).group(0)       # els punts de baix on la imatge no hi veia neu
+pelat = re.search(r"var pelat = .*?\n", js).group(0)
+regla = re.search(r"var nova = amb.*?textContent = (L0\.pct == null.*?);\n", js, re.S)
 casos = []
 for tipus in ('ruta', 'refugi'):
     for pct in (None, 0, 3, 39, 40, 99):
-        for v in ([0], [5], [10], [10, 0], [0, 10], [15], [0, 15], [5, 40], [10, 30]):
-            for vistes in (0, 1, 2, 3, 10):
-                casos.append((tipus, pct, v, [[2000, 0, 1]] * vistes + [[2000, 0, 0]] * (10 - vistes)))
-py = [lp.avis_gruix({'pct': p, '_gx': [q], '_gd': {'grups': [{'g': x} for x in v]}}, tp) for tp, p, v, q in casos]
+        for calca in (None, {'d': 500}):
+            for v in ([0], [5], [10], [0, 10], [15], [0, 15], [10, 30]):
+                for vistes in (0, 1, 5, 6, 10):
+                    for g in (0, 7.4, 7.5, 18):
+                        casos.append((tipus, pct, calca, v, [[2000, 0, 1]] * vistes + [[2000, 0, 0]] * (10 - vistes), g))
+py = [lp.avis_gruix({'pct': p, 'calca': k, '_gx': [q], '_gd': {'grups': [{'g': x} for x in v], **({'pelat': g} if lp.punts_pelats(q) else {})}}, tp) for tp, p, k, v, q, g in casos]
 cos = regla.group(0)[:regla.group(0).index("gx.querySelector('.gx-nova')")]
-prog = 'const casos = %s; const t = { nova: "nova", poca: "poca" };\nconsole.log(JSON.stringify(casos.map(([tipus, pct, v, q]) => { const L0 = { tipus, pct, gx: { p: [q] } };\n%s\nreturn %s; })));' % (
-    json.dumps(casos), cos, regla.group(1))
-fora = subprocess.run(['node', '-e', prog], capture_output=True, text=True)
+prog = """const casos = %s; const t = { nova: "nova", poca: "poca" };
+console.log(JSON.stringify(casos.map(([tipus, pct, calca, v, q, g]) => { const L0 = { tipus, pct, calca, gx: { p: [q] } };
+%s
+const r = { grups: (pelats.length ? [{ g }] : []).concat(v.map((x) => ({ g: x }))) };
+%s
+%s
+return %s; })));""" % (json.dumps(casos), triats, pelat, cos, regla.group(1))
+fora = subprocess.run(['node', '-'], input=prog, capture_output=True, text=True)
 js_r = json.loads(fora.stdout) if fora.returncode == 0 else fora.stderr
 ok(js_r == py and {'nova', 'poca', ''} == set(py), 'l\'avís del gruix surt igual a la pàgina i al navegador en %d casos' % len(casos),
-   js_r if isinstance(js_r, str) else [(c[:3], a, b) for c, a, b in zip(casos, py, js_r) if a != b][:3])
+   js_r if isinstance(js_r, str) else [(c[:4], c[5], a, b) for c, a, b in zip(casos, py, js_r) if a != b][:3])
+ok(all(a != 'nova' for c, a in zip(casos, py) if c[5] < 7.5), 'la neu vella dels punts on ja n\'hi havia no fa dir que ha nevat després')
 print('%d errors.' % len(mal))
 sys.exit(1 if mal else 0)

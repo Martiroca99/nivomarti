@@ -405,8 +405,9 @@
     x.fillStyle = 'rgba(214,230,250,.9)'; encaixa(x, d.granD || '', 24, '500', 2 * R + 30);
     x.fillText(d.granD || '', cx, cy + 34);
     if (d.frase) {
-      x.fillStyle = '#fff'; encaixa(x, d.frase, 36, '700', 2 * R + 60);
-      x.fillText(d.frase, cx, cy + 92);
+      x.fillStyle = '#fff'; var mf = encaixa(x, d.frase, 36, '700', 2 * R + 60), tf = [d.frase];
+      if (mf < 24) { mf = 28; x.font = '700 28px ' + FONT; tf = linies(x, d.frase, 2 * R + 60); }      // «Neu a bona part del que es veu de la ruta»: en dues línies
+      tf.forEach(function (t, n) { x.fillText(t, cx, cy + (tf.length > 1 ? 84 : 92) + n * (mf + 6)); });
     }
     x.textAlign = 'left';
     // xifres a la dreta
