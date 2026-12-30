@@ -91,7 +91,8 @@
     };
     var mesurat = function (c, m, t) {
       var et = c.querySelector('.etiqueta'), b = document.createElement('b'), parts = t.a_est.split('{0}'), u = window.XemaMapa.fitxa(m.codi);
-      var nom = document.createElement(u ? 'a' : 'span'); nom.textContent = LG === 'ca' ? m.nom.charAt(0).toUpperCase() + m.nom.slice(1) : m.nom.replace(/^el /, '').replace(/^./, function (x) { return x.toUpperCase(); });
+      var ja = et.querySelector('a'); if (!u || !ja || ja.href !== new URL(u, document.baseURI).href) { ja = null; }      // la mateixa estació que ja hi ha escrita: el nom no canvia («Cadí Nord» → «Cadí Nord - Prat d'Aguiló»)
+      var nom = document.createElement(u ? 'a' : 'span'); nom.textContent = ja ? ja.textContent : LG === 'ca' ? m.nom.charAt(0).toUpperCase() + m.nom.slice(1) : m.nom.replace(/^el /, '').replace(/^./, function (x) { return x.toUpperCase(); });
       if (u) { nom.href = u; }
       b.textContent = t.mes; et.textContent = '';
       et.append(b, ' ' + parts[0], nom, parts[1]);

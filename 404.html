@@ -85,6 +85,9 @@
       a: ["Today's snow", 'In the mountains', 'Snow in 3D'] }
   };
   var m = location.pathname.match(/^\/(es|en)\//), l = m ? m[1] : '';
+  // Les carpetes de fitxes no tenen índex: qui escurça l'adreça («/cims/») va a la llista d'A la muntanya
+  var c = location.pathname.match(/^\/(?:es\/|en\/)?(cims|estacions|refugis|rutes)\/?$/);
+  if (c) { location.replace('/' + (l ? l + '/' : '') + 'muntanya.html#llocs-' + c[1]); return; }
   if (!l) { var n = (navigator.language || '').slice(0, 2); if (n === 'es' || n === 'en') { l = n; } }
   if (T[l]) {
     var x = T[l], p = '/' + l + '/';
