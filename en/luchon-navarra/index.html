@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/en.js?v=a415ae80"></script>
+  <script src="i18n/en.js?v=187c8199"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
 <script>/* Regió: les peticions de «dades/…» van a luchon-navarra/dades/ (el relleu és el mateix per a tot el Pirineu de Luchon a Navarra) */
   (function () {
@@ -1231,7 +1231,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=226" defer></script>
+<script src="comu.js?v=229" defer></script>
 <script src="origen.js?v=18" defer></script>
 
 <script>
@@ -3096,7 +3096,7 @@ quanScripts(function () {
     // Quan l'ortofoto ja es veu, i no abans: la foto sense neu, on la vigent en porta de vella (foto-neta.js)
     orto.on('load', function neta() {
       orto.off('load', neta);
-      var sc = document.createElement('script'); sc.src = 'foto-neta.js?v=2'; sc.onload = function () { window.fotoNeta(mapaL, orto); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'foto-neta.js?v=5'; sc.onload = function () { window.fotoNeta(mapaL, orto); }; document.head.appendChild(sc);
     });
     var rgb = window.fotoDia(mapaL, { attribution: window.credit('s2') });   // la foto del satèl·lit: opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
