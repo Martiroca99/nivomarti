@@ -83,6 +83,8 @@ function panell(min) {
       await ctx.route((u) => !u.href.startsWith(BASE) && /^http/.test(u.protocol), (r) => r.abort());
       const pg = await ctx.newPage();
       await pg.goto(BASE + t.p, { waitUntil: 'load', timeout: 45000 });
+      // Mentre el mapa 3D s'obre, els controls són amagats: es miren quan ja hi són. Si sortien mentre axe llegia, en donava la barra d'eines per buida
+      await pg.waitForFunction(() => { const c = document.getElementById('n3-carrega'); return !c || c.hidden; }, null, { timeout: 25000 }).catch(() => {});
       await pg.waitForTimeout(1200);
       await pg.evaluate(async () => {
         // El menú «Altres regions» flota damunt del mapa: es mira a part, obert, perquè no tapi els botons de sota

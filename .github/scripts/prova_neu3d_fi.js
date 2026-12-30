@@ -1,0 +1,112 @@
+// Mapa 3D: el relleu fi, la neu per blocs, la càrrega directa del relleu i la neu, la malla de cada tros, els noms de lloc i el cercador.
+//   node .github/scripts/prova_neu3d_fi.js
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const llegeix = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'), J = (f) => JSON.parse(llegeix(f));
+class ImageData { constructor(w, h) { this.width = w; this.height = h; this.data = new Uint8ClampedArray(w * h * 4); } }
+const n3 = llegeix('neu3d.js'), tros = (a, b) => { const i = n3.indexOf(a), j = n3.indexOf(b, i); assert(i >= 0 && j > i, 'no trobo «' + a + '» a neu3d.js'); return n3.slice(i, j); };
+const quiet = () => new Promise((ok) => setImmediate(ok));
+const treballador = () => { const c = vm.createContext({ self: {}, ImageData, URL, console, setTimeout, clearTimeout }); vm.runInContext(llegeix('neu3d-tesseles.js'), c); return c; };
+const Altituds = vm.runInNewContext(tros('class Altituds {', '// I el relleu, un sol cop') + '\nAltituds', { Uint8Array });
+
+async function relleuFi() {
+  // Un pla inclinat: l'altitud només depèn del lloc. A tots els zooms i a banda i banda de les vores ha de donar el mateix, sense graons ni desplaçaments
+  const cx = treballador(); cx.pla = (x, y) => 1500 + 0.2 * (x - 4247000) + 0.1 * (y - 3100000);   // x, y: píxels de 512 per peça de zoom 13
+  vm.runInContext(`propiBo = relleuPropi; relleuPropi = async (z, x, y) => { const k = 2 ** (13 - z), H = new Float32Array(T_FI * T_FI);
+    for (let j = 0, q = 0; j < T_FI; j++) { for (let i = 0; i < T_FI; i++, q++) { H[q] = pla((x * T_FI + i + 0.5) * k, (y * T_FI + j + 0.5) * k); } } return { H, P: null }; };`, cx);
+  const X = 8295, Y = 6055, T = 256;   // la peça de zoom 13
+  for (const [z, x, y] of [[4, X >> 9, Y >> 9], [8, X >> 5, Y >> 5], [11, X >> 2, Y >> 2], [12, X >> 1, Y >> 1], [13, X, Y], [13, X + 1, Y], [14, 2 * X, 2 * Y], [14, 2 * X + 1, 2 * Y + 1], [14, 2 * X + 2, 2 * Y]]) {
+    const { H } = await vm.runInContext(`alturesFines(${z}, ${x}, ${y})`, cx), k = 2 ** (14 - z); let pitjor = 0;
+    for (let j = 0; j < T; j += 15) { for (let i = 0; i < T; i += 15) { pitjor = Math.max(pitjor, Math.abs(H[j * T + i] - cx.pla((x * T + i + 0.5) * k, (y * T + j + 0.5) * k))); } }
+    assert(pitjor < 0.3 * Math.max(1, k / 64), 'zoom ' + z + ': el relleu fi es desplaça ' + pitjor.toFixed(2) + ' m');
+  }
+  // Les peces de 512 (dem://g/…) per a l'ordinador: les quatre del zoom següent juntes, amb els dos píxels de vora
+  const { bm, faltaRelleu } = await vm.runInContext(`tesselaRelleu('dem://g/12/${X >> 1}/${Y >> 1}', true)`, cx), D = new Altituds(bm); assert(!faltaRelleu && D.dim === 512 && bm.cru.length === 516 * 516);
+  const val = (i, j) => cx.pla(((X >> 1) * 512 + i + 0.5) * 2, ((Y >> 1) * 512 + j + 0.5) * 2);
+  [[0, 0], [255, 256], [256, 255], [511, 511], [40, 300]].forEach(([i, j]) => assert(Math.abs(D.get(i, j) - val(i, j)) < 0.01, 'altitud al píxel ' + [i, j]));
+  assert(Math.abs(D.sampleBilinear(100.5, 200.25) - val(100.5, 200.25)) < 0.02, 'interpolació'); [[-2, 7, 0, 7], [5, -1, 5, 0], [5, -2, 5, 0], [5, 512, 5, 511], [512, 513, 511, 511]].forEach(([i, j, a, b]) => assert.strictEqual(D.get(i, j), D.get(a, b), 'la vora, al píxel ' + [i, j]));
+  assert(Math.abs(D.min - val(0, 0)) < 0.01 && Math.abs(D.max - val(511, 511)) < 0.01, 'la més baixa i la més alta');
+  const vei = new Altituds((await vm.runInContext(`tesselaRelleu('dem://g/12/${(X >> 1) + 1}/${Y >> 1}', true)`, cx)).bm); D.backfillBorder(vei, 1, 0);
+  assert(Math.abs(D.get(512, 100) - val(512, 100)) < 0.01 && Math.abs(D.get(513, 100) - val(513, 100)) < 0.01, 'la vora ha de ser la del veí: si no, hi ha un esglaó entre peces');
+  assert.strictEqual(D.getPixels().data.length, 516 * 516 * 4); assert.deepStrictEqual([...D.getUnpackVector()], [256, 1, 1 / 256, 32768]);
+
+  // Cap a on no n'hi ha, passa al de 30 m a poc a poc
+  vm.runInContext(`relleuPropi = async (z) => (z === 13 ? { H: new Float32Array(T_FI * T_FI).fill(2000), P: Float32Array.from({ length: T_FI * T_FI }, (_, q) => Math.min(1, (q % T_FI) / 200)) } : null);
+    idxRel = null; awsPixels = async () => { const d = new Uint8ClampedArray(256 * 256 * 4), v = 1800 + 32768; for (let q = 0; q < d.length; q += 4) { d[q] = v >> 8; d[q + 1] = v & 255; } return d; };`, cx);
+  const im = await vm.runInContext(`pixelsRelleu(14, ${2 * X}, ${2 * Y})`, cx), alt = (i) => im.data[i * 4] * 256 + im.data[i * 4 + 1] + im.data[i * 4 + 2] / 256 - 32768;
+  assert(alt(0) < 1802 && Math.abs(alt(100) - 1900) < 3 && alt(230) > 1998, 'el pas del relleu fi al de 30 m: ' + [alt(0), alt(100), alt(230)]);
+
+  // Un tall de cobertura no fa perdre el relleu fi per a tota la visita: passava després de quatre errors
+  vm.runInContext(`BASE = 'https://x/'; relleuPropi = propiBo; idxPropi = null; ok = false; cops = 0; baixa = async (u) => { cops++; if (!ok) { throw new Error('sense xarxa'); } return { text: async () => '{"peces":{"13":{"6055":[[8295,8295]]}}}' }; };`, cx);
+  for (let k = 0; k < 7; k++) { assert.strictEqual((await vm.runInContext('relleuPropi(13, 8295, 6055)', cx)).falta, true); }
+  vm.runInContext('ok = true', cx); assert.strictEqual(await vm.runInContext('relleuPropi(13, 8296, 6055)', cx), null, 'amb la llista, on no n\'hi ha no en falta');
+  const abans = cx.cops; for (let k = 0; k < 7; k++) { assert.strictEqual((await vm.runInContext('relleuPropi(13, 8295, 6055)', cx)).falta, true); } assert(cx.cops >= abans + 7, 'una peça que falla s\'ha de tornar a demanar');
+}
+
+async function neuPerBlocs() {
+  // Les classes de la neu es calculen per blocs, només els que calen: han de ser les mateixes que classificant tota la imatge, i cada bloc un sol cop
+  const cx = treballador(); cx.classeDe = (x, y) => (x >= 700 || y >= 610 ? 0 : (x * 7 + y * 13 + ((x * y) >> 5)) % 3); cx.fets = 0; cx.oberta = 0;
+  vm.runInContext(`imatgePeca = async (p) => { oberta++; p.W = 700; p.H = 610; return {}; };
+    classesBloc = (im, x, y) => { fets++; return Uint8Array.from({ length: BLOC * BLOC }, (_, q) => classeDe(x + q % BLOC, y + Math.floor(q / BLOC))); };`, cx);
+  for (const [x0, x1, y0, y1] of [[0, 700, 0, 610], [250, 262, 255, 257], [511, 513, 0, 610], [690, 700, 600, 610], [0, 1, 0, 1]]) {
+    const r = await vm.runInContext(`classesPeca('p.png', () => [${x0}, ${x1}, ${y0}, ${y1}])`, cx); assert(r.W === 700 && r.H === 610 && r.K.length === (x1 - x0) * (y1 - y0));
+    for (let y = y0, q = 0; y < y1; y++) { for (let x = x0; x < x1; x++, q++) { if (r.K[q] !== cx.classeDe(x, y)) { assert.fail('la classe canvia al píxel ' + [x, y]); } } }
+  }
+  assert.strictEqual(cx.fets, 9, 'cada bloc es classifica un sol cop'); assert(cx.oberta < 3, 'amb els blocs fets, la imatge no es torna a obrir');
+  assert.strictEqual((await vm.runInContext("classesPeca('p.png', () => [5, 5, 0, 10])", cx)).K, undefined, 'fora de la peça no hi ha res a mirar');
+}
+
+async function carregaDirecta() {
+  // El relleu el fan servir el terreny i l'ombrejat: es demana un sol cop, i quan una capa es torna a ensenyar no es refà
+  const demanades = []; class Dem {} class Ras { loadTile() { return 'mapa'; } unloadTile() { return 'treta'; } }
+  const cx = vm.createContext({ ml: { RasterDEMTileSource: Dem, RasterTileSource: Ras }, AbortController, DOMException, Promise, Map, Object, Uint8Array, tesselaNeuAra: async (p) => { demanades.push(p.url); return { data: { width: 512, close() {} } }; },
+    demanaTessela: (p, c) => new Promise((ok, ko) => { demanades.push(p.url); c.signal.addEventListener('abort', () => ko(new Error('anul·lada'))); cx.respon = () => ok({ data: { cru: new Uint32Array(36), dim: 2, min: 0, max: 1 }, falta: cx.falta }); }) });
+  vm.runInContext(tros('async function carregaPeca(', '// Foto de fons pròpia'), cx);
+  const id = (z, x, y) => ({ canonical: { z, x, y }, overscaledZ: z, wrap: 0, key: z + '/' + x + '/' + y, constructor: class { constructor(o, w, zz, a, b) { this.key = zz + '/' + a + '/' + b; } } });
+  const gestor = () => ({ _inViewTiles: { t: {}, getTileById(k) { return this.t[k]; } }, _outOfViewCache: { getByKey() {} } }), G = { dem: gestor(), demo: gestor() }, map = { style: { tileManagers: G } };
+  const fonts = Object.keys(G).map((k) => { const f = Object.assign(new Dem(), { type: 'raster-dem', map, tiles: ['dem://g/{z}/{x}/{y}'] }); G[k]._source = f; return f; });
+  const peca = (k, ...q) => { const p = { state: 'loading', tileID: id(...q) }; G[k]._inViewTiles.t[p.tileID.key] = p; return p; };
+  const a = peca('dem', 12, 5, 6), b = peca('demo', 12, 5, 6), l = [fonts[0].loadTile(a), fonts[1].loadTile(b)]; await quiet(); assert.deepStrictEqual(demanades, ['dem://g/12/5/6'], 'les dues fonts comparteixen la petició'); cx.respon(); await Promise.all(l);
+  assert(a.dem && a.dem === b.dem && a.state === 'loaded' && Object.keys(a.neighboringTiles).length === 8 && a.needsTerrainPrepare);
+  a.state = 'reloading'; assert.strictEqual((await fonts[0].loadTile(a)).unmodified, true); assert(a.state === 'loaded' && demanades.length === 1, 'en tornar a ensenyar la capa, el relleu que ja hi és no es demana');
+  const c = peca('dem', 12, 5, 7); peca('demo', 12, 5, 7).dem = a.dem; await fonts[0].loadTile(c); assert(c.dem === a.dem && demanades.length === 1, 'si ja la té l\'altra font, no es demana');
+  // Amb una baixada fallida és provisional: aquesta sí que es torna a demanar
+  cx.falta = true; const d = peca('dem', 12, 9, 9), e = fonts[0].loadTile(d); await quiet(); cx.respon(); await e; assert(d.dem.provisional); d.state = 'reloading'; cx.falta = false; const f = fonts[0].loadTile(d); await quiet(); assert.strictEqual(demanades.length, 3); cx.respon(); await f; assert(!d.dem.provisional);
+  // Una petició que ja no fa falta no deixa sense relleu l'altra font que també l'espera
+  const g = peca('dem', 12, 1, 1), h = peca('demo', 12, 1, 1), lg = fonts[0].loadTile(g), lh = fonts[1].loadTile(h); await quiet(); g.aborted = true; g.abortController.abort(); await lg; assert.strictEqual(g.state, 'unloaded'); cx.respon(); await lh; assert(h.dem && h.state === 'loaded');
+  // La neu arriba tard i la peça ja n'ha demanat una altra: la vella no s'hi pinta
+  const pintades = [], textura = class { constructor(x, dada) { pintades.push(dada.dia); } update(dada) { pintades.push(dada.dia); } bind() {} }, neu = Object.assign(new Ras(), { map: { terrain: { _emptyDemTexture: new textura(0, {}) }, painter: { context: { gl: {} }, getTileTexture: () => null } }, tiles: ['neu://avui/{z}/{x}/{y}'] });
+  pintades.length = 0; const surt = []; cx.tesselaNeuAra = () => new Promise((ok) => surt.push(ok)); const p = { state: 'loading', tileID: id(13, 1, 2) }, v = neu.loadTile(p), n = neu.loadTile(p); surt[1]({ data: { width: 512, dia: 'nou', close() {} } }); await n; surt[0]({ data: { width: 512, dia: 'vell', close() {} } });
+  assert.strictEqual((await v).unmodified, true); assert.deepStrictEqual(pintades, ['nou'], 'mana l\'última petició'); assert.strictEqual(p.state, 'loaded');
+  assert.strictEqual(Object.assign(new Ras(), { map: { terrain: null }, tiles: ['neu://x'] }).loadTile({}), 'mapa'); assert.strictEqual(Object.assign(new Ras(), neu, { tiles: ['https://foto'] }).loadTile({}), 'mapa', 'la foto continua per la cua de MapLibre');
+}
+
+function malla() {
+  // De prop, triangles petits; de lluny, grossos. Mai més de 240 quadres per costat: l'índex de MapLibre és de 16 bits
+  const lloc = { x: 0.502, y: 0.366 }, M = 512 * 2 ** 14, cx = vm.createContext({ Math, Object, ritme: { quadre: 1 }, ml: { MercatorCoordinate: { fromLngLat: () => lloc } },
+    mapa: { getZoom: () => 14, getPitch: () => 66, getBearing: () => 0, getCenter: () => lloc, getPixelRatio: () => 1, getVerticalFieldOfView: () => 36.87, getCanvas: () => ({ height: 800 }), triggerRepaint() {}, terrain: null } });
+  vm.runInContext(tros('const malla = {', '// El que cal retocar de MapLibre és intern'), cx);
+  const px = (z, x, y) => vm.runInContext(`costatPx({ z: ${z}, x: ${x}, y: ${y} })`, cx), peu = (z) => [z, Math.floor(lloc.x * 2 ** z), Math.floor((lloc.y + Math.sin(66 * Math.PI / 180) * 1200 / M) * 2 ** z)];
+  const [z, x, y] = peu(14); assert(px(z, x, y) > px(z, x, y - 4) && px(z, x, y - 4) > px(z, x, y - 20), 'com més lluny, més petit'); assert(Math.abs(px(13, x >> 1, y >> 1) / px(14, x, y) - 2) < 0.4, 'el doble de costat, el doble de píxels');
+  const destruits = [], fetes = [], T = cx.mapa.terrain = { meshSize: 128, _meshCache: {}, getTerrainMesh(id) { fetes.push(this.meshSize); return this._meshCache[id.k] = { destroy: () => destruits.push(id.k) }; }, destroy() { Object.values(this._meshCache).forEach((m) => m.destroy()); } };
+  vm.runInContext('mallaPerTros(); malla.quadre = 1; malla.max = 999;', cx); T.getTerrainMesh({ k: 'prop', canonical: { z, x, y } }); T.getTerrainMesh({ k: 'lluny', canonical: { z, x, y: y - 60 } });
+  assert(fetes[0] > fetes[1] && Math.max(...fetes) <= 240 && 241 * 241 + 4 * 241 < 65536, 'malles: ' + fetes); T.destroy(); assert.deepStrictEqual(destruits.sort(), ['lluny', 'prop'], 'en treure el terreny es deixen anar totes les malles');
+}
+
+function noms() {
+  const { llocs } = J('dades/llocs-3d.json'), vist = new Map(), km = (a, b) => Math.hypot((a[1] - b[1]) * 110.6, (a[2] - b[2]) * 81.9); assert(llocs.length > 6000);
+  llocs.forEach((l) => {
+    assert(l[0] && l[0] === l[0].trim() && isFinite(l[1]) && isFinite(l[2]) && l[1] > 42 && l[1] < 43.2 && l[2] > -1.2 && l[2] < 3.3 && 'pecvl'.includes(l[3]) && l[4] >= 1 && l[4] <= 4, 'lloc mal format: ' + JSON.stringify(l));
+    assert(!/\(|abandonad|deshabitad| ou |undefined/.test(l[0]) && l[0] !== l[0].toUpperCase(), 'nom sense netejar: ' + l[0]);
+    const k = l[3] + l[0].toLowerCase(), q = vist.get(k) || []; q.forEach((v) => { if (l[3] !== 'l' && l[4] < 4 && v[4] < 4 && km(l, v) < 1.2) { assert.fail('surt dos cops: ' + l[0]); } }); q.push(l); vist.set(k, q);
+  });
+  // El cercador, amb les dades de veritat
+  const cx = vm.createContext({ matchMedia: () => ({}), document: { getElementById() {} }, window: {} }), { busca, apunta, coordenades } = vm.runInContext(llegeix('neu3d-escena.js').replace(/^export /gm, '') + '\n({ busca, apunta, coordenades })', cx), l = [], posa = (x) => l.push(apunta(x));
+  J('dades/cims.json').cims.concat(J('dades/cims_regions.json').cims).forEach((c) => c[0] && posa({ nom: c[0], mena: 'cim', pes: (c[3] || 0) / 300 })); J('dades/refugis.json').refugis.forEach((r) => posa({ nom: r[0], mena: 'refugi', pes: 16 }));
+  const PES = { p: [24, 13, 7, 3], e: [16, 10, 6, 3], c: [16, 9, 5, 2], v: [19, 11, 8, 5], l: [4, 4, 4, 4] }; llocs.forEach((x) => posa({ nom: x[0], alies: [x[5], ...(x[6] || [])].filter(Boolean), mena: x[3], pes: PES[x[3]][x[4] - 1] }));
+  [['pica destats', "Pica d'Estats"], ['montperdut', 'Mont Perdut'], ['mont perdut', 'Mont Perdut'], ['PEDRAFORCA', 'Pedraforca'], ['amitges', 'Amitges'], ['vielha', 'Vielha'], ['benasque', 'Benasc'], ['sant maurici', 'Estany de Sant Maurici'], ['ordesa', "Vall d'Ordesa"], ['bonaigua', 'Port de la Bonaigua'],
+    ['bonaiga', 'Bonaigua'], ['pèira-sorda', 'Col de Peyresourde'], ["lac d'oo", "Lac d'Oô"], ['aneto', 'Aneto'], ['vall de nuria', 'Vall de Núria'], ['tourmalet', 'Tourmalet']].forEach(([q, nom]) => { const r = busca(l, q)[0]; assert(r && r.nom.includes(nom), 'buscant «' + q + '» surt ' + (r && r.nom)); });
+  assert.strictEqual(busca(l, 'zzzz').length, 0); assert.strictEqual(busca(l, 'de la').length, 0); assert.strictEqual(busca(l, 'coll', 5).length, 5);
+  const punt = (s) => { const c = coordenades(s); return c && [c.lat, c.lon].join(); }; assert.deepStrictEqual(['42,6311 0,6567', '42.6311, 0.6567', '42.6311 N 0.05 W', 'aneto', '42'].map(punt), ['42.6311,0.6567', '42.6311,0.6567', '42.6311,-0.05', null, null]);
+}
+
+(async () => { malla(); noms(); await relleuFi(); await neuPerBlocs(); await carregaDirecta(); console.log('Relleu fi, neu per blocs, càrrega directa, malla, noms i cercador: correcte'); process.exit(0); })().catch((e) => { console.error(e); process.exit(1); });

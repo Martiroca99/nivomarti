@@ -3,6 +3,8 @@
 
   - Clima, sense connexió i sense haver-la oberta mai, té totes les dades dels gràfics (sw.js, 'desa-estat') i cap
     selector buit a la vista;
+  - el relleu dels mapes es demana un sol cop: després surt de la còpia desada, amb xarxa o sense, i no ocupa el lloc
+    de la resta de dades;
   - offline.html té la mateixa barra de pestanyes i el mateix full «Més» que la resta de l'app (noms i icones de comu.js);
   - el planificador de rutes pinta els camins d'OSM i, en mode fosc, enfosqueix el mapa topogràfic;
   - tots els mapes amb el topogràfic (fitxes, simulador, Hidrologia…) són foscos de nit i clars de dia i en imprimir, i el
@@ -33,7 +35,17 @@ MENU = """(sel) => [...document.querySelectorAll(sel)].map((e) => {
   return t.textContent.trim() + '|' + s.innerHTML; })"""
 
 
+PECA = 'dades/relleu/fi/12_2055_1510.bin'
+DESATS = """async (peca) => { const r = []; for (const n of await caches.keys()) {
+  if ((await (await caches.open(n)).keys()).some((q) => q.url.endsWith(peca))) { r.push(n.replace(/-[^-]+$/, '')); } } return r; }"""
+
+
 class Silenci(http.server.SimpleHTTPRequestHandler):
+    demanats = []
+
+    def log_request(self, *a):
+        self.demanats.append(self.path)
+
     def log_message(self, *a):
         pass
 
@@ -57,6 +69,25 @@ def clima(ctx, base, problemes):
     if buits:
         problemes.append('clima.html sense connexió: selectors buits %s' % ', '.join(buits))
     ctx.set_offline(False)
+
+
+def relleu(ctx, base, problemes):
+    p = ctx.new_page()
+    p.goto(base + 'offline.html', wait_until='load')
+    p.wait_for_function('navigator.serviceWorker && navigator.serviceWorker.controller', timeout=30000)
+    mida = '(u) => fetch(u).then((r) => r.arrayBuffer()).then((b) => b.byteLength, () => 0)'
+    bytes_ = [p.evaluate(mida, base + PECA)]
+    try:
+        p.wait_for_function('(peca) => caches.match(new URL(peca, location).href).then((r) => !!r)', arg=PECA, timeout=5000)
+    except Exception:
+        problemes.append('relleu: la peça baixada no queda desada')
+    bytes_.append(p.evaluate(mida, base + PECA))
+    ctx.set_offline(True)
+    bytes_.append(p.evaluate(mida, base + PECA))
+    ctx.set_offline(False)
+    cops, on = sum(PECA in x for x in Silenci.demanats), p.evaluate(DESATS, PECA)
+    if set(bytes_) != {os.path.getsize(os.path.join(ARREL, PECA))} or cops != 1 or on != ['neu-relleu']:
+        problemes.append('relleu: demanat %d cops en comptes d\'un, octets rebuts %s (amb xarxa, desat i sense xarxa), desat a %s' % (cops, bytes_, on))
 
 
 def menu(ctx, base, problemes):
@@ -153,11 +184,12 @@ def main():
     problemes = []
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
-        for prova, sw in ((clima, 'allow'), (menu, 'block')):
+        for proves, sw in (((clima, relleu), 'allow'), ((menu,), 'block')):
             ctx = br.new_context(service_workers=sw, **MOBIL)
             ctx.add_init_script(INICI)
             ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
-            prova(ctx, base, problemes)
+            for prova in proves:
+                prova(ctx, base, problemes)
             ctx.close()
         planificador(br, base, problemes)
         mapes_de_nit(br, base, problemes)
