@@ -24,7 +24,7 @@
     return fetch(u, c ? { signal: c.signal } : undefined).then(function (r) { clearTimeout(t); if (!r.ok) { throw new Error(r.status); } return r.json(); },
       function (e) { clearTimeout(t); throw e; });
   }
-  function socrata(t, p) { return json(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
+  function socrata(t, p) { return window.insisteix(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
   function dataCat(iso) { var p = iso.slice(0, 10).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function estil() { var f = fosc(); return { c: f ? '#9aabc2' : '#5b6475', gr: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' }; }
@@ -56,12 +56,14 @@
         onEachFeature: function (f, l) {
           var z = perClau[norm(f.properties.nom).slice(0, 8)], g = Bpa.grau(z);
           l.bindTooltip('<b>' + esc(f.properties.nom) + '</b><br>' + (g ? g + ' · ' + GRAUS[g][0] : 'Sense grau'), { sticky: true });
-          l.on('click', function () { var fes = function () { zonaBpa(f.properties.nom, z); }; if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(fes); } else { fes(); } });
+          l.on('click', function () { var fes = function () { zonaBpa(f.properties.nom, z); vesALaZona(); }; if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(fes); } else { fes(); } });
         }
       }).addTo(mapa);
-      mapa.fitBounds(capa.getBounds());
-      // A l'ordinador el mapa s'estira fins a l'alçada de la targeta del costat: el tornem a centrar quan canvia de mida
-      if (window.ResizeObserver) { new ResizeObserver(function () { mapa.invalidateSize(); mapa.fitBounds(capa.getBounds()); }).observe($('al-mapa')); }
+      // El marge de sota és per a la línia de crèdits, que tapava el sud del Prepirineu
+      var MARGE = { animate: false, paddingTopLeft: [8, 8], paddingBottomRight: [8, 24] };
+      mapa.fitBounds(capa.getBounds(), MARGE);
+      // Si canvia de mida (finestra, mòbil girat), es torna a centrar
+      if (window.ResizeObserver) { new ResizeObserver(function () { mapa.invalidateSize(); mapa.fitBounds(capa.getBounds(), MARGE); }).observe($('al-mapa')); }
       // Per defecte, la zona amb més perill
       var pitjor = r[0].features.map(function (f) { var z = perClau[norm(f.properties.nom).slice(0, 8)]; return { nom: f.properties.nom, z: z, g: Bpa.grau(z) }; })
         .sort(function (a, b) { return b.g - a.g; })[0];
@@ -76,6 +78,12 @@
     gruixXema();
     if (window.xemaViu) { xemaViu(gruixXema); }   // el gràfic de gruix de les estacions, en directe (cada 10 min)
   }
+  // En tocar una zona, si el seu text queda més avall de la pantalla, s'hi baixa una mica: si no, semblava que no passava res.
+  // El mapa no se'n va del tot, per poder-ne tocar una altra
+  function vesALaZona() {
+    var y = $('al-zona-t').getBoundingClientRect().top, h = window.innerHeight;
+    if (y > h - 120) { window.scrollBy({ top: y - h * 0.55, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  }
   function zonaBpa(nom, z) {
     $('al-zona-t').textContent = nom;
     if (!z) { $('al-zona').innerHTML = '<p class="carregant">Sense dades del butlletí per a aquesta zona.</p><div class="rosa-nival" data-zona="' + esc(nom) + '"></div>'; rosaNival(nom); return; }
@@ -85,7 +93,7 @@
       .filter(function (t) { return t[1] && String(t[1]).trim(); }).map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + Bpa.text(String(t[1]).trim()) + '</span></p>'; }).join(''); if (txt) { txt += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
     $('al-zona').innerHTML = '<div class="bpa-grau">' + (g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + GRAUS[g][1] : '') + '">' + g + '</div>' : '<div class="num g0">–</div>') +
       '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + (g ? Bpa.frase(z) : 'Nota informativa: llegeix-la al butlletí') + '</span></div></div>' +
-      (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + '<div class="rosa-nival" data-zona="' + esc(nom) + '"></div>' + (txt ? '<div class="m-bpa-text" tabindex="0" role="region" aria-labelledby="al-zona-t">' + txt + '</div>' : '') +
+      (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + '<div class="rosa-nival" data-zona="' + esc(nom) + '"></div>' + (txt ? '<div class="m-bpa-text">' + txt + '</div>' : '') +
       '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
     rosaNival(nom);
   }
@@ -106,7 +114,7 @@
   };
   var rnDades = null;
   function rnFw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); }
-  function rnData(iso, T) { var d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString(T.loc, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function rnData(iso, T) { if (T.loc === 'ca-ES') { return dataCat(iso); } var d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString(T.loc, { day: 'numeric', month: 'short', year: 'numeric' }); }
   function rnMitjana(perfil, or, a, b) {
     var v = [];
     perfil.franges.forEach(function (f, i) { var lo = Number(f.split('-')[0]); if (lo >= a && lo < b && perfil[or] && perfil[or][i] != null) { v.push(perfil[or][i]); } });
@@ -128,7 +136,7 @@
       $('al-zona').classList.remove('espera');
       var el = document.querySelector('.rosa-nival[data-zona="' + nom.replace(/"/g, '\\"') + '"]');
       var z = act && act.zones && act.zones[nom];
-      if (!el || !z || !z.perfil) { return; }
+      if (!el || !z || !z.perfil) { if (el) { el.remove(); } return; }   // sense rosa, el text ocupa tota l'amplada
       var T = RN_T[RN_LANG] || RN_T.ca, cx = 110, cy = 110, r0 = 16, w = 17, svg = '';
       var nfl = function (x) { return Number(x).toLocaleString(T.loc); };
       RN_ORIENT.forEach(function (or, k) {
@@ -152,14 +160,11 @@
   }
   function gruixXema() {
     if (!$('al-gruix')) { return; }
-    var desde = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 19);
-    socrata('nzvn-apee', { $select: 'codi_estacio, max(valor_lectura) as m', $where: "codi_variable='38' AND data_lectura > '" + desde + "'", $group: 'codi_estacio' })
-      .then(function (r) {
-        var codis = r.map(function (x) { return x.codi_estacio; });
-        return Promise.all([
-          socrata('yqwd-vj5e', { $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }),
-          socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat', $where: "codi_variable='38' AND data_lectura > '" + desde + "' AND codi_estacio in ('" + codis.join("','") + "')", $order: 'data_lectura', $limit: 50000 })
-        ]);
+    // Per trossos i insistint-hi (comu.js): el servidor té estones molt lentes. L'últim tros és el mateix que fa servir la fitxa del lloc
+    window.lecturesGruix(Math.floor(Date.now() / 86400000 - 10) * 86400000)   // des de mitjanit: en refrescar, els trossos vells són els mateixos i no es tornen a baixar
+      .then(function (l) {
+        var codis = {}; l.forEach(function (x) { codis[x.codi_estacio] = 1; });
+        return Promise.all([socrata('yqwd-vj5e', { $where: "codi_estacio in ('" + Object.keys(codis).join("','") + "')", $limit: 500 }), l]);
       }).then(function (r) {
         var est = {};
         r[0].forEach(function (e) { if (window.altXema(e.altitud) >= 1800) { est[e.codi_estacio] = { nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/g, ''), alt: window.altXema(e.altitud), punts: [] }; } });

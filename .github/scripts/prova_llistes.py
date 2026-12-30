@@ -7,6 +7,8 @@ costat, i el traçat blau es perdia sobre la neu blava. Es comprova:
   3. Cada percentatge de les llistes és el que diu la fitxa del lloc.
   4. L'altitud on es calcen els esquís va al 10 més proper i és la mateixa a la frase, al perfil i al mapa.
   5. El perfil i el mapa parlen dels mateixos punts, i el traçat té la vora blanca.
+  6. Les fitxes de cims i d'estacions d'esquí: les dues llistes («Altres cims», «Estacions d'esquí»…) també de més a prop a més lluny
+     (el 30-12-2026 la de La Molina començava per Aransa, i Masella quedava plegada), senceres i amb el % de cada fitxa.
 """
 import html
 import json
@@ -61,6 +63,26 @@ for clau in ('refugis', 'rutes'):
         if ordre != vol:
             mal.append('%smuntanya.html: %s fora d\'ordre o incompleta (%d de %d)' % (idioma, clau, len(ordre), len(vol)))
 
+fitxes = {c: {f.stem: f.read_text(encoding='utf-8') for f in sorted((ARREL / c).glob('*.html'))} for c in ('cims', 'estacions')}
+on_es = {c: {k: lloc(p) for k, p in v.items()} for c, v in fitxes.items()}
+pct = {c: {k: re.search(r'class="m-pct">(.*?)</text>', p).group(1).replace('\u00a0', ' ') for k, p in v.items()} for c, v in fitxes.items()}
+for clau in fitxes:
+    for k in fitxes[clau]:
+        for idioma in ('', 'es/', 'en/'):
+            on = '%s%s/%s.html' % (idioma, clau, k)
+            p = llegeix(on)
+            p = p[p.index('id="altres"'):]
+            for altra in fitxes:
+                llista = re.findall(ENLLAC.pattern % altra, p)
+                if sorted(x[0] for x in llista) != sorted(set(fitxes[altra]) - ({k} if altra == clau else set())):
+                    mal.append('%s: a la llista de %s no hi són tots, un sol cop' % (on, altra))
+                    continue
+                aqui = on_es[clau][k]
+                km = [km_entre((aqui['lat'], aqui['lon']), (on_es[altra][x[0]]['lat'], on_es[altra][x[0]]['lon'])) for x in llista]
+                if any(b < a - 0.2 for a, b in zip(km, km[1:])):
+                    mal.append('%s: la llista de %s no va de més a prop a més lluny' % (on, altra))
+                mal += ['%s: %s hi surt amb %s i la seva fitxa diu %s' % (on, q, v, pct[altra][q]) for q, _, v in llista if v.replace('\u00a0', ' ') != pct[altra][q]]
+
 for f in sorted((ARREL / 'rutes').glob('*.html')):
     p, on = f.read_text(encoding='utf-8'), 'rutes/' + f.name
     d = lloc(p)
@@ -90,4 +112,4 @@ if mal:
     print('\n'.join(mal[:30]))
     print('%d errors' % len(mal))
     sys.exit(1)
-print('Llistes de refugis i rutes, i perfil amb mapa: bé')
+print('Llistes de refugis, rutes, cims i estacions, i perfil amb mapa: bé')

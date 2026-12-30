@@ -2,13 +2,13 @@
 """Foto sense neu dels cims de Catalunya, per al fons del mapa 3D: img/foto-neta/.
 
 L'ortofoto vigent de l'ICGC (vol del 2025) té neu vella en molts cims (Besiberri, Colomers, Pica d'Estats...), i sota la neu del dia
-semblava neu d'avui. La del 2023, també de l'ICGC i de 25 cm, es va fer sense neu. Aquí es mira on la vigent en té i, només allà, es posa
-la del 2023 amb els tons igualats i la vora esvaïda. No es retoca res: tot són píxels d'una foto o de l'altra, i la neu del dia és una altra capa.
+semblava neu d'avui. La del 2019, també de l'ICGC i de 25 cm, es va fer gairebé sense neu i amb el sol alt (la del 2023, que hi havia abans, és de tardor i
+les parets hi surten negres). Aquí es mira on la vigent en té i, només allà, es posa la del 2019 amb els tons igualats i la vora esvaïda. No es retoca res: tot són píxels d'una foto o de l'altra, i la neu del dia és una altra capa.
 
     img/foto-neta/{z}/{x}/{y}.webp   zooms 8 a 12, 512 píxels (14 m); l'opacitat diu on es posa
     img/foto-neta/neta.json          {"llista": {z: ["x/y"]}, "to": taules de tons R, G, B}
 
-De més a prop, el mapa demana l'ortofoto del 2023 al servei de l'ICGC i hi aplica la mateixa taula i la mateixa opacitat (tesselaNeta, a
+De més a prop, el mapa demana l'ortofoto del 2019 al servei de l'ICGC i hi aplica la mateixa taula i la mateixa opacitat (tesselaNeta, a
 neu3d-tesseles.js).
 
     python scripts/foto_neta.py <carpeta de treball>     (uns 1.500 fitxers, 150 MB; només s'ha de refer si l'ICGC canvia l'ortofoto vigent)
@@ -31,7 +31,7 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESTI, RELLEU = os.path.join(ARREL, 'img', 'foto-neta'), os.path.join(ARREL, 'dades', 'relleu')
 ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/'
 VIGENT = ICGC + 'mapa-base/wmts/orto/MON3857NW/14/%d/%d.png'
-NETA = ICGC + ('orto-territorial/wms?service=WMS&version=1.1.1&request=GetMap&layers=ortofoto_25cm_color_2023&styles=&srs=EPSG:3857'
+NETA = ICGC + ('orto-territorial/wms?service=WMS&version=1.1.1&request=GetMap&layers=ortofoto_25cm_color_2019&styles=&srs=EPSG:3857'
                '&bbox=%f,%f,%f,%f&width=512&height=512&format=image/png&transparent=true')
 # Oest, sud, est, nord: d'Aran a la Pica d'Estats, repassat a ull. Més a l'est i al sud (Puigmal, Vallter, Cadí, Pedraforca) la foto vigent no en
 # porta, i el que hi és clar és calcària
@@ -95,7 +95,7 @@ def alt(x, y):
 
 
 def fotos(x, y):
-    """La foto vigent, la del 2023 i on hi ha totes dues, amb la volta."""
+    """La foto vigent, la del 2019 i on hi ha totes dues, amb la volta."""
     V, B, hi = np.zeros((1536, 1536, 3), 'uint8'), np.zeros((1536, 1536, 4), 'uint8'), np.zeros((1536, 1536), bool)
     for i in range(3):
         for j in range(3):
@@ -113,7 +113,7 @@ def fotos(x, y):
 
 
 def neu_vella(V, B, hi):
-    """Clar i sense color a la vigent (al sol), o blavós i molt més clar que el 2023 (a l'ombra). El granit pàl·lid també hi cau: no hi fa
+    """Clar i sense color a la vigent (al sol), o blavós i molt més clar que el 2019 (a l'ombra). El granit pàl·lid també hi cau: no hi fa
     res, perquè el que s'hi posa és una altra foto del mateix granit."""
     v, b = (nd.uniform_filter(a.astype('float32'), (3, 3, 1)) for a in (V, B))
     mn, mx = v.min(2), v.max(2)
@@ -124,7 +124,7 @@ def neu_vella(V, B, hi):
 
 
 def cella(c):
-    """La foto del 2023 amb els tons de la vigent i l'opacitat, o None si no hi ha neu vella."""
+    """La foto del 2019 amb els tons de la vigent i l'opacitat, o None si no hi ha neu vella."""
     A = alt(*c)
     if A.max() < ALT_MIN:
         return c, None
@@ -137,7 +137,7 @@ def cella(c):
     r = nd.distance_transform_edt(r) > 13
     a = np.clip((nd.gaussian_filter(r.astype('float32'), 4) - .08) / .8, 0, 1)
     if not hi.all():
-        a *= np.clip(nd.distance_transform_edt(hi) / 8, 0, 1)      # on s'acaba la foto del 2023, sense tall
+        a *= np.clip(nd.distance_transform_edt(hi) / 8, 0, 1)      # on s'acaba la foto del 2019, sense tall
     d = np.s_[VOLTA:-VOLTA, VOLTA:-VOLTA]
     a = a * np.clip((A - ALT_MIN) / 60, 0, 1)
     a = (a[d] * 255).round().astype('uint8')

@@ -185,6 +185,26 @@ def corregeix(t, desats, orig, G):
     return zones, clar
 
 
+def ultims_clars(dies, desats, G, clar):
+    """{zona: últim dia que se n'ha vist almenys la meitat (MIN_CLAR)}. Després d'aquest dia la sèrie només en repeteix el
+    valor: qui digui «l'última dada» (clima.js, atles.js, indicadors_neu.py) s'ha d'aturar aquí. Els dies sense les sumes de
+    GIBS (d'abril a juliol) compten amb la fracció clara de tota l'àrea, que ja és al fitxer de la temporada."""
+    out = {}
+    for zi, nom in enumerate([cn.ZONA_TOTA] + G.noms):
+        sel = [i for i, c in enumerate(G.claus) if zi == 0 or c // 10 == zi]
+        tot = sum(G.tot[i] for i in sel)
+        for d, c in reversed(list(zip(dies, clar))):
+            if d in desats:
+                r = desats[d].get('v' if int(d[5:7]) in MESOS else 'm')
+                vist = sum(r[1][i] for i in sel) / tot >= cn.MIN_CLAR if r else False
+            else:
+                vist = c is not None and c >= 100 * cn.MIN_CLAR
+            if vist:
+                out[nom] = d
+                break
+    return out
+
+
 def aplica(any_ini, xarxa=True):
     f = cn.fitxer_temporada(any_ini)
     t = llegeix(f, None)
@@ -213,6 +233,8 @@ def aplica(any_ini, xarxa=True):
     correccio = {'font': 'VIIRS (NOAA-20 i Suomi NPP)', 'versio': VERSIO, 'des_de': hivern[0], 'fins': hivern[-1]} if hivern else None
     abans = json.dumps(t['modis'], sort_keys=True)
     t['modis'] = dict({'correccio': correccio} if correccio else {}, clar=clar, zones=zones)
+    if not t.get('complet'):
+        t['modis']['ultim_clar'] = ultims_clars(dies, desats, G, clar)
     if json.dumps(t['modis'], sort_keys=True) != abans:
         desa(f, t)
     s0, s1 = orig['zones'][cn.ZONA_TOTA]['total'], zones[cn.ZONA_TOTA]['total']

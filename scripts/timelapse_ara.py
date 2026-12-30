@@ -14,6 +14,10 @@ A més, cada imatge clara (>= 90 % visible, el mateix llindar que la crònica) e
 dades/timelapse/AAAA/img_<data>.png i a dades/timelapse/imatges.json, i no s'esborra: és el mapa animat de la
 crònica setmanal (cronica.js), que així té cada imatge de la setmana i no només els fotogrames de diumenge.
 
+Quan les zones de l'est tenen una imatge més nova que la de tot el Pirineu (actual.est, scripts/est.py), el seu mapa compost es
+guarda igual (est_<data>.png) a la llista «est» del mateix índex, amb la data de la imatge de base. Va a part perquè no és cap
+imatge de tot el Pirineu: qui llegeix «imatges» (neu3d.js, vist.py, informe_mensual.py) no l'ha de comptar.
+
 Ús: python scripts/timelapse_ara.py      (després de scripts/actualitza_neu.py i de scripts/timelapse_neu.py)
     python scripts/timelapse_ara.py --anterior   (un sol cop: recupera també la imatge «anterior» del comparador
                                                   «Abans i ara» a partir del seu JPG; vegeu imatge_de_jpg)
@@ -177,6 +181,23 @@ def guarda_imatge(imatges, data, im, neu_ha, vist, font):
     print('Fotograma de la imatge del %s guardat per a la crònica (%s ha de neu).' % (data, neu_ha))
 
 
+def guarda_est(imatges, actual, mida):
+    """El mapa de tot el Pirineu amb l'est de la seva imatge més nova (dades/est/, scripts/est.py), com a fotograma de la crònica.
+    On l'est és tapat pels núvols es conserva el que mostrava la imatge de base, com a tots els fotogrames."""
+    est = actual.get('est') or {}
+    f_capa = os.path.join(ARREL, ((est.get('mapa') or {}).get('capes') or {}).get('neu') or '')
+    base = next((e for e in imatges.get('imatges', []) if e.get('d') == actual.get('data')), None)
+    if not est.get('data') or not base or not est['data'] > base['d'] or not os.path.isfile(f_capa):
+        return
+    rel = 'dades/timelapse/%s/est_%s.png' % (temporada(est['data']), est['data'])
+    im = fotograma(Image.open(f_capa), Image.open(os.path.join(ARREL, base['f'])), mida)
+    desa_paleta(im, os.path.join(ARREL, rel))
+    llista = [e for e in imatges.get('est', []) if e.get('d') != est['data']]
+    llista.append({'d': est['data'], 'f': rel, 'base': base['d']})
+    imatges['est'] = sorted(llista, key=lambda e: e['d'])
+    print("Fotograma de l'est del %s guardat per a la crònica (la resta, del %s)." % (est['data'], base['d']))
+
+
 def anterior_de(fotos, data):
     """L'últim fotograma (setmanal o d'imatge) d'abans d'aquest dia, per omplir-hi els núvols."""
     abans = [f for f in fotos if f['d'] < data and not f.get('ara')]
@@ -276,6 +297,7 @@ def main():
             gran = (mida[0] * ESCALA_IMG, mida[1] * ESCALA_IMG)
             im_gran = fotograma(Image.open(os.path.join(ARREL, f_capa)), anterior, gran)
             guarda_imatge(imatges, data, im_gran, fotos[-1]['neu_ha'], fotos[-1]['vist'], 'capa')
+            guarda_est(imatges, actual, gran)
     else:
         print('Sense fotograma «ara»: %s.' % motiu)
 

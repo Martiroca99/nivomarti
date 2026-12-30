@@ -6,6 +6,7 @@
 //   última vegada que es va veure cada punt (dades/neu_punt/vist.png, scripts/vist.py): només si el punt és sota un núvol
 //   calendari habitual de la neu per píxel (dades/neu_punt/, scripts/neu_punt.py): només en obrir la primera fitxa
 // Ús: Punt.activa(mapa, { extraFn: function (o) { return html; } })  ·  Punt.popup(mapa, latlng, opcions)  ·  Punt.info(lat, lon) -> Promise
+// Amb desat = { mapa, cau } (o una funció que el torna), la neu i la data són les d'un mapa desat (sortida.js), no les de l'última imatge
 (function () {
   'use strict';
   function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
@@ -97,18 +98,24 @@
   // =================== NEU D'AVUI (capa del mapa) ===================
   var N = {};   // les peces de cada capa, per l'enllaç de la seva imatge general (la del Pirineu català i les de les altres regions)
   function mercY(lat) { var r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); }
-  function neu(actual, lat, lon) {
+  // El fitxer d'un mapa desat es diu igual que el d'ara: demanat a la xarxa donaria la neu d'una altra imatge
+  function carregaDesada(u, cau) {
+    return caches.open(cau).then(function (c) { return c.match(new URL(u, document.baseURI).href); }).then(function (r) { if (!r) { throw new Error('no desada'); } return r.blob(); }).then(function (b) {
+      var bu = URL.createObjectURL(b), fi = function () { URL.revokeObjectURL(bu); };
+      return carregaImatge(bu).then(function (im) { fi(); return im; }, function (e) { fi(); throw e; });
+    });
+  }
+  function neu(actual, lat, lon, cau) {
     var m = actual && actual.mapa;
     if (!m || !m.capes) { return Promise.resolve(null); }
-    var clau = m.capes.neu;
+    var v = '?v=' + encodeURIComponent(m.v || m.data), clau = m.capes.neu + (cau ? v : '');
     if (!N[clau]) {
-      var v = '?v=' + encodeURIComponent(m.v || m.data);
       var parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
       N[clau] = parts.map(function (p) { return { lim: p.limits, url: p.fitxer + v, px: null }; });
     }
     var q = N[clau].filter(function (p) { var l = p.lim; return lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]; })[0];
     if (!q) { return Promise.resolve(null); }
-    if (!q.px) { q.px = carregaImatge(q.url).then(pixelsDe, function () { q.px = null; return null; }); }
+    if (!q.px) { q.px = (cau ? carregaDesada(q.url, cau) : carregaImatge(q.url)).then(pixelsDe, function () { q.px = null; return null; }); }
     return Promise.resolve(q.px).then(function (px) {
       if (!px) { return null; }
       q.px = px;
@@ -254,7 +261,7 @@
   // i no pas la xifra d'una franja de més avall, que sovint és 0 % (la mateixa regla que muntanya.js i scripts/llocs.py)
   function pctFranja(actual, zona, alt, or4, tapat) {
     var z = actual && actual.zones && actual.zones[zona], p = z && z.perfil; if (!p || alt == null) { return null; }
-    var i = Math.max(0, Math.min(p.franges.length - 1, Math.floor((alt - 1000) / 100)));
+    var i = Math.max(0, Math.min(p.franges.length - 1, Math.floor((alt - parseInt(p.franges[0], 10)) / 100)));      // a Andorra comencen a 800 m
     var s = (or4 && p[or4]) || p.total;
     if (tapat) { return s[i]; }
     for (var k = i; k >= 0; k--) { if (s[k] != null) { return s[k]; } }
@@ -262,13 +269,29 @@
   }
 
   // =================== API ===================
-  function info(lat, lon) {
+  function info(lat, lon, desat) {
+    if (typeof desat === 'function') { desat = desat(); }
+    if (!desat || !desat.mapa || !desat.mapa.capes || !('caches' in window)) { desat = null; }
     return Promise.all([un('dades/actual.json'), un('dades/zones.geojson'), relleu(lat, lon)]).then(function (r) {
       var actual = r[0], rel = r[2];
       var o = { lat: lat, lon: lon, zona: zonaDe(r[1], lat, lon), data: actual && actual.mapa ? actual.mapa.data : actual && actual.data };
       // Zona amb una imatge més nova, que només cobreix l'est (scripts/est.py): la neu, el perfil i la data són els d'aquella
-      var est = o.zona && actual && actual.est;
+      var tot = actual, est = o.zona && actual && actual.est;
       if (est && est.zones[o.zona]) { actual = Object.assign({}, actual, { mapa: est.mapa, zones: est.zones }); o.data = est.zones[o.zona].data || est.data; }
+      if (desat) {
+        // El mapa amb la imatge nova de l'est és de dues dates: la nova només hi val a les zones de l'est, i a la resta hi ha la de la imatge
+        // sencera (sortida.js en desa les dates; a les sortides d'abans, si el mapa encara és l'últim, surten de actual.json)
+        var ver = function (m) { return m && (m.v || m.data); }, md = desat.mapa, dates = md.datesZona, base = md.base, e0 = tot && tot.est;
+        if (!dates && e0 && e0.mapa && ver(e0.mapa) === ver(md)) {
+          dates = {}; Object.keys(e0.zones).forEach(function (z) { dates[z] = e0.zones[z].data || e0.data; }); base = tot.mapa && tot.mapa.data;
+        }
+        var vella = dates && !dates[o.zona];
+        o.data = vella ? base || md.data : dates ? dates[o.zona] : md.data;
+        // El perfil de la zona només acompanya el mapa desat si és de la mateixa imatge
+        if (vella && tot && tot.mapa && tot.mapa.data === base) { actual = Object.assign({}, tot, { mapa: md }); }
+        else if (ver(actual && actual.mapa) !== ver(md)) { actual = { mapa: md }; }
+        return acaba(o, rel, actual);
+      }
       // En un punt d'una altra regió, la neu és la de la seva imatge (window.regionsNeu, comu.js neuRegions)
       if (!o.zona && window.regionsNeu) {
         o.regio = window.regionsNeu.filter(function (g) { return zonaDe({ features: [{ geometry: g.geometry, properties: g }] }, lat, lon); })[0] || null;
@@ -292,14 +315,14 @@
         }
       }
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
-      return Promise.all([neu(actual, lat, lon), sol]).then(function (q) {
+      return Promise.all([neu(actual, lat, lon, desat && desat.cau), sol]).then(function (q) {
         // Fora de les zones la capa és buida perquè no s'hi ha mirat, no perquè no hi hagi neu: null = «Fora del mapa de neu»
         var s = String(q[0] || '').split('+');   // «nuvol+2026-12-15»: no es veu, i la neu que hi pinta el mapa és la d'aquell dia
         o.neu = !o.zona && !o.regio && s[0] === 'sense' ? null : s[0] || null;
         if (s[1]) { o.vist = { data: s[1], neu: 'neu' }; }
         if (o.neu === 'fora') { o.neu = 'nuvol'; o.foraImatge = true; }   // tampoc no es veu, però no per un núvol
         if (q[1]) { o.sol = q[1].sol; }
-        if (o.zona && o.alt != null) {
+        if (o.zona && o.alt != null && actual && actual.zones) {
           o.pct = pctFranja(actual, o.zona, o.alt, o.or4, o.neu === 'nuvol');
           o.pctTapat = o.pct == null && o.neu === 'nuvol';
         }
@@ -369,7 +392,7 @@
     var p = L.popup({ className: 'punt-popup', maxWidth: 270, autoPanPadding: [16, 16] }).setLatLng(ll)
       .setContent('<div class="punt-pop"><span class="punt-carrega">Calculant…</span></div>').openOn(mapa);
     // El calendari habitual de la neu només es baixa en obrir la primera fitxa (no a Punt.info, que fan servir altres pàgines)
-    Promise.all([info(ll.lat, ll.lng), calendari(ll.lat, ll.lng).catch(function () { return null; })]).then(function (r) {
+    Promise.all([info(ll.lat, ll.lng, op.desat), calendari(ll.lat, ll.lng).catch(function () { return null; })]).then(function (r) {
       var o = r[0]; o.cal = r[1];
       if (!mapa.hasLayer(p)) { return; }
       p.setContent(html(o, op));

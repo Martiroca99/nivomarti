@@ -251,7 +251,7 @@ def tots_els_mapes(data, visibles, c):
             continue
         with tempfile.TemporaryDirectory() as t:
             m = fes_mapes(dia, c, t)
-            mapa[clau] = {k: m[k] for k in ('fitxer', 'data', 'm', 'mm', 'zones')}
+            mapa[clau] = {k: m[k] for k in ('fitxer', 'data', 'px', 'm', 'mm', 'zones')}      # px: sense, el mòbil baixa la imatge gran
             for f in [m['fitxer']] + list(m['zones'].values()):
                 for g in (f, web.versio_mobil(f)):
                     shutil.copy(os.path.join(t, g), os.path.join(REGIO, g.replace('mapa_neu', 'mapa_' + clau)))
@@ -272,7 +272,13 @@ def primer_dia_classes(avui, ultima):
                (dt.date.fromisoformat(ultima) - dt.timedelta(FINESTRA - 1)).isoformat())
 
 
-def fotogrames(any_, avui, zona, area, idx, serie):
+def compta(cl, rang, area):
+    """Hectàrees de neu i fracció vista d'un fotograma, només a les altituds que s'analitzen, com totes les altres xifres."""
+    return {'neu_ha': round(float((area * (rang & (cl == neu_punt.NEU))).sum()) * 100),
+            'vist': round(float((area * (rang & (cl != neu_punt.NV))).sum() / (area * rang).sum()), 3)}
+
+
+def fotogrames(any_, avui, zona, rang, area, idx, serie):
     """Un fotograma per diumenge (com scripts/timelapse_neu.py): l'última observació clara de cada píxel en 14 dies.
     serie: tots els dies calculats. D_DIES només guarda els recents: si a una setmana ja feta li falta algun dia, no es refà,
     perquè sortiria amb menys observacions que abans."""
@@ -298,15 +304,17 @@ def fotogrames(any_, avui, zona, area, idx, serie):
         im1 = np.where(petit == neu_punt.NEU, mapes.NEU, np.where(petit == neu_punt.NV, mapes.DUBTE, 0)).astype('uint8')
         mapes.desa_capa(im, os.path.join(REGIO, rel + '_hd.png'))
         mapes.desa_capa(im1, os.path.join(REGIO, rel + '.png'))
-        dins = zona > 0
-        fets[dia] = {'d': dia, 'f': rel + '.png', 'hd': rel + '_hd.png', 'm': web.VERSIO_MASCARA,
-                     'neu_ha': round(float((area * (cl == neu_punt.NEU)).sum()) * 100),
-                     'vist': round(float((area * (dins & (cl != neu_punt.NV))).sum() / (area * dins).sum()), 3)}
+        fets[dia] = dict({'d': dia, 'f': rel + '.png', 'hd': rel + '_hd.png', 'm': web.VERSIO_MASCARA}, **compta(cl, rang, area))
     if fets:
         idx['temporades'][str(any_)] = [fets[k] for k in sorted(fets)]
 
 
-def timelapse(anys, avui, serie):
+def rang_timelapse(c):
+    """Els píxels dels fotogrames HD que són dins d'una zona i entre la cota mínima i la màxima de la regió."""
+    return marc_timelapse().mostra(c['rang'].astype('uint8'), c, Resampling.nearest) > 0
+
+
+def timelapse(anys, avui, serie, c):
     m = marc_timelapse()
     alt, ample = m.forma
     w, s, e, n = limits()
@@ -327,8 +335,9 @@ def timelapse(anys, avui, serie):
                 'fons': 'dades/timelapse/fons.jpg', 'fons_hd': 'dades/timelapse/fons_hd.jpg'})
     zona, _ = neu_punt.rasteritza_zones(web.llegeix(F_ZONES, None), lim, (ample, alt))
     area = neu_punt.area_fila_km2(lim, (ample, alt))[:, None]
+    rang = rang_timelapse(c) & (zona > 0)
     for a in anys:
-        fotogrames(a, avui, zona, area, idx, serie)
+        fotogrames(a, avui, zona, rang, area, idx, serie)
     web.desa(F_TL, idx)
 
 
@@ -409,7 +418,7 @@ def acaba(fets, perfils, fins, fora_ara, c, avui, anys, refes_mapes):
         mapa = tots_els_mapes(data, visibles, c)
     franges_ha.posa(actual['zones'], os.path.basename(REGIO))      # hectàrees per franja, per a «On comença la neu»
     web.desa(F_ACTUAL, dict(actual, mapa=mapa))
-    timelapse(anys, dt.date.fromisoformat(avui), sorted(fets))
+    timelapse(anys, dt.date.fromisoformat(avui), sorted(fets), c)
     scripts_del_web('neu_blanca.py', 'timelapse_ara.py', 'neu_punt.py', 'vist.py', 'dades_web.py')
     a = web.llegeix(F_ACTUAL, {})
     posa_versio(a['mapa'])

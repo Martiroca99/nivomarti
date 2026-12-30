@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e4c9e049"></script>
+  <script src="i18n/es.js?v=b032375a"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -48,7 +48,7 @@
   <link rel="preload" as="fetch" href="luchon-navarra/dades/actual.json" crossorigin>
   <link rel="preload" as="fetch" href="catalunya-nord-arieja/dades/actual.json" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=ef194e70">
+  <link rel="stylesheet" href="estil.min.css?v=4419e789">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* El gruix mesurat a les estacions (neu3d-estacions.js) */
 .n3-est-llegenda[hidden]{display:none}
@@ -114,6 +114,8 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 /* La lletra dels noms del mapa: la del web, amb el gruix al nom perquè MapLibre el sàpiga (neu3d.js) */
 @font-face { font-family: "Neu Xifres SemiBold"; src: url("vendor/lletra/sofia-sans-sc.woff2") format("woff2"); font-weight: 500 800; font-display: swap; }
 @font-face { font-family: "Neu Xifres Medium"; src: url("vendor/lletra/sofia-sans-sc.woff2") format("woff2"); font-weight: 500 800; font-display: swap; }
+/* L'avís de quan el mapa tarda molt: justificat, com tots els textos del web */
+.n3-escena-caixa > .v3d-carrega .n3-lent { text-align: justify; text-align-last: center; hyphens: auto; }
 /* ===== L'escena: el mapa ocupa la pantalla i els controls hi van a sobre (neu3d-escena.js) ===== */
 /* Capçalera plegada, només en aquesta pàgina: el mateix cel, els estels i la silueta, en una línia. Sense la classe pag-escena, la de sempre */
 :root{--cap-h:64px}
@@ -1072,7 +1074,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <summary>Cómo funciona la vista 3D</summary>
     <ul>
       <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. De cerca, el satélite dice qué zonas de 20 m tienen nieve, y la ortofoto y el relieve de 5 m ponen el detalle: las sombras, la roca y los árboles que sobresalen y la forma fina del borde. Es aspecto, no dato: la superficie nevada queda prácticamente igual, y dentro de una zona con la nieve a manchas el lugar exacto de cada mancha es orientativo. Dónde hay bosque lo dice el mapa de árboles de la ESA (WorldCover, 10 m). Donde había nubes o la imagen no llega se ve la ortofoto tal cual, y se indica bajo la fecha: ahí no se sabe si hay nieve.</li>
-      <li><b>El invierno en movimiento:</b> solo salen los días con una imagen despejada de Sentinel-2 (90 % del terreno visible o más), con una resolución de unos 70 m. Entre dos imágenes no se calcula nada: la fecha da el salto que hubo de verdad. Se ve siempre con luz de mediodía, también de noche. En los inviernos anteriores, si quedaba alguna nube, debajo está la última observación despejada de ese lugar, de 14 días antes como mucho. Si una parte no se ve, también se dice bajo la fecha.</li>
+      <li><b>L'hivern en moviment:</b> només hi surten els dies amb una imatge clara de Sentinel-2 (90 % del terreny visible o més), amb una resolució d'uns 70 m. Entre dues imatges no es calcula res: la data fa el salt que hi va haver de veritat. De nit i amb el sol baix es veu amb llum de migdia. Gairebé sempre la neu és la d'un mapa setmanal, que a cada lloc hi posa l'última observació clara de 14 dies: sota la data es diu fins a quin dia arriba, que pot ser uns dies després de la imatge. Si una part no es veu, també es diu allà.</li>
       <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a>, el <a href="es/luchon-navarra/">Pirineo de Luchon a Navarra</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
       <li><b>Relieve:</b> en alta montaña, los modelos oficiales de 5 m del ICGC (Cataluña), del IGN español (Aragón, Navarra y Andorra) y del IGN francés (RGE ALTI). En el resto, el Copernicus GLO-30 (~30 m), y más allá, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). La altitud, la pendiente y la orientación que salen al tocar un punto o en una ruta siguen siendo las del GLO-30, como en el simulador de cota y en la planificación de rutas: pueden no coincidir del todo con lo que se ve. El terreno lejano se funde con el color del aire. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
       <li><b>Luz:</b> la nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. De noche y con el sol muy bajo se abre con luz de mediodía, y lo dice en el botón «Luz», donde puedes elegir otra hora.</li>
@@ -1114,6 +1116,6 @@ window.addEventListener('error', function n3Antic(e) {
   document.getElementById('n3-carrega').innerHTML = '<span>Aquest navegador és massa antic per al mapa 3D: actualitza\'l (a l\'iPhone, iOS 16.4 o més nou).</span>';
 });
 </script>
-<script type="module" src="neu3d.js?v=120" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=125" onerror="n3SensePrograma()"></script>
 </body>
 </html>

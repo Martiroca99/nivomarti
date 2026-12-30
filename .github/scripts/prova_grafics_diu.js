@@ -75,4 +75,15 @@ for (const l of ['ca', 'es', 'en']) {
 const motiu = /COTA_NO_ARRIBA = '([^']+)'/.exec(fs.readFileSync(path.join(ARREL, 'scripts', 'actualitza_neu.py'), 'utf8'))[1];
 const cerca = /t\.indexOf\('>'\) === 0 \|\| t\.indexOf\('([^']+)'\) >= 0/.exec(fs.readFileSync(path.join(ARREL, 'index.html'), 'utf8'));
 assert(cerca && motiu.includes(JSON.parse('"' + cerca[1] + '"')), 'index.html no reconeix «' + motiu + '»: el dia sense cota desapareix del gràfic'); fets++;
+// A Andorra s'analitza des de 800 m: ni «1.000 m, l'altitud més baixa que s'analitza» ni «a totes les altituds» quan la neu comença als 1.000
+globalThis.cotaBaixa = 800;
+const neuA = (inici, meitat) => ({ data: '2026-12-24', max: { pct: 100, a: 2000, b: 2100 }, inici: inici, meitat: meitat });
+es(d('perfil', neuA(800, 1500)), "El 24 de desembre hi havia neu *des dels 800 m*, l'altitud més baixa que s'analitza, i, a partir dels *1.500 m*, cobria més de la meitat del terreny.");
+es(d('perfil', neuA(1000, 1500)), 'El 24 de desembre la neu començava cap als *1.000 m* i, a partir dels *1.500 m*, cobria més de la meitat del terreny.');
+es(d('perfil', neuA(900, 1000), 'es'), 'El 24 de diciembre la nieve empezaba hacia los *900 m* y, a partir de los *1.000 m*, cubría más de la mitad del terreno.');
+es(d('perfil', neuA(800, 800), 'en'), 'On 24 December snow covered more than half of the terrain *at every altitude*.');
+for (const [l, t] of [['ca', '800 m o menys'], ['es', '800 m o menos'], ['en', '800 m or below']]) {
+  assert(d('cota', { enCurs: false, temp: '2024-25', min: { data: '2025-03-15', baix: true } }, l).includes(t)); fets++;
+}
+delete globalThis.cotaBaixa;
 console.log(fets + ' comprovacions, 0 errors');
