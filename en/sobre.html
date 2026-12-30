@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a415ae80"></script>
+  <script src="i18n/en.js?v=bb6868fc"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About the project and the author · Snow in Numbers</title>
@@ -26,7 +26,7 @@
   <meta name="twitter:description" content="Who makes Snow in Numbers, why it exists, where the data come from and how to cite it.">
   <meta name="twitter:image" content="https://laneuenxifres.cat/img/og/sobre_en.jpg">
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://laneuenxifres.cat/sobre.html#autor", "name": "Martí Roca Camps", "givenName": "Martí", "familyName": "Roca Camps", "jobTitle": "Geographer", "description": "Chartered geographer (member no. 3933 of the Colegio de Geógrafos, Spain's professional body for geographers), passionate about mountaineering, snow, geographic information systems and remote sensing.", "memberOf": {"@type": "Organization", "name": "Colegio de Geógrafos (Spain's professional body for geographers)"}, "knowsAbout": ["Geography", "Mountaineering", "Snow", "Geographic information systems", "Remote sensing", "Google Earth Engine"], "url": "https://laneuenxifres.cat/en/sobre.html", "email": "mailto:maartiroca@gmail.com", "sameAs": ["https://www.linkedin.com/in/mart%C3%AD-roca-camps-05831314a/", "https://www.instagram.com/martiroca_/"]}, {"@type": "AboutPage", "@id": "https://laneuenxifres.cat/sobre.html#pagina", "url": "https://laneuenxifres.cat/en/sobre.html", "name": "About", "inLanguage": "en", "isPartOf": {"@id": "https://laneuenxifres.cat/#web"}, "about": {"@id": "https://laneuenxifres.cat/#web"}, "mainEntity": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}, "author": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}}]}
+  {"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://laneuenxifres.cat/sobre.html#autor", "name": "Martí Roca Camps", "givenName": "Martí", "familyName": "Roca Camps", "jobTitle": "Geographer", "description": "Chartered geographer (member no. 3933 of the Colegio de Geógrafos, Spain's professional body for geographers), passionate about mountaineering, snow, geographic information systems and remote sensing.", "memberOf": {"@type": "Organization", "name": "Colegio de Geógrafos (Spain's professional body for geographers)"}, "knowsAbout": ["Geography", "Mountaineering", "Snow", "Geographic information systems", "Remote sensing", "Google Earth Engine"], "url": "https://laneuenxifres.cat/en/sobre.html", "email": "mailto:maartiroca@gmail.com", "sameAs": ["https://www.linkedin.com/in/mart%C3%AD-roca-camps-05831314a/", "https://www.instagram.com/martiroca_/"]}, {"@type": "AboutPage", "@id": "https://laneuenxifres.cat/en/sobre.html#pagina", "url": "https://laneuenxifres.cat/en/sobre.html", "name": "About", "inLanguage": "en", "isPartOf": {"@id": "https://laneuenxifres.cat/#web"}, "about": {"@id": "https://laneuenxifres.cat/#web"}, "mainEntity": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}, "author": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}}]}
   </script>
   <meta name="theme-color" content="#12345f">
   <link rel="manifest" href="en/manifest.webmanifest">
@@ -38,6 +38,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=ef194e70">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
+  <style>/* Targeta «Validació»: les altres icones són a estil.css */
+    main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); }
+    :root[data-tema="fosc"] main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); }
+    @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); } }
+    @media print { .enllac-pagina { break-inside: avoid; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/sobre.html">
@@ -80,6 +85,8 @@
         <a href="en/sobre.html#metode">The method</a>
         <a href="en/sobre.html#fonts">Data sources</a>
         <a href="en/sobre.html#citar">How to cite it</a>
+        <a href="en/sobre.html#llicencia">Licence</a>
+        <a href="en/sobre.html#privadesa">Privacy</a>
       </div>
     </nav>
   </div>
@@ -585,11 +592,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main class="amb-icones">
 
-  <p class="intro-sobre">Snow in Numbers is a free website that shows every day how much snow there is in the Catalan Pyrenees, how low it reaches and how it compares with normal, based on Sentinel-2 satellite images and open data.</p>
+  <p class="intro-sobre">Snow in Numbers is a free website that shows how much snow there is in the Catalan Pyrenees, how low it reaches and how it compares with normal, based on Sentinel-2 satellite images and open data.</p>
 
   <h2 id="autor">The author</h2>
   <p>I'm <strong>Martí Roca Camps</strong>, a geographer and member no. 3933 of the Col·legi de Geògrafs. I'm passionate about mountaineering and snow, and also about geographic information systems (GIS) and remote sensing. Snow in Numbers brings these passions together: looking at the Pyrenees from space to better understand the snow I walk on in the mountains.</p>
-  <p>If you have comments, ideas for improvements or want to use the data, get in touch:</p>
+  <p>You don't need permission to use the data, just <a href="en/sobre.html#citar">cite them</a>. If you have a comment, an error to report, an idea for improvement or a press enquiry, get in touch:</p>
   <ul>
     <li><strong>Email</strong>: <a href="mailto:maartiroca@gmail.com">maartiroca@gmail.com</a></li>
     <li><strong>Instagram</strong>: <a href="https://www.instagram.com/martiroca_/" target="_blank" rel="noopener me">@martiroca_</a></li>
@@ -597,12 +604,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
 
   <h2 id="projecte">The project</h2>
-  <p>Snow in Numbers is a personal, non-profit project that aims to show everyone, with simple figures, how much snow there is in the Catalan Pyrenees, down to what elevation, and how it changes from year to year.</p>
-  <details class="plec"><summary>More details</summary><p>The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every day or every week.</p></details>
+  <p>Snow in Numbers is a personal, non-profit project that aims to show everyone, with simple figures, how much snow there is in the Catalan Pyrenees, down to what elevation, and how it changes from year to year. It is not an official service and does not say whether an outing is safe: for that, see the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC avalanche bulletin</a>.</p>
+  <details class="plec"><summary>More details</summary><p>The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every day or every week. The stations and the avalanche bulletin are read live. There are also maps of <a href="en/andorra/">Andorra</a>, <a href="en/arago/">Aragon</a>, <a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a> and the <a href="en/luchon-navarra/">Pyrenees from Luchon to Navarre</a>.</p></details>
   <div class="xifres premsa-xifres sobre-xifres">
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² of snow in the latest Sentinel-2 image of the whole Catalan Pyrenees (<span id="px-data">–</span>)<span id="px-nota" translate="no"></span></span></div>
-    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">of days, Sentinel-2 correctly tells whether there is snow at an XEMA station's point (validated with <span id="px-est">–</span> stations)</span></div>
-    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">seasons of history, since 2000 (MODIS)</span></div>
+    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">of clear days, Sentinel-2 correctly tells whether there is snow at an XEMA station's point (validated with <span id="px-est">–</span> stations)</span></div>
+    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">seasons of history, since 2000 (MODIS and VIIRS)</span></div>
     <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">pixel size of the snow map (Sentinel-2)</span></div>
   </div>
   <div class="pagines-sobre revela">
@@ -620,7 +627,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="en/muntanya.html">
         <strong>In the mountains</strong>
-        <span>Is there snow where you're going? Peaks, resorts and huts: satellite snow, snow line by aspect, avalanche danger and simulator.</span>
+        <span>Is there snow where you're going? Peaks, resorts and huts: satellite snow, snow line by aspect, avalanche danger, simulator and route planner.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -647,22 +654,29 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <span>How snow is detected and the snow line calculated, how to use the viewer, limitations, and data and credits.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
+
+      <a class="enllac-pagina" href="en/validacio.html">
+        <strong>Validation</strong>
+        <span>How often the satellite gets it right, compared with the snow depth measured at the stations.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
   </div>
 
   <h2 id="metode">The method in brief</h2>
   <p>Whenever new images arrive, an automatic program takes the Sentinel-2 images, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared.</p>
-  <details class="plec"><summary>More details</summary><p>It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS. The water stored in the snow is estimated with Sentinel-2 and the Meteocat stations (BETA); the ERA5-Land reanalysis provides the historical context.</p></details>
-  <p>All the details, formulas and limitations are in <a href="en/com-funciona.html">How it works</a>.</p>
+  <details class="plec"><summary>More details</summary><p>It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS; since 2024-25, from November to February it comes from VIIRS, because MODIS was seeing false snow on shaded slopes. Snow depth comes from the stations; where there are none, it is an estimate (BETA). The water stored in the snow is estimated with Sentinel-2 and the Meteocat stations (BETA); the ERA5-Land reanalysis provides the historical context.</p></details>
+  <p>All the details, formulas and limitations are in <a href="en/com-funciona.html">How it works</a>, and the comparison with the stations is in <a href="en/validacio.html">Validation</a>.</p>
 
   <h2 id="fonts">Data sources</h2>
+  <p>The snow figures come mainly from Sentinel-2 images, complemented by other satellites, weather models and automatic stations, all with open data.</p>
   <details class="plec"><summary>Sources and details</summary>
   <ul>
     <li><strong>Sentinel-2</strong> (Copernicus, ESA): 10–20 m images every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap), processed with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Clouds with Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): daily snow cover at 500 m since 2000.</li>
-    <li><strong>VIIRS</strong> (NASA): snow-covered area in recent winters and the day-by-day snow line between Sentinel-2 images.</li>
+    <li><strong>VIIRS</strong> (NASA): snow-covered area from November to February since 2024-25, and the day-by-day snow line and photo of the Pyrenees between Sentinel-2 images.</li>
     <li><strong>Landsat</strong> (USGS / NASA): average snow of each winter from 1984 to 2021 and old images.</li>
     <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): snow water, snowfall, melt and temperature, at about 9 km.</li>
-    <li><strong>XEMA</strong> (Catalan Meteorological Service, open data): snow depth, temperature and wind at automatic weather stations.</li>
+    <li><strong>XEMA</strong> (Meteorological Service of Catalonia, open data): snow depth, temperature and wind at automatic weather stations.</li>
     <li><strong>Stations in neighbouring areas</strong>: Andorran National Meteorological Service, Météo-France, AEMET, the Ebro Hydrographic Confederation and the Aragonese Mountaineering Federation (huts).</li>
     <li><strong>BPA</strong> (Avalanche Danger Bulletin, ICGC): avalanche danger by zone.</li>
     <li><strong>ACA</strong> (Catalan Water Agency, open data): reservoir storage.</li>
@@ -678,25 +692,25 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Please also cite the original data sources (Copernicus, NASA, ECMWF, Meteocat, ICGC, ACA) according to their licences.</p>
   <p>The data can be downloaded as CSV or read as JSON from <a href="en/com-funciona.html#descarrega">Download and reuse the data</a>, which also explains what each field means.</p>
   <details class="plec"><summary>More details</summary>
-  <p><strong>Method version.</strong> v2.0 (December 2026): snow from NDSI with Sentinel-2 and Cloud Score+, separate thresholds for forest and open terrain, a rule for snow in deep shadow, snow line by 100 m elevation bands and MODIS historical series since 2000. The details are in the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan).</p>
-  <p>The published Sentinel-2 series still uses the general NDSI threshold of 0.5: in the data files it is identified as <code>2.0-ndsi0.5</code>. When it is recomputed with 0.4, it will be v2.1. The repository also has a <a href="https://github.com/martiroca99/nivomarti/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> file with the citation.</p>
+  <p><strong>Method version.</strong> v2.0 (December 2026): snow from NDSI with Sentinel-2 and Cloud Score+, separate thresholds for forest and open terrain, a rule for snow in deep shadow, snow line by 100 m elevation bands and a historical series since 2000 from MODIS, corrected with VIIRS in winter since 2024-25. The details are in the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan), which has its own numbering.</p>
+  <p>The published Sentinel-2 series still uses the general NDSI threshold of 0.5: in the data files it is identified as <code>2.0-ndsi0.5</code>. When it is recomputed with 0.4, it will be v2.1. The citation can also be downloaded as a <a href="CITATION.cff" download>CITATION.cff</a> file, which reference managers can read.</p>
   </details>
 
   <h2 id="llicencia">Licence</h2>
   <p>The data, maps and charts produced on this site are published under a <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">Creative Commons Attribution 4.0 (CC BY 4.0)</a> licence: you may use, copy and adapt them for any purpose, including commercial, as long as you credit the author and indicate if changes were made.</p>
   <details class="plec"><summary>More details</summary>
-  <p>The original data keep their own licences: Copernicus Sentinel-2 (ESA) and ERA5-Land (ECMWF / Copernicus), MODIS (NASA), XEMA (Meteocat, Government of Catalonia open data), InfoGruixNEU and the Avalanche Danger Bulletin (ICGC), and reservoirs (ACA). The full list is in <a href="en/com-funciona.html#dades">Data and credits</a>.</p>
+  <p>The original data keep their own licences: Copernicus Sentinel-2 (ESA) and ERA5-Land (ECMWF / Copernicus), MODIS and VIIRS (NASA), Landsat (USGS), XEMA (Meteocat, Government of Catalonia open data), InfoGruixNEU and the Avalanche Danger Bulletin (ICGC), and reservoirs (ACA). The full list is in <a href="en/com-funciona.html#dades">Data and credits</a>.</p>
   </details>
 
   <h2 id="privadesa">Privacy</h2>
-  <p>Neither this site nor its app asks you to sign up, uses advertising cookies or sells data to anyone. What you choose (language, favourite spot, saved trips) is stored only on your phone or computer.</p>
+  <p>Neither this site nor its app asks you to sign up, uses advertising cookies or sells data to anyone. What you choose (favourite spot, saved trips, dark mode) is stored only on your phone or computer, except the zone of your spot if you turn on its alerts.</p>
   <details class="plec"><summary>More details</summary>
   <p><strong>Visits.</strong> The GoatCounter counter counts visits anonymously, without cookies and without storing personal data.</p>
-  <p><strong>Location.</strong> It is only used when you ask for it (“Where am I”, trip mode or a field observation) and stays on your device, unless you add it to an observation yourself.</p>
-  <p><strong>Phone alerts.</strong> If you turn on “Alert me on my phone”, the ntfy.sh service stores the subscription so it can send you the alerts. You can turn them off at any time.</p>
-  <p><strong>Field observations.</strong> They are sent as public GitHub issues with your own GitHub account. Your username is visible there and, if the observation is published, it also appears on this site.</p>
-  <p><strong>Maps and external data.</strong> Your browser downloads maps and data directly from their providers (ICGC, OpenStreetMap, Meteocat, Open-Meteo, Google Earth Engine), which, like any website, receive your IP address.</p>
-  <p>For any question, or to ask for any data to be deleted, write to me at the address in <a href="en/sobre.html#autor">About the author</a>.</p>
+  <p><strong>Location.</strong> It is only used if you ask for it (“My location”, planner, trip mode or a field observation). The coordinates never leave your device, unless you open an observation form from where you are or share the link of a route that starts there. The map, however, downloads the tiles of the area you are in, so its provider can work out your approximate location.</p>
+  <p><strong>Phone alerts.</strong> If you turn on “Alert me on my phone”, the ntfy.sh service stores the delivery address your browser gives your device and the alerts you chose (with the language and, for your spot, its zone), with no name or email. They reach you through your browser's notification service (Google, Apple, Mozilla or Microsoft). You can turn them off at any time.</p>
+  <p><strong>Field observations.</strong> They are sent as public GitHub issues with your own GitHub account. Your username, the text, the photo and the coordinates are visible there and, if the observation is published, they also appear on this site.</p>
+  <p><strong>Maps and external data.</strong> The site is hosted on GitHub, and your browser downloads maps and data directly from their providers, depending on the page and layer you open: ICGC, open data from the Generalitat (Meteocat and ACA), Open-Meteo, Projecte 4 Estacions (webcams), Amazon (3D terrain), NASA, OpenStreetMap, OpenTopoMap, Waymarked Trails, OpenSnowMap and Google Earth Engine. Like any website, they receive your IP address.</p>
+  <p>For any question, or to ask for any data to be deleted, write to me at the address in <a href="en/sobre.html#autor">The author</a>.</p>
   </details>
 
   <p><a class="tornar" href="en/">← Back to Snow in Numbers</a></p>
@@ -710,7 +724,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=24" defer></script>
+<script src="premsa.js?v=25" defer></script>
 <script src="comu.js?v=226"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

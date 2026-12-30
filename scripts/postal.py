@@ -7,7 +7,7 @@ Es fa una sola vegada per imatge nova, dins l'actualització diària (scripts/ac
                   de cim d'una imatge a l'altra (dades/postal.json guarda els darrers).
   2. regio()      el rectangle que es demana a l'Earth Engine: 32 x 24 km a 10 m (3200 x 2400 px), amb el cim
                   centrat de costat i al 40 % de dalt, perquè al mòbil quedi per sobre del títol.
-  3. desa()       en local: corba de to suau per a la neu (no la crema) i les ombres d'hivern, i tres WebP:
+  3. desa()       en local: el revelat (revela(): la neu conserva el relleu i les obagues el detall) i tres WebP:
                     dades/postal_alta.webp   1200 x 2000, vertical (mòbil), el cim al 30 % de dalt (també les altres dues)
                     dades/postal_ampla.webp  2000 x 1125 (ordinador)
                     dades/postal_gran.webp   3200 x 1800 (pantalles grans o d'alta densitat)
@@ -17,8 +17,10 @@ Es fa una sola vegada per imatge nova, dins l'actualització diària (scripts/ac
                     img/postals/AAAA-MM-DD_p.webp      960 x 540 (miniatura de la graella)
                   i la llista dades/postals.json (la més nova primer). Uns 1,1 MB per postal: ~45 MB per temporada.
 
-Les dades que arriben de l'Earth Engine són reflectància x 10000 codificada en 8 bits amb gamma 2,2
-(visualize min 0, max 12000, gamma 2.2): així les ombres tenen prou nivells i la neu no se satura.
+La imatge és la reflectància a dalt de l'atmosfera (producte L1C), el que veu el satèl·lit. La de superfície (L2A) no
+serveix per a una fotografia: la seva correcció del terreny aplana el relleu de la neu i deixa a zero les obagues.
+Arriba de l'Earth Engine com a reflectància x 10000 codificada en 8 bits amb gamma 2,2 (VIS_L1C): així les ombres
+tenen prou nivells, i el màxim de 18000 deixa lloc a la neu encarada al sol, que a l'hivern passa de 1,5.
 """
 import json
 import math
@@ -36,9 +38,12 @@ VERSIO = 2                           # canviar-la fa refer la postal de la imatg
 # Mida de la finestra que es demana (km) i on hi queda el cim
 AMPLE_KM, ALT_KM, CIM_DALT = 32.0, 24.0, 0.40
 PX = 3200, 2400                      # 10 m per píxel, la resolució nativa de les bandes B2, B3 i B4
-VIS = {'min': 0, 'max': 12000, 'gamma': 2.2}
+VIS_L1C = {'min': 0, 'max': 18000, 'gamma': 2.2}     # la postal: revela()
+VIS = {'min': 0, 'max': 12000, 'gamma': 2.2}         # la foto de fons de cada cim (foto_cims.py): to_postal()
 F_ARXIU = os.path.join(ARREL, 'dades', 'postals.json')
 DIR_ARXIU = 'img/postals'           # fora de dades/: noms que no canvien mai (el sw.js les desa com a estàtiques)
+REVELAT = 2                          # camp v de postals.json: postals.js el posa a l'adreça de cada foto (?v=). Si es refan
+                                     # les fotos ja desades, s'ha de pujar: si no, qui ja hi ha entrat veuria les velles
 ARXIU_PX, MINI_PX = (1600, 900), (960, 540)   # miniatura nítida a pantalles HD (la graella la mostra a ~410 px)
 HD_PX = (3200, 1800)                 # la franja sencera a 10 m per píxel: el visor a pantalla completa la fa servir per ampliar
 SORTIDES = {'alta': 'dades/postal_alta.webp', 'ampla': 'dades/postal_ampla.webp', 'gran': 'dades/postal_gran.webp'}
@@ -172,6 +177,76 @@ def llegeix_historial():
         return []
 
 
+def llum(brut):
+    """La miniatura de l'Earth Engine (8 bits, VIS_L1C) -> reflectància lineal, 3 x alt x ample."""
+    import numpy as np
+    t = (np.arange(256, dtype=np.float32) / 255) ** VIS_L1C['gamma'] * VIS_L1C['max'] / 10000
+    return t[np.asarray(brut.convert('RGB'))].transpose(2, 0, 1)
+
+
+def _mitjana(a, r):
+    """Mitjana en una finestra de 2r+1 píxels, retallada a les vores (sumes acumulades: no depèn de r)."""
+    import numpy as np
+    for eix in (0, 1):
+        n = a.shape[eix]
+        c = np.cumsum(a, axis=eix, dtype=np.float64)
+        c = np.concatenate([np.zeros_like(np.take(c, [0], eix)), c], eix)
+        i = np.arange(n)
+        dalt, baix = np.minimum(i + r + 1, n), np.maximum(i - r, 0)
+        a = (np.take(c, dalt, eix) - np.take(c, baix, eix)) / (dalt - baix).reshape([-1, 1] if eix == 0 else [1, -1])
+    return a.astype(np.float32)
+
+
+def _suavitza(x, r, eps):
+    """Filtre guiat (He, Sun i Tang, 2013): treu el detall petit i respecta les vores fortes (carena, límit de l'ombra)."""
+    m = _mitjana(x, r)
+    v = _mitjana(x * x, r) - m * m
+    a = v / (v + eps)
+    return _mitjana(a, r) * x + _mitjana(m * (1 - a), r)
+
+
+def revela(R):
+    """Reflectància lineal (3 x alt x ample, vermell, verd i blau) -> postal (RGB 8 bits). La mateixa recepta per a totes.
+
+    Una obaga de desembre rep unes cinquanta vegades menys llum que la neu al sol, i cap corba única no deixa veure
+    les dues coses alhora. Per això, com en el revelat d'una fotografia d'alt contrast:
+      1. es resta la boira (el valor més fosc de cada canal) i es posa neutra la neu al sol;
+      2. se separa la llum general (suavitza) del relleu petit: la primera es comprimeix, el segon es reforça una mica;
+      3. una espatlla suau evita que la neu més clara es quedi en un blanc llis, i una corba en S torna el contrast.
+    No s'hi afegeix ni s'hi treu res: cada píxel surt del seu valor i de la llum del voltant."""
+    import numpy as np
+    COMPRIMEIX, RELLEU, S = 0.68, 1.3, 0.55          # llum general, detall petit i corba en S
+    RADI, EPS, TERRA = 60, 0.15, 0.010                # 600 m; terra: per sota, el logaritme ja només veuria soroll
+    COLZE, NEGRE = 0.68, 0.115                        # on comença l'espatlla de les llums i el punt negre
+    COLOR, COLOR_OMBRA = 1.2, 0.05                    # saturació, que s'apaga a l'ombra fonda (hi ha més soroll que color)
+    mostra = R[:, ::4, ::4]
+    vist = mostra.min(0) > 0
+    if vist.any():
+        fosc = [0.97 * np.percentile(c[vist], 0.2) for c in mostra]
+        R = np.stack([np.clip(c - f, 0, None) for c, f in zip(R, fosc)])
+        mostra = R[:, ::4, ::4]
+        gris = mostra.mean(0)
+        neu = gris > max(0.45, np.percentile(gris, 90))
+        if neu.any():
+            w = np.median(mostra[:, neu], axis=1)
+            R = R * (w.mean() / w)[:, None, None].astype(np.float32)
+    L = 0.30 * R[0] + 0.55 * R[1] + 0.15 * R[2]
+    log = np.log2(L + TERRA)
+    base = _suavitza(log, RADI, EPS)
+    dalt = np.log2(1 + TERRA)
+    Y = 2 ** (dalt + COMPRIMEIX * (base - dalt) + RELLEU * (log - base))
+    Y = Y / float(np.clip(np.percentile(Y[::4, ::4], 98), 1.05, 1.5))      # exposició: la neu més clara, just sota el blanc
+    Y = np.where(Y > COLZE, COLZE + (1 - COLZE) * np.tanh((Y - COLZE) / (1 - COLZE)), Y)
+    y = np.where(Y <= 0.0031308, 12.92 * Y, 1.055 * np.maximum(Y, 1e-9) ** (1 / 2.4) - 0.055)     # sRGB
+    y = np.clip((y - NEGRE) / (1 - NEGRE), 0, 1)
+    y = y + S * y * (1 - y) * (y - 0.5) * 2
+    to = np.clip(1 + (R / (L + 1e-4) - 1) * (COLOR * L / (L + COLOR_OMBRA)), 0, 3)
+    out = y * to ** 0.8
+    m = out.max(0)
+    out = np.where(m > 1, out / np.maximum(m, 1), out)                # el que surt de gamma, sense canviar de to
+    return Image.fromarray((np.clip(out, 0, 1).transpose(1, 2, 0) * 255).round().astype(np.uint8), 'RGB')
+
+
 def corba(fosc):
     """Taula (256 valors) d'un canal: 8 bits de l'Earth Engine -> 8 bits de la postal.
     Reflectància lineal, menys la boira (el valor fosc del canal), compressió suau de les llums
@@ -201,7 +276,7 @@ def fosc_canal(canal, part=0.002):
 
 
 def to_postal(brut):
-    """Imatge de l'Earth Engine -> postal (RGB 8 bits), sense dependre de numpy."""
+    """La foto de fons de cada cim (foto_cims.py): una corba per canal, sense dependre de numpy. La postal fa servir revela()."""
     canals = brut.convert('RGB').split()
     canals = [c.point(corba(fosc_canal(c))) for c in canals]
     im = Image.merge('RGB', canals)
@@ -215,7 +290,7 @@ def desa(brut, cim, data, arrel=ARREL):
         buits = brut.getchannel('A').histogram()[0] / (brut.size[0] * brut.size[1])
         if buits > 0.01:
             raise RuntimeError('a la postal hi falta imatge (%.0f %%)' % (buits * 100))
-    im = to_postal(brut)
+    im = revela(llum(brut))
     W, H = im.size
     cx, cy = W / 2, H * CIM_DALT                    # on és el cim a la imatge
     aw, ah = round(H * 2000 / 2400 * 0.6), round(H * 2000 / 2400)      # 1200 x 2000 a mida completa
@@ -267,6 +342,6 @@ def arxiva(gran, cim, data, y, arrel=ARREL):
     llista = [x for x in llegeix_arxiu(arrel) if x.get('d') != data] + [nova]
     llista.sort(key=lambda x: x['d'], reverse=True)
     with open(os.path.join(arrel, 'dades', 'postals.json'), 'w', encoding='utf-8') as fh:
-        json.dump({'v': 1, 'mida': list(ARXIU_PX), 'postals': llista}, fh, ensure_ascii=False, indent=1)
+        json.dump({'v': REVELAT, 'mida': list(ARXIU_PX), 'postals': llista}, fh, ensure_ascii=False, indent=1)
     print('Postal arxivada a la galeria: %s (%s).' % (f, cim['nom']))
     return nova
