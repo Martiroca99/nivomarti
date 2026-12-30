@@ -5,7 +5,7 @@
 //  4) la fitxa d'una nevada posa entre les zones de l'oest o de l'est una que no n'ha guanyat,
 //  5) amb el dit no s'obre l'episodi que s'ha tocat de prop, o amb teclat es perd el focus en tancar la fitxa o triar una temporada,
 //  6) les taules de fusió i de rànquing surten tallades en tauletes, o el botó de l'indicador de l'enllaç queda fora de la pantalla,
-//  7) els colors del monitor de sequera surten a la fila d'una altra zona,
+//  7) els colors del monitor de sequera surten a la fila d'una altra zona, o les zones amb dades de dies diferents no diuen de quin dia són,
 //  8) algun d'aquests textos surt en català a les versions en castellà o anglès.
 //
 //   npm install --no-save playwright && npx playwright install chromium && node .github/scripts/prova_clima.js
@@ -149,6 +149,17 @@ const EPI = json('dades/episodis.json');
     const m = await pg.evaluate(() => { const g = Chart.getChart('g-seq'); return g.data.datasets.map((d, i) => { const e = g.getDatasetMeta(i).data; return [d.label, d.data.filter((p) => p.k).length, new Set(d.data.map((p, j) => (p.k ? Math.round(e[j].y) : null)).filter((y) => y !== null)).size]; }); });
     ok(m.every((x) => x[2] === 1) && m.map((x) => x[1]).join() === ind.zones.map((z, i) => 60 - 3 * i).reverse().join(), 'cada zona del monitor de sequera ocupa una sola fila', m);
     await pg.context().close();
+  }
+  // Cada zona porta la data de la seva dada si no són totes del mateix dia, i cap si ho són
+  for (const [l, re] of [['', /dada (del \d+|de l'1?1) (des|gen)\./], ['es/', /dato del \d+ (dic|ene)\./], ['en/', /data for \d+ (Dec|Jan)/]]) {
+    for (const [nom, pas] of [['cada zona del monitor porta la seva data', 4], ['si totes són del mateix dia, la data no es repeteix a cada zona', 0]]) {
+      const ind = json('dades/clima/indicadors.json'), av = ind.sequera.actual = {};
+      ind.zones.forEach((z, i) => { av[z] = { data: new Date(Date.UTC(2026, 11, 11) + i * pas * DIA).toISOString().slice(0, 10), classe: i % 2 ? 'n' : '3', des_de: '2026-12-08', dies: 4, percentil: 4, mitjana15: 10, mediana: 30, sequera_des_de: '2026-12-01', sequera_dies: 11 + i * pas }; });
+      const pg = await obre(l + 'clima.html', 360, 760, { 'dades/clima/indicadors.json': ind }); await veu(pg, 'seq-semafor');
+      await pg.waitForFunction((n) => document.querySelectorAll('#seq-semafor li').length === n, ind.zones.length, { timeout: 20000 });
+      const r = await pg.evaluate(() => [...document.querySelectorAll('#seq-semafor li')].map((e) => [e.innerText.replace(/\s+/g, ' '), Math.max(...[...e.children].map((c) => c.getBoundingClientRect().right)) <= e.getBoundingClientRect().right + 1]));
+      ok(r.every((x) => re.test(x[0]) === !!pas && x[1]), l + nom, r); await pg.context().close();
+    }
   }
   // 6. Taules senceres i botó de l'indicador a la vista
   for (const l of ['', 'es/', 'en/']) {
