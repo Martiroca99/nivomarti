@@ -65,6 +65,16 @@ for codi, nom in slugs.items():
             dolents.append((pre + nom, 'hiverns', sorted(esperats ^ vist), sorted(buits)))
 mira('màxims i dies amb neu, iguals que les dades', not dolents, dolents[:4])
 
+# L'avís del vent: el fort, als punts ventats; el suau, a Ulldeter; a la resta, cap
+ventats, dolents = {c for c, x in fg.llegeix('dades', 'gruix_v6.json')['est'].items() if x.get('vent')}, []
+for codi, nom in slugs.items():
+    for l in fg.IDIOMES:
+        s = open(os.path.join(ARREL, fg.pre(l) + 'gruix/%s.html' % nom), encoding='utf-8').read()
+        avis = [html.unescape(x) for x in re.findall(r'<p class="fg-vent">(.*?)</p>', s)]
+        if avis != ([fg.T[l]['n_vent']] if codi in ventats else [fg.T[l]['n_vent_sovint']] if codi == fg.VENT_SOVINT else []):
+            dolents.append((l, nom, avis))
+mira('l\'avís del vent, només on toca', ventats and fg.VENT_SOVINT in slugs and not dolents, dolents[:4])
+
 # Les frases, amb hiverns inventats: el que ha fallat alguna vegada (auditoria del 30-12-2026)
 def pag(H, ultim, codi='99130010', l='ca'):
     """(frase de dalt, rècords, dies amb neu) d'una estació amb aquests hiverns."""

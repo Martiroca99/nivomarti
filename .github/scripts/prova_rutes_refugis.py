@@ -7,7 +7,8 @@
   - una ruta tapada pels núvols no diu «de cap a peus», «cap tram» ni on es calcen els esquís com si s'hagués vist tota;
   - «neu continuada» només si no hi falta neu, i el porteig és la suma de les dues parts que en surten escrites;
   - una ruta que surt de les zones diu per quin país i n'enllaça el butlletí d'allaus oficial;
-  - quan la imatge i el gruix semblen contradir-se, la pàgina ho explica, i llocs.js ho decideix igual que Python.
+  - quan la imatge i el gruix semblen contradir-se, la pàgina ho explica, i llocs.js ho decideix igual que Python;
+  - el que diuen els textos de l'estació que mesura el gruix és cert a cada fitxa, i la nota del vent només surt amb la lectura d'Ulldeter.
 
 Ús:  python3 .github/scripts/prova_rutes_refugis.py     (cal pillow, numpy i node; sense xarxa)
 """
@@ -224,5 +225,50 @@ js_r = json.loads(fora.stdout) if fora.returncode == 0 else fora.stderr
 ok(js_r == py and {'nova', 'poca', ''} == set(py), 'l\'avís del gruix surt igual a la pàgina i al navegador en %d casos' % len(casos),
    js_r if isinstance(js_r, str) else [(c[:4], c[5], a, b) for c, a, b in zip(casos, py, js_r) if a != b][:3])
 ok(all(a != 'nova' for c, a in zip(casos, py) if c[5] < 7.5), 'la neu vella dels punts on ja n\'hi havia no fa dir que ha nevat després')
+
+# ---------- L'estació que mesura el gruix: què en diuen els textos (cims, estacions, refugis i rutes) ----------
+# El botó «Fitxa completa» promet el gruix d'una estació propera de 1.900 m o més: és la regla de muntanya.js, i n'hi ha d'haver una per a cada lloc.
+# No és sempre la més propera de totes (Espot i Salòria no hi compten) ni «de més de 1.900 m» (Setúria és a 1.900 m justos)
+mj = open(os.path.join(ARREL, 'muntanya.js'), encoding='utf-8').read()
+alt_min = int(re.search(r'ALT_ESTACIO = (\d+)', mj).group(1))
+escombrades = re.findall(r"'(\w+)'", re.search(r'ESCOMBRADES = \[(.*?)\]', mj).group(1))
+v6 = llocs.llegeix('dades', 'gruix_v6.json')['est']
+est = {c: x for c, x in v6.items() if x['z'] >= alt_min and c not in escombrades}
+km = lambda x, c: math.hypot((x['lon'] - c['lon']) * 82.1, (x['lat'] - c['lat']) * 111.3)      # com muntanya.js
+llocs_f = [(k, i, c) for k in ('cims', 'estacions', 'refugis') for i, c in ll[k].items()]
+prop = {(k, i): min((km(x, c), n, x['z']) for n, x in est.items()) for k, i, c in llocs_f}
+ok(len(prop) >= 78 and all(d <= 40 and z >= alt_min for d, _, z in prop.values()), 'els %d llocs tenen una estació de %d m o més a prop (la que queda més lluny, a %.0f km)' % (len(prop), alt_min, max(prop.values())[0]),
+   [(k, v) for k, v in prop.items() if v[0] > 40][:5])
+abans = {'ca': 'estació més propera', 'es': 'estación más cercana', 'en': 'nearest station'}
+dolents = []
+for l in lp.IDIOMES:
+    if lp.nf(alt_min, l) + '\u00a0m' not in lp.T[l]['b_fitxa_d']:
+        dolents.append((l, lp.T[l]['b_fitxa_d']))
+    for k, i, _ in llocs_f:
+        s = html.unescape(open(os.path.join(ARREL, lp.pre(l) + k, i + '.html'), encoding='utf-8').read())
+        if lp.T[l]['b_fitxa_d'] not in s or abans[l] in s:
+            dolents.append((l, k, i))
+ok(not dolents, 'cap fitxa promet «l\'estació més propera»: diu «una estació propera de %s m o més»' % lp.nf(alt_min, 'ca'), dolents[:5])
+
+# La nota del vent, només al costat de la lectura d'Ulldeter: ni en falta cap ni surt amb una altra estació. Quina estació hi ha escrita canvia segons les lectures del dia
+ok(not v6[lp.VENT_SOVINT]['vent'], 'Ulldeter no és un «punt ventat»: la nota és la suau')
+dolents, amb_nota = [], 0
+for l in lp.IDIOMES:
+    for f in sorted(x for k in ('cims', 'estacions', 'refugis', 'rutes') for x in glob.glob(os.path.join(ARREL, lp.pre(l) + k, '*.html'))):
+        s = open(f, encoding='utf-8').read()
+        caixa = re.search(r'<div class="gx-m"( hidden)?>(.*?)</div>', s, re.S)
+        mes = bool(caixa and not caixa[1] and 'gruix/ulldeter.html' in caixa[2])
+        nota = re.search(r'<span class="gx-vent" data-codi="%s"( hidden)?>(.*?)</span>' % lp.VENT_SOVINT, s)
+        amb_nota += bool(nota)
+        if mes != bool(nota and not nota[1]) or nota and html.unescape(nota[2]) != lp.TGX[l]['vent']:
+            dolents.append((os.path.relpath(f, ARREL), mes, nota and nota[0][:60]))
+ok(not dolents and amb_nota, 'la nota del vent surt a totes les fitxes que ensenyen la lectura d\'Ulldeter i a cap més', dolents[:5] or amb_nota)
+linia = re.search(r"var av = gx\.querySelector\('\.gx-vent'\);.*?\}(?=\s)", js)
+prog = """const f = (codi, nota) => { const m = { codi }, e = nota ? { hidden: codi === '%s', dataset: { codi: '%s' } } : null, gx = { querySelector: () => e };
+%s
+return e && e.hidden; };
+console.log(JSON.stringify([f('%s', 1), f('DG', 1), f('DG', 0)]));""" % (lp.VENT_SOVINT, lp.VENT_SOVINT, linia.group(0) if linia else '', lp.VENT_SOVINT)
+fora = subprocess.run(['node', '-'], input=prog, capture_output=True, text=True)
+ok(fora.stdout.strip() == '[false,true,null]', 'si les lectures d\'ara són d\'una altra estació, el navegador amaga la nota; si passen a ser d\'Ulldeter, l\'ensenya', fora.stdout + fora.stderr)
 print('%d errors.' % len(mal))
 sys.exit(1 if mal else 0)
