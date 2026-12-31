@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=ffcb4e08"></script>
+  <script src="i18n/es.js?v=a9627276"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
@@ -38,7 +38,7 @@
   @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* 4 xifres: 2 i 2 */
     main #t-metriques tbody tr:first-child :is(td, td:first-child) { background: none; box-shadow: none; } #t-metriques tbody tr:first-child { box-shadow: inset 3px 0 0 var(--neu); } }
   @media (min-width: 701px) { #t-hiverns .corr { display: block; text-align: right; } }
-  .v-veredicte.espera { min-height: 128px; } @media (max-width: 900px) { .v-veredicte.espera { min-height: 154px; } } @media (max-width: 600px) { .v-veredicte.espera { min-height: 310px; } }</style>
+  .v-veredicte.espera { min-height: 154px; } @media (max-width: 900px) { .v-veredicte.espera { min-height: 180px; } } @media (max-width: 600px) { .v-veredicte.espera { min-height: 336px; } }</style>
   <link rel="stylesheet" href="dades.css?v=41">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -607,6 +607,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">Cómo se ha hecho</h2>
   <p>Cada día sin nubes, el píxel Sentinel-2 de 20 m donde está la estación (con la misma regla de nieve que la web) se compara con el espesor que mide la estación: hay nieve si el espesor es de 2 cm o más. Cada día comparado en una estación es una «pareja».</p>
+  <p id="v-fora" hidden></p>
   <p class="nota-grafic"><b>Corrección del 22 de diciembre de 2026.</b> Hasta el 14 de noviembre de 2021 la fuente da el espesor en milímetros, y nosotros lo leíamos en centímetros. Las cifras de esta página ya están rehechas, pero de las temporadas 2016-17 a 2020-21 todavía faltan 4.772 días de estación con nieve (un 32 %), casi todos con más de 60 cm: el filtro los había descartado como imposibles y habrá que volver a mirar las imágenes.</p>
   <details class="plec"><summary>La referencia, el satélite y las métricas</summary>
   <div class="targetes targetes-v revela">
@@ -650,12 +651,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="ind-titular" id="f-alt"></p>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
       <p class="nota-grafic">Exactitud: días en que el satélite y la estación dicen lo mismo. Detección: de los días con nieve en la estación, en cuántos la ve el satélite.</p>
-      <div id="n-alt-repr" hidden><p class="nota-grafic"><span id="n-alt-r1"></span> <span>La detección baja de esta franja viene sobre todo de tres sensores (Das, Molló y Vielha - Elipòrt), que en 2023-24 y 2024-25 marcaban unos cuantos centímetros con el suelo desnudo: esos días MODIS tampoco veía nieve.</span> <span>Sin esas lecturas, la detección pasa ahí del 80 %.</span></p>
+      <div id="n-alt-repr" hidden><p class="nota-grafic"><span id="n-alt-r1"></span> <span>En esta franja, casi siempre que el satélite no ve la nieve hay menos de 10 cm.</span></p>
       <p class="nota-grafic"><span id="n-alt-r2"></span> <span id="n-alt-r3"></span></p></div><p class="g-fonts" data-fonts="s2 xema"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA)</p></div>
     <div class="grafic"><h3>Por mes</h3>
       <p class="ind-titular" id="f-mes"></p>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
-      <p class="nota-grafic" id="n-mes">Exactitud según el mes. De diciembre a febrero baja sobre todo por Ulldeter y Núria, donde el sensor a menudo marca 0 cm y el satélite ve nieve: sin esas dos estaciones, el acierto es casi el mismo que en noviembre. En mayo baja sobre todo por los tres sensores de fondo de valle que en 2023-24 y 2024-25 marcaban nieve con el suelo desnudo: sin esas lecturas, el acierto es del 90 %. Algunos meses MODIS sale por encima, pero cuenta otros días: en los mismos días, en conjunto, los dos aciertan casi igual.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)</p></div>
+      <p class="nota-grafic" id="n-mes">Exactitud según el mes. De diciembre a febrero baja sobre todo por Ulldeter y Núria, donde el sensor a menudo marca 0 cm y el satélite ve nieve: sin esas dos estaciones, el acierto es casi el mismo que en noviembre. Algunos meses MODIS sale por encima, pero cuenta otros días: en los mismos días, en conjunto, los dos aciertan casi igual.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)</p></div>
     <div class="grafic"><h3>Según el espesor de nieve</h3>
       <p class="ind-titular" id="f-gruix"></p>
       <div class="lloc"><canvas id="g-gruix"></canvas></div>
@@ -672,7 +673,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Por temporada</h3>
       <p class="ind-titular" id="f-temp"></p>
       <div class="lloc"><canvas id="g-temp"></canvas></div>
-      <p class="nota-grafic">Kappa de Sentinel-2 y MODIS en cada temporada. La frase de arriba solo compara las temporadas terminadas. 2023-24 y 2024-25 salen más bajas de lo que correspondería: tres sensores de fondo de valle marcaban nieve con el suelo desnudo.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)</p></div>
+      <p class="nota-grafic">Kappa de Sentinel-2 y MODIS en cada temporada. La frase de arriba solo compara las temporadas terminadas.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="es/com-funciona.html#dades">Fuentes</a>: contiene datos modificados de Copernicus Sentinel 2017–<span class="cr-any">2026</span> · Servei Meteorològic de Catalunya (XEMA) · NASA MODIS (MOD10A1 y MYD10A1, NSIDC DAAC)</p></div>
   </div>
 
   <h3 data-cal>De dónde vienen los errores</h3>
@@ -741,7 +742,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Ulldeter, Núria, Salòria y Espot</b> acumulan falsas alarmas (en Ulldeter y Núria, sobre todo en pleno invierno; en Salòria, más en primavera): el sensor marca 0 cm mientras el satélite ve nieve brillante en el píxel y en los de al lado. Puede ser que el viento se lleve la nieve del sensor, o que el sensor falle. En Ulldeter y Espot es probable que el error sea de la referencia, porque MODIS también suele ver nieve. En Espot y Salòria el viento se lleva parte de la nieve de la estación. En Núria no lo podemos asegurar.</li>
     <li><b>Cadí Nord</b> concentraba las omisiones por sombra: está dentro del bosque y en umbría, y de diciembre a enero la nieve queda tan a la sombra que el píxel es muy oscuro. El NDSI es muy alto (cerca de 0,9), pero la regla anterior lo descartaba. Era el error del algoritmo más claro que salió, y desde diciembre de 2026 está corregido casi del todo (ver <a href="es/validacio.html#millora">Mejora del algoritmo</a>).</li>
     <li><b>Malniu</b> es ahora la estación con más omisiones, casi todas con menos de 30 cm de nieve: en el píxel de 20 m la nieve se mezcla con terreno descubierto y el NDSI no llega al umbral. Con más espesor, el satélite sí la ve casi siempre.</li>
-    <li>Las estaciones de <b>fondo de valle</b> (Das, Molló, Vielha) tienen poca nieve y a menudo de pocos centímetros. La mayoría de las omisiones no son nieve, sino unos cuantos centímetros que el sensor marcaba con el suelo desnudo en 2023-24 y 2024-25 (hierba o el cero desajustado).</li>
+    <li>Las estaciones de <b>fondo de valle</b> (Das, Molló, Vielha) tienen poca nieve y a menudo de pocos centímetros: casi todas las omisiones son con menos de 10 cm. Los días en que el sensor marcaba nieve y no podía haberla no cuentan (<a href="es/validacio.html#sensors">cuáles son</a>).</li>
     <li>Las estaciones con sensor y entorno representativos (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) tienen kappas entre 0,78 y 0,90.</li>
   </ul>
   </details>
@@ -786,7 +787,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Las estaciones no están en cualquier sitio.</b> Están en lugares llanos y abiertos, la mayoría entre 2.100 y 2.550 m. Casi no hay dentro del bosque ni en laderas empinadas, y ninguna por encima de los 2.600 m: son terrenos donde la detección es más difícil (bosque) o donde hay más nieve (cumbres). Los resultados no se pueden extrapolar directamente a estos terrenos.</li>
     <li><b>Se valida sobre todo la presencia de nieve.</b> La superficie nevada y la cota de nieve de la web se obtienen sumando millones de píxeles; aquí se comprueba la pieza básica, si cada píxel está bien clasificado (la cota y las fechas de fusión se comprueban aparte, en <a href="es/validacio.html#productes">Las otras cifras de la web</a>). Los errores de píxeles aislados tienden a compensarse en las sumas, pero un sesgo sistemático no.</li>
     <li><b>Solo los días despejados.</b> Cuando el satélite ve nubes no hay comparación posible. Si la máscara de nubes deja pasar alguna nube como si fuera nieve, u oculta nieve como si fuera nube, esto solo se ve parcialmente (véase el apartado de nubes).</li>
-    <li><b>El sensor también se equivoca.</b> El espesor por ultrasonidos tiene un ruido de 1-2 cm y a veces da lecturas erróneas (hierba alta, nieve que cae, escarcha). Se descartan valores imposibles y ventanas con saltos de más de 40 cm, pero no los pocos centímetros que algunos sensores marcan con el suelo desnudo. Los datos de la XEMA que se usan son los publicados en abierto, no todos revisados.</li>
+    <li id="sensors"><b>El sensor también se equivoca.</b> El espesor por ultrasonidos tiene un ruido de 1-2 cm y a veces da lecturas erróneas (hierba alta, nieve que cae, escarcha). Se descartan valores imposibles y ventanas con saltos de más de 40 cm. Los datos de la XEMA que se usan son los publicados en abierto, no todos revisados. <span>Tampoco cuentan 411 días de estación de 2023-24 y 2024-25 en los que los sensores de Das, Molló y Vielha - Elipòrt marcaban nieve (el 85 % de los días, menos de 10 cm) y no podía haberla: según la precipitación y la temperatura de las estaciones de alrededor, toda la que hubiera caído ya se habría fundido.</span> <span>Nos fijamos en ellos porque el satélite no veía nieve, pero la regla que elige los días es la misma para todas las estaciones y todos los inviernos, y no usa el satélite. Los días dudosos siguen contando.</span> <span>Están en la columna <code>sensor_descartat</code> de las <a href="dades/validacio_parelles.csv" download>parejas</a>, y <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/auditoria/sensors_validacio.py" target="_blank" rel="noopener">la regla</a> está en el código.</span></li>
     <li><b>Pocas estaciones.</b> Con menos de 20 estaciones, una sola con problemas puede mover los resultados. Por eso se muestran también estación a estación.</li>
     <li><b>Un solo ajuste, comprobado con datos aparte.</b> Los umbrales generales del algoritmo se eligieron antes de esta validación. Las dos reglas nuevas de diciembre de 2026 (sombra profunda y bosque) se ajustaron con las temporadas 2016-17 a 2020-21 y se comprueban con las posteriores. La mejora viene casi toda de una sola estación (Cadí Nord), porque es la única en sombra y dentro del bosque: es un resultado sólido para este tipo de lugar, pero no prueba nada sobre otros bosques.</li>
   </ul>
@@ -818,6 +819,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=229"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=18" defer></script>
-<script src="validacio.js?v=40" defer></script>
+<script src="validacio.js?v=41" defer></script>
 </body>
 </html>

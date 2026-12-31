@@ -40,6 +40,7 @@ Què comprova (cada bloc diu les dades que fa servir i el criteri, perquè es pu
    de % nevat amb Sentinel-2 els mateixos dies (tota l'àrea i vessant nord del Cadí) i encert a les estacions,
    comparats amb les temporades 2017-18 a 2023-24. Els satèl·lits de MODIS han canviat d'hora i el sol és més baix.
 """
+import csv
 import datetime as dt
 import json
 import math
@@ -107,9 +108,16 @@ def zona_de(lon, lat, zones):
     return None
 
 
+def sensors_descartats():
+    """Hiverns de sensor amb dies que no compten (qualitat/auditoria/sensors_validacio.py)."""
+    return llegeix('validacio', 'sensors_descartats.json')['hiverns']
+
+
 def estacions_i_gruix():
-    """Estacions XEMA de la validació, amb zona, i gruix diari (de les parelles MODIS, que són diàries)."""
+    """Estacions XEMA de la validació, amb zona, i gruix diari (de les parelles MODIS, que són diàries), sense els hiverns
+    que el sensor no era fiable: amb dies de menys no se'n pot treure cap data de fusió."""
     zones = llegeix('zones.geojson')
+    no_fiables = {(h['codi'], h['temporada']) for h in sensors_descartats()}
     est, gruix = {}, {}
     for f in sorted(os.listdir(D('validacio'))):
         if not f.startswith('temporada_'):
@@ -120,7 +128,7 @@ def estacions_i_gruix():
                 est[k] = dict(e, zona=zona_de(e['lon'], e['lat'], zones))
         for fila in t['modis']:
             codi, data, g = fila[0], fila[1], fila[2]
-            if g is not None:
+            if g is not None and (codi, t['temporada']) not in no_fiables:
                 gruix.setdefault(codi, {})[data] = g
     return est, gruix
 
@@ -231,6 +239,7 @@ def valida_cota(est):
         return None
 
     grups = {'fiable': [], 'r2_baix': [], 'inici_20': []}
+    fora = {(h['codi'], d) for h in sensors_descartats() for d in h['dies']}
     for f in sorted(os.listdir(D('validacio'))):
         if not f.startswith('temporada_'):
             continue
@@ -238,7 +247,7 @@ def valida_cota(est):
         for fila in t['s2']:
             codi, data, g = fila[0], fila[1], fila[2]
             e = est.get(codi)
-            if g is None or not e or not e.get('zona'):
+            if g is None or not e or not e.get('zona') or (codi, data) in fora:
                 continue
             v = info.get((data, e['zona']))
             if not v:
@@ -630,14 +639,16 @@ def desnivell_pixel_modis(mida_m=500, alt_min=1500):
             'mes_de_100m': round(sum(r > 100 for r in rangs) / len(rangs), 3)}
 
 
-def s2_modis():
-    import csv
-    s2, md = {}, {}
+def parelles_clares():
+    """Les parelles sense núvols de dades/validacio_parelles.csv, sense els dies que el sensor de gruix fallava."""
     with open(D('validacio_parelles.csv'), encoding='utf-8') as fh:
-        for r in csv.DictReader(fh):
-            if r['satel_lit_clar'] != '1' or r['neu_terreny'] == '':
-                continue
-            (s2 if r['sensor'] == 'Sentinel-2' else md)[(r['codi_estacio'], r['data'])] = r
+        return [r for r in csv.DictReader(fh) if r['satel_lit_clar'] == '1' and r['neu_terreny'] != '' and r['sensor_descartat'] != '1']
+
+
+def s2_modis():
+    s2, md = {}, {}
+    for r in parelles_clares():
+        (s2 if r['sensor'] == 'Sentinel-2' else md)[(r['codi_estacio'], r['data'])] = r
     comuns = [k for k in s2 if k in md]
     if not comuns:
         return None
@@ -679,10 +690,8 @@ def matriu_parelles(ps):
 
 
 def representativitat(repeticions=2000):
-    import csv
     import random
-    files = [r for r in csv.DictReader(open(D('validacio_parelles.csv'), encoding='utf-8'))
-             if r['sensor'] == 'Sentinel-2' and r['satel_lit_clar'] == '1']
+    files = [r for r in parelles_clares() if r['sensor'] == 'Sentinel-2']
     if not files:
         return None
     H = llegeix('cota', 'hipsometria.json')
@@ -735,7 +744,6 @@ def modis_hiverns():
       (scripts/clima_viirs.py). «correccio»: error absolut mitjà de totes dues a les 7 zones. Només dies que tots dos veuen almenys el 50 % (Sentinel-2, de la
       zona; MODIS, de tota l'àrea).
     - Estacions XEMA: només Terra, i només els dies i estacions que també veu clar Sentinel-2."""
-    import csv
     serie = llegeix('serie.json')
     dif, dif_c = {}, {}                     # zona -> temporada -> diferències (MODIS, i la sèrie corregida amb VIIRS)
     errors = {'nov_des': [], 'gen_feb': []}  # error absolut (MODIS, corregida) de cada zona i dia de les temporades corregides
@@ -770,11 +778,9 @@ def modis_hiverns():
                 if z != ZT:
                     errors['nov_des' if data.month >= 11 else 'gen_feb'].append((abs(m - s['pct_nevat']), abs(m2 - s['pct_nevat'])))
     s2, md = {}, {}
-    with open(D('validacio_parelles.csv'), encoding='utf-8') as fh:
-        for r in csv.DictReader(fh):
-            if (r['satel_lit_clar'] == '1' and r['neu_terreny'] != '' and int(r['data'][5:7]) in MESOS_HIVERN
-                    and temporada(r['data']) >= MODIS_PRIMER):
-                (s2 if r['sensor'] == 'Sentinel-2' else md)[(r['codi_estacio'], r['data'])] = r
+    for r in parelles_clares():
+        if int(r['data'][5:7]) in MESOS_HIVERN and temporada(r['data']) >= MODIS_PRIMER:
+            (s2 if r['sensor'] == 'Sentinel-2' else md)[(r['codi_estacio'], r['data'])] = r
     comuns = [k for k in s2 if k in md]
 
     def grup(ts):

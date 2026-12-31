@@ -17,6 +17,7 @@ import math
 import os
 import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
 import unitats  # noqa: E402
@@ -75,6 +76,11 @@ def dades(f):
         return {}
 
 
+def encert(m):
+    """% d'encert com l'escriu la pàgina Validació (validacio.js: el valor desat, i la meitat cap amunt; round() de Python la fa cap avall)."""
+    return n(float((100 * Decimal(str(m['exactitud']))).quantize(Decimal('0.1'), ROUND_HALF_UP)))
+
+
 BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>'
 ESTATS = {'ok': '<span class="estat-ok">Validat</span>', 'propi': '<span class="estat-ok">Validació pròpia</span>',
           'pub': 'Publicat', 'oficial': 'Font oficial', 'externa': 'Font externa', 'conv': 'Convenció', 'triat': 'Valor triat, sense prova pròpia', 'glob': 'Dins la validació global', 'beta': BETA,
@@ -120,10 +126,14 @@ def files():
         ev = {}
     ev_ok = all(k in ev and ev[k].get('n') for k in ('90-100', '70-90', '50-70', '0-50'))
     ev_mig = '%s a %s' % tuple(n(x) for x in sorted([ev['70-90']['mediana'], ev['50-70']['mediana']])) if ev_ok else ''
-    glob = 'Inclòs a la validació global (%s %% d\'encert, kappa %s)' % (n(round(100 * s2.get('exactitud', 0), 1)), n(round(s2.get('kappa', 0), 2))) if s2 else 'Inclòs a la validació global'
+    glob = 'Inclòs a la validació global (%s %% d\'encert, kappa %s)' % (encert(s2), n(round(s2['kappa'], 2))) if s2 else 'Inclòs a la validació global'
+    mg = val['modis']['global']
+    kp = {k: n(v, 3) for k, v in val['millora']['kappa_prova'].items()}   # temporades de prova, amb la regla sencera i sense una part
+    pr = val['millora']['prova']
+    cl = {k: n(round(100 * v['amb_neu'] / v['n'])) for k, v in val['millora']['clapes'].items()}
     ndsi = par['ndsi']
     ndsi_just = ('Hall et al. (2002) i Gascoin et al. (2019) fan servir 0,4. Amb les parelles satèl·lit–estació, 0,4 i 0,5 '
-                 'donen el mateix resultat (kappa 0,747 i 0,748 a les temporades de prova)'
+                 'donen el mateix resultat (kappa %s a les temporades de prova)' % (kp['regla'] if kp['regla'] == kp['llindar_04'] else '%s i %s' % (kp['llindar_04'], kp['regla']))
                  if abs(ndsi - 0.4) > 1e-9 else 'Hall et al. (2002); Gascoin et al. (2019)')
     F = [
         # (grup, paràmetre, valor, fitxer, justificació, estat)
@@ -131,16 +141,16 @@ def files():
         ('Detecció de neu (Sentinel-2)', 'Llindar NDSI general', 'NDSI ≥ ' + n(ndsi), A, ndsi_just, 'propi' if abs(ndsi - 0.4) > 1e-9 else 'pub'),
         ('Detecció de neu (Sentinel-2)', 'Llindar NDSI al bosc', 'NDSI ≥ ' + n(par['ndsiBosc']), A, '0,4 és el llindar general de Gascoin et al. (2019). Klein et al. (1998) mostren que al bosc la neu es detecta pitjor i hi combinen l\'NDSI amb l\'NDVI, que aquí no es fa servir. Triat amb 2016–21 i comprovat amb 2021–27', 'propi'),
         ('Detecció de neu (Sentinel-2)', 'Reflectància mínima a l\'infraroig proper', 'B8 > ' + n(py(A, 'LLINDAR_NIR')), A, 'Hall et al. (2002): banda 2 de MODIS ≥ 11 %', 'pub'),
-        ('Detecció de neu (Sentinel-2)', 'Neu barrejada amb roca', 'NDSI ≥ %s i B4 > %s' % (n(barr['ndsi']), n(barr['vermell'])), A, 'Passada 1 de Theia (Gascoin et al. 2019). Temporades de prova: kappa 0,743 → 0,748', 'pub'),
-        ('Detecció de neu (Sentinel-2)', 'Neu a l\'ombra', 'NDSI ≥ %s, B8 > %s, B3 > %s, fora de l\'aigua (JRC Global Surface Water)' % (n(ombra['ndsi']), n(ombra['nir']), n(ombra['verd'])), A, 'Temporades de prova: sense la regla, la kappa baixa de 0,748 a 0,734', 'propi'),
-        ('Detecció de neu (Sentinel-2)', 'Neu a l\'ombra profunda', 'NDSI ≥ %s, B11 ≤ %s, B3 ≥ %s, fora de l\'aigua' % (n(prof['ndsi']), n(prof['swir_max']), n(prof['verd'])), A, 'Triat amb 2016–21, comprovat amb 2021–27: kappa 0,72 → 0,75, cap falsa alarma nova a les estacions', 'propi'),
+        ('Detecció de neu (Sentinel-2)', 'Neu barrejada amb roca', 'NDSI ≥ %s i B4 > %s' % (n(barr['ndsi']), n(barr['vermell'])), A, 'Passada 1 de Theia (Gascoin et al. 2019). Temporades de prova: kappa %s → %s' % (kp['sense_barreja'], kp['regla']), 'pub'),
+        ('Detecció de neu (Sentinel-2)', 'Neu a l\'ombra', 'NDSI ≥ %s, B8 > %s, B3 > %s, fora de l\'aigua (JRC Global Surface Water)' % (n(ombra['ndsi']), n(ombra['nir']), n(ombra['verd'])), A, 'Temporades de prova: sense la regla, la kappa baixa de %s a %s' % (kp['regla'], kp['sense_ombra']), 'propi'),
+        ('Detecció de neu (Sentinel-2)', 'Neu a l\'ombra profunda', 'NDSI ≥ %s, B11 ≤ %s, B3 ≥ %s, fora de l\'aigua' % (n(prof['ndsi']), n(prof['swir_max']), n(prof['verd'])), A, 'Triat amb 2016–21, comprovat amb 2021–27: kappa %s → %s%s' % (n(round(pr['abans']['kappa'], 2)), n(round(pr['despres']['kappa'], 2)), ', cap falsa alarma nova a les estacions' if pr['despres']['fp'] == pr['abans']['fp'] else ''), 'propi'),
         ('Detecció de neu (Sentinel-2)', 'Neu que el filtre de núvols marca com a núvol', 'NDSI ≥ %s, B3 > %s, B11 < %s' % (n(resc['ndsi']), n(resc['verd']), n(resc['swir_max'])), A, 'Els núvols d\'aigua són brillants a l\'infraroig d\'ona curta i la neu no (Dozier 1989); els de gel s\'hi poden confondre. Valors sense prova separada. ' + glob, 'glob'),
         ('Detecció de neu (Sentinel-2)', 'Núvols', 'Cloud Score+ < ' + n(par['nuvols']), A, 'Pasquarella et al. (2023); Google recomana de 0,50 a 0,65', 'pub'),
         ('Detecció de neu (Sentinel-2)', 'Bosc', 'ESA WorldCover 2021, classe 10', A, 'Zanaga et al. (2022)', 'oficial'),
         ('Detecció de neu (Sentinel-2)', 'Bosc dens (només un avís, no canvia cap xifra)', 'Recobriment arbori ≥ %s %%' % n(py('scripts/bosc.py', 'LLINDAR')), 'scripts/bosc.py',
          'Mapes de variables biofísiques de l\'arbrat 2016–2017 (ICGC i CREAF). On el terreny obert surt nevat, el bosc dens de la mateixa zona, altitud i orientació hi surt el %s %% de les vegades; '
          'amb un recobriment del 20 al 40 %%, el %s %%' % (n(bosc['bosc_dens']), n([t['pct_nevat'] for t in bosc['trams'] if t['de'] == 20][0])), 'contrast'),
-        ('Detecció de neu (Sentinel-2)', 'Clapes de neu (només al mapa, no compten)', 'NDSI ≥ %s, B3 ≥ %s, B4 > %s' % (n(clap['ndsi']), n(clap['verd']), n(clap['vermell'])), A, 'A les estacions, el 37 % d\'aquests píxels tenen neu (206 casos), davant d\'un 11 % dels altres que surten sense neu', 'propi'),
+        ('Detecció de neu (Sentinel-2)', 'Clapes de neu (només al mapa, no compten)', 'NDSI ≥ %s, B3 ≥ %s, B4 > %s' % (n(clap['ndsi']), n(clap['verd']), n(clap['vermell'])), A, 'A les estacions, el %s %% d\'aquests píxels tenen neu (%s casos), davant d\'un %s %% dels altres que surten sense neu' % (cl['clapes'], n(val['millora']['clapes']['clapes']['n']), cl['resta']), 'propi'),
         ('Detecció de neu (Sentinel-2)', 'Dia vàlid', '≥ %s %% de l\'àrea visible' % n(round(100 * py(A, 'MIN_VISIBLE'))), A,
          ('Amb menys de la meitat visible, el %% nevat d\'una zona s\'allunya %s punts (mediana, %s casos) de la interpolació entre dies clars, '
           'davant de %s punts amb un 50–90 %% visible i %s amb dies clars' % (n(ev['0-50']['mediana']), ev['0-50']['n'], ev_mig, n(ev['90-100']['mediana'])))
@@ -177,7 +187,7 @@ def files():
          ('Soroll de cada zona mesurat entre imatges sense nevada ni fusió. Amb les estacions XEMA de la zona (≥ %s m): el %s %% dels intervals marcats com a nevada tenen ≥ %s cm de neu nova (%s %% dels no marcats) i el %s %% dels de fusió perden ≥ %s cm (%s %% dels no marcats)' % (
              n(ep['alt_min']), ep['nevades']['amb_neu_nova_pct'], ep['gruix_cm'], ep['sense_marca']['amb_neu_nova_pct'],
              ep['fusions']['amb_baixada_pct'], ep['gruix_cm'], ep['sense_marca']['amb_baixada_pct'])) if ep else 'Sense validar', 'beta'),
-        ('Clima (MODIS, ERA5-Land, estacions)', 'Neu MODIS', 'NDSI_Snow_Cover ≥ %s' % py('scripts/clima_neu.py', 'NDSI_MODIS'), 'scripts/clima_neu.py', 'Hall et al. (2002). Comparat amb les estacions: 86,8 % d\'encert, kappa 0,74', 'propi'),
+        ('Clima (MODIS, ERA5-Land, estacions)', 'Neu MODIS', 'NDSI_Snow_Cover ≥ %s' % py('scripts/clima_neu.py', 'NDSI_MODIS'), 'scripts/clima_neu.py', 'Hall et al. (2002). Comparat amb les estacions: %s %% d\'encert, kappa %s' % (encert(mg), n(round(mg['kappa'], 2))), 'propi'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Neu als hiverns des del 2024-25 (VIIRS)', 'NDSI Snow Cover ≥ %s–%s %%, segons la zona i el mes' % llindars_viirs(), 'scripts/clima_viirs.py',
          'Ajust nostre perquè doni la mateixa superfície que MODIS del 2017-18 al 2021-22. Comparat amb Sentinel-2, millora al novembre i al desembre i queda gairebé igual al gener i al febrer', 'contrast'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Dia MODIS vàlid', '≥ %s %% sense núvols' % n(round(100 * py('scripts/clima_neu.py', 'MIN_CLAR'))), 'scripts/clima_neu.py', 'Comparat amb Sentinel-2 el mateix dia, l\'error quadràtic mitjà és de 6,3 punts els dies que ho compleixen (194) i de 16,4 els que no (30)', 'contrast'),

@@ -19,13 +19,14 @@ del satèl·lit, mai mesures de terreny.
 Desa:
   dades/validacio/temporada_AAAA.json  -> parelles satèl·lit-estació d'una temporada (AAAA = any d'inici)
   dades/validacio.json                 -> mètriques (el que llegeix la pàgina)
-  dades/validacio_parelles.csv         -> totes les parelles, per reproduir els càlculs
+  dades/validacio_parelles.csv         -> totes les parelles, per reproduir els càlculs (sensor_descartat = 1: no compten a les mètriques)
 
 Ús:
   python validacio/valida_neu.py --temporada 2024    # calcula (o recalcula) una temporada
   python validacio/valida_neu.py --metriques         # només refà les mètriques a partir dels fitxers
 """
 import argparse
+import collections
 import csv
 import datetime as dt
 import glob
@@ -47,6 +48,7 @@ VERSIO = 2                       # puja-la si canvia el càlcul: es recalcularan
 DIR = os.path.join(ARREL, 'dades', 'validacio')
 F_METRIQUES = os.path.join(ARREL, 'dades', 'validacio.json')
 F_CSV = os.path.join(ARREL, 'dades', 'validacio_parelles.csv')
+F_DESCARTATS = os.path.join(DIR, 'sensors_descartats.json')   # dies que el sensor de gruix marcava neu que no hi podia ser
 
 PRIMERA_TEMPORADA = 2016         # 2016-17: primer hivern amb Sentinel-2 i Cloud Score+ complets
 INICI = (11, 1)                  # mateixa temporada que el web: 1 de novembre…
@@ -374,12 +376,13 @@ TEMPORADES_AJUST = (2016, 2020)  # temporades amb què es van triar els llindars
                                  # la resta (2021-22 en endavant) són dades que no s'han fet servir
 
 
-def neu_regla(p, versio):
+def neu_regla(p, versio, obert=0.5, barreja=True, ombra=True):
+    """La regla del web (versio 2) o la d'abans (1). Els altres arguments en treuen una part, per veure què hi fa (millora())."""
     if p['ndsi'] <= -9:
         return bool(p['neu'])
     n, b3, b4, b8, b11 = p['ndsi'], p['b3'], p['b4'], p['b8'], p['b11']
-    llindar = 0.4 if (versio >= 2 and p['bosc']) else 0.5
-    neu = (n >= llindar and b8 > 0.11) or (n >= 0.6 and b8 > 0.04 and b3 > 0.03) or (n >= 0.4 and b4 > 0.2)
+    llindar = 0.4 if (versio >= 2 and p['bosc']) else obert
+    neu = (n >= llindar and b8 > 0.11) or (ombra and n >= 0.6 and b8 > 0.04 and b3 > 0.03) or (barreja and n >= 0.4 and b4 > 0.2)
     if versio >= 2:
         neu = neu or (n >= 0.88 and b11 <= 0.006 and b3 >= 0.04)
     return neu
@@ -403,6 +406,13 @@ def millora(s2c, obs, est):
     sense = [p for p in s2c if not p['bosc']]
     r['sense_estacions_bosc'] = {'abans': matriu([(neu_regla(p, 1), obs(p)) for p in sense]),
                                  'despres': matriu([(neu_regla(p, 2), obs(p)) for p in sense])}
+    # Per a la taula de paràmetres (qualitat/parametres.py): kappa de la prova si falta una part de la regla, i neu a les clapes
+    prova = [p for p in s2c if not ajust(p)]
+    r['kappa_prova'] = {nom: matriu([(neu_regla(p, 2, **k), obs(p)) for p in prova]).get('kappa') for nom, k in (
+        ('regla', {}), ('llindar_04', {'obert': 0.4}), ('sense_barreja', {'barreja': False}), ('sense_ombra', {'ombra': False}))}
+    clapa = lambda p: p['ndsi'] >= 0.1 and p['b3'] >= 0.2 and p['b4'] > 0.2   # noqa: E731  CLAPES de scripts/actualitza_neu.py
+    r['clapes'] = {nom: {'n': len(g), 'amb_neu': sum(obs(p) for p in g)} for nom, g in (
+        (nom, [p for p in s2c if not neu_regla(p, 2) and clapa(p) == es]) for nom, es in (('clapes', True), ('resta', False)))}
     return r
 
 
@@ -417,8 +427,14 @@ def fes_metriques():
         est.update(t['estacions'])
     for e in est.values():                       # "Núria (1.971 m)" -> "Núria"
         e['nom'] = re.sub(r'\s*\([\d.,]+ m\)', '', e['nom']).strip()
-    s2 = [dict(zip(t['camps_s2'], f), temporada=t['temporada']) for t in temporades for f in t['s2']]
-    md = [dict(zip(t['camps_modis'], f), temporada=t['temporada']) for t in temporades for f in t['modis']]
+    with open(F_DESCARTATS, encoding='utf-8') as fh:      # si falta o està malmès, val més aturar-se que tornar a comptar aquells dies
+        hiverns = json.load(fh)['hiverns']
+    descartats = {(h['codi'], d) for h in hiverns for d in h['dies']}
+    tots_s2 = [dict(zip(t['camps_s2'], f), temporada=t['temporada']) for t in temporades for f in t['s2']]
+    tots_md = [dict(zip(t['camps_modis'], f), temporada=t['temporada']) for t in temporades for f in t['modis']]
+    # Els dies que la referència falla no compten en cap mètrica (qualitat/auditoria/sensors_validacio.py). Al CSV hi són tots.
+    s2 = [p for p in tots_s2 if (p['codi'], p['data']) not in descartats]
+    md = [p for p in tots_md if (p['codi'], p['data']) not in descartats]
 
     def obs(p, llindar=LLINDAR_CM):
         return p['gruix_cm'] >= llindar
@@ -488,6 +504,8 @@ def fes_metriques():
                           's2': m2, 'modis': mm,
                           'dies_neu': sum(1 for p in s2c if p['codi'] == k and obs(p))})
 
+    fora_s2 = collections.Counter((p['codi'], p['temporada']) for p in tots_s2 if p['clar'] and (p['codi'], p['data']) in descartats)
+    fora_md = collections.Counter((p['codi'], p['temporada']) for p in tots_md if p['ndsi_snow_cover'] <= 100 and (p['codi'], p['data']) in descartats)
     dates = sorted(p['data'] for p in s2)
     resultat = {
         'versio': VERSIO, 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
@@ -516,28 +534,46 @@ def fes_metriques():
         'sensibilitat_gruix': sens_gruix,
         'millora': millora(s2c, obs, est),
         'estacions': estacions,
+        # Hiverns de sensor amb dies que no compten: dies descartats i, d'aquests, parelles sense núvols de cada satèl·lit
+        'sensors_descartats': [{'codi': h['codi'], 'nom': h['nom'], 'temporada': '%d-%02d' % (h['temporada'], (h['temporada'] + 1) % 100),
+                                'dies': len(h['dies']), 's2': fora_s2[h['codi'], h['temporada']],
+                                'modis': fora_md[h['codi'], h['temporada']]} for h in hiverns],
     }
     desa(F_METRIQUES, resultat)
 
     with open(F_CSV, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f)
         w.writerow(['sensor', 'codi_estacio', 'estacio', 'altitud_m', 'data', 'gruix_cm', 'neu_terreny',
-                    'satel_lit_clar', 'satel_lit_neu', 'ndsi'])
-        for p in s2:
+                    'satel_lit_clar', 'satel_lit_neu', 'ndsi', 'sensor_descartat'])
+        for p in tots_s2:
             e = est[p['codi']]
             w.writerow(['Sentinel-2', p['codi'], e['nom'], e['alt'], p['data'], p['gruix_cm'], int(obs(p)),
-                        p['clar'], p['neu'] if p['clar'] else '', p['ndsi'] if p['ndsi'] > -9 else ''])
-        for p in md:
+                        p['clar'], p['neu'] if p['clar'] else '', p['ndsi'] if p['ndsi'] > -9 else '',
+                        int((p['codi'], p['data']) in descartats)])
+        for p in tots_md:
             e = est[p['codi']]
             clar = p['ndsi_snow_cover'] <= 100
             w.writerow(['MODIS Terra', p['codi'], e['nom'], e['alt'], p['data'], p['gruix_cm'], int(obs(p)),
-                        int(clar), int(sat_md(p)) if clar else '', p['ndsi_snow_cover'] / 100 if clar else ''])
+                        int(clar), int(sat_md(p)) if clar else '', p['ndsi_snow_cover'] / 100 if clar else '',
+                        int((p['codi'], p['data']) in descartats)])
     g = resultat['s2']['global']
     print('Sentinel-2: n=%s exactitud=%s kappa=%s F1=%s POD=%s FAR=%s' % (
         g['n'], g.get('exactitud'), g.get('kappa'), g.get('f1'), g.get('pod'), g.get('far')))
     g = resultat['modis']['global']
     print('MODIS:      n=%s exactitud=%s kappa=%s F1=%s POD=%s FAR=%s' % (
         g['n'], g.get('exactitud'), g.get('kappa'), g.get('f1'), g.get('pod'), g.get('far')))
+
+
+def avisa_sensors():
+    """Quan s'acaba una temporada, recorda que cal mirar-hi els sensors de gruix (sensors_descartats.json és una llista revisada a mà)."""
+    with open(F_DESCARTATS, encoding='utf-8') as fh:
+        fins = json.load(fh)['revisat_fins']
+    for f in sorted(glob.glob(os.path.join(DIR, 'temporada_*.json'))):
+        with open(f, encoding='utf-8') as fh:
+            t = json.load(fh)
+        if t.get('acabada') and max((x[1] for x in t['s2'] + t['modis']), default='') > fins:
+            print("::warning::Els sensors de gruix del %d-%02d no s'han revisat (fins al %s): qualitat/auditoria/sensors_validacio.py --desa"
+                  % (t['temporada'], (t['temporada'] + 1) % 100, fins))
 
 
 def main():
@@ -548,6 +584,7 @@ def main():
     args = ap.parse_args()
     if args.metriques or not args.temporada:
         fes_metriques()
+        avisa_sensors()
         return 0
     pendents = [a for a in args.temporada if cal_calcular(a, args.forca)]
     if pendents:

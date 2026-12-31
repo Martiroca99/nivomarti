@@ -78,7 +78,10 @@
     $('x-far').textContent = num(100 * g.far, 1);
     var qualif = g.kappa >= 0.8 ? 'acord molt bo.' : g.kappa >= 0.6 ? 'acord bo.' : g.kappa >= 0.4 ? 'acord moderat.' : 'acord feble.';
     var biaix = g.biaix == null ? '' : g.biaix > 1.1 ? 'Té tendència a veure més neu de la que mesuren les estacions.' :
-      g.biaix < 0.9 ? 'Té tendència a veure menys neu de la que mesuren les estacions.' : 'En conjunt, els errors de més i de menys gairebé es compensen.';
+      g.biaix < 0.9 ? 'Té tendència a veure menys neu de la que mesuren les estacions.' :
+      Math.abs(g.fp - g.fn) <= 0.2 * (g.fp + g.fn) ? 'En conjunt, els errors de més i de menys gairebé es compensen.' :
+      g.fp > g.fn ? 'Quan falla, més sovint hi veu neu de més que de menys: ' + num(g.fp) + ' falses alarmes i ' + num(g.fn) + ' omissions.' :
+      'Quan falla, més sovint hi veu neu de menys que de més: ' + num(g.fp) + ' falses alarmes i ' + num(g.fn) + ' omissions.';
     var peces = [
       ['b', 'Sentinel-2 encerta el ' + pct(g.exactitud, 0) + ' dels dies'],
       ['span', '(' + num(g.n) + ' comparacions amb ' + num(d.n_estacions) + ' estacions, temporades ' + d.temporades[0] + ' a ' + d.temporades[d.temporades.length - 1] + ').'],
@@ -126,9 +129,9 @@
   // ---------- gràfics
   function grafAltitud(d) {
     var c = colors(), cl = Object.keys(d.s2.per_altitud), A = d.s2.per_altitud;
-    var ex = extrems(cl, function (k) { return A[k].exactitud; }), ka = extrems(cl, function (k) { return A[k].kappa; });
+    var ex = extrems(cl, function (k) { return A[k].exactitud; }), po = extrems(cl.filter(function (k) { return A[k].pod != null; }), function (k) { return A[k].pod; });
     conclusio('f-alt', ['Sentinel-2 encerta entre el ' + pct(A[ex.min].exactitud, 0) + ' i el ' + pct(A[ex.max].exactitud, 0) + ' dels dies a totes les altituds.',
-      ka.min === cl[0] ? 'Per sota dels ' + num(+cl[0].split(/[- ]/)[1]) + '\u00a0m la detecció surt molt més baixa (' + pct(A[ka.min].pod, 0) + '), sobretot per tres sensors que marcaven neu amb la terra nua.' : '']);
+      po.min === cl[0] && A[po.max].pod - A[po.min].pod > 0.05 ? 'Per sota dels ' + num(+cl[0].split(/[- ]/)[1]) + '\u00a0m la detecció baixa al ' + pct(A[po.min].pod, 0) + ': la neu hi és més escassa i més prima.' : '']);
     // Exactitud i detecció, totes dues en %: un sol eix. La kappa de cada franja, al globus
     dibuixa('g-alt', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: 'Exactitud', data: cl.map(function (k) { return 100 * A[k].exactitud; }), backgroundColor: c.s2 },
@@ -188,7 +191,7 @@
     if (fetes.length) {
       var et = extrems(fetes, function (k) { return P[k].kappa; }), M = d.modis.per_temporada, em = extrems(fetes.filter(function (k) { return M[k]; }), function (k) { return M[k].kappa; });
       conclusio('f-temp', ['La kappa de Sentinel-2 va de ' + num(P[et.min].kappa, 2) + ' (' + et.min + ') a ' + num(P[et.max].kappa, 2) + ' (' + et.max + ').',
-        em.min === et.min ? 'El ' + et.min + ' també és la pitjor temporada de MODIS.' : '']);
+        em.min === et.min ? 'El ' + et.min + ' també és la pitjor temporada de MODIS.' : em.min ? 'La més baixa de MODIS és la del ' + em.min + ' (' + num(M[em.min].kappa, 2) + ').' : '']);
     }
     dibuixa('g-temp', { type: 'bar', data: { labels: t, datasets: [
       { label: 'Sentinel-2', data: t.map(function (k) { return d.s2.per_temporada[k].kappa; }), backgroundColor: c.s2 },
@@ -266,9 +269,21 @@
     }).join('');
   }
 
+  // Els dies que el sensor marcava neu i no n'hi podia haver no compten (qualitat/auditoria/sensors_validacio.py)
+  function descartats(d) {
+    var l = d.sensors_descartats || [], p = $('v-fora'), a = document.createElement('a');
+    function suma(k) { return l.reduce(function (s, x) { return s + x[k]; }, 0); }
+    p.hidden = !suma('s2');
+    if (p.hidden) { return; }
+    conclusio('v-fora', ['No hi compten ' + num(suma('s2')) + ' parelles de Sentinel-2 i ' + num(suma('modis')) + ' de MODIS, de dies en què el sensor marcava neu i no n\'hi podia haver.']);
+    a.href = '#sensors'; a.textContent = 'Quins són i com s\'han triat →';
+    p.appendChild(document.createTextNode(' ')); p.appendChild(a);
+  }
+
   function tot() {
     if (!dades) { return; }
     resum(dades);
+    descartats(dades);
     s2ModisDies(dades);
     matriu('m-s2', 'Sentinel-2', dades.s2.global);
     matriu('m-modis', 'MODIS Terra', dades.modis.global);
@@ -320,7 +335,7 @@
     if (rp && fb && $('n-alt-repr')) {
       $('n-alt-r1').textContent = 'Les estacions no representen el terreny per igual: entre ' + num(1000) + ' i ' + num(1800) + '\u00a0m hi ha el ' + num(Math.round(fb.superficie_pct)) +
         '\u00a0% de la superfície, però només el ' + num(Math.round(fb.parelles_pct)) + '\u00a0% de les parelles.';
-      $('n-alt-r2').textContent = 'Si cada franja comptés segons la seva superfície, la detecció seria del ' + num(Math.round(100 * rp.pod_ponderada)) + '\u00a0% en lloc del ' + num(Math.round(100 * rp.pod)) + '\u00a0%' + (rp.pod_ponderada < 0.85 ? ', però sense aquelles lectures passaria del 85\u00a0%.' : '.');
+      $('n-alt-r2').textContent = 'Si cada franja comptés segons la seva superfície, la detecció seria del ' + num(Math.round(100 * rp.pod_ponderada)) + '\u00a0% en lloc del ' + num(Math.round(100 * rp.pod)) + '\u00a0%' + '.';
       $('n-alt-r3').textContent = 'Els dies d\'una mateixa estació s\'assemblen entre ells: tenint-ho en compte, el marge de l\'exactitud (interval del 95\u00a0%) va del ' + num(100 * rp.ic95_exactitud_estacions[0], 1) + ' al ' + num(100 * rp.ic95_exactitud_estacions[1], 1) + '\u00a0%.';
       $('n-alt-repr').hidden = false;
     }
@@ -382,9 +397,10 @@
     // Les estacions no ho veuen: l'encert de MODIS d'aquella temporada és com el d'abans
     var eu = u && u.estacions, igual = alt && eu && eu.exactitud_modis >= ab.estacions.exactitud_modis - 0.03;
     $('mh-estacions').textContent = igual ? 'Les estacions no detecten aquest excés: el ' + u.temporades[0] + ', MODIS hi encerta el ' + pct(eu.exactitud_modis, 0) + ' dels dies, com abans. Una estació és un sol punt: per això cal mirar també Sentinel-2, que compara tot el terreny.' : '';
-    var p = de[0], e = p.estacions;
-    $('mh-2024').textContent = e && e.pitjor_estacio && e.exactitud_s2 < ab.estacions.exactitud_s2 - 0.1 && e.exactitud_modis < ab.estacions.exactitud_modis - 0.1 ?
-      'El ' + p.temporades[0] + ' baixen tots dos satèl·lits alhora, i per tant no és un problema només de MODIS: en ' + num(e.cap_dels_dos_veu_neu) + ' parelles l\'estació marca neu i cap dels dos no en veu. Moltes són de sensors de fons de vall que marcaven uns centímetres amb la terra nua.' : '';
+    // Tots dos encerten menys i els dies que cap dels dos no veu la neu de l'estació són més del doble
+    var p = de[0], e = p.estacions, ea = ab.estacions;
+    $('mh-2024').textContent = e && e.n && e.exactitud_s2 < ea.exactitud_s2 && e.exactitud_modis < ea.exactitud_modis - 0.1 && e.cap_dels_dos_veu_neu / e.n > 2 * ea.cap_dels_dos_veu_neu / ea.n ?
+      'El ' + p.temporades[0] + ' baixen tots dos satèl·lits alhora, i per tant no és un problema només de MODIS: en ' + num(e.cap_dels_dos_veu_neu) + ' parelles l\'estació marca neu i cap dels dos no en veu.' : '';
     $('modis-hiverns').hidden = false;
   }
 
