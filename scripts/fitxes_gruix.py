@@ -24,7 +24,7 @@ from statistics import median
 import unitats
 
 from gruix_sensors import HERBA
-from llocs_pagines import ARREL, IDIOMES, MES_CURT, SITE, URL, cami, data_curta, data_llarga, e, endreca, f, nf, num_l, pagina, plantilla, pre, temp_txt, xifra
+from llocs_pagines import ARREL, IDIOMES, MES_CURT, SITE, URL, VENT_SOVINT, cami, data_curta, data_llarga, e, endreca, f, nf, num_l, pagina, plantilla, pre, temp_txt, xifra
 
 CARPETA = 'gruix'
 MIN_NEU, MIN_DIES, MIN_FRANJA, MIN_FORAT = 10, 0.9, 8, 5
@@ -61,6 +61,7 @@ T = {
         'f_estiu': 'Què marca sense neu', 'f_estiu_d': 'al juliol i a l\'agost, 9 de cada 10 dies no passa d\'aquí; el pitjor estiu, {1}\u00a0cm · mediana: {0}\u00a0cm',
         'f_val': 'Validades pel Meteocat', 'f_val_d': 'les de l\'hivern {0}; en tot el període, {1}\u00a0%', 'f_s2': 'Coincideix amb el satèl·lit', 'f_s2_d': '{0} dies comparats, de tots els hiverns amb Sentinel-2: neu ({2}\u00a0cm o més) o no neu · mediana: {3} · <a href="{1}">validació</a>',
         'n_vent': 'El vent s\'emporta la neu d\'aquest punt: de mitjana hi ha menys de la meitat del que correspondria per les altres estacions. El gruix és el d\'aquest punt i no representa els voltants.',
+        'n_vent_sovint': 'En aquest punt el vent sovint s\'emporta la neu: el sensor pot marcar-ne poca, o gens, i haver-n\'hi més als voltants.',
         'n_and': 'El servei d\'Andorra publica les lectures en brut i no diu quines ha validat.', 'n_and_vell': 'Les dades de gruix d\'abans del 2021-22 no hi són perquè diversos sensors s\'hi van quedar encallats.',
         'n_pics': 'És un sensor irregular: fa molts salts. El web en treu els que segur que no són neu, però d\'un dia a l\'altre pot ballar uns quants centímetres.',
         'n_zero': 'A l\'estiu, sense neu, aquest sensor sovint marca centímetres que no hi són (herba o error del sensor). A la tardor i a la primavera, els gruixos petits i els dies amb neu poden sortir de més.',
@@ -115,6 +116,7 @@ T = {
         'f_estiu': 'Qué marca sin nieve', 'f_estiu_d': 'en julio y agosto, 9 de cada 10 días no pasa de aquí; el peor verano, {1}\u00a0cm · mediana: {0}\u00a0cm',
         'f_val': 'Validadas por el Meteocat', 'f_val_d': 'las del invierno {0}; en todo el periodo, {1}\u00a0%', 'f_s2': 'Coincide con el satélite', 'f_s2_d': '{0} días comparados, de todos los inviernos con Sentinel-2: nieve ({2}\u00a0cm o más) o no nieve · mediana: {3} · <a href="{1}">validación</a>',
         'n_vent': 'El viento se lleva la nieve de este punto: de media hay menos de la mitad de lo que correspondería por las otras estaciones. El espesor es el de este punto y no representa los alrededores.',
+        'n_vent_sovint': 'En este punto el viento se lleva a menudo la nieve: el sensor puede marcar poca, o nada, y haber más en los alrededores.',
         'n_and': 'El servicio de Andorra publica las lecturas en bruto y no dice cuáles ha validado.', 'n_and_vell': 'Los datos de espesor anteriores a 2021-22 no están porque varios sensores se quedaron atascados.',
         'n_pics': 'Es un sensor irregular: da muchos saltos. La web quita los que seguro que no son nieve, pero de un día a otro puede bailar unos cuantos centímetros.',
         'n_zero': 'En verano, sin nieve, este sensor marca a menudo centímetros que no existen (hierba o error del sensor). En otoño y primavera, los espesores pequeños y los días con nieve pueden salir de más.',
@@ -169,6 +171,7 @@ T = {
         'f_estiu': 'What it reads without snow', 'f_estiu_d': 'in July and August it stays at or below this on 9 days out of 10; worst summer, {1}\u00a0cm · median: {0}\u00a0cm',
         'f_val': 'Validated by Meteocat', 'f_val_d': 'those of winter {0}; over the whole period, {1}\u00a0%', 'f_s2': 'Agreement with the satellite', 'f_s2_d': '{0} days compared, over all winters with Sentinel-2: snow ({2}\u00a0cm or more) or no snow · median: {3} · <a href="{1}">validation</a>',
         'n_vent': 'Wind strips the snow from this spot: on average there is less than half of what the other stations would suggest. The depth is that of this spot and does not represent the surroundings.',
+        'n_vent_sovint': 'Wind often strips the snow from this spot: the sensor can read little or none while there is more around it.',
         'n_and': 'The Andorran service publishes raw readings and does not say which ones it has validated.', 'n_and_vell': 'Depth data from before 2021-22 are left out because several sensors got stuck.',
         'n_pics': 'This is an erratic sensor with many jumps. The site removes those that cannot be snow, but it may still wobble by a few centimetres from one day to the next.',
         'n_zero': 'In summer, with no snow, this sensor often reads centimetres that are not there (grass or sensor error). In autumn and spring, small depths and days with snow may be overstated.',
@@ -595,7 +598,7 @@ def html_pagina(P, l, codi, E, R, tot):
            '  <details class="plec" id="com"><summary>%s</summary>%s<p>%s</p></details>\n  %s\n</section>\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  <p class="peu">%s</p>\n  %s\n</section>') % (
         CSS, pre(l), e(t['obs']), cami(l, CARPETA, idd), e(t['llista']), e(nom), e(f(t['q'], a_lloc(codi, x['nom'], l), z)), ''.join(ks), e(frase(R, l, codi)),
-        ('<p>%s</p>' % e(f(t['mut'], curta(d, l))) if R['ara'] and mut > 2 else '' if R['ara'] else '<p>%s</p>' % e(t['mut_0'])) + ('<p class="fg-vent">%s</p>' % e(t['n_vent']) if codi in tot['vent'] else ''),
+        ('<p>%s</p>' % e(f(t['mut'], curta(d, l))) if R['ara'] and mut > 2 else '' if R['ara'] else '<p>%s</p>' % e(t['mut_0'])) + ('<p class="fg-vent">%s</p>' % e(t['n_vent' if codi in tot['vent'] else 'n_vent_sovint']) if codi in tot['vent'] or codi == VENT_SOVINT else ''),
         pan('hivern', t['g'] if R['ara'] else f(t['g_un'], temp_txt(R['any'])), graf), pan('records', t['r'], bloc_records(R, l)), pan('dies', t['d'], bloc_dies(R, l, codi)), pan('historial', t['c'], cal),
         pan('fiabilitat', t['f'], bloc_fiabilitat(codi, a, R, tot['B'][codi], tot['med'], tot['S2'], l), font + (' s2' if codi in tot['S2'] else '')),
         e(t['com']), ''.join('<p>%s</p>' % segons(p, a, R['files'][0]['any']).replace('{F}', e(fi_hivern(codi, l))) for p in t['com_p']), e(t['font'][k]), botons, e(t['altres']), e(f(t['altres_d'], curta(tot['ultim'], l))), grups)

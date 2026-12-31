@@ -60,7 +60,7 @@ T = {
         'g_alt': 'Neu per altitud a les pistes', 'g_alt_peu': 'Part de les pistes amb neu a cada franja de 200\u00a0m (imatge del {0}).', 'g_alt_poques': 'poques dades',
         'g_mapa': 'Vist pel satèl·lit', 'g_mapa_peu_cim': 'En blau, la neu detectada el {0}. El cercle marca els 500\u00a0m al voltant del cim.', 'g_mapa_tapat': 'Els núvols tapaven el {0}\u00a0% del cercle de 500\u00a0m: que no hi surti blau no vol dir que no hi hagi neu. ',
         'g_mapa_peu_est': 'En blau, la neu detectada el {0}. Les línies vermelles són les pistes (OpenStreetMap).',
-        'sortir': 'Perill d\'allaus per al teu dia de sortida i on mirar la previsió oficial', 'b_fitxa': 'Fitxa completa', 'b_fitxa_d': 'gruix de neu a l\'estació més propera, perill d\'allaus, webcam i previsió del Meteocat',
+        'sortir': 'Perill d\'allaus per al teu dia de sortida i on mirar la previsió oficial', 'b_fitxa': 'Fitxa completa', 'b_fitxa_d': 'gruix de neu a una estació propera de 1.900\u00a0m o més, perill d\'allaus, webcam i previsió del Meteocat',
         'b_3d': 'Mira-ho en 3D', 'b_3d_d': 'gira la muntanya i mira on queda la neu a cada vessant',
         'com': 'Com ho calculem', 'beta_t': 'Estimació encara no validada. Mira l\'estat de validació de cada dada.',
         'com_cim': ['<b>La xifra.</b> La mateixa que la fitxa del lloc a «A la muntanya»: la mitjana entre el % de terreny nevat a la zona a l\'altitud del cim i a l\'orientació de la ruta habitual (perfil de la zona, Sentinel-2) i la neu que es veu en un radi de 500\u00a0m del cim. El que tapen els núvols no compta; si en tapen més de la meitat, només val el perfil de la zona. Si el cim és a la ratlla de l\'àrea que analitzem, només el perfil de la zona.',
@@ -118,7 +118,7 @@ T = {
         'g_alt': 'Nieve por altitud en las pistas', 'g_alt_peu': 'Parte de las pistas con nieve en cada franja de 200\u00a0m (imagen del {0}).', 'g_alt_poques': 'pocos datos',
         'g_mapa': 'Visto por el satélite', 'g_mapa_peu_cim': 'En azul, la nieve detectada el {0}. El círculo marca los 500\u00a0m alrededor de la cumbre.', 'g_mapa_tapat': 'Las nubes tapaban el {0}\u00a0% del círculo de 500\u00a0m: que ahí no salga azul no quiere decir que no haya nieve. ',
         'g_mapa_peu_est': 'En azul, la nieve detectada el {0}. Las líneas rojas son las pistas (OpenStreetMap).',
-        'sortir': 'Peligro de aludes para tu día de salida y dónde mirar la previsión oficial', 'b_fitxa': 'Ficha completa', 'b_fitxa_d': 'espesor de nieve en la estación más cercana, peligro de aludes, webcam y previsión del Meteocat',
+        'sortir': 'Peligro de aludes para tu día de salida y dónde mirar la previsión oficial', 'b_fitxa': 'Ficha completa', 'b_fitxa_d': 'espesor de nieve en una estación cercana de 1.900\u00a0m o más, peligro de aludes, webcam y previsión del Meteocat',
         'b_3d': 'Míralo en 3D', 'b_3d_d': 'gira la montaña y mira dónde queda la nieve en cada vertiente',
         'com': 'Cómo lo calculamos', 'beta_t': 'Estimación aún no validada. Mira el estado de validación de cada dato.',
         'com_cim': ['<b>La cifra.</b> La misma que la ficha del lugar en «En la montaña»: la media entre el % de terreno nevado en la zona a la altitud de la cumbre y en la orientación de la ruta habitual (perfil de la zona, Sentinel-2) y la nieve que se ve en un radio de 500\u00a0m de la cumbre. Lo que tapan las nubes no cuenta; si tapan más de la mitad, solo vale el perfil de la zona. Si la cumbre está en el límite del área que analizamos, solo el perfil de la zona.',
@@ -176,7 +176,7 @@ T = {
         'g_alt': 'Snow by altitude on the pistes', 'g_alt_peu': 'Share of the pistes with snow in each 200\u00a0m band (image of {0}).', 'g_alt_poques': 'little data',
         'g_mapa': 'Seen from space', 'g_mapa_peu_cim': 'In blue, snow detected on {0}. The circle marks 500\u00a0m around the summit.', 'g_mapa_tapat': 'Clouds hid {0}\u00a0% of the 500\u00a0m circle: no blue there does not mean no snow. ',
         'g_mapa_peu_est': 'In blue, snow detected on {0}. Red lines are the pistes (OpenStreetMap).',
-        'sortir': 'Avalanche danger for your day out and where to check the official forecast', 'b_fitxa': 'Full card', 'b_fitxa_d': 'snow depth at the nearest station, avalanche danger, webcam and Meteocat forecast',
+        'sortir': 'Avalanche danger for your day out and where to check the official forecast', 'b_fitxa': 'Full card', 'b_fitxa_d': 'snow depth at a nearby station at 1,900\u00a0m or above, avalanche danger, webcam and Meteocat forecast',
         'b_3d': 'See it in 3D', 'b_3d_d': 'turn the mountain and see where the snow lies on each slope',
         'com': 'How we calculate it', 'beta_t': 'Estimate not yet validated. See the validation status of each figure.',
         'com_cim': ['<b>The figure.</b> The same as the place card in “In the mountains”: the mean of the % of snow-covered ground in the zone at the summit\'s altitude and the aspect of the usual route (zone profile, Sentinel-2) and the snow seen within 500\u00a0m of the summit. Ground hidden by clouds does not count; if they hide more than half, only the zone profile is used. If the summit lies on the edge of the area we analyse, only the zone profile.',
@@ -416,7 +416,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js,
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if tard:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
-    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=55" defer></script>\n%s' % (
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=56" defer></script>\n%s' % (
         '' if tard else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
         json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), '' if carpeta == 'rutes' else P['raco'], '' if tard else P['targeta'] + '\n')      # les rutes no tenen botó del racó
     pag = fonts_dades.posa(('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
@@ -553,6 +553,10 @@ def xifra(et, val, det):
 
 # Gruix estimat: la pàgina porta escrit el de l'últim migdia desat, amb la data (gruix_desat; és el que llegeix Google), i el navegador
 # hi posa a sobre el d'ara (llocs.js i gruix.js). Els títols i les descripcions amb «gruix de neu» només es fan servir si hi ha la xifra
+# Ulldeter: el sensor va bé, però el vent sovint hi deixa el terra pelat. De 319 imatges clares del Sentinel-2 amb neu al punt (2016-2026), en 110
+# marcava menys de 2 cm. No arriba a «punt ventat» (vent a gruix_v6.json: menys de la meitat del que dirien les altres) i continua al mapa de gruix:
+# només s'avisa al costat de la seva lectura. La nota hi és, amagada, fins a VENT_KM: llocs.js l'ensenya si la més propera amb lectures passa a ser aquesta
+VENT_SOVINT, VENT_KM = 'ZC', 30
 TGX = {
     'ca': {'h': 'Gruix de neu', 'foto': 'de gruix estimat', 'est': 'Estimat', 'mes': 'Mesurat', 'espera': "es calcula amb les lectures d'ara", 'falla': 'ara no es pot calcular: falten lectures de les estacions',
            'on': {'cim': ['al cim'], 'refugi': ['al refugi'], 'estacio': ['a baix de les pistes', 'a dalt de les pistes'], 'ruta': ['a la part baixa', 'a la part alta']},
@@ -560,7 +564,7 @@ TGX = {
            'nova_ruta': 'Segons les estacions, ha nevat després de la imatge del satèl·lit, que encara no ho veu: el percentatge i el porteig són d\'abans. ',
            'poca': 'El satèl·lit hi veu neu, però no en veu el gruix: segons les estacions n\'hi ha molt poca. ',
            'poca_ruta': 'El satèl·lit hi veu neu, però no en veu el gruix: segons les estacions n\'hi ha molt poca, i pot no arribar per calçar-se els esquís. ',
-           'marge': 'entre {0} i {1}\u00a0cm', 'gens': 'quasi gens', 'migdia': '{0} al migdia', 'sense': 'sense neu', 'a_est': 'a l\'estació {0}', 'lloc': '{0}\u00a0m, a {1}\u00a0km',
+           'marge': 'entre {0} i {1}\u00a0cm', 'gens': 'quasi gens', 'migdia': '{0} al migdia', 'sense': 'sense neu', 'vent': 'A l\'estació Ulldeter el vent sovint s\'emporta la neu: pot marcar-ne poca, o gens, i haver-n\'hi més als voltants. ', 'a_est': 'a l\'estació {0}', 'lloc': '{0}\u00a0m, a {1}\u00a0km',
            'peu': {'cim': "L'estimat és la mitjana dels 500\u00a0m al voltant del cim, calculada amb les lectures de les estacions: no és cap mesura.", 'refugi': "L'estimat és la mitjana dels 500\u00a0m al voltant del refugi, calculada amb les lectures de les estacions: no és cap mesura.",
                    'estacio': "L'estimat és de neu natural, calculat amb les lectures de les estacions meteorològiques: no és cap mesura, i la neu fabricada a les pistes no hi compta.", 'ruta': "L'estimat es calcula amb les lectures de les estacions: no és cap mesura."},
            'peu2': 'El marge és per a un punt concret i encerta 8 de cada 10 vegades.', 'com': "Com s'estima",
@@ -578,7 +582,7 @@ TGX = {
            'nova_ruta': 'Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve: el porcentaje y el porteo son de antes. ',
            'poca': 'El satélite ve nieve, pero no ve su espesor: según las estaciones hay muy poca. ',
            'poca_ruta': 'El satélite ve nieve, pero no ve su espesor: según las estaciones hay muy poca, y puede no bastar para calzarse los esquís. ',
-           'marge': 'entre {0} y {1}\u00a0cm', 'gens': 'casi nada', 'migdia': '{0} a mediodía', 'sense': 'sin nieve', 'a_est': 'en la estación {0}', 'lloc': '{0}\u00a0m, a {1}\u00a0km',
+           'marge': 'entre {0} y {1}\u00a0cm', 'gens': 'casi nada', 'migdia': '{0} a mediodía', 'sense': 'sin nieve', 'vent': 'En la estación Ulldeter el viento se lleva a menudo la nieve: puede marcar poca, o nada, y haber más en los alrededores. ', 'a_est': 'en la estación {0}', 'lloc': '{0}\u00a0m, a {1}\u00a0km',
            'peu': {'cim': 'El estimado es la media de los 500\u00a0m alrededor de la cumbre, calculada con las lecturas de las estaciones: no es una medida.', 'refugi': 'El estimado es la media de los 500\u00a0m alrededor del refugio, calculada con las lecturas de las estaciones: no es una medida.',
                    'estacio': 'El estimado es de nieve natural, calculado con las lecturas de las estaciones meteorológicas: no es una medida, y la nieve fabricada en las pistas no cuenta.', 'ruta': 'El estimado se calcula con las lecturas de las estaciones: no es una medida.'},
            'peu2': 'El margen es para un punto concreto y acierta 8 de cada 10 veces.', 'com': 'Cómo se estima',
@@ -596,7 +600,7 @@ TGX = {
            'nova_ruta': 'According to the stations, it has snowed since the satellite image, which does not show it yet: the percentage and the ski carry are from before. ',
            'poca': 'The satellite sees snow, but not how deep it is: according to the stations there is very little. ',
            'poca_ruta': 'The satellite sees snow, but not how deep it is: according to the stations there is very little, and it may not be enough to put skis on. ',
-           'marge': 'between {0} and {1}\u00a0cm', 'gens': 'hardly any', 'migdia': '{0}, midday', 'sense': 'no snow', 'a_est': 'at {0} station', 'lloc': '{0}\u00a0m, {1}\u00a0km away',
+           'marge': 'between {0} and {1}\u00a0cm', 'gens': 'hardly any', 'migdia': '{0}, midday', 'sense': 'no snow', 'vent': 'Wind often strips the snow from the Ulldeter station: it can read little or none while there is more around it. ', 'a_est': 'at {0} station', 'lloc': '{0}\u00a0m, {1}\u00a0km away',
            'peu': {'cim': 'The estimate is the average within 500\u00a0m of the summit, computed from station readings: it is not a measurement.', 'refugi': 'The estimate is the average within 500\u00a0m of the hut, computed from station readings: it is not a measurement.',
                    'estacio': 'The estimate is for natural snow, computed from weather station readings: it is not a measurement, and snow made on the pistes is not included.', 'ruta': 'The estimate is computed from station readings: it is not a measurement.'},
            'peu2': 'The margin is for any one point and holds 8 times out of 10.', 'com': 'How it is estimated',
@@ -618,6 +622,11 @@ def gruix_desat(r, traces):
         centre = lambda k, c: traces[k[6:]]['mostres'][-1][1:3] if k.startswith('rutes/') else (c['lat'], c['lon'])     # el mateix que LLOC.lat i lon
         # Refugis i rutes: un grup més, el primer, amb els punts de baix on la imatge no hi veia neu (avis_gruix)
         pelats = {k: p for k, c in tots if k.split('/')[0] in ('refugis', 'rutes') and (p := punts_pelats(c['_gx'][0]))}
+        with open(os.path.join(ARREL, 'dades', 'gruix_v6.json'), encoding='utf-8') as g:
+            v = json.load(g)['est'][VENT_SOVINT]
+        for k, c in tots:
+            la, lo = centre(k, c)
+            c['_vent'] = math.hypot((la - v['lat']) * 111.32, (lo - v['lon']) * 111.32 * math.cos(math.radians(la))) <= VENT_KM
         entrada = {'data': r['data'], 'est': r.get('data_est'), 'llocs': {k: dict(zip(('lat', 'lon'), centre(k, c)), p=([pelats[k]] if k in pelats else []) + c['_gx']) for k, c in tots}}
         p = subprocess.run(['node', os.path.join(ARREL, 'scripts', 'gruix_llocs.js')], input=json.dumps(entrada), capture_output=True, text=True, timeout=300, check=True)
         s = json.loads(p.stdout)
@@ -698,8 +707,9 @@ def xifra_gruix(c, l, tipus):
     compara = ' · <a href="%slaboratori.html#m=z&amp;la=%s">%s</a>' % (pre(l), c['_id'], e(tc['compara'])) if tipus == 'cim' and c.get('_id') else ''
     av = avis_gruix(c, tipus)
     nova = e(t[av + '_ruta' if tipus == 'ruta' else av]) if av else ''
-    return '%s<div class="ll-gx" id="ll-gruix"%s><h3>%s</h3><div class="gx-g%s">%s</div><p class="gx-peu"><span class="gx-nova">%s</span>%s %s <a href="%scom-funciona.html#gruix-estimat">%s</a>%s</p></div>\n  ' % (
-        GRUIX_CSS, ' data-dia="%s"' % gd['dia'] if gd else '', e(t['h']), ' gx-3' if len(cs) == 3 else '', ''.join(cs), nova, e(t['peu'][tipus]), e(t['peu2']), pre(l), e(t['com']), compara)
+    vent = '<span class="gx-vent" data-codi="%s"%s>%s</span>' % (VENT_SOVINT, '' if m and m['codi'] == VENT_SOVINT else ' hidden', e(t['vent'])) if c.get('_vent') else ''
+    return '%s<div class="ll-gx" id="ll-gruix"%s><h3>%s</h3><div class="gx-g%s">%s</div><p class="gx-peu"><span class="gx-nova">%s</span>%s%s %s <a href="%scom-funciona.html#gruix-estimat">%s</a>%s</p></div>\n  ' % (
+        GRUIX_CSS, ' data-dia="%s"' % gd['dia'] if gd else '', e(t['h']), ' gx-3' if len(cs) == 3 else '', ''.join(cs), nova, vent, e(t['peu'][tipus]), e(t['peu2']), pre(l), e(t['com']), compara)
 
 
 def nom_estacio(m, l):
