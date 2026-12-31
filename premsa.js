@@ -9,12 +9,15 @@
   function posa(id, html) { var e = $(id); if (e) { e.innerHTML = html; } }
   function json(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(url); } return r.json(); }); }
 
+  // La posició entre temporades, amb el període dit: al costat de «27 temporades des del 2000», un «8a de 8» sol no s'entén
+  var QUE = { ca: 'temporades comparables amb Sentinel-2 (des del 2017), de més a menys neu', es: 'temporadas comparables con Sentinel-2 (desde 2017), de más a menos nieve', en: 'comparable Sentinel-2 seasons (since 2017), most to least snow' }[lang];
+
   // Última imatge: dades/avui.json, el mateix fitxer (i el mateix % de l'habitual) que la portada i el giny
   json('dades/avui.json').then(function (a) {
     var z = a.zones && a.zones["Tota l'àrea"];
     if (z && z.km2 != null) { posa('px-km2', num(z.km2)); }
     var p = window.posicioText && window.posicioText(z && z.posicio);   // la posició entre temporades va davant del % de l'habitual
-    if (p) { posa('px-pos', p.curt); posa('px-pos-t', p.que); if ($('px-pos-x')) { $('px-pos-x').hidden = false; } }
+    if (p) { posa('px-pos', p.curt); posa('px-pos-t', QUE); if ($('px-pos-x')) { $('px-pos-x').hidden = false; } }
     if (a.habitual != null) { posa('px-hab', num(a.habitual) + '<span class="unitat">%</span>'); }
     if (a.data) {
       var d = new Date(a.data + 'T12:00:00');

@@ -53,6 +53,16 @@
   // «del 15 de desembre», «de l'11 d'abril», «from 15 December»
   function del(v) { var t = dia(v), n = parseInt(t, 10); return LANG === 'ca' ? (n === 1 || n === 11 ? 'de l\'' : 'del ') + t : LANG === 'es' ? 'del ' + t : 'from ' + t; }
   function article(v) { var t = dia(v), n = parseInt(t, 10); return LANG === 'ca' ? (n === 1 || n === 11 ? 'l\'' : 'el ') + t : LANG === 'es' ? 'el ' + t : 'on ' + t; }
+  // «el 20, el 25 i el 27 de desembre», «on 20, 25 and 27 December»: el mes només es diu a l'últim dia de cada mes
+  function llistaDies(v) {
+    var t = v.map(function (x, i) {
+      var a = article(x), seguent = v[i + 1];
+      if (i && LANG === 'en') { a = a.replace(/^on /, ''); }
+      return seguent && seguent.slice(0, 7) === x.slice(0, 7) ? a.replace(/(\d+).*/, '$1') : a;
+    });
+    var ultim = t.pop();
+    return t.length ? t.join(', ') + { ca: ' i ', es: ' y ', en: ' and ' }[LANG] + ultim : ultim;
+  }
   // «vàlid fins al 23», «fins a l'11»; «válido hasta el 23»; «valid until 23 December»
   function finsA(v) { return LANG === 'en' ? dia(v) : LANG === 'ca' ? ('a ' + article(v)).replace(/^a el /, 'al ') : article(v); }
   function setmana(v) { return f(T.setmana, LANG === 'en' ? 'of ' + dia(v) : del(v)); }
@@ -122,7 +132,7 @@
       if (n.imatge) {
         t.push(f(T.imatge, LANG === 'en' ? del(n.imatge) : 'la ' + del(n.imatge)));
         if (n.est) { t.push(f(T.est, del(n.est))); }
-        if (n.tapades.length && n.e === 'ok') { t.push(f(T.nuvols, n.tapades.slice(-3).map(article).join(LANG === 'en' ? ' and ' : LANG === 'es' ? ' y ' : ' i '))); }
+        if (n.tapades.length && n.e === 'ok') { t.push(f(T.nuvols, llistaDies(n.tapades.slice(-3)))); }
       }
       frase.textContent = t.join(' ');
     });

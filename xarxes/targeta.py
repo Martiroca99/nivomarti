@@ -289,9 +289,9 @@ PAGINES = {
     'premsa': {'ca': ('Premsa', 'Logo, imatges en alta resolució i xifres clau de La neu en xifres, a punt per descarregar.'),
                'es': ('Prensa', 'Logo, imágenes en alta resolución y cifras clave de La nieve en cifras, listas para descargar.'),
                'en': ('Press', 'Logo, high-resolution images and key figures from Snow in Numbers, ready to download.')},
-    'postals': {'ca': ('Postals del dia', "El Pirineu nevat des de l'espai: una imatge Sentinel-2 en color real per cada dia clar."),
-                'es': ('Postales del día', 'El Pirineo nevado desde el espacio: una imagen Sentinel-2 en color real por cada día despejado.'),
-                'en': ('Pictures of the day', 'The snowy Pyrenees from space: one true-colour Sentinel-2 image for every clear day.')},
+    'postals': {'ca': ('Postals del dia', "El Pirineu nevat des de l'espai: imatges Sentinel-2 en color real, cim a cim."),
+                'es': ('Postales del día', 'El Pirineo nevado desde el espacio: imágenes Sentinel-2 en color real, cumbre a cumbre.'),
+                'en': ('Pictures of the day', 'The snowy Pyrenees from space: true-colour Sentinel-2 images, peak by peak.')},
 }
 FRANJA = {
     'ca': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevats', 'pos': '{p} temporades', 'hab': "{v} % de l'habitual",

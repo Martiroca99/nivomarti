@@ -39,7 +39,7 @@ TXT = {
            'web': 'laneuenxifres.cat'},
     'es': {'marca': 'La nieve en cifras', 'ull': 'La nieve en el Pirineo', 'img': 'Imagen Sentinel-2 del {d}',
            'neu': 'de nieve · el {p} % del terreno sobre 1.000\u00a0m', 'hab': 'de lo habitual', 'temp': 'temporadas, de más a menos nieve', 'cota': 'cota de nieve',
-           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'poca nieve para calcularla', 'inici': 'dónde empieza la nieve', 'nocota_v': 'Poca nieve',
+           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'poca nieve para calcularla', 'inici': 'donde empieza la nieve', 'nocota_v': 'Poca nieve',
            'mapa': 'Nieve vista por el satélite · zonas nivológicas', 'zones': 'Dónde hay más', 'record': 'Destacado',
            'web': 'laneuenxifres.cat/es'},
     'en': {'marca': 'Snow in Numbers', 'ull': 'Snow in the Pyrenees', 'img': 'Sentinel-2 image from {d}',
