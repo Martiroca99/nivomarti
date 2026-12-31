@@ -50,14 +50,15 @@ def quan(D, data=None):
 # ---------------------------------------------------------------- stories
 def story_bon_dia(D, out):
     z, p = D.z[I.TOT], D.z[I.TOT].get('posicio')
-    y0 = 880 if D.nota else 840                      # la nota de les zones amb una imatge més nova fa una línia més
+    y0 = 920 if D.avis else 840                      # l'avís que acompanya el total fa una línia més
     h = H - y0
     m = C.to_mapa(D.rgb())
     f = m.crop((60, 60, 60 + round(1500 * W / h), 1560)).resize((W, h), Image.LANCZOS)
     im, d = lamina(DIA, f, H, y0)
     signa(d, DIA, Y1)
     titol(d, MARGE, 250, ['Bon dia! Avui' if D.img == D.dia else "Bon dia! A l'última imatge", 'el Pirineu català té'], 78, TINTA, pes=700)
-    d.text((MARGE - 6, 410), '%s km²' % I.num(z['km2']), font=T(250), fill=TINTA)
+    t = '%s km²' % I.num(z['km2'])
+    d.text((MARGE - 6, 410), t, font=T(C.mida_que_hi_cap(d, t, 250)), fill=TINTA)
     s = 'de neu, el %s %% del terreny.' % I.coma(z['pct_nevat'])
     if z.get('cota'):
         s += ' Neu contínua cap als %s m.' % I.num(int(z['cota'] / 50 + .5) * 50)
@@ -65,8 +66,8 @@ def story_bon_dia(D, out):
     s = quan(D) + '.'
     if p:
         s = 'Lloc %d de %d temporades, de més a menys neu, per aquestes dates. ' % (p['lloc'], p['de']) + s
-    if D.nota:
-        s += ' ' + D.nota
+    if D.avis:
+        s += ' ' + D.avis
     I.paragraf(d, MARGE, y + 6, s, cos(30), AMPLE, DIA[2], 42)
     return F.desa(im, out, 'story1_bon_dia.jpg')
 
@@ -121,7 +122,7 @@ def story_zona(D, out, zona):
     cims = sorted([v for v in D.llocs['cims'].values() if v['zona'] == zona and v['data'] == dia and v['pct'] is not None], key=lambda v: -v['pct'])[:3]
     if len(cims) == 3:
         L.append('Els cims més nevats: %s, %s i %s.' % tuple(v['nom'] for v in cims))
-    I.paragraf(d, MARGE, 596, ' '.join(L + [quan(D, dia) + '.']), cos(32), AMPLE, DIA[2], 44)
+    I.paragraf(d, MARGE, 596, ' '.join(L + [quan(D, dia) + '.', D.tapat(zona)]).strip(), cos(32), AMPLE, DIA[2], 44)
     return F.desa(im, out, 'story2_zona_del_dia.jpg')
 
 
@@ -151,8 +152,9 @@ def story_estacions(D, out):
 def story_rutes(D, out):
     vs = primers(D.llocs['rutes'].values())
     return story_llista(out, 'story3_rutes.jpg', 'Les rutes més nevades', files(vs),
-                        "Part del recorregut amb neu. %s. Traçats aproximats: consulta sempre el butlletí de perill d'allaus (BPA) de l'ICGC."
-                        % I.peu_dates(vs, 'ruta'))
+                        "%s. %s. Traçats aproximats: consulta sempre el butlletí de perill d'allaus (BPA) de l'ICGC."
+                        % ('Part amb neu del recorregut que no tapaven els núvols' if any(v['parts']['nuvol'] >= 10 for v in vs) else 'Part del recorregut amb neu',
+                           I.peu_dates(vs, 'ruta')))
 
 
 def story_cims(D, out):

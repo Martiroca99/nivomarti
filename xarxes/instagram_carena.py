@@ -44,6 +44,13 @@ def T(mida, pes=750):
     return f
 
 
+def mida_que_hi_cap(d, t, mida):
+    """La mida demanada, o la més gran perquè el text càpiga entre els marges («1.138 km²» és més llarg que «532 km²»)."""
+    while d.textlength(t, font=T(mida)) > W - 2 * MARGE:
+        mida -= 2
+    return mida
+
+
 def cos(mida, pes='Medium'):
     return I.F('Inter-' + pes, mida)
 
@@ -166,20 +173,20 @@ def post_gruix(D, out):
 # ---------------------------------------------------------------- post: la neu a l'última imatge
 def post_neu(D, out):
     z, p = D.z[I.TOT], D.z[I.TOT].get('posicio')
-    y0 = 550
+    y0 = 600 if D.avis else 550
     h = HP - y0
     m = to_mapa(D.rgb())
     f = m.crop((60, 60, 60 + round(1500 * W / h), 1560)).resize((W, h), Image.LANCZOS)
     im, d = lamina(DIA, f, HP, y0)
     signa(d, DIA)
     t = '%s km²' % I.num(z['km2'])
-    d.text((MARGE - 6, 100), t, font=T(250), fill=TINTA)
+    d.text((MARGE - 6, 100), t, font=T(mida_que_hi_cap(d, t, 250)), fill=TINTA)
     titol(d, MARGE, 348, ['de neu al Pirineu català'], 78, TINTA, pes=700)
     s = 'Sentinel-2, %s.' % I.dllarga(D.img)
     if p:
         s = 'Lloc %d de %d temporades, de més a menys neu, per aquestes dates. ' % (p['lloc'], p['de']) + s
-    if D.nota:
-        s += ' ' + D.nota
+    if D.avis:
+        s += ' ' + D.avis
     I.paragraf(d, MARGE, 446, s, cos(32), W - 2 * MARGE, DIA[2], 44)
     return F.desa(im, out, 'post1_neu_avui.jpg')
 
