@@ -102,6 +102,10 @@ for d in ('cims', 'refugis', 'estacions', 'rutes'):
                 ok('%' in txt or ('white-space:normal' in est and 'overflow-wrap:normal' in est), '%s: «%s» es trenca per dins de la paraula o surt de la targeta' % (on, txt))
             osm = T[(pre or 'ca').strip('/')]['com_of_osm'].strip()[:40]      # «Les franges de «Neu per altitud» només…»
             ok(osm not in s or 'class="ll-barres"' in s, '%s: «Com ho calculem» explica «Neu per altitud», que la pàgina no té' % on)
+            if d == 'estacions':   # pistes sota els núvols: «No se sap», i cap xifra del tros que es veia (31-12-2026)
+                frase, expl = re.search(r'<p class="m-frase">(.*?)</p>(.*?)</div>', s, re.S).groups()
+                ok(frase != '–', '%s: no diu si hi ha neu ni per què no se sap' % on)
+                ok(frase != T[(pre or 'ca').strip('/')]['fr_tapat'] or len(re.findall(r'\d+\u00a0%', expl)) == 1, '%s: dona xifres de neu amb les pistes tapades pels núvols' % on)
             if d == 'cims':
                 ok(not cims[p.stem].get('ratlla') or TV[(pre or 'ca').strip('/')]['fora'] in html.unescape(s[s.index('id="ll-mapa"'):][:900]), '%s: cim a la ratlla, i la llegenda del mapa no diu què és el gris' % on)
                 nuvol = T[(pre or 'ca').strip('/')]['expl_tapat'].split('{0}')[0].strip()

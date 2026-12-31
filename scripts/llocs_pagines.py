@@ -33,6 +33,7 @@ T = {
         'fr_est': ['Pistes ben cobertes de neu', 'Neu a bona part de les pistes', 'Poca neu a les pistes', 'Pistes gairebé sense neu'],
         'expl_cim': 'Part del terreny amb neu a la zona entre {0} i {1}\u00a0m de la {2}{3}, segons la imatge Sentinel-2 del {4}.', 'expl_local': ', i al voltant del cim (500\u00a0m)', 'expl_franja': " A l'altitud del cim no hi ha dades d'aquesta cara: és la franja més alta que en té.",
         'fr_tapat': 'No se sap', 'expl_tapat': " Al voltant del cim (500\u00a0m) no se sap: els núvols en tapaven el {0}\u00a0%.", 'expl_tot_tapat': "Els núvols tapaven el {1}\u00a0% de l'entorn del cim i el terreny de la mateixa altitud i orientació de la zona a la imatge Sentinel-2 del {0}: no es pot dir si hi ha neu.",
+        'expl_est_tapat': 'Els núvols tapaven el {1}\u00a0% de les pistes a la imatge Sentinel-2 del {0}: no es pot dir quanta neu hi ha.',
         'expl_est': 'Part de les pistes amb neu (píxels de 20\u00a0m que toquen una pista), segons la imatge Sentinel-2 del {0}.',
         'avis_est': 'El satèl·lit no distingeix la neu natural de l\'artificial ni sap quines pistes són obertes: per esquiar, mira el {0}.',
         'parte': "comunicat de neu de l'estació", 'k_of_alpi': 'Quilòmetres de pistes', 'k_of_nordic': 'Quilòmetres de circuits',
@@ -91,6 +92,7 @@ T = {
         'fr_est': ['Pistas bien cubiertas de nieve', 'Nieve en buena parte de las pistas', 'Poca nieve en las pistas', 'Pistas casi sin nieve'],
         'expl_cim': 'Parte del terreno con nieve en la zona entre {0} y {1}\u00a0m de la {2}{3}, según la imagen Sentinel-2 del {4}.', 'expl_local': ', y alrededor de la cumbre (500\u00a0m)', 'expl_franja': ' A la altitud de la cumbre no hay datos de esta cara: es la franja más alta que los tiene.',
         'fr_tapat': 'No se sabe', 'expl_tapat': ' Alrededor de la cumbre (500\u00a0m) no se sabe: las nubes tapaban el {0}\u00a0%.', 'expl_tot_tapat': 'Las nubes tapaban el {1}\u00a0% del entorno de la cumbre y el terreno de la misma altitud y orientación de la zona en la imagen Sentinel-2 del {0}: no se puede decir si hay nieve.',
+        'expl_est_tapat': 'Las nubes tapaban el {1}\u00a0% de las pistas en la imagen Sentinel-2 del {0}: no se puede decir cuánta nieve hay.',
         'expl_est': 'Parte de las pistas con nieve (píxeles de 20\u00a0m que tocan una pista), según la imagen Sentinel-2 del {0}.',
         'avis_est': 'El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el {0}.',
         'parte': 'parte de la estación', 'k_of_alpi': 'Kilómetros de pistas', 'k_of_nordic': 'Kilómetros de circuitos',
@@ -149,6 +151,7 @@ T = {
         'fr_est': ['Pistes well covered with snow', 'Snow on a good part of the pistes', 'Little snow on the pistes', 'Hardly any snow on the pistes'],
         'expl_cim': 'Share of the ground under snow in the zone between {0} and {1}\u00a0m on the {2}{3}, from the Sentinel-2 image of {4}.', 'expl_local': ', and around the summit (500\u00a0m)', 'expl_franja': ' There are no data for this face at summit altitude: this is the highest band that has any.',
         'fr_tapat': 'Unknown', 'expl_tapat': ' Around the summit (500\u00a0m) it is unknown: clouds hid {0}\u00a0% of it.', 'expl_tot_tapat': 'Clouds hid {1}\u00a0% of the summit\'s surroundings and the ground at the same altitude and aspect in the zone in the Sentinel-2 image of {0}, so we cannot tell whether there is snow.',
+        'expl_est_tapat': 'Clouds hid {1}\u00a0% of the pistes in the Sentinel-2 image of {0}, so we cannot tell how much snow there is.',
         'expl_est': 'Share of the pistes with snow (20\u00a0m pixels touching a piste), from the Sentinel-2 image of {0}.',
         'avis_est': 'The satellite cannot tell natural from artificial snow, nor which pistes are open: before skiing, check the {0}.',
         'parte': "resort's snow report", 'k_of_alpi': 'Kilometres of pistes', 'k_of_nordic': 'Kilometres of trails',
@@ -1485,10 +1488,13 @@ def pagina_est(P, r, l, idd, c):
     data = r['data']
     z = zona_nom(c['zona'], l)
     pct = c['pct']
-    fr = t['fr_est'][classe(pct)] if pct is not None else '–'
+    tapat = pct is None and c['nuvol']      # gairebé tot sota els núvols: del poc que es veu no se'n dona cap xifra
+    fr = t['fr_est'][classe(pct)] if pct is not None else t['fr_tapat'] if tapat else '–'
     of_min, of_max, of_km, of_n, of_web = OFICIAL.get(idd, (None, None, None, None, None))
     parte = ('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(of_web), e(t['parte']))) if of_web else e(t['parte'])
     expl = [f(t['expl_est'], data_llarga(data, l)) + (f(t['clapes'], c['neu'], c['clapes']) if c['clapes'] else '') + (f(t['nuvol'], c['nuvol']) if c['nuvol'] >= 5 else '') + tapada(c, l), f(t['avis_est'], parte)]
+    if tapat:
+        expl[0] = f(t['expl_est_tapat'], data_llarga(data, l), c['nuvol'])
     if sp:
         fr = sp['fr']
         expl = [e(de_nom(sp['expl'], c['nom'], l).replace('{1}', data_llarga(data, l))), f(sp['avis'], parte)]
