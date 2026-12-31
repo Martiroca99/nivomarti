@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=f3cb4164"></script>
+  <script src="i18n/en.js?v=b89240ed"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
@@ -1073,7 +1073,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="parametres">
     <summary>How the 3D view works</summary>
     <ul>
-      <li><b>Latest clear image:</b> the same Sentinel-2 snow layer (20 m) as the other maps, with the same date. Up close, the satellite says which 20 m areas have snow, and the orthophoto and the 5 m terrain add the detail: the shadows, the rock and trees sticking out and the fine shape of the edge. It is appearance, not data: the snow-covered area stays practically the same, and inside an area with patchy snow the exact place of each patch is only indicative. The ESA tree map (WorldCover, 10 m) says where there is forest. Where there were clouds or the image does not reach, you see the orthophoto as it is, and this is noted under the date: there we do not know whether there is snow.</li>
+      <li><b>Latest clear image:</b> the same Sentinel-2 snow layer (20 m) as the other maps, with the same date. Up close, the satellite says which 20 m areas have snow, and the orthophoto and the 5 m terrain add the detail: the shadows, the fine shape of the edge and, where the snow is patchy, the rock and trees sticking out. It is appearance, not data: the snow-covered area stays practically the same, and inside an area with patchy snow the exact place of each patch is only indicative. The ESA tree map (WorldCover, 10 m) says where there is forest. Where there were clouds or the image does not reach, you see the orthophoto as it is, and this is noted under the date: there we do not know whether there is snow.</li>
       <li><b>L'hivern en moviment:</b> només hi surten els dies amb una imatge clara de Sentinel-2 (90 % del terreny visible o més), amb una resolució d'uns 70 m. Entre dues imatges no es calcula res: la data fa el salt que hi va haver de veritat. De nit i amb el sol baix es veu amb llum de migdia. Gairebé sempre la neu és la d'un mapa setmanal, que a cada lloc hi posa l'última observació clara de 14 dies: sota la data es diu fins a quin dia arriba, que pot ser uns dies després de la imatge. Si una part no es veu, també es diu allà.</li>
       <li><b>Other regions:</b> the snow is the same as on the pages for <a href="en/andorra/">Andorra</a>, <a href="en/arago/">Aragon</a>, the <a href="en/luchon-navarra/">Pyrenees from Luchon to Navarre</a> and <a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a>, with the same method and a different cloud mask. If their latest clear image is from another day, it says so above the map.</li>
       <li><b>Terrain:</b> in the high mountains, the official 5 m models of the ICGC (Catalonia), the Spanish IGN (Aragon, Navarre and Andorra) and the French IGN (RGE ALTI). Elsewhere, Copernicus GLO-30 (~30 m), and further out, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). The altitude, slope and aspect you get when you tap a point or load a route are still the GLO-30 ones, as in the snow line simulator and the route planner: they may not match exactly what you see. Distant terrain fades into the colour of the air. With the “Relief” background, the colours go from meadow (valleys) to rock (peaks).</li>
@@ -1116,6 +1116,6 @@ window.addEventListener('error', function n3Antic(e) {
   document.getElementById('n3-carrega').innerHTML = '<span>Aquest navegador és massa antic per al mapa 3D: actualitza\'l (a l\'iPhone, iOS 16.4 o més nou).</span>';
 });
 </script>
-<script type="module" src="neu3d.js?v=126" onerror="n3SensePrograma()"></script>
+<script type="module" src="neu3d.js?v=127" onerror="n3SensePrograma()"></script>
 </body>
 </html>

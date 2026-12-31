@@ -349,10 +349,11 @@ async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
   if (res || falta) { return { cob, fneu, falta, algun, gruix }; }
   deixa(cob, fneu); return null;
 }
-// ---------- El terreny que surt de la neu ----------
-// Cap muntanya nevada no és blanca del tot: en surten els arbres, els blocs i les parets massa dretes perquè la neu s'hi aguanti. Aquí se n'agafa l'aspecte
-// de la mateixa foto sense neu que es veu al mapa. És pintura, no dada: on el satèl·lit hi veu neu, la peça continua tapant el terreny igual, i la
-// superfície pintada no canvia. Els colors del mapa de neu (mode «mapa») no en porten.
+// ---------- El terreny de sota la neu ----------
+// Els arbres, els blocs i les parets dretes, trets de la mateixa foto sense neu que es veu al mapa. On la neu és a clapes, s'hi veuen. On el satèl·lit la veu
+// sencera, no: queda tota blanca, i el que hi ha a sota només hi fa una mica d'ombra, que dona forma a les canals i als esperons (amb la
+// roca de la foto d'estiu sortint per les parets, ni el dia de més neu no ho semblava). És pintura, no dada: la superfície pintada no canvia. Els colors del
+// mapa de neu (mode «mapa») no en porten.
 // espera (a cada petició): els ms que la neu espera que arribi la foto; 0, els que calguin; negatiu, ni es demana. Si no hi és, la neu surt llisa, la resposta ho
 // diu (faltaGra) i la pàgina la torna a demanar. Abans era el que més feia esperar
 const ambLimit = (p, espera) => (espera ? Promise.race([p, new Promise((ok) => setTimeout(ok, espera))]) : p);
@@ -622,7 +623,7 @@ function columnes(c, T) {
   for (let i = 0; i < T; i++) { const x = (i + 0.5) / T * c.s + 0.5; I[i] = Math.floor(x); F[i] = x - I[i]; }
   return { I, F };
 }
-// To de la neu (t: 0 = color de l'ombra, 1 = color del sol), forma del terreny (F) i què en surt (E: parets massa dretes perquè la neu s'hi aguanti, de 44° a
+// To de la neu (t: 0 = color de l'ombra, 1 = color del sol), forma del terreny (F) i què s'hi nota de sota (E: parets on costa que la neu s'hi aguanti, de 44° a
 // 63°; P: on no és pla, que als llacs glaçats la neu ho tapa tot). Tot en una sola quadrícula: la del relleu fi on
 // n'hi ha i, si no, la del de 30 m. Es fa per casella i no per píxel, que són de quatre a setze vegades menys
 function toNeu(llum, fina, amb) {
@@ -670,10 +671,10 @@ function pintaNeu(px, T, hd, to, tex, pal, LL, real, FT) {
         if (a < 8 || px[k + 2] <= r + 40) { px[k + 3] = 0; continue; }
         cob = a / 255; f = Math.min(1, Math.max(0, (147 - r) / 118));
       }
-      let D = 0, t = 0, w = 0, op = 0;
+      let D = 0, t = 0, w = 0, ombra = 0, op = 0;
       if (to) {
         const c = col.I[i], fx = col.F[i], gx = 1 - fx, F = rF[c] * gx + rF[c + 1] * fx; t = rT[c] * gx + rT[c + 1] * fx;
-        // Què en surt: les parets, sobretot els esperons, i els arbres i els blocs de la foto
+        // Què s'hi nota de sota: les parets, sobretot els esperons, i els arbres i els blocs de la foto
         if (tex) {
           const taca = tex.taca[q], u = (rE[c] * gx + rE[c + 1] * fx) * (0.62 + 0.45 * F - 0.5 * taca), s = tex.surt[q]; w = u < 0 ? 0 : u > 0.86 ? 0.86 : u;
           if (s > 0) { w = 1 - (1 - w) * (1 - s * (rP[c] * gx + rP[c + 1] * fx)); }
@@ -683,6 +684,7 @@ function pintaNeu(px, T, hd, to, tex, pal, LL, real, FT) {
         // El detall del terreny (canals i roca fosca) reparteix les clapes i dona forma a la vora, sense canviar quanta neu hi ha: on no n'hi ha gens
         // no en posa, i on és sencera no en treu
         if (f > 0 && f < 1) { f += 0.6 * D * (1 - Math.abs(2 * f - 1)); f = f < 0 ? 0 : f > 1 ? 1 : f; }
+        ombra = w * f; w -= ombra;   // amb la neu sencera, el de sota no es veu: només fa ombra
         if (hd && cob < 1) { cob = (cob - 0.5) * 1.5 + 0.5 + 0.6 * D; if (cob <= 0) { continue; } if (cob > 1) { cob = 1; } }
         // On només n'hi ha a clapes, taques en lloc d'un vel gris: neu a les canals i terra als esperons, amb la mateixa opacitat mitjana que abans
         op = C3 + (A3 - C3) * f;
@@ -691,9 +693,10 @@ function pintaNeu(px, T, hd, to, tex, pal, LL, real, FT) {
       } else { op = C3 + (A3 - C3) * f; }
       let R = C0 + (A0 - C0) * f, G = C1 + (A1 - C1) * f, B = C2 + (A2 - C2) * f;
       if (to) { R = O0 + (S0 * R / 255 - O0) * t; G = O1 + (S1 * G / 255 - O1) * t; B = O2 + (S2 * B / 255 - O2) * t; }   // el color de la neu (o de les clapes) tenyit per la llum
-      // Els arbres i la roca, amb menys verd que a la foto, que és d'estiu
+      // L'ombra és blava, com la de la neu. Els arbres i la roca de les clapes, amb menys verd que a la foto, que és d'estiu
       if (real) {
         const g = tex ? BASE_TEXTURA * (1 + FT * tex.fi[q]) : BASE_TEXTURA; R *= g; G *= g; B *= g;
+        if (ombra > 0) { R *= 1 - 0.3 * ombra; G *= 1 - 0.24 * ombra; B *= 1 - 0.16 * ombra; }
         if (w > 0) { const o = q * 4, P = tex.rgb, l = to ? 0.74 + 0.26 * t : 0.48, n = 0.35 * (0.3 * P[o] + 0.59 * P[o + 1] + 0.11 * P[o + 2]); R += ((0.65 * P[o] + n) * l - R) * w; G += ((0.65 * P[o + 1] + n) * l - G) * w; B += ((0.65 * P[o + 2] + n) * l - B) * w; }
       }
       px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = op * cob;

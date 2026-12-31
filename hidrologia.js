@@ -85,7 +85,8 @@
     var ult = null;
     for (var i = dies.length - 1; i >= 0 && !ult; i--) { if (dies[i].zones[zona] && dies[i].zones[zona].neu_est_ha != null) { ult = dies[i]; } }
     if (!ult) { return null; }
-    var h = neuS2.habitual(dies, zona, neuS2.temporadaDe(dies[dies.length - 1].data));
+    // La sèrie, fins a la imatge d'aquesta zona (com clima.js): els km² i el % de l'habitual, sempre del mateix dia
+    var h = neuS2.habitual(dies.slice(0, dies.indexOf(ult) + 1), zona, neuS2.temporadaDe(dies[dies.length - 1].data));
     var z = ult.zones[zona];
     return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, poca: !!h && h.poca, terc: h ? h.terc : null, pos: h ? h.posicio : null, n: h ? h.vals.length : 0, rang: h ? h.rang : '' };
   }
