@@ -6,9 +6,29 @@
   "cronica-2026-12-28": "2026-12-28T06:42Z",
   "raco-z0-s2-2026-12-30": "2026-12-31T07:52Z",
   "raco-z1-s2-2026-12-30": "2026-12-31T07:52Z",
-  "raco-z2-s2-2026-12-30": "2026-12-31T07:52Z"
+  "raco-z2-s2-2026-12-30": "2026-12-31T07:52Z",
+  "allaus-2026-12-31-3332111": "2026-12-31T14:26Z"
  },
  "darrers": [
+  {
+   "data": "2026-12-31T14:26Z",
+   "tipus": "allaus",
+   "titol": {
+    "ca": "Perill d'allaus marcat (3)",
+    "es": "Peligro de aludes notable (3)",
+    "en": "Avalanche danger considerable (3)"
+   },
+   "text": {
+    "ca": "El butlletí d'allaus vigent puja de grau 2 (moderat) a grau 3 (marcat) a l'Aran, la Ribagorçana i la Pallaresa. Consulta'l abans de sortir: bpa.icgc.cat",
+    "es": "El boletín de aludes vigente sube de grado 2 (limitado) a grado 3 (notable) en Arán, la Ribagorçana y la Pallaresa. Consúltalo antes de salir: bpa.icgc.cat",
+    "en": "The current avalanche bulletin rises from level 2 (moderate) to level 3 (considerable) in Aran, Ribagorçana and Pallaresa. Check it before you go: bpa.icgc.cat"
+   },
+   "click": {
+    "ca": "https://laneuenxifres.cat/muntanya.html#allaus",
+    "es": "https://laneuenxifres.cat/es/muntanya.html#allaus",
+    "en": "https://laneuenxifres.cat/en/muntanya.html#allaus"
+   }
+  },
   {
    "data": "2026-12-28T06:42Z",
    "tipus": "cronica",
@@ -85,12 +105,12 @@
  "tema": "neu-en-xifres",
  "bpa": {
   "data": "2026-12-31",
-  "grau": 2,
+  "grau": 3,
   "zones": {
-   "Aran - Franja Nord de la Pallaresa": 2,
-   "Ribagorçana - Vall Fosca": 2,
-   "Pallaresa": 2,
-   "Perafita - Puigpedrós": 1,
+   "Aran - Franja Nord de la Pallaresa": 3,
+   "Ribagorçana - Vall Fosca": 3,
+   "Pallaresa": 3,
+   "Perafita - Puigpedrós": 2,
    "Vessant Nord del Cadí - Moixeró": 1,
    "Ter - Freser": 1,
    "Prepirineu": 1
