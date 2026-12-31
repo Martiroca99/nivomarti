@@ -11,24 +11,24 @@
     "en": "Validation: days when the depth sensor was wrong"
    },
    "abans": {
-    "ca": "Comptaven tots els dies de tots els sensors. Sentinel-2: 87,1 % d'encert, kappa 0,74 i 89,9 % de detecció.",
-    "es": "Contaban todos los días de todos los sensores. Sentinel-2: 87,1 % de acierto, kappa 0,74 y 89,9 % de detección.",
-    "en": "Every day from every sensor counted. Sentinel-2: 87.1 % accuracy, kappa 0.74 and 89.9 % detection."
+    "ca": "Comptaven tots els dies de tots els sensors. Sentinel-2: 87,1 % d'encert, kappa 0,74 i 89,9 % de detecció. MODIS: 86,8 % i kappa 0,74.",
+    "es": "Contaban todos los días de todos los sensores. Sentinel-2: 87,1 % de acierto, kappa 0,74 y 89,9 % de detección. MODIS: 86,8 % y kappa 0,74.",
+    "en": "Every day from every sensor counted. Sentinel-2: 87.1 % accuracy, kappa 0.74 and 89.9 % detection. MODIS: 86.8 % and kappa 0.74."
    },
    "ara": {
-    "ca": "88,3 % d'encert, kappa 0,76 i 92,0 % de detecció.",
-    "es": "88,3 % de acierto, kappa 0,76 y 92,0 % de detección.",
-    "en": "88.3 % accuracy, kappa 0.76 and 92.0 % detection."
+    "ca": "Sentinel-2: 88,3 % d'encert, kappa 0,76 i 91,9 % de detecció. MODIS: 88,3 % i kappa 0,77.",
+    "es": "Sentinel-2: 88,3 % de acierto, kappa 0,76 y 91,9 % de detección. MODIS: 88,3 % y kappa 0,77.",
+    "en": "Sentinel-2: 88.3 % accuracy, kappa 0.76 and 91.9 % detection. MODIS: 88.3 % and kappa 0.77."
    },
    "motiu": {
-    "ca": "Els sensors de Das, Molló i Vielha - Elipòrt van marcar neu 437 dies del 2023-24 i el 2024-25 que no n'hi podia haver, segons la precipitació i la temperatura de les estacions del voltant. Eren errors del sensor i comptaven com si fossin del satèl·lit. S'han triat sense mirar què hi veia el satèl·lit.",
-    "es": "Los sensores de Das, Molló y Vielha - Elipòrt marcaron nieve 437 días de 2023-24 y 2024-25 en que no podía haberla, según la precipitación y la temperatura de las estaciones de alrededor. Eran errores del sensor y contaban como si fueran del satélite. Se han elegido sin mirar qué veía el satélite.",
-    "en": "On 437 days in 2023-24 and 2024-25 the Das, Molló and Vielha - Elipòrt sensors read snow when there could not be any, according to the precipitation and temperature at the stations around them. They were sensor errors counted as satellite errors. They were chosen without looking at what the satellite saw."
+    "ca": "Els sensors de Das, Molló i Vielha - Elipòrt van marcar neu en 411 dies d'estació del 2023-24 i el 2024-25 en què no n'hi podia haver, segons la precipitació i la temperatura de les estacions del voltant. Eren errors del sensor i comptaven com si fossin del satèl·lit. Ens hi vam fixar perquè el satèl·lit no hi veia neu, però la regla que tria els dies és la mateixa per a totes les estacions i tots els hiverns, i no fa servir el satèl·lit.",
+    "es": "Los sensores de Das, Molló y Vielha - Elipòrt marcaron nieve en 411 días de estación de 2023-24 y 2024-25 en que no podía haberla, según la precipitación y la temperatura de las estaciones de alrededor. Eran errores del sensor y contaban como si fueran del satélite. Nos fijamos en ellos porque el satélite no veía nieve, pero la regla que elige los días es la misma para todas las estaciones y todos los inviernos, y no usa el satélite.",
+    "en": "On 411 station-days in 2023-24 and 2024-25 the Das, Molló and Vielha - Elipòrt sensors read snow when there could not be any, according to the precipitation and temperature at the stations around them. They were sensor errors counted as satellite errors. We looked into them because the satellite saw no snow there, but the rule that picks the days is the same for every station and every winter, and does not use the satellite."
    },
    "abast": {
-    "ca": "La pàgina Validació i les xifres d'encert de Com funciona. No canvia cap mapa ni cap xifra de neu.",
-    "es": "La página Validación y las cifras de acierto de Cómo funciona. No cambia ningún mapa ni ninguna cifra de nieve.",
-    "en": "The Validation page and the accuracy figures in How it works. No map and no snow figure changes."
+    "ca": "Totes les xifres d'encert del mapa de neu amb les estacions de la XEMA, a tot el web: també les de MODIS, la cota de neu i la fitxa de Molló. No canvia cap mapa ni cap xifra de neu.",
+    "es": "Todas las cifras de acierto del mapa de nieve con las estaciones de la XEMA, en toda la web: también las de MODIS, la cota de nieve y la ficha de Molló. No cambia ningún mapa ni ninguna cifra de nieve.",
+    "en": "Every accuracy figure of the snow map against the XEMA stations, across the site: also those for MODIS, the snow line and the Molló page. No map and no snow figure changes."
    }
   },
   {

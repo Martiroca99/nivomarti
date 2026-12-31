@@ -376,12 +376,13 @@ TEMPORADES_AJUST = (2016, 2020)  # temporades amb què es van triar els llindars
                                  # la resta (2021-22 en endavant) són dades que no s'han fet servir
 
 
-def neu_regla(p, versio):
+def neu_regla(p, versio, obert=0.5, barreja=True, ombra=True):
+    """La regla del web (versio 2) o la d'abans (1). Els altres arguments en treuen una part, per veure què hi fa (millora())."""
     if p['ndsi'] <= -9:
         return bool(p['neu'])
     n, b3, b4, b8, b11 = p['ndsi'], p['b3'], p['b4'], p['b8'], p['b11']
-    llindar = 0.4 if (versio >= 2 and p['bosc']) else 0.5
-    neu = (n >= llindar and b8 > 0.11) or (n >= 0.6 and b8 > 0.04 and b3 > 0.03) or (n >= 0.4 and b4 > 0.2)
+    llindar = 0.4 if (versio >= 2 and p['bosc']) else obert
+    neu = (n >= llindar and b8 > 0.11) or (ombra and n >= 0.6 and b8 > 0.04 and b3 > 0.03) or (barreja and n >= 0.4 and b4 > 0.2)
     if versio >= 2:
         neu = neu or (n >= 0.88 and b11 <= 0.006 and b3 >= 0.04)
     return neu
@@ -405,6 +406,13 @@ def millora(s2c, obs, est):
     sense = [p for p in s2c if not p['bosc']]
     r['sense_estacions_bosc'] = {'abans': matriu([(neu_regla(p, 1), obs(p)) for p in sense]),
                                  'despres': matriu([(neu_regla(p, 2), obs(p)) for p in sense])}
+    # Per a la taula de paràmetres (qualitat/parametres.py): kappa de la prova si falta una part de la regla, i neu a les clapes
+    prova = [p for p in s2c if not ajust(p)]
+    r['kappa_prova'] = {nom: matriu([(neu_regla(p, 2, **k), obs(p)) for p in prova]).get('kappa') for nom, k in (
+        ('regla', {}), ('llindar_04', {'obert': 0.4}), ('sense_barreja', {'barreja': False}), ('sense_ombra', {'ombra': False}))}
+    clapa = lambda p: p['ndsi'] >= 0.1 and p['b3'] >= 0.2 and p['b4'] > 0.2   # noqa: E731  CLAPES de scripts/actualitza_neu.py
+    r['clapes'] = {nom: {'n': len(g), 'amb_neu': sum(obs(p) for p in g)} for nom, g in (
+        (nom, [p for p in s2c if not neu_regla(p, 2) and clapa(p) == es]) for nom, es in (('clapes', True), ('resta', False)))}
     return r
 
 
@@ -419,7 +427,8 @@ def fes_metriques():
         est.update(t['estacions'])
     for e in est.values():                       # "Núria (1.971 m)" -> "Núria"
         e['nom'] = re.sub(r'\s*\([\d.,]+ m\)', '', e['nom']).strip()
-    hiverns = (llegeix(F_DESCARTATS, None) or {}).get('hiverns') or []
+    with open(F_DESCARTATS, encoding='utf-8') as fh:      # si falta o està malmès, val més aturar-se que tornar a comptar aquells dies
+        hiverns = json.load(fh)['hiverns']
     descartats = {(h['codi'], d) for h in hiverns for d in h['dies']}
     tots_s2 = [dict(zip(t['camps_s2'], f), temporada=t['temporada']) for t in temporades for f in t['s2']]
     tots_md = [dict(zip(t['camps_modis'], f), temporada=t['temporada']) for t in temporades for f in t['modis']]
@@ -555,6 +564,18 @@ def fes_metriques():
         g['n'], g.get('exactitud'), g.get('kappa'), g.get('f1'), g.get('pod'), g.get('far')))
 
 
+def avisa_sensors():
+    """Quan s'acaba una temporada, recorda que cal mirar-hi els sensors de gruix (sensors_descartats.json és una llista revisada a mà)."""
+    with open(F_DESCARTATS, encoding='utf-8') as fh:
+        fins = json.load(fh)['revisat_fins']
+    for f in sorted(glob.glob(os.path.join(DIR, 'temporada_*.json'))):
+        with open(f, encoding='utf-8') as fh:
+            t = json.load(fh)
+        if t.get('acabada') and max((x[1] for x in t['s2'] + t['modis']), default='') > fins:
+            print("::warning::Els sensors de gruix del %d-%02d no s'han revisat (fins al %s): qualitat/auditoria/sensors_validacio.py --desa"
+                  % (t['temporada'], (t['temporada'] + 1) % 100, fins))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--temporada', type=int, action='append', help="any d'inici (es pot repetir)")
@@ -563,6 +584,7 @@ def main():
     args = ap.parse_args()
     if args.metriques or not args.temporada:
         fes_metriques()
+        avisa_sensors()
         return 0
     pendents = [a for a in args.temporada if cal_calcular(a, args.forca)]
     if pendents:

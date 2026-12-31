@@ -78,7 +78,10 @@
     $('x-far').textContent = num(100 * g.far, 1);
     var qualif = g.kappa >= 0.8 ? 'acord molt bo.' : g.kappa >= 0.6 ? 'acord bo.' : g.kappa >= 0.4 ? 'acord moderat.' : 'acord feble.';
     var biaix = g.biaix == null ? '' : g.biaix > 1.1 ? 'Té tendència a veure més neu de la que mesuren les estacions.' :
-      g.biaix < 0.9 ? 'Té tendència a veure menys neu de la que mesuren les estacions.' : 'En conjunt, els errors de més i de menys gairebé es compensen.';
+      g.biaix < 0.9 ? 'Té tendència a veure menys neu de la que mesuren les estacions.' :
+      Math.abs(g.fp - g.fn) <= 0.2 * (g.fp + g.fn) ? 'En conjunt, els errors de més i de menys gairebé es compensen.' :
+      g.fp > g.fn ? 'Quan falla, més sovint hi veu neu de més que de menys: ' + num(g.fp) + ' falses alarmes i ' + num(g.fn) + ' omissions.' :
+      'Quan falla, més sovint hi veu neu de menys que de més: ' + num(g.fp) + ' falses alarmes i ' + num(g.fn) + ' omissions.';
     var peces = [
       ['b', 'Sentinel-2 encerta el ' + pct(g.exactitud, 0) + ' dels dies'],
       ['span', '(' + num(g.n) + ' comparacions amb ' + num(d.n_estacions) + ' estacions, temporades ' + d.temporades[0] + ' a ' + d.temporades[d.temporades.length - 1] + ').'],
@@ -394,8 +397,9 @@
     // Les estacions no ho veuen: l'encert de MODIS d'aquella temporada és com el d'abans
     var eu = u && u.estacions, igual = alt && eu && eu.exactitud_modis >= ab.estacions.exactitud_modis - 0.03;
     $('mh-estacions').textContent = igual ? 'Les estacions no detecten aquest excés: el ' + u.temporades[0] + ', MODIS hi encerta el ' + pct(eu.exactitud_modis, 0) + ' dels dies, com abans. Una estació és un sol punt: per això cal mirar també Sentinel-2, que compara tot el terreny.' : '';
-    var p = de[0], e = p.estacions;
-    $('mh-2024').textContent = e && e.pitjor_estacio && e.exactitud_s2 < ab.estacions.exactitud_s2 - 0.1 && e.exactitud_modis < ab.estacions.exactitud_modis - 0.1 ?
+    // Tots dos encerten menys i els dies que cap dels dos no veu la neu de l'estació són més del doble
+    var p = de[0], e = p.estacions, ea = ab.estacions;
+    $('mh-2024').textContent = e && e.n && e.exactitud_s2 < ea.exactitud_s2 && e.exactitud_modis < ea.exactitud_modis - 0.1 && e.cap_dels_dos_veu_neu / e.n > 2 * ea.cap_dels_dos_veu_neu / ea.n ?
       'El ' + p.temporades[0] + ' baixen tots dos satèl·lits alhora, i per tant no és un problema només de MODIS: en ' + num(e.cap_dels_dos_veu_neu) + ' parelles l\'estació marca neu i cap dels dos no en veu.' : '';
     $('modis-hiverns').hidden = false;
   }

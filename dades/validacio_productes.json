@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-31T00:29Z",
+ "generat": "2026-12-31T01:08Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -792,11 +792,11 @@
  },
  "cota_estacions": {
   "fiable": {
-   "n": 1902,
-   "encert": 86.8,
-   "mal_classificades_mediana_m": 154,
-   "neu_50pct_m": -180,
-   "transicio_25_75_m": 461
+   "n": 1904,
+   "encert": 86.7,
+   "mal_classificades_mediana_m": 157,
+   "neu_50pct_m": -190,
+   "transicio_25_75_m": 483
   },
   "r2_baix": {
    "n": 25,
@@ -3081,14 +3081,14 @@
    "chi2": 12.1,
    "p": 0.0005
   },
-  "n_comuns": 3109,
+  "n_comuns": 3110,
   "per_gruix": [
    {
     "de_cm": 2,
     "a_cm": 10,
-    "n": 418,
-    "deteccio_s2": 0.789,
-    "deteccio_modis": 0.696
+    "n": 419,
+    "deteccio_s2": 0.788,
+    "deteccio_modis": 0.695
    },
    {
     "de_cm": 10,
@@ -3136,16 +3136,16 @@
   }
  },
  "representativitat": {
-  "n": 4782,
+  "n": 4783,
   "estacions": 18,
   "franges": [
    {
     "franja": "1000-1800 m",
     "superficie_pct": 49.2,
-    "parelles_pct": 19.2,
-    "n": 920,
-    "pod": 0.762,
-    "exactitud": 0.954
+    "parelles_pct": 19.3,
+    "n": 921,
+    "pod": 0.755,
+    "exactitud": 0.953
    },
    {
     "franja": "1800-2200 m",
@@ -3164,17 +3164,17 @@
     "exactitud": 0.873
    }
   ],
-  "pod": 0.92,
-  "pod_ponderada": 0.843,
+  "pod": 0.919,
+  "pod_ponderada": 0.84,
   "exactitud": 0.883,
-  "exactitud_ponderada": 0.904,
+  "exactitud_ponderada": 0.903,
   "ic95_exactitud_estacions": [
    0.847,
    0.925
   ],
   "ic95_kappa_estacions": [
    0.675,
-   0.847
+   0.846
   ],
   "nota": "Ponderat = mitjana de les franges pesades per la seva superfície (Copernicus DEM, tota l'àrea). IC per estacions: remostreig amb reemplaçament de les estacions senceres (2000 vegades)."
  },
