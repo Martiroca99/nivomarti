@@ -3253,7 +3253,10 @@ quanScripts(function () {
       mapaL.on('overlayadd', function (e) {
         if (e.layer === tSol && mapaL.hasLayer(neu)) { neuAbansSol = true; mapaL.removeLayer(neu); }
         if (e.layer === neu && mapaL.hasLayer(tSol)) { mapaL.removeLayer(tSol); }
-        if (e.layer === tSol && mapaL.getZoom() < Terreny.ZMIN) { mapaL.setZoomAround(mapaL.getCenter(), Terreny.ZMIN); }
+        if (e.layer === tSol && mapaL.getZoom() < Terreny.ZMIN) {
+          var on = zonaSencera();   // a pantalla completa, el mig del mapa és molt més al sud que les zones: s'hi acostava on no hi ha dades
+          mapaL.setZoomAround(on ? on.getCenter() : mapaL.getCenter(), Terreny.ZMIN);
+        }
         pintaLleg();
       });
       mapaL.on('overlayremove', function (e) {
@@ -3353,11 +3356,15 @@ quanScripts(function () {
     mapaL.on('resize', limitaMobil);
     mapaL.on('zoomend', limitaVista);
     // En obrir i tancar la pantalla completa (comu.js mapaGran): si es veia sencera la zona triada (o tot Andorra), es torna a enquadrar
-    mapaL.mgEnquadra = function () {
+    var zonaSencera = function () {   // els límits de la zona triada (o de totes), si ara es veu sencera
       var tria = document.getElementById('sel-zona').value, on = null;
       if (capaZones) { capaZones.eachLayer(function (l) { if (l.feature.properties.nom === tria) { on = l.getBounds(); } }); on = on || capaZones.getBounds(); }
       on = on && on.isValid() ? on : L.latLngBounds(m.limits);
-      if (!mapaL.getBounds().contains(on)) { return null; }
+      return mapaL.getBounds().contains(on) ? on : null;
+    };
+    mapaL.mgEnquadra = function () {
+      var tria = document.getElementById('sel-zona').value, on = zonaSencera();
+      if (!on) { return null; }
       return function () {
         var g = window.mapaGran.marges(mapaL), gran = window.mapaGran.obert();
         mapaL.setMaxBounds(null); mapaL.stop();   // en aquest ordre: si no, el límit antic engega un altre moviment que descentra el mapa
