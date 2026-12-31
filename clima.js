@@ -369,7 +369,9 @@
     var ult = null;
     for (var i = dies.length - 1; i >= 0 && !ult; i--) { if (dies[i].zones[zona] && dies[i].zones[zona].neu_est_ha != null) { ult = dies[i]; } }
     if (!ult) { return null; }
-    var actualT = neuS2.temporadaDe(dies[dies.length - 1].data), h = neuS2.habitual(dies, zona, actualT);
+    // La sèrie, fins a la imatge d'aquesta zona (com laboratori.js, diesDe): amb una de més nova només a l'est, l'«última» no era la seva i,
+    // si els núvols en tapaven més de la meitat, els km² eren d'un dia i el % de l'habitual, d'un altre
+    var actualT = neuS2.temporadaDe(dies[dies.length - 1].data), h = neuS2.habitual(dies.slice(0, dies.indexOf(ult) + 1), zona, actualT);
     var z = ult.zones[zona];
     return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h && !h.poca ? h.r : null, pos: h ? h.posicio : null, temp: Number(actualT.slice(0, 4)), rang: h ? h.rang : '', n: h ? h.vals.length : 0 };
   }

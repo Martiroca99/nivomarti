@@ -39,7 +39,10 @@
     .xifres span { font-size: 11px; }
     .peu { margin-top: 5px; font-size: 11px; }
   }
-  @media (max-width: 340px) { .gran { font-size: 15px; } .xifres { gap: 2px 10px; } }
+  /* Les tres xifres en una sola fila: l'etiqueta de la posició perd «temporades,» i, si amb una altra lletra encara no hi cabessin, el que
+     no es veu és l'última xifra, mai la data del peu */
+  @media (max-width: 380px) { .ample { display: none; } .xifres { max-height: 36px; overflow: hidden; } }
+  @media (max-width: 340px) { a.w { padding: 9px 10px; } .gran { font-size: 15px; } .xifres { gap: 2px 8px; } }
 </style>
 </head>
 <body>
@@ -102,7 +105,7 @@
     var gran = fw(T.neu, nf(z.km2)) + ' <small>' + pct(z) + '\u00a0% ' + T.nevat + '</small>', p = z.posicio, hab = zona === "Tota l'àrea" ? a.habitual : null;
     var es = estat(a.data);
     if (es !== 'recent') { gran = fw(T.fa, diesDes(a.data)) + gran; }
-    var xifres = (p ? '<div><b>' + ordinal(p.lloc) + (L === 'en' ? ' of ' : ' de ') + p.de + '</b><span>' + T.pos + '</span></div>' : '') +
+    var xifres = (p ? '<div><b>' + ordinal(p.lloc) + (L === 'en' ? ' of ' : ' de ') + p.de + '</b><span>' + T.pos.replace(/^\S+, /, '<span class="ample">$&</span>') + '</span></div>' : '') +
       (hab != null ? '<div><b class="' + (hab < 100 ? 'baix' : hab > 100 ? 'alt' : '') + '">' + (hab === 0 && z.km2 > 0 ? '&lt; 1' : nf(hab)) + '\u00a0%</b><span>' + T.hab + '</span></div>' : '') +
       (z.cota ? '<div><b>' + nf(Math.round(z.cota / 50) * 50) + '\u00a0m</b><span>' + T.cota + '</span></div>' : '');
     w.innerHTML = '<div class="cap"><b>' + T.titol + '</b><span>' + (zona === "Tota l'àrea" ? T.tot : nomZona(zona)) + '</span></div>' +

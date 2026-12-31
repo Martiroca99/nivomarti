@@ -3,7 +3,8 @@
   1. «Vista des del cim»: cada etiqueta és un cim de dades/cims.json (o amb fitxa) amb la mateixa altitud. Hi havia un «Puig d'en Vidal
      2.392 m» que en fa 1.297: s'havia corregit a cims.json i no a dades/panorama. I cap etiqueta talla un nom que hi cap.
   2. Els noms corregits (NOMS de scripts/cims_osm.py) no tornen amb la forma d'OpenStreetMap.
-  3. «Neu de cap a peus» només amb el 95 % o més de la ruta nevada i sense trams pelats més amunt: sortia amb un 70 %.
+  3. «Neu de cap a peus» només amb el 95 % o més de la ruta nevada i sense trams pelats més amunt: sortia amb un 70 %. Si els núvols
+     tapaven una part de la ruta, mai: el veredicte només parla del que es veu i diu quina part no es veia (30-12-2026).
   4. La posició entre temporades: al terç de baix es compta des de baix, i amb un 0 % igual que altres anys no es diu «la 4a amb més neu».
   5. Cap títol amb dos parèntesis seguits.
   6. Si els núvols tapaven el cim, ho diuen el veredicte, la foto del mòbil i el peu del mapa: el 30-12-2026 el Pedraforca només ho
@@ -23,7 +24,7 @@ from pathlib import Path
 ARREL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ARREL / 'scripts'))
 from cims_osm import NOMS  # noqa: E402
-from llocs_pagines import NOM_CURT, RUTA_SENCERA, T, TR, TV, classe, etiqueta_cim, frase_posicio, te_talls  # noqa: E402
+from llocs_pagines import NOM_CURT, NUVOL_PART, RUTA_SENCERA, T, TR, TV, classe, etiqueta_cim, frase_posicio, te_talls  # noqa: E402
 
 mal = []
 llegeix = lambda p: (ARREL / p).read_text(encoding='utf-8')
@@ -61,7 +62,8 @@ for p in sorted((ARREL / 'dades' / 'panorama').glob('*.json')):
 ok(etiquetes > 500, 'només %d etiquetes a dades/panorama' % etiquetes)
 
 # 3: veredicte de les rutes, a les pàgines publicades
-rutes = 0
+rutes, tapades = 0, 0
+nuvols = {k: r['parts']['nuvol'] for k, r in json.loads(llegeix('dades/llocs.json'))['rutes'].items()}
 for l, d in (('ca', ''), ('es', 'es/'), ('en', 'en/')):
     for p in sorted((ARREL / d / 'rutes').glob('*.html')):
         s = p.read_text(encoding='utf-8')
@@ -72,8 +74,13 @@ for l, d in (('ca', ''), ('es', 'es/'), ('en', 'en/')):
         v = s[s.index('<div class="m-veredicte"'):][:2500]
         tall = L['calca'] and te_talls(L['calca'])
         plena = L['pct'] >= RUTA_SENCERA and not tall
+        nuvol = nuvols[p.stem] >= NUVOL_PART
+        tot, bona_part = TR[l]['fr_part'][:2] if nuvol else (TR[l]['fr'][0], TR[l]['fr_gairebe'])
         if classe(L['pct']) == 0:
-            ok((TR[l]['fr'][0] in v) == plena and (TR[l]['fr_gairebe'] in v) != plena, '%srutes/%s: %d %% nevada%s i el veredicte no hi quadra' % (d, p.name, L['pct'], ', amb trams pelats' if tall else ''))
+            ok((tot in v) == plena and (bona_part in v) != plena, '%srutes/%s: %d %% nevada%s%s i el veredicte no hi quadra' % (d, p.name, L['pct'], ', amb trams pelats' if tall else '', ', amb núvols' if nuvol else ''))
+        if nuvol:
+            tapades += 1
+            ok(TR[l]['fr'][0] not in v and TR[l]['fr_gairebe'] not in v and re.search(r'\b%d\s?%%' % round(nuvols[p.stem]), html.unescape(v)), '%srutes/%s: els núvols tapaven un %s %% de la ruta i el veredicte no ho diu' % (d, p.name, nuvols[p.stem]))
 ok(rutes >= 60, 'només %d rutes llegides' % rutes)
 
 # 4 i 5
