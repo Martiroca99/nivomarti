@@ -27,7 +27,7 @@
 #   neu_caiguda_mm: nieve caída en la temporada (mm de agua, ERA5-Land)
 #   t_hivern_c: temperatura media diciembre-febrero por encima de 1.000 m (°C, ERA5-Land)
 #   isoterma_hivern_m: isoterma de 0 °C media diciembre-marzo (m, XEMA; solo toda el área)
-# Notas: Los valores de la temporada en curso son provisionales.
+# Notas: Los valores de la temporada en curso son provisionales: los de MODIS incluyen los últimos días nublados, estimados con el último valor visto.
 # Notas: MODIS: un píxel de 500 m es nieve si NDSI ≥ 0,4; días con menos del 50 % despejado, interpolados.
 # Notas: Desde 2024-25, de noviembre a febrero, la superficie nevada sale de VIIRS y no de MODIS. La serie sin corregir está en https://laneuenxifres.cat/dades/clima/viirs/AAAA.json.
 # Celda vacía = sin dato.

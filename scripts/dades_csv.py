@@ -18,6 +18,7 @@ import re
 import statistics
 import sys
 
+import cronica
 import nota_est
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -318,7 +319,9 @@ def indicadors(r):
             if not v:
                 continue
             files.append([a, ZONA_ID[z], z, 1 if v.get('complet') else 0] + [v.get(k) for k in K])
-    notes = [d3('Els valors de la temporada en curs són provisionals.', 'Los valores de la temporada en curso son provisionales.', 'Values for the ongoing season are provisional.'),
+    notes = [d3('Els valors de la temporada en curs són provisionals: els de MODIS inclouen els últims dies tapats per núvols, estimats amb l\'últim valor vist.',
+                'Los valores de la temporada en curso son provisionales: los de MODIS incluyen los últimos días nublados, estimados con el último valor visto.',
+                'Values for the ongoing season are provisional: the MODIS ones include the latest cloudy days, estimated from the last value seen.'),
              d3('MODIS: un píxel de 500 m és neu si NDSI ≥ 0,4; dies amb menys del 50 % clar, interpolats.',
                 'MODIS: un píxel de 500 m es nieve si NDSI ≥ 0,4; días con menos del 50 % despejado, interpolados.',
                 'MODIS: a 500 m pixel is snow if NDSI ≥ 0.4; days less than 50 % clear are interpolated.'),
@@ -363,9 +366,11 @@ def diari(any_ini, t):
 
         def g(arr, i):
             return arr[i] if arr and i < len(arr) else None
+        # Temporada en curs: passat l'últim dia que es va veure mitja zona, la sèrie només en repeteix el valor. No és cap dada.
+        fi = cronica.ultim_vist(t, z) if m.get('total') else -1
         for i in range(n):
-            files.append([sumadies(t['inici'], i), t['temporada'], ZONA_ID[z], z, t['modis']['clar'][i], g(m.get('total'), i),
-                          g(m.get('N'), i), g(m.get('E'), i), g(m.get('S'), i), g(m.get('O'), i), g(m.get('albedo'), i),
+            neu = [g(m.get(k), i) if i <= fi else None for k in ('total', 'N', 'E', 'S', 'O')]
+            files.append([sumadies(t['inici'], i), t['temporada'], ZONA_ID[z], z, t['modis']['clar'][i]] + neu + [g(m.get('albedo'), i),
                           g(e.get('swe'), i), g(e.get('neu'), i), g(e.get('fusio'), i), g(x.get('isoterma'), i)])
     seg = '%d-%s' % (any_ini, str(any_ini + 1)[2:])
     titol = d3('Neu diària per zona, temporada %s: superfície nevada, albedo, aigua a la neu i isoterma' % seg,
@@ -380,6 +385,10 @@ def diari(any_ini, t):
              d3('Des del 2024-25, de novembre a febrer, la superfície nevada surt de VIIRS i no de MODIS. La sèrie sense corregir és a ' + WEB + 'dades/clima/viirs/AAAA.json.',
                 'Desde 2024-25, de noviembre a febrero, la superficie nevada sale de VIIRS y no de MODIS. La serie sin corregir está en ' + WEB + 'dades/clima/viirs/AAAA.json.',
                 'Since 2024-25, from November to February, snow-covered area comes from VIIRS, not MODIS. The uncorrected series is at ' + WEB + 'dades/clima/viirs/YYYY.json.')]
+    if not t.get('complet'):
+        notes.insert(1, d3('La superfície nevada de cada zona (neu_pct i neu_X_pct) s\'atura a l\'últim dia que se n\'ha vist almenys la meitat; els dies tapats de després són buits.',
+                           'La superficie nevada de cada zona (neu_pct y neu_X_pct) se detiene en el último día en que se ha visto al menos la mitad; los días nublados posteriores están vacíos.',
+                           'The snow-covered area of each zone (neu_pct and neu_X_pct) stops at the last day when at least half of it was seen; the cloudy days after that are empty.'))
     nom = 'neu_diaria_temporada_%d.csv' % any_ini
     arees = [(z, a['total']) for z, a in (t.get('arees_km2') or {}).items() if z in ZONA_ID and a.get('total')]
     return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, FONT_CLIMA, t.get('actualitzat'), VERSIO_MODIS, t.get('versio'), arees, COL_DIARI, notes),

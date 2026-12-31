@@ -27,7 +27,7 @@
 #   neu_caiguda_mm: snowfall in the season (mm water equivalent, ERA5-Land)
 #   t_hivern_c: mean December-February temperature above 1,000 m (°C, ERA5-Land)
 #   isoterma_hivern_m: mean December-March 0 °C isotherm (m, XEMA; whole area only)
-# Notes: Values for the ongoing season are provisional.
+# Notes: Values for the ongoing season are provisional: the MODIS ones include the latest cloudy days, estimated from the last value seen.
 # Notes: MODIS: a 500 m pixel is snow if NDSI ≥ 0.4; days less than 50 % clear are interpolated.
 # Notes: Since 2024-25, from November to February, snow-covered area comes from VIIRS, not MODIS. The uncorrected series is at https://laneuenxifres.cat/dades/clima/viirs/YYYY.json.
 # Empty cell = no data.
