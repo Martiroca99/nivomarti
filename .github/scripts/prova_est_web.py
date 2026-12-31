@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prova_estats import ACTUAL, ARREL, AVUI, CHROMIUM, TER, Pagina, Silenci, llegeix, migdia  # noqa: E402
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
-from serie_s2 import avui_est  # noqa: E402
+from serie_s2 import MAX_TAPAT, avui_est  # noqa: E402
 
 VELL = dt.date.fromisoformat(ACTUAL['data'])
 NOU = VELL + dt.timedelta(days=9)
@@ -73,7 +73,11 @@ def zones(br, B, l, ara, a):
     for z, x in f.items():
         v, dia = (a['est']['zones'][z], NOU) if z in a['est']['zones'] else (a['zones'][z], VELL)
         km = '< 1' if 0 < v['neu_est_ha'] < 100 else str(int(v['neu_est_ha'] / 100 + .5))
-        if not net(x['dia']).startswith('%d ' % dia.day) or net(x['km']) != km + ' km²' or (v['neu_est_ha'] >= 100 and net(x['pct']) != dec(v['pct_nevat']) + ' %'):
+        if v['pct_sense_dades'] > MAX_TAPAT:      # massa tapada pels núvols: la data i cap xifra
+            be = net(x['km']) == '–' and net(x['pct']) == {'ca': 'No es veu', 'es': 'No se ve', 'en': 'Not visible'}[l]
+        else:
+            be = net(x['km']) == km + ' km²' and (v['neu_est_ha'] < 100 or net(x['pct']) == dec(v['pct_nevat']) + ' %')
+        if not net(x['dia']).startswith('%d ' % dia.day) or not be:
             mal.append((z, x))
     ok(not mal, l + ': cada zona, amb la xifra i el dia de la seva imatge', mal)
     ok(net(f[ALTRA]['gruix']).startswith('10–30 cm') and net(f[TER]['gruix']).startswith('12 cm') and all('cm' not in x['gruix'] for z, x in f.items() if z not in (ALTRA, TER)),
@@ -130,6 +134,7 @@ def solana(br, B, ara, a):
         pg = Pagina(br, B, 'index.html?zona=' + TER, ara, dades={'dades/actual.json': json.dumps(a), 'dades/clima/indicadors.json': json.dumps(ind)})
         pg.p.wait_for_function("() => window.racoHabZona && document.querySelector('#ra-km').textContent")
         pg.p.evaluate("(z) => { const s = document.getElementById('sel-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById('e-orient').scrollIntoView(); }", TER)
+        pg.p.wait_for_function("() => document.querySelector('#ra-km').textContent.trim() === '77'")      # ja és la zona: en un servidor lent encara hi ha el total
         pg.p.wait_for_timeout(1500)
         t = pg.p.evaluate("() => { const e = document.getElementById('e-solana'); return e.hidden ? '' : e.textContent; }")
         ok(('280' in t) == surt and bool(t) == surt, 'solana i obaga d\'una imatge ' + ('de la mateixa data: surt' if surt else 'més antiga: no surt'), t)
@@ -144,9 +149,12 @@ def barra(pg, nom):
     return b
 
 
+MESOS = (None, 'gen|ene|jan', 'feb', 'mar', 'abr|apr', 'mai|may', 'jun', 'jul', 'ag|aug', 'set|sep', 'oct', 'nov', 'des|dic|dec')
+
+
 def dies_a(t):
-    """Quins dels dos dies (VELL, NOU) diu un text: «15 des.», «15 de desembre», «15 Dec»."""
-    return [d for d in (VELL, NOU) if re.search(r'(?<![\d.,])%d (de )?[a-zç]{3}' % d.day, t, re.I)]
+    """Quins dels dos dies (VELL, NOU) diu un text: «15 des.», «15 de desembre», «15 Dec». Amb el mes: «unes 6-8 vegades» no és el 8 de gener."""
+    return [d for d in (VELL, NOU) if re.search(r"(?<![\d.,])%d (de |d['’])?(%s)" % (d.day, MESOS[d.month]), t, re.I)]
 
 
 def altres_pagines(br, B, ara, a):
@@ -238,7 +246,7 @@ def main():
             def tria(zona):
                 pg.p.evaluate("(z) => { const s = document.getElementById('sel-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", zona)
             tot = "Tota l'àrea"
-            sep = km_tot if l == 'en' else km_tot.replace(',', '.') if len(km_tot) > 5 else km_tot.replace(',', '')
+            sep = km_tot if l == 'en' else km_tot.replace(',', '.')
             t = text(pg, '#resposta-curta')
             ok(sep in text(pg, '#ra-km') and '77' in t and str(NOU.day) in t, l + ': el total no canvia i la frase diu què té l\'est i de quin dia', (text(pg, '#ra-km'), t))
             ok(dies_a(text(pg, '#mapa-data')) == [VELL, NOU], l + ': el peu del mapa diu les dues dates', text(pg, '#mapa-data'))
@@ -293,7 +301,8 @@ def main():
                l + ': Hidrologia diu la xifra i la data noves de la zona', [text(pg, s) for s in ('#k-anom', '#k-anom-d', '[data-avis-dada]')])
             pg.p.evaluate("(z) => { const s = document.getElementById('h-zona'); s.value = z; s.dispatchEvent(new Event('change', { bubbles: true })); }", ALTRA)
             pg.p.wait_for_timeout(1200)
-            ok(str(AVUI['zones'][ALTRA]['km2']) in text(pg, '#k-anom') and str(VELL.day) in text(pg, '#k-anom-d') and str(VELL.day) in text(pg, '[data-avis-dada]'),
+            # Els km² van a dalt si la zona té posició entre temporades; si no (massa tapada pels núvols), al detall
+            ok(re.search(r'(?<!\d)%d km²' % AVUI['zones'][ALTRA]['km2'], text(pg, '#k-anom') + ' · ' + text(pg, '#k-anom-d')) and str(VELL.day) in text(pg, '#k-anom-d') and str(VELL.day) in text(pg, '[data-avis-dada]'),
                l + ': Hidrologia, una altra zona es queda amb la imatge sencera i el seu avís', [text(pg, s) for s in ('#k-anom', '#k-anom-d', '[data-avis-dada]')])
             ok(not errors, l + ': Hidrologia sense errors de JavaScript', errors)
             pg.ctx.close()

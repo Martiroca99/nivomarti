@@ -87,7 +87,9 @@ def recalcul(z):
             ara, mitj = sum(x[0] for x in v) / len(v), sum(x[1] for x in v) / len(v)
             pct = serie_s2.js_round(100 * ara / mitj)
             files.append([text_km(ara), text_km(mitj), '–' if area and mitj < 0.05 * area / 100 else ('< 1' if not pct and ara else str(pct)) + ' %'])
-    h = serie_s2.habitual(dies, ACTUAL['data'], z, 100)
+    # Una zona que l'última imatge no ha vist prou (més de la meitat sense dades) no es compara amb els altres hiverns: el full ho diu i no fa barres
+    tapada = (ACTUAL['zones'][z].get('pct_sense_dades') or 0) > serie_s2.MAX_TAPAT
+    h = None if tapada else serie_s2.habitual(dies, ACTUAL['data'], z, 100)
     return files, [text_km(v) for _, v in sorted(h['altres'].items())] + [text_km(h['valor'])] if h else []
 
 
@@ -314,6 +316,8 @@ def main():
             llegit = pg.p.evaluate("() => [[...document.querySelectorAll('.fz-mesos.mobil tbody tr')].map((t) => [...t.querySelectorAll('td')].map((c) => c.textContent.replace(/\\u00a0/g, ' '))), [...document.querySelectorAll('.fz-barres b')].map((b) => b.textContent)]")
             ok(llegit[0] == mesos, slug + ': mes a mes, recalculat a part', (llegit[0], mesos))
             ok(llegit[1] == barres, slug + ': el mateix dia de cada hivern, recalculat a part', (llegit[1], barres))
+            cec = ACTUAL['zones'][z].get('pct_sense_dades') or 0
+            ok(('no es veia el %d %%' % serie_s2.js_round(cec) in t) == (cec > serie_s2.MAX_TAPAT), '%s: si la imatge no ha vist prou la zona (%s %%), el full ho diu' % (slug, cec), t[:300])
             cap(pg, slug)
             pg.ctx.close()
         ini.ctx.close()

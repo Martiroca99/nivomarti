@@ -11,7 +11,7 @@ import datetime as dt, functools, http.server, json, os, re, sys, threading, tim
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from prova_est_web import ALTRA, NOU, VELL, cas, dies_a, text  # noqa: E402
+from prova_est_web import ALTRA, MESOS, NOU, VELL, cas, dies_a, text  # noqa: E402
 from prova_estats import ACTUAL, ARREL, AVUI, CHROMIUM, TER, Pagina, Silenci, llegeix, migdia  # noqa: E402
 import prova_parcials_web as parcials  # noqa: E402
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
@@ -48,6 +48,19 @@ def carregada(pg):
     pg.p.wait_for_timeout(1500)
 
 
+MES_NETA = {'ca': 'Imatge més neta', 'es': 'Imagen más limpia', 'en': 'Clearest image'}
+
+
+def series(vist):
+    """Les sèries de la portada amb la imatge del total vista en un «vist» %: «Abans i ara» només la compara si és prou clara (ABANS_MIN_VISIBLE)."""
+    out = {f: llegeix(f) for f in ('dades/web/serie_ara.json', 'dades/serie.json')}
+    for s in out.values():
+        for d in s['dies']:
+            if d['data'] == str(VELL):
+                d['visible'] = vist
+    return out
+
+
 def portada(br, B, l):
     pre, errors = '' if l == 'ca' else l + '/', []
     pg = Pagina(br, B, pre + 'index.html', ARA, dades=ENTRADA, entrada=True)
@@ -55,7 +68,7 @@ def portada(br, B, l):
     t = text(pg, '.pt-im')
     ok(SENCERA[l] in t and dies_a(t) == [VELL, NOU], l + ': l\'entrada diu que la xifra és de tot el Pirineu i que a l\'est n\'hi ha una de més nova', t)
     pg.ctx.close()
-    pg = obre(br, B, pre + 'index.html', {'dades/actual.json': cas()}, errors=errors)
+    pg = obre(br, B, pre + 'index.html', dict(series(100), **{'dades/actual.json': cas()}), errors=errors)
     carregada(pg)
     t = text(pg, '.bs-data')
     ok(SENCERA[l] in t and dies_a(t)[:2] == [VELL, NOU], l + ': «Última imatge», la del total i la nota de l\'est', t)
@@ -127,14 +140,35 @@ def estacions(br, B):
         pg.ctx.close()
 
 
-def giny(br, B, l):
-    """El giny a la mida més petita (300 × 150): les dues dates i la confiança hi caben."""
-    pg = obre(br, B, 'widget.html?zona=tot&idioma=' + l, ENTRADA, ample=300)
-    pg.p.set_viewport_size({'width': 300, 'height': 150})
-    pg.p.wait_for_function("() => /km²/.test(document.getElementById('w').textContent)")
-    peu, sobra = pg.p.evaluate("() => { const w = document.getElementById('w'), p = w.querySelector('.peu'); return [p.textContent, p.getBoundingClientRect().bottom - w.getBoundingClientRect().bottom]; }")
-    ok(dies_a(peu) == [VELL, NOU] and sobra < 0, l + ': el giny diu les dues dates i no es talla', (peu, sobra))
+def ennuvolada(br, B, l):
+    """Amb l'última imatge plena de núvols, «Abans i ara» compara les dues últimes de clares i no diu que cap sigui l'última."""
+    a, s = json.loads(json.dumps(ACTUAL)), series(52)
+    a.pop('est', None)
+    clars = [d['data'] for d in s['dades/serie.json']['dies'] if d['data'] < str(VELL) and (d.get('visible') or 0) >= 90][-2:]
+    m = a['mapa']
+    m['clara'], m['anterior'] = dict(m.get('clara') or m['anterior'], data=clars[1]), dict(m['anterior'], data=clars[0])
+    pg = obre(br, B, ('' if l == 'ca' else l + '/') + 'index.html', dict(s, **{'dades/actual.json': a}))
+    carregada(pg)
+    t, et, d = text(pg, '#comp-tria-b option'), text(pg, '#comp-et-ara'), dt.date.fromisoformat(clars[1])
+    ok(MES_NETA[l] in t and MES_NETA[l] in et and re.search(r'(?<!\d)%d (%s)' % (d.day, MESOS[d.month]), t, re.I) and not re.search('[úÚ]ltima|[Ll]atest', t + et),
+       l + ': amb núvols, «Abans i ara» compara la més neta, amb la seva data, i no en diu «última»', (t, et))
     pg.ctx.close()
+
+
+def giny(br, B, l):
+    """El giny d'una pantalla de mòbil i a la mida més petita (300 × 150): les dues dates, la confiança i les tres xifres hi caben senceres.
+    Amb la cota de neu, la tercera xifra passava a una altra fila i el peu, amb la data, quedava tallat (30-12-2026)."""
+    a = json.loads(ENTRADA['dades/avui.json'])
+    a['habitual'] = 108
+    a['zones'][TOT].update(km2=2138, pct_nevat=57.4, cota=2050, visible=52, posicio={'lloc': 8, 'de': 10})
+    for ample in (300, 320, 360, 390):
+        pg = obre(br, B, 'widget.html?zona=tot&idioma=' + l, dict(ENTRADA, **{'dades/avui.json': a}), ample=ample)
+        pg.p.set_viewport_size({'width': ample, 'height': 150})
+        pg.p.wait_for_function("() => /km²/.test(document.getElementById('w').textContent)")
+        peu, sobra, x = pg.p.evaluate("""() => { const w = document.getElementById('w'), W = w.getBoundingClientRect(), p = w.querySelector('.peu'), c = w.querySelector('.xifres').getBoundingClientRect();
+          return [p.textContent, p.getBoundingClientRect().bottom - W.bottom, [...w.querySelectorAll('.xifres div')].map((e) => { const r = e.getBoundingClientRect(); return [e.innerText, r.bottom <= c.bottom + 1 && r.right <= W.right]; })]; }""")
+        ok(dies_a(peu) == [VELL, NOU] and sobra < 0 and len(x) == 3 and all(b for _, b in x), '%s, %d px: el giny diu les dues dates i les tres xifres, i no es talla' % (l, ample), (peu, sobra, x))
+        pg.ctx.close()
 
 
 def raco(br, B):
@@ -252,6 +286,7 @@ def main():
         for l in ('ca', 'es', 'en'):
             portada(br, B, l)
             sense(br, B, l)
+            ennuvolada(br, B, l)
             giny(br, B, l)
         estacions(br, B)
         raco(br, B)
