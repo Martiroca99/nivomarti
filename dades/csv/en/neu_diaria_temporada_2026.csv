@@ -24,6 +24,7 @@
 #   fusio_mm: melt that day (mm water equivalent, ERA5-Land)
 #   isoterma_0_m: 0 °C isotherm (m, XEMA stations; same for all zones)
 # Notes: Days after the last update are empty. Ongoing season: provisional.
+# Notes: The snow-covered area of each zone (neu_pct and neu_X_pct) stops at the last day when at least half of it was seen; the cloudy days after that are empty.
 # Notes: MODIS: a 500 m pixel is snow if NDSI ≥ 0.4; days less than 50 % clear in the zone are interpolated.
 # Notes: Since 2024-25, from November to February, snow-covered area comes from VIIRS, not MODIS. The uncorrected series is at https://laneuenxifres.cat/dades/clima/viirs/YYYY.json.
 # Empty cell = no data.
@@ -105,13 +106,13 @@ data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct
 2026-12-14,2026,tot,Tota l'àrea,96,22.7,38.2,27.2,10.3,20.7,27.4,3,0.0,0.6,2740
 2026-12-15,2026,tot,Tota l'àrea,98,22.6,39.4,27.5,9.2,20.2,28.2,3,0.0,0.6,
 2026-12-16,2026,tot,Tota l'àrea,55,23.0,41.2,28.4,8.5,19.9,29.7,2,0,0.3,
-2026-12-17,2026,tot,Tota l'àrea,24,23.6,43.1,29.4,8.2,19.7,32.0,2,1.5,0.2,1895
-2026-12-18,2026,tot,Tota l'àrea,38,24.2,44.6,30.2,8.1,19.6,34.9,4,0.8,0.2,1642
-2026-12-19,2026,tot,Tota l'àrea,39,24.6,45.4,30.6,8.0,19.5,38.0,5,3.0,0.9,2078
-2026-12-20,2026,tot,Tota l'àrea,32,24.7,45.7,30.7,8.0,19.5,41.0,8,5.8,0.3,1627
-2026-12-21,2026,tot,Tota l'àrea,5,24.8,45.8,30.8,8.0,19.5,43.5,12,2.7,0.2,1656
-2026-12-22,2026,tot,Tota l'àrea,45,24.8,45.8,30.8,8.0,19.5,45.6,,,,1378
-2026-12-23,2026,tot,Tota l'àrea,37,24.8,45.8,30.8,8.0,19.5,47.1,,,,1736
+2026-12-17,2026,tot,Tota l'àrea,24,,,,,,32.0,2,1.5,0.2,1895
+2026-12-18,2026,tot,Tota l'àrea,38,,,,,,34.9,4,0.8,0.2,1642
+2026-12-19,2026,tot,Tota l'àrea,39,,,,,,38.0,5,3.0,0.9,2078
+2026-12-20,2026,tot,Tota l'àrea,32,,,,,,41.0,8,5.8,0.3,1627
+2026-12-21,2026,tot,Tota l'àrea,5,,,,,,43.5,12,2.7,0.2,1656
+2026-12-22,2026,tot,Tota l'àrea,45,,,,,,45.6,,,,1378
+2026-12-23,2026,tot,Tota l'àrea,37,,,,,,47.1,,,,1736
 2026-10-01,2026,aran,Aran - Franja Nord de la Pallaresa,51,0.1,0.1,0.0,0.1,0.1,17.1,0,0,0,3729
 2026-10-02,2026,aran,Aran - Franja Nord de la Pallaresa,5,0.2,0.2,0.2,0.3,0.2,17.1,0,0,0,3632
 2026-10-03,2026,aran,Aran - Franja Nord de la Pallaresa,65,0.6,0.6,0.5,0.8,0.6,17.1,0,0,0,3630
@@ -192,10 +193,10 @@ data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct
 2026-12-17,2026,aran,Aran - Franja Nord de la Pallaresa,24,48.9,79.5,89.9,58.0,65.7,41.1,3,1.5,0.2,1895
 2026-12-18,2026,aran,Aran - Franja Nord de la Pallaresa,38,55.6,87.4,96.0,64.9,72.5,42.8,4,1.2,0.2,1642
 2026-12-19,2026,aran,Aran - Franja Nord de la Pallaresa,39,62.2,94.7,100.0,71.6,79.1,45.1,6,4.1,1.1,2078
-2026-12-20,2026,aran,Aran - Franja Nord de la Pallaresa,32,67.6,100.0,100.0,77.4,84.6,47.4,11,9.2,0.1,1627
-2026-12-21,2026,aran,Aran - Franja Nord de la Pallaresa,5,71.3,100.0,100.0,81.5,88.4,49.4,18,4.1,0.1,1656
-2026-12-22,2026,aran,Aran - Franja Nord de la Pallaresa,45,73.5,100.0,100.0,83.9,90.7,51.2,,,,1378
-2026-12-23,2026,aran,Aran - Franja Nord de la Pallaresa,37,74.4,100.0,100.0,85.0,91.6,52.3,,,,1736
+2026-12-20,2026,aran,Aran - Franja Nord de la Pallaresa,32,,,,,,47.4,11,9.2,0.1,1627
+2026-12-21,2026,aran,Aran - Franja Nord de la Pallaresa,5,,,,,,49.4,18,4.1,0.1,1656
+2026-12-22,2026,aran,Aran - Franja Nord de la Pallaresa,45,,,,,,51.2,,,,1378
+2026-12-23,2026,aran,Aran - Franja Nord de la Pallaresa,37,,,,,,52.3,,,,1736
 2026-10-01,2026,ribagorcana,Ribagorçana - Vall Fosca,51,0.5,0.2,0.9,0.5,0.5,67.9,0,0,0,3729
 2026-10-02,2026,ribagorcana,Ribagorçana - Vall Fosca,5,0.9,0.4,1.6,0.9,0.8,67.8,0,0,0,3632
 2026-10-03,2026,ribagorcana,Ribagorçana - Vall Fosca,65,1.4,0.6,2.6,1.4,1.3,67.5,0,0,0,3630
@@ -273,13 +274,13 @@ data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct
 2026-12-14,2026,ribagorcana,Ribagorçana - Vall Fosca,96,25.4,57.1,30.5,10.8,17.7,31.5,4,0.0,0.8,2740
 2026-12-15,2026,ribagorcana,Ribagorçana - Vall Fosca,98,24.0,58.4,28.7,11.9,15.9,32.1,3,0.0,0.8,
 2026-12-16,2026,ribagorcana,Ribagorçana - Vall Fosca,55,22.3,59.4,26.8,11.8,14.1,33.1,3,0,0.4,
-2026-12-17,2026,ribagorcana,Ribagorçana - Vall Fosca,24,20.9,61.1,25.2,10.9,12.5,34.7,3,2.1,0.2,1895
-2026-12-18,2026,ribagorcana,Ribagorçana - Vall Fosca,38,19.8,64.2,24.1,10.1,11.4,36.7,5,1.6,0.2,1642
-2026-12-19,2026,ribagorcana,Ribagorçana - Vall Fosca,39,19.1,68.6,23.9,9.5,10.8,38.9,8,6.5,1.1,2078
-2026-12-20,2026,ribagorcana,Ribagorçana - Vall Fosca,32,19.0,73.4,23.9,9.3,10.5,40.9,15,7.2,0.3,1627
-2026-12-21,2026,ribagorcana,Ribagorçana - Vall Fosca,5,18.8,77.8,24.1,9.2,10.5,42.6,19,3.2,0.2,1656
-2026-12-22,2026,ribagorcana,Ribagorçana - Vall Fosca,45,18.8,81.3,24.5,9.2,10.5,43.9,,,,1378
-2026-12-23,2026,ribagorcana,Ribagorçana - Vall Fosca,37,18.8,83.7,24.7,9.2,10.5,44.7,,,,1736
+2026-12-17,2026,ribagorcana,Ribagorçana - Vall Fosca,24,,,,,,34.7,3,2.1,0.2,1895
+2026-12-18,2026,ribagorcana,Ribagorçana - Vall Fosca,38,,,,,,36.7,5,1.6,0.2,1642
+2026-12-19,2026,ribagorcana,Ribagorçana - Vall Fosca,39,,,,,,38.9,8,6.5,1.1,2078
+2026-12-20,2026,ribagorcana,Ribagorçana - Vall Fosca,32,,,,,,40.9,15,7.2,0.3,1627
+2026-12-21,2026,ribagorcana,Ribagorçana - Vall Fosca,5,,,,,,42.6,19,3.2,0.2,1656
+2026-12-22,2026,ribagorcana,Ribagorçana - Vall Fosca,45,,,,,,43.9,,,,1378
+2026-12-23,2026,ribagorcana,Ribagorçana - Vall Fosca,37,,,,,,44.7,,,,1736
 2026-10-01,2026,pallaresa,Pallaresa,51,0.3,1.0,0.2,0.1,0.2,50.7,0,0,0,3729
 2026-10-02,2026,pallaresa,Pallaresa,5,0.5,1.7,0.3,0.3,0.5,51.0,0,0,0,3632
 2026-10-03,2026,pallaresa,Pallaresa,65,0.8,2.4,0.6,0.4,0.8,51.4,0,0,0,3630
@@ -440,14 +441,14 @@ data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct
 2026-12-13,2026,perafita,Perafita - Puigpedrós,91,6.0,32.0,11.8,2.3,5.2,20.3,4,0.0,0.7,2165
 2026-12-14,2026,perafita,Perafita - Puigpedrós,96,5.1,34.2,12.8,0.9,3.6,20.2,3,0.0,0.6,2740
 2026-12-15,2026,perafita,Perafita - Puigpedrós,98,4.4,40.9,13.8,0.0,2.4,21.1,3,0,0.6,
-2026-12-16,2026,perafita,Perafita - Puigpedrós,55,3.9,51.1,14.5,0.0,1.6,23.1,2,0,0.3,
-2026-12-17,2026,perafita,Perafita - Puigpedrós,24,3.6,63.4,14.8,0.0,1.2,26.2,3,2.5,0.2,1895
-2026-12-18,2026,perafita,Perafita - Puigpedrós,38,3.5,75.5,14.9,0.0,1.1,29.9,4,0.3,0.4,1642
-2026-12-19,2026,perafita,Perafita - Puigpedrós,39,3.5,85.4,14.9,0.0,0.9,33.8,4,0.5,1.0,2078
-2026-12-20,2026,perafita,Perafita - Puigpedrós,32,3.5,92.1,14.9,0.0,0.9,37.5,5,4.8,0.3,1627
-2026-12-21,2026,perafita,Perafita - Puigpedrós,5,3.5,95.9,14.9,0.0,0.9,40.6,9,1.9,0.3,1656
-2026-12-22,2026,perafita,Perafita - Puigpedrós,45,3.5,97.8,14.9,0.0,0.9,43.4,,,,1378
-2026-12-23,2026,perafita,Perafita - Puigpedrós,37,3.5,98.5,14.9,0.0,0.9,45.5,,,,1736
+2026-12-16,2026,perafita,Perafita - Puigpedrós,55,,,,,,23.1,2,0,0.3,
+2026-12-17,2026,perafita,Perafita - Puigpedrós,24,,,,,,26.2,3,2.5,0.2,1895
+2026-12-18,2026,perafita,Perafita - Puigpedrós,38,,,,,,29.9,4,0.3,0.4,1642
+2026-12-19,2026,perafita,Perafita - Puigpedrós,39,,,,,,33.8,4,0.5,1.0,2078
+2026-12-20,2026,perafita,Perafita - Puigpedrós,32,,,,,,37.5,5,4.8,0.3,1627
+2026-12-21,2026,perafita,Perafita - Puigpedrós,5,,,,,,40.6,9,1.9,0.3,1656
+2026-12-22,2026,perafita,Perafita - Puigpedrós,45,,,,,,43.4,,,,1378
+2026-12-23,2026,perafita,Perafita - Puigpedrós,37,,,,,,45.5,,,,1736
 2026-10-01,2026,cadi,Vessant Nord del Cadí - Moixeró,51,0.0,0.0,0.0,0.0,0.0,25.9,0,0,0,3729
 2026-10-02,2026,cadi,Vessant Nord del Cadí - Moixeró,5,0.3,0.3,0.2,0.3,0.4,25.8,0,0,0,3632
 2026-10-03,2026,cadi,Vessant Nord del Cadí - Moixeró,65,0.9,0.9,0.8,0.9,1.0,25.8,0,0,0.0,3630
@@ -531,7 +532,7 @@ data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct
 2026-12-20,2026,cadi,Vessant Nord del Cadí - Moixeró,32,57.4,59.7,59.4,45.7,42.2,41.6,2,1.8,0.3,1627
 2026-12-21,2026,cadi,Vessant Nord del Cadí - Moixeró,5,64.6,67.7,63.3,49.7,48.1,43.2,3,0.9,0.2,1656
 2026-12-22,2026,cadi,Vessant Nord del Cadí - Moixeró,45,70.2,74.1,65.4,52.1,52.7,44.4,,,,1378
-2026-12-23,2026,cadi,Vessant Nord del Cadí - Moixeró,37,74.3,78.9,66.6,53.3,56.0,45.2,,,,1736
+2026-12-23,2026,cadi,Vessant Nord del Cadí - Moixeró,37,,,,,,45.2,,,,1736
 2026-10-01,2026,ter,Ter - Freser,51,0.0,0.0,0.0,0.0,0.0,27.1,0,0,0,3729
 2026-10-02,2026,ter,Ter - Freser,5,0.0,0.0,0.0,0.0,0.0,27.1,0,0,0,3632
 2026-10-03,2026,ter,Ter - Freser,65,0.0,0.1,0.1,0.0,0.0,27.1,0,0,0.0,3630
@@ -699,4 +700,4 @@ data,temporada,zona_id,zona,modis_clar_pct,neu_pct,neu_N_pct,neu_E_pct,neu_S_pct
 2026-12-20,2026,prepirineu,Prepirineu,32,25.8,48.0,34.7,16.2,22.5,39.8,1,1.2,0.2,1627
 2026-12-21,2026,prepirineu,Prepirineu,5,28.9,53.0,37.8,18.5,24.8,42.8,2,0.7,0.2,1656
 2026-12-22,2026,prepirineu,Prepirineu,45,31.2,57.4,40.1,20.1,26.6,45.0,,,,1378
-2026-12-23,2026,prepirineu,Prepirineu,37,32.9,60.7,41.7,21.1,27.8,46.5,,,,1736
+2026-12-23,2026,prepirineu,Prepirineu,37,,,,,,46.5,,,,1736

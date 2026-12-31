@@ -3,6 +3,35 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2026-12-31",
+   "tipus": "error",
+   "titol": {
+    "ca": "CSV diari de la temporada en curs: els últims dies tapats per núvols",
+    "es": "CSV diario de la temporada en curso: los últimos días nublados",
+    "en": "Daily CSV of the ongoing season: the latest cloudy days"
+   },
+   "abans": {
+    "ca": "Els dies que MODIS i VIIRS no havien pogut veure al final de la sèrie hi sortien amb un valor de superfície nevada, estimat a partir de l'últim que s'havia vist. De tot el Pirineu, del 17 al 23 de desembre: 23,6 % a 24,8 %.",
+    "es": "Los días que MODIS y VIIRS no habían podido ver al final de la serie aparecían con un valor de superficie nevada, estimado a partir del último visto. De todo el Pirineo, del 17 al 23 de diciembre: 23,6 % a 24,8 %.",
+    "en": "Days that MODIS and VIIRS had not been able to see at the end of the series were listed with a snow-covered area, estimated from the last value seen. For the whole Pyrenees, 17 to 23 December: 23.6 % to 24.8 %."
+   },
+   "ara": {
+    "ca": "Aquestes cel·les són buides: la superfície nevada de cada zona s'atura a l'últim dia que se n'ha vist almenys la meitat.",
+    "es": "Estas celdas están vacías: la superficie nevada de cada zona se detiene en el último día en que se ha visto al menos la mitad.",
+    "en": "These cells are empty: the snow-covered area of each zone stops at the last day when at least half of it was seen."
+   },
+   "motiu": {
+    "ca": "El fitxer no deia que aquells valors no eren cap mesura.",
+    "es": "El archivo no decía que esos valores no eran una medida.",
+    "en": "The file did not say that those values were not measurements."
+   },
+   "abast": {
+    "ca": "Només neu_diaria_temporada_2026.csv, en els tres idiomes: entre 1 i 8 dies del final a sis de les vuit sèries (set zones i el total). No canvia cap xifra de les pàgines ni cap temporada acabada.",
+    "es": "Solo neu_diaria_temporada_2026.csv, en los tres idiomas: entre 1 y 8 días del final en seis de las ocho series (siete zonas y el total). No cambia ninguna cifra de las páginas ni ninguna temporada acabada.",
+    "en": "Only neu_diaria_temporada_2026.csv, in the three languages: between 1 and 8 days at the end of six of the eight series (seven zones and the total). No figure on the pages and no finished season changes."
+   }
+  },
+  {
    "data": "2026-12-30",
    "tipus": "metode",
    "titol": {

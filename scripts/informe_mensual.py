@@ -83,7 +83,8 @@ T = {
         'ci': ['Dia', 'Visible', 'km²', '% nevat'], 'nuv': 'A més, {0} amb més núvols, fora de les xifres del mes.', 'nuv1': '1 imatge', 'nuvn': '{0} imatges',
         'altn': '% del terreny nevat, {0}', 'l_tot': 'tot', 'l_n': 'obaga (N)', 'l_s': 'solana (S)',
         'ce': ['Dies', 'Episodi', 'Canvi de superfície', 'Comprovat amb Sentinel-2'], 'nevada': 'nevada', 'fusio': 'fusió ràpida', 'si': 'sí', 'na': 'sense imatges',
-        'ep0': 'No s\'hi ha detectat cap gran nevada ni cap fusió ràpida.', 'epn': 'Context: MODIS i VIIRS (500 m) i ERA5-Land. Els km² no es poden comparar directament amb els de Sentinel-2.',
+        'ep0': 'No s\'hi ha detectat cap gran nevada ni cap fusió ràpida.',
+        'epf': 'Dades de context fins al {0}: les nevades i les fusions dels dies següents del mes encara no hi poden sortir.', 'epn': 'Context: MODIS i VIIRS (500 m) i ERA5-Land. Els km² no es poden comparar directament amb els de Sentinel-2.',
         'met': ['La neu es detecta a les imatges Sentinel-2 (ESA/Copernicus) amb l\'índex NDSI (llindar general {0}) i la màscara de núvols Cloud Score+; la superfície es calcula a 30 m, per sobre dels 1.000 m, i inclou una estimació de la part tapada. «Habitual» és la mitjana de les altres temporades des del 2017 el mateix dia, interpolada entre imatges clares separades 15 dies com a màxim.',
                 'Límits: a les {1} estacions de la XEMA, Sentinel-2 encerta el {2} % dels dies si hi ha neu o no, però aquestes estacions no representen tot el terreny. Sota el bosc i a cotes baixes en detecta menys de la que hi ha. Superfície nevada no vol dir gruix, i aquest informe no serveix per valorar el perill d\'allaus: consulta el butlletí de l\'ICGC (bpa.icgc.cat).'],
         'cita': 'Com citar-lo: Roca Camps, M. ({0}). La neu en xifres: informe mensual, {1}. laneuenxifres.cat. Llicència CC BY 4.0.',
@@ -115,7 +116,8 @@ T = {
         'ci': ['Día', 'Visible', 'km²', '% nevado'], 'nuv': 'Además, {0} con más nubes, fuera de las cifras del mes.', 'nuv1': '1 imagen', 'nuvn': '{0} imágenes',
         'altn': '% del terreno nevado, {0}', 'l_tot': 'todo', 'l_n': 'umbría (N)', 'l_s': 'solana (S)',
         'ce': ['Días', 'Episodio', 'Cambio de superficie', 'Comprobado con Sentinel-2'], 'nevada': 'nevada', 'fusio': 'fusión rápida', 'si': 'sí', 'na': 'sin imágenes',
-        'ep0': 'No se ha detectado ninguna gran nevada ni ninguna fusión rápida.', 'epn': 'Contexto: MODIS y VIIRS (500 m) y ERA5-Land. Los km² no se pueden comparar directamente con los de Sentinel-2.',
+        'ep0': 'No se ha detectado ninguna gran nevada ni ninguna fusión rápida.',
+        'epf': 'Datos de contexto hasta el {0}: las nevadas y las fusiones de los días siguientes del mes todavía no pueden aparecer.', 'epn': 'Contexto: MODIS y VIIRS (500 m) y ERA5-Land. Los km² no se pueden comparar directamente con los de Sentinel-2.',
         'met': ['La nieve se detecta en las imágenes Sentinel-2 (ESA/Copernicus) con el índice NDSI (umbral general {0}) y la máscara de nubes Cloud Score+; la superficie se calcula a 30 m, por encima de 1.000 m, e incluye una estimación de la parte tapada. «Habitual» es la media de las otras temporadas desde 2017 el mismo día, interpolada entre imágenes despejadas separadas 15 días como máximo.',
                 'Límites: en las {1} estaciones de la XEMA, Sentinel-2 acierta el {2} % de los días si hay nieve o no, pero estas estaciones no representan todo el terreno. Bajo el bosque y en cotas bajas detecta menos de la que hay. Superficie nevada no significa espesor, y este informe no sirve para valorar el peligro de aludes: consulta el boletín del ICGC (bpa.icgc.cat).'],
         'cita': 'Cómo citarlo: Roca Camps, M. ({0}). La neu en xifres: informe mensual, {1}. laneuenxifres.cat. Licencia CC BY 4.0.',
@@ -147,7 +149,8 @@ T = {
         'ci': ['Day', 'Visible', 'km²', '% snow'], 'nuv': 'Plus {0} with more cloud, not counted in the figures.', 'nuv1': '1 image', 'nuvn': '{0} images',
         'altn': '% of ground snow-covered, {0}', 'l_tot': 'all', 'l_n': 'north-facing', 'l_s': 'south-facing',
         'ce': ['Days', 'Event', 'Change in area', 'Checked with Sentinel-2'], 'nevada': 'snowfall', 'fusio': 'rapid melt', 'si': 'yes', 'na': 'no images',
-        'ep0': 'No large snowfall or rapid melt was detected.', 'epn': 'Context: MODIS and VIIRS (500 m) and ERA5-Land. These km² cannot be compared directly with the Sentinel-2 ones.',
+        'ep0': 'No large snowfall or rapid melt was detected.',
+        'epf': 'Context data up to {0}: snowfalls and melts on the later days of the month cannot be listed yet.', 'epn': 'Context: MODIS and VIIRS (500 m) and ERA5-Land. These km² cannot be compared directly with the Sentinel-2 ones.',
         'met': ['Snow is detected in Sentinel-2 images (ESA/Copernicus) with the NDSI index (general threshold {0}) and the Cloud Score+ cloud mask; the area is computed at 30 m, above 1,000 m, and includes an estimate for the part hidden by cloud. “Normal” is the mean of the other seasons since 2017 on the same day, interpolated between clear images no more than 15 days apart.',
                 'Limits: at the {1} XEMA stations, Sentinel-2 is right about snow or no snow on {2} % of days, but these stations do not represent all the terrain. Under forest and at low elevations it detects less snow than there is. Snow-covered area is not snow depth, and this report cannot be used to assess avalanche danger: see the ICGC bulletin (bpa.icgc.cat).'],
         'cita': 'How to cite: Roca Camps, M. ({0}). La neu en xifres: monthly report, {1}. laneuenxifres.cat. Licence CC BY 4.0.',
@@ -182,7 +185,7 @@ def el_dia(t, l):
     """«El 1 de…» -> «L'1 de…» (i 11), en català."""
     if l != 'ca':
         return t
-    for a, b in ((' el 1 ', " l'1 "), (' el 11 ', " l'11 "), ('El 1 ', "L'1 "), ('El 11 ', "L'11 "), (' del 1 ', " de l'1 "), (' del 11 ', " de l'11 "), ('(1 ', '(1 ')):
+    for a, b in ((' el 1 ', " l'1 "), (' el 11 ', " l'11 "), ('El 1 ', "L'1 "), ('El 11 ', "L'11 "), (' al 1 ', " a l'1 "), (' al 11 ', " a l'11 "), (' del 1 ', " de l'1 "), (' del 11 ', " de l'11 "), ('(1 ', '(1 ')):
         t = t.replace(a, b)
     return t
 
@@ -284,6 +287,9 @@ def xifres(D, perfils, mes):
     x['episodis'] = [{k: e.get(k) for k in ('tipus', 'inici', 'fi', 'km2', 'classe', 'confirmat')} for e in
                      sorted(sorted([e for e in D.episodis if ini.isoformat() <= e['inici'] <= fi.isoformat() and e.get('confirmat') != 'no'],
                                    key=lambda e: -e['km2'])[:MAX_EPISODIS], key=lambda e: e['inici'])]
+    vist = context_fins(D, fi)
+    if vist < fi:       # es publica igualment el dia DIA_LIMIT: l'informe ha de dir fins quan arriben les nevades i les fusions
+        x['context_fins'] = vist.isoformat()
     return x
 
 
@@ -297,6 +303,11 @@ def clau_s2(x):
 MIN_POSICIO = 5
 T_ORD = {'ca': lambda n: '%da' % n, 'es': lambda n: '%d.ª' % n,
          'en': lambda n: '%d%s' % (n, 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th'))}
+
+
+def nota_context(x, l):
+    """Fins quin dia arriben MODIS, VIIRS i ERA5-Land, si l'informe surt sense haver vist el final del mes; si no, res."""
+    return el_dia(f(T[l]['epf'], dia(x['context_fins'], l)), l) if x.get('context_fins') else ''
 
 
 def textos(x, l):
@@ -553,7 +564,8 @@ def pagina(D, perfils, x, l, imatges, val):
         nom = L[e['tipus']] + (', ' + C.T[l]['ep_' + e['classe']] if e['tipus'] == 'nevada' else '')
         return '<tr><td>%s</td><td>%s</td><td>%s%skm²</td><td>%s</td></tr>' % (dies, nom, C.nf_sig(e['km2'] if e['tipus'] == 'nevada' else -e['km2'], l), NB, L['si'] if e['confirmat'] == 'sí' else L['na'])
     eps = ('<table class="e"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (''.join('<th scope="col">%s</th>' % c for c in L['ce']), ''.join(map(fila_ep, x['episodis'])))
-           if x['episodis'] else '<p>%s</p>' % L['ep0']) + '<p class="nota">%s</p>' % L['epn']
+           if x['episodis'] else '<p>%s</p>' % L['ep0'])
+    eps += ''.join('<p>%s</p>' % t for t in (nota_context(x, l),) if t) + '<p class="nota">%s</p>' % L['epn']
     ndsi = str(x['ndsi']).replace('.', '.' if l == 'en' else ',')
     met = ''.join('<p>%s</p>' % nets(esc(f(p, ndsi, val['n'], val['pct']))) for p in L['met'])
     met += '<p><b>%s</b></p><p>%s</p>' % (esc(f(L['cita'], x['publicat'][:4], mes_any(x['mes'], l))), esc(L['fonts']))
@@ -616,13 +628,14 @@ def desat(mes):
 
 
 def context_fins(D, fi):
-    """Últim dia amb dades de MODIS i d'ERA5-Land de la temporada de fi: sense, faltarien les nevades de final de mes."""
+    """Últim dia amb dades de MODIS/VIIRS i d'ERA5-Land de la temporada de fi: sense, faltarien les nevades de final de mes.
+    De MODIS i VIIRS compta l'últim dia que van veure almenys mitja àrea: els dies tapats de després només en repeteixen el valor."""
     a = C.temporada(fi)
     t = D.temp.get(a)
     if not t:
         return dt.date(a, 10, 1)
     dada = lambda v: max([i for i, x in enumerate(v) if x is not None] or [0])
-    return dt.date(a, 10, 1) + dt.timedelta(days=min(dada(t['modis']['zones'][TOT]['total']), dada(t['era5'][TOT]['neu'])))
+    return dt.date(a, 10, 1) + dt.timedelta(days=min(max(0, C.ultim_vist(t)), dada(t['era5'][TOT]['neu'])))
 
 
 def pendents(D, perfils, avui):
