@@ -147,8 +147,13 @@ def main():
               for (const i of [2, 5, 3, 6, 4]) { s.selectedIndex = i; s.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, ms)); }
               return s.value; }""", espera)
             p.wait_for_timeout(2500)
-            # La frase de sobre del gràfic de superfície (grafics-diu.js) també: la primera xifra en negreta
-            km2 = {i: p.evaluate("i => { const e = document.querySelector('#' + i); return e && e.textContent; }", i) for i in ('e-sup', 'ra-km', 'diu-sup b')}
+            km2 = {i: p.evaluate("i => { const e = document.querySelector('#' + i); return e && e.textContent; }", i) for i in ('e-sup', 'ra-km')}
+            # La frase de sobre del gràfic de superfície (grafics-diu.js) també: la primera xifra en negreta amb km². Si l'última imatge no ha vist
+            # prou la zona (el 30-12-2026, més de la meitat del Perafita, el Cadí i la Pallaresa), abans diu quina part no es veia
+            frase, km2['diu-sup'] = p.evaluate("() => { const f = document.getElementById('diu-sup'), b = [...f.querySelectorAll('b')].find((e) => /km²/.test(e.textContent)); return [f.textContent, b && b.textContent]; }")
+            cec = zones[triada].get('pct_sense_dades') or 0
+            if (cec > 50) != ('no es veia el' in frase):
+                problemes.append(f'canvis cada {espera} ms, {triada}: la imatge no veu el {cec} % de la zona i la frase del gràfic diu «{frase}»')
             bo = zones[triada]['neu_est_ha'] / 100
             for i, t in km2.items():
                 x = re.search(r'\d[\d.]*', t or '')

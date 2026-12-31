@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prova_estats import ACTUAL, ARREL, AVUI, CHROMIUM, Pagina, Silenci, llegeix, migdia  # noqa: E402
+from prova_est_web import dies_a  # noqa: E402  (els mateixos dos dies: la imatge del total i 9 dies més)
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
 from serie_s2 import avui_est  # noqa: E402
 
@@ -60,10 +61,6 @@ def aigua():
     for z in t['zones'].values():
         z.update({k: v[:n] for k, v in z.items() if isinstance(v, list)})
     return d
-
-
-def dies_a(t):
-    return [d for d in (VELL, NOU) if re.search(r'(?<![\d.,])%d (de )?[a-zç]{3}' % d.day, t, re.I)]
 
 
 def text(pg, sel):

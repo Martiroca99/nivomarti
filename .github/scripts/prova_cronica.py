@@ -26,6 +26,8 @@ def mira(nom, surt, espera):
 D = C.Dades()
 D.s2 = [d for d in D.s2 if d['data'] <= '2026-12-15']      # sempre les mateixes dades, encara que n'arribin de noves
 base = D.s2[-1]
+# Els cims, també del 15 de desembre: llocs.json només té l'última imatge, i un cim que ella no veu (núvols) no té cap xifra
+D.llocs = dict(D.llocs, data=base['data'], est=None, cims={k: dict(c, pct=50 if c.get('pct') is None else c['pct']) for k, c in D.llocs['cims'].items()})
 
 
 def imatge(data, factor):

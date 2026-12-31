@@ -640,6 +640,9 @@ def prepara(dia, xema=None):
     return D
 
 
+DESCANS = 14         # dies que un tuit no es repeteix si a la reserva n'hi ha un altre
+
+
 def pla(dia, historial, xema=None, nomes=None, imatges=True):
     """[(hora, Peca)] del dia. nomes: hores que falten (None = totes). Les peces amb errors queden descartades (i es diu)."""
     D, out, fetes, descartades = prepara(dia, xema), [], set(), []
@@ -650,6 +653,8 @@ def pla(dia, historial, xema=None, nomes=None, imatges=True):
         if tema != 'sabies':
             sab, arx = ordena(franja_sabies(D), historial)[1:], ordena(franja_arxiu(D), historial)[1:]
             candidates += ordena(sab + arx, historial)                  # reserva; les primeres són les de les 20:30 i les 17:30
+        fa_poc = (dt.date.fromisoformat(dia) - dt.timedelta(days=DESCANS)).isoformat()
+        candidates.sort(key=lambda p: historial.get(p.clau, '') > fa_poc)       # amb núvols hi pot haver una sola zona: abans la reserva que repetir-la
         for p in candidates:
             if p.clau in fetes:
                 continue
