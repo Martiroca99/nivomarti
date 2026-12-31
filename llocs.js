@@ -100,6 +100,7 @@
       var canvi = [m.dia, m.set].map(function (v, i) { return v == null ? '' : omple(t.dies[i], [v ? signe(Math.round(v)) + '\u00a0cm' : t.zero]); }).filter(Boolean).join(' · ');
       files(c.querySelector('.detall'), [omple(t.lloc, [milers(m.alt), Math.max(1, Math.round(m.km))]), quan(m.t), canvi]);
       c.hidden = false;
+      var av = gx.querySelector('.gx-vent'); if (av) { av.hidden = av.dataset.codi !== m.codi; }      // la nota del vent, només al costat de la lectura d'Ulldeter
     };
     var vaGruix = function () {
       var t = L0.gx.t, est = gx.querySelectorAll('.gx-e'), tc = L0.gx.canvi;

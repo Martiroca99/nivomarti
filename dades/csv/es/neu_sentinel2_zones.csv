@@ -1,6 +1,6 @@
 ﻿# Superficie nevada y cota de nieve por zona y orientación (Sentinel-2), cada imagen desde 2017
 # Fuente: Copernicus Sentinel-2 (ESA) procesado con Google Earth Engine; NDSI ≥ 0.5 (0.4 en el bosque), píxel 30 m
-# Datos actualizados: 2026-12-30T14:07Z
+# Datos actualizados: 2026-12-31T07:44Z
 # Versión del método (metode_versio): 2.0-ndsi0.5
 # Versión del cálculo (cambia cuando se recalcula la serie): 5
 # Área de cada zona (km², terreno por encima de 1.000 m): tot 3.746 · aran 865 · ribagorcana 487 · pallaresa 1.046 · perafita 270 · cadi 133 · ter 434 · prepirineu 509
@@ -40,7 +40,6 @@
 # Notas: Las cotas por orientación no llevan r2; su marca solo dice por qué están vacías (ok = calculada).
 # Notas: Área derivada de los mismos datos (mediana de neu_estimada_ha / nevat_pct); varía unas décimas cada día según los bordes de la imagen.
 # Notas: La misma área da 3.746 km² con Sentinel-2 y 3.716,3 km² con MODIS: la diferencia viene sobre todo del tamaño del píxel (30 m o 500 m) en los bordes de las zonas.
-# Notas: Aquí solo están las imágenes de toda el área. Algunas zonas ya tienen una más reciente (perafita 2026-12-24, cadi 2026-12-24, ter 2026-12-24, prepirineu 2026-12-24): sus cifras están en el bloque «est» de https://laneuenxifres.cat/dades/actual.json.
 # Celda vacía = sin dato.
 data,zona_id,zona,visible_pct,neu_observada_ha,neu_estimada_ha,nevat_pct,sense_dades_pct,qualitat,cota_neu_m,cota_flag,r2,cota_N_m,cota_N_flag,cota_E_m,cota_E_flag,cota_S_m,cota_S_flag,cota_O_m,cota_O_flag
 2017-11-07,tot,Tota l'àrea,100,163399,163417,43.6,0.1,A,1906,ok,1.0,1875,ok,1952,ok,1932,ok,1881,ok
@@ -1835,3 +1834,11 @@ data,zona_id,zona,visible_pct,neu_observada_ha,neu_estimada_ha,nevat_pct,sense_d
 2026-12-15,cadi,Vessant Nord del Cadí - Moixeró,100,821,821,6.2,0.0,A,,no_arriba_50,0.98,2364,ok,,no_arriba_50,,no_arriba_50,,no_arriba_50
 2026-12-15,ter,Ter - Freser,100,56,56,0.1,1.6,A,,no_arriba_50,0.88,,no_arriba_50,,no_arriba_50,,no_arriba_50,,no_arriba_50
 2026-12-15,prepirineu,Prepirineu,100,1162,1162,2.3,0.0,A,,no_arriba_50,0.68,,no_arriba_50,,no_fiable,,no_arriba_50,,no_arriba_50
+2026-12-30,tot,Tota l'àrea,52,83719,113789,30.4,46.7,B,2066,ok,0.98,2021,ok,2063,ok,2183,ok,2038,ok
+2026-12-30,aran,Aran - Franja Nord de la Pallaresa,52,54395,66449,76.8,27.8,B,1600,ok,0.99,1637,ok,1630,ok,1620,ok,1534,ok
+2026-12-30,ribagorcana,Ribagorçana - Vall Fosca,52,14187,15778,32.4,45.3,B,2162,ok,0.99,2050,ok,2135,ok,2296,ok,2174,ok
+2026-12-30,pallaresa,Pallaresa,52,13027,26996,25.8,76.5,C,2138,ok,0.82,2075,ok,2119,ok,2188,ok,2168,ok
+2026-12-30,perafita,Perafita - Puigpedrós,52,1139,1255,4.7,61.9,C,,no_arriba_50,0.66,,no_fiable,,no_arriba_50,,no_arriba_50,,no_arriba_50
+2026-12-30,cadi,Vessant Nord del Cadí - Moixeró,52,182,337,2.5,68.2,C,,no_arriba_50,0.6,,no_arriba_50,,no_arriba_50,,no_arriba_50,,no_arriba_50
+2026-12-30,ter,Ter - Freser,52,134,134,0.3,4.7,A,,no_arriba_50,0.91,,no_arriba_50,,no_arriba_50,,no_arriba_50,,no_arriba_50
+2026-12-30,prepirineu,Prepirineu,52,607,698,1.4,41.0,B,,no_arriba_50,0.51,,no_arriba_50,,no_arriba_50,,no_arriba_50,,no_arriba_50

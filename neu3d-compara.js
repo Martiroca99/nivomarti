@@ -67,7 +67,7 @@ const nomTemp = (a) => a + '-' + String(a + 1).slice(2);
 export function posaRetall(mapa, retall) {
   const p = mapa.painter, rtt0 = p && p.renderToTexture, fb = p && p.context && p.context.bindFramebuffer, gl = p && p.context && p.context.gl;
   if (!rtt0 || typeof rtt0.renderLayer !== 'function' || typeof rtt0.prepareForRender !== 'function' || !fb || typeof fb.set !== 'function' || !gl || typeof p.render !== 'function') { return null; }
-  const render = p.render, set = fb.set, pedacats = new Set();
+  const render = p.render, set = fb.set, pedacats = new Map();   // pedacats: cada un, amb el que hi havia abans
   let dins = null;
   const banda = (pila) => {
     const x = Math.round(Math.min(1, Math.max(0, retall.p)) * p.width);
@@ -81,8 +81,7 @@ export function posaRetall(mapa, retall) {
   };
   const pedaca = (rtt) => {
     if (!rtt || pedacats.has(rtt)) { return; }   // MapLibre en fa un de nou cada cop que canvia el relleu (exagerat o no)
-    pedacats.add(rtt);
-    const pinta = rtt.renderLayer;
+    const pinta = rtt.renderLayer; pedacats.set(rtt, pinta);
     rtt.renderLayer = function (...a) {
       const peces = this._renderableTiles, segona = retall.nomes && this._stacks.length === 2 && this._prevRenderedToTexture;
       dins = this; if (segona) { this._renderableTiles = []; }
@@ -91,7 +90,7 @@ export function posaRetall(mapa, retall) {
   };
   p.render = function (...a) { pedaca(p.renderToTexture); return render.apply(p, a); };
   return () => {
-    delete p.render; delete fb.set; pedacats.forEach((r) => { delete r.renderLayer; });
+    delete p.render; delete fb.set; pedacats.forEach((pinta, r) => { delete r.renderLayer; if (r.renderLayer !== pinta) { r.renderLayer = pinta; } });
     if (p.render !== render) { p.render = render; }
     if (fb.set !== set) { fb.set = set; }
     gl.disable(gl.SCISSOR_TEST);
