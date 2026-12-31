@@ -198,7 +198,7 @@ def text_hivern(D, S, km, imax, temp):
     f += "L'última imatge clara de la temporada, la %s, encara hi veu %s km²" % (del_(S[-1]['d'], False), I.num(km[-1]))
     f += ", arrecerats als cims i a les obagues més altes." if km[-1] < 400 else "."
     t.append(f)
-    t.append(("I ara? A l'última imatge clara d'aquest hivern (%s) hi ha %s km² de neu. %s" % (I.dllarga(D.img, False), I.num(D.z[T]['km2']), D.nota)).strip())
+    t.append(("I ara? A l'última imatge clara d'aquest hivern (%s) hi ha %s km² de neu. %s" % (I.dllarga(D.img, False), I.num(D.z[T]['km2']), D.avis)).strip())
     t += [METODE, "Al web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio."]
     return '\n\n'.join(t)
 
@@ -238,8 +238,8 @@ def text_mateix_dia(D, ep):
                   "A %s, cada hivern ha estat diferent." % ep)
     t = [g, "Cada mapa del vídeo és la setmana amb imatge clara de Sentinel-2 més propera a la de l'última imatge, des que hi ha imatges (2017). Els hiverns que no surten a la llista no tenen cap imatge clara aquella setmana:"]
     t.append('\n'.join(['· %s: %s km²' % (a, I.num(k)) for a, k in H] + ['· Aquest hivern (%s): %s km²' % (I.dllarga(D.img, False), I.num(ara))]))
-    if D.nota:
-        t.append(D.nota)
+    if D.avis:
+        t.append(D.avis)
     t.append("Cada mapa ajunta les imatges clares de 14 dies: si va nevar just al final, la neu nova encara no hi surt.")
     rang = I.rang_hiverns(D)
     if rang:
@@ -260,7 +260,7 @@ def text_corba(D):
     g = I.variant(D, "Cada hivern, una corba.", "Tots els hiverns des del 2017 en un sol gràfic.",
                   "Cap hivern s'assembla a un altre: mira les corbes.")
     t = [g, "Cada línia és una temporada: els quilòmetres quadrats de neu al Pirineu de Catalunya, setmana a setmana, de novembre a maig. "
-            "La blava és la d'aquest hivern, que arriba als %s km² (imatge %s). %s" % (I.num(D.z[T]['km2']), del_(D.img, False), D.nota)]
+            "La blava és la d'aquest hivern, que arriba als %s km² (imatge %s). %s" % (I.num(D.z[T]['km2']), del_(D.img, False), D.avis)]
     t[1] = t[1].strip()
     if len(M) >= 4:
         dia = lambda d: (int(d[5:7]) - 11) % 12 * 31 + int(d[8:10])
@@ -545,11 +545,11 @@ def reel_corba(D, cami):
 def reels_del_dia(D):
     """Dos reels de mena diferent cada dia: un hivern passat (cada dia un de diferent) i un de l'estat actual
     (zones, mateix dia o corba, per torn; el de zones surt segur el dia que arriba una imatge nova). Mentre alguna zona tingui una
-    imatge més nova que la resta, el de zones no surt: la compararia amb les altres amb una xifra que ja no és la seva."""
+    imatge més nova que la resta, o no s'hagi vist prou bé, el de zones no surt: les xifres no es poden comparar entre elles."""
     ara = max(D.tl['temporades'])
     anys = [a for a in sorted(D.tl['temporades']) if a != ara and len(clares(D, a)) >= 12]
-    actuals = ([] if D.est else ['zones']) + ['corba'] + (['mateix_dia'] if len(I.hiverns(D)) >= 4 else [])
-    segon = ('zones' if D.nova and not D.est else actuals[D.n % len(actuals)], None)
+    actuals = (['zones'] if D.comparables else []) + ['corba'] + (['mateix_dia'] if len(I.hiverns(D)) >= 4 else [])
+    segon = ('zones' if D.nova and D.comparables else actuals[D.n % len(actuals)], None)
     if not anys:
         return [segon, (next((x for x in actuals if x != segon[0]), 'corba'), None)]
     return [('hivern', anys[D.n % len(anys)]), segon]

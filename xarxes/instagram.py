@@ -140,7 +140,7 @@ def spaced(d, x, y, s, f, fill, sp=5, anchor='l'):
 
 def parteix(d, t, f, W):
     out, cur = [], ''
-    for w in t.split():
+    for w in t.replace('\n', ' ').strip(' ').split(' '):       # els espais que no es poden partir («48\u00a0%») es respecten
         if cur and d.textlength(cur + ' ' + w, font=f) > W:
             out.append(cur)
             cur = w
@@ -309,6 +309,9 @@ def my(lat):
     return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
 
 
+VISIBLE_MIN = 90     # % vist a partir del qual una xifra surt sense avís (el mateix que xarxes/x_dia.py i scripts/cronica.py)
+
+
 class Dades:
     def __init__(self, dia, xema=None):
         self.dia = dia
@@ -320,7 +323,10 @@ class Dades:
         self.z = self.avui['zones']             # tot de la mateixa data (img): l'únic que es pot comparar entre zones o amb el total
         self.est = nota_est.zones(self.avui)    # zones amb una imatge més nova
         self.ultima = {**self.z, **self.est}    # una zona sola: la seva última imatge, amb la data de dia_zona()
-        self.nota = (nota_est.nota(self.avui) or {}).get('frase', '')       # la frase que acompanya qualsevol total
+        self.nota = (nota_est.nota(self.avui) or {}).get('frase', '')       # hi ha zones amb una imatge més nova que la del total
+        self.avis = ' '.join(x for x in (self.nota, self.tapat(TOT)) if x)  # la frase que acompanya qualsevol total
+        # Les zones només es comparen entre elles si totes són del mateix dia i es van veure prou bé
+        self.comparables = not self.est and not any(self.tapat(z) for z in CURT if z in self.z)
         self.llocs = ultims(J('dades/llocs.json'))
         self.tl = J('dades/timelapse/index.json')
         self.dies_s2 = serie_s2.dins_dies(J('dades/serie.json')['dies'])
@@ -333,6 +339,13 @@ class Dades:
         self.xema = json.load(open(xema, encoding='utf-8')) if xema and os.path.exists(xema) else None
         self._rgb = self._fons = self._buit = self._fons_est = None
         self.nova = (dt.date.fromisoformat(dia) - dt.date.fromisoformat(self.img)).days <= 1
+
+    def tapat(self, zona):
+        """La frase que acompanya la xifra d'una zona (o del total) quan la imatge no la veia prou, com al web; '' si es veia bé."""
+        v = (self.z if zona == TOT else self.ultima).get(zona, {}).get('visible')
+        if v is None or v >= VISIBLE_MIN:
+            return ''
+        return "No es veia el %d\u00a0%% %s: la xifra és una estimació." % (100 - v, 'del terreny' if zona == TOT else 'de la zona')
 
     def dia_zona(self, zona):
         """La data de la imatge de self.ultima[zona]."""
@@ -682,7 +695,7 @@ def record_frase(D):
 
 
 METODE_S2 = ("Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. "
-             "Classifiquem cada píxel amb l'índex de neu NDSI i només fem servir les imatges sense núvols; "
+             "Classifiquem cada píxel amb l'índex de neu NDSI i descartem les imatges massa tapades pels núvols; "
              "per això la data de la imatge no sempre és la d'avui.")
 
 
@@ -706,7 +719,7 @@ def text_neu(D):
     p = pos_frase(D)
     t = [g, "El satèl·lit veu %s km² de neu al Pirineu de Catalunya %s, el %s %% del terreny.%s És el %d %% del que és habitual "
          "en aquesta data (mitjana de les temporades anteriors des del 2017)." % (num(z['km2']), quan, coma(z['pct_nevat']), ' És ' + p + '.' if p else '', hab)]
-    for f in (D.nota, record_frase(D), zones_frase(D)):
+    for f in (D.avis, record_frase(D), zones_frase(D)):
         if f:
             t.append(f)
     t += [METODE_S2, "Mapa zona per zona, cims, estacions i rutes: enllaç a la bio."]
@@ -724,7 +737,7 @@ def text_gruix(D, E):
         "Compte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu "
         "al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: "
         "%s km² a la imatge del %s, %sel %d %% de l'habitual.%s" % (num(z['km2']), dllarga(D.img, False), pos_frase(D) + ' i ' if pos_frase(D) else '', hab,
-                                                                 ' ' + D.nota if D.nota else ''),
+                                                                 ' ' + D.avis if D.avis else ''),
         'Totes les estacions, sobre el mapa: enllaç a la bio.'])
 
 
