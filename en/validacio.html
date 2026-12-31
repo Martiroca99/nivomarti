@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=14a0e4ea"></script>
+  <script src="i18n/en.js?v=3d047bfe"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -607,6 +607,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">How it was done</h2>
   <p>Every cloud-free day, the 20 m Sentinel-2 pixel where the station stands (with the same snow rule as the website) is compared with the depth the station measures: there is snow if the depth is 2 cm or more. Each day compared at one station is a “pair”.</p>
+  <p id="v-fora" hidden></p>
   <p class="nota-grafic"><b>Correction of 22 December 2026.</b> Until 14 November 2021 the source gives snow depth in millimetres, and we read it as centimetres. The figures on this page have been redone, but for the 2016-17 to 2020-21 seasons 4,772 station-days with snow (32 %) are still missing, nearly all deeper than 60 cm: the filter had discarded them as impossible, and the images will have to be checked again.</p>
   <details class="plec"><summary>The reference, the satellite and the metrics</summary>
   <div class="targetes targetes-v revela">
@@ -650,12 +651,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="ind-titular" id="f-alt"></p>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
       <p class="nota-grafic">Accuracy: days when the satellite and the station agree. Detection: of the days with snow at the station, how many the satellite sees.</p>
-      <div id="n-alt-repr" hidden><p class="nota-grafic"><span id="n-alt-r1"></span> <span>The low detection in this band comes mostly from three sensors (Das, Molló and Vielha - Elipòrt), which in 2023-24 and 2024-25 read a few centimetres over bare ground: on those days MODIS saw no snow there either.</span> <span>Without those readings, detection there is above 80 %.</span></p>
+      <div id="n-alt-repr" hidden><p class="nota-grafic"><span id="n-alt-r1"></span> <span>In this band, almost every time the satellite misses the snow there is less than 10 cm of it.</span></p>
       <p class="nota-grafic"><span id="n-alt-r2"></span> <span id="n-alt-r3"></span></p></div><p class="g-fonts" data-fonts="s2 xema"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA)</p></div>
     <div class="grafic"><h3>By month</h3>
       <p class="ind-titular" id="f-mes"></p>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
-      <p class="nota-grafic" id="n-mes">Accuracy by month. From December to February it drops mainly because of Ulldeter and Núria, where the sensor often reads 0 cm while the satellite sees snow: without those two stations, accuracy is almost the same as in November. In May it drops mainly because of the three valley-floor sensors that read snow over bare ground in 2023-24 and 2024-25: without those readings, accuracy is 90 %. In some months MODIS comes out higher, but it counts different days: on the same days, overall, both do almost equally well.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA) · NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC)</p></div>
+      <p class="nota-grafic" id="n-mes">Accuracy by month. From December to February it drops mainly because of Ulldeter and Núria, where the sensor often reads 0 cm while the satellite sees snow: without those two stations, accuracy is almost the same as in November. In some months MODIS comes out higher, but it counts different days: on the same days, overall, both do almost equally well.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA) · NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC)</p></div>
     <div class="grafic"><h3>By snow depth</h3>
       <p class="ind-titular" id="f-gruix"></p>
       <div class="lloc"><canvas id="g-gruix"></canvas></div>
@@ -672,7 +673,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>By season</h3>
       <p class="ind-titular" id="f-temp"></p>
       <div class="lloc"><canvas id="g-temp"></canvas></div>
-      <p class="nota-grafic">Sentinel-2 and MODIS kappa for each season. The sentence above only compares finished seasons. 2023-24 and 2024-25 come out lower than they should: three valley-floor sensors read snow over bare ground.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA) · NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC)</p></div>
+      <p class="nota-grafic">Sentinel-2 and MODIS kappa for each season. The sentence above only compares finished seasons.</p><p class="g-fonts" data-fonts="s2 xema modis"><a href="en/com-funciona.html#dades">Sources</a>: contains modified Copernicus Sentinel data 2017–<span class="cr-any">2026</span> · Catalan Meteorological Service (XEMA) · NASA MODIS (MOD10A1 and MYD10A1, NSIDC DAAC)</p></div>
   </div>
 
   <h3 data-cal>Where the errors come from</h3>
@@ -741,7 +742,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Ulldeter, Núria, Salòria and Espot</b> build up false alarms (at Ulldeter and Núria mostly in mid-winter; at Salòria more in spring): the sensor reads 0 cm while the satellite sees bright snow in the pixel and its neighbours. The wind may be blowing the snow off the sensor, or the sensor may be failing. At Ulldeter and Espot the error is probably in the reference, because MODIS usually sees snow there too. At Espot and Salòria the wind removes part of the snow at the station. At Núria we cannot be sure.</li>
     <li><b>Cadí Nord</b> used to concentrate the omissions caused by shadow: it is inside the forest on a north-facing slope, and from December to January the snow is so deeply shaded that the pixel is very dark. NDSI is very high there (close to 0.9), but the previous rule discarded it. It was the clearest algorithm error found, and since December 2026 it has been almost completely fixed (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</li>
     <li><b>Malniu</b> is now the station with most omissions, almost all with less than 30 cm of snow: in the 20 m pixel the snow mixes with bare terrain and NDSI does not reach the threshold. With deeper snow, the satellite does see it almost always.</li>
-    <li><b>Valley-floor</b> stations (Das, Molló, Vielha) get little snow, often only a few centimetres. Most of the omissions are not snow but a few centimetres that the sensor read over bare ground in 2023-24 and 2024-25 (grass or zero drift).</li>
+    <li><b>Valley-floor</b> stations (Das, Molló, Vielha) get little snow, often only a few centimetres: almost all the omissions are with less than 10 cm. Days when the sensor read snow and there could not be any do not count (<a href="en/validacio.html#sensors">which ones</a>).</li>
     <li>Stations with a representative sensor and surroundings (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) have kappas between 0.78 and 0.90.</li>
   </ul>
   </details>
@@ -786,7 +787,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Stations are not just anywhere.</b> They sit on flat, open sites, most between 2,100 and 2,550 m. There are almost none in forest or on steep slopes, and none above 2,600 m: terrain where detection is harder (forest) or where there is more snow (summits). The results cannot be directly extrapolated to that terrain.</li>
     <li><b>What is validated is mainly the presence of snow.</b> The site's snow-covered area and snow line come from adding up millions of pixels; here we check the basic piece, whether each pixel is correctly classified (the snow line and the melt dates are checked separately, under <a href="en/validacio.html#productes">The other figures on the site</a>). Errors of isolated pixels tend to cancel out in the sums, but a systematic bias does not.</li>
     <li><b>Clear days only.</b> When the satellite sees clouds no comparison is possible. If the cloud mask lets a cloud through as snow, or hides snow as cloud, this is only partly visible (see the clouds section).</li>
-    <li><b>The sensor can be wrong too.</b> Ultrasonic depth has 1-2 cm of noise and sometimes gives wrong readings (tall grass, falling snow, rime). Impossible values and windows with jumps of more than 40 cm are discarded, but not the few centimetres that some sensors read over bare ground. The XEMA data used are the open published data, not all reviewed.</li>
+    <li id="sensors"><b>The sensor can be wrong too.</b> Ultrasonic depth has 1-2 cm of noise and sometimes gives wrong readings (tall grass, falling snow, rime). Impossible values and windows with jumps of more than 40 cm are discarded. The XEMA data used are the open published data, not all reviewed. <span>Another 437 days from 2023-24 and 2024-25 do not count either: the Das, Molló and Vielha - Elipòrt sensors read snow, almost always less than 10 cm, and there could not be any. According to the precipitation and temperature at the stations around them, whatever had fallen would already have melted.</span> <span>They were chosen without looking at what the satellite saw, and doubtful days still count.</span> <span>They are in the <code>sensor_descartat</code> column of the <a href="dades/validacio_parelles.csv" download>pairs</a>, and <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/auditoria/sensors_validacio.py" target="_blank" rel="noopener">the rule</a> is in the code.</span></li>
     <li><b>Few stations.</b> With fewer than 20 stations, a single faulty one can shift the results. That is why they are also shown station by station.</li>
     <li><b>A single adjustment, checked on separate data.</b> The algorithm's general thresholds were chosen before this validation. The two new rules of December 2026 (deep shade and forest) were tuned with the 2016-17 to 2020-21 seasons and are checked against later ones. Almost all the improvement comes from a single station (Cadí Nord), because it is the only one in shade and inside forest: it is a solid result for that kind of place, but proves nothing about other forests.</li>
   </ul>
@@ -818,6 +819,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=229"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=18" defer></script>
-<script src="validacio.js?v=40" defer></script>
+<script src="validacio.js?v=41" defer></script>
 </body>
 </html>

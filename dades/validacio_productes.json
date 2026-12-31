@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-31T00:23Z",
+ "generat": "2026-12-31T00:29Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -792,11 +792,11 @@
  },
  "cota_estacions": {
   "fiable": {
-   "n": 1914,
-   "encert": 86.3,
-   "mal_classificades_mediana_m": 163,
-   "neu_50pct_m": -230,
-   "transicio_25_75_m": 549
+   "n": 1902,
+   "encert": 86.8,
+   "mal_classificades_mediana_m": 154,
+   "neu_50pct_m": -180,
+   "transicio_25_75_m": 461
   },
   "r2_baix": {
    "n": 25,
@@ -804,11 +804,11 @@
    "mal_classificades_mediana_m": 929
   },
   "inici_20": {
-   "n": 403,
-   "encert": 81.6,
-   "mal_classificades_mediana_m": 144,
-   "neu_50pct_m": 135,
-   "transicio_25_75_m": 527
+   "n": 402,
+   "encert": 81.8,
+   "mal_classificades_mediana_m": 137,
+   "neu_50pct_m": 125,
+   "transicio_25_75_m": 461
   },
   "nota": "d = altitud de l'estació − cota de la seva zona. neu_50pct_m: valor de d on la meitat de les estacions tenen neu (negatiu: les estacions tenen neu per sota de la cota del satèl·lit)."
  },
@@ -3081,21 +3081,21 @@
    "chi2": 12.1,
    "p": 0.0005
   },
-  "n_comuns": 3157,
+  "n_comuns": 3109,
   "per_gruix": [
    {
     "de_cm": 2,
     "a_cm": 10,
-    "n": 457,
-    "deteccio_s2": 0.722,
-    "deteccio_modis": 0.637
+    "n": 418,
+    "deteccio_s2": 0.789,
+    "deteccio_modis": 0.696
    },
    {
     "de_cm": 10,
     "a_cm": 30,
-    "n": 500,
-    "deteccio_s2": 0.93,
-    "deteccio_modis": 0.848
+    "n": 491,
+    "deteccio_s2": 0.947,
+    "deteccio_modis": 0.864
    },
    {
     "de_cm": 30,
@@ -3136,21 +3136,21 @@
   }
  },
  "representativitat": {
-  "n": 4845,
+  "n": 4782,
   "estacions": 18,
   "franges": [
    {
     "franja": "1000-1800 m",
     "superficie_pct": 49.2,
-    "parelles_pct": 20.3,
-    "n": 983,
-    "pod": 0.47,
-    "exactitud": 0.893
+    "parelles_pct": 19.2,
+    "n": 920,
+    "pod": 0.762,
+    "exactitud": 0.954
    },
    {
     "franja": "1800-2200 m",
     "superficie_pct": 29.1,
-    "parelles_pct": 17.7,
+    "parelles_pct": 17.9,
     "n": 858,
     "pod": 0.917,
     "exactitud": 0.841
@@ -3158,23 +3158,23 @@
    {
     "franja": "2200-3200 m",
     "superficie_pct": 21.7,
-    "parelles_pct": 62.0,
+    "parelles_pct": 62.8,
     "n": 3004,
     "pod": 0.928,
     "exactitud": 0.873
    }
   ],
-  "pod": 0.899,
-  "pod_ponderada": 0.699,
-  "exactitud": 0.871,
-  "exactitud_ponderada": 0.874,
+  "pod": 0.92,
+  "pod_ponderada": 0.843,
+  "exactitud": 0.883,
+  "exactitud_ponderada": 0.904,
   "ic95_exactitud_estacions": [
-   0.84,
-   0.908
+   0.847,
+   0.925
   ],
   "ic95_kappa_estacions": [
-   0.663,
-   0.806
+   0.675,
+   0.847
   ],
   "nota": "Ponderat = mitjana de les franges pesades per la seva superfície (Copernicus DEM, tota l'àrea). IC per estacions: remostreig amb reemplaçament de les estacions senceres (2000 vegades)."
  },
@@ -3219,12 +3219,12 @@
     }
    },
    "estacions": {
-    "n": 1404,
-    "exactitud_modis": 0.886,
+    "n": 1401,
+    "exactitud_modis": 0.888,
     "kappa_modis": 0.76,
-    "exactitud_s2": 0.888,
+    "exactitud_s2": 0.89,
     "kappa_s2": 0.76,
-    "cap_dels_dos_veu_neu": 41,
+    "cap_dels_dos_veu_neu": 38,
     "pitjor_estacio": "Malniu",
     "pitjor_n": 21
    }
@@ -3252,14 +3252,14 @@
      }
     },
     "estacions": {
-     "n": 200,
-     "exactitud_modis": 0.63,
-     "kappa_modis": 0.28,
-     "exactitud_s2": 0.735,
-     "kappa_s2": 0.45,
-     "cap_dels_dos_veu_neu": 32,
-     "pitjor_estacio": "Molló - Fabert",
-     "pitjor_n": 11
+     "n": 183,
+     "exactitud_modis": 0.689,
+     "kappa_modis": 0.38,
+     "exactitud_s2": 0.803,
+     "kappa_s2": 0.58,
+     "cap_dels_dos_veu_neu": 15,
+     "pitjor_estacio": "Boí",
+     "pitjor_n": 3
     }
    },
    {

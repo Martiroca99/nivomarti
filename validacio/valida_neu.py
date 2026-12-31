@@ -19,13 +19,14 @@ del satèl·lit, mai mesures de terreny.
 Desa:
   dades/validacio/temporada_AAAA.json  -> parelles satèl·lit-estació d'una temporada (AAAA = any d'inici)
   dades/validacio.json                 -> mètriques (el que llegeix la pàgina)
-  dades/validacio_parelles.csv         -> totes les parelles, per reproduir els càlculs
+  dades/validacio_parelles.csv         -> totes les parelles, per reproduir els càlculs (sensor_descartat = 1: no compten a les mètriques)
 
 Ús:
   python validacio/valida_neu.py --temporada 2024    # calcula (o recalcula) una temporada
   python validacio/valida_neu.py --metriques         # només refà les mètriques a partir dels fitxers
 """
 import argparse
+import collections
 import csv
 import datetime as dt
 import glob
@@ -47,6 +48,7 @@ VERSIO = 2                       # puja-la si canvia el càlcul: es recalcularan
 DIR = os.path.join(ARREL, 'dades', 'validacio')
 F_METRIQUES = os.path.join(ARREL, 'dades', 'validacio.json')
 F_CSV = os.path.join(ARREL, 'dades', 'validacio_parelles.csv')
+F_DESCARTATS = os.path.join(DIR, 'sensors_descartats.json')   # dies que el sensor de gruix marcava neu que no hi podia ser
 
 PRIMERA_TEMPORADA = 2016         # 2016-17: primer hivern amb Sentinel-2 i Cloud Score+ complets
 INICI = (11, 1)                  # mateixa temporada que el web: 1 de novembre…
@@ -417,8 +419,13 @@ def fes_metriques():
         est.update(t['estacions'])
     for e in est.values():                       # "Núria (1.971 m)" -> "Núria"
         e['nom'] = re.sub(r'\s*\([\d.,]+ m\)', '', e['nom']).strip()
-    s2 = [dict(zip(t['camps_s2'], f), temporada=t['temporada']) for t in temporades for f in t['s2']]
-    md = [dict(zip(t['camps_modis'], f), temporada=t['temporada']) for t in temporades for f in t['modis']]
+    hiverns = (llegeix(F_DESCARTATS, None) or {}).get('hiverns') or []
+    descartats = {(h['codi'], d) for h in hiverns for d in h['dies']}
+    tots_s2 = [dict(zip(t['camps_s2'], f), temporada=t['temporada']) for t in temporades for f in t['s2']]
+    tots_md = [dict(zip(t['camps_modis'], f), temporada=t['temporada']) for t in temporades for f in t['modis']]
+    # Els dies que la referència falla no compten en cap mètrica (qualitat/auditoria/sensors_validacio.py). Al CSV hi són tots.
+    s2 = [p for p in tots_s2 if (p['codi'], p['data']) not in descartats]
+    md = [p for p in tots_md if (p['codi'], p['data']) not in descartats]
 
     def obs(p, llindar=LLINDAR_CM):
         return p['gruix_cm'] >= llindar
@@ -488,6 +495,8 @@ def fes_metriques():
                           's2': m2, 'modis': mm,
                           'dies_neu': sum(1 for p in s2c if p['codi'] == k and obs(p))})
 
+    fora_s2 = collections.Counter((p['codi'], p['temporada']) for p in tots_s2 if p['clar'] and (p['codi'], p['data']) in descartats)
+    fora_md = collections.Counter((p['codi'], p['temporada']) for p in tots_md if p['ndsi_snow_cover'] <= 100 and (p['codi'], p['data']) in descartats)
     dates = sorted(p['data'] for p in s2)
     resultat = {
         'versio': VERSIO, 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
@@ -516,22 +525,28 @@ def fes_metriques():
         'sensibilitat_gruix': sens_gruix,
         'millora': millora(s2c, obs, est),
         'estacions': estacions,
+        # Hiverns de sensor amb dies que no compten: dies descartats i, d'aquests, parelles sense núvols de cada satèl·lit
+        'sensors_descartats': [{'codi': h['codi'], 'nom': h['nom'], 'temporada': '%d-%02d' % (h['temporada'], (h['temporada'] + 1) % 100),
+                                'dies': len(h['dies']), 's2': fora_s2[h['codi'], h['temporada']],
+                                'modis': fora_md[h['codi'], h['temporada']]} for h in hiverns],
     }
     desa(F_METRIQUES, resultat)
 
     with open(F_CSV, 'w', encoding='utf-8', newline='') as f:
         w = csv.writer(f)
         w.writerow(['sensor', 'codi_estacio', 'estacio', 'altitud_m', 'data', 'gruix_cm', 'neu_terreny',
-                    'satel_lit_clar', 'satel_lit_neu', 'ndsi'])
-        for p in s2:
+                    'satel_lit_clar', 'satel_lit_neu', 'ndsi', 'sensor_descartat'])
+        for p in tots_s2:
             e = est[p['codi']]
             w.writerow(['Sentinel-2', p['codi'], e['nom'], e['alt'], p['data'], p['gruix_cm'], int(obs(p)),
-                        p['clar'], p['neu'] if p['clar'] else '', p['ndsi'] if p['ndsi'] > -9 else ''])
-        for p in md:
+                        p['clar'], p['neu'] if p['clar'] else '', p['ndsi'] if p['ndsi'] > -9 else '',
+                        int((p['codi'], p['data']) in descartats)])
+        for p in tots_md:
             e = est[p['codi']]
             clar = p['ndsi_snow_cover'] <= 100
             w.writerow(['MODIS Terra', p['codi'], e['nom'], e['alt'], p['data'], p['gruix_cm'], int(obs(p)),
-                        int(clar), int(sat_md(p)) if clar else '', p['ndsi_snow_cover'] / 100 if clar else ''])
+                        int(clar), int(sat_md(p)) if clar else '', p['ndsi_snow_cover'] / 100 if clar else '',
+                        int((p['codi'], p['data']) in descartats)])
     g = resultat['s2']['global']
     print('Sentinel-2: n=%s exactitud=%s kappa=%s F1=%s POD=%s FAR=%s' % (
         g['n'], g.get('exactitud'), g.get('kappa'), g.get('f1'), g.get('pod'), g.get('far')))

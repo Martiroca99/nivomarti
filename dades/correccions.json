@@ -3,6 +3,35 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2027-01-01",
+   "tipus": "metode",
+   "titol": {
+    "ca": "Validació: dies en què el sensor de gruix fallava",
+    "es": "Validación: días en que fallaba el sensor de espesor",
+    "en": "Validation: days when the depth sensor was wrong"
+   },
+   "abans": {
+    "ca": "Comptaven tots els dies de tots els sensors. Sentinel-2: 87,1 % d'encert, kappa 0,74 i 89,9 % de detecció.",
+    "es": "Contaban todos los días de todos los sensores. Sentinel-2: 87,1 % de acierto, kappa 0,74 y 89,9 % de detección.",
+    "en": "Every day from every sensor counted. Sentinel-2: 87.1 % accuracy, kappa 0.74 and 89.9 % detection."
+   },
+   "ara": {
+    "ca": "88,3 % d'encert, kappa 0,76 i 92,0 % de detecció.",
+    "es": "88,3 % de acierto, kappa 0,76 y 92,0 % de detección.",
+    "en": "88.3 % accuracy, kappa 0.76 and 92.0 % detection."
+   },
+   "motiu": {
+    "ca": "Els sensors de Das, Molló i Vielha - Elipòrt van marcar neu 437 dies del 2023-24 i el 2024-25 que no n'hi podia haver, segons la precipitació i la temperatura de les estacions del voltant. Eren errors del sensor i comptaven com si fossin del satèl·lit. S'han triat sense mirar què hi veia el satèl·lit.",
+    "es": "Los sensores de Das, Molló y Vielha - Elipòrt marcaron nieve 437 días de 2023-24 y 2024-25 en que no podía haberla, según la precipitación y la temperatura de las estaciones de alrededor. Eran errores del sensor y contaban como si fueran del satélite. Se han elegido sin mirar qué veía el satélite.",
+    "en": "On 437 days in 2023-24 and 2024-25 the Das, Molló and Vielha - Elipòrt sensors read snow when there could not be any, according to the precipitation and temperature at the stations around them. They were sensor errors counted as satellite errors. They were chosen without looking at what the satellite saw."
+   },
+   "abast": {
+    "ca": "La pàgina Validació i les xifres d'encert de Com funciona. No canvia cap mapa ni cap xifra de neu.",
+    "es": "La página Validación y las cifras de acierto de Cómo funciona. No cambia ningún mapa ni ninguna cifra de nieve.",
+    "en": "The Validation page and the accuracy figures in How it works. No map and no snow figure changes."
+   }
+  },
+  {
    "data": "2026-12-30",
    "tipus": "metode",
    "titol": {

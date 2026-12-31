@@ -121,6 +121,7 @@ def files():
     ev_ok = all(k in ev and ev[k].get('n') for k in ('90-100', '70-90', '50-70', '0-50'))
     ev_mig = '%s a %s' % tuple(n(x) for x in sorted([ev['70-90']['mediana'], ev['50-70']['mediana']])) if ev_ok else ''
     glob = 'Inclòs a la validació global (%s %% d\'encert, kappa %s)' % (n(round(100 * s2.get('exactitud', 0), 1)), n(round(s2.get('kappa', 0), 2))) if s2 else 'Inclòs a la validació global'
+    mg = val['modis']['global']
     ndsi = par['ndsi']
     ndsi_just = ('Hall et al. (2002) i Gascoin et al. (2019) fan servir 0,4. Amb les parelles satèl·lit–estació, 0,4 i 0,5 '
                  'donen el mateix resultat (kappa 0,747 i 0,748 a les temporades de prova)'
@@ -177,7 +178,7 @@ def files():
          ('Soroll de cada zona mesurat entre imatges sense nevada ni fusió. Amb les estacions XEMA de la zona (≥ %s m): el %s %% dels intervals marcats com a nevada tenen ≥ %s cm de neu nova (%s %% dels no marcats) i el %s %% dels de fusió perden ≥ %s cm (%s %% dels no marcats)' % (
              n(ep['alt_min']), ep['nevades']['amb_neu_nova_pct'], ep['gruix_cm'], ep['sense_marca']['amb_neu_nova_pct'],
              ep['fusions']['amb_baixada_pct'], ep['gruix_cm'], ep['sense_marca']['amb_baixada_pct'])) if ep else 'Sense validar', 'beta'),
-        ('Clima (MODIS, ERA5-Land, estacions)', 'Neu MODIS', 'NDSI_Snow_Cover ≥ %s' % py('scripts/clima_neu.py', 'NDSI_MODIS'), 'scripts/clima_neu.py', 'Hall et al. (2002). Comparat amb les estacions: 86,8 % d\'encert, kappa 0,74', 'propi'),
+        ('Clima (MODIS, ERA5-Land, estacions)', 'Neu MODIS', 'NDSI_Snow_Cover ≥ %s' % py('scripts/clima_neu.py', 'NDSI_MODIS'), 'scripts/clima_neu.py', 'Hall et al. (2002). Comparat amb les estacions: %s %% d\'encert, kappa %s' % (n(round(100 * mg['exactitud'], 1)), n(round(mg['kappa'], 2))), 'propi'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Neu als hiverns des del 2024-25 (VIIRS)', 'NDSI Snow Cover ≥ %s–%s %%, segons la zona i el mes' % llindars_viirs(), 'scripts/clima_viirs.py',
          'Ajust nostre perquè doni la mateixa superfície que MODIS del 2017-18 al 2021-22. Comparat amb Sentinel-2, millora al novembre i al desembre i queda gairebé igual al gener i al febrer', 'contrast'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Dia MODIS vàlid', '≥ %s %% sense núvols' % n(round(100 * py('scripts/clima_neu.py', 'MIN_CLAR'))), 'scripts/clima_neu.py', 'Comparat amb Sentinel-2 el mateix dia, l\'error quadràtic mitjà és de 6,3 punts els dies que ho compleixen (194) i de 16,4 els que no (30)', 'contrast'),
