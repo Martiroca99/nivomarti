@@ -315,6 +315,9 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     assert(passa() === '[[0,1,false],[1,0,false]]', 'en mode lleuger, mentre et mous només es dibuixa la dreta: ' + JSON.stringify(fets));
     treu(); retall.nomes = false;
     assert(passa() === '[[0,1,false],[1,1,false]]' && !Object.keys(p).includes('render'), 'en tancar la comparació, MapLibre ha de quedar com era');
+    // El que neu3d.js hi té posat (aprimaTerreny, espaiaFonts) ha de tornar a ser-hi: sense, els trossos no arribaven a la mida gran i el mapa es redibuixava sense parar
+    { const seu = [], rt = p.renderToTexture = new Rtt(), pinta = rt.renderLayer, dibuixa = p.render; rt.renderLayer = function (...a) { seu.push('tros'); return pinta.apply(this, a); }; p.render = function (...a) { seu.push('mapa'); return dibuixa.apply(this, a); };
+      const meus = [rt.renderLayer, p.render], fora = posaRetall({ painter: p }, retall); passa(); fora(); assert(rt.renderLayer === meus[0] && p.render === meus[1], 'en tancar la comparació, ha de quedar el que hi havia posat el mapa'); seu.length = 0; passa(); assert(seu.includes('tros') && seu.includes('mapa')); delete p.render; }
     assert(posaRetall({ painter: {} }, retall) === null, 'sense les peces de MapLibre, no hi ha cortina');
   }
   // La neu que es veu no se'n va mai fins que la nova és sencera: amb connexió de mòbil, quedaven uns segons de foto sense neu sota una data real
@@ -395,109 +398,233 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     assert(/setmanal fins al 2026-11-29/.test(cx.fontDia({ d: '2026-11-24', setmana: '2026-11-29' })), 'el rètol ha de dir fins a quin dia arriba el mapa setmanal');
     assert(/^Sentinel-2.*altres regions, mapa setmanal fins al 2026-11-29/.test(cx.fontDia({ d: '2026-12-02' })), 'amb imatge pròpia, el rètol ha de dir què hi ha a les altres regions');
   }
-  // Fluïdesa: mentre et mous, malla més grollera i repintats espaiats; en parar, tot sencer i res pendent
+  // Fluïdesa: mentre et mous, menys píxels, malla més grollera i res que no calgui; en parar, tot sencer
   {
     const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
-    ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`',
+    ['this.meshSize=128', 'this._meshCache[i]', '_stackDifference(e,t,n,r){', 'releaseRTT(e){for(let t in this._tiles)', '`sourceTiles`:`visibleLayers`', 'prepareForRender(e,t,n){let r=t!==this._lastPrepareZoom', 'r.acquireRTT(i,e,this.rttSize)', 'this._rttTiles.push(r)', 'this.needsFollowUpFrame=!1',
+      'renderTileClippingMasks(', 'invalidateTileClippingMasks()', 'colorModeForRenderPass(){', 'this.currentPass===`opaque`', '_updatePlacement(', 'extTextureFilterAnisotropicMax', '_handleTerrainDataEvent(', '_rttSharedFbo', 'markTerrainDepthDirty()', 'maybeDrawDepth(', '_rttObjectRecyclePool=[]',
       'this.projectedCamera=e,this.worldCoordinateHelper=t,this.terrain=n,', 'this.tileManagers[n].update(e,t,this.map.terrain)', 'n.size!==e&&(n.texture.update(', 'getVisibleCoordinates(e){return this.getRenderableIds(e).map('].forEach((x) => {
-      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla, aprimaTerreny, espaiaFonts i posaTros a neu3d.js'); });
+      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla, aprimaTerreny, menysPintura, pintaZona, espaiaFonts i posaTros a neu3d.js'); });
     const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
-    let mou = true, foto = true, ara = 1000, dif = 'sourceTiles', pinta = () => {}; const soltes = [], peces = {}, llenc = { width: 1000, height: 600 };
-    for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
-    const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes'), update: () => true }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
-    const mapa = { terrain: T, painter: { renderToTexture: rt, render: () => pinta() }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, _resizeInternal() {}, getCanvas: () => llenc, getPixelRatio: () => 1 };
-    const f = vm.createContext({ mapa, MOBIL: false, RELLEU_GRAN: true, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => foto });
-    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto, ritme, posaRitme, espaiaFonts, ajornades, zoomPeca, senseGrafica, fluid, malla, quiet, mallaPerTros, costatPx, resolucioDe };', f);
-    const id = { isChildOf: () => false };
-    assert.deepStrictEqual(Array.from(f.x.NIVELLS_MOU.slice(-3), (n) => [n.quadre, n.max, n.pr, n.tros || 1024]), [[10, 64, 0.75, 1024], [16, 32, 0.75, 512], [16, 24, 0.6, 512]]);
+    const NOMS = 'posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto, ritme, posaRitme, espaiaFonts, ajornades, zoomPeca, senseGrafica, fluid, malla, quiet, mallaPerTros, costatPx, resolucioDe, resolucio, estira, posaResolucio, cobert, guanyPeca, guany, rebost, pintura, estrena, aprimaTerreny, escoltaPeces, tapades, zonaDe, oblidaTextures, ajustaHD, buidaRebost, PRIMER_NIVELL';
+    // Un mapa de mentida, amb el just: trossos de terreny, fonts, capes i el pintor. e: el que hi ha i el que ha anat passant
+    const munta = (mes = {}, desat = null) => {
+      const e = { mou: true, ara: 1000, foto: true, pintats: [], solts: [], fets: {}, avisos: 0, gl: [], quines: [] }, llenc = { width: 1000, height: 600, style: {}, offsetWidth: 1000, offsetHeight: 600 };
+      const peca = (z, x, y) => ({ key: z + '/' + x + '/' + y, canonical: { z, x, y } });
+      const tros = (z, x, y) => ({ tileID: peca(z, x, y), rttObjects: [], releaseRTT(P) { this.rttObjects.forEach((o) => P.releaseRTT(o)); this.rttObjects.length = 0; }, acquireRTT(P, i, mida) { e.pintats.push([this.tileID.key, mida]); return (this.rttObjects[i] = P.acquireRTT(mida)); }, getRTT(i) { return this.rttObjects[i]; } });
+      const capes = [['fons', 'background'], ['orto-lluny', 'raster'], ['orto-prop', 'raster'], ['orto', 'raster'], ['neu', 'raster'], ['ruta', 'line'], ['cims', 'symbol']].map(([id, type]) => ({ id, type, source: type === 'background' ? undefined : id, visibility: 'visible', isHidden: () => false, serialize: () => ({ id, type }), paint: { get: () => 1 } }));
+      const gestor = (id, type) => ({ _source: { type }, _updated: true, _sourceLoaded: true, used: true, estats: {}, ids: [], update() { e.fets[id] = (e.fets[id] || 0) + 1; }, getRenderableIds() { e.fets['tria-' + id] = (e.fets['tria-' + id] || 0) + 1; return this.ids; }, getTile(q) { return { state: this.estats[q.key] || 'loaded' }; }, _inViewTiles: { getAllTiles: () => [] } });
+      const rt = { rttSize: 1024, _stacks: [['fons', 'orto-lluny', 'orto-prop', 'orto', 'neu']], _coordsAscending: {}, _renderableTiles: [], _stackDifference: () => e.dif || 'none', prepareForRender() { e.fets.prepara = (e.fets.prepara || 0) + 1; this._renderableTiles = Object.values(tm._tiles); }, renderLayer() { Object.values(tm._tiles).forEach((t) => { if (!t.rttObjects.length) { t.acquireRTT(P, 0, this.rttSize).fingerprint = { _tileKeys: 'orto-lluny:b', _revisions: {}, _layerIds: 'a', _zoom: 1 }; } }); return true; } };
+      const tm = { _tiles: {}, _renderableTilesKeys: [], canvia: false, releaseRTT() {}, releaseAllRTT() { e.solts.push('totes'); Object.values(this._tiles).forEach((t) => t.releaseRTT(P)); }, destruct() {}, update() { if (e.surt) { e.surt(); e.surt = null; } return this.canvia; }, getTerrainCoords(id) { e.fets.cau = (e.fets.cau || 0) + 1; return { [id.key]: id }; }, getRenderableTiles() { return this._renderableTilesKeys.map((k) => this._tiles[k]); } };
+      const P = { _rttObjectRecyclePool: [], renderToTexture: rt, terrainFacilitator: { depthDirty: false }, context: { gl: new Proxy({}, { get: (o, k) => (/^[A-Z_0-9]+$/.test(String(k)) ? k : (...q) => { e.gl.push([k, ...q]); if (k === 'readPixels' && !mes.maldestre) { q[6].fill(255, 16); } return {}; }) }), bindFramebuffer: { set() {} }, viewport: { set() {} }, clear() {}, setDefault() {} }, render() { e.pinta && e.pinta(); }, maybeDrawDepth() { e.fets.fons = (e.fets.fons || 0) + 1; e.midaFons = this.width; }, renderLayer(p, g, l, q) { e.quines.push(l.id + ':' + q.length); if (e.capa) { e.capa(l, q); } }, bindRTT() {}, destroyRTTResources() {}, markTerrainDepthDirty() { this.terrainFacilitator.depthDirty = true; },
+        acquireRTT(size) { return { size, texture: { generateMipmap() { e.fets.mips = (e.fets.mips || 0) + 1; }, destroy() { e.solts.push('memoria'); } } }; }, releaseRTT(o) { e.solts.push(o.size); } };
+      const mapa = { terrain: { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, painter: P, style: { _order: capes.map((l) => l.id), _layers: Object.fromEntries(capes.map((l) => [l.id, l])), tileManagers: Object.fromEntries([['dem', gestor('dem', 'raster-dem')], ...capes.filter((l) => l.source).map((l) => [l.id, gestor(l.id, l.type === 'raster' ? l.type : 'geojson')])]), _updatePlacement: () => { e.fets.noms = (e.fets.noms || 0) + 1; return false; }, triggerSymbolPlacement() {} },
+        _handleTerrainDataEvent() { e.avisos++; }, isMoving: () => e.mou, triggerRepaint() {}, redraw() {}, on() {}, once(ev, fn) { e.despres = fn; }, getCanvas: () => llenc, getPixelRatio: () => 1, getZoom: () => 13, getPitch: () => 0, getBearing: () => 0, getCenter: () => 0, getContainer: () => ({ clientHeight: 700 }), getVerticalFieldOfView: () => 36.87 };
+      const f = vm.createContext({ mapa, MOBIL: false, RELLEU_GRAN: true, IDS_FOTO: ['foto-fina'], ml: { MercatorCoordinate: { fromLngLat: () => ({ x: 0.5, y: 0.5 }) } }, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: (k) => (desat ? desat[k] || null : null) }, requestAnimationFrame() {}, performance: { now: () => e.ara }, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true, fotoASota: () => e.foto, ...mes });
+      vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { ' + NOMS + ', compara: (si) => { comparant = si; } };', f);
+      return { e, f, x: f.x, mapa, P, rt, tm, tros, peca, llenc, g: mapa.style.tileManagers };
+    };
+    // Els nivells. El mòbil no comença mai un gest a tota la resolució: hi anava a batzegades (Android d'en Martí, 31-12-2026)
+    { const pc = munta().x, mb = munta({ MOBIL: true, window: { devicePixelRatio: 2.75 } }).x, l = (x) => Array.from(x.NIVELLS_MOU, (n) => [n.quadre, n.max, n.pr, n.tros || 1024, n.filtre]);
+      assert.deepStrictEqual(l(pc).slice(-3), [[10, 64, 0.75, 1024, 4], [16, 32, 0.75, 512, 2], [16, 24, 0.6, 512, 1]]); assert.deepStrictEqual([l(pc)[0], l(pc)[2]], [[4, 240, 1.25, 1024, 16], [8, 128, 1.25, 1024, 16]]);
+      assert.deepStrictEqual(l(mb).slice(0, 5), [[4, 240, 2.75, 1024, 16], [4, 240, 2.75, 1024, 16], [8, 128, 2.2, 1024, 8], [8, 128, 1.75, 1024, 4], [10, 64, 1.49, 1024, 2]]); assert.deepStrictEqual([mb.fluid.nivell, pc.fluid.nivell], [3, 2]);
+      assert(l(mb).every((n, i, t) => !i || n[2] <= t[i - 1][2]) && l(pc).every((n, i, t) => !i || n[2] <= t[i - 1][2]), 'cada nivell, com a molt els mateixos píxels que l\'anterior'); assert.strictEqual(munta({}, { 'n3-nivell5': '4' }).x.fluid.nivell, 4, 'es comença al nivell de l\'última visita'); }
     // Versió lleugera: textures petites en moure's, i en parar es tornen a pintar totes senceres
-    { const N = f.x.NIVELLS_MOU.length - 1; peces.q.rttObjects = [{ size: 512 }]; f.x.posaNivell(N); assert.strictEqual(rt.rttSize, 512); assert.strictEqual(f.x.malla.max, 24);
+    { const { x, tm, tros, rt, llenc, P } = munta(), N = x.NIVELLS_MOU.length - 1, q = tm._tiles.q = tros(13, 4096, 4096); q.rttObjects = [{ size: 512 }]; x.posaNivell(N); assert.strictEqual(rt.rttSize, 512); assert.deepStrictEqual([x.malla.max, x.pintura.filtre], [24, 1]);
       // Dibuixant-ho el processador, a pantalla gran la resolució mentre et mous encara baixa una mica més
-      assert.deepStrictEqual([[1000, 600], [1536, 690], [1920, 970]].map(([w, h]) => { llenc.width = w; llenc.height = h; return +f.x.resolucioDe(f.x.NIVELLS_MOU[N]).toFixed(2); }), [0.6, 0.5, 0.45]); assert.strictEqual(f.x.resolucioDe(f.x.NIVELLS_MOU[1]), 1.25);
-      f.x.posaNivell(0); assert.strictEqual(rt.rttSize, 1024); assert.deepStrictEqual([...f.x.repinta.cua], ['q']); assert.deepStrictEqual([f.x.malla.quadre, f.x.malla.max], [4, 240]); f.x.repinta.cua.clear(); peces.q.rttObjects = [];
-      // En moure's, cada font calcula les peces per torns; el relleu, sempre, i en parar, totes
-      const fets = {}, font = (k) => ({ _updated: true, _sourceLoaded: true, update() { fets[k] = (fets[k] || 0) + 1; } });
-      let fons = 0; const P = mapa.painter; P.terrainFacilitator = { depthDirty: false }; P.maybeDrawDepth = () => { fons++; };
-      mapa.style = { tileManagers: { dem: font('dem'), neu: font('neu'), orto: font('orto'), llocs: font('llocs') } }; f.x.espaiaFonts(); f.x.espaiaFonts();
-      // La fondària del terreny, a cada fotograma; si va just i es mou, un sí i un no; i sempre que el terreny ha canviat
-      { const deu = (nivell, brut) => { fons = 0; f.x.posaNivell(nivell); f.x.fluid.nivell = nivell; P.terrainFacilitator.depthDirty = brut; for (let i = 0; i < 10; i++) { f.x.ritme.quadre++; P.maybeDrawDepth(); } return fons; }, abans = f.x.fluid.nivell;
-        assert.deepStrictEqual([deu(2, false), deu(3, false), deu(3, true), deu(0, false)], [10, 5, 10, 10]); mou = false; assert.strictEqual(deu(3, false), 10); mou = true; f.x.fluid.nivell = abans; }
-      const quadres = (n) => { for (const k in fets) { delete fets[k]; } for (let i = 0; i < n; i++) { Object.values(mapa.style.tileManagers).forEach((g) => g.update(1, 2, 3)); f.x.ritme.quadre++; f.x.ajornades.length = 0; } return [fets.dem, fets.neu, fets.orto, fets.llocs]; };
-      f.x.posaNivell(1); f.x.posaRitme(12); assert.deepStrictEqual(quadres(12), [12, 4, 4, 2]); assert.strictEqual(f.x.ritme.pausa, 150); f.x.posaRitme(60); assert.strictEqual(f.x.ritme.pausa, 480);
-      assert.strictEqual(mapa.style.tileManagers.neu.projectedCamera, 1); mou = false; assert.deepStrictEqual(quadres(12), [12, 12, 12, 12]); mou = true; f.x.posaRitme(12);
-      // Si entra a la vista un tros de terreny sense pintar, les fonts de prop es posen al dia en el mateix fotograma; si ja té pintura, no cal
-      { const g = mapa.style.tileManagers, un = () => { quadres(0); Object.values(g).forEach((x) => x.update(1, 2, 3)); tm.update(); f.x.ritme.quadre++; return ['dem', 'neu', 'orto', 'llocs'].map((k) => fets[k] || 0); };
-        tm._renderableTilesKeys = ['q']; peces.q.rttObjects = []; { const l = Array.from({ length: 6 }, un); assert.deepStrictEqual([0, 1, 2, 3].map((k) => l.reduce((n, x) => n + x[k], 0)), [6, 6, 6, 1]); } assert.strictEqual(f.x.ajornades.length, 0);
-        peces.q.rttObjects = [{ size: 1024 }]; const l = Array.from({ length: 6 }, un); assert.deepStrictEqual([0, 1, 2, 3].map((k) => l.reduce((n, x) => n + x[k], 0)), [6, 2, 2, 1]); peces.q.rttObjects = []; }
-      // En dibuixar, les peces que es veuen de cada font es trien un cop (dos si té rètols, que van en un altre ordre); fora del dibuix, sempre de nou
-      { let n = 0; const vist = [], G = (type) => ({ ...font('x'), _source: { type }, getRenderableIds(r) { n++; return [type + !!r]; } }), a = G('raster'), g = G('geojson'), torna = () => { [a, g].forEach((x) => [false, true, undefined].forEach((r) => vist.push(x.getRenderableIds(r)[0]))); };
-        mapa.style.tileManagers = { a, g }; f.x.espaiaFonts(); f.x.espaiaFonts(); torna(); assert.strictEqual(n, 6); n = 0; vist.length = 0; pinta = torna; mapa.painter.render(); assert.strictEqual(n, 3); mapa.painter.render(); assert.strictEqual(n, 6);
-        assert.deepStrictEqual(vist.slice(0, 6), ['rasterfalse', 'rasterfalse', 'rasterfalse', 'geojsonfalse', 'geojsontrue', 'geojsonfalse']); }
-      // El zoom de cada peça és el mateix que calcula MapLibre, amb la seva fórmula copiada aquí tal com és
-      { assert(/\(9\.314,3\)/.test(lib) && lib.includes('Math.max(.5,Math.cos('), 'MapLibre ha canviat com tria el zoom de les peces: mira zoomPeca a neu3d.js');
-        const rad = (x) => x * Math.PI / 180, lg = Math.log2, int = (p, a, b) => { let v = 0; for (let i = 0; i < 10; i++) { v += (b - a) / 10 * Math.pow(Math.cos(a + (i + 0.5) / 10 * (b - a)), p); } return v; };
-        const seva = (n, r, i, a, o) => { const p = 2 * ((9.314 - 1) / lg(Math.cos(rad(89.25 - o)) / Math.cos(rad(89.25))) - 1), c = Math.acos(i / a), l = 2 * int(p - 1, 0, rad(o / 2)), u = Math.min(rad(89.25), c + rad(o / 2)), d = Math.min(u, c - rad(o / 2)), q = int(p - 1, d, u);
-          return n + lg(a / Math.hypot(r, i) / Math.max(0.5, Math.cos(rad(o / 2)))) + p * lg(Math.cos(Math.atan(r / i))) / 2 - lg(Math.max(1, q / l / 3)) / 2; };
-        let pitjor = 0; for (const inc of [0, 35, 60, 75, 85]) { for (const fov of [20, 36.87, 60]) { for (const d of [0, 0.3, 1, 4, 30]) { const centre = 0.0013, alt = centre * Math.cos(rad(inc)); pitjor = Math.max(pitjor, Math.abs(f.x.zoomPeca(14.3, d * centre, alt, centre, fov) - seva(14.3, d * centre, alt, centre, fov))); } } }
-        assert(pitjor < 1e-9, 'zoomPeca no dona el mateix que MapLibre: ' + pitjor); }
-      // MapLibre demana dos cops per fotograma el mateix càlcul del relleu: només es fa un, i si canvia res es torna a fer
-      { const g = font('dem2'); let n = 0; g.update = () => { n++; }; g.usedForTerrain = true; mapa.style.tileManagers = { dem: g }; f.x.espaiaFonts();
-        const cam = {}, ter = {}; g.update(cam, 1, ter); g.update(cam, 1, ter); assert.strictEqual(n, 1); g.update(cam, 1, {}); assert.strictEqual(n, 2); f.x.ritme.quadre++; g.update(cam, 1, ter); assert.strictEqual(n, 3); }
-      // Un ordinador sense targeta gràfica comença amb la versió lleugera; els altres, no
+      assert.deepStrictEqual([[1000, 600], [1536, 690], [1920, 970]].map(([w, h]) => { llenc.width = w; llenc.height = h; return +x.resolucioDe(x.NIVELLS_MOU[N]).toFixed(2); }), [0.6, 0.5, 0.45]); assert.strictEqual(x.resolucioDe(x.NIVELLS_MOU[1]), 1.25);
+      P.terrainFacilitator.depthDirty = false; x.posaNivell(0); assert.strictEqual(rt.rttSize, 1024); assert.strictEqual(String([...x.repinta.cua]), 'q,1'); assert.deepStrictEqual([x.malla.quadre, x.malla.max, x.pintura.filtre], [4, 240, 16]); assert(P.terrainFacilitator.depthDirty, 'quiet, la fondària per als rètols es torna a fer amb la malla fina');
       const gl = (nom) => ({ getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }), getParameter: () => nom });
-      ['ANGLE (Intel, Intel(R) UHD Graphics (0x9BC4) Direct3D11)', 'ANGLE (NVIDIA, NVIDIA T1000)', 'Apple GPU', 'Adreno (TM) 619', 'Mali-G57'].forEach((n) => { f.x.senseGrafica(gl(n)); assert.strictEqual(f.x.fluid.nivell, 2, n); });
-      f.x.senseGrafica(gl('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))')); assert.strictEqual(f.x.fluid.nivell, N);
-      assert.strictEqual(f.x.quiet().max, 128, 'sense targeta gràfica, la malla fina tampoc amb el mapa quiet: cada repintat trigaria segons'); f.x.fluid.nivell = 1; assert.strictEqual(f.x.quiet().max, 240); f.x.posaRitme(12); }
-    f.x.posaNivell(1);
-    assert.strictEqual(rt._stackDifference(), 'sourceTiles'); f.x.buidaRepinta(); assert.strictEqual(rt._stackDifference(), 'none');   // un, i pausa
-    dif = 'visibleLayers'; assert.strictEqual(rt._stackDifference(), 'visibleLayers'); dif = 'sourceTiles';                           // canviar de capa no espera mai
-    tm.releaseRTT(id); f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []);
-    ara += 1000; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['p']);
-    // Per lent que vagi, un tros pintat sense la neu passa davant i no s'espera més de 150 ms: semblaria un vessant pelat
-    { f.x.posaRitme(150); const ple = { fingerprint: { _tileKeys: 'neu:a;orto-lluny:b' } }, pelat = { fingerprint: { _tileKeys: 'orto-lluny:b' } }; mapa.style = { tileManagers: { neu: { used: true } } };
-      peces.p.rttObjects = [ple]; peces.q.rttObjects = [pelat]; soltes.length = 0; f.x.repinta.cua.clear(); f.x.repinta.cua.add('p').add('q'); f.x.repinta.ultim = ara; f.x.repinta.seguent = ara + 1200;
-      ara += 100; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, []); ara += 60; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q']); ara += 160; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q']);
-      ara += 1200; f.x.buidaRepinta(); assert.deepStrictEqual(soltes, ['q', 'p']); assert(lib.includes('.used=!0'), 'MapLibre ha canviat per dins: mira senseNeu a neu3d.js');
-      f.x.posaRitme(12); mapa.style = null; peces.p.rttObjects = []; peces.q.rttObjects = []; soltes.length = 0; soltes.push('p'); ara += 1000; }
-    tm.releaseRTT(id); mou = false; f.x.posaNivell(0); f.x.buidaRepinta();
-    assert.deepStrictEqual(soltes, ['p', 'p']); assert.strictEqual(f.x.repinta.cua.size, 0);
-    assert.strictEqual(rt._stackDifference(), 'sourceTiles');
-    tm.releaseRTT(id); assert.strictEqual(soltes.at(-1), 'totes');
+      ['ANGLE (Intel, Intel(R) UHD Graphics (0x9BC4) Direct3D11)', 'ANGLE (NVIDIA, NVIDIA T1000)', 'Apple GPU', 'Adreno (TM) 619', 'Mali-G57'].forEach((n) => { x.senseGrafica(gl(n)); assert.strictEqual(x.fluid.nivell, 2, n); });
+      x.senseGrafica(gl('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))')); assert.strictEqual(x.fluid.nivell, N);
+      assert.strictEqual(x.quiet().max, 128, 'sense targeta gràfica, la malla fina tampoc amb el mapa quiet: cada repintat trigaria segons'); x.fluid.nivell = 1; assert.strictEqual(x.quiet().max, 240); }
+    // Quin nivell acaba triant en moure's, amb mòbils i ordinadors de mentida. Cada fotograma costa processador i targeta gràfica (segons els píxels i el
+    // filtre del nivell), amb soroll i alguna estrebada, i surt al ritme de la pantalla. Abans, amb fins a la meitat de fotogrames tard, encara en pujava
+    { const codi = s.slice(a, s.indexOf('function posaRitme(')) + s.slice(s.indexOf('function posaRitme('), s.indexOf('\n', s.indexOf('function posaRitme('))) + '\nfunction posaNivell(n) { fluid.lleuger = n > 0; }\n' + s.slice(b, s.indexOf('\n}\n', s.indexOf('function vigilaFluidesa()')) + 3);
+      const juga = ({ hz = 60, cpu = 6, gpu = 10, mobil = true, topall = 0, estrebades = 0.035, desat = null }) => {
+        const dpr = mobil ? 2.75 : 1, R = 1000 / hz, on = {}, res = () => {}, e = { ara: 0, mou: false, desats: [] }; let llavor = 12345, tempo = [], fets = 0, tard = 0, temps = 0; const quins = {};
+        const atzar = () => { llavor = (llavor * 16807) % 2147483647; return llavor / 2147483647; }, soroll = () => Math.exp(0.18 * Math.sqrt(-2 * Math.log(atzar())) * Math.cos(2 * Math.PI * atzar()));
+        const mapa = { on: (n, f) => { (on[n] = on[n] || []).push(f); }, once() {}, isMoving: () => e.mou, triggerRepaint() {}, getCanvas: () => ({ width: 1080, height: 1880 }), getPixelRatio: () => dpr }, dispara = (n) => on[n].forEach((f) => f({ originalEvent: {} }));
+        const c = vm.createContext({ mapa, MOBIL: mobil, RELLEU_GRAN: true, window: { devicePixelRatio: dpr }, localStorage: { getItem: () => desat, setItem: (k, v) => e.desats.push(+v) }, navigator: { deviceMemory: 8 }, performance: { now: () => e.ara }, document: { addEventListener() {}, timeline: { get currentTime() { return e.ara - cpu; } } }, E: {}, ajornades: [], clearTimeout() { tempo = []; }, setTimeout: (f) => tempo.push(f), aprimaTerreny: res, aturaDetall: res, espaiaFonts: res, buidaRepinta: res, demanaDetall: res });
+        const x = vm.runInContext(codi + '\nvigilaFluidesa(); ({ fluid, NIVELLS_MOU, PRIMER_NIVELL })', c);
+        for (let g = 0; g < 40; g++) {   // 40 gestos de segon i mig; compta la segona meitat
+          e.mou = true; dispara('movestart'); for (const fi = e.ara + 1500; e.ara < fi;) {
+            const n = x.NIVELLS_MOU[x.fluid.nivell], grafica = gpu * (0.12 + 0.88 * (n.pr / dpr) ** 2 * { 16: 1, 8: 0.8, 4: 0.6, 2: 0.45, 1: 0.35 }[n.filtre]), feina = Math.max(cpu * soroll(), grafica * soroll()) + (atzar() < estrebades ? 15 + 30 * atzar() : 0);
+            const dt = Math.max(1, topall / R, Math.ceil(feina / R - 0.05)) * R; e.ara += dt; dispara('render'); if (g >= 20) { fets++; temps += dt; tard += dt > R * 1.5; quins[x.fluid.nivell] = (quins[x.fluid.nivell] || 0) + dt; }
+          }
+          e.mou = false; dispara('moveend'); e.ara += 900; tempo.splice(0).forEach((f) => f());
+        }
+        const part = (q) => Object.entries(quins).reduce((t, [k, v]) => t + (q(+k) ? v / temps : 0), 0); return { fps: 1000 * fets / temps, tard: tard / fets, part, desats: e.desats, primer: x.PRIMER_NIVELL, ultim: x.NIVELLS_MOU.length - 1, text: JSON.stringify([Math.round(1000 * fets / temps), +(tard / fets).toFixed(2), Object.entries(quins).map(([k, v]) => k + ':' + Math.round(100 * v / temps))]) };
+      };
+      const mira = (nom, o, be) => { const r = juga(o); assert(be(r), nom + ': imatges per segon, part que fan tard i % del temps a cada nivell ' + r.text); };
+      mira('un mòbil que hi arriba de sobres es mou amb tota la nitidesa', { gpu: 10 }, (r) => r.part((k) => k === 1) > 0.9);
+      mira('si amb tota la nitidesa va a batzegades, no s\'hi queda', { gpu: 14 }, (r) => r.part((k) => k === 1) < 0.15 && r.tard < 0.08);
+      mira('pantalla de 120 Hz: se\'n segueix el ritme', { hz: 120, gpu: 10 }, (r) => r.fps > 95 && r.part((k) => k <= 3) > 0.95);
+      mira('si el fre és el processador, el mapa no ha de quedar més borrós', { hz: 90, cpu: 12 }, (r) => r.part((k) => k <= r.primer) > 0.85);
+      mira('amb el navegador a 30 per segon per estalviar bateria, tampoc', { topall: 1000 / 30 }, (r) => r.part((k) => k <= r.primer) > 0.9);
+      mira('ni amb una estrebada de cada quatre fotogrames', { estrebades: 0.25 }, (r) => r.part((k) => k <= r.primer) > 0.6);
+      mira('una targeta que no hi arriba baixa, però només fins on cal', { gpu: 50 }, (r) => r.fps > 53 && r.part((k) => k > r.primer && k <= r.primer + 2) > 0.9);
+      mira('una de molt fluixa es queda a l\'últim nivell', { cpu: 10, gpu: 150 }, (r) => r.part((k) => k === r.ultim) > 0.95);
+      mira('ordinador frenat pel processador', { mobil: false, cpu: 24, gpu: 6 }, (r) => r.part((k) => k <= r.primer) > 0.9);
+      mira('ordinador amb la targeta justa', { mobil: false, cpu: 5, gpu: 45 }, (r) => r.fps > 53 && r.tard < 0.1);
+      // La visita següent: no s'hi arrossega un nivell borrós que no servia de res, i l'ordinador sense targeta gràfica no torna a provar els que el clavaven
+      mira('el que es desa', { topall: 1000 / 30 }, (r) => r.desats.every((v) => v <= r.primer)); mira('el que es desa si serveix', { gpu: 50 }, (r) => r.desats.includes(4));
+      mira('un nivell baix d\'un altre dia, si ara no serveix', { desat: '6', estrebades: 0.25 }, (r) => r.part((k) => k <= r.primer) > 0.6); mira('sense targeta gràfica', { mobil: false, desat: '6', cpu: 10, gpu: 260 }, (r) => r.part((k) => k === r.ultim) === 1); }
+    // El llenç no canvia de mida en moure's: se'n fa servir una part, i la pàgina l'estira. Quiet, sencer
+    { const { x, P, llenc } = munta(); x.resolucio.sencer = 1; x.resolucio.actual = 0.5; x.estira(); assert.deepStrictEqual([llenc.width, llenc.height, P.width, P.height], [1000, 600, 500, 300]); assert(/^scale\(2\.00\d+,2\.00\d+\)$/.test(llenc.style.transform), llenc.style.transform);
+      x.resolucio.actual = 1; x.estira(); assert.deepStrictEqual([P.width, P.height, llenc.style.transform], [1000, 600, '']); }
+    // Quines peces toquen de cada font: en moure's, cada 110 ms les de prop i cada 240 les altres, com a molt dues fonts per fotograma; el relleu, sempre. Quiet, totes
+    { const { e, x, g, tm, tros, P, mapa } = munta(); x.espaiaFonts(); x.espaiaFonts(); x.posaNivell(1);
+      const quadre = (ms = 16) => { e.ara += ms; Object.values(g).forEach((m) => m.update(1, 2, 3)); tm.update(); x.ritme.quadre++; P.render(); }, compta = (n) => { ['dem', 'neu', 'orto', 'orto-lluny', 'cims'].forEach((k) => { e.fets[k] = 0; }); let pic = 0; for (let i = 0; i < n; i++) { const abans = Object.keys(g).reduce((s, k) => s + (k === 'dem' ? 0 : e.fets[k] || 0), 0); quadre(); pic = Math.max(pic, Object.keys(g).reduce((s, k) => s + (k === 'dem' ? 0 : e.fets[k] || 0), 0) - abans); } return [e.fets, pic]; };
+      e.ara += 5000; quadre(); const [r, pic] = compta(120); assert.strictEqual(r.dem, 120); assert(r.neu >= 12 && r.neu <= 18 && r.orto >= 12 && r.orto <= 18, 'les de prop: ' + r.neu + ' i ' + r.orto); assert(r['orto-lluny'] >= 5 && r['orto-lluny'] <= 9 && r.cims <= 9, 'les altres: ' + r['orto-lluny']); assert(pic <= 3, 'massa fonts en un fotograma: ' + pic);
+      assert.strictEqual(g.neu.projectedCamera, 1); e.mou = false; const [q] = compta(10); assert.deepStrictEqual([q.dem, q.neu, q.orto, q.cims], [10, 10, 10, 10]); e.mou = true;
+      // Si entra a la vista un tros de terreny sense pintar, les de prop es posen al dia en el mateix fotograma
+      quadre(1); e.fets.neu = 0; quadre(1); assert.strictEqual(e.fets.neu, 0); tm._tiles.n = tros(13, 1, 1); tm._renderableTilesKeys = ['n']; tm.canvia = true; quadre(1); assert.strictEqual(e.fets.neu, 1); tm.canvia = false; assert.strictEqual(x.ajornades.length, 0);
+      // Si el tros ja és pintat (torna del rebost), no cal: ja surt amb els seus colors, i les fonts segueixen el seu ritme
+      quadre(200); e.fets.neu = 0; tm._tiles.w = tros(13, 2, 2); tm._tiles.w.rttObjects = [{ size: 1024 }]; tm._renderableTilesKeys = ['w']; tm.canvia = true; quadre(1); assert.strictEqual(e.fets.neu, 0, 'un tros ja pintat no fa buscar peces'); tm.canvia = false; assert.strictEqual(x.ajornades.length, 0);
+      // La fondària del terreny, a cada fotograma; si va just i es mou, un sí i un no; i sempre que el terreny ha canviat. Sempre de la mida del llenç
+      { const deu = (nivell, brut) => { e.fets.fons = 0; x.posaNivell(nivell); x.fluid.nivell = nivell; P.terrainFacilitator.depthDirty = brut; for (let i = 0; i < 10; i++) { x.ritme.quadre++; P.maybeDrawDepth(); } return e.fets.fons; };
+        P.width = 500; P.height = 300; assert.deepStrictEqual([deu(2, false), deu(3, false), deu(3, true)], [10, 5, 10]); assert.deepStrictEqual([e.midaFons, P.width, x.malla.fons], [1000, 500, 1]); e.mou = false; assert.strictEqual(deu(3, false), 10); e.mou = true; }
+      // Quins noms hi caben: un fotograma sí i un no, i sempre que n'hi pot haver de nous
+      x.posaNivell(2); const noms = (nous) => { e.fets.noms = 0; for (let i = 0; i < 10; i++) { x.ritme.quadre++; x.ritme.noms = nous; mapa.style._updatePlacement(); } return e.fets.noms; }; assert.deepStrictEqual([noms(false), noms(true)], [5, 10]); e.mou = false; assert.strictEqual(noms(false), 10); e.mou = true; }
+    // En dibuixar, les peces que es veuen de cada font es trien un cop, i les de foto, neu i relleu no es tornen a triar fins que n'arriba alguna o se'n busquen de noves
+    { const { e, x, g, P, mapa } = munta(); x.espaiaFonts(); x.aprimaTerreny(); x.posaNivell(1); e.pinta = () => { ['neu', 'cims'].forEach((k) => [false, true, undefined].forEach((r) => g[k].getRenderableIds(r))); }; const n = () => { const r = [e.fets['tria-neu'] || 0, e.fets['tria-cims'] || 0]; e.fets['tria-neu'] = e.fets['tria-cims'] = 0; return r; };
+      P.render(); assert.deepStrictEqual(n(), [1, 2]); P.render(); P.render(); assert.deepStrictEqual(n(), [0, 4]); mapa._handleTerrainDataEvent({ dataType: 'source', sourceId: 'neu', tile: { tileID: { key: 'k' } } }, 'dem'); P.render(); assert.deepStrictEqual(n(), [1, 2]);
+      x.pintura.brut = false; g.neu.ids = ['13/1/1']; e.ara += 1000; g.neu.update(1, 2, 3); P.render(); assert(x.pintura.brut, 'si canvien les peces que es veuen, s\'ha de tornar a mirar què cau a cada tros'); assert.strictEqual(e.fets['tria-neu'], 1); }
+    // El zoom de cada peça és el mateix que calcula MapLibre, amb la seva fórmula copiada aquí tal com és
+    { const { x } = munta(); assert(/\(9\.314,3\)/.test(lib) && lib.includes('Math.max(.5,Math.cos('), 'MapLibre ha canviat com tria el zoom de les peces: mira zoomPeca a neu3d.js');
+      const rad = (v) => v * Math.PI / 180, lg = Math.log2, int = (p, u, w) => { let v = 0; for (let i = 0; i < 10; i++) { v += (w - u) / 10 * Math.pow(Math.cos(u + (i + 0.5) / 10 * (w - u)), p); } return v; };
+      const seva = (n, r, i, u, o) => { const p = 2 * ((9.314 - 1) / lg(Math.cos(rad(89.25 - o)) / Math.cos(rad(89.25))) - 1), c = Math.acos(i / u), l = 2 * int(p - 1, 0, rad(o / 2)), v = Math.min(rad(89.25), c + rad(o / 2)), d = Math.min(v, c - rad(o / 2)), q = int(p - 1, d, v);
+        return n + lg(u / Math.hypot(r, i) / Math.max(0.5, Math.cos(rad(o / 2)))) + p * lg(Math.cos(Math.atan(r / i))) / 2 - lg(Math.max(1, q / l / 3)) / 2; };
+      let pitjor = 0; for (const inc of [0, 35, 60, 75, 85]) { for (const fov of [20, 36.87, 60]) { for (const d of [0, 0.3, 1, 4, 30]) { const centre = 0.0013, alt = centre * Math.cos(rad(inc)); pitjor = Math.max(pitjor, Math.abs(x.zoomPeca(14.3, d * centre, alt, centre, fov) - seva(14.3, d * centre, alt, centre, fov))); } } }
+      assert(pitjor < 1e-9, 'zoomPeca no dona el mateix que MapLibre: ' + pitjor); }
+    // MapLibre demana dos cops per fotograma el mateix càlcul del relleu: només es fa un, i si canvia res es torna a fer
+    { const { e, x, g } = munta(), cam = {}, ter = {}; g.dem.usedForTerrain = true; x.espaiaFonts(); g.dem.update(cam, 1, ter); g.dem.update(cam, 1, ter); assert.strictEqual(e.fets.dem, 1); g.dem.update(cam, 1, {}); assert.strictEqual(e.fets.dem, 2); x.ritme.quadre++; g.dem.update(cam, 1, ter); assert.strictEqual(e.fets.dem, 3); }
+    // Quin tros de quadrat tapen unes quantes peces: una de més gran, o prou de petites; les que són dins d'una altra no compten dos cops
+    { const { x } = munta(), c = (z, a1, b1) => ({ z, x: a1, y: b1 }), T = c(13, 0, 0), quatre = [c(14, 0, 0), c(14, 1, 0), c(14, 0, 1), c(14, 1, 1)], nets = (q) => [0, 1, 2, 3].map((i) => c(q.z + 1, 2 * q.x + (i & 1), 2 * q.y + (i >> 1)));
+      assert(x.cobert([T], T, 13) && x.cobert([c(11, 0, 0)], T, 11) && !x.cobert([c(11, 0, 0)], T, 12) && !x.cobert([c(13, 1, 0)], T, 0) && !x.cobert([], T, 0));
+      assert(x.cobert(quatre, T, 14) && !x.cobert(quatre.slice(1), T, 0) && x.cobert([...quatre.slice(1), ...nets(quatre[0])], T, 0) && !x.cobert([...quatre.slice(1), ...nets(quatre[0]).slice(1)], T, 0) && !x.cobert([...quatre.slice(1), ...nets(quatre[1])], T, 0));
+      const mil = []; for (let i = 0; i < 1024; i++) { mil.push(c(18, i % 32, i >> 5)); } const t0 = process.hrtime.bigint(); assert(x.cobert(mil, T, 0) && !x.cobert(mil.slice(1), T, 0)); assert(Number(process.hrtime.bigint() - t0) / 1e6 < 200, 'amb moltes peces petites, el càlcul no pot créixer sense límit: aturava la pàgina dos segons'); }
+    // Què s'hi guanya, de tornar a pintar un tros? Res si ja hi és; molt si hi falta o és d'un altre dia; poc si només és més nítid
+    { const { x, g, peca } = munta(), t = { tileID: peca(13, 4, 4) }, amb = (l, vells) => ({ size: 1024, n3Sap: new Map(), n3Fet: { [vells === 'orto' ? 'orto' : 'neu']: { l: new Map(l.map((q) => [q.key, q.canonical])), restes: new Map(), vells: vells && vells !== 'orto' ? new Set(vells) : null } } }), G = (o, f, q) => x.guanyPeca(t, o, f, q), meva = peca(13, 4, 4);
+      assert.strictEqual(G(amb([meva]), 'neu', meva), 0); assert.strictEqual(G(amb([meva], [meva.key]), 'neu', meva), 2, 'la neu d\'un altre dia s\'ha de treure'); g.neu.estats[meva.key] = 'reloading'; assert.strictEqual(G(amb([meva], [meva.key]), 'neu', meva), 0, 'encara es calcula: quan arribi'); g.neu.estats = {};
+      assert.strictEqual(G(amb([]), 'neu', meva), 2, 'hi falta la neu'); assert.strictEqual(G(amb([meva]), 'neu', peca(14, 8, 8)), 1); assert.strictEqual(G(amb([meva]), 'neu', peca(12, 2, 2)), 0, 'més grollera que la que ja hi ha');
+      assert.strictEqual(G(amb([peca(14, 8, 8), peca(14, 9, 8), peca(14, 8, 9), peca(14, 9, 9)]), 'neu', peca(12, 2, 2)), 0, 'd\'una peça més gran que el tros només compta el que hi cau: si no, es repintava sense parar'); assert.strictEqual(G(amb([meva]), 'orto', meva), 1);
+      const q17 = peca(17, 64, 64), fines = [0, 1, 2, 3].map((i) => peca(18, 128 + (i & 1), 128 + (i >> 1))); assert.strictEqual(G(amb(fines, 'orto'), 'orto', q17), 1, 'les peces més fines de l\'ortofoto poden ser buides: no fan sobrera una de sencera'); assert.strictEqual(G(amb([q17], 'orto'), 'orto', q17), 0); }
+    // Els trossos de terreny pintats. Escena: uns quants trossos a la vista, amb la foto i la neu ja baixades
+    const escena = (quants = 1, mes) => {
+      const m = munta(mes), { e, x, tm, rt, P, tros, peca, mapa } = m; class Opcions { colorModeForRenderPass() { return this.currentPass; } renderTileClippingMasks() {} invalidateTileClippingMasks() {} }
+      const R = new Opcions(); R.currentPass = 'translucent'; x.espaiaFonts(); x.aprimaTerreny(); const capes = ['orto-lluny', 'orto-prop', 'orto', 'neu'];
+      const peces = (t, z = 0) => { const { z: tz, x: tx, y: ty } = t.tileID.canonical, l = []; for (let i = 0; i < 1 << z; i++) { for (let j = 0; j < 1 << z; j++) { l.push(peca(tz + z, (tx << z) + i, (ty << z) + j)); } } return l; };
+      const posa = (t, z) => capes.forEach((f) => { (rt._coordsAscending[f] = rt._coordsAscending[f] || {})[t.tileID.key] = peces(t, (z && z[f]) || 0); });
+      const entra = (l) => { l.forEach((t) => { tm._tiles[t.tileID.key] = t; posa(t); }); tm._renderableTilesKeys = Object.keys(tm._tiles); tm.canvia = true; tm.update(); tm.canvia = false; }, surt = (l) => { e.surt = () => l.forEach((t) => { t.releaseRTT(P); delete tm._tiles[t.tileID.key]; }); tm._renderableTilesKeys = Object.keys(tm._tiles).filter((k) => !l.some((t) => t.tileID.key === k)); tm.canvia = true; tm.update(); tm.canvia = false; };
+      const pinta = () => { x.pintura.nous = 0; rt.renderLayer({}, mapa.style, R); }, mira = () => Object.values(tm._tiles).map((t) => t.rttObjects.map((o) => rt._stackDifference(t, o, { revisions: {}, layerIds: 'a', sources: capes }, 1))[0]), vista = Array.from({ length: quants }, (_, i) => tros(13, 4096 + i, 4096));
+      x.posaNivell(1); entra(vista); return { ...m, R, vista, posa, entra, surt, pinta, mira };
+    };
+    // El que es va pintant a quadrats ha d'acabar sempre, i ha de ser tan bo com pintar-ho tot de nou. Amb peces que arriben, se'n van, es refan i canvien de dia a
+    // l'atzar, es compara cel·la a cel·la quina foto i quina neu s'hi veu. (31-12-2026: tornant a la vista general, un tros es repintava sense parar)
+    { let llavor = 7; const atzar = (n) => { llavor = (llavor * 1103515245 + 12345) & 0x7fffffff; return (llavor >> 8) % n; }, Q = { z: 13, x: 4096, y: 4096 }, G = 32, FOTOS = ['orto-lluny', 'orto-prop', 'orto', 'orto-hd'];
+      const dins = (p, i) => { const k = 18 - p.z; return (Q.x * G + i % G) >> k === p.x && (Q.y * G + Math.floor(i / G)) >> k === p.y; }, forat = (p) => p.z > 17 && (p.x + p.y) % 2 === 0;
+      let voltes = 0, quadrats = 0;
+      for (let prova = 0; prova < 700; prova++) {
+        const { e, x, g, pinta, vista, rt, peca, mapa } = escena(1), [t] = vista, C = rt._coordsAscending, k = t.tileID.key, S = mapa.style; S._layers['orto-hd'] = { ...S._layers.orto, id: 'orto-hd', source: 'orto-hd' }; S.tileManagers['orto-hd'] = { ...g.orto }; rt._stacks[0].splice(4, 0, 'orto-hd'); C['orto-hd'] = {}; const mira = () => rt._stackDifference(t, t.rttObjects[0], { revisions: {}, layerIds: 'a', sources: [...FOTOS, 'neu'] }, 1); const zm = 12 + atzar(5); mapa.getZoom = () => zm; let dia = 1, num = 1, visible = null; const versio = new Map(), hi = (f) => C[f][k];
+        // Dos de cada tres cops, tot passa en un racó petit del tros: les peces es trepitgen més
+        const racó = [13, 14, 16][prova % 3], ZOOMS = { neu: [11, 16], 'orto-lluny': [8, 11], 'orto-prop': [11, 14], orto: [12, 18], 'orto-hd': [14, 18] };
+        const qualsevol = (f) => { const [a, b] = ZOOMS[f], z = racó > 13 && a <= racó + 2 && b >= racó - 1 ? Math.max(a, racó - 1) + atzar(Math.min(b, racó + 2) - Math.max(a, racó - 1) + 1) : a + atzar(b - a + 1), d = z - 13, k = Math.max(0, z - racó); return d < 0 ? peca(z, Q.x >> -d, Q.y >> -d) : peca(z, (Q.x << d) + atzar(1 << k), (Q.y << d) + atzar(1 << k)); };
+        const carrega = (q) => { versio.set(q.key, { dia, num: num++ }); delete g.neu.estats[q.key]; mapa._handleTerrainDataEvent({ dataType: 'source', sourceId: 'neu', tile: { tileID: { key: q.key } } }, 'dem'); };
+        const capa = (l, q, cel) => cel.forEach((c, i) => { if (!c) { return; } let m = null; q.forEach((p) => { if (dins(p.canonical, i) && (!m || p.canonical.z > m.canonical.z)) { m = p; } }); if (!m) { return; }
+          if (l === 'neu') { c.neu = { k: m.key, z: m.canonical.z, ...versio.get(m.key) }; } else if (!forat(m.canonical)) { c.foto = FOTOS.indexOf(l) * 100 + m.canonical.z; } });
+        const buit = (dintre) => Array.from({ length: G * G }, (_, i) => (dintre(i) ? { foto: -1, neu: null } : null)), denou = () => { const cel = buit(() => true); [...FOTOS, 'neu'].forEach((f) => capa(f, hi(f), cel)); return cel; };
+        const ordena = (f) => hi(f).sort((a, b) => a.canonical.z - b.canonical.z), posaN = (f, q) => { if (!hi(f).some((p) => p.key === q.key)) { hi(f).push(q); ordena(f); if (f === 'neu') { carrega(q); } } }, treu = (f, i) => { const [q] = hi(f).splice(i, 1); if (q && f === 'neu') { delete g.neu.estats[q.key]; } };
+        // Com quan canvia el zoom: totes les peces d'un quadrat, per les d'un altre zoom, sense deixar cap forat
+        const canviaZoom = (f) => { const [z0, z1] = { 'orto-lluny': [13, 13], 'orto-prop': [13, 14], orto: [13, 18], 'orto-hd': [14, 18], neu: [13, 16] }[f], z = racó > 13 && z1 >= racó ? racó + atzar(Math.min(2, z1 - racó + 1)) : z0 + atzar(Math.min(4, z1 - z0 + 1)), d = z - 13, m = 1 << atzar(Math.min(3, z1 - z + 1)), n = z + Math.log2(m), k = Math.max(0, z - racó), q = { z, x: (Q.x << d) + atzar(1 << k), y: (Q.y << d) + atzar(1 << k) };
+          for (let i = hi(f).length - 1; i >= 0; i--) { const c = hi(f)[i].canonical; if (c.z >= q.z && c.x >> (c.z - q.z) === q.x && c.y >> (c.z - q.z) === q.y) { treu(f, i); } } for (let i = 0; i < m * m; i++) { posaN(f, peca(n, q.x * m + i % m, q.y * m + Math.floor(i / m))); } };
+        FOTOS.concat('neu').forEach((f) => { C[f][k] = []; for (let n = atzar(5); n > 0; n--) { posaN(f, qualsevol(f)); } });
+        // Un quadrat: es buida i s'hi pinten les capes que diu el codi. Un tros sencer, tot
+        const passa = () => {
+          const abans = e.pintats.length; let cel = null; e.gl.length = 0; e.capa = (l, q) => { if (l.id === 'fons' || !cel) { const [, X, Y, W] = e.gl.filter((c) => c[0] === 'scissor').pop(), m = t.rttObjects[0].size / G, dintre = (i) => { const u = (i % G) * m, v = t.rttObjects[0].size - (Math.floor(i / G) + 1) * m; return u >= X && u < X + W && v >= Y && v < Y + W; }; cel = cel || buit(dintre); } if (l.source) { capa(l.id, q, cel); } };
+          const n = e.gl.length; x.buidaRepinta(); e.capa = null; if (e.gl.slice(n).some((c) => c[0] === 'scissor')) { quadrats++; const [, X, Y, W] = e.gl.filter((c) => c[0] === 'scissor').pop(), m = t.rttObjects[0].size / G; if (!cel) { cel = buit((i) => { const u = (i % G) * m, v = t.rttObjects[0].size - (Math.floor(i / G) + 1) * m; return u >= X && u < X + W && v >= Y && v < Y + W; }); } cel.forEach((c, i) => { if (c) { visible[i] = c; } }); }
+          pinta(); if (e.pintats.length > abans) { visible = denou(); } mira();
+        };
+        e.mou = atzar(2) === 1; if (!e.mou) { x.posaNivell(0); } pinta(); visible = denou(); mira();
+        for (let pas = 0; pas < 14; pas++) {
+          const f = (prova % 2 ? ['neu', 'neu', 'neu', 'orto', 'orto-hd'] : FOTOS.concat('neu', 'neu'))[atzar(prova % 2 ? 5 : 6)], que = atzar(10), l = hi(f);
+          if (que < 3) { posaN(f, qualsevol(f)); } else if (que < 5) { canviaZoom(f); } else if (que < 7) { treu(f, atzar(Math.max(1, l.length))); } else if (que < 9 && hi('neu').length) { const q = hi('neu')[atzar(hi('neu').length)]; if (g.neu.estats[q.key]) { carrega(q); } else { g.neu.estats[q.key] = 'reloading'; } }
+          else if (que === 9) { dia++; hi('neu').forEach((q) => { g.neu.estats[q.key] = 'reloading'; }); mapa._handleTerrainDataEvent({ dataType: 'source', sourceId: 'neu', sourceDataType: 'content' }, 'dem'); }
+          x.pintura.brut = true; mira(); e.ara += 400; for (let i = atzar(4); i > 0; i--) { passa(); }
+        }
+        const diu = 'prova ' + prova + ': '; if (e.mou) { for (let i = 0; i < 60; i++) { e.ara += 400; passa(); } const abans = quadrats + e.pintats.length; for (let i = 0; i < 20; i++) { e.ara += 400; passa(); } assert.strictEqual(quadrats + e.pintats.length, abans, diu + 'en moure\'s, sense res de nou, es continua repintant'); }
+        hi('neu').forEach((q) => { if (g.neu.estats[q.key]) { carrega(q); } }); e.mou = false; x.posaNivell(0); mira(); let n = 0; while (x.repinta.cua.size && n < 200) { passa(); n++; } voltes = Math.max(voltes, n);
+        assert(n < 120, diu + 'es repinta sense parar'); const bo = denou();
+        visible.forEach((v, i) => { const b = bo[i]; assert(v.foto >= b.foto, diu + 'a la cel·la ' + i + ' s\'hi veu una foto pitjor (' + v.foto + ') que pintant-ho de nou (' + b.foto + ')'); assert(!b.neu || (v.neu && v.neu.z >= b.neu.z), diu + 'a la cel·la ' + i + ' hi falta neu, o és més borrosa');
+          if (v.neu) { const ara = hi('neu').find((q) => q.key === v.neu.k); assert(v.neu.dia === dia && (!ara || versio.get(v.neu.k).num === v.neu.num), diu + 'a la cel·la ' + i + ' hi ha neu d\'un altre dia, o d\'abans de refer-la'); } });
+      }
+      assert(quadrats > 300 && voltes > 3, 'la prova ha de pintar per quadrats: ' + quadrats); }
+    // En moure's, els trossos nous surten petits, perquè cap fotograma no se'n ressenti, i s'afinen un a un; quiet, tots sencers
+    { const { e, x, pinta, vista, P } = escena(4); pinta(); assert.deepStrictEqual(e.pintats.map((q) => q[1]), [512, 512, 256, 256]); assert.deepStrictEqual([...x.repinta.cua.keys()], []);
+      vista.forEach((t) => x.repinta.cua.set(t.tileID.key, 1)); e.ara += 5000; e.pintats.length = 0; x.buidaRepinta(); pinta(); assert.strictEqual(e.pintats.length, 1, 'en moure\'s, un cada estona'); assert.strictEqual(e.pintats[0][1], 1024); x.buidaRepinta(); pinta(); assert.strictEqual(e.pintats.length, 1); e.ara += x.ritme.pausa; x.buidaRepinta(); pinta(); assert.strictEqual(e.pintats.length, 2);
+      e.mou = false; x.posaNivell(0); for (let i = 0; i < 6; i++) { x.buidaRepinta(); pinta(); } assert(vista.every((t) => x.midaTros(t) === 1024), 'quiet, tots sencers'); e.pintats.length = 0; for (let i = 0; i < 4; i++) { x.buidaRepinta(); pinta(); } assert.strictEqual(e.pintats.length, 0, 'i ja no es pinta res més'); assert.strictEqual(P.renderToTexture.rttSize, 1024);
+      vista[0].rttObjects[0].size = 2048; vista[0].n3Refes = true; x.repinta.cua.set(vista[0].tileID.key, 2); x.buidaRepinta(); pinta(); assert.deepStrictEqual(e.pintats, [[vista[0].tileID.key, 2048]], 'quiet, refer un tros no l\'encongeix'); }
+    // Un tros que surt de la vista es desa, i quan hi torna ja és pintat: «un cop carregada una zona, ja està» (Martí, 28-12-2026)
+    { const { e, x, pinta, vista, surt, entra, tros, mapa } = escena(2); pinta(); const [t] = vista, o = t.rttObjects[0]; surt([t]); assert.strictEqual(x.rebost.trossos.size, 1); assert.deepStrictEqual(e.solts, []); assert.strictEqual(x.rebost.pes, 512 * 512 * 16 / 3);
+      const nou = tros(13, 4096, 4096); entra([nou]); assert.strictEqual(nou.rttObjects[0], o); assert.strictEqual(x.rebost.trossos.size, 0); assert.strictEqual(x.rebost.pes, 0); e.pintats.length = 0; pinta(); assert.strictEqual(e.pintats.length, 0);
+      // Canvi de dia: el que hi ha desat ja no serveix, i el que es veu s'ha de refer encara que les peces siguin al mateix lloc
+      surt([nou]); mapa._handleTerrainDataEvent({ dataType: 'source', sourceId: 'neu', sourceDataType: 'content' }, 'dem'); assert.strictEqual(x.rebost.trossos.size, 0, 'la neu d\'un altre dia no pot tornar a sortir'); assert.deepStrictEqual(e.solts, [512]);
+      const v = vista[1]; assert.strictEqual(x.guany(x.pintura.quadre.rt, v, v.rttObjects[0], ['neu']), 2);
+      // Amb un canvi de capes a mig gir, també: el tros es refà sencer quan li toca, i no es desa tal com és
+      const w = tros(13, 4096, 4096); entra([w]); pinta(); mapa.terrain.tileManager.releaseAllRTT(); assert(!e.solts.includes('totes')); surt([w]); assert.strictEqual(x.rebost.trossos.size, 0); e.ara += 5000; e.pintats.length = 0; x.buidaRepinta(); pinta(); assert.deepStrictEqual(e.pintats.map((q) => q[0]), [v.tileID.key]);
+      e.mou = false; mapa.terrain.tileManager.releaseAllRTT(); assert(e.solts.includes('totes'), 'quiet, tot de cop'); }
+    // Les textures grans (2.048) es queden a 1.024 per fer lloc, però una a cada fotograma: totes de cop feien una estrebada
+    { const { e, x, pinta, vista, surt, tm } = escena(4); e.mou = false; x.posaNivell(0); pinta(); vista.forEach((t) => { t.rttObjects[0].size = 2048; }); x.rebost.max = 4 * 1024 * 1024 * 16 / 3; surt(vista); const mides = () => [...x.rebost.trossos.values()].map((d) => d.piles[0].size).sort().join(); assert.strictEqual(mides(), '1024,2048,2048,2048');
+      tm.update(); assert.strictEqual(mides(), '1024,1024,2048,2048'); tm.update(); tm.update(); tm.update(); assert.strictEqual(mides(), '1024,1024,1024,1024', 'i no se n\'ha de llençar cap si hi caben'); }
+    // La memòria dels desats té límit: els més vells, fora. I si el sistema recupera la memòria gràfica, no se'n torna a fer servir cap
+    { const { e, x, pinta, vista, surt } = escena(4); e.mou = false; x.posaNivell(0); pinta(); x.rebost.max = 2.5 * 1024 * 1024 * 16 / 3; vista.forEach((t) => surt([t])); assert.deepStrictEqual([...x.rebost.trossos.keys()], ['13/4098/4096', '13/4099/4096']); assert.deepStrictEqual(e.solts, [1024, 1024]); x.oblidaTextures(); assert.deepStrictEqual([x.rebost.trossos.size, x.rebost.pes, x.pintura.blit, x.pintura.quadre], [0, 0, null, null]); }
+    assert(/webglcontextlost', \(\) => \{[\s\S]{0,400}oblidaTextures\(\);/.test(s) && /if \(document\.hidden && mapa\.terrain\) \{ buidaRebost\(0\); \}/.test(s), 'amb la pestanya amagada o sense memòria gràfica, no es guarda cap textura');
+    // Sense memòria gràfica, el mapa no té estil. Si s'hi afegia una capa, MapLibre en feia un estil buit, el desava al lloc del bo i el mapa ja no tornava (31-12-2026)
+    assert(lib.includes('_lazyInitEmptyStyle(){this.style||(') && lib.includes('styleLostWithContext:!0'), 'MapLibre ha canviat com recupera la memòria gràfica: mira webglcontextlost a neu3d.js');
+    assert(/if \(perdut\(\)\) \{ throw/.test(s) && /detall\.espera = setTimeout\(\(\) => \{\s+if \(!mapa\.style \|\|/.test(s), 'sense memòria gràfica no s\'ha d\'afegir res al mapa');
+    // Quan arriba una peça només es refà el seu quadrat, amb les capes que s'hi veuen: sota l'ortofoto opaca no es pinta res
+    { const { e, x, pinta, vista, mira, rt, peca } = escena(1), [t] = vista; e.mou = false; x.posaNivell(0); pinta(); assert.deepStrictEqual(mira(), ['none']); assert.strictEqual(x.repinta.cua.size, 0); rt._coordsAscending.neu[t.tileID.key].push(peca(14, 8193, 8192)); assert.deepStrictEqual(mira(), ['none']); assert.strictEqual(x.repinta.cua.size, 1); e.pintats.length = 0; e.gl.length = 0; e.quines.length = 0; e.fets.mips = 0;
+      for (let i = 0; i < 8; i++) { x.buidaRepinta(); } assert.strictEqual(e.pintats.length, 0, 'no s\'ha de refer el tros sencer');
+      // I de les versions reduïdes de la textura, també només el quadrat: cada una surt de l'anterior
+      { const q = e.gl.filter((c) => c[0] === 'blitFramebuffer').map((c) => c.slice(1, 9).join()); assert.strictEqual(e.fets.mips, 0, 'es refan senceres'); assert.deepStrictEqual([q.length, q[0], q[1], q[6]], [7, '512,512,1024,1024,256,256,512,512', '256,256,512,512,128,128,256,256', '8,8,16,16,4,4,8,8']); } assert.deepStrictEqual(e.gl.filter((c) => c[0] === 'scissor').map((c) => c.slice(1)), [[512, 512, 512, 512]]);   // el de dalt a la dreta: el nord és a dalt de tot de la textura
+      assert(!e.quines.some((c) => /^(fons|orto-lluny|orto-prop):/.test(c)) && e.quines.includes('orto:1') && e.quines.includes('neu:2'), 'capes pintades: ' + e.quines); assert.strictEqual(x.guany(rt, t, t.rttObjects[0], ['neu', 'orto']), 0); assert.strictEqual(x.repinta.cua.size, 0);
+      // Una peça de foto de les més fines, que pot ser buida i ja no hi és: el seu quadrat es refà, i ja no hi consta (si no, no es treia el forat)
+      { const o = t.rttObjects[0], fina = peca(18, 32 * 8192 + 5, 32 * 8192 + 9); o.n3Fet.orto.l.set(fina.key, fina.canonical); assert.strictEqual(x.guany(rt, t, o, ['orto']), 1); mira(); for (let i = 0; i < 8; i++) { x.buidaRepinta(); } assert(!o.n3Fet.orto.l.has(fina.key)); assert.strictEqual(x.guany(rt, t, o, ['orto']), 0); assert.strictEqual(e.pintats.length, 0); }
+      // Si canvia tot, surt més a compte refer-lo sencer
+      rt._coordsAscending.neu[t.tileID.key] = Array.from({ length: 16 }, (_, i) => peca(15, 4 * 4096 + (i & 3), 4 * 4096 + (i >> 2))); mira(); x.buidaRepinta(); pinta(); assert.strictEqual(e.pintats.length, 1); }
+    // Un aparell que no sap escriure les versions reduïdes: es refan senceres i, en copiar un tros, es llegeix de la imatge sencera
+    { const { e, x, pinta, vista, mira, rt, peca, surt, tm } = escena(1, { maldestre: true }), [t] = vista; e.mou = false; x.posaNivell(0); pinta(); assert.strictEqual(x.pintura.sap, false); rt._coordsAscending.neu[t.tileID.key].push(peca(14, 8193, 8192)); mira(); e.gl.length = 0; e.fets.mips = 0; e.quines.length = 0;
+      for (let i = 0; i < 8; i++) { x.buidaRepinta(); } assert(e.quines.includes('neu:2'), 'el quadrat s\'ha de refer igualment'); assert.deepStrictEqual([e.fets.mips, e.gl.filter((c) => c[0] === 'blitFramebuffer').length], [1, 0]);
+      t.rttObjects[0].size = 2048; surt([t]); x.rebost.max = 1024 * 1024 * 16 / 3; e.gl.length = 0; tm.update(); assert.deepStrictEqual(e.gl.filter((c) => c[0] === 'blitFramebuffer').map((c) => c.slice(1, 9)), [[0, 0, 2048, 2048, 0, 0, 1024, 1024]]); assert.strictEqual(munta().x.pintura.sap, false); assert.strictEqual(escena(1).x.pintura.sap, true); }
+    // El terreny es pinta sense barrejar colors, però una segona pila de capes (la ruta sobre uns noms, la cortina) va sobre la primera
+    { const { x, R, rt, pinta } = escena(1); pinta(); const prova = (piles, tex) => { rt._stacks = piles; x.pintura.terra = true; R.isRenderingToTexture = tex; const m = R.colorModeForRenderPass(); x.pintura.terra = false; return m; };
+      assert.deepStrictEqual([prova([[]], false), prova([[], []], false), prova([[]], true), R.colorModeForRenderPass()], ['opaque', 'translucent', 'translucent', 'translucent']); assert.strictEqual(R.currentPass, 'translucent'); }
+    // En moure's, si no hi ha res de nou no es torna a mirar què cau a cada tros; i es dibuixen del més proper al més llunyà
+    { const { e, x, rt, tm, mapa, vista } = escena(3); e.fets.prepara = 0; tm._tiles = Object.fromEntries(vista.slice().reverse().map((t) => [t.tileID.key, t])); rt.prepareForRender(mapa.style, 13, true); assert.strictEqual(e.fets.prepara, 1); rt.prepareForRender(mapa.style, 13.1, true); assert.strictEqual(e.fets.prepara, 1); assert.deepStrictEqual([rt._stacks.length, rt._rttTiles.length], [0, 0]);
+      assert.deepStrictEqual(rt._renderableTiles.map((t) => t.tileID.key), vista.map((t) => t.tileID.key)); x.pintura.brut = true; rt.prepareForRender(mapa.style, 13.1, true); assert.strictEqual(e.fets.prepara, 2); mapa.style._layers.neu.isHidden = () => true; rt.prepareForRender(mapa.style, 13.1, true); assert.strictEqual(e.fets.prepara, 3, 'una capa que s\'amaga'); rt.prepareForRender(mapa.style, 13.1, false); assert.strictEqual(e.fets.prepara, 4, 'quiet, sempre'); }
+    // Comparant dues dates, com MapLibre: un canvi de peces s'espaia en moure's, un de capes no espera mai, i no es desa ni s'aprofita res
+    { const { e, x, rt, vista, pinta, surt, mira } = escena(1); pinta(); x.compara(true); e.dif = 'sourceTiles'; assert.deepStrictEqual([mira(), mira()], [['sourceTiles'], ['none']]); e.dif = 'visibleLayers'; assert.deepStrictEqual(mira(), ['visibleLayers']); e.dif = 'none'; surt(vista); assert.strictEqual(x.rebost.trossos.size, 0); assert.strictEqual(rt._stackDifference({}, null, null, 1), 'none'); }
     // La foto no desapareix mai: n'hi ha una de tot el Pirineu a sota, i un tros pintat sense cap foto es repinta sense fer cua
-    { mou = true; f.x.posaNivell(1); const pintat = (k) => ({ fingerprint: { _tileKeys: k } }), nu = pintat('neu:a;orto:b'), vestit = pintat('neu:a;orto:b;orto-lluny:c');
-      assert(lib.includes('this._tileKeys=Object.keys(e).sort().map(t=>`${t}:'), 'MapLibre ha canviat per dins: mira senseFoto a neu3d.js');
-      assert(f.x.senseFoto([nu]) && !f.x.senseFoto([vestit]) && !f.x.senseFoto([]));
-      foto = false; assert(!f.x.senseFoto([nu])); foto = true;   // si encara no ha baixat, no serveix de res repintar
+    { const { e, x, vista, pinta, mira, rt, tros } = escena(1), [t] = vista, pintat = (k) => ({ fingerprint: { _tileKeys: k } }), nu = pintat('neu:a;orto:b'), vestit = pintat('neu:a;orto:b;orto-lluny:c');
+      assert(lib.includes('this._tileKeys=Object.keys(e).sort().map(t=>`${t}:'), 'MapLibre ha canviat per dins: mira senseFoto a neu3d.js'); assert(x.senseFoto([nu]) && !x.senseFoto([vestit]) && !x.senseFoto([])); e.foto = false; assert(!x.senseFoto([nu])); e.foto = true;   // si encara no ha baixat, no serveix de res repintar
+      rt._coordsAscending['orto-lluny'][t.tileID.key] = []; pinta(); rt._coordsAscending['orto-lluny'][t.tileID.key] = [tros(8, 128, 128).tileID]; t.rttObjects[0].size = 1024; assert.deepStrictEqual(mira(), ['none']); rt._coordsAscending.orto[t.tileID.key] = [tros(15, 4 * 4096, 4 * 4096).tileID]; t.rttObjects[0].fingerprint._tileKeys = 'neu:a'; assert.deepStrictEqual(mira(), ['sourceTiles']);
       // Es demana des del principi i no al primer repòs, que no arriba si no pares de moure't
-      assert(/mapa\.once\('style\.load', posaFotoPirineu\);/.test(s) && !/once\('idle'[^\n]*posaFotoPirineu/.test(s), 'la foto de sota s\'ha de demanar en obrir el mapa');
-      f.x.repinta.seguent = ara + 100; assert.strictEqual(rt._stackDifference(0, vestit), 'none'); assert.strictEqual(rt._stackDifference(0, nu), 'sourceTiles');
-      peces.p.rttObjects = [nu]; soltes.length = 0; f.x.repinta.cua.clear(); tm.releaseRTT(id); assert.deepStrictEqual(soltes, ['p']); assert.strictEqual(f.x.repinta.cua.size, 0);
-      peces.p.rttObjects = [vestit]; tm.releaseRTT(id); assert.deepStrictEqual(soltes, ['p']); assert.strictEqual(f.x.repinta.cua.size, 1);
-      const w = fs.readFileSync('img/fons-regions/pirineu.webp'); assert(w.length > 3e4 && w.length < 1e5, 'la foto de sota ha de ser lleugera: es demana mentre el mapa s\'obre'); mou = false; f.x.repinta.cua.clear(); }
+      assert(/mapa\.once\('style\.load', posaFotoPirineu\);/.test(s) && !/once\('idle'[^\n]*posaFotoPirineu/.test(s), 'la foto de sota s\'ha de demanar en obrir el mapa'); const w = fs.readFileSync(path.join(__dirname, '../../img/fons-regions/pirineu.webp')); assert(w.length > 3e4 && w.length < 1e5, 'la foto de sota ha de ser lleugera: es demana mentre el mapa s\'obre'); }
+    // Els canvis d'estil, de cop: en una transició, els trossos de terreny es quedaven amb l'ombra o la llum d'abans (31-12-2026)
+    assert(/version: 8,[\s\S]{0,400}transition: \{ duration: 0, delay: 0 \},/.test(s), 'l\'estil no pot tenir transicions: el terreny no es repinta mentre duren');
     // Detall amb el mapa quiet: en una pantalla normal no es fa mai; en una de densa, textures grans d'una en una, amb límit, i res en moure's
-    ['this.rttSize=t.tileManager.tileSize*t.qualityFactor', 'r.acquireRTT(i,e,this.rttSize)', '_rttObjectRecyclePool=[]', 'calculateTileZoom:this._source.calculateTileZoom', 'pause(){this._paused=!0}', 'this._source.hasTile&&(r=r.filter(e=>this._source.hasTile(e)))'].forEach((x) => {
-      assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira el detall en repòs a neu3d.js'); });
-    assert.strictEqual(f.x.detall.max, 0);
-    assert.strictEqual(f.x.zoomHD(16, 300, 0, 100), 0); 
-    const cam = { getZoom: () => 14, getPitch: () => 0, getBearing: () => 0, getCenter: () => 0, getContainer: () => ({ clientHeight: 700 }), getCanvas: () => ({ height: 700 }), getPixelRatio: () => 1, getVerticalFieldOfView: () => 36.87 };
-    const n = Math.pow(2, 14), tros = (x) => { const o = { tileID: { canonical: { z: 14, x, y: 8000 } }, rttObjects: [{ size: 1024 }], releaseRTT() { this.rttObjects = [{ size: rt.rttSize }]; } }; return o; };
-    const trossos = Array.from({ length: 12 }, (_, i) => tros(8000 + i)); let despres = null;
-    Object.assign(mapa, cam, { once: (e, fn) => { despres = fn; } }); mapa.painter._rttObjectRecyclePool = [{ size: 2048, texture: { destroy: () => soltes.push('memoria') } }, { size: 1024 }];
-    tm.getRenderableTiles = () => trossos; tm._tiles = Object.assign({}, trossos); rt.rttSize = 1024;
-    vm.runInContext("ml = { MercatorCoordinate: { fromLngLat: () => ({ x: " + 8000.5 / n + ", y: " + 8000.5 / n + " }) } }; mapa.style = null;", f);
-    const g2 = vm.createContext(Object.assign({}, f, { window: { devicePixelRatio: 3 }, MOBIL: true, RELLEU_GRAN: false }));
-    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { detall, pintaDetall, aturaDetall, midaTros, zoomHD, ajustaHD };', g2);
-    for (let z = 14; z < 15; z += 0.1) { const peca = Math.round(g2.x.zoomHD(z + 3, 100, 0, 100)), dens = Math.pow(2, peca - z - 1) / 3; assert(dens >= 0.79 && dens < 1.61, 'foto per píxel: ' + dens); }
-    assert.strictEqual(g2.x.detall.max, 6); g2.x.detall.actiu = true; mou = true; g2.x.pintaDetall(); assert.strictEqual(trossos.filter((q) => g2.x.midaTros(q) > 1024).length, 0);
-    mou = false; for (let i = 0; i < 20; i++) { g2.x.pintaDetall(); if (despres) { despres(); despres = null; } assert.strictEqual(rt.rttSize, 1024); }
-    const grans = trossos.filter((q) => g2.x.midaTros(q) > 1024).length; assert(grans >= 1 && grans <= 6, 'textures grans: ' + grans);
-    assert.strictEqual(soltes.at(-1), 'memoria'); assert.strictEqual(mapa.painter._rttObjectRecyclePool.length, 1);
-    // Cap peça de la capa fina més grollera que les que es demanen: taparia la foto bona amb una de borrosa
-    { const font = {}; let rang = null, opac = false; g2.FILTRES = { 'orto-hd': () => !opac }; Object.assign(mapa, { getSource: () => font, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); g2.x.ajustaHD();
-      const vol = Math.round(g2.x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15);
-      opac = true; assert(!font.hasTile({ canonical: { z: vol } }), 'sota la foto pròpia, la capa fina no es demana'); }
-    g2.x.aturaDetall(); assert.strictEqual(g2.x.detall.actiu, false);
-    assert(/function demanaDetall\(\) \{[\s\S]{0,300}\|\| comparant \|\|/.test(s) && /const FORA = \{ 'orto-hd': 1/.test(fs.readFileSync('neu3d-compara.js', 'utf8')), 'amb la cortina oberta no hi ha d\'haver detall en repòs');
+    ['this.rttSize=t.tileManager.tileSize*t.qualityFactor', 'calculateTileZoom:this._source.calculateTileZoom', 'pause(){this._paused=!0}', 'this._source.hasTile&&(r=r.filter(e=>this._source.hasTile(e)))'].forEach((v) => { assert(lib.includes(v), 'MapLibre ha canviat per dins (' + v + '): mira el detall en repòs a neu3d.js'); });
+    { const pc = escena(12); assert.strictEqual(pc.x.detall.max, 0); assert.strictEqual(pc.x.zoomHD(16, 300, 0, 100), 0);
+      const { e, f, x, pinta, vista, P, rt, mapa } = escena(12, { MOBIL: true, RELLEU_GRAN: false, window: { devicePixelRatio: 3 } }), grans = () => vista.filter((t) => x.midaTros(t) > 1024).length; for (let z = 14; z < 15; z += 0.1) { const peca = Math.round(x.zoomHD(z + 3, 100, 0, 100)), dens = Math.pow(2, peca - z - 1) / 3; assert(dens >= 0.79 && dens < 1.61, 'foto per píxel: ' + dens); }
+      mapa.getZoom = () => 14.5; assert.strictEqual(x.detall.max, 6); x.detall.actiu = true; pinta(); x.pintaDetall(); assert.strictEqual(grans(), 0, 'en moure\'s, cap'); e.mou = false; x.posaNivell(0); P._rttObjectRecyclePool.push({ size: 2048, texture: { destroy: () => e.solts.push('memoria') } }, { size: 1024 });
+      for (let i = 0; i < 30; i++) { x.pintaDetall(); x.buidaRepinta(); pinta(); if (e.despres) { e.despres(); e.despres = null; } } assert(grans() >= 1 && grans() <= 6, 'textures grans: ' + grans()); assert.strictEqual(rt.rttSize, 1024); assert(e.solts.includes('memoria')); assert(!P._rttObjectRecyclePool.some((o) => o.size > 1024));
+      e.pintats.length = 0; for (let i = 0; i < 5; i++) { x.pintaDetall(); x.buidaRepinta(); pinta(); if (e.despres) { e.despres(); e.despres = null; } } assert.strictEqual(e.pintats.length, 0, 'un cop fets, no es tornen a refer');
+      // Cap peça de la capa fina més grollera que les que es demanen: taparia la foto bona amb una de borrosa
+      const font = {}; let rang = null, opac = false; f.FILTRES = { 'orto-hd': () => !opac }; Object.assign(mapa, { getSource: () => font, getZoom: () => 14, setLayerZoomRange: (id, p, q) => { rang = [p, q]; } }); x.ajustaHD();
+      const vol = Math.round(x.zoomHD(14 + 3, 125, 0, 100)); assert.strictEqual(font.minzoom, vol); assert(!font.hasTile({ canonical: { z: vol - 1 } }) && font.hasTile({ canonical: { z: vol } })); assert(rang[0] < 14 && rang[1] > 14 && rang[1] < 15); opac = true; assert(!font.hasTile({ canonical: { z: vol } }), 'sota la foto pròpia, la capa fina no es demana');
+      x.aturaDetall(); assert.strictEqual(x.detall.actiu, false); }
+    assert(/function demanaDetall\(\) \{[\s\S]{0,300}\|\| comparant \|\|/.test(s) && /const FORA = \{ 'orto-hd': 1/.test(llegeix('neu3d-compara.js')), 'amb la cortina oberta no hi ha d\'haver detall en repòs');
   }
   // ---------- El que va trobar la segona auditoria (27-12-2026) ----------
   { const T3 = llegeix('neu3d-tesseles.js'), M3 = llegeix('neu3d-moviment.js'), noms = JSON.parse(llegeix('dades/refugis.json')).refugis.map((r) => r[0]);
