@@ -169,6 +169,23 @@ function clapes() {
   const m = op('mapa'), llegenda = vm.runInContext('COLORS.mapa.clapes[3] / 255', cx); assert(Math.abs(m.m - llegenda) < 0.03 && m.nu === 0, 'al mapa per colors, les clapes han de tenir el color de la llegenda');
 }
 
+// On el satèl·lit veu la neu sencera, tot surt blanc: ni a les parets ni sota els arbres no s'hi veu el terra de la foto d'estiu. Hi fan ombra, i el relleu
+// es continua veient. On la neu és a clapes, el terra sí que s'hi veu
+function sencera() {
+  const cx = treballador(), S = 66, T = 128, N = T * T, camp = (n, f) => Float32Array.from({ length: n }, (_, q) => f(q)), paret = (q) => q % T > T / 2 + 4;   // a la dreta, una paret amb blocs i arbres
+  const rgb = new Uint8ClampedArray(N * 4); for (let q = 0; q < N; q++) { rgb.set([150, 110, 60, 255], q * 4); }
+  Object.assign(cx, { T, to: { S, s: 64, F: camp(S * S, () => 0), t: camp(S * S, () => 0.8), E: camp(S * S, (q) => (q % S > S / 2 ? 1 : 0)), P: camp(S * S, () => 1) },
+    tex: { fi: camp(N, () => 0), taca: camp(N, () => 0), surt: camp(N, (q) => (paret(q) ? 0.4 : 0)), bosc: camp(N, (q) => (paret(q) ? 0.5 : 0)), rgb }, hd: { cob: camp(N, () => 1), fneu: null } });
+  const pinta = (f) => { cx.hd.fneu = camp(N, () => f); return vm.runInContext('(() => { const px = new Uint8ClampedArray(T * T * 4); pintaNeu(px, T, hd, to, tex, COLORS.real, LLUM_FIXA, true, 0); return px; })()', cx); };
+  const marro = (d) => { let n = 0; for (let q = 0; q < N; q++) { if (d[q * 4 + 3] && d[q * 4] > d[q * 4 + 2] + 2) { n++; } } return n / N; };
+  const clar = (d, on) => { let v = 0, n = 0; for (let q = 0; q < N; q++) { if (on(q)) { v += 0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2]; n++; } } return v / n; };
+  const ple = pinta(1), clapa = pinta(0), k = clar(ple, paret) / clar(ple, (q) => q % T < T / 2 - 4);
+  assert.strictEqual(marro(ple), 0, "la roca o els arbres de la foto d'estiu surten d'una neu que el satèl·lit veu sencera");
+  assert(ple.every((v, q) => q % 4 !== 3 || v === 255), 'la neu sencera ha de tapar el terreny del tot');
+  assert(k > 0.65 && k < 0.92, 'les parets nevades han de fer una mica d\'ombra, perquè es vegi el relleu: ' + k.toFixed(2));
+  assert(marro(clapa) > 0.3, "a les clapes s'hi ha de veure el terra: " + marro(clapa).toFixed(2));
+}
+
 // Al mig d'Andorra la foto francesa s'acaba i la de l'ICGC hi és a mitges: la neu hi perdia el gra de cop. I on s'ajunten les dues de l'ICGC hi ha una ratlla negra
 async function andorra() {
   const { detall, ign } = J('img/fons-regions/fina.json'), hi = (d, c) => { const [x, y] = c.split('/').map(Number); return (d[y] || []).some(([a, b]) => x >= a && x <= b); };
@@ -188,4 +205,4 @@ async function andorra() {
   assert(prop[0] < 0.1 && prop[6] > 0.9 && prop.every((v, i) => !i || v >= prop[i - 1] - 0.05) && prop[3] > 0.2 && prop[3] < 0.8, "la neu perd el gra de cop on s'acaba la foto de 25 cm: " + prop.map((v) => v.toFixed(2)));
 }
 
-(async () => { malla(); noms(); clapes(); await andorra(); await relleuFi(); await neuPerBlocs(); await carregaDirecta(); await retalls(); console.log('Relleu fi, neu per blocs, càrrega directa, retalls per al Safari, clapes, foto d\'Andorra, malla, noms i cercador: correcte'); process.exit(0); })().catch((e) => { console.error(e); process.exit(1); });
+(async () => { malla(); noms(); clapes(); sencera(); await andorra(); await relleuFi(); await neuPerBlocs(); await carregaDirecta(); await retalls(); console.log('Relleu fi, neu per blocs, càrrega directa, retalls per al Safari, clapes, neu sencera, foto d\'Andorra, malla, noms i cercador: correcte'); process.exit(0); })().catch((e) => { console.error(e); process.exit(1); });

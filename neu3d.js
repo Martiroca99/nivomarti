@@ -232,7 +232,7 @@ const treballadors = Array.from({ length: N_TREB }, () => {
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=28', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=29', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
