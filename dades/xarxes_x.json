@@ -2,13 +2,6 @@
  "imatge": "2026-12-15",
  "cronica": "2026-12-28",
  "dia": {
-  "2026-12-24": {
-   "14:00": "cim-pedraforca",
-   "09:00": "gruix-2026-12-24",
-   "11:30": "zona-extensio-Aran",
-   "17:30": "gruix-anys-Z2",
-   "20:30": "sabies-nadal-Aran"
-  },
   "2026-12-25": {
    "09:00": "gruix-2026-12-25",
    "11:30": "zona-vessants-Aran",
@@ -50,6 +43,13 @@
    "14:00": "ruta-bastiments-vallter",
    "17:30": "mapa-any-2024",
    "20:30": "sabies-zones-2000"
+  },
+  "2026-12-31": {
+   "09:00": "gruix-2026-12-31",
+   "11:30": "zona-extensio-Cadí-Moixeró",
+   "14:00": "cim-bastiments",
+   "17:30": "landsat-2010-03-14",
+   "20:30": "sabies-nadal-Cadí-Moixeró"
   }
  },
  "historial": {
@@ -80,6 +80,10 @@
   "zona-extensio-Perafita-Puigpedrós": "2026-12-30",
   "ruta-bastiments-vallter": "2026-12-30",
   "mapa-any-2024": "2026-12-30",
-  "sabies-zones-2000": "2026-12-30"
+  "sabies-zones-2000": "2026-12-30",
+  "zona-extensio-Cadí-Moixeró": "2026-12-31",
+  "cim-bastiments": "2026-12-31",
+  "landsat-2010-03-14": "2026-12-31",
+  "sabies-nadal-Cadí-Moixeró": "2026-12-31"
  }
 }
