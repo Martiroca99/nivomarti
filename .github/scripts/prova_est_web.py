@@ -19,6 +19,8 @@ from serie_s2 import MAX_TAPAT, avui_est  # noqa: E402
 VELL = dt.date.fromisoformat(ACTUAL['data'])
 NOU = VELL + dt.timedelta(days=9)
 ALTRA = 'Pallaresa'
+# Zones de l'oest que la imatge del total veu almenys a mitges: les altres porten «No es veu» i no es comparen
+BEN_VISTES = tuple(z for z in ACTUAL['zones'] if z not in ("Tota l'àrea", TER) and ACTUAL['zones'][z]['pct_sense_dades'] <= MAX_TAPAT)
 res = []
 
 
@@ -182,13 +184,16 @@ def altres_pagines(br, B, ara, a):
             t = text(pg, '#w')
             ok(re.search(r'(?<!\d)%d km²' % xifra, re.sub(r'(?<=\d)[.,](?=\d{3})', '', t)) and dies_a(t) == dies, l + ': el giny de «%s», la xifra i la data de la portada' % zona, t)
             pg.ctx.close()
-        pg = obre(pre + 'laboratori.html#m=z&za=6&zb=3')
-        pg.p.wait_for_function("() => document.querySelectorAll('#z-fitxes .lab-zona').length === 2 && /%/.test(document.getElementById('z-veredicte').textContent)")
-        f = pg.p.evaluate("() => Array.from(document.querySelectorAll('#z-fitxes .lab-zona')).map((e) => e.textContent.replace(/\\s+/g, ' '))")
-        ok(re.search(r'77 km²', f[0]) and dies_a(f[0]) == [NOU] and re.search(r'(?<!\d)%d km²' % km, f[1]) and dies_a(f[1]) == [VELL], l + ': el laboratori, cada zona amb la seva xifra i la seva data', f)
-        t = text(pg, '#z-veredicte')
-        ok(dies_a(t) == [VELL] and re.search(r'\d [%] ', t) and not re.search(r'\b17[.,]7', t), l + ': el laboratori només compara dues zones amb la mateixa imatge', t)
-        pg.ctx.close()
+        # Contra una zona que en aquella imatge no es veia (si n'hi ha cap) i contra una que sí: dies diferents, o la mateixa imatge i ben vistes
+        for z in dict.fromkeys((ALTRA,) + BEN_VISTES[:1]):
+            pg = obre(pre + 'laboratori.html#m=z&za=6&zb=%d' % list(ACTUAL['zones']).index(z))
+            pg.p.wait_for_function("() => document.querySelectorAll('#z-fitxes .lab-zona').length === 2 && document.getElementById('z-veredicte').textContent.trim()")
+            f = pg.p.evaluate("() => Array.from(document.querySelectorAll('#z-fitxes .lab-zona')).map((e) => e.textContent.replace(/\\s+/g, ' '))")
+            ok(re.search(r'77 km²', f[0]) and dies_a(f[0]) == [NOU] and re.search(r'(?<!\d)%d km²' % AVUI['zones'][z]['km2'], f[1]) and dies_a(f[1]) == [VELL], l + ': el laboratori, cada zona amb la seva xifra i la seva data (%s)' % z, f)
+            t, compara = text(pg, '#z-veredicte'), z in BEN_VISTES and ACTUAL['zones'][TER]['pct_sense_dades'] <= MAX_TAPAT
+            ok(dies_a(t) == [VELL] and re.search(r'\d [%] ', t) and not re.search(r'\b17[.,]7', t) if compara else '%' not in t and {'ca': 'no les comparem', 'es': 'no las comparamos', 'en': 'compare'}[l] in t,
+               l + ': el laboratori només compara dues zones amb la mateixa imatge (%s)' % z, t)
+            pg.ctx.close()
         pg = obre('panell.html?idioma=' + l)
         pg.p.wait_for_selector('.nou-est')
         files = pg.p.evaluate("() => Array.from(document.querySelectorAll('table.zones tbody tr')).map((r) => [r.cells[0].textContent.replace(/\\s/g, ' '), r.cells[1].textContent])")
