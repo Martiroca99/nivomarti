@@ -199,18 +199,29 @@ def comparacio(br, base):
 
 def maxim_clima(br, base):
     """Amb un màxim de 929 km² a la sèrie i 1.658 km² a Sentinel-2 el 27-11-2026. Es fixen les dades: les de cada dia canvien."""
-    def json_amb(nom, fes):
-        d = json.loads(llegeix(*nom.split('/')))
-        fes(d)
+    # dades-web.js demana primer les sèries partides. La prova ha d'oferir el mateix
+    # escenari per aquestes vies i pels fitxers complets, també quan 2026 ja sigui passat.
+    sys.path.insert(0, ARREL)
+    from scripts.dades_web import a_columnes, tall
+    serie = json.loads(llegeix('dades', 'serie.json'))
+    serie['dies'] = [x for x in serie['dies'] if x['data'] <= '2026-12-15']
+    inici = tall(serie['dies'][-1]['data'])
+    passat = a_columnes([x for x in serie['dies'] if x['data'] < inici])
+    ara = dict(serie, dies=[x for x in serie['dies'] if x['data'] >= inici], passat='dades/web/serie_passat.prova.json')
+    resum = json.loads(llegeix('dades', 'clima', 'resum.json'))
+    resum['temporades'] = [a for a in resum['temporades'] if a <= 2026]
+    resum['indicadors']['2026']["Tota l'àrea"].update(sup_max_km2=929, complet=False, dies_neu=9,
+        dies_neu_precis=9.466, fins_neu='2026-12-23', ultim_clar='2026-12-16')
+    resum_ara = dict(resum, passat='dades/web/resum_passat.prova.json')
+    resum_passat = {'clima': resum_ara.pop('clima')}
+    def resposta(d):
         return lambda r: r.fulfill(json=d)
 
-    def talla(d):
-        d['dies'] = [x for x in d['dies'] if x['data'] <= '2026-12-15']
-
-    def en_curs(d):
-        d['temporades'] = [a for a in d['temporades'] if a <= 2026]
-        d['indicadors']['2026']["Tota l'àrea"].update(sup_max_km2=929, complet=False)
-    canvis = {'**/dades/serie.json*': json_amb('dades/serie.json', talla), '**/dades/clima/resum.json*': json_amb('dades/clima/resum.json', en_curs)}
+    canvis = {'**/dades/' + nom + '*': resposta(d) for nom, d in {
+        'serie.json': serie, 'web/serie_ara.json': ara, 'web/serie_passat.prova.json': passat,
+        'clima/resum.json': resum, 'web/resum_ara.json': resum_ara, 'web/resum_passat.prova.json': resum_passat,
+        'actual.json': {'data': '2026-12-15'},
+    }.items()}
     for idi, diu in (('', 'Sentinel-2, que té més detall, en va veure 1.658 km² el 27 nov. La sèrie'), ('es/', 'vio 1.658 km² el 27 nov. La serie'), ('en/', 'saw 1,658 km² on 27 Nov. The MODIS')):
         p = pagina(br, base, idi + 'clima.html', canvis=canvis)
         try:
@@ -220,6 +231,9 @@ def maxim_clima(br, base):
             pass
         t = p.evaluate("document.getElementById('r-s2').textContent").replace('\u00a0', ' ')
         ok(diu in t, '%sClima: la nota del màxim diu «%s»' % (idi, t))
+        nota = p.locator('#h-ara').text_content().replace('\u00a0', ' ')
+        ok(('9.5 days' if idi == 'en/' else '9,5 días' if idi == 'es/' else '9,5 dies') in nota and '23 ' in nota,
+           '%sClima: cal mostrar els dies amb un decimal i la data de tall, rebut «%s»' % (idi, nota))
         p.close()
 
 
