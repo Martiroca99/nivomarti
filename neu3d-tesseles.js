@@ -165,11 +165,16 @@ const midaPx = (z, y, T) => 40075016.686 * Math.cos(Math.atan(Math.sinh(Math.PI 
 async function llumNeu(z, x, y, SOL, espera) {
   const zd = Math.min(z, 13); if (zd < 9) { return null; }
   const k = z - zd, s = T_DEM >> k, ox = (x - ((x >> k) << k)) * s, oy = (y - ((y >> k) << k)) * s, W = T_DEM;
-  let im; try { im = await demImatge(zd, x >> k, y >> k); } catch (e) { return undefined; }   // sense relleu, la neu surt llisa: s'ha de tornar a demanar
+  // Si el relleu encara baixa, la primera passada ja pot pintar la cobertura.
+  // La passada de detall (espera = 0) reutilitza la promesa de demImatge sense límit.
+  const limit = espera < 0 ? 80 : espera, inici = limit ? performance.now() : 0;
+  let im; try { im = await ambLimit(demImatge(zd, x >> k, y >> k), limit); } catch (e) { return undefined; }   // sense relleu, la neu surt llisa: s'ha de tornar a demanar
+  if (!im) { return undefined; }
   const d = im.data, H = new Float32Array(W * W), res = midaPx(z, y, s);
   for (let q = 0, p = 0; q < H.length; q++, p += 4) { H[q] = d[p] * 256 + d[p + 1] + d[p + 2] / 256; }
   const r = campsLlum(H, W, res, SOL, ox, oy, s), S = r.S, V = new Float32Array(S * S).fill(1), dins = (v) => (v < 0 ? 0 : v > W - 1 ? W - 1 : v);
-  const vist = espera < 0 ? undefined : await ambLimit(solVist(zd, x >> k, y >> k, im, res, SOL), espera);
+  const resta = espera > 0 ? espera - (performance.now() - inici) : espera;
+  const vist = espera < 0 || (espera > 0 && resta <= 0) ? undefined : await ambLimit(solVist(zd, x >> k, y >> k, im, res, SOL), resta);
   if (vist) { for (let j = -1, q = 0; j <= s; j++) { for (let i = -1; i <= s; i++, q++) { V[q] = 0.2 + 0.8 * vist[dins(oy + j) * W + dins(ox + i)]; } } }   // dins l'ombra hi queda una mica de relleu, com amb la claror del cel
   r.V = V; r.falta = !!im.pla || (vist === undefined && zd >= 12);
   return r;
@@ -356,7 +361,12 @@ async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
 // mapa de neu (mode «mapa») no en porten.
 // espera (a cada petició): els ms que la neu espera que arribi la foto; 0, els que calguin; negatiu, ni es demana. Si no hi és, la neu surt llisa, la resposta ho
 // diu (faltaGra) i la pàgina la torna a demanar. Abans era el que més feia esperar
-const ambLimit = (p, espera) => (espera ? Promise.race([p, new Promise((ok) => setTimeout(ok, espera))]) : p);
+function ambLimit(p, espera) {
+  if (!espera) { return p; }
+  let tic;
+  const temps = new Promise((ok) => { tic = setTimeout(ok, espera); });
+  return Promise.race([p, temps]).finally(() => clearTimeout(tic));
+}
 const llencos = {};   // els llenços també passen d'una peça a l'altra (deixaLlenc)
 function llenc(T) {
   const cx = (llencos[T] || []).pop(); if (!cx) { return new OffscreenCanvas(T, T).getContext('2d', { willReadFrequently: true }); }
@@ -411,10 +421,20 @@ async function textura(z, x, y, T, espera) {
   if (!ORTO || z < 9 || z > 18) { return null; }
   if (espera < 0) { return undefined; }   // el mapa s'està obrint: ni es demana, que passaria davant del relleu i de la neu
   const boscos = arbres(z, x, y, T).catch(() => null), h = T >> 1;
-  let ims; try { ims = await ambLimit(Promise.all(z < 13 ? [terra(z, x, y)] : [0, 1, 2, 3].map((k) => terra(z + 1, 2 * x + (k & 1), 2 * y + (k >> 1)))), espera); } catch (e) { return undefined; }   // ha fallat: que la pàgina la torni a demanar (com a molt tres cops per parada)
-  if (!ims) { return undefined; }   // encara no ha arribat
-  const A = await boscos, cx = llenc(T); cx.imageSmoothingQuality = 'high';
-  ims.forEach((m, k) => { if (ims.length === 1) { cx.drawImage(m.im, 0, 0, T, T); } else { cx.drawImage(m.im, (k & 1) * h, (k >> 1) * h, h, h); } m.fi(); });
+  // Un sol termini per a les ortofotos i el bosc. Retorna també els llenços
+  // que arribin tard o quan una altra de les quatre fotos hagi fallat.
+  const fotos = z < 13 ? [terra(z, x, y)] : [0, 1, 2, 3].map(k => terra(z + 1, 2 * x + (k & 1), 2 * y + (k >> 1)));
+  let paquet;
+  try { paquet = await ambLimit(Promise.all([Promise.all(fotos), boscos]), espera); }
+  catch { paquet = null; }
+  if (!paquet) {
+    fotos.forEach(p => p.then(m => m.fi(), () => {}));
+    return undefined;
+  }
+  const [ims, A] = paquet, cx = llenc(T); cx.imageSmoothingQuality = 'high';
+  try {
+    ims.forEach((m, k) => { if (ims.length === 1) { cx.drawImage(m.im, 0, 0, T, T); } else { cx.drawImage(m.im, (k & 1) * h, (k >> 1) * h, h, h); } });
+  } finally { ims.forEach(m => m.fi()); }
   const d = cx.getImageData(0, 0, T, T).data, N = T * T, L = camp(N), taca = camp(N), surt = camp(N), bosc = A ? camp(N) : null; deixaLlenc(cx);
   for (let q = 0, k = 0; q < N; q++, k += 4) { L[q] = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; }
   const B = mitjana(L, T, 2), B2 = mitjana(L, T, 7), u = T - 1, FS = z >= 14 ? 0.85 : z > 12 ? 0.7 : 0.45;   // de lluny, el que és fosc i estret ja no són arbres: són les ombres de les carenes
@@ -735,12 +755,28 @@ async function tesselaNeu(url, espera) {
       }
     }
     if (res) {
-      const calGra = !hd || hd.gruix;
-      const [llum, fina] = mode === 'real' && (!hd || hd.algun) ? await Promise.all([llumNeu(z, x, y, LL.v, espera), hd && hd.gruix ? llumFina(z, x, y, LL.v, espera) : null]) : [null, null];
-      const tex = mode === 'real' && calGra ? await textura(z, x, y, T, espera) : null;
+      // De lluny, evita demanar textures i ombres per a una peça transparent.
+      // Mateix criteri que pintaNeu i una sola lectura del llenç.
+      if (!hd) {
+        fets = cx.getImageData(0, 0, T, T);
+        const d = fets.data;
+        let k = 0;
+        while (k < d.length && (d[k + 3] < 8 || d[k + 2] <= d[k] + 40)) { k += 4; }
+        if (k === d.length) {
+          for (let a = 3; a < d.length; a += 4) { d[a] = 0; }
+          return { bm: imatgeDe(c, fets), faltaGra: false, faltaNeu };
+        }
+      }
+      // Les tres entrades són independents. Només se sol·liciten si hi ha neu.
+      const real = mode === 'real', calLlum = real && (!hd || hd.algun);
+      const [llum, fina, tex] = await Promise.all([
+        calLlum ? llumNeu(z, x, y, LL.v, espera) : null,
+        calLlum && hd && hd.gruix ? llumFina(z, x, y, LL.v, espera) : null,
+        real && (!hd || hd.gruix) ? textura(z, x, y, T, espera) : null
+      ]);
       faltaGra = tex === undefined || fina === undefined || llum === undefined || !!(llum && llum.falta);   // sense gra, sense l'ombra de les muntanyes o sense el relleu fi: es posen quan el mapa és quiet
       if (hd) { fets = fulla(T); if (hd.algun) { pintaNeu(fets.data, T, hd, llum ? toNeu(llum, fina, LL.amb) : null, tex, pal, LL, mode === 'real', forcaTextura(z)); } } else {
-        fets = cx.getImageData(0, 0, T, T); pintaNeu(fets.data, T, null, llum ? toNeu(llum, fina, LL.amb) : null, tex, pal, LL, mode === 'real', forcaTextura(z));
+        pintaNeu(fets.data, T, null, llum ? toNeu(llum, fina, LL.amb) : null, tex, pal, LL, mode === 'real', forcaTextura(z));
       }
       if (tex) { deixa(tex.fi, tex.taca, tex.surt, tex.bosc); }
     }
