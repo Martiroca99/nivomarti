@@ -1,0 +1,75 @@
+#gel .gel-atles {
+  --ga-blue:#0879b7; --ga-ochre:#bc6417;
+  border-radius:18px; overflow:hidden; color:#f3faff;
+  background:linear-gradient(115deg,#092443,#104779);
+  box-shadow:0 6px 24px #08264520; margin-bottom:16px;
+}
+.gel-atles :is(.ga-head,.ga-foot,.ga-years,.ga-key) {display:flex;align-items:center;gap:8px}
+.gel-atles .ga-head,.gel-atles .ga-foot {padding:12px 16px}
+#gel .gel-atles :is(button,select) {
+  margin:0; line-height:1.2; font-family:inherit; font-size:14px; font-weight:600;
+  color:#f4faff; background:#ffffff0e; border:1px solid #ffffff47; border-radius:10px;
+  min-height:44px; padding:9px 14px; box-sizing:border-box; white-space:nowrap;
+}
+#gel .ga-head select {flex:1;min-width:0;background:#0a2b50;color-scheme:dark;max-width:380px}
+#gel .ga-head button:last-child {margin-left:auto;background:#b9eaff;color:#0a3053}
+#gel .ga-head button:disabled {opacity:.55;cursor:default}
+#gel .gel-atles button:enabled:hover {border-color:#b9eaff;filter:brightness(1.2)}
+#gel .gel-atles :is(select,button):focus-visible {outline:3px solid #ffdc72}
+#gel .gel-atles #map {
+  height:clamp(390px,42vw,590px);border-radius:0;background:#173e62;
+  color:#15324c; font-family:inherit;
+}
+/* Només es tenyeix la base. Les capes científiques, les etiquetes i els crèdits mantenen el color. */
+.gel-atles .leaflet-tile-pane {
+  filter:grayscale(1) invert(1) contrast(.88) sepia(1) hue-rotate(165deg) saturate(2) brightness(1.22);
+  opacity:.63;
+}
+.gel-atles .leaflet-map-pane {background:transparent}
+.gel-atles .ga-dot {display:grid;place-items:center;box-sizing:border-box;border-radius:50%}
+.gel-atles .ga-group {
+  border:2px solid #cdedff;color:white;background:#103a68;font:bold 15px/1 system-ui;
+  box-shadow:0 0 0 4px #81ddff40,0 3px 9px #00162c75;
+}
+.ga-single::before,.ga-residual::before,.ga-ice::before,.ga-rock::before {
+  content:"";display:inline-block;width:14px;height:14px;border:2px solid white;
+  border-radius:50%;background:var(--ga-blue);box-shadow:0 2px 6px #00162c85;
+}
+.ga-residual::before,.ga-rock::before {background:var(--ga-ochre);border-radius:3px;transform:rotate(45deg);width:12px;height:12px}
+.gel-atles .ga-dot:is(:hover,:focus-visible) {outline:3px solid #a6edff;outline-offset:1px}
+.gel-atles .ga-name {pointer-events:none;display:grid;place-items:center}
+.gel-atles .ga-name span {
+  font:600 12px/24px system-ui;white-space:nowrap;color:white;padding:0 8px;
+  background:#061f3cd9;border:1px solid #ffffff45;border-radius:7px;box-shadow:0 2px 5px #061f3c30;
+}
+#gel .gel-atles .leaflet-control-zoom {border:1px solid #ffffff60;overflow:hidden;border-radius:12px}
+#gel .gel-atles .leaflet-control-zoom a {background:#092848ed;color:white;width:38px;height:38px;line-height:38px;border-color:#ffffff30}
+#gel .gel-atles .leaflet-control-attribution {background:#f6fbfff2;color:#12345f;font-size:11px;line-height:1.45;max-width:100%;white-space:normal}
+#gel .gel-atles .leaflet-control-attribution a {color:#135380}
+.gel-atles .leaflet-control-scale-line {color:#082645;background:#ffffffde}
+.gel-atles .ga-foot {justify-content:space-between;flex-wrap:wrap}
+.gel-atles .ga-key {gap:14px;font-size:13px;flex-wrap:wrap}
+.gel-atles .ga-key>span {display:flex;gap:7px;align-items:center;white-space:nowrap}
+.ga-ice::before,.ga-rock::before {width:9px;height:9px;border-width:1.5px}
+#gel .ga-foot button {display:flex;align-items:center;gap:7px;justify-content:center;padding:8px 11px}
+#gel .ga-foot button::before {content:"";width:17px;border-top:3px solid var(--ink)}
+#gel .ga-years button:nth-child(1)::before {border-top-style:dashed}
+#gel .ga-years button:nth-child(2)::before {border-top-style:dotted}
+#gel .ga-foot button span {color:#d6e8fa;font-size:12px;font-weight:500}
+#gel .ga-foot button[aria-pressed=true] {border-color:var(--ink);background:#051f3f;color:var(--ink)}
+#gel .ga-key button::before {width:12px;height:12px;border:1px solid #b0dbff;border-radius:4px}
+#gel .ga-key button[aria-pressed=true]::before {background:#9de2ff;box-shadow:inset 0 0 0 2px #092645}
+.ga-hint {padding:0 16px 13px;font-size:13px;color:#d4eaff}
+@media(max-width:760px){
+  #gel .gel-atles #map {height:clamp(320px,47vh,460px)}
+  .gel-atles .ga-head,.gel-atles .ga-foot {padding:10px;display:grid;grid-template-columns:1fr 1fr}
+  #gel .ga-head select,.gel-atles .ga-years,.gel-atles .ga-key {grid-column:1/-1;width:100%;max-width:none}
+  #gel .ga-head button:last-child {margin:0}
+  .gel-atles .ga-key {gap:9px;justify-content:space-between;font-size:12px}
+  .gel-atles .ga-years {gap:5px}
+  #gel .ga-years button {flex:1;display:grid;grid-template-columns:auto auto;gap:3px 6px;padding:5px}
+  #gel .ga-years button span {grid-column:1/-1}
+  #gel .ga-key button {font-size:12px;padding:6px}
+  .gel-atles .leaflet-control-scale {margin-bottom:36px}
+  .ga-hint {padding:0 10px 12px}
+}
