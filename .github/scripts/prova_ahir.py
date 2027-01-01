@@ -102,7 +102,11 @@ class Silenci(http.server.SimpleHTTPRequestHandler):
 def prova(br, base, op):
     real = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
     serie = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
+    # El dia el fixa cada cas. Una passada parcial real d'avui no pot
+    # afegir una imatge de l'est a un escenari simulat sense imatge nova.
     actual = dict(real, data=dia(op.get('imatge', 6)), properes=[])
+    actual.pop('est', None)
+    actual['mapa'] = dict(actual['mapa'], data=actual['data'])
     # La sèrie acaba amb una imatge de fa 8 dies que veia 914 km² i la d'ara, amb els km² de debò
     ara = dict(serie['dies'][-1], data=actual['data'])
     abans = json.loads(json.dumps(dict(ara, data=dia(8))))
@@ -179,6 +183,7 @@ def rajoles(br, base, velles, penja=0):
         else:
             r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(cos))
     actual = dict(json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8')), data=dia(16), properes=[])
+    actual.pop('est', None)
     actual['mapa'] = dict(actual['mapa'], data=dia(16))
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
     ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); } catch (e) {}")
