@@ -39,14 +39,36 @@ function dibuixaTros(cx, f, sx, sy, sw, sh, dx, dy, dw, dh) {
 // Cada PNG es descarrega i descodifica un sol cop quan coincideixen les vistes
 // de prop i de lluny. El termini més llarg protegeix les dues lectures.
 // Els blocs de classificació conserven la seva vida independent del bitmap.
+// El PNG comprimit es pot tornar a descodificar quan ja hem alliberat
+// el bitmap gran. Només imatges de neu versionades, per URL completa.
+// Màxim 2 MiB i vuit fitxers per treballador, caducitat d'un minut.
+const pngNeu = new Map(), MAX_PNG = 2 * 1024 * 1024;
+function desaPNG(u, b) {
+  if (!b?.size || b.size > MAX_PNG || !/[?&]v=[^&#]+/.test(u)) { return; }
+  const ara = Date.now();
+  let pes = b.size;
+  for (const [k, p] of pngNeu) {
+    if (ara >= p.fi || k === u) { pngNeu.delete(k); } else { pes += p.b.size; }
+  }
+  while (pngNeu.size >= 8 || pes > MAX_PNG) {
+    const k = pngNeu.keys().next().value;
+    pes -= pngNeu.get(k).b.size; pngNeu.delete(k);
+  }
+  pngNeu.set(u, { b, fi: ara + 60000 });
+}
 const usades = new Map();
 function imatgeNeu(u, ms) {
   let q = usades.get(u);
   if (!q) {
     q = { ms, temps: 0 };
     usades.set(u, q);
-    q.im = baixa(new URL(u, BASE)).then(b => createImageBitmap(b)).catch(e => {
-      if (usades.get(u) === q) { usades.delete(u); }
+    const p = pngNeu.get(u), desat = p && p.fi > Date.now();
+    q.im = (desat ? Promise.resolve(p.b) : baixa(new URL(u, BASE))).then(async b => {
+      const im = await createImageBitmap(b);
+      if (!desat && usades.get(u) === q) { desaPNG(u, b); }
+      return im;
+    }).catch(e => {
+      if (usades.get(u) === q) { usades.delete(u); pngNeu.delete(u); }
       throw e;
     });
   }
@@ -1146,7 +1168,7 @@ function oblida(clau) {
   c.parts.forEach((p) => {
     if (Object.values(capes).some((q) => q.parts.some((r) => r.url === p.url))) { return; }
     // imatgeNeu tanca el bitmap quan acabi el termini de l'última lectura.
-    usades.delete(p.url); delete pecesNeu[p.url]; delete pixNeu[p.url];
+    usades.delete(p.url); pngNeu.delete(p.url); delete pecesNeu[p.url]; delete pixNeu[p.url];
   });
 }
 

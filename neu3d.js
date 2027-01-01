@@ -218,7 +218,14 @@ function rep(p, r) {
 // es calculava dues vegades
 const orfes = new Map(), MAX_ORFES = MOBIL ? 12 : 40;
 function llenca(p, r) { if (orfes.get(p.url) === p) { orfes.delete(p.url); } if (r && r.bm && r.bm.close) { r.bm.close(); } }
-function deixaOrfe(q) { orfes.set(q.url, q); if (orfes.size > MAX_ORFES) { const v = orfes.values().next().value; llenca(v, v.resposta); } }
+function deixaOrfe(q) {
+  const vella = orfes.get(q.url);
+  if (vella && vella !== q) {
+    if (vella.resposta && vella.gra) { return; }
+    llenca(vella, vella.resposta);
+  }
+  orfes.set(q.url, q); if (orfes.size > MAX_ORFES) { const v = orfes.values().next().value; llenca(v, v.resposta); }
+}
 const treballadors = Array.from({ length: N_TREB }, () => {
   const T = { w: null, cua: [], marxa: 0, detalls: 0, segonPla: 0, pes: 0, viu: false, intents: 0, espera: 0 };   // pes: la feina que té pendent
   const llegeix = (e) => {
@@ -232,7 +239,7 @@ const treballadors = Array.from({ length: N_TREB }, () => {
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=33', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=34', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
@@ -255,11 +262,11 @@ let gestNeu = false;
 function seguent(T) {
   while (T.marxa < alaVegada && T.cua.length) {
     // Tant el gra com les fotos fines poden seguir en marxa en canviar de vall.
-    // Dels vuit llocs, dos sempre queden disponibles per a neu nova i relleu.
+    // Deixem dos llocs lliures per al relleu i la neu, sis mentre dura el gest.
     let j = -1, millor = Infinity;
     for (let i = 0; i < T.cua.length && millor; i++) {
       const p = T.cua[i];
-      if ((p.lluny != null && T.segonPla >= 6) || (p.gra && (gestNeu || T.detalls >= 4))) { continue; }
+      if ((p.lluny != null && T.segonPla >= (gestNeu ? 2 : 6)) || (p.gra && (gestNeu || T.detalls >= 4))) { continue; }
       const torn = tornDe(p);
       if (torn < millor) { j = i; millor = torn; }
     }
@@ -271,7 +278,7 @@ function seguent(T) {
     // Les animacions i comparacions mantenen l'espera normal perquè poden
     // no tenir una segona passada. Explorar el mapa prioritza la cobertura.
     if (gra.obert && !q.gra && q.url.startsWith('neu:') && !E.film && !E.vola && !compara && E.mode === 'real' && E.capa === 'cap') {
-      q.missatge.espera = mapa?.isMoving() || T.cua.some(p => !p.gra && p.url.startsWith('neu:')) ? -1 : 48;
+      q.missatge.espera = q.avanca || mapa?.isMoving() || T.cua.some(p => !p.gra && p.url.startsWith('neu:')) ? -1 : 48;
     }
     T.marxa++; pendents.set(q.id, q); T.w.postMessage(q.missatge);
   }
@@ -341,10 +348,13 @@ function treballadorDe(url) {
 function demanaTessela(params, abort) {
   return new Promise((ok, ko) => {
     const ambGra = refentGra(params.url); let q = orfes.get(params.url);
-    if (q && (q.gra || !ambGra)) {
+    // Tornant a una zona, la passada fina pot seguir esperant textures.
+    // Reutilitzem-la si ja és a punt. Si no, el primer pla no l'ha d'esperar.
+    const avanca = q && q.gra && !ambGra && !q.resposta && !E.film && !compara && !E.vola;
+    if (q && !avanca && (q.gra || !ambGra)) {
       orfes.delete(q.url); Object.assign(q, { ok, ko, anullada: false }); if (q.resposta) { rep(q, q.resposta); return; }
     } else {
-      const T = treballadorDe(params.url); q = { id: ++idTessela, url: params.url, cru: params.cru, ok, ko, tessela: true, gra: ambGra };
+      const T = treballadorDe(params.url); q = { id: ++idTessela, url: params.url, cru: params.cru, ok, ko, tessela: true, gra: ambGra, avanca: !!avanca };
       if (q.gra || q.url.startsWith('fina:')) { q.lluny = llunyDe(q.url); }
       else if (gra.obert && q.url.startsWith('neu:')) { q.centre = llunyDe(q.url); }
       q.pes = pesDe(q); T.pes += q.pes; q.T = T; T.cua.push(q); seguent(T);
@@ -821,7 +831,23 @@ function creaMapa(inici) {
     }
     return centre;
   };
-  const prou = () => { if (['dem', 'demo', 'neu'].every((x) => vistes[x] && hiEs(x))) { obre(); } };
+  const llest = () => ['dem', 'demo', 'neu'].every((x) => vistes[x] && hiEs(x));
+  const prou = () => { if (llest()) { obre(); } };
+  // La cortina tapa el mapa. El primer dibuix crea les textures i el darrer
+  // ja porta neu. Entremig MapLibre continua triant peces, rebent dades i
+  // ajustant la càmera, sense refer tota la imatge a cada resposta.
+  const agrupa = () => {
+    const P = mapa.painter, pinta = P.render, fins = performance.now() + 12000;
+    let primer = true;
+    P.render = function (...args) {
+      if (obert || llest() || mapa.loaded() || mapa.isMoving() || performance.now() >= fins) {
+        P.render = pinta;
+      } else if (!primer && mapa.terrain?._emptyDemTexture) { return; }
+      primer = false;
+      return pinta.apply(this, args);
+    };
+  };
+  if (!inici.clau && !inici.cmp && !inici.capa) { mapa.once('style.load', agrupa); }
   mapa.on('sourcedata', mira); mapa.on('render', prou);
   mapa.once('style.load', posaFotoPirineu);
   mapa.once('style.load', posaFontNeu);   // un enllaç amb un dia (#d=) ja l'ha triat quan l'estil encara no hi era

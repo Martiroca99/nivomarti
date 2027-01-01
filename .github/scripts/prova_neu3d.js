@@ -306,6 +306,51 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     await vm.runInContext("imatgeLluny('b')", c);
     assert.strictEqual(n, 4);
   }
+  // Una passada fina avortada pot quedar pendent. La vista que hi torna
+  // ha de tenir la neu abans que arribi la textura de detall.
+  {
+    const rebuts = [];
+    class Lent { postMessage(m) { rebuts.push([this, m]); } }
+    const q = vm.createContext({ Worker: Lent, URL, DOMException, navigator: { hardwareConcurrency: 2 }, MOBIL: true,
+      performance, mapa: null, E: { clau: 'avui', mode: 'real', capa: 'cap' }, compara: null });
+    vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\nalaVegada = 8; gra.obert = true; globalThis.demana = demanaTessela;', q);
+    const url = 'neu://avui/real0/14/8238/6046', control = new AbortController();
+    const fina = () => vm.runInContext('gra.refent', q).set(url, performance.now());
+    fina();
+    const anterior = q.demana({ url }, control); control.abort(); await assert.rejects(anterior, { name: 'AbortError' });
+    const vista = q.demana({ url }, new AbortController());
+    assert.deepStrictEqual(rebuts.map(x => x[1].espera), [0, -1]);
+    const acaba = i => rebuts[i][0].onmessage({ data: { id: rebuts[i][1].id, bm: i + 1 } });
+    acaba(1); assert.strictEqual((await vista).data, 2);
+    acaba(0); fina(); assert.strictEqual((await q.demana({ url }, new AbortController())).data, 1);
+    assert.strictEqual(rebuts.length, 2, 's’aprofita també el detall quan arriba');
+    vm.runInContext('gestNeu = true', q);
+    for (let i = 0; i < 8; i++) { q.demana({ url: 'fina://15/' + i + '/1' }, new AbortController()); }
+    assert.strictEqual(rebuts.length, 4);
+    q.demana({ url: 'dem://13/1/1' }, new AbortController());
+    assert.strictEqual(rebuts[4][1].url, 'dem://13/1/1');
+    vm.runInContext('gestNeu = false; treballadors.forEach(seguent)', q); assert.strictEqual(rebuts.length, 9);
+  }
+  // Es descarta el bitmap però es pot reaprofitar el PNG de la mateixa
+  // versió. Només s'hi admeten imatges vàlides i durant un temps limitat.
+  {
+    let n = 0, ara = 1, falla = false;
+    const c = vm.createContext({ self: {}, URL, clearTimeout() {}, setTimeout() {}, Date: { now: () => ara },
+      createImageBitmap: async () => { if (falla) { throw new Error('incompleta'); } return {}; },
+      baixaPNG: async () => ({ size: 400000, n: ++n }) });
+    vm.runInContext(llegeix('neu3d-tesseles.js') + '\nBASE="http://x/"; baixa=baixaPNG;', c);
+    const llegeixNeu = u => { c.u = u; return vm.runInContext('usades.delete(u); imatgeNeu(u, 3000)', c); };
+    const a = 'neu/a.png?v=1';
+    await llegeixNeu(a); await llegeixNeu(a); assert.strictEqual(n, 1);
+    await llegeixNeu(a + '2'); assert.strictEqual(n, 2);
+    ara += 60001; await llegeixNeu(a); assert.strictEqual(n, 3);
+    falla = true; await assert.rejects(llegeixNeu(a)); falla = false; await llegeixNeu(a); assert.strictEqual(n, 4);
+    vm.runInContext('capes.prova = { parts: [{ url: u }] }; oblida("prova")', c);
+    await llegeixNeu(a); assert.strictEqual(n, 5);
+    for (let i = 0; i < 10; i++) { await llegeixNeu(a + i); }
+    assert.strictEqual(vm.runInContext('pngNeu.size', c), 5); assert(!vm.runInContext('pngNeu.has("neu/a.png?v=1")', c));
+    await llegeixNeu('b'); await llegeixNeu('b'); assert.strictEqual(n, 17);
+  }
   // ---------- La cortina (neu3d-compara.js) i la fitxa del punt (neu3d-punt.js) ----------
   // La cortina s'agafa a peces internes de MapLibre: si una versió nova les canvia, s'ha de saber aquí i no al mapa
   const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
