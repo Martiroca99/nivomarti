@@ -103,6 +103,8 @@ jobs:
             python scripts/est.py --local
             python scripts/avui_est.py            # el giny de cada zona, amb la mateixa imatge
             git add dades/est dades/actual.json dades/avui.json 2>/dev/null || git add -A dades
+            python scripts/xifra_portada.py
+            git add index.html es/index.html en/index.html
             git diff --cached --quiet && exit 0
             # Les pàgines dels llocs de l'est, amb la mateixa imatge que el mapa. Si algun pas falla, el mapa es publica igual
             # i les pàgines es refan a l'actualització diària (actualitza.yml), que fa els mateixos passos
