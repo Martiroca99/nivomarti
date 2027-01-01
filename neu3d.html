@@ -417,6 +417,73 @@ html.app-mobil .pag-escena .n3-escena-caixa .maplibregl-ctrl-group button{width:
 @media (prefers-reduced-motion:reduce){.n3-escena-caixa>*,.pag-escena .n3-escena-caixa .maplibregl-ctrl-top-right{transition:none}.n3-posant::before{animation:none}}
 /* Alt contrast de Windows: l'opció triada i els colors de la llegenda es continuen distingint */
 @media (forced-colors:active){.n3-opcions input:checked+span,.n3-eina:has(input:checked),.n3-escena-caixa :is([aria-pressed="true"],[aria-expanded="true"],[aria-selected="true"]){outline:3px solid Highlight;outline-offset:-3px}.n3-llegenda i,.n3-col i,.n3-panell .n3-tries label input+span::before{forced-color-adjust:none}}
+
+/* ===== Redisseny editorial · primera passada visual, sense tocar la lògica ===== */
+.n3-escena-caixa{
+  --v-nit:rgba(7,18,35,.88);
+  --v-vora:rgba(190,213,242,.23);
+  --v-text:#f2f6fc;
+  --v-suau:#bdcce0;
+  --v-glac:#a8ceff;
+  --v-sol:#f6ce72;
+}
+.n3-cerca input,
+.n3-escena-caixa .n3-sobre,
+.n3-eines,
+.n3-escena-caixa .n3-controls .v3d-mira,
+.n3-escena-caixa .n3-gira,
+.n3-escena-caixa .n3-dates,
+.n3-clau,
+.n3-escena-caixa .n3-panell,
+.n3-escena-caixa .maplibregl-ctrl-group{
+  border-color:rgba(190,213,242,.24);
+  box-shadow:0 10px 32px rgba(2,9,20,.20),inset 0 1px 0 rgba(255,255,255,.045);
+  -webkit-backdrop-filter:blur(16px) saturate(125%);
+  backdrop-filter:blur(16px) saturate(125%);
+}
+.n3-cerca input{height:46px;border-radius:13px;background:rgba(7,18,35,.88);font-size:.94rem}
+.n3-cerca input:focus{border-color:rgba(168,206,255,.7);box-shadow:0 0 0 3px rgba(168,206,255,.13),0 10px 32px rgba(2,9,20,.24)}
+.n3-escena-caixa .n3-sobre{padding:12px 15px 13px;border-radius:13px;background:rgba(7,18,35,.84)}
+.n3-escena-caixa .n3-titol{font-size:1.13rem;letter-spacing:-.025em;font-weight:650}
+.n3-escena-caixa .n3-data{font-size:.84rem;line-height:1.5}
+.n3-eines{gap:3px;padding:4px;border-radius:14px;background:rgba(7,18,35,.86)}
+.n3-eina{height:38px;padding-inline:11px;border-radius:10px;font-size:.84rem;letter-spacing:.005em}
+.n3-eina svg{width:18px;height:18px;color:var(--v-glac)}
+.n3-eina:hover{background:rgba(168,206,255,.13)}
+.n3-eina:is([aria-expanded="true"],:has(input:checked)){background:#e8f1fc;color:#10243e}
+.n3-eina:is([aria-expanded="true"],:has(input:checked)) svg{color:#244a78}
+.n3-escena-caixa .n3-dates{padding:10px 15px 9px;border-radius:15px;background:rgba(7,18,35,.9)}
+.n3-escena-caixa .n3-dates-cap h2{font-size:.9rem;letter-spacing:.01em}
+.n3-escena-caixa .n3-barra-d{width:84px}
+.n3-escena-caixa .n3-col{height:38px}
+.n3-escena-caixa .n3-barra-d.activa .n3-col i{background:var(--v-sol)}
+.n3-escena-caixa .n3-play{height:38px;border-radius:10px;background:#d9e8fb;color:#10243e;font-size:.84rem}
+.n3-escena-caixa .n3-play:hover{background:#fff}
+.n3-escena-caixa .n3-panell{border-radius:16px;background:rgba(8,19,36,.94);box-shadow:0 18px 48px rgba(0,0,0,.32)}
+.n3-panell-cap{background:linear-gradient(rgba(8,19,36,.98) 72%,rgba(8,19,36,0))}
+.n3-panell-cap h2{font-size:1.02rem;letter-spacing:-.015em}
+.n3-escena-caixa .maplibregl-ctrl-group{overflow:hidden;background:rgba(7,18,35,.9)}
+.n3-escena-caixa .maplibregl-ctrl-group button{width:40px;height:40px}
+.n3-escena-caixa .n3-controls{gap:7px}
+.n3-escena-caixa .v3d-mira{padding-left:11px}
+.n3-escena-caixa .n3-gira{height:38px;border-radius:11px}
+.n3-clau{border-radius:12px;background:rgba(7,18,35,.9)}
+@media (min-width:701px){
+  .n3-escena-caixa .n3-panell{width:370px}
+  .pag-escena .n3-escena-caixa:has(.n3-panell:not([hidden])) .maplibregl-ctrl-top-right{right:calc(var(--m) + var(--sa-r) + 380px)}
+}
+@media (max-width:700px),(max-height:500px){
+  .n3-eines{gap:7px;padding:7px calc(var(--m) + var(--sa-r)) 7px calc(var(--m) + var(--sa-l))}
+  .n3-eina{height:44px;padding-inline:13px;border-radius:13px;background:rgba(7,18,35,.91)}
+  .n3-escena-caixa .n3-sobre{border-radius:12px}
+  .n3-escena-caixa .n3-dates.obert,
+  .n3-escena-caixa .n3-controls.obert,
+  .n3-escena-caixa .n3-panell{border-radius:16px;background:rgba(7,18,35,.96)}
+  .n3-escena-caixa .n3-panell{box-shadow:0 18px 48px rgba(0,0,0,.38)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .n3-cerca input,.n3-escena-caixa .n3-sobre,.n3-eines,.n3-escena-caixa .n3-controls .v3d-mira,.n3-escena-caixa .n3-gira,.n3-escena-caixa .n3-dates,.n3-clau,.n3-escena-caixa .n3-panell,.n3-escena-caixa .maplibregl-ctrl-group{backdrop-filter:none;-webkit-backdrop-filter:none;background:#071223}
+}
   </style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/neu3d.html#pagina", "url": "https://laneuenxifres.cat/neu3d.html", "name": "Neu en 3D", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/neu3d.html#molla"}, "description": "Gira les valls del Pirineu de Catalunya en 3D i mira on hi ha neu a cada vessant, amb l'última imatge clara de Sentinel-2 sobre el relleu. Compara-ho amb les setmanes anteriors.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/neu3d.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/neu3d.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Neu en 3D", "item": "https://laneuenxifres.cat/neu3d.html"}]}]}</script>
