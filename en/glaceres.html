@@ -209,7 +209,7 @@ if(sites[initial])$('compare').scrollIntoView();
 
 if(window.L){
  const map=L.map('map',{scrollWheelZoom:false}).fitBounds(sites.map(s=>s.slice(4,6)),{padding:[24,24]});
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:window.credit ? window.credit('osm') : '<a href="https://www.openstreetmap.org/copyright">' + ({"ca":"© col·laboradors d'OpenStreetMap (ODbL)","es":"© colaboradores de OpenStreetMap (ODbL)","en":"© OpenStreetMap contributors (ODbL)"}[document.documentElement.lang.slice(0,2)] || '© OpenStreetMap contributors') + '</a>'}).addTo(map);
  L.control.layers(null,{'GLIMS · 2000':polygons(glaciers,'#aa5200'),'RGI · 2011':polygons(rgi,'#007488')},{collapsed:false}).addTo(map);
  sites.forEach(([n,c,h,o,x,y,r],i)=>L.circleMarker([x,y],{radius:6+Math.sqrt(h),color:'white',weight:2,fillColor:r?'#a15412':'#006e8c',fillOpacity:.9}).bindTooltip(n+' · '+fmt(h)+' ha').on('click',()=>jump(i)).addTo(map))
 }else $('map').hidden=true;
