@@ -116,7 +116,7 @@ export function guia(mapa) {
       fmt.format(Math.abs(ll.lng)) + '° ' + (ll.lng < 0 ? (lang === 'en' ? 'W' : 'O') : 'E');
     const terreny = mapa.getTerrain();
     const h = terreny && id('n3-avis').hidden ? mapa.queryTerrainElevation(ll) : null;
-    alt.textContent = Number.isFinite(h) ? '△ ' + Math.round(h / (terreny.exaggeration || 1)).toLocaleString(lang) + ' m' : '—';
+    alt.textContent = Number.isFinite(h) ? '△ ' + Math.round(h / (terreny.exaggeration || 1)).toLocaleString(lang) + '\u00a0m' : '—';
   }
   function actualitza() {
     punt(mapa.getCenter(),centre);
@@ -126,7 +126,7 @@ export function guia(mapa) {
     const ordre = 10 ** Math.floor(Math.log10(metres));
     const pas = [5,2,1].find(i => i * ordre <= metres) * ordre;
     regle.style.width = Math.round(100 * pas / metres) + 'px';
-    regle.textContent = pas >= 1000 ? pas / 1000 + ' km' : pas + ' m';
+    regle.textContent = pas >= 1000 ? pas / 1000 + '\u00a0km' : pas + '\u00a0m';
   }
   let espera = 0, lloc;
   mapa.on('mousemove', e => {
