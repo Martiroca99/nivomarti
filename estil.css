@@ -5225,3 +5225,50 @@ a.rd-k:hover, a.rd-k:focus-visible { transform: none; border-left-color: var(--n
 }
 /* «Altres regions»: cada nom en una sola línia (la llista s'estrenyia fins a l'amplada del botó) */
 .regions .regions-menu { width: max-content; max-width: calc(100vw - 32px); }
+
+/* Novetat · Glaceres. Amb el mateix distintiu al menú, a «Més» i a les targetes de portada i Clima. */
+header nav a:is(.pag,.gel-mobil)[href$="glaceres.html"],
+.fa-graella a[href$="glaceres.html"],
+.enllac-pagina[href$="glaceres.html"]:is(#acces-glaceres,.revela) {
+  background: #bce7ff; color: #09365f; border-color: #85caf4;
+  text-shadow: none;
+}
+header nav a.pag[href$="glaceres.html"] { padding-inline: 10px 12px; font-weight: 700; }
+header nav a.pag[href$="glaceres.html"][aria-current="page"] { box-shadow: inset 0 0 0 2px #fff; }
+header nav .seccions a.gel-mobil[href$="glaceres.html"] {
+  align-items: center; gap: 4px; padding: 2px 8px; border: 0; border-radius: 999px;
+}
+header nav a:is(.pag,.gel-mobil)[href$="glaceres.html"]::before,
+.fa-graella a[href$="glaceres.html"] > span:last-child::before,
+.enllac-pagina[href$="glaceres.html"] strong::before {
+  content: "🆕"; content: "🆕" / "";
+  font: normal 1.18em/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  display: inline-block; vertical-align: -.1em; filter: saturate(2.2) hue-rotate(12deg) brightness(.87) contrast(1.6);
+}
+.enllac-pagina[href$="glaceres.html"] strong::before { margin-inline-end: .33em; }
+.fa-graella a[href$="glaceres.html"] { position: relative; }
+.fa-graella a[href$="glaceres.html"] > span:last-child::before { position: absolute; top: 6px; right: 6px; font-size: 1.35em; }
+.fa-graella a[href$="glaceres.html"] .fa-ic { color: #0c5396; background: #e6f6ff; }
+.enllac-pagina[href$="glaceres.html"]:is(#acces-glaceres,.revela) {
+  background: linear-gradient(110deg,#ddf3ff,#bce7ff);
+  --xifra: #09365f; --suau: #294d6b; --neu: #095aa7; --neu-text: #095aa7;
+}
+@media (hover: hover) {
+  header nav a:is(.pag,.gel-mobil)[href$="glaceres.html"]:hover,
+  .fa-graella a[href$="glaceres.html"]:hover,
+  .enllac-pagina[href$="glaceres.html"]:is(#acces-glaceres,.revela):hover { background: #e1f6ff; border-color: #449ed7; }
+}
+@media (min-width: 701px) {
+  header nav .pagines:has(> a.pag[href$="glaceres.html"]) { column-gap: 6px; }
+}
+@media (max-width: 454px) {
+  html.app-mobil header nav .seccions:has(.gel-mobil) { align-items: center; column-gap: 10px; }
+  html.app-mobil header nav .seccions:has(.gel-mobil) a[href$="#observacio"] { flex-shrink: 1; white-space: normal; text-align: center; line-height: 1.15; text-wrap: balance; }
+}
+@media (max-width: 359px) {
+  html.app-mobil header nav .seccions:has(.gel-mobil) { column-gap: 8px; }
+  html.app-mobil header nav .seccions:has(.gel-mobil) #nav-estat { flex-shrink: 1; white-space: normal; text-align: center; line-height: 1.15; }
+}
+@media (min-width: 1024px) and (max-width: 1140px) {
+  header nav .pagines:has(> a.pag[href$="glaceres.html"]) .pag { padding-inline: 6px; font-size: .85rem; }
+}
