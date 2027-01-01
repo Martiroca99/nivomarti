@@ -11,6 +11,15 @@ window.gelImatges = function (ctx) {
     parent.append(node);
     return node;
   };
+  function icon(target,path){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const line=document.createElementNS(svg.namespaceURI,'path');
+    line.setAttribute('d',path);
+    svg.append(line);
+    target.prepend(svg);
+  }
   function button(parent,label,fn,cls=''){
     const b=el(parent,'button',cls,label);
     b.type='button';
@@ -25,11 +34,14 @@ window.gelImatges = function (ctx) {
   }
   root.classList.add('gi');
   const top=el(root,'div','g-cap');
-  el(top,'h2','',t('L’evolució del gel','La evolución del hielo','Glacier change'));
+  el(top,'h3','',t('L’evolució del gel','La evolución del hielo','Glacier change'));
   const select=el(top,'select');
   select.setAttribute('aria-label',t('Glacera de la seqüència','Glaciar de la secuencia','Glacier in the sequence'));
   sites.forEach(([name],i)=>select.add(new Option(name,String(i))));
   select.onchange=()=>ctx.select?ctx.select(+select.value):update(+select.value);
+  // El selector compartit evita mostrar dues vegades la mateixa llista de sectors.
+  select.hidden=!!root.closest('#explora-gel')?.querySelector('.gx-head select');
+  const step=el(top,'span','gi-step');
   const body=el(root,'div','gi-grid');
   const viewer=el(body,'div','gi-view');
   viewer.setAttribute('role','img');
@@ -40,10 +52,13 @@ window.gelImatges = function (ctx) {
   const mode=group(aside,'gi-modes',t('Seqüència','Secuencia','Sequence'));
   const photos=button(mode,t('Ortofotos','Ortofotos','Aerial photos'),()=>changeMode(true));
   const outlines=button(mode,t('Perímetres','Perímetros','Outlines'),()=>changeMode(false));
+  icon(photos,'M3 4H21V20H3Z M3 16 9 10 14 15 17 12 21 16 M15 8H16');
+  icon(outlines,'M4 10Q4 5 10 4T19 8Q23 14 17 18T7 19Q2 18 4 10Z M9 10Q12 6 15 11T11 15Q7 14 9 10Z');
   const line=group(aside,'gi-years',t('Dates disponibles','Fechas disponibles','Available dates'));
   const actions=el(aside,'div','gi-actions');
   const play=button(actions,'',()=>running?stop():start(),'gi-primary');
   const make=button(actions,t('Crea una story','Crea una historia','Create a story'),createStory);
+  icon(make,'M7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20V4Q5 2 7 2Z M10 18H14 M9 10H15 M12 7V13');
   const meta=el(aside,'div','gi-meta');
   meta.setAttribute('aria-live','polite');
   const legend=el(meta,'strong');
@@ -55,6 +70,7 @@ window.gelImatges = function (ctx) {
   title.id='gi-story-title';
   stage.setAttribute('aria-labelledby',title.id);
   button(toolbar,t('Tanca','Cerrar','Close'),()=>stage.close());
+  icon(toolbar.querySelector('button'),'M6 6 18 18 M6 18 18 6');
   const preview=el(stage,'img');
   const notice=el(stage,'div','gi-notice');
   notice.setAttribute('role','status');
@@ -65,6 +81,8 @@ window.gelImatges = function (ctx) {
     try{await navigator.share({files:[shareFile]});}
     catch(e){if(e.name!=='AbortError')notice.textContent=t('Descarrega el PNG per compartir-lo.','Descarga el PNG para compartirlo.','Download the PNG to share it.');}
   });
+  icon(link,'M12 3V16 M7 11 12 16 17 11 M4 17V21H20V17');
+  icon(share,'M12 16V3 M7 8 12 3 17 8 M7 12H4V21H20V12H17');
   const logo=new Image();
   logo.src='img/app/icona.svg';
   let i=-1,frames=[],frame=0,layers=[],bounds,photoMode=false,running=false,timer,active=false;
@@ -138,10 +156,15 @@ window.gelImatges = function (ctx) {
     c.save();
     if(!withPhoto){
       const bg=c.createLinearGradient(0,0,W,H);
-      bg.addColorStop(0,'#164e77');bg.addColorStop(1,'#071e3c');c.fillStyle=bg;c.fillRect(0,0,W,H);
-      c.strokeStyle='rgba(185,230,252,.11)';c.lineWidth=1;c.beginPath();
+      bg.addColorStop(0,'#123f63');bg.addColorStop(1,'#071e3c');c.fillStyle=bg;c.fillRect(0,0,W,H);
+      c.strokeStyle='rgba(185,230,252,.12)';c.lineWidth=1;c.beginPath();
       for(let x=0;x<W;x+=60){c.moveTo(x,0);c.lineTo(x,H);}
       for(let y=0;y<H;y+=60){c.moveTo(0,y);c.lineTo(W,y);}
+      c.stroke();
+      c.beginPath();c.strokeStyle='#bdeaff45';c.lineWidth=1.5;
+      for(let x=120;x<W;x+=120)for(let y=120;y<H;y+=120){
+        c.moveTo(x-6,y);c.lineTo(x+6,y);c.moveTo(x,y-6);c.lineTo(x,y+6);
+      }
       c.stroke();
     }
     if(l){
@@ -158,24 +181,34 @@ window.gelImatges = function (ctx) {
       c.lineJoin='round';c.strokeStyle='#041931dc';c.lineWidth=8;c.stroke();
       c.strokeStyle=l.color;c.lineWidth=4;c.stroke();
     }
+    // Nord geogràfic i escala gràfica, també a la imatge exportada.
+    c.fillStyle='#061d39d9';
+    if(withPhoto)c.fillRect(W-90,22,62,102);
+    c.font='700 25px system-ui';c.fillStyle='#fff';c.fillText('N',W-69,56);
+    c.beginPath();c.moveTo(W-59,64);c.lineTo(W-43,109);c.lineTo(W-59,99);
+    c.lineTo(W-75,109);c.closePath();c.fill();
+    c.fillStyle='#78b3dc';c.beginPath();c.moveTo(W-59,64);c.lineTo(W-43,109);c.lineTo(W-59,99);c.fill();
     const metres=bounds.dy*111100;
     const scale=[10,20,50,100,200,500,1000,2000].filter(n=>n<metres*.25).pop()||10;
     const length=scale*H/metres;
     c.font='600 25px system-ui';c.fillStyle='#061d39d9';
-    c.fillRect(24,H-95,Math.max(146,length+38),72);
+    if(withPhoto)c.fillRect(24,H-95,Math.max(146,length+38),72);
     c.fillStyle='#fff';c.fillText(scale+' m',42,H-62);
     c.fillRect(42,H-47,length,4);
+    for(const n of [0,.5,1])c.fillRect(42+n*length-1.5,H-55,3,12);
     c.restore();
   }
   function stop(){
     clearTimeout(timer);
     running=false;
-    play.textContent='▶ '+t('Reprodueix','Reproducir','Play');
+    play.textContent=t('Reprodueix','Reproducir','Play');
+    icon(play,'M7 4 20 12 7 20Z');
     meta.setAttribute('aria-live','polite');
   }
   function start(){
     running=true;active=true;
-    play.textContent='Ⅱ '+t('Pausa','Pausa','Pause');
+    play.textContent=t('Pausa','Pausa','Pause');
+    icon(play,'M7 5V19 M17 5V19');
     meta.setAttribute('aria-live','off');
     show(frame===frames.length-1?0:frame);
   }
@@ -206,6 +239,8 @@ window.gelImatges = function (ctx) {
     loaded=null;
     Array.from(line.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===j)));
     badge.textContent=f.label;
+    step.textContent=String(j+1).padStart(2,'0')+' / '+String(frames.length).padStart(2,'0');
+    viewer.classList.toggle('gi-photo',photoMode);
     viewer.setAttribute('aria-label',name(f.l)+' · '+f.label);
     make.disabled=true;
     viewer.querySelector('img')?.remove();
@@ -249,9 +284,9 @@ window.gelImatges = function (ctx) {
     const c=document.createElement('canvas');
     c.width=W;c.height=1920;
     const g=c.getContext('2d');
-    const ink='#b2edff',white='#ffffff';
+    const ink='#bdeaff',white='#ffffff';
     const bg=g.createLinearGradient(0,0,W,1920);
-    bg.addColorStop(0,'#082854');bg.addColorStop(.31,'#0957a7');bg.addColorStop(.67,'#092747');bg.addColorStop(1,'#094d97');
+    bg.addColorStop(0,'#071f39');bg.addColorStop(.39,'#114773');bg.addColorStop(.67,'#092749');bg.addColorStop(1,'#0c365a');
     g.fillStyle=bg;g.fillRect(0,0,W,1920);
     const text=(s,x,y,px,weight=700,color=white,width=960)=>{
       g.fillStyle=color;
@@ -260,9 +295,14 @@ window.gelImatges = function (ctx) {
     };
     if(logo.complete&&logo.naturalWidth)g.drawImage(logo,60,204,72,72);
     text('La neu en xifres',logo.naturalWidth?150:60,256,42);
-    text(name(f.l),54,418,112);
+    g.fillStyle='#bdeaff66';g.fillRect(60,305,960,2);
+    const lat=sites[i][4],lon=sites[i][5];
+    const location=fmt(+lat.toFixed(3))+'° N   '+fmt(Math.abs(+lon.toFixed(3)))+'° '+(lon<0?t('O','O','W'):'E');
+    g.textAlign='right';text(location,1020,251,31,500,ink,404);g.textAlign='left';
+    text(name(f.l),54,426,110);
     const what=asset?t('Ortofoto','Ortofoto','Aerial photo'):t('Perímetre de gel','Perímetro de hielo','Ice outline');
     text(what+' · '+f.label,60,508,62,700,ink);
+    g.fillStyle='#bdeaff66';g.fillRect(0,558,W,724);
     g.save();g.translate(0,560);
     if(asset)g.drawImage(asset.img,0,0,W,H);
     draw(g,f.l,!!asset,f.dash);
@@ -276,6 +316,7 @@ window.gelImatges = function (ctx) {
     if(f.dash){text(t('Traç discontinu · Referència d’una altra data','Trazo discontinuo · Referencia de otra fecha','Dashed line · Outline from a different date'),60,y,30,600,ink);y+=43;}
     if(asset){text(photoSource(),60,y,29,500);y+=41;}
     if(l)text(credits[l.source]||l.source,60,y,28,500);
+    g.fillStyle='#bdeaff66';g.fillRect(60,1560,960,2);
     text(t('Compara totes les glaceres del Pirineu','Compara todos los glaciares del Pirineo','Compare all Pyrenean glaciers'),60,1636,47);
     text('laneuenxifres.cat',60,1705,45,700,ink);
     return c;
