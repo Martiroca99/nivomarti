@@ -39,6 +39,45 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
   const map = L.map(root,{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:1,maxZoom:18});
   const osm = window.credit ? window.credit('osm') : '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap (ODbL)</a>';
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:osm}).addTo(map);
+  // Les fotos van en un panell independent, sense el filtre blau del topogràfic.
+  const baseBar = document.createElement('div');
+  baseBar.className = 'ga-bases';
+  root.before(baseBar);
+  const choices = add(baseBar,'div','ga-switch');
+  choices.setAttribute('role','group');
+  choices.setAttribute('aria-label',t('Fons del mapa','Fondo del mapa','Basemap'));
+  const topo = button(choices,t('Topogràfic','Topográfico','Map'),()=>setBase(false));
+  const photo = button(choices,t('Ortofoto','Ortofoto','Aerial'),()=>setBase(true));
+  const note = add(box,'div','ga-note');
+  note.setAttribute('role','status');
+  const caption = t('La data del vol pot diferir de l’any dels perímetres.','La fecha del vuelo puede diferir del año de los perímetros.','Flight dates may differ from the outline years.');
+  const warning = t('Falten imatges. Es manté el mapa de fons.','Faltan imágenes. Se mantiene el mapa de fondo.','Some imagery is missing. The map remains underneath.');
+  const pane = map.createPane('glacierPhotos');
+  pane.style.zIndex = '220';
+  pane.style.pointerEvents = 'none';
+  const options = {pane:'glacierPhotos',tileSize:512,maxZoom:18,updateWhenIdle:true,
+    updateWhenZooming:false,keepBuffer:1,version:'1.3.0',format:'image/png',transparent:true};
+  const spain = L.tileLayer.wms('https://www.ign.es/wms-inspire/pnoa-ma',{
+    ...options,layers:'OI.OrthoimageCoverage',zIndex:1,
+    attribution:window.credit ? window.credit('pnoa') : '© IGN España · PNOA'
+  });
+  const france = L.tileLayer.wms('https://data.geopf.fr/wms-r/wms',{
+    ...options,layers:'ORTHOIMAGERY.ORTHOPHOTOS',zIndex:2,
+    attribution:'<a href="https://geoservices.ign.fr/bdortho">© IGN France · BD ORTHO</a>'
+  });
+  const imagery = L.layerGroup([spain,france]);
+  for(const layer of [spain,france]){
+    layer.on('tileerror',()=>{ if(map.hasLayer(imagery)) note.textContent=warning; });
+  }
+  function setBase(show){
+    topo.setAttribute('aria-pressed',String(!show));
+    photo.setAttribute('aria-pressed',String(show));
+    note.hidden=!show;
+    note.textContent=show?caption:'';
+    if(show) imagery.addTo(map);
+    else if(map.hasLayer(imagery)) map.removeLayer(imagery);
+  }
+  setBase(false);
   if(window.mapaDosDits) window.mapaDosDits(map);
   L.control.scale({imperial:false,maxWidth:90}).addTo(map);
   const labels = map.createPane('glacierNames');
