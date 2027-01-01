@@ -327,7 +327,7 @@ window.gelExplora = function(ctx){
       }
       legend.replaceChildren();
       for(const [label,color] of [
-        [t('Als dos inventaris','En ambos inventarios','Both surveys'),'#3bbaf9'],
+        [t('Tots dos anys','Ambos años','Both years'),'#3bbaf9'],
         [t('Només el ','Solo en ','Only in ')+a,'#ed5a54'],
         [t('Només el ','Solo en ','Only in ')+b,'#b592f1']]){
         const row=el(legend,'div');
