@@ -145,40 +145,70 @@
     const btn=(parent,label,action)=>{
       const b=add(parent,'button','gr-btn',label); b.type='button'; b.onclick=action; return b;
     };
+    function symbol(parent,path){
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      const shape=document.createElementNS(svg.namespaceURI,'path');
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('aria-hidden','true');
+      shape.setAttribute('d',path);
+      svg.append(shape);parent.prepend(svg);
+      return shape;
+    }
     const frame=add(root,'div','gr-frame');
     const header=add(frame,'div','gr-head');
-    const title=add(header,'h3','gr-title');
+    const heading=add(header,'div','gr-heading');
+    const eyebrow=add(heading,'div','gr-eyebrow',t('Relleu en 3D','Relieve en 3D','3D terrain'));
+    symbol(eyebrow,'M2 19 10 5 15 14 18 9 23 19Z M7 11 10 13 12 10');
+    const title=add(heading,'h3','gr-title');
     const open=t('Explora en 3D','Explora en 3D','Explore in 3D');
     const toggle=btn(header,open,()=>scene.hidden?start():close());
     toggle.classList.add('gr-launch');
     toggle.setAttribute('aria-expanded','false');
     const scene=add(frame,'div','gr-scene');
+    scene.id='gr-scene-'+(++sequence);
+    toggle.setAttribute('aria-controls',scene.id);
     scene.hidden=true;
     const wrap=add(scene,'div','gr-wrap');
     const container=add(wrap,'div','gr-map');
     const controls=add(wrap,'div','gr-tools');
     const goHome=btn(controls,t('Centra','Centrar','Recenter'),()=>reset());
+    symbol(goHome,'M12 2V6 M12 18V22 M2 12H6 M18 12H22 M20 12A8 8 0 1 1 4 12 A8 8 0 1 1 20 12 M14 12A2 2 0 1 1 10 12 A2 2 0 1 1 14 12');
     const tilt=btn(controls,t('Des de dalt','Desde arriba','Top view'),()=>{
       if(map) map.easeTo({pitch:map.getPitch()<10?53:0,duration:duration()});
     });
+    const topView=t('Des de dalt','Desde arriba','Top view');
+    const oblique=t('Inclina','Inclinar','Tilt');
+    const tiltIcon=symbol(tilt,'');
+    function pitchLabel(flat){
+      tiltIcon.setAttribute('d',flat?'M2 18 7 8H17L22 18Z M12 2V9 M9 6 12 9 15 6':'M4 4H20V20H4Z M8 16 12 8 16 16Z');
+      tilt.lastChild.textContent=flat?oblique:topView;
+    }
+    pitchLabel(false);
+    const spinner=add(wrap,'div','gr-loading',t('Carregant el relleu…','Cargando el relieve…','Loading terrain…'));
+    spinner.setAttribute('role','status');
     const row=add(scene,'div','gr-years');
+    row.setAttribute('role','group');
+    row.setAttribute('aria-label',t('Perímetres del gel','Perímetros del hielo','Ice outlines'));
     const status=add(scene,'div','gr-status');status.setAttribute('role','status');
     add(scene,'div','gr-help',t(
-      'Gira i inclina la vista amb dos dits o amb el botó dret del ratolí. Els anys indiquen els perímetres. La imatge i el relleu de fons són els mateixos per a tots els anys.',
-      'Gira e inclina la vista con dos dedos o con el botón derecho del ratón. Los años indican los perímetros. La imagen y el relieve son los mismos para todos los años.',
-      'Rotate and tilt with two fingers or the right mouse button. Dates refer to outlines. The imagery and terrain stay the same for all years.'));
+      'Gira i inclina la vista amb dos dits o amb el botó dret del ratolí. Cada any activa un perímetre sobre la mateixa imatge i el mateix relleu.',
+      'Gira e inclina la vista con dos dedos o con el botón derecho del ratón. Cada año activa un perímetro sobre la misma imagen y el mismo relieve.',
+      'Rotate and tilt with two fingers or the right mouse button. Each year toggles an outline on the same imagery and terrain.'));
     const years=[
       {year:2000,source:'GLIMS',color:'#ffcf54',dash:[4,1],shape:i=>(groups[i]||[]).map(k=>glaciers[k][2])},
       {year:2011,source:'RGI',color:'#61ede9',dash:[1,1],shape:i=>(second[i]||[]).map(k=>rgi[k][2])},
       {year:2023,source:'CryoPyr',color:'#ff73bc',shape:i=>cryo[i]?.[4]||[]}
     ];
     const duration=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?0:450;
-    function toggleYear(y){
-      const on=y.button.getAttribute('aria-pressed')!=='true';
-      y.button.setAttribute('aria-pressed',String(on));
+    function applyYear(y){
+      const on=!y.button.disabled && y.button.getAttribute('aria-pressed')==='true';
       if(loaded && map?.getLayer('edge'+y.year)){
         for(const id of ['line','edge']) map.setLayoutProperty(id+y.year,'visibility',on?'visible':'none');
       }
+    }
+    function toggleYear(y){
+      y.button.setAttribute('aria-pressed',String(y.button.getAttribute('aria-pressed')!=='true'));
+      applyYear(y);
     }
     for(const y of years){
       y.button=btn(row,'',()=>toggleYear(y));
@@ -205,26 +235,29 @@
       const bearing=(Math.max(0,compass.indexOf(s[3]))*22.5+180)%360;
       const span=Math.max(0.006,Math.hypot(east-west,(north-south)/Math.cos(lat*Math.PI/180)));
       const pixels=Math.max(200,Math.min(container.clientWidth,container.clientHeight));
-      const zoom=Math.min(15,Math.max(11,Math.log2(360*pixels*.66/(512*span))));
+      const zoom=Math.min(15,Math.max(11,Math.log2(360*pixels*.73/(512*span))));
       return {center,bearing,pitch:53,zoom};
     }
-    function reset(){if(loaded && map) map.jumpTo(camera());}
+    function reset(){if(loaded && map) map.easeTo({...camera(),duration:duration()});}
     function update(i){
       if(!sites[i]) return;
       current=i;
       const name=i===3?t('Maladeta oriental','Maladeta oriental','Eastern Maladeta'):sites[i][0];
-      title.textContent=t('Relleu en 3D','Relieve en 3D','3D terrain')+' · '+name;
-      container.setAttribute('aria-label',title.textContent);
+      title.textContent=name;
+      container.setAttribute('aria-label',eyebrow.textContent+' · '+name);
       for(const y of years){
         y.button.disabled=!y.shape(i).length;
         if(y.button.disabled) y.button.title=t('Sense perímetre disponible','Sin perímetro disponible','No available outline');
         else y.button.removeAttribute('title');
-        if(loaded && map?.getSource('ice'+y.year)) map.getSource('ice'+y.year).setData(geometry(y));
+        if(loaded && map?.getSource('ice'+y.year)){
+          map.getSource('ice'+y.year).setData(geometry(y));
+          applyYear(y);
+        }
       }
       if(!years.some(y=>!y.button.disabled && y.button.getAttribute('aria-pressed')==='true')){
         const latest=years.slice().reverse().find(y=>!y.button.disabled); if(latest) toggleYear(latest);
       }
-      reset();
+      if(loaded && map) map.jumpTo(camera());
     }
     function mapStyle(scheme){
       const credit=(window.credit ? window.credit('icgc-orto s2 bdortho osm') : 'ICGC · PNOA · Copernicus · IGN France · OSM')+
@@ -245,8 +278,9 @@
         const source='ice'+y.year;
         sources[source]={type:'geojson',data:geometry(y),tolerance:0.1,maxzoom:17};
         const layout={'line-join':'round',visibility:y.button.getAttribute('aria-pressed')==='true'?'visible':'none'};
-        layers.push({id:'edge'+y.year,source,type:'line',layout,paint:{'line-color':'#071e32','line-width':5,'line-opacity':.8}},
-          {id:'line'+y.year,source,type:'line',layout,paint:{'line-color':y.color,'line-width':3,...(y.dash?{'line-dasharray':y.dash}:{})}});
+        const width=extra=>['interpolate',['linear'],['zoom'],10,1.5+extra,13,2.5+extra,16,3.5+extra];
+        layers.push({id:'edge'+y.year,source,type:'line',layout,paint:{'line-color':'#071e32','line-width':width(2),'line-opacity':.85}},
+          {id:'line'+y.year,source,type:'line',layout,paint:{'line-color':y.color,'line-width':width(0),...(y.dash?{'line-dasharray':y.dash}:{})}});
       }
       return {version:8,sources,layers,terrain:{source:'elev',exaggeration:1}};
     }
@@ -258,6 +292,7 @@
       scene.hidden=true;
       toggle.textContent=open;
       toggle.setAttribute('aria-expanded','false');
+      spinner.hidden=true;
       loaded=false;
     }
     async function start(){
@@ -266,8 +301,9 @@
       toggle.setAttribute('aria-expanded','true');
       toggle.textContent=t('Tanca el 3D','Cerrar 3D','Close 3D');
       fallback=false;
-      status.hidden=false;
-      status.textContent=t('Carregant el relleu…','Cargando el relieve…','Loading terrain…');
+      status.hidden=true;
+      spinner.hidden=false;
+      pitchLabel(false);
       goHome.disabled=tilt.disabled=true;
       const message=()=>{
         if(id!==epoch) return;
@@ -290,11 +326,27 @@
           if(controller.signal.aborted) throw aborted();
           return kind==='height'?dem.tile(z,x,y,controller.signal):ortho(kind,z,x,y,controller.signal);
         });
-        map=new ml.Map({container,style:mapStyle(scheme),...camera(),maxPitch:68,maxZoom:17,minZoom:9,
+        const startSite=current;
+        const locale={
+          'NavigationControl.ZoomIn':t('Apropa','Acercar','Zoom in'),
+          'NavigationControl.ZoomOut':t('Allunya','Alejar','Zoom out'),
+          'NavigationControl.ResetBearing':t('Orienta al nord','Orientar al norte','Reset north'),
+          'FullscreenControl.Enter':t('Pantalla completa','Pantalla completa','Full screen'),
+          'FullscreenControl.Exit':t('Surt de la pantalla completa','Salir de pantalla completa','Exit full screen'),
+          'AttributionControl.ToggleAttribution':t('Fonts del mapa','Fuentes del mapa','Map credits'),
+          'Map.Title':t('Glaceres en 3D','Glaciares en 3D','Glaciers in 3D')
+        };
+        map=new ml.Map({container,locale,style:mapStyle(scheme),...camera(),maxPitch:68,maxZoom:17,minZoom:9,
           maxBounds:[[-.75,42.26],[1.55,43.15]],pixelRatio:Math.min(devicePixelRatio||1,1.8),
           renderWorldCopies:false,attributionControl:{compact:true},maxTileCacheZoomLevels:2});
         map.addControl(new ml.NavigationControl({visualizePitch:true}),'top-right');
-        map.addControl(new ml.FullscreenControl({container:wrap}),'top-right');
+        map.addControl(new ml.FullscreenControl({container:scene}),'top-right');
+        map.addControl(new ml.ScaleControl({maxWidth:85,unit:'metric'}),'bottom-left');
+        // En mòbil, desplegar tots els crèdits al damunt amagaria la part baixa del gel.
+        // Es mantenen disponibles amb el botó d'informació propi de MapLibre.
+        map.once('styledata',()=>{
+          container.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show[open] summary')?.click();
+        });
         map.on('error',e=>{
           if(id!==epoch) return;
           if(e.sourceId==='ortho'||e.sourceId==='mosaic'){message();return;}
@@ -307,19 +359,23 @@
           }
         });
         map.on('pitchend',()=>{
-          tilt.textContent=map.getPitch()<10?t('Inclina','Inclinar','Tilt'):t('Des de dalt','Desde arriba','Top view');
+          pitchLabel(map.getPitch()<10);
         });
         map.on('load',()=>{
           if(id!==epoch) return;
           loaded=true;
+          spinner.hidden=true;
           status.hidden=!fallback;
           goHome.disabled=tilt.disabled=false;
-          update(current);
+          if(startSite!==current) update(current);
+          else years.forEach(applyYear);
         });
       }catch{
         if(id!==epoch) return;
         if(map){map.remove();map=null;}
         release?.(); release=null;
+        status.hidden=false;
+        spinner.hidden=true;
         status.textContent=t('No es pot iniciar el 3D. Pots seguir explorant el mapa de perímetres en 2D.',
           'No se puede iniciar el 3D. Puedes seguir explorando el mapa de perímetros en 2D.',
           '3D could not start. You can still explore glacier outlines on the 2D map.');
