@@ -42,6 +42,8 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "@id": "https://laneuenxifres.cat/clima.html#dataset", "name": "La neu en xifres: clima de la neu al Pirineu de Catalunya des del 2000", "description": "Superfície nevada diària per zona i orientació des del 2000 (MODIS), aigua a la neu, neu caiguda i fusió (ERA5-Land), isoterma de 0 °C (XEMA) i indicadors de cada temporada al Pirineu de Catalunya.", "url": "https://laneuenxifres.cat/clima.html", "inLanguage": "ca", "isAccessibleForFree": true, "isPartOf": {"@id": "https://laneuenxifres.cat/#dataset"}, "keywords": ["neu", "Pirineu", "Catalunya", "clima", "MODIS", "ERA5-Land", "tendència"], "spatialCoverage": {"@type": "Place", "name": "Pirineu de Catalunya", "geo": {"@type": "GeoShape", "box": "42.11 0.64 42.87 2.41"}}, "temporalCoverage": "2000-10-01/..", "measurementTechnique": ["Teledetecció MODIS (índex NDSI)", "Reanàlisi ERA5-Land", "Estacions XEMA"], "variableMeasured": ["Superfície nevada", "Aigua a la neu", "Neu caiguda", "Isoterma de 0 °C", "Albedo de la neu"], "creator": {"@type": "Person", "@id": "https://laneuenxifres.cat/sobre.html#autor", "name": "Martí Roca Camps", "url": "https://laneuenxifres.cat/sobre.html"}, "license": "https://creativecommons.org/licenses/by/4.0/", "version": "2.0", "dateModified": "2027-01-01", "distribution": [{"@type": "DataDownload", "name": "Indicadors per temporada des del 2000", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/clima/resum.json"}, {"@type": "DataDownload", "name": "Indicadors per temporada des del 2000 (CSV)", "encodingFormat": "text/csv", "contentUrl": "https://laneuenxifres.cat/dades/csv/ca/indicadors_temporada.csv"}, {"@type": "DataDownload", "name": "Llista de fitxers CSV, amb la sèrie diària de cada temporada", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/csv/index.json"}], "isBasedOn": [{"@type": "CreativeWork", "name": "MODIS MOD10A1/MYD10A1 Snow Cover (NASA)", "url": "https://nsidc.org/data/mod10a1"}, {"@type": "CreativeWork", "name": "ERA5-Land (ECMWF / Copernicus Climate Change Service)", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"}, {"@type": "CreativeWork", "name": "XEMA, Servei Meteorològic de Catalunya", "url": "https://analisi.transparenciacatalunya.cat/"}]}</script>
 <style>
 #acces-glaceres {display:grid;grid-template-columns:auto minmax(0,1fr) auto;max-width:1200px;margin:12px auto;gap:2px 14px;padding:12px 24px;background:var(--pagina);border-color:var(--pagina-vora)}
+#acces-glaceres + #tria {border-top:1px solid var(--pagina-vora);border-radius:12px}
+html.app-mobil #acces-glaceres:not(.gel-fora) + #tria.tria-amagada {transform:none;opacity:1;pointer-events:auto}
 #acces-glaceres:hover {border-color:var(--neu)}
 #acces-glaceres strong {font-size:1.28rem;color:var(--xifra);line-height:1.25}
 #acces-glaceres .text-gel {grid-column:2;text-align:justify;hyphens:auto}
@@ -604,18 +606,24 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <main class="cos-pagina" id="contingut">
 
 <div class="nomes-lector" id="c-viu" role="status"></div>
-<div class="tria-clima" id="tria">
-  <label>Zona: <select id="c-zona"></select></label>
-  <label>Temporada: <select id="c-temp"></select></label>
-  <button type="button" class="boto-play boto-zoom espera" id="c-zoom" title="Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades">⤢ Tota la temporada</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('c-zoom').hidden=true;}})();</script>
-</div>
-
 <a class="enllac-pagina" id="acces-glaceres" href="glaceres.html">
   <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 18 9 4l4 7 3-5 7 12M6 10l2 1 2-2 2 1M2 21c7-5 9 2 15-6l-4-4M7 22c5-2 9 1 14-4"/></svg>
   <strong>Glaceres del Pirineu</strong>
   <span class="text-gel">Compara ortofotos i consulta els perímetres de gel del 2000, el 2011 i el 2023.</span>
   <span class="fletxa-pagina" aria-hidden="true">→</span>
 </a>
+
+<div class="tria-clima" id="tria">
+  <label>Zona: <select id="c-zona"></select></label>
+  <label>Temporada: <select id="c-temp"></select></label>
+  <button type="button" class="boto-play boto-zoom espera" id="c-zoom" title="Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades">⤢ Tota la temporada</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('c-zoom').hidden=true;}})();
+  // La tria no es plega fins que la targeta i l'espai de la barra han passat per dalt.
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+    var e = es[es.length - 1];
+    e.target.classList.toggle('gel-fora', !e.isIntersecting);
+  }, {rootMargin:'90px 0px 0px'}).observe(document.getElementById('acces-glaceres'));
+  </script>
+</div>
 
 <section class="dades revela visible" id="historia" data-xifres>
   <h2>Des del 2000: la tendència</h2>

@@ -26,6 +26,7 @@
   opacity:.63;
 }
 .gel-atles .leaflet-map-pane {background:transparent}
+#gel #map.ga-preview > .fons-ko {display:none}
 .gel-atles .ga-dot {display:grid;place-items:center;box-sizing:border-box;border-radius:50%}
 .gel-atles .ga-group {
   border:2px solid #cdedff;color:white;background:#103a68;font:bold 15px/1 system-ui;
@@ -44,7 +45,7 @@
 }
 #gel .gel-atles .leaflet-control-zoom {border:1px solid #ffffff60;overflow:hidden;border-radius:12px}
 #gel .gel-atles .leaflet-control-zoom a {background:#092848ed;color:white;width:38px;height:38px;line-height:38px;border-color:#ffffff30}
-#gel .gel-atles .leaflet-control-attribution {background:#f6fbfff2;color:#12345f;font-size:11px;line-height:1.45;max-width:100%;white-space:normal}
+#gel .gel-atles .leaflet-control-attribution {background:#f6fbfff2;color:#12345f;font-size:11px;line-height:1.45;max-width:100%}
 #gel .gel-atles .leaflet-control-attribution a {color:#135380}
 .gel-atles .leaflet-control-scale-line {color:#082645;background:#ffffffde}
 .gel-atles .ga-foot {justify-content:space-between;flex-wrap:wrap}

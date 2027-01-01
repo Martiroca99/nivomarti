@@ -36,9 +36,10 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
   const foot = add(box,'div','ga-foot');
   const layers = add(foot,'div','ga-years');
   const key = add(foot,'div','ga-key');
-  const map = L.map(root,{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:1,maxZoom:18});
+  const maxZoom = 20;
+  const map = L.map(root,{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:1,maxZoom});
   const osm = window.credit ? window.credit('osm') : '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap (ODbL)</a>';
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:osm}).addTo(map);
+  const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom,attribution:osm});
   // Les fotos van en un panell independent, sense el filtre blau del topogràfic.
   const baseBar = document.createElement('div');
   baseBar.className = 'ga-bases';
@@ -46,38 +47,128 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
   const choices = add(baseBar,'div','ga-switch');
   choices.setAttribute('role','group');
   choices.setAttribute('aria-label',t('Fons del mapa','Fondo del mapa','Basemap'));
-  const topo = button(choices,t('Topogràfic','Topográfico','Map'),()=>setBase(false));
   const photo = button(choices,t('Ortofoto','Ortofoto','Aerial'),()=>setBase(true));
+  const topo = button(choices,t('Topogràfic','Topográfico','Map'),()=>setBase(false));
   const note = add(box,'div','ga-note');
   note.setAttribute('role','status');
-  const caption = t('La data del vol pot diferir de l’any dels perímetres.','La fecha del vuelo puede diferir del año de los perímetros.','Flight dates may differ from the outline years.');
-  const warning = t('Falten imatges. Es manté el mapa de fons.','Faltan imágenes. Se mantiene el mapa de fondo.','Some imagery is missing. The map remains underneath.');
+  const caption = t('En fer zoom veuràs les ortofotos del PNOA i de l’IGN francès. La data del vol pot diferir de l’any dels perímetres.',
+    'Al acercarte verás las ortofotos del PNOA y del IGN francés. La fecha del vuelo puede diferir del año de los perímetros.',
+    'Zoom in for aerial photos from PNOA and IGN France. Flight dates may differ from the outline years.');
+  const warning = t('En algunes zones es mostra la imatge de conjunt perquè no ha arribat l’ortofoto de detall.',
+    'En algunas zonas se muestra la imagen general porque no se ha cargado la ortofoto de detalle.',
+    'Some detailed tiles are unavailable. The overview image remains visible in those areas.');
   const pane = map.createPane('glacierPhotos');
   pane.style.zIndex = '220';
   pane.style.pointerEvents = 'none';
-  const options = {pane:'glacierPhotos',tileSize:512,maxZoom:18,updateWhenIdle:true,
-    updateWhenZooming:false,keepBuffer:1,version:'1.3.0',format:'image/png',transparent:true};
-  const spain = L.tileLayer.wms('https://www.ign.es/wms-inspire/pnoa-ma',{
-    ...options,layers:'OI.OrthoimageCoverage',zIndex:1,
-    attribution:window.credit ? window.credit('pnoa') : '© IGN España · PNOA'
+  const options = {pane:'glacierPhotos',maxZoom,noWrap:true,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:2};
+  const smooth = layer=>window.senseRatlles ? window.senseRatlles(layer) : layer;
+  const icgc = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/orto/MON3857NW/{z}/{x}/{y}.png';
+  // Una imatge petita fixa, la base de l'ICGC i el mosaic local fins al seu últim nivell.
+  // Les tres es mantenen mentre es mou el mapa i mentre arriba el detall dels dos IGN.
+  const folder = 'img/fons-regions/';
+  const preview = L.imageOverlay(folder+'pirineu.webp',[[42.03297433244139,-1.40625],[43.32517767999294,3.515625]],{
+    pane:options.pane,zIndex:0,attribution:window.credit ? window.credit('icgc-orto s2') : 'ICGC · PNOA · Copernicus Sentinel-2'
   });
-  const france = L.tileLayer.wms('https://data.geopf.fr/wms-r/wms',{
-    ...options,layers:'ORTHOIMAGERY.ORTHOPHOTOS',zIndex:2,
-    attribution:'<a href="https://geoservices.ign.fr/bdortho">© IGN France · BD ORTHO</a>'
-  });
-  const imagery = L.layerGroup([spain,france]);
-  for(const layer of [spain,france]){
-    layer.on('tileerror',()=>{ if(map.hasLayer(imagery)) note.textContent=warning; });
+  const imagery = L.layerGroup([
+    preview,
+    smooth(L.tileLayer(icgc,{...options,maxNativeZoom:12,zIndex:1}))
+  ]);
+  const json = url=>fetch(url).then(r=>{ if(!r.ok) throw Error(r.status); return r.json(); });
+  json(folder+'llista.json').then(index=>{
+    const Mosaic = L.TileLayer.extend({
+      _isValidTile(c){ return this.options.tiles.has(c.z+'/'+c.x+'/'+c.y) && L.TileLayer.prototype._isValidTile.call(this,c); }
+    });
+    // «entorn» evita els rectangles de canvi de color al voltant del Pirineu.
+    for(const name of ['entorn','regions']){
+      const tiles = new Set(Object.entries(index[name]).flatMap(([z,keys])=>keys.map(k=>z+'/'+k)));
+      const levels = Object.keys(index[name]).map(Number);
+      imagery.addLayer(smooth(new Mosaic(folder+name+'/{z}/{x}/{y}.webp',{
+        ...options,tiles,minNativeZoom:Math.min(...levels),maxNativeZoom:Math.max(...levels),
+        maxZoom:name==='entorn' ? 12 : maxZoom,zIndex:name==='entorn' ? 2 : 3
+      })));
+    }
+  }).catch(()=>{}); // La base de l'ICGC i les ortofotos són independents d'aquest índex.
+
+  // Una peça de la frontera pot contenir dos països. Retallem per geometria,
+  // mai pel color: el blanc del gel és informació. No cal llegir els píxels.
+  const wmts = '?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&FORMAT=image/jpeg&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}';
+  // El TMS del PNOA numera les files des del sud, a l'inrevés que el WMTS francès.
+  const pnoa = 'https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/{z}/{x}/{south}.jpeg';
+  const ign = 'https://data.geopf.fr/wmts'+wmts+'&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM';
+  const sources = new Map([['arago/',pnoa],['luchon-navarra/',ign],['catalunya-nord-arieja/',ign]]);
+  const regions = window.regionsMapa ? window.regionsMapa(json) : json('dades/regions.geojson');
+  let unavailable = false;
+  function describe(){
+    // L'avís general de Leaflet només veu les rajoles externes, no la foto pròpia.
+    const picture = preview.getElement();
+    root.classList.toggle('ga-preview',!!(map.hasLayer(imagery) && picture && picture.naturalWidth &&
+      map.getZoom()!=null && preview.getBounds().contains(map.getCenter())));
+    const missing = unavailable || root.querySelector('.leaflet-tile.ga-missing');
+    const text = map.hasLayer(imagery) ? (map.getZoom()>=12.5 && missing ? warning : caption) : '';
+    if(note.textContent!==text) note.textContent=text;
   }
+  regions.then(({features})=>{
+    const zones = features.filter(f=>sources.has(f.properties.href)).flatMap(f=>
+      f.geometry.coordinates.map(([ring])=>({url:sources.get(f.properties.href),ring})));
+    if(!zones.length) throw Error('regions');
+    let level, projected;
+    const Detail = L.GridLayer.extend({
+      createTile(c,done){
+        const tile = document.createElement('canvas');
+        tile.width=tile.height=256;
+        const ctx = tile.getContext('2d');
+        const origin = c.scaleBy(this.getTileSize());
+        const bounds = L.bounds(origin,origin.add(this.getTileSize()));
+        if(level!==c.z){
+          level=c.z;
+          projected=zones.map(({url,ring})=>({url,points:ring.map(([x,y])=>map.project([y,x],level))}));
+        }
+        const clips = new Map();
+        for(const {url,points} of projected){
+          const polygon=L.PolyUtil.clipPolygon(points,bounds);
+          if(polygon.length<3) continue;
+          if(!clips.has(url)) clips.set(url,new Path2D());
+          const path=clips.get(url);
+          polygon.forEach(({x,y},i)=>path[i?'lineTo':'moveTo'](x-origin.x,y-origin.y));
+          path.closePath();
+        }
+        const draw = (path,url)=>new Promise(resolve=>{
+          const img=new Image();
+          img.onload=()=>{
+            ctx.save();
+            if(path) ctx.clip(path);
+            ctx.drawImage(img,0,0,256,256);
+            ctx.restore();
+            resolve();
+          };
+          img.onerror=()=>{
+            if(url!==icgc) { url=icgc; img.src=L.Util.template(url,c); return; }
+            tile.classList.add('ga-missing');
+            resolve();
+          };
+          img.src=L.Util.template(url,{...c,south:2**c.z-1-c.y});
+        });
+        if(!clips.size) clips.set(icgc,null);
+        Promise.all([...clips].map(([url,path])=>draw(path,url))).then(()=>done(null,tile));
+        return tile;
+      }
+    });
+    const detail=smooth(new Detail({...options,minZoom:13,maxNativeZoom:18,zIndex:4,
+      attribution:window.credit ? window.credit('bdortho osm') : 'PNOA · IGN France BD ORTHO · '+osm}));
+    detail.on('load',describe);
+    imagery.addLayer(detail);
+  }).catch(()=>{ unavailable=true; describe(); });
   function setBase(show){
     topo.setAttribute('aria-pressed',String(!show));
     photo.setAttribute('aria-pressed',String(show));
     note.hidden=!show;
-    note.textContent=show?caption:'';
-    if(show) imagery.addTo(map);
-    else if(map.hasLayer(imagery)) map.removeLayer(imagery);
+    map.removeLayer(show ? streets : imagery);
+    map.addLayer(show ? imagery : streets);
+    describe();
   }
-  setBase(false);
+  preview.on('load',describe);
+  setBase(true);
+  map.on('moveend',describe);
   if(window.mapaDosDits) window.mapaDosDits(map);
   L.control.scale({imperial:false,maxWidth:90}).addTo(map);
   const labels = map.createPane('glacierNames');
