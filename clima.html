@@ -40,6 +40,19 @@
     demana('dades/web/resum_ara.json', 'no-cache').then(function (t) { return demana(JSON.parse(t).passat, 'force-cache'); }).catch(function () {});
   })();</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "@id": "https://laneuenxifres.cat/clima.html#dataset", "name": "La neu en xifres: clima de la neu al Pirineu de Catalunya des del 2000", "description": "Superfície nevada diària per zona i orientació des del 2000 (MODIS), aigua a la neu, neu caiguda i fusió (ERA5-Land), isoterma de 0 °C (XEMA) i indicadors de cada temporada al Pirineu de Catalunya.", "url": "https://laneuenxifres.cat/clima.html", "inLanguage": "ca", "isAccessibleForFree": true, "isPartOf": {"@id": "https://laneuenxifres.cat/#dataset"}, "keywords": ["neu", "Pirineu", "Catalunya", "clima", "MODIS", "ERA5-Land", "tendència"], "spatialCoverage": {"@type": "Place", "name": "Pirineu de Catalunya", "geo": {"@type": "GeoShape", "box": "42.11 0.64 42.87 2.41"}}, "temporalCoverage": "2000-10-01/..", "measurementTechnique": ["Teledetecció MODIS (índex NDSI)", "Reanàlisi ERA5-Land", "Estacions XEMA"], "variableMeasured": ["Superfície nevada", "Aigua a la neu", "Neu caiguda", "Isoterma de 0 °C", "Albedo de la neu"], "creator": {"@type": "Person", "@id": "https://laneuenxifres.cat/sobre.html#autor", "name": "Martí Roca Camps", "url": "https://laneuenxifres.cat/sobre.html"}, "license": "https://creativecommons.org/licenses/by/4.0/", "version": "2.0", "dateModified": "2026-12-28", "distribution": [{"@type": "DataDownload", "name": "Indicadors per temporada des del 2000", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/clima/resum.json"}, {"@type": "DataDownload", "name": "Indicadors per temporada des del 2000 (CSV)", "encodingFormat": "text/csv", "contentUrl": "https://laneuenxifres.cat/dades/csv/ca/indicadors_temporada.csv"}, {"@type": "DataDownload", "name": "Llista de fitxers CSV, amb la sèrie diària de cada temporada", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/csv/index.json"}], "isBasedOn": [{"@type": "CreativeWork", "name": "MODIS MOD10A1/MYD10A1 Snow Cover (NASA)", "url": "https://nsidc.org/data/mod10a1"}, {"@type": "CreativeWork", "name": "ERA5-Land (ECMWF / Copernicus Climate Change Service)", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"}, {"@type": "CreativeWork", "name": "XEMA, Servei Meteorològic de Catalunya", "url": "https://analisi.transparenciacatalunya.cat/"}]}</script>
+<style>
+#acces-glaceres {display:grid;grid-template-columns:auto minmax(0,1fr) auto;max-width:1200px;margin:12px auto;gap:2px 14px;padding:12px 24px;background:var(--pagina);border-color:var(--pagina-vora)}
+#acces-glaceres:hover {border-color:var(--neu)}
+#acces-glaceres strong {font-size:1.28rem;color:var(--xifra);line-height:1.25}
+#acces-glaceres .text-gel {grid-column:2;text-align:justify;hyphens:auto}
+#acces-glaceres svg {grid-column:1;grid-row:1/3;background:color-mix(in srgb,var(--neu) 10%,transparent);width:45px;height:45px;border-radius:12px;color:var(--neu-text);padding:8px}
+#acces-glaceres .fletxa-pagina {grid-column:3;color:var(--neu-text)}
+@media(max-width:600px){
+ #acces-glaceres {gap:3px 10px;margin:10px 6px;padding:12px}
+ #acces-glaceres strong {font-size:1.13rem}
+ #acces-glaceres .text-gel {font-size:.85rem}
+}
+</style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/clima.html#pagina", "url": "https://laneuenxifres.cat/clima.html", "name": "Clima i tendències", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/clima.html#molla"}, "description": "Més de 25 anys de neu al Pirineu de Catalunya: superfície nevada des del 2000 (MODIS), aigua acumulada a la neu (ERA5-Land), isoterma de 0 °C (XEMA), fusió, albedo i rànquing de temporades.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/clima.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Clima i tendències", "item": "https://laneuenxifres.cat/clima.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/clima.html">
@@ -63,6 +76,7 @@
         <a class="pag" href="./">La neu en xifres</a>
         <a class="pag" href="neu3d.html">Neu en 3D</a>
         <a class="pag" href="clima.html" aria-current="page">Clima i tendències</a>
+        <a class="pag" href="glaceres.html">Glaceres</a>
         <a class="pag" href="muntanya.html">A la muntanya</a>
         <a class="pag" href="hidrologia.html">Hidrologia nival</a>
         <a class="pag" href="laboratori.html">Laboratori</a>
@@ -595,6 +609,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <label>Temporada: <select id="c-temp"></select></label>
   <button type="button" class="boto-play boto-zoom espera" id="c-zoom" title="Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades">⤢ Tota la temporada</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('c-zoom').hidden=true;}})();</script>
 </div>
+
+<a class="enllac-pagina" id="acces-glaceres" href="glaceres.html">
+  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 18 9 4l4 7 3-5 7 12M6 10l2 1 2-2 2 1M2 21c7-5 9 2 15-6l-4-4M7 22c5-2 9 1 14-4"/></svg>
+  <strong>Glaceres del Pirineu</strong>
+  <span class="text-gel">Compara ortofotos i consulta els perímetres de gel del 2000, el 2011 i el 2023.</span>
+  <span class="fletxa-pagina" aria-hidden="true">→</span>
+</a>
 
 <section class="dades revela visible" id="historia" data-xifres>
   <h2>Des del 2000: la tendència</h2>
