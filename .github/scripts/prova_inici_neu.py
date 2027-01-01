@@ -24,9 +24,32 @@ for r in (F.CATALUNYA,) + F.REGIONS:
     for n, z in act['zones'].items():
         assert z['perfil'].get('ha') == F.taula(r)[n], '%s, %s: actual.json no porta les hectàrees de cada franja' % (r, n)
         assert len(z['perfil']['ha']) == len(z['perfil']['franges']), '%s, %s: franges i hectàrees no quadren' % (r, n)
-        # % × hectàrees ha de fer la superfície nevada publicada: la taula i el perfil parlen del mateix terreny
-        s = sum((v or 0) * h / 100 for v, h in zip(z['perfil']['total'], z['perfil']['ha']))
-        assert abs(s - z['neu_est_ha']) <= max(100, 0.05 * z['neu_est_ha']), '%s, %s: %d ha del perfil i %d publicades' % (r, n, s, z['neu_est_ha'])
+        # resum() compta franges amb qualsevol observació. resum_zona() amaga el % si es veu menys d'1 ha.
+        # Un nul no diu 0 %. Contrastem sempre la superfície amb el % global i les hectàrees de la taula.
+        pf, est, lloc = z['perfil'], z['neu_est_ha'], '%s, %s' % (r, n)
+        val, hect = pf['total'], pf['ha']
+        assert len(val) == len(hect) and all(v is None or 0 <= v <= 100 for v in val), lloc
+        s = sum(v * h / 100 for v, h in zip(val, hect) if v is not None)
+        marge = max(100, 0.05 * est)
+        assert 0 <= z['neu_obs_ha'] <= est and 0 <= z['pct_nevat'] <= 100, lloc
+        assert abs(sum(hect) * z['pct_nevat'] / 100 - est) <= marge, lloc + ': % nevat incoherent'
+        if abs(s - est) > marge:
+            # La diferència ha de cabre en les franges ocultes i coincidir amb les dues sèries del mateix dia.
+            ocult = sum(h for v, h in zip(val, hect) if v is None)
+            assert z['pct_sense_dades'] > 0 and 0 < est - s <= ocult + marge, '%s: %d ha del perfil i %d publicades' % (lloc, s, est)
+            base = ('' if r == F.CATALUNYA else r + '/') + 'dades/web/'
+            perf = llegeix(base + 'perfils_ara.json')
+            ref = perf['dies'][act['data']][n][perf['ordre'].index('total')]
+            assert pf['franges'] == perf['franges'] and len(val) == len(ref), lloc
+            assert all((v is None) == (w is None) and (v is None or abs(v - w) <= 0.56) for v, w in zip(val, ref)), lloc
+            dies = llegeix(base + 'serie_ara.json')['dies']
+            assert dies[-1]['data'] == act['data'] and dies[-1]['m'] == act['m'], lloc
+            assert all(dies[-1]['zones'][n][k] == z[k] for k in ('neu_est_ha', 'neu_obs_ha', 'pct_nevat', 'pct_sense_dades')), lloc
+            # Amb la mateixa màscara, totes les parelles (ha, %) han d'admetre una superfície comuna
+            # de zona compatible, amb l'arrodoniment a l'hectàrea i a la dècima de punt percentual.
+            parelles = [(q['neu_est_ha'], q['pct_nevat']) for d in dies if d['m'] == act['m']
+                        and (q := d['zones'].get(n)) and q['pct_nevat']]
+            assert len(parelles) > 1 and max((h - .5) / (p + .05) for h, p in parelles) <= min((h + .5) / (p - .05) for h, p in parelles), lloc
         casos.append((r + ' ' + n, z['perfil']))
 
 bons = [F.inici(p) for _, p in casos]
