@@ -340,7 +340,7 @@ function demanaTessela(params, abort) {
 }
 // Cada punt pot dir de quina regió ha de ser la neu (de: «dades/», «arago/»…): a la frontera hi ha peces de totes dues
 const demanaPerfil = (punts, clau) => new Promise((ok, ko) => { const id = ++idTessela, T = treballadors[0], missatge = { tipus: 'perfil', id, punts, clau }; pendents.set(id, { ok, ko, T, missatge }); T.w.postMessage(missatge); });
-function missatgeCapa(clau) { const c = capes[clau]; return { tipus: 'capa', clau, parts: c.parts, suau: c.suau }; }
+function missatgeCapa(clau) { const c = capes[clau]; return { tipus: 'capa', clau, parts: c.parts, suau: c.suau, interpola: clau === 'avui' }; }
 function enviaCapa(clau) { if (capes[clau]) { avisaTots(missatgeCapa(clau)); } }
 // Canviant de data de pressa, MapLibre es queda amb l'última resposta que arriba, no amb l'última que ha demanat: hi podia quedar pintada la
 // neu d'un altre dia sota el rètol del nou. Una peça que arriba tard es torna a demanar amb la data que hi ha posada

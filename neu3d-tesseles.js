@@ -3,7 +3,7 @@
 //   dem://z/x/y          relleu, en codificació Terrarium: les peces de dades/relleu/fi (el relleu fi de prop i el de lluny); on no n'hi ha, el
 //                        Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, i més enllà, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, premul, memoria} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url, espera, cru} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
+// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, premul, memoria} · {tipus:'capa', clau, parts:[{url,limits}], suau, interpola} · {tipus:'tessel·la', id, url, espera, cru} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
@@ -806,7 +806,7 @@ async function tesselaNeu(url, espera) {
     capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z < 12 ? imatgeLluny(p.url) : pecaNeu(p.url)).catch(() => {}); } });
     if (mode === 'real' && z >= 9) { const k = Math.max(0, z - 13); demImatge(z - k, x >> k, y >> k).catch(() => {}); }
     let hd = null;
-    if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T, midaPx(z, y, T), mode === 'real' && m[1] === 'avui'); }
+    if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T, midaPx(z, y, T), mode === 'real' && capa.interpola); }
     let res = !!hd; if (hd) { faltaNeu = hd.falta; }
     if (!hd) {
       cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
@@ -1103,7 +1103,7 @@ self.onmessage = async (e) => {
     return;
   }
   if (d.tipus === 'oblida') { oblida(d.clau); return; }
-  if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
+  if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau, interpola: d.interpola }; return; }
   if (d.tipus === 'tessel·la') {
     try {
       const r = d.url.startsWith('dem:') ? await tesselaRelleu(d.url, d.cru) : d.url.startsWith('fina:') ? await tesselaFina(d.url) : await tesselaNeu(d.url, d.espera || 0);
