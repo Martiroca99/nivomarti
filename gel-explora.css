@@ -215,6 +215,7 @@
 /* Mapa i llegenda. El color queda sempre al costat de la capa que descriu. */
 #gel .gx-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(254px,26%,310px);gap:20px}
 #gel .gel-atles {border-radius:15px;box-shadow:0 3px 14px #06284313;background:var(--gx-water)}
+#gel .ga-head button:last-child {display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #gel .gx-box {margin-bottom:0;align-self:start;min-width:0}
 #gel #gx-map {height:clamp(355px,35vw,490px);isolation:isolate;background:#183c5e;color:#05203c;font-family:inherit}
 #gel #gx-map .leaflet-control-attribution {font-size:10px;line-height:1.32;max-width:100%;background:#fffffff0}
