@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="glaceres-zoom.css?v=1">
   <link rel="stylesheet" href="glaceres-fitxes.css?v=1">
   <link rel="stylesheet" href="glaceres-atlas.css?v=4">
+  <link rel="stylesheet" href="gel-explora.css?v=1">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <style>
 /* Resum de l'inventari i comparador. Colors i tipografia del tema compartit. */
@@ -840,6 +841,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 </section>
 
+<section class="dades" id="explora-gel" hidden></section>
 <section class="dades" id="opcc"><div class="g-cap"><h2>Explora els 93 aparells glacials</h2><small>Criosfera Pirineus · 12 massissos</small></div>
 <div class="filters"><input type="search" id="q" placeholder="Nom o número" aria-label="Nom o número"><select id="mass" aria-label="Massís"><option value="">Tots els massissos</option></select><select id="status" aria-label="Estat"><option value="">Tots els estats</option><option value="live">Amb gel el 2024</option><option value="Glacera">Glacera</option><option value="Gelera">Gelera</option><option value="Residual">Residual</option><option value="lost">Desapareguts</option><option value="pics">Amb ortofotos</option></select><button id="clearAll" class="boto-play">Neteja els filtres</button></div>
 <div class="row"><strong id="total" role="status"></strong><a class="boto-csv" id="download" download="inventari-pirineu.csv">CSV de la selecció</a></div>
@@ -875,9 +877,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=230"></script><i id="comu-llest" hidden></i>
 <script src="glaceres-zoom.js?v=2"></script>
-<script src="glaceres-fitxes.js?v=1"></script>
+<script src="glaceres-fitxes.js?v=2"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="glaceres-atlas.js?v=4"></script><script>
+<script src="glaceres-atlas.js?v=5"></script>
+<script src="gel-explora.js?v=1"></script><script>
 (()=>{
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ca-ES',{maximumFractionDigits:2});
 // Nom, estat territorial, ha, exposició, latitud i longitud aproximades, gel residual
@@ -1030,6 +1033,7 @@ function choose(i,state){
  $('credit-vol').textContent=c==='FR'?'© IGN France · Géoplateforme':'© IGN España · PNOA històric';
  $('credit-vol').href=c==='FR'?'https://remonterletemps.ign.fr/':'https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web';
  refresh();
+ window.gelCanviSector?.(i);
 }
 $('slide').oninput=e=>$('scene').style.setProperty('--x',e.target.value+'%');
 $('a').onchange=()=>{photo('left','a','one');outline()};
@@ -1147,6 +1151,9 @@ window.addEventListener('hashchange',()=>{
  syncLanguage();
 });
 
+if(window.gelExplora){
+ window.gelExplora({sites,cryo,glaciers,rgi,groups,first:groups,second,items,paths,massNames,vols,limitsVol,reference,fmt,obreFitxa,jump,index:+$('site').value,select:i=>{if(sites[i] && +$('site').value!==i)choose(i)}});
+}
 if(window.L && window.atlesGlaceres){
  window.atlesGlaceres({sites,cryo,glaciers,rgi,polygons,jump,fmt});
 }else if(window.L){

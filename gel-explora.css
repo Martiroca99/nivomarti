@@ -1,0 +1,130 @@
+/* Ampliació de l'apartat de glaceres. */
+#gel #explora-gel {scroll-margin-top:12px;--gx-navy:#0c3059;--gx-line:var(--targeta-vora,#c5d6e5);--gx-tint:color-mix(in srgb,var(--neu) 8%,var(--targeta-b));min-width:0}
+#explora-gel [hidden] {display:none!important}
+#gel #explora-gel p {text-align:start;hyphens:none}
+#explora-gel :is(.gx-head,.gx-subhead,.gx-controls,.gx-zone,.gx-seasons,.gx-links){display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+#explora-gel :is(.gx-head,.gx-subhead,.gx-zone){justify-content:space-between}
+#gel .gx-head h2,#gel .gx-subhead h3,#gel .gx-zone h4,#gel .gx-snow h4{margin:0}
+#gel .gx-head h2{font-size:clamp(22px,3vw,31px);letter-spacing:-.02em}
+#gel .gx-head select{min-width:min(100%,235px);font-weight:650;color:var(--neu-text)}
+#explora-gel .gx-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:5px;border-radius:16px;background:linear-gradient(115deg,#092443,#104779);margin:14px 0 20px}
+#gel .gx-tab{display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:650;font-size:.93rem;color:#e0f2ff;line-height:1.2;background:transparent;border:0;border-radius:11px;min-height:50px;padding:8px 4px;transition:background .16s}
+#gel .gx-tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#gel .gx-tab:hover{background:#ffffff18}
+#gel .gx-tab[aria-pressed=true]{color:#09294e;background:#b9eaff;box-shadow:0 1px 6px #041e3f60}
+#gel .gx-tab:focus-visible{outline:2px solid #ffcf54;outline-offset:0}
+#gel .gx-subhead{margin-bottom:13px}
+#gel .gx-subhead h3{font-size:1.22rem}
+#gel .gx-btn{background:var(--gx-tint);border:1px solid var(--gx-line);border-radius:11px;min-height:44px;padding:8px 14px;font:inherit;font-size:.93rem;color:var(--neu-text);font-weight:650}
+#gel .gx-btn[aria-pressed=true]{background:#145ba9;color:#fff}
+#gel .gx-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,25%,320px);gap:18px}
+#gel .gx-box{margin-bottom:0;align-self:start;min-width:0}
+#gel #gx-map{height:clamp(350px,38vw,505px);isolation:isolate;background:#183c5e;color:#05203c;font-family:inherit}
+#gel #gx-map .leaflet-control-attribution{font-size:10px;line-height:1.3;max-width:100%;background:#fffffff0}
+#gel #gx-map .leaflet-control-attribution a{color:#15457c}
+#gel .gx-box .ga-bases{padding:10px 12px;gap:8px}
+#gel .gx-box .ga-note{padding:10px 14px;color:#d4edff}
+#gel .gx-box .gx-btn {background:#0b325e;color:white;border:1px solid #ffffff50;min-height:44px}
+#gel .gx-box .ga-bases>.gx-btn[aria-pressed=true]{color:#062446;background:#ffdc76}
+#gel .gx-box .ga-bases .gx-btn:first-of-type{margin-left:auto}
+.gx-map.gx-pick{cursor:crosshair}
+.gx-map.gx-pick:focus-visible::after{content:'+';position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:500;font:700 26px/1 system-ui;color:#fff;text-shadow:0 0 4px #071934;pointer-events:none}
+#gel .gx-guide{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#09233f;padding:9px 14px;font-size:.95rem;font-weight:600;min-height:44px}
+.gx-meta{align-self:start;display:grid;gap:18px}
+#gel .gx-area{background:linear-gradient(135deg,#0d3563,#13548b);color:white;padding:clamp(16px,2vw,24px);border-radius:16px}
+#gel .gx-area strong,#gel .gx-glacier strong{display:block;color:#b9ecff;font:750 clamp(32px,3.8vw,52px)/1.1 var(--lletra-t,inherit);letter-spacing:-.035em;margin:8px 0}
+#gel .gx-ha{font-size:1.1rem;font-weight:600}
+#gel .gx-lite{font-size:.92rem;font-weight:500;line-height:1.25;color:#deefff}
+.gx-summary{margin-top:16px;border-top:1px solid #ffffff47;padding-top:5px}
+.gx-summary>div,.gx-legend>div{display:flex;align-items:center;gap:8px;font-size:.9rem;line-height:1.5;margin:7px 0}
+.gx-summary>div{justify-content:space-between}
+.gx-summary b{white-space:nowrap}
+.gx-legend{padding:0 4px}
+.gx-legend i{height:14px;width:14px;border:1px solid #17375344;border-radius:4px}
+#gel .gx-note,#gel .gx-method,.gx-links,.gx-snow small{font-size:.9rem;line-height:1.47;color:var(--suau)}
+#gel .gx-method summary{font-weight:650;cursor:pointer;color:var(--neu-text)}
+#gel .gx-controls .gx-select{flex:1}
+#gel .gx-rank{padding:0;list-style:none;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+#gel .gx-rank li{margin:0;min-width:0;list-style:none}
+#gel .gx-rank .gx-line{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px 9px;width:100%;font:inherit;font-size:.93rem;color:var(--text);background:transparent;padding:10px 3px;text-align:left;border:0;border-top:1px solid var(--gx-line);border-radius:0}
+#gel .gx-line:hover{background:var(--gx-tint)}
+#gel .gx-name{font-weight:600;overflow-wrap:anywhere}
+.gx-pos,.gx-name small{font-size:.8rem;color:var(--suau)}
+.gx-name small{margin-left:7px;font-weight:400}
+.gx-line b{color:var(--neu-text)}
+.gx-track{grid-column:2/-1;background:var(--gx-tint);height:6px;border-radius:4px}
+.gx-track span{height:100%;display:block;background:linear-gradient(to right,#1168b8,#54c6ef);border-radius:4px}
+#gel .gx-seasons{margin-bottom:15px;gap:6px}
+#gel .gx-climate{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:18px;align-items:center}
+#gel .gx-glacier{border-radius:16px;padding:20px;background:#0b3561;color:#fff}
+#gel .gx-glacier small{display:block;color:#d3edff;line-height:1.4}
+#gel .gx-snow h4,#gel .gx-zone h4{font-size:1.12rem}
+#gel .gx-zone{border-top:1px solid var(--gx-line);padding:16px 0;margin-top:20px}
+#gel .gx-links{margin-top:13px}
+.gx-meteo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gx-meteo>div{padding:14px;color:var(--text);background:var(--gx-tint);border-radius:12px;line-height:1.2}
+.gx-meteo b{display:block;font-size:1.45rem;color:var(--neu-text);margin-top:8px}
+@media(max-width:980px){
+  #gel .gx-tab{font-size:.85rem;flex-direction:column;gap:5px}
+  #gel .gx-layout{grid-template-columns:1fr}
+  .gx-meta{grid-template-columns:1.3fr 1fr;align-items:center;gap:10px}
+  #gel .gx-area{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 16px}
+  .gx-summary{grid-column:2;grid-row:1/4;border:0;margin:0;padding:0}
+  .gx-summary>div{flex-wrap:wrap}
+  #gel .gx-area strong{font-size:32px}
+}
+@media(max-width:740px){
+  #gel .gx-tabs{grid-template-columns:repeat(3,1fr);margin:12px 0 14px}
+  #gel .gx-tab{min-height:54px;font-size:.81rem;padding:6px 1px}
+  #gel .gx-tab svg{width:19px;height:19px}
+  #gel .gx-head select,#gel .gx-zone select{width:100%;max-width:100%}
+  #gel .gx-box .ga-switch{flex:1 0 100%}
+  #gel .gx-box .ga-bases .gx-btn{flex:1}
+  #gel #gx-map{height:clamp(310px,44vh,425px)}
+  #gel .gx-box .leaflet-control-scale{margin-bottom:38px}
+  #gel .gx-layout{gap:10px}
+  .gx-meta{grid-template-columns:1fr}
+  #gel .gx-legend{display:flex;gap:5px 12px;flex-wrap:wrap}
+  #gel .gx-legend>div{font-size:.8rem;gap:5px;margin:2px 0}
+  #gel .gx-area{padding:14px;gap:0 8px;grid-template-columns:1fr 1fr}
+  #gel .gx-area strong{font-size:27px}
+  #gel .gx-lite,.gx-summary>div{font-size:.8rem}
+  #gel .gx-summary>div{display:block;line-height:1.25}
+  .gx-summary b{display:block;margin-top:3px}
+  #gel .gx-subhead h3{font-size:1.06rem}
+  #gel .gx-rank,#gel .gx-climate{grid-template-columns:1fr}
+  #gel .gx-controls .gx-select{flex:1 1 43%;font-size:.88rem}
+  #gel .gx-controls .gx-select:first-child{flex-basis:100%}
+  #gel .gx-seasons .gx-btn{flex:1;padding:6px 3px;font-size:.86rem}
+  .gx-meteo{grid-template-columns:1fr}
+  .gx-meteo>div{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:.9rem}
+  .gx-meteo b{margin:0;font-size:1.1rem}
+}
+
+#gel .gx-box .ga-switch button[aria-pressed=true]{background:#b9eaff;color:#092443}
+#gel .gx-box .ga-switch button{min-height:42px}
+#gel .gx-subhead>.gx-select{width:auto;max-width:100%;font-size:.92rem}
+#gel .gx-box .ga-bases>.gx-btn{background:transparent}
+#gel .gx-box .ga-bases>.gx-btn[aria-pressed=true]{background:#ffdf86;color:#061f3f}
+#gel .gx-box .gx-guide{line-height:1.35}
+#gel .gx-map .leaflet-control-scale{margin-bottom:26px}
+#gel .gx-head select{width:auto}
+#gel .gx-summary b,#gel .gx-ha{font-variant-numeric:tabular-nums}
+@media(max-width:740px){
+  #gel .gx-head h2{font-size:1.15rem}
+  #gel .gx-head{gap:7px;display:grid;grid-template-columns:1fr minmax(0,44%)}
+  #gel .gx-head:has([hidden]){display:flex}
+  #gel .gx-head select{min-width:0;width:100%;font-size:.92rem}
+  #gel .gx-tabs{margin:8px 0 12px}
+  #gel .gx-subhead{gap:5px;margin-bottom:8px}
+  #gel .gx-subhead h3{flex:1;min-width:100px;line-height:1.1}
+  #gel .gx-box .ga-bases{display:grid;grid-template-columns:1fr 1fr;padding:7px;gap:4px}
+  #gel .gx-box .ga-switch{grid-column:1/-1}
+  #gel .gx-box .ga-bases>.gx-btn{width:100%;margin:0}
+  #gel .gx-controls .gx-select{padding:7px 4px;font-size:.81rem}
+}
+
+#gel .gx-extras {display:flex;flex-wrap:wrap;gap:6px}
+#gel .gx-extras button {flex:1;font-size:.86rem;padding:8px 6px}
+#gel .gx-extras button:hover{border-color:var(--neu)}
+@media(max-width:980px){#gel .gx-extras{grid-column:1/-1}}
