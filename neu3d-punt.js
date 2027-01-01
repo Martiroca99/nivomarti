@@ -97,6 +97,10 @@ export function creaPunt(c) {
     });
     if (files.length === 1 && !files[0].cap && dins && o.data) { h += '<small class="n3-cim-data">' + (window.quanImatge && !window.quanImatge(o.data).avui ? c.ult + ' · ' : '') + 'Sentinel-2, ' + c.dataL(o.data) + '</small>'; }
     if (files.some((f) => !f.dia)) {
+      if (o.interpolada) {
+        const nota = { ca: 'Neu estimada pel contorn a la vista real de prop. El satèl·lit no ha vist el terreny en aquest punt.', es: 'Nieve estimada por el contorno en la vista real de cerca. El satélite no ha visto el terreno en este punto.', en: 'Close-up realistic view shows snow inferred from the surrounding area. The satellite could not see the ground here.' };
+        h += '<small class="n3-cim-data">' + (nota[LANG] || nota.ca) + '</small>';
+      }
       if (o.vist) { h += '<small class="n3-cim-data">' + posa(T.vist, { d: c.dataL(o.vist.data), e: T.vistE[o.vist.neu] }) + '</small>'; }
       if (o.bosc) { h += '<small class="n3-cim-data">' + T.bosc + '</small>'; }
     }
@@ -123,6 +127,11 @@ export function creaPunt(c) {
       gruix: !seu ? undefined : d.dia && d.dia < '2021-11-01' ? 'no2021' : 'pendent' }));
     const pinta = () => { if (meu === torn) { el.innerHTML = html(o, files); } };
     pinta();
+    if (files.length === 1 && files[0].clau === 'avui' && E.mode === 'real' && E.capa === 'cap') {
+      c.demanaPerfil([{ lat, lon, consultaVisual: true }], 'avui').then(([r]) => {
+        if (r && r.interpolada && meu === torn) { files[0].neu = 'nuvol'; o = { ...o, interpolada: true }; pinta(); }
+      }).catch(() => {}); // Es manté la lectura original si no arriba la informació visual.
+    }
     await Promise.all(files.map(async (f) => {
       if (f.dia) {
         try { const r = await c.demanaPerfil([{ lat, lon }], f.clau); f.neu = o.zona || o.regio ? r[0].neu : null; } catch (e) { f.neu = 'falla'; }

@@ -232,7 +232,7 @@ const treballadors = Array.from({ length: N_TREB }, () => {
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=30', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=31', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
@@ -2771,7 +2771,17 @@ async function gruixCim(L, lat, lon) {
 const allausDe = (carpeta) => json('dades/regions.geojson').then((g) => (g.features.find((f) => f.properties.href === carpeta + '/') || { properties: {} }).properties.allaus);
 
 // ---------- Tocar qualsevol altre punt: altitud, orientació, neu i gruix (neu3d-punt.js, es carrega amb el primer toc) ----------
-const JS_PUNT = './neu3d-punt.js?v=14';
+// Excepció visual al fons descobert que descriu la guia. No modifica la capa de dades.
+const explicacioNeu = [...document.querySelectorAll('#neu3d li')].find(el => el.textContent.includes('WorldCover'));
+if (explicacioNeu) {
+  const nota = {
+    ca: 'Excepció a la vista real de prop. A la darrera imatge, si tot el voltant d’un núvol petit és neu contínua, s’hi dibuixa neu estimada. Pots consultar el punt o veure les observacions al mapa de dades.',
+    es: 'Excepción en la vista real de cerca. En la última imagen, si todo el contorno de una nube pequeña es nieve continua, se dibuja nieve estimada. Puedes consultar el punto o ver las observaciones en el mapa de datos.',
+    en: 'Exception in the close-up realistic view. In the latest image, small clouds surrounded entirely by continuous snow are shown with estimated snow. Tap a point or open the data map for the observations.'
+  };
+  explicacioNeu.append(' ' + (nota[LANG] || nota.ca));
+}
+const JS_PUNT = './neu3d-punt.js?v=15';
 let punt = null, puntVol = 0;
 // Fins a quin dia arriba el mapa setmanal que es pinta en un punt amb el dia passat que es mira, o null si és la imatge d'aquell dia. regio: «arago/»…
 function mapaDia(regio) {
