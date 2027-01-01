@@ -54,9 +54,10 @@
 .n3-compacte #n3-detall[aria-expanded=false]~#n3-data.passat>.n3-data-r{
   display:block;grid-area:2/1/3/-1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   margin:0;color:var(--v-suau);font-weight:500;letter-spacing:-.01em}
-.n3-compacte #n3-detall[aria-expanded=false]~#n3-data:has(.n3-novist):not(.passat)>b:first-child::before,
-.n3-compacte #n3-detall[aria-expanded=false]~#n3-data.passat:has(.n3-novist)>.n3-data-r::before{
-  content:"";display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;border-radius:50%;background:#ffbb61}
+.n3-compacte #n3-data:has(>.n3-novist){--n3-punt-parcial:""}
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data:not(.passat)>b:first-child::before,
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data.passat>.n3-data-r::before{
+  content:var(--n3-punt-parcial,none);display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;border-radius:50%;background:#ffbb61}
 
 /* Detall complet, també amb pantalles estretes. Les dates per regió conserven el seu botó. */
 #mapa3d.n3-compacte .n3-sobre:has(#n3-detall[aria-expanded=true]){padding-block:0 9px}
