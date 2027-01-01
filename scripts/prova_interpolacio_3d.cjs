@@ -20,7 +20,19 @@ function prova(x, y, w, h, vora, esperat) {
 }
 prova(20, 20, 30, 30, 2, 2);
 prova(20, 20, 30, 30, 0, 0); // sense neu, només en diagonal
-prova(20, 20, 30, 30, 1, 0); // clapes
-prova(20, 20, 30, 30, 3, 0); // 901 píxels
-prova(20, 20, 49, 1, 2, 0);
+prova(20, 20, 30, 30, 1, 2); // un sol veí amb clapes
+prova(20, 20, 30, 30, 5, 0); // dades d'una altra data
+prova(20, 20, 31, 31, 2, 0); // centre massa lluny del contorn
+prova(1, 20, 96, 27, 2, 0); // més de 2.500 píxels
+prova(1, 20, 97, 1, 2, 0);
 prova(0, 20, 5, 5, 2, 0);
+const K = new Uint8Array(10000).fill(1);
+K.fill(2, 0, 5000);
+for (let j = 15; j < 85; j++) { K.fill(3, j * 100 + 38, j * 100 + 62); }
+const invers = K.slice().reverse();
+omple(K, 100, 100, 0, 100, 0, 100);
+omple(invers, 100, 100, 0, 100, 0, 100);
+assert.deepEqual(K, invers.reverse());
+assert.equal(K[3050], 2);
+assert.equal(K[7050], 1);
+assert(!K.includes(0) && !K.includes(3));
