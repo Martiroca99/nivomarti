@@ -1,6 +1,6 @@
 ﻿# Indicadors de neu per temporada i zona, des del 2000
 # Font: NASA MODIS (MOD10A1/MYD10A1) i, des del 2024-25, de novembre a febrer, VIIRS (NOAA-20 i Suomi NPP), Copernicus ERA5-Land, Meteocat XEMA
-# Dades actualitzades: 2026-12-28T18:07Z
+# Dades actualitzades: 2027-01-01T11:13Z
 # Versió del mètode (metode_versio): 2.0
 # Àrea de cada zona (km², terreny per sobre dels 1.000 m): tot 3.716,3 · aran 857,3 · ribagorcana 483,7 · pallaresa 1.044,6 · perafita 266,2 · cadi 129,3 · ter 431,4 · prepirineu 503,8
 # Cita: Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya (mètode v2.0) [web i conjunt de dades]. https://laneuenxifres.cat/
@@ -240,11 +240,11 @@ temporada,zona_id,zona,completa,dies_neu,dies_50,sup_max_km2,data_sup_max,inici,
 2025,cadi,Vessant Nord del Cadí - Moixeró,1,80,62,121,2026-01-27,2025-12-15,2026-02-25,1.0,41.1,59,2026-01-31,8,2026-03-02,1.8,178,0.73,
 2025,ter,Ter - Freser,1,68,53,362,2026-01-27,2025-12-21,2026-03-09,3.0,57.2,93,2026-01-31,40,2026-03-22,1.7,206,0.76,
 2025,prepirineu,Prepirineu,1,44,19,348,2026-01-28,2025-12-21,2026-02-15,3.7,42.2,31,2026-01-25,16,2026-02-28,0.8,122,1.02,
-2026,tot,Tota l'àrea,0,9,0,929,2026-12-11,2026-11-24,,,,12,2026-12-21,45,,,33,,
-2026,aran,Aran - Franja Nord de la Pallaresa,0,20,11,638,2026-12-23,2026-11-23,,,,18,2026-12-21,15,,,42,,
-2026,ribagorcana,Ribagorçana - Vall Fosca,0,12,0,209,2026-11-28,2026-11-24,2026-12-17,,,19,2026-12-21,9,,,45,,
-2026,pallaresa,Pallaresa,0,9,0,506,2026-12-23,2026-12-18,,,,16,2026-12-21,17,,,46,,
-2026,perafita,Perafita - Puigpedrós,0,3,0,39,2026-11-26,2026-11-23,2026-12-12,,,9,2026-12-21,2,,,32,,
-2026,cadi,Vessant Nord del Cadí - Moixeró,0,14,4,96,2026-12-23,2026-12-18,,,,3,2026-12-21,0,,,11,,
-2026,ter,Ter - Freser,0,4,0,138,2026-12-23,2026-12-17,,,,3,2026-11-04,1,,,9,,
-2026,prepirineu,Prepirineu,0,6,0,166,2026-12-23,2026-12-18,,,,2,2026-11-04,1,,,7,,
+2026,tot,Tota l'àrea,0,13,6,2416,2026-12-26,2026-12-18,,,,24,2026-12-23,89,,,43,,
+2026,aran,Aran - Franja Nord de la Pallaresa,0,23,15,831,2026-12-26,2026-11-25,,,,37,2026-12-23,32,,,57,,
+2026,ribagorcana,Ribagorçana - Vall Fosca,0,16,6,356,2026-12-26,2026-11-26,,,,33,2026-12-23,16,,,56,,
+2026,pallaresa,Pallaresa,0,11,5,709,2026-12-26,2026-12-20,,,,31,2026-12-23,32,,,58,,
+2026,perafita,Perafita - Puigpedrós,0,8,5,171,2026-12-26,2026-12-20,,,,18,2026-12-23,5,,,41,,
+2026,cadi,Vessant Nord del Cadí - Moixeró,0,15,5,79,2026-12-22,2026-12-17,,,,6,2026-12-23,1,,,14,,
+2026,ter,Ter - Freser,0,4,0,118,2026-12-22,2026-12-16,,,,4,2026-12-23,2,,,11,,
+2026,prepirineu,Prepirineu,0,7,0,134,2026-12-21,2026-12-17,,,,4,2026-12-22,2,,,9,,
