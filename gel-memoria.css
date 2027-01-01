@@ -49,3 +49,70 @@
   #gel .gm .gm-mini {aspect-ratio:4/3}
   #gel .gm .gm-block {gap:10px;scroll-margin:105px 0 85px}
 }
+/* Comparació d’Ossoue i inventari dels sectors desapareguts. */
+#gel .gm {--gm-ink:#092749;--gm-ice:#bdeaff;--gm-line:var(--targeta-vora,#d4e2f1);font-variant-numeric:tabular-nums}
+#gel .gm-icon {fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#gel .gm .g-cap {align-items:center;margin:0 0 18px}
+#gel .gm .g-cap small {display:inline-flex;align-items:center;gap:7px;letter-spacing:.025em;font-size:.88rem;color:var(--suau)}
+#gel .gm .gm-block {gap:0}
+#gel .gm .gm-block h3 {margin-bottom:12px;letter-spacing:-.02em}
+#gel .gm .gm-block>.gm-photo,#gel .gm .gm-block>.gm-map:not(.gm-mini) {max-width:none;border-radius:14px 14px 0 0}
+#gel .gm .gm-photo .gm-rule span {width:44px;height:44px;border:2px solid #fff;background:#092749f0;color:white;box-shadow:0 2px 9px #03193155}
+#gel .gm-before,#gel .gm-after {background:#092749ed;border-radius:6px;top:14px;padding:6px 11px;font-size:16px;letter-spacing:.02em}
+#gel .gm-before {left:14px}
+#gel .gm-after {right:14px}
+#gel .gm .gm-dates,#gel .gm .gm-layers {display:grid;grid-template-columns:1fr 1.65fr 1fr;padding:6px;gap:4px;background:var(--gm-ink);color:white;border-radius:0 0 14px 14px;margin-bottom:12px}
+#gel .gm .gm-layers {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 44px}
+#gel .gm :is(.gm-dates,.gm-layers) .gm-button {min-width:0;gap:6px;padding:4px 6px;border:1px solid transparent;background:transparent;color:var(--gm-ice);min-height:48px;font-weight:650;font-size:.91rem;line-height:1.13;border-radius:9px}
+#gel .gm .gm-dates .gm-button[aria-pressed=true] {background:var(--gm-ice);color:var(--gm-ink)}
+#gel .gm .gm-layers .gm-button[aria-pressed] {display:grid;grid-template-columns:auto auto;gap:1px 6px;color:#bed1e2}
+#gel .gm .gm-layers .gm-button[aria-pressed=true] {background:#183e63;color:#fff;border-color:#7293ae}
+#gel .gm .gm-layers .gm-button[aria-pressed=false]::before {border-color:#98adc1}
+#gel .gm .gm-layers .gm-button::before {margin:0;width:19px}
+#gel .gm .gm-layers span {grid-column:1/-1;font-size:.8rem;font-weight:500;white-space:nowrap}
+#gel .gm :is(.gm-dates,.gm-layers) .gm-button:hover {border-color:var(--gm-ice)}
+#gel .gm .gm-sources {margin:10px 0 0;padding:0;border:0;border-top:1px solid var(--gm-line);border-radius:0;background:transparent}
+#gel .gm .gm-sources summary {display:flex;align-items:center;gap:8px;list-style:none;padding:0;min-height:44px;color:var(--neu-text);font-size:.87rem;font-weight:650;cursor:pointer}
+#gel .gm .gm-sources summary::-webkit-details-marker {display:none}
+#gel .gm .gm-sources summary::after {content:"";margin:0 5px 3px auto;border:solid currentColor;border-width:0 1.5px 1.5px 0;width:7px;height:7px;transform:rotate(45deg)}
+#gel .gm .gm-sources[open] summary::after {transform:rotate(225deg)}
+#gel .gm .gm-sources .gm-source {margin:0 0 8px;line-height:1.6}
+#gel .gm .gm-map {background-color:var(--gm-ink);background-image:linear-gradient(#c0e8ff0a 1px,transparent 1px),linear-gradient(90deg,#c0e8ff0a 1px,transparent 1px);background-size:45px 45px}
+#gel .gm .gm-map .leaflet-control-zoom {border:1px solid #ffffff50;border-radius:10px;overflow:hidden}
+#gel .gm .gm-map .leaflet-control-zoom a {width:44px;height:44px;line-height:44px;background:#092749ed;color:#fff;border-color:#ffffff30}
+#gel .gm-map:has(.fons-ko) .gm-error {display:none}
+#gel .gm .gm-lost {margin-top:16px;padding-top:24px}
+#gel .gm .gm-lost>h3 {font-size:clamp(1.3rem,2.4vw,1.7rem);letter-spacing:-.025em}
+#gel .gm-lost .gm-grid {margin-top:22px}
+#gel .gm .gm-filters {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#gel .gm .gm-filters select {width:100%;text-align:left;text-align-last:left}
+#gel .gm .gm-counter {color:var(--suau);font-size:.84rem;margin:14px 0 8px;font-weight:600}
+#gel .gm .gm-list {position:relative;display:block;padding:0;gap:0;border-block:1px solid var(--gm-line);overscroll-behavior:contain}
+#gel .gm .gm-list .gm-button {display:flex;max-width:100%;border:0;border-bottom:1px solid var(--gm-line);padding:11px 12px;border-radius:0;min-height:48px;background:transparent;font-size:.93rem;font-weight:580}
+#gel .gm .gm-list .gm-button:last-child {border-bottom:0}
+#gel .gm .gm-list .gm-button:hover {background:var(--targeta-a)}
+#gel .gm .gm-list .gm-button[aria-pressed=true] {background:var(--gm-ink);color:white;box-shadow:inset 4px 0 var(--gm-ice)}
+#gel .gm .gm-list .gm-button:focus-visible {outline-offset:-3px}
+#gel .gm .gm-list small {display:inline-flex;gap:5px;align-items:center;padding:0 4px;border:0;color:var(--neu-text);font-size:.8rem}
+#gel .gm .gm-list .gm-button[aria-pressed=true] small {color:var(--gm-ice)}
+#gel .gm .gm-list b {font-weight:680}
+#gel .gm .gm-name {display:flex;align-items:baseline;gap:12px;justify-content:space-between;font-size:1.32rem;letter-spacing:-.02em}
+#gel .gm .gm-name b {color:var(--neu-text);white-space:nowrap}
+#gel .gm .gm-location>.gm-detail {margin:5px 0 12px;color:var(--suau)}
+#gel .gm .gm-location .gm-source {margin:10px 0 14px}
+#gel .gm .gm-location .gm-line a {gap:7px;background:var(--gm-ink);color:var(--gm-ice)}
+@media(max-width:500px){
+  #gel .gm .gm-dates {grid-template-columns:1fr 1.8fr 1fr}
+  #gel .gm .gm-dates .gm-button {padding-inline:3px}
+  #gel .gm .gm-layers .gm-button {padding-inline:2px}
+  #gel .gm .gm-layers span {font-size:.74rem}
+  #gel .gm .gm-list .gm-button {padding:9px 10px;font-size:.86rem}
+  #gel .gm .gm-filters {gap:4px}
+  #gel .gm .gm-only {font-size:.83rem;padding-right:2px}
+  #gel .gm .gm-name {font-size:1.13rem}
+}
+@media(max-width:380px){
+  #gel .gm .gm-dates svg,#gel .gm .gm-list .gm-icon {display:none}
+  #gel .gm .gm-layers {gap:2px;padding:4px}
+  #gel .gm .gm-layers span {font-size:.68rem}
+}

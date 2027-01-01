@@ -1,63 +1,87 @@
-/* Escena privada de l'atles de glaceres. */
+/* Relleu independent de l'atles. El mapa i la llegenda es mantenen junts en pantalla completa. */
 #gel .gr-frame {
-  overflow:hidden;
-  border-radius:var(--radi,16px);
-  background:linear-gradient(112deg,#092342,#134b7b);
-  color:#f4faff;
-  margin:16px 0;
-  box-shadow:0 6px 24px #08264520;
-  text-align:left;
+  --gr-ink:#092749; --gr-ice:#bdeaff; --gr-line:#bdeaff3d;
+  border-radius:var(--radi,16px); overflow:hidden; isolation:isolate;
+  background:var(--gr-ink); color:#f4faff; text-align:left; font-variant-numeric:tabular-nums;
 }
 #gel .gr-frame [hidden] {display:none!important}
-#gel .gr-head,#gel .gr-years,#gel .gr-tools {display:flex;align-items:center;gap:8px}
-#gel .gr-head {justify-content:space-between;padding:14px 16px}
+#gel .gr-head,#gel .gr-years,#gel .gr-tools,#gel .gr-eyebrow {display:flex;align-items:center;gap:8px}
+#gel .gr-head {justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--gr-line)}
+#gel .gr-eyebrow {gap:6px;color:var(--gr-ice);font-size:.72rem;letter-spacing:.085em;text-transform:uppercase;font-weight:650}
+#gel .gr-frame svg {width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #gel .gr-head h3.gr-title {
-  color:inherit;font:inherit;font-weight:700;font-size:1.04rem;line-height:1.3;
-  letter-spacing:-.02em;margin:0;padding:0;min-width:0;overflow-wrap:anywhere;
+  color:inherit;font:inherit;font-weight:700;font-size:clamp(1.12rem,2.2vw,1.52rem);
+  line-height:1.16;letter-spacing:-.02em;margin:3px 0 0;padding:0;min-width:0;overflow-wrap:anywhere;
 }
 #gel .gr-frame button.gr-btn {
   box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:44px;padding:8px 14px;border:1px solid #ffffff50;border-radius:10px;
+  min-height:44px;padding:8px 14px;border:1px solid var(--gr-line);border-radius:10px;
   color:#f5fbff;font:inherit;font-size:.88rem;font-weight:650;line-height:1.2;
-  background:#ffffff0d;cursor:pointer;white-space:nowrap;letter-spacing:0;
+  background:#ffffff0d;cursor:pointer;white-space:nowrap;letter-spacing:0;touch-action:manipulation;
 }
-#gel .gr-frame .gr-btn.gr-launch {background:#bbeaff;color:#0a3053;flex:none}
-#gel .gr-frame .gr-btn.gr-launch[aria-expanded=true] {background:#07223e;color:#fff}
-#gel .gr-frame .gr-btn:is(:focus-visible,:enabled:hover) {border-color:#b9eaff;filter:brightness(1.09)}
+#gel .gr-frame button.gr-launch {background:var(--gr-ice);color:var(--gr-ink);flex:none}
+#gel .gr-frame button.gr-launch[aria-expanded=true] {background:transparent;color:var(--gr-ice)}
+#gel .gr-frame .gr-btn:is(:focus-visible,:enabled:hover) {border-color:var(--gr-ice);background-color:#21486c;color:white}
 #gel .gr-frame button:focus-visible {outline:3px solid #ffdc72;outline-offset:2px}
 #gel .gr-frame .gr-btn:disabled {opacity:.55;cursor:default}
-#gel .gr-frame .gr-wrap {position:relative;isolation:isolate;background:#15364f}
-#gel .gr-frame .gr-map {height:clamp(360px,43vw,590px);width:100%;position:relative}
-#gel .gr-frame .gr-wrap:is(:fullscreen,.maplibregl-pseudo-fullscreen) .gr-map {height:100%}
+#gel .gr-frame .gr-wrap {position:relative;isolation:isolate;background:linear-gradient(145deg,#244963,#112941)}
+#gel .gr-frame .gr-map {height:clamp(395px,43vw,595px);width:100%;position:relative}
+#gel .gr-frame .gr-scene:is(:fullscreen,.maplibregl-pseudo-fullscreen) {display:flex;flex-direction:column;background:var(--gr-ink);padding-bottom:env(safe-area-inset-bottom,0px)}
+#gel .gr-frame .gr-scene:is(:fullscreen,.maplibregl-pseudo-fullscreen) .gr-wrap {flex:1;min-height:0}
+#gel .gr-frame .gr-scene:is(:fullscreen,.maplibregl-pseudo-fullscreen) .gr-map {height:100%}
+#gel .gr-frame .gr-scene:is(:fullscreen,.maplibregl-pseudo-fullscreen) .gr-help {display:none}
 #gel .gr-frame .gr-map .maplibregl-canvas {max-width:none;max-height:none;display:block}
-#gel .gr-frame .maplibregl-ctrl-group {border-radius:11px;overflow:hidden}
-#gel .gr-frame .maplibregl-ctrl-group button {width:40px;height:40px}
+#gel .gr-frame .maplibregl-ctrl-group,#gel .gr-frame .gr-tools .gr-btn {
+  border-radius:10px;overflow:hidden;background:#072443ed;color:white;
+  box-shadow:0 2px 6px #06192f30;border:1px solid #ffffff3d;
+}
+#gel .gr-frame .maplibregl-ctrl-group button {width:44px;height:44px;border-color:#ffffff30}
+#gel .gr-frame .maplibregl-ctrl-group button:focus-visible {outline-offset:-3px}
+#gel .gr-frame .maplibregl-ctrl-group button .maplibregl-ctrl-icon {filter:brightness(0) invert(1)}
+#gel .gr-frame .maplibregl-ctrl-group button.maplibregl-ctrl-compass .maplibregl-ctrl-icon {
+  filter:none;background-size:32px 32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 3 21 15H9z' fill='%23ff8ca8'/%3E%3Cpath d='M15 27 9 15H21z' fill='%23bdeaff'/%3E%3C/svg%3E")
+}
+#gel .gr-frame .maplibregl-ctrl-group button:hover {background:#21486c}
+#gel .gr-frame .maplibregl-ctrl-scale {font:600 11px/1.5 system-ui;color:#092749;background:#f6fbfff2;border:2px solid #092749;border-top:0;text-align:center}
 #gel .gr-frame .maplibregl-ctrl-attrib {color:#082645;font-size:11px;line-height:1.45}
 #gel .gr-frame .maplibregl-ctrl-attrib a {color:#0a3b6b}
+#gel .gr-frame .maplibregl-ctrl-attrib.maplibregl-compact {min-height:44px;min-width:44px;padding:0 44px 0 0;border-radius:22px;box-sizing:border-box;background:#f6fbfff2}
+#gel .gr-frame .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {width:44px;height:44px;top:0;right:0;background-repeat:no-repeat;background-position:center}
 #gel .gr-frame .maplibregl-ctrl-attrib.maplibregl-compact-show {
-  max-width:min(66vw,450px);max-height:160px;overflow:auto;background:#fff;
+  border-radius:12px;padding:7px 40px 7px 10px;max-width:min(54vw,445px);max-height:90px;overflow:auto;background:#fff;
 }
 #gel .gr-tools {position:absolute;z-index:3;top:10px;left:10px;flex-wrap:wrap;max-width:calc(100% - 72px)}
-#gel .gr-frame .gr-tools .gr-btn {background:#061f3ce8;box-shadow:0 1px 5px #071c3140}
-#gel .gr-years {padding:12px 16px 8px;align-items:stretch}
-#gel .gr-years .gr-btn {padding:8px 12px;flex:0 1 auto}
+#gel .gr-frame .gr-tools .gr-btn:hover {background:#133a5e}
+#gel .gr-loading {position:absolute;top:50%;left:50%;padding:11px 16px;display:flex;align-items:center;gap:10px;transform:translate(-50%,-50%);white-space:nowrap;background:#092749eb;color:#fff;pointer-events:none;border-radius:10px;font-size:.88rem}
+#gel .gr-loading:before {content:'';border:2px solid #bdeaff50;border-top-color:var(--gr-ice);border-radius:50%;height:15px;width:15px}
+@media(prefers-reduced-motion:no-preference) {
+  #gel .gr-loading:before {animation:gr-loading 1s linear infinite}
+  #gel .gr-frame button.gr-btn {transition:background .16s,border-color .16s,color .16s}
+}
+@keyframes gr-loading {to{transform:rotate(360deg)}}
+#gel .gr-years {padding:14px 18px 10px;align-items:stretch;border-top:1px solid var(--gr-line)}
+#gel .gr-frame .gr-years .gr-btn {padding:8px 12px;flex:0 1 auto;min-width:0;font-variant-numeric:tabular-nums}
 #gel .gr-years .gr-btn[aria-pressed=true]:enabled {
   background:#061f3f;color:var(--gr-hue);border-color:var(--gr-hue)
 }
-#gel .gr-years .gr-btn:before {content:'';border-top:3px solid var(--gr-hue);width:17px}
+#gel .gr-years .gr-btn:before {content:'';border-top:3px solid var(--gr-hue);width:20px}
 #gel .gr-years .gr-btn:nth-child(1):before {border-top-style:dashed}
 #gel .gr-years .gr-btn:nth-child(2):before {border-top-style:dotted}
+#gel .gr-years .gr-btn:disabled:before {border-color:#b3bfc9}
 #gel .gr-years .gr-btn small {color:#d9ecfd;font-size:12px;font-weight:500;margin:0}
-#gel .gr-frame .gr-status,#gel .gr-frame .gr-help {padding:0 16px 12px;font-size:.82rem;line-height:1.5;color:#d4eaff}
-#gel .gr-frame .gr-status {color:#ffe8b1;padding-bottom:6px}
+#gel .gr-frame .gr-status,#gel .gr-frame .gr-help {padding:0 18px 14px;font-size:.84rem;line-height:1.5;color:#d4eaff}
+#gel .gr-frame .gr-status {color:#ffe8b1;padding-bottom:7px}
 @media (max-width:700px) {
-  #gel .gr-head {padding:12px}
-  #gel .gr-head h3.gr-title {font-size:.97rem}
-  #gel .gr-frame .gr-map {height:clamp(330px,52vh,500px)}
-  #gel .gr-frame button.gr-btn {padding:8px 10px;font-size:.8rem}
-  #gel .gr-frame .gr-tools .gr-btn {padding:7px 9px;font-size:.8rem}
+  #gel .gr-head {padding:11px 12px}
+  #gel .gr-frame .gr-map {height:clamp(345px,51svh,490px)}
+  #gel .gr-frame button.gr-btn {padding:8px 10px;font-size:.82rem}
+  #gel .gr-frame .gr-tools .gr-btn {padding:7px 9px;font-size:.8rem;gap:5px}
   #gel .gr-frame .gr-years {padding:10px;gap:6px}
-  #gel .gr-frame .gr-years button.gr-btn {flex:1;display:grid;grid-template-columns:auto auto;gap:4px 6px;padding:6px 3px}
+  #gel .gr-frame .gr-years button.gr-btn {flex:1;display:grid;grid-template-columns:auto auto;gap:4px 6px;padding:7px 3px}
   #gel .gr-years .gr-btn small {grid-column:1/-1}
   #gel .gr-frame .gr-status,#gel .gr-frame .gr-help {padding-left:12px;padding-right:12px}
+}
+@media (max-width:375px) {
+  #gel .gr-tools svg {display:none}
+  #gel .gr-frame .gr-tools .gr-btn {padding-inline:7px}
 }

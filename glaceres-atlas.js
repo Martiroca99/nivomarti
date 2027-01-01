@@ -28,9 +28,17 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
   sites.map(([name],i)=>({name,i})).sort((a,b)=>a.name.localeCompare(b.name,lang))
     .forEach(({name,i})=>select.add(new Option(name,String(i))));
   button(head,t('Vista general','Vista general','Overview'),reset);
-  const compare = button(head,t('Compara','Compara','Compare')+' ↗',()=>{
+  const compare = button(head,t('Compara','Compara','Compare'),()=>{
     if(select.value !== '') jump(Number(select.value));
   });
+  const symbol = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  symbol.setAttribute('viewBox','0 0 24 24');
+  symbol.setAttribute('aria-hidden','true');
+  symbol.setAttribute('class','gx-icon');
+  const outline = document.createElementNS(symbol.namespaceURI,'path');
+  outline.setAttribute('d','M12 2V22 M9 5H3V19H9 M15 5H21V19H15 M6 12H9 M15 12H18');
+  symbol.append(outline);
+  compare.prepend(symbol);
   compare.disabled = true;
   box.append(root);
   const foot = add(box,'div','ga-foot');

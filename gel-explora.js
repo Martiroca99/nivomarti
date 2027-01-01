@@ -1,4 +1,13 @@
 /* Només es carrega a glaceres.html. Les dades geomètriques són les del comparador. */
+// La barra fixa i el menú del mòbil copien els enllaços quan s'inicia comu.js.
+(() => {
+  const first=document.querySelector('.seccions a[href$="#compare"]');
+  if(!first || !document.getElementById('explora-gel')) return;
+  const jump=document.createElement('a');
+  jump.href=location.pathname+location.search+'#explora-gel';
+  jump.textContent=({es:'Glaciares al detalle',en:'Glaciers in detail'})[document.documentElement.lang.slice(0,2)]||'Glaceres al detall';
+  first.after(jump);
+})();
 window.gelExplora = function(ctx){
   'use strict';
   const {sites,cryo,glaciers,groups,rgi,second,fmt} = ctx;
@@ -29,6 +38,17 @@ window.gelExplora = function(ctx){
     const a=el(parent,'a','',text);
     a.href=url.startsWith('#')?location.pathname+location.search+url:url;
     return a;
+  }
+  function icon(parent,d){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','gx-icon');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',d);
+    svg.append(path);
+    parent.prepend(svg);
+    return svg;
   }
   function name(i){
     return i===3?t('Maladeta oriental','Maladeta oriental','Eastern Maladeta'):sites[i][0];
@@ -69,11 +89,7 @@ window.gelExplora = function(ctx){
   const sections=new Map();
   for(const [key,title,path,module] of fields){
     const b=button(nav,title,()=>open(key,true),'gx-tab');
-    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    icon.setAttribute('viewBox','0 0 24 24');
-    icon.setAttribute('aria-hidden','true');
-    const p=document.createElementNS(icon.namespaceURI,'path');
-    p.setAttribute('d',path); icon.append(p); b.prepend(icon);
+    icon(b,path);
     const root=el(shell,'div','gx-panel');
     root.id='gel-eina-'+key;root.hidden=true;
     b.setAttribute('aria-controls',root.id);
@@ -88,8 +104,8 @@ window.gelExplora = function(ctx){
     section.pending=Promise.all([js,css].map(n=>new Promise((resolve,reject)=>{
       n.onload=resolve;n.onerror=reject;
     }))).catch(err=>{js.remove();css.remove();section.pending=null;throw err});
-    css.href=asset+'.css?v=1';
-    js.src=asset+'.js?v=1';
+    css.href=asset+'.css?v=2';
+    js.src=asset+'.js?v=2';
     return section.pending;
   }
   function locationFor(key){
@@ -110,7 +126,7 @@ window.gelExplora = function(ctx){
       entry.b.setAttribute('aria-pressed',String(sec===entry));
     }
     sitePicker.value=index;
-    sitePicker.hidden=!['canvi','relleu'].includes(key);
+    sitePicker.hidden=!['canvi','relleu','imatges'].includes(key);
     if(manual)updateLink();
     try {
       if(!sec.initialized){
@@ -151,17 +167,22 @@ window.gelExplora = function(ctx){
     if(anchor!=='#explora-gel')return false;
     if(value && /^\d+$/.test(value) && sites[+value]) ctx.select(+value);
     open(sections.has(key)?key:'canvi',true);
-    shell.scrollIntoView({block:'start'});
+    shell.scrollIntoView({block:'start',behavior:'instant'});
     return true;
-  }
-  const jumpMenu=document.querySelector('.seccions a[href$="#compare"]');
-  if(jumpMenu){
-    const tools=link(jumpMenu.parentNode,t('Glaceres al detall','Glaciares al detalle','Explore glaciers'),'#explora-gel');
-    jumpMenu.after(tools);
   }
   const shortcuts=document.querySelector('#intro .g-fila');
   if(shortcuts){
-    const jump=link(shortcuts,t('Mapa de canvis i 3D','Mapa de cambios y 3D','Change map & 3D'),'#explora-gel');
+    const inventory=shortcuts.querySelector('.g-action');
+    const source=shortcuts.querySelector('a[href^="https"]');
+    const jump=link(shortcuts,t('Mapa i 3D','Mapa y 3D','Map & 3D'),'#explora-gel');
+    jump.className='gx-jump';
+    icon(jump,'M3 5 9 3 15 5 21 3V19L15 21 9 19 3 21Z M9 3V19M15 5V21');
+    if(inventory){
+      inventory.href=location.pathname+location.search+'#opcc';
+      inventory.textContent=t('Inventari','Inventario','Inventory');
+      icon(inventory,'M4 5H20V19H4Z M4 10H20M4 14.5H20 M10 5V19');
+    }
+    if(source)icon(source,'M5 19 19 5 M6 5H19V18');
     jump.onclick=e=>{e.preventDefault();open('canvi',true);shell.scrollIntoView({block:'start'})};
     shortcuts.prepend(jump);
   }
@@ -190,22 +211,30 @@ window.gelExplora = function(ctx){
     canvas.setAttribute('role','region');
     const {map}=window.fonsGel({box,root:canvas,add:el,button,t});
     const actions=box.querySelector('.ga-bases');
-    button(actions,t('Centra','Centrar','Recenter'),()=>center());
+    const centerButton=button(actions,t('Centra','Centrar','Recenter'),()=>center());
     const measure=button(actions,t('Mesura','Medir','Measure'),()=>startMeasure(!measuring));
+    for(const [b,path] of [[centerButton,'M12 2V6 M12 18V22 M2 12H6 M18 12H22 M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12 M14 12A2 2 0 1 1 10 12A2 2 0 1 1 14 12'],[measure,'M2 15 15 2 22 9 9 22Z M6 11 9 14 M9 8 11 10 M12 5 15 8']]){
+      b.title=b.textContent;
+      b.setAttribute('aria-label',b.title);
+      b.replaceChildren();
+      el(b,'span','',b.title);
+      icon(b,path);
+    }
     const guide=el(box,'div','gx-guide');
     const msg=el(guide,'span');
     msg.id='gx-instruction';
     msg.setAttribute('role','status');
     const clear=button(guide,t('Esborra','Borrar','Clear'),()=>startMeasure(true));
-    canvas.after(guide);
+    canvas.before(guide);
     const side=el(wrap,'div','gx-meta');
     const totals=el(side,'div','gx-area');
-    const legend=el(side,'div','gx-legend');
+    const legend=el(box,'div','gx-legend');
+    canvas.after(legend);
     const actionsMore=el(side,'div','gx-extras');
     const next=key=>{open(key,true);shell.scrollIntoView({block:'start'})};
-    button(actionsMore,t('Veure en 3D','Ver en 3D','View in 3D'),()=>next('relleu'));
-    button(actionsMore,t('Animació i story','Animación e historia','Play & share'),()=>next('imatges'));
-    const notice=el(root,'p','gx-note');
+    icon(button(actionsMore,t('Veure en 3D','Ver en 3D','View in 3D'),()=>next('relleu')),fields[1][2]);
+    icon(button(actionsMore,t('Animació i story','Animación e historia','Play & share'),()=>next('imatges')),fields[2][2]);
+    const notice=el(side,'p','gx-note');
     notice.id='gx-how';
     const methods=el(root,'details','gx-method');
     el(methods,'summary','',t('Com es calcula el canvi?','¿Cómo se calcula el cambio?','How is change calculated?'));
@@ -294,10 +323,11 @@ window.gelExplora = function(ctx){
         const row=el(rows,'div');
         el(row,'span','',source[y]+' · '+y);
         el(row,'b','',fmt(f.ha)+' ha');
+        row.style.setProperty('--extent',100*f.ha/Math.max(A.ha,B.ha)+'%');
       }
       legend.replaceChildren();
       for(const [label,color] of [
-        [t('Als dos inventaris','En ambos inventarios','Both surveys'),'#3bbaf9'],
+        [t('Tots dos anys','Ambos años','Both years'),'#3bbaf9'],
         [t('Només el ','Solo en ','Only in ')+a,'#ed5a54'],
         [t('Només el ','Solo en ','Only in ')+b,'#b592f1']]){
         const row=el(legend,'div');
@@ -343,6 +373,17 @@ window.gelExplora = function(ctx){
     return update;
   }
   function ranking({root}){
+    // Petits perfils planimètrics, tots orientats al nord. L'escala varia per sector.
+    function shape(i,year){
+      const rings=sectors[i][year].polys.flat();
+      const lat=sites[i][4], ratio=Math.cos(lat*Math.PI/180);
+      const xy=rings.map(r=>r.map(([x,y])=>[x*ratio,-y]));
+      const pts=xy.flat(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+      const x0=Math.min(...xs),y0=Math.min(...ys);
+      const w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,k=20/Math.max(w,h);
+      return xy.map(r=>'M'+r.map(([x,y])=>[(12+(x-x0-w/2)*k).toFixed(2),(12+(y-y0-h/2)*k).toFixed(2)].join(',')).join('L')+'Z').join('');
+    }
+    const silhouettes=new Map();
     const controls=el(root,'div','gx-controls');
     const metric=select(controls,t('Ordena per','Ordenar por','Sort by'),[
       ['area',t('Superfície final','Superficie final','End area')],
@@ -382,6 +423,7 @@ window.gelExplora = function(ctx){
       const years=key==='thick'?'2020 – 2023':key==='ha'||key==='pct'?source[a]+' '+a+' → '+source[b]+' '+b:source[b]+' '+b;
       info.textContent=years+' · '+total.length+t(' sectors amb dades. Toca un nom per veure el mapa.',' sectores con datos. Toca un nombre para ver el mapa.',' sectors with data. Select a name to open the map.');
       list.replaceChildren();
+      if(!total.length)el(list,'li','gx-empty',t('No hi ha dades per a aquesta orientació.','No hay datos para esta orientación.','No data for this aspect.'));
       total.forEach(({i,v,aspect},pos)=>{
         const item=el(list,'li');
         const b=button(item,'',()=>{
@@ -391,10 +433,15 @@ window.gelExplora = function(ctx){
           if(sel&&!isGeo){sel.value=period.value;sel.onchange()}
           shell.scrollIntoView({block:'start'});
         },'gx-line');
-        el(b,'span','gx-pos',String(pos+1));
+        const year=isGeo?2023:periods[+period.value][1];
+        const id=i+'-'+year;
+        if(!silhouettes.has(id))silhouettes.set(id,shape(i,year));
+        icon(b,silhouettes.get(id));
+        el(b,'span','gx-pos',String(pos+1).padStart(2,'0'));
         const body=el(b,'span','gx-name',name(i));
         el(body,'small','',displayAspect(aspect));
         el(b,'b','',fmt(key==='pct'?Math.round(v*10)/10:v)+' '+unit);
+        b.classList.toggle('gx-current',i===index);
         const track=el(b,'span','gx-track');
         el(track,'span').style.width=Math.max(0,100*v/max)+'%';
       });
@@ -403,6 +450,7 @@ window.gelExplora = function(ctx){
         'Mean thinning over three years. Only the 12 glaciers with measurements for this period are included.'):periodNote;
     }
     render();
+    return render;
   }
 
   function climate({root}){
@@ -448,8 +496,12 @@ window.gelExplora = function(ctx){
         [t('Màxim nevat','Máximo nevado','Peak snow cover'),series.sup_max_km2,' km²'],
         [t('90 % de l’aigua fosa','90 % del agua fundida','90% melt threshold'),melt,'']
       ];
-      for(const [label,value,unit] of metrics){
+      const symbols=['M12 2V22 M8 5L12 8L16 5 M8 19L12 16L16 19 M3 7L21 17 M3 17L21 7 M3 11L7 9L7 5 M17 19V15L21 13 M3 13L7 15V19 M17 5V9L21 11',
+        'M9 14V5A3 3 0 0 1 15 5V14A5 5 0 1 1 9 14 M12 9V18 M18 7H21 M18 11H20',
+        fields[1][2],'M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2Z M9 15Q9 18 12 18'];
+      for(const [id,[label,value,unit]] of metrics.entries()){
         const div=el(result,'div');
+        icon(div,symbols[id]);
         el(div,'span','',label);
         el(div,'b','',value==null?'—':typeof value==='number'?fmt(value)+unit:value);
       }

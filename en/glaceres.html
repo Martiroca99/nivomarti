@@ -26,7 +26,6 @@
   <link rel="stylesheet" href="glaceres-zoom.css?v=1">
   <link rel="stylesheet" href="glaceres-fitxes.css?v=1">
   <link rel="stylesheet" href="glaceres-atlas.css?v=4">
-  <link rel="stylesheet" href="gel-explora.css?v=1">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <style>
 /* Resum de l'inventari i comparador. Colors i tipografia del tema compartit. */
@@ -233,6 +232,7 @@
 }
 
 </style>
+<link rel="stylesheet" href="gel-explora.css?v=2">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/glaceres.html#pagina", "url": "https://laneuenxifres.cat/en/glaceres.html", "name": "Glaciers of the Pyrenees", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/glaceres.html#molla"}, "description": "Compare historical orthophotos of the Pyrenees, explore the 93 ice bodies in the OPCC inventory and track ice cover since 1850."}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/glaceres.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Glaciers of the Pyrenees", "item": "https://laneuenxifres.cat/en/glaceres.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/glaceres.html">
@@ -879,12 +879,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
+<script src="gel-explora.js?v=2"></script>
 <script src="comu.js?v=230"></script><i id="comu-llest" hidden></i>
 <script src="glaceres-zoom.js?v=2"></script>
 <script src="glaceres-fitxes.js?v=2"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="glaceres-atlas.js?v=5"></script>
-<script src="gel-explora.js?v=1"></script><script>
+<script src="glaceres-atlas.js?v=6"></script>
+<script>
 (()=>{
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:2});
 // Nom, estat territorial, ha, exposició, latitud i longitud aproximades, gel residual
