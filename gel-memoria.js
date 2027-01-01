@@ -21,6 +21,18 @@
     parent.append(node);
     return node;
   };
+  function icon(parent,d,size=20) {
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('width',size);
+    svg.setAttribute('height',size);
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('class','gm-icon');
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',d);
+    svg.append(path);
+    parent.prepend(svg);
+  }
   function button(parent,title,fn) {
     const b = el(parent,'button','gm-button',title);
     b.type = 'button';
@@ -43,11 +55,17 @@
   window.gelMemoria = function (ctx) {
     const {root,cryo,glaciers,items,massNames,t,fmt}=ctx;
     root.classList.add('gm');
+    function sources(parent,title) {
+      const details=el(parent,'details','gm-sources');
+      const heading=el(details,'summary','',title);
+      icon(heading,'M5 4H16L20 8V20H5Z M15 4V9H20 M9 12H16 M9 16H14',17);
+      return details;
+    }
     const lost=items.filter(v=>v[5]!=null);
     const byId=new Map(items.map(row=>[row[0],row]));
     const title=el(root,'div','g-cap');
     el(title,'h2','',t('La memòria del gel','La memoria del hielo','Glaciers through time'));
-    el(title,'small','','Ossoue · Vignemale');
+    icon(el(title,'small','','Ossoue · Vignemale'),'M2 19L10 5 15 13 18 9 23 19Z M7 11L10 13 12 10',19);
     const intro=el(root,'div','gm-grid');
     const frame=el(intro,'div','gm-block');
     el(frame,'h3','',t('Un segle des del mateix vessant','Un siglo desde la misma vertiente','The same slope a century apart'));
@@ -62,15 +80,26 @@
     }
     const rule=el(photo,'div','gm-rule');
     rule.setAttribute('aria-hidden','true');
-    el(rule,'span','','‹ ›');
+    icon(el(rule,'span'),'M8 7L3 12 8 17 M16 7L21 12 16 17 M12 4V20',24);
     const leftYear=el(photo,'span','gm-before',years[0]);
     const rightYear=el(photo,'span','gm-after',years[1]);
     const wipe=el(photo,'input','gm-wipe');
     wipe.type='range';
     wipe.min=0; wipe.max=100; wipe.value=50;
     wipe.setAttribute('aria-label',t('Compara les fotografies d’Ossoue de 1911 i 2011','Compara las fotos de Ossoue de 1911 y 2011','Compare the 1911 and 2011 Ossoue photographs'));
+    const buttons=el(frame,'div','gm-line gm-dates');
+    buttons.setAttribute('role','group');
+    buttons.setAttribute('aria-label',t('Vista de les fotografies','Vista de las fotografías','Photo view'));
+    const before=button(buttons,'1911',()=>slide(100));
+    const both=button(buttons,t('Comparació','Comparación','Comparison'),()=>slide(50));
+    const after=button(buttons,'2011',()=>slide(0));
+    icon(both,'M3 5H21V19H3Z M12 2V22 M5 16L8 12 10 14 M15 14L17 11 19 14',18);
     function slide(value) {
       wipe.value=String(value);
+      before.setAttribute('aria-pressed',String(+value===100));
+      both.setAttribute('aria-pressed',String(+value>0 && +value<100));
+      after.setAttribute('aria-pressed',String(+value===0));
+      rule.hidden=+value===0||+value===100;
       leftYear.hidden=+value<24;
       rightYear.hidden=+value>76;
       photo.style.setProperty('--pos',wipe.value+'%');
@@ -78,20 +107,18 @@
     }
     wipe.oninput=()=>slide(wipe.value);
     slide(50);
-    const buttons=el(frame,'div','gm-line');
-    button(buttons,'1911',()=>slide(100));
-    button(buttons,t('Comparació','Comparación','Comparison'),()=>slide(50));
-    button(buttons,'2011',()=>slide(0));
     el(frame,'p','gm-detail',t('Mou la barra i fixa’t en la roca que aflora al centre de la glacera. Els enquadraments són lleugerament diferents.','Mueve la barra y observa la roca que aflora en el centro del glaciar. Los encuadres son ligeramente distintos.','Move the slider to see the rock exposed in the middle of the glacier. Camera positions differ slightly.'));
-    const cap=el(frame,'p','gm-source',t('Retalls de les fotos','Recortes de las fotos','Cropped photos')+' · L. Gaurier (1911) · P. René (2011)');
+    const archive=sources(frame,t('Crèdits de les fotografies','Créditos de las fotografías','Photo credits'));
+    const cap=el(archive,'p','gm-source',t('Retalls de les fotos','Recortes de las fotos','Cropped photos')+' · L. Gaurier (1911) · P. René (2011)');
     credit(cap,2,8);
     const peg=el(intro,'div','gm-block');
     el(peg,'h3','',t('El límit de la Petita Edat de Gel','El límite de la Pequeña Edad de Hielo','The Little Ice Age extent'));
     const mapBox=el(peg,'div','gm-map');
-    const toggles=el(peg,'div','gm-line');
+    const toggles=el(peg,'div','gm-line gm-layers');
     const oss=cryo.find(f=>f && f[0]==='Ossoue');
     const detail=el(peg,'p','gm-detail',t('Les morrenes indiquen fins on arribava el gel cap al 1850. El traçat discontinu és una reconstrucció aproximada.','Las morrenas indican hasta dónde llegaba el hielo hacia 1850. El trazo discontinuo es una reconstrucción aproximada.','Moraines show how far ice reached around 1850. The dashed line is an approximate reconstruction.'));
-    const note=el(peg,'p','gm-source',t('Ortofoto de fons posterior als límits històrics. Reconstrucció digitalitzada a partir de la figura original','Ortofoto de fondo posterior a los límites históricos. Reconstrucción digitalizada a partir de la figura original','Modern aerial background. Outline traced from the original figure'));
+    const method=sources(peg,t('Fonts i precisió del traçat','Fuentes y precisión del trazado','Sources and outline accuracy'));
+    const note=el(method,'p','gm-source',t('Ortofoto de fons posterior als límits històrics. Reconstrucció digitalitzada a partir de la figura original','Ortofoto de fondo posterior a los límites históricos. Reconstrucción digitalizada a partir de la figura original','Modern aerial background. Outline traced from the original figure'));
     credit(note,6,11);
     if(oss) {
       note.append(' · ');
@@ -99,6 +126,7 @@
       note.append(' · ');
       link(note,'CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
     }
+    el(method,'p','gm-source',t('La superfície estimada cap al 1850 és de 112,6 ± 10 ha. La incertesa correspon a la superfície total. El dibuix és orientatiu i no permet mesurar el retrocés local.','La superficie estimada hacia 1850 es de 112,6 ± 10 ha. La incertidumbre corresponde a la superficie total. El dibujo es orientativo y no permite medir el retroceso local.','The estimated area around 1850 is 112.6 ± 10 ha. The uncertainty refers to the total area. The outline is approximate and unsuitable for local retreat measurements.'));
     const openedMaps=[];
     function background(map,fr,error) {
       const tiles=L.tileLayer(fr?aerialFR:aerialES,{
@@ -107,6 +135,9 @@
       });
       error.hidden=true;
       tiles.on('tileerror',()=>{if(map.hasLayer(tiles))error.hidden=false;});
+      tiles.on('load',()=>{
+        if(map.hasLayer(tiles)&&!tiles.getContainer()?.querySelector('img:not(.leaflet-tile-loaded)'))error.hidden=true;
+      });
       return tiles.addTo(map);
     }
     function makeMap(container,label,fr) {
@@ -129,11 +160,14 @@
       const m=history.map;
       const shape=L.polygon(ossoue1850,{color:'#ffd56e',weight:2.5,dashArray:'8 5',fillOpacity:.08,interactive:false}).addTo(m);
       const outline=(label,polygon,kind)=>{
-        const b=button(toggles,label,()=>{
+        const b=button(toggles,'',()=>{
           if(m.hasLayer(polygon))m.removeLayer(polygon);
           else polygon.addTo(m);
           b.setAttribute('aria-pressed',String(m.hasLayer(polygon)));
         });
+        const [date,area]=label.split(' · ');
+        el(b,'strong','',date);
+        el(b,'span','',area);
         b.classList.add(kind);
         b.setAttribute('aria-pressed','true');
       };
@@ -143,7 +177,10 @@
         m.fitBounds(shape.getBounds(),{padding:[24,24],animate:false,maxZoom:16});
       }
       reset();
-      button(toggles,t('Centra','Centrar','Recenter'),reset);
+      const center=button(toggles,'',reset);
+      center.title=t('Centra el mapa','Centrar el mapa','Recenter map');
+      center.setAttribute('aria-label',center.title);
+      icon(center,'M12 2V7 M12 17V22 M2 12H7 M17 12H22 M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M11 12H13',21);
     } else {
       detail.append(' ≈1850 · '+fmt(112.6)+' ± 10 ha');
     }
@@ -156,7 +193,7 @@
       .filter(([id,g])=>g&&byId.get(id)?.[5]!=null));
     const grid=el(section,'div','gm-grid');
     const choices=el(grid,'div','gm-block');
-    const filters=el(choices,'div','gm-line');
+    const filters=el(choices,'div','gm-line gm-filters');
     const mountain=el(filters,'select');
     mountain.setAttribute('aria-label',t('Massís','Macizo','Massif'));
     mountain.add(new Option(t('Tots els massissos','Todos los macizos','All massifs'),''));
@@ -169,19 +206,23 @@
     counter.setAttribute('aria-live','polite');
     const list=el(choices,'div','gm-list');
     const panel=el(grid,'div','gm-block');
+    panel.classList.add('gm-location');
     const headline=el(panel,'strong','gm-name');
+    headline.setAttribute('aria-live','polite');
     const metainfo=el(panel,'div','gm-detail');
     const loc=el(panel,'div','gm-map gm-mini');
     const caption=el(panel,'p','gm-source');
     const links=el(panel,'div','gm-line');
     const year=v=>+(String(v[5]).match(/\d{4}/)?.[0]||0);
     const when=v=>typeof v[5]==='number'?String(v[5]):v[0]===8?t('Ja el 2005','Ya en 2005','By 2005'):'≈'+year(v);
-    let focusId=84, previous, mini;
+    let focusId=54, previous, mini;
     function open(row,scroll=false){
       const [id,name,m,region,slug,,area]=row;
       focusId=id;
       for(const b of list.children) b.setAttribute('aria-pressed',String(Number(b.value)===id));
-      headline.textContent=name+' · '+when(row);
+      headline.replaceChildren();
+      el(headline,'span','',name);
+      el(headline,'b','',when(row));
       metainfo.textContent=massNames[m]+' · '+region+(area!=null?' · '+t('Petita Edat de Gel','Pequeña Edad de Hielo','Little Ice Age')+' ≈ '+fmt(area)+' ha':'');
       const data=mapped.get(id);
       loc.hidden=!data;
@@ -205,7 +246,7 @@
         caption.textContent=t('Sense perímetre identificat amb prou certesa. Consulta les fotos a la fitxa de l’OPCC.','Sin perímetro identificado con suficiente certeza. Consulta las fotos en la ficha del OPCC.','No confidently matched outline. View photographs in the OPCC record.');
       }
       links.replaceChildren();
-      link(links,t('Fotos de l’OPCC ↗','Fotos del OPCC ↗','OPCC photos ↗'),opcc+slug+'/');
+      icon(link(links,t('Fotos de l’OPCC','Fotos del OPCC','OPCC photos'),opcc+slug+'/'),'M5 19L19 5 M6 5H19V18',17);
       button(links,t('Obre la fitxa','Abrir la ficha','Open record'),()=>{
         if(ctx.obreFitxa){
           ctx.obreFitxa(id);
@@ -223,11 +264,18 @@
         const b=button(list,'',()=>open(row,true));
         b.value=row[0];
         el(b,'span','',row[1]);
-        if(mapped.has(row[0]))el(b,'small','',t('Mapa','Mapa','Map'));
+        if(mapped.has(row[0])) {
+          const label=el(b,'small','',t('Mapa','Mapa','Map'));
+          icon(label,'M3 5L9 3 15 5 21 3V19L15 21 9 19 3 21Z M9 3V19 M15 5V21',16);
+        }
         el(b,'b','',when(row));
       });
       panel.hidden=!rows.length;
-      if(rows.length) open(rows.find(r=>r[0]===focusId)||rows[0]);
+      if(rows.length){
+        open(rows.find(r=>r[0]===focusId)||rows[0]);
+        const target=list.querySelector('[aria-pressed=true]');
+        if(target)list.scrollTop=Math.max(0,target.offsetTop-list.clientHeight/2+target.offsetHeight/2);
+      }
       else el(list,'p','gm-detail',t('Cap coincidència. Desmarca «Amb mapa» per veure totes les fitxes del massís.','Sin resultados. Desmarca «Con mapa» para ver todas las fichas del macizo.','No matches. Uncheck “Mapped” to see all records in this massif.'));
     }
     mountain.onchange=check.onchange=render;
