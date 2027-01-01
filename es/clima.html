@@ -832,7 +832,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Isoterma de 0 °C</strong>: temperatura media diaria de 10 estaciones de la XEMA (Servei Meteorològic de Catalunya, datos abiertos de la Generalitat) del Pirineo y el Prepirineo por encima de 900 m, siempre las mismas para que los cambios de la red no alteren la serie. Empieza en la temporada 2002-03, la primera con suficientes datos en todas. Cada día se ajusta una recta temperatura–altitud y se busca dónde da 0 °C. Los días con inversión térmica no se calculan. Invierno a invierno coincide con la isoterma del reanálisis ERA5 (correlación de 0,96).</li>
     <li><strong>Nieve desde 1984 (BETA)</strong>: satélites Landsat 4, 5, 7 y 8 (<a href="https://www.usgs.gov/landsat-missions" target="_blank" rel="noopener">USGS / NASA</a>), 30 m, inviernos de 1984-85 a 2020-21. La regla de nieve es la de Sentinel-2, algo más exigente a la sombra. En cada zona hay entre 2 y 29 días despejados por invierno: se interpola cuánto se aparta cada imagen de lo habitual ese día. En cuatro inviernos comunes da unos 2 puntos más de nieve que Sentinel-2, y por eso no se unen las dos series. Antes de 2009 no hay estaciones para comprobarla.</li>
     <li><strong>Cota de nieve</strong>: la misma de la página principal (Sentinel-2, 10–20 m, desde 2017).</li>
-    <li>Las series de MODIS y ERA5-Land se calculan con <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a> y se actualizan cada lunes, como la isoterma; Sentinel-2, cada día. Los gráficos de líneas van del 1 de noviembre al 1 de junio. Los días de nieve, los máximos, la nieve caída, la fusión y el atlas cuentan del 1 de octubre al 31 de julio.</li>
+    <li>Las series de MODIS y ERA5-Land se calculan con <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Cada día se recalculan las series de la temporada en curso y la isoterma con los datos disponibles, que pueden llegar con varios días de retraso. Sentinel-2 también se actualiza a diario. Los gráficos de líneas van del 1 de noviembre al 1 de junio. Los días de nieve, los máximos, la nieve caída, la fusión y el atlas cuentan del 1 de octubre al 31 de julio.</li>
   </ul>
   </details>
   <a class="enllac-pagina revela" href="es/com-funciona.html">
@@ -855,7 +855,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=5" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=75" defer></script>
+<script src="clima.js?v=76" defer></script>
 <script src="landsat-fotos.js?v=9" defer></script>
 <script src="atles.js?v=17" defer></script>
 <script src="grans-nevades.js?v=13" defer></script>

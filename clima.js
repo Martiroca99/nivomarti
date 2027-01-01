@@ -138,6 +138,67 @@
   function ultimIdx(v) { if (!v) { return -1; } for (var i = v.length - 1; i >= 0; i--) { if (v[i] != null) { return i; } } return -1; }
   function dataIdx(t, i) { var d0 = parseData(t.inici); return iso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i)); }
   function periode() { var p = resum.periode_clima; return p ? p[0] + '–' + (p[1] + 1) : ''; }
+  // El dia de generació de resum.json no és la data de les mostres. Cada sèrie té el seu tall.
+  var TALL = { dies_neu: 'fins_neu', sup_max_km2: 'fins_neu', fusio: 'fins_neu', swe_max_hm3: 'fins_swe',
+    neu_caiguda_mm: 'fins_neu_caiguda', t_hivern: 'fins_t_hivern', isoterma_hivern: 'fins_isoterma_hivern', albedo_primavera: 'fins_albedo_primavera' };
+  function local(ca, es, en) {
+    var l = document.documentElement.lang;
+    return l === 'en' ? en : l === 'es' ? es : ca;
+  }
+  function fins(d) {
+    return local('Fins ' + dEl('al', dataLlarga(d)), 'Hasta el ' + trad(dataLlarga(d)), 'Through ' + trad(dataLlarga(d)));
+  }
+  function decimalsDies(v) { return num(Math.round(v * 1000) / 1000, 1); }
+  function diesAmbUnitat(v) { return decimalsDies(v) + ' ' + local('dies', 'días', 'days'); }
+  function mitjanaFins(z, d) {
+    var serie = (resum.clima[z] || {}).neu, md = d.slice(5);
+    // El calendari de referència no té 29 de febrer, igual que a «La temporada en context».
+    var fi = resum.dies_clima.indexOf(md === '02-29' ? '02-28' : md);
+    if (!serie || !serie.mitjana || fi < 0) { return null; }
+    var s = 0;
+    for (var i = 0; i <= fi; i++) {
+      if (serie.mitjana[i] == null) { return null; }
+      s += serie.mitjana[i];
+    }
+    return s / 100;
+  }
+  function comparaDies(mit) {
+    return diesAmbUnitat(mit) + local(' de mitjana fins al mateix dia', ' de media hasta el mismo día', ' on average by the same date') +
+      ' (' + periode() + ')';
+  }
+  function estatHistoria(m, z, a, ind) {
+    var el = document.getElementById('h-ara');
+    if (!el) {
+      el = document.createElement('p'); el.id = 'h-ara'; el.setAttribute('translate', 'no'); el.setAttribute('role', 'status');
+      el.style.marginBottom = '8px';
+      document.getElementById('h-frase').insertAdjacentElement('afterend', el);
+    }
+    el.textContent = ''; el.hidden = true;
+    if (!ind || ind.complet || !TALL[m.k]) { return; }
+    var d = ind[TALL[m.k]], neu = TALL[m.k] === 'fins_neu';
+    if (!d) { return; }
+    var parts = [nomTemp(a) + ' · ' + fins(d)];
+    var pendent = ind[m.k] == null || m.data;
+    if (pendent) {
+      parts.push(local('Resultat pendent', 'Resultado pendiente', 'Result pending'));
+    } else if (m.k === 'dies_neu' && ind.dies_neu_precis != null) {
+      parts = [diesAmbUnitat(ind.dies_neu_precis) + ' ' + fins(d).replace(/^./, function (x) { return x.toLowerCase(); })];
+      var mit = mitjanaFins(z, d);
+      if (mit != null) { parts.push(comparaDies(mit)); }
+    }
+    if (neu && ind.ultim_clar && ind.ultim_clar < d) {
+      var clar = trad(dataCurta(ind.ultim_clar));
+      parts.push(local('Dades estimades per núvols després ' + dEl('del', clar),
+        'Estimaciones por nubes después del ' + clar, 'Estimates due to clouds after ' + clar));
+    }
+    // No s'alerta per finestres ja tancades (p. ex. temperatura d'hivern al maig) ni fora de temporada.
+    var ara = new Date().toISOString().slice(0, 10), mes = { t_hivern: '02', isoterma_hivern: '03', albedo_primavera: '04' }[m.k] || '07';
+    var retard = (Date.parse(ara) - Date.parse(d)) / 86400000;
+    var tard = ara.slice(0, 7) <= (a + 1) + '-' + mes && retard > (neu || m.k === 'isoterma_hivern' || m.k === 'albedo_primavera' ? 7 : 10);
+    if (tard) { parts.unshift(local('Dades amb retard', 'Datos con retraso', 'Delayed data')); }
+    el.className = tard ? 'avis' : 'nota-grafic clau-grafic';
+    el.textContent = parts.join(' · '); el.hidden = false;
+  }
   // La isoterma comença més tard que la resta de sèries (xarxa fixa d'estacions des del 2002-03)
   function periodeIso() { var p = resum.periode_clima, q = resum.parametres || {}; return p ? Math.max(p[0], q.xema_des_de || p[0]) + '–' + (p[1] + 1) : ''; }
   // Franja P25–P75 desactivada (21-XII): enfosquia els gràfics i tapava la mitjana discontínua. Les dades continuen a resum.json.
@@ -441,17 +502,16 @@
     // Xifra: dies de neu acumulats vs. mitjana fins a la mateixa data
     var sencer = mz.sencer || mz.total, iS = ultimIdx(sencer), tapats = iu >= 0 ? iS - iu : 0;   // tapats: dies estimats després de l'últim clar
     if (iu >= 0) {
-      var acum = 0, acumM = 0, ok = true;
-      for (var i = 0; i <= iS; i++) {
-        acum += (sencer[i] || 0) / 100;
-        var mm = climaDia(cl && cl.mitjana, dataIdx(t, i));
-        if (mm == null && dataIdx(t, i).slice(5) !== '02-29') { ok = false; } acumM += (mm || 0) / 100;
-      }
-      document.getElementById('k-dies').innerHTML = num(acum) + '<span class="unitat">dies</span>';
+      var dataAcum = dataIdx(t, iS), acumM = mitjanaFins(zona, dataAcum), ok = acumM != null;
+      var acum = sencer.reduce(function (s, x) { return s + (x || 0); }, 0) / 100;
+      document.getElementById('k-dies').innerHTML = (enCurs ? decimalsDies(acum) : num(acum)) + '<span class="unitat">dies</span>';
       var dif = Math.round(acum - acumM);
       // MODIS (context de llarg termini): sempre amb la font i el període, perquè no es confongui amb el «% de l'habitual» de Sentinel-2
-      document.getElementById('k-dies-d').textContent = (!ok ? 'des de l\'1 d\'octubre' :
-        (dif === 0 ? 'com la mitjana ' + periode() : (Math.abs(dif) + (Math.abs(dif) === 1 ? ' dia' : ' dies') + (dif > 0 ? ' més' : ' menys') + ' que la mitjana ' + periode())) + (enCurs ? ' a aquesta data' : '')) + (t.modis.correccio ? ' (MODIS i VIIRS)' : ' (MODIS)');
+      var det = document.getElementById('k-dies-d');
+      det.textContent = '';
+      if (enCurs) { span(det, fins(dataAcum) + ' · ').setAttribute('translate', 'no'); }
+      span(det, (!ok ? 'des de l\'1 d\'octubre' :
+        (dif === 0 ? 'com la mitjana ' + periode() : (Math.abs(dif) + (Math.abs(dif) === 1 ? ' dia' : ' dies') + (dif > 0 ? ' més' : ' menys') + ' que la mitjana ' + periode())) + (enCurs ? ' a aquesta data' : '')) + (t.modis.correccio ? ' (MODIS i VIIRS)' : ' (MODIS)'));
       if (tapats) { var tp = document.createElement('span'); tp.textContent = tapats === 1 ? 'amb l\'últim dia estimat, per núvols' : 'amb els últims ' + tapats + ' dies estimats, per núvols'; document.getElementById('k-dies-d').appendChild(document.createTextNode(' · ')); document.getElementById('k-dies-d').appendChild(tp); }
     } else { document.getElementById('k-dies').textContent = '–'; document.getElementById('k-dies-d').textContent = ''; }   // cap dia clar encara: que no hi quedi la xifra d'una altra temporada
     // Xifra: isoterma
@@ -628,12 +688,14 @@
   // Dates com a dia de l'any comptat des de l'1 de gener de l'any de la fusió
   function valorMetrica(m, ind, a) {
     var v = ind && ind[m.k];
+    if (m.k === 'dies_neu' && ind && !ind.complet && ind.dies_neu_precis != null) { return ind.dies_neu_precis; }
     if (v == null) { return null; }
     if (m.data) { var d = parseData(v); return Math.round((d - new Date(a + 1, 0, 1)) / 86400000); }
     return v;
   }
-  function textMetrica(m, v, a) {
+  function textMetrica(m, v, a, parcial) {
     if (v == null) { return '–'; }
+    if (parcial && m.k === 'dies_neu') { return diesAmbUnitat(v); }
     if (m.data) { return dataCurta(new Date(a + 1, 0, 1 + v).getTime()); }
     return num(v, m.dec) + (m.unitat ? ' ' + m.unitat : '');
   }
@@ -654,6 +716,8 @@
   function pintaHistoria(zona, triat) {
     var m = METRIQUES.filter(function (x) { return x.k === metrica; })[0], c = colors();
     var z = m.nomesTota ? ZONA_TOTA : zona;
+    var escollit = (resum.indicadors[triat] || {})[z] || {};
+    estatHistoria(m, z, triat, escollit);
     // Dos trossos: el traductor (es/en) troba el títol sencer i el nom de la zona per separat
     var ht = document.getElementById('h-titol'); ht.textContent = '';
     span(ht, m.titol); span(ht, ' · ' + netejaNom(z));
@@ -719,7 +783,7 @@
         footer: function (it) { return document.getElementById('g-hist').$tactil && it.length && files[it[0].dataIndex].a !== triat && triable(files[it[0].dataIndex].a) ? 'Toca-la de nou per triar aquesta temporada' : ''; },
         title: function (it) { var f = files[it[0].dataIndex]; return 'Temporada ' + nomTemp(f.a) + (f.complet ? '' : ' (en curs)'); },
         label: function (it) {
-          var f = files[it.dataIndex], tx = it.dataset.label + ': ' + textMetrica(m, it.parsed.y, f.a);
+          var f = files[it.dataIndex], tx = it.dataset.label + ': ' + textMetrica(m, it.parsed.y, f.a, !f.complet && it.dataset.type === 'bar');
           return f.marge != null && it.dataset.type === 'bar' ? [tx + ' (±' + num(f.marge) + ')', 'Dies amb imatge clara: ' + f.imatges] : tx;
         } } } },
       scales: { x: { type: 'category', ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 8 } },
@@ -732,7 +796,7 @@
     var lo2 = Math.min.apply(null, completes.map(function (f) { return f.v; })), hi2 = Math.max.apply(null, completes.map(function (f) { return f.v; }));
     fr.innerHTML = files.map(function (f) {
       if (f.v == null) { return '<i></i>'; }
-      if (!f.complet) { return '<i title="' + nomTemp(f.a) + ' (en curs): ' + textMetrica(m, f.v, f.a) + '" style="background:' + c.gris + '88"></i>'; }
+      if (!f.complet) { return '<i title="' + nomTemp(f.a) + ' (en curs): ' + textMetrica(m, f.v, f.a, true) + '" style="background:' + c.gris + '88"></i>'; }
       var k = hi2 > lo2 ? (f.v - mitj) / Math.max(hi2 - mitj, mitj - lo2) : 0; if (m.calor) { k = -k; }
       var col = k >= 0 ? 'rgba(31,111,235,' + (0.12 + 0.85 * k) + ')' : 'rgba(232,89,12,' + (0.12 - 0.85 * k) + ')';
       return '<i title="' + nomTemp(f.a) + ': ' + textMetrica(m, f.v, f.a) + '" style="background:' + col + '"></i>';
@@ -790,8 +854,18 @@
       [etm, quines(min), ambMarge(min)],
       ['Mitjana ' + completes[0].a + '–' + (completes[completes.length - 1].a + 1), '', textMetrica(m, m.data ? Math.round(mitj) : mitj, 2000)],
       // Landsat: sense posició (els marges se solapen) i sense targeta si la temporada triada no és a la sèrie
-      m.k === 'landsat' ? actual && ['Temporada ' + nomTemp(triat), '', ambMarge(actual)] : ['Temporada ' + nomTemp(triat), pos ? pos + 'a de ' + ord.length : (actual && !actual.complet ? 'en curs' : ''), m.data && actual && !actual.complet ? '–' : textMetrica(m, actual && actual.v, triat)]
+      m.k === 'landsat' ? actual && ['Temporada ' + nomTemp(triat), '', ambMarge(actual)] : ['Temporada ' + nomTemp(triat), pos ? pos + 'a de ' + ord.length : (actual && !actual.complet ? 'en curs' : ''), m.data && actual && !actual.complet ? '–' : textMetrica(m, actual && actual.v, triat, actual && !actual.complet)]
     ].filter(Boolean).map(function (r) { return '<div class="record"><span class="et">' + r[0] + '</span><b>' + r[2] + '</b><span class="det">' + r[1] + '</span></div>'; }).join('');
+    if (m.k === 'dies_neu') {
+      var ref = rec.children[2].querySelector('.det');
+      ref.setAttribute('translate', 'no');
+      ref.textContent = local('Temporades completes', 'Temporadas completas', 'Full seasons');
+    }
+    if (actual && !actual.complet && escollit[TALL[m.k]]) {
+      var detall = rec.lastChild.querySelector('.det');
+      detall.setAttribute('translate', 'no');
+      detall.textContent = fins(escollit[TALL[m.k]]);
+    }
   }
 
   // ---------- 4. Isoterma de 0 °C i temperatura
@@ -1005,7 +1079,7 @@
         '<button type="button" data-c="' + x.k + '">' + x.nom + (act ? '<span aria-hidden="true">' + (ordre.desc ? ' ▼' : ' ▲') + '</span>' : '') + '</button></th>';
     }).join(''); });
     var files = resum.temporades.map(function (a) { return { a: a, r: (resum.indicadors[a] || {})[zona] || {} }; });
-    var val = function (f) { var v = f.r[col.k]; return v == null ? null : col.data ? valorMetrica({ k: col.k, data: true }, f.r, f.a) : v; };
+    var val = function (f) { return valorMetrica(col, f.r, f.a); };
     files.sort(function (p, q) {
       var vp = val(p), vq = val(q);
       if (p.r.complet !== q.r.complet) { return p.r.complet ? -1 : 1; }
@@ -1023,6 +1097,7 @@
         COLS.map(function (x) {
           // «Meitat fosa» és definitiva quan s'acaba l'hivern: al desembre, una nevada que es fon ja donava data
           var v = x.data && !f.r.complet ? null : f.r[x.k], txt = v == null ? '–' : x.data ? dataCurta(v) : x.f(v), barra = '';
+          if (x.k === 'dies_neu' && !f.r.complet && f.r.dies_neu_precis != null) { txt = decimalsDies(f.r.dies_neu_precis); }
           if (x.k === col.k && v != null && hi > lo) {
             var vv = val(f), k = Math.max(0, Math.min(1, (vv - lo) / (hi - lo))); // Dies, km², hm³ i mm tenen zero: la barra hi és proporcional. Les dates i les temperatures, no: només ordena
             var w = Math.min(50, Math.round(x.data || x.k === 't_hivern' ? 6 + 44 * k : 50 * Math.max(0, vv) / hi));

@@ -826,7 +826,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Isoterma de 0 °C</strong>: temperatura mitjana diària de 10 estacions de la XEMA (Servei Meteorològic de Catalunya, dades obertes de la Generalitat) del Pirineu i el Prepirineu per sobre dels 900 m, sempre les mateixes perquè els canvis de la xarxa no alterin la sèrie. Comença la temporada 2002-03, la primera amb prou dades a totes. Cada dia s'ajusta una recta temperatura–altitud i es busca on dona 0 °C. Els dies amb inversió tèrmica no es calculen. Hivern a hivern coincideix amb la isoterma de la reanàlisi ERA5 (correlació de 0,96).</li>
     <li><strong>Neu des del 1984 (BETA)</strong>: satèl·lits Landsat 4, 5, 7 i 8 (<a href="https://www.usgs.gov/landsat-missions" target="_blank" rel="noopener">USGS / NASA</a>), 30 m, hiverns de 1984-85 a 2020-21. La regla de neu és la de Sentinel-2, una mica més exigent a l'ombra. A cada zona hi ha entre 2 i 29 dies clars per hivern: s'interpola quant s'aparta cada imatge del que és habitual aquell dia. En quatre hiverns comuns dona uns 2 punts més de neu que Sentinel-2, i per això no s'uneixen les dues sèries. Abans del 2009 no hi ha estacions per comprovar-la.</li>
     <li><strong>Cota de neu</strong>: la mateixa de la pàgina principal (Sentinel-2, 10–20 m, des del 2017).</li>
-    <li>Les sèries de MODIS i ERA5-Land es calculen amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a> i s'actualitzen cada dilluns, com la isoterma; Sentinel-2, cada dia. Els gràfics de línies van de l'1 de novembre a l'1 de juny. Els dies de neu, els màxims, la neu caiguda, la fusió i l'atles compten de l'1 d'octubre al 31 de juliol.</li>
+    <li>Les sèries de MODIS i ERA5-Land es calculen amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Cada dia es recalculen les sèries de la temporada en curs i la isoterma amb les dades disponibles, que poden arribar amb uns dies de retard. Sentinel-2 també s'actualitza cada dia. Els gràfics de línies van de l'1 de novembre a l'1 de juny. Els dies de neu, els màxims, la neu caiguda, la fusió i l'atles compten de l'1 d'octubre al 31 de juliol.</li>
   </ul>
   </details>
   <a class="enllac-pagina revela" href="com-funciona.html">
@@ -849,7 +849,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=5" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=75" defer></script>
+<script src="clima.js?v=76" defer></script>
 <script src="landsat-fotos.js?v=9" defer></script>
 <script src="atles.js?v=17" defer></script>
 <script src="grans-nevades.js?v=13" defer></script>
