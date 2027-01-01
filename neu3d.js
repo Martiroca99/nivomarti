@@ -239,7 +239,7 @@ const treballadors = Array.from({ length: N_TREB }, () => {
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=34', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=35', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
@@ -280,6 +280,8 @@ function seguent(T) {
     if (gra.obert && !q.gra && q.url.startsWith('neu:') && !E.film && !E.vola && !compara && E.mode === 'real' && E.capa === 'cap') {
       q.missatge.espera = q.avanca || mapa?.isMoving() || T.cua.some(p => !p.gra && p.url.startsWith('neu:')) ? -1 : 48;
     }
+    // −1 evita esperar la textura durant el gest. −2 també ajorna la llum fina fins que s'obre el mapa.
+    if (!gra.obert && !q.gra && E.mode === 'real' && E.capa === 'cap' && q.url.startsWith('neu://avui/')) { q.missatge.espera = -2; }
     T.marxa++; pendents.set(q.id, q); T.w.postMessage(q.missatge);
   }
 }
@@ -373,6 +375,12 @@ function enviaCapa(clau) { if (capes[clau]) { avisaTots(missatgeCapa(clau)); } }
 // Canviant de data de pressa, MapLibre es queda amb l'última resposta que arriba, no amb l'última que ha demanat: hi podia quedar pintada la
 // neu d'un altre dia sota el rètol del nou. Una peça que arriba tard es torna a demanar amb la data que hi ha posada
 async function tesselaNeuAra(params, abort) {
+  // El relleu es pot començar sense les regions. Cap peça de neu
+  // (ni les frontereres) no es calcula fins que la llista és sencera.
+  if (E.esperaRegions) {
+    await E.esperaRegions;
+    if (abort.signal.aborted) { throw new DOMException('Aborted', 'AbortError'); }
+  }
   for (let url = params.url; ;) {
     const r = await demanaTessela({ ...params, url }, abort);
     if (E.film || compara || url.startsWith('neu://cmp-')) { return r; }   // l'hivern en moviment i la cortina porten les seves dates
@@ -739,15 +747,19 @@ function estil(limits) {
   };
 }
 
-function creaMapa(inici) {
-  if (inici.cmp && !inici.capa) { const q = inici.cmp; comparaEnllac = { a: q.a, b: q.b, p: Math.round((q.p != null ? q.p : 0.5) * 100) }; }   // fins que s'obre, l'adreça conserva la comparació de l'enllaç
+function limitsEscena() {
   const lim = E.actual.mapa.limits, tots = [lim].concat(E.regions.map((g) => g.limits));
   const vora = (i, k, f) => f(...tots.map((l) => l[i][k]));   // l'escena arriba fins a la regió de més enllà
+  return [[vora(0, 1, Math.min) - 0.6, vora(0, 0, Math.min) - 0.4], [vora(1, 1, Math.max) + 0.6, vora(1, 0, Math.max) + 0.4]];
+}
+function creaMapa(inici) {
+  if (inici.cmp && !inici.capa) { const q = inici.cmp; comparaEnllac = { a: q.a, b: q.b, p: Math.round((q.p != null ? q.p : 0.5) * 100) }; }   // fins que s'obre, l'adreça conserva la comparació de l'enllaç
+  const lim = E.actual.mapa.limits;
   mapa = new ml.Map({
     container: caixa, style: estil(lim), center: [inici.lon, inici.lat], zoom: inici.zm, bearing: inici.b, pitch: inici.p,
     maxPitch: 75, minZoom: 7.5, maxZoom: 16.5, rotateSpeed: 0.4, pitchSpeed: -0.3,   // graus per píxel de ratolí: amb els de fàbrica (0,8 i −0,5) el mapa saltava
     maxTileCacheZoomLevels: MOBIL ? 2 : 3,   // peces guardades fora de la vista: amb 5, les textures passaven de 800 MB en un minut
-    maxBounds: [[vora(0, 1, Math.min) - 0.6, vora(0, 0, Math.min) - 0.4], [vora(1, 1, Math.max) + 0.6, vora(1, 0, Math.max) + 0.4]],
+    maxBounds: limitsEscena(),
     attributionControl: { compact: true }, locale: ML[LANG] || {}, fadeDuration: 300, pixelRatio: resolucio.quiet,
     renderWorldCopies: false   // sense les còpies del món a dreta i esquerra: per a cada font i a cada fotograma es miraven sis plantes de més
   });
@@ -772,7 +784,6 @@ function creaMapa(inici) {
   };
   // En una pestanya de fons no es dibuixa res: els 20 s compten des que es veu
   const compta = () => { clearTimeout(lentitud); if (!document.hidden && !$('n3-carrega').hidden) { lentitud = setTimeout(vaLent, 20000); } };
-  document.addEventListener('visibilitychange', compta); compta();
   // El mapa s'ensenya quan ja hi ha el relleu i la neu del que es veu; la foto de fons es demana llavors i va
   // caient a sobre dels colors d'altitud. Demanar-la alhora que el relleu era pitjor: cada rajola fa repintar el terreny, i
   // l'obertura trigava gairebé el doble. La de tot el Pirineu, que és lleugera i no l'alenteix, es demana des del
@@ -782,6 +793,7 @@ function creaMapa(inici) {
   let obert = false; const vistes = {};
   const obre = () => {
     if (obert) { return; }
+    if (E.esperaRegions) { return; }
     obert = true; clearTimeout(lentitud); treuDeTerra();
     zonesLliures();
     alaVegada = 8;
@@ -831,7 +843,7 @@ function creaMapa(inici) {
     }
     return centre;
   };
-  const llest = () => ['dem', 'demo', 'neu'].every((x) => vistes[x] && hiEs(x));
+  const llest = () => !E.esperaRegions && ['dem', 'demo', 'neu'].every((x) => vistes[x] && hiEs(x));
   const prou = () => { if (llest()) { obre(); } };
   // La cortina tapa el mapa. El primer dibuix crea les textures i el darrer
   // ja porta neu. Entremig MapLibre continua triant peces, rebent dades i
@@ -852,8 +864,13 @@ function creaMapa(inici) {
   mapa.once('style.load', posaFotoPirineu);
   mapa.once('style.load', posaFontNeu);   // un enllaç amb un dia (#d=) ja l'ha triat quan l'estil encara no hi era
   mapa.once('load', obre);
-  // Els colors d'altitud ja no calen quan el fons és sencer
-  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); demanaDetall(); });
+  const ambRegions = () => {
+    // «Mostra'l igualment» només és operatiu quan els treballadors ja tenen la capa.
+    document.addEventListener('visibilitychange', compta); compta();
+    // Els colors d'altitud ja no calen quan el fons és sencer
+    mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); demanaDetall(); });
+  };
+  if (E.esperaRegions) { E.esperaRegions.then(ambRegions, () => {}); } else { ambRegions(); }   // l'error es mostra a l'inici
   mapa.on('moveend', desaURL);
   window.addEventListener('beforeprint', () => { resPendent = resolucio.quiet; const c = mapa.getCanvas(), q = document.createElement('canvas'); q.className = 'n3-paper'; q.width = c.width; q.height = c.height; mapa.redraw(); q.getContext('2d').drawImage(c, 0, 0); caixa.append(q); });
   window.addEventListener('afterprint', () => caixa.querySelectorAll('.n3-paper').forEach((q) => q.remove()));
@@ -1186,7 +1203,7 @@ function buidaRebost(fins) {
   if (rebost.pes <= fins) { return; }
   if (fins) { for (const d of rebost.trossos.values()) {
     const i = d.piles.findIndex((q) => q.size > 1024), o = d.piles[i]; if (!o) { continue; }
-    const P = mapa.painter, n = P.acquireRTT(1024); copiaTros(P, o, n, SENCER); n.texture.generateMipmap();
+    const P = mapa.painter, n = P.acquireRTT(1024); copiant(P, (passa) => copiaTros(passa, o, n, SENCER)); n.texture.generateMipmap();
     d.piles[i] = Object.assign({}, o, { texture: n.texture, size: 1024 }); rebost.pes -= pesTros([o]) - pesTros([n]); solta(o); return;
   } }
   for (const k of [...rebost.trossos.keys()]) { if (rebost.pes <= fins) { return; } treuRebost(k); }
@@ -1246,13 +1263,22 @@ function anota(rt, t, o, i, zona) {   // zona: el quadrat acabat de pintar, o to
     const ara = peces(rt, f, k).filter((q) => tot || emparentats(q.canonical, z)), e = o.n3Fet[f] || (o.n3Fet[f] = consta());
     // Les que hi eren i ja no hi són, fora. Una de més grossa que el quadrat encara es veu al voltant: si s'ha de treure (vegeu sobren), hi consta fins que
     // es refà sencera; si no, i les d'ara no hi tenen el mateix detall, en queden restes
+    // En allunyar-nos, el quadrat pot rebre neu d'una peça més grossa. Si al voltant
+    // ja hi havia neu de la mateixa font amb aquest detall o més, la peça sencera
+    // continua coberta. Així no en perdem constància ni la tornem a pintar.
+    const anteriors = !tot && f === 'neu' && e.font && e.font === fontNeuActiva() && !e.vells?.size ? [...e.l.values()] : null;
     if (!tot) { const claus = new Set(ara.map((q) => q.key)), quadrats = ara.map((q) => q.canonical), treure = new Set(sobren(f, e, ara).map(([p]) => p));
       [e.l, e.restes].forEach((l) => l.forEach((p, q) => {
         if (!emparentats(p, z) || (l === e.l && claus.has(q))) { return; }
         if (!conte(z, p)) { if (l === e.restes || treure.has(p) || cobert(quadrats, z, p.z)) { return; } e.restes.set(q, p); }
         l.delete(q); if (e.vells) { e.vells.delete(q); }
       })); }
-    ara.forEach((q) => { if (!tot && !conte(z, q.canonical)) { return; } e.l.set(q.key, q.canonical); if (refentse(f, q)) { (e.vells = e.vells || new Set()).add(q.key); } else if (e.vells) { e.vells.delete(q.key); } });
+    ara.forEach((q) => {
+      const p = q.canonical;
+      if (!tot && !conte(z, p) && !(anteriors && !e.l.has(q.key) && !refentse(f, q) && cobert(anteriors, p.z < c.z ? c : p, p.z))) { return; }
+      e.l.set(q.key, p);
+      if (refentse(f, q)) { (e.vells = e.vells || new Set()).add(q.key); } else if (e.vells) { e.vells.delete(q.key); }
+    });
     if (f === 'neu') {
       // Un sol quadrant actualitzat no valida encara els altres tres.
       const font = fontNeuActiva();
@@ -1322,7 +1348,7 @@ function hereta(t, c) {
   const P = mapa.painter, l = comparant ? [] : parents(c); if (!l.length || l.some((q) => q.d.piles.length !== l[0].d.piles.length)) { return; }
   l[0].d.piles.forEach((primer, i) => {
     const o = P.acquireRTT(Math.max(256, Math.min(1024, ...l.map((q) => q.d.piles[i].size * q.w / q.W))));
-    l.forEach((q) => copiaTros(P, q.d.piles[i], o, q)); o.texture.generateMipmap();
+    copiant(P, (passa) => l.forEach((q) => copiaTros(passa, q.d.piles[i], o, q))); o.texture.generateMipmap();
     o.fingerprint = primer.fingerprint; o.n3Prestat = o.size < 512; o.n3Sap = new Map(); o.n3Fet = ajunta(l.map((q) => q.d.piles[i].n3Fet), c, l[0].W < 1); t.rttObjects[i] = o;
   });
   t.n3Pintat = performance.now(); encua(t.tileID.key, 1);
@@ -1343,14 +1369,20 @@ function ajunta(fets, c, quatre) {   // el que hi havia pintat al tros gros que 
 }
 // Copiar entre textures, directament a la targeta gràfica. passa(textura, versió reduïda, d'on, textura, versió reduïda, a on); els quadrats: x, y, costat
 function copiant(P, fes) {
-  const gl = P.context.gl, R = gl.READ_FRAMEBUFFER, D = gl.DRAW_FRAMEBUFFER, posa = (on, marc, tex, n) => { gl.bindFramebuffer(on, marc); gl.framebufferTexture2D(on, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, n); };
+  const gl = P.context.gl, R = gl.READ_FRAMEBUFFER, D = gl.DRAW_FRAMEBUFFER;
   if (!pintura.blit || pintura.blit.gl !== gl) { pintura.blit = { gl, de: gl.createFramebuffer(), a: gl.createFramebuffer() }; } const B = pintura.blit;
-  fes((de, n, [x, y, w], a, m, [X, Y, W]) => { posa(R, B.de, de.texture.texture, n); posa(D, B.a, a.texture.texture, m); gl.blitFramebuffer(x, y, x + w, y + w, X, Y, X + W, Y + W, gl.COLOR_BUFFER_BIT, gl.LINEAR); });
-  posa(R, B.de, null, 0); posa(D, B.a, null, 0); P.context.bindFramebuffer.dirty = true; P.context.bindFramebuffer.set(null);
+  // D'una versió reduïda a la següent canvia la textura o el nivell, però els dos marcs són els mateixos.
+  gl.bindFramebuffer(R, B.de); gl.bindFramebuffer(D, B.a);
+  const posa = (on, tex, n) => gl.framebufferTexture2D(on, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, n);
+  try {
+    fes((de, n, [x, y, w], a, m, [X, Y, W]) => { posa(R, de.texture.texture, n); posa(D, a.texture.texture, m); gl.blitFramebuffer(x, y, x + w, y + w, X, Y, X + W, Y + W, gl.COLOR_BUFFER_BIT, gl.LINEAR); });
+  } finally {
+    posa(R, null, 0); posa(D, null, 0); P.context.bindFramebuffer.dirty = true; P.context.bindFramebuffer.set(null);
+  }
 }
-function copiaTros(P, de, a, q) {   // si s'ha d'encongir, de la versió reduïda que ja en té
+function copiaTros(passa, de, a, q) {   // si s'ha d'encongir, de la versió reduïda que ja en té
   const n = pintura.sap ? Math.max(0, Math.round(Math.log2(de.size * q.w / (a.size * q.W)))) : 0, m = de.size >> n;
-  copiant(P, (passa) => passa(de, n, [q.x * m, q.y * m, q.w * m], a, 0, [q.X * a.size, q.Y * a.size, q.W * a.size]));
+  passa(de, n, [q.x * m, q.y * m, q.w * m], a, 0, [q.X * a.size, q.Y * a.size, q.W * a.size]);
 }
 // Les versions reduïdes, només del quadrat (x, y, costat) que ha canviat: totes senceres, en una textura de 2.048, són 5,6 milions de píxels per a un racó
 function redueix(P, o, x, y, w) {
@@ -1592,6 +1624,7 @@ function pintaZona(t, i, c) {
   R.isRenderingToTexture = true; x.viewport.set([0, 0, o.size, o.size]); x.clear({ color: TRANSPARENT, stencil: 0 }); R.invalidateTileClippingMasks();
   try {
     rt._stacks[i].forEach((id) => {
+      if (pintura.salta?.capes.has(id)) { return; }
       const capa = mapa.style._layers[id], l = capa.source ? peces(rt, capa.source, t.tileID.key).filter((p) => emparentats(p.canonical, c)) : [t.tileID];
       if (l.length) { R.renderTileClippingMasks(capa, l); P.renderLayer(P, G[capa.source], capa, l, R); }
     });
@@ -1602,14 +1635,27 @@ function pintaZona(t, i, c) {
 // Quin quadrat convé refer: el que recull més coses noves per la feina que dona. En moure's, només les que es noten
 const CALEN = MOBIL ? 2 : 1.4;
 function zonaDe(rt, t, i, mou) {
-  const o = t.rttObjects[i], q = t.tileID.canonical, l = [], cel = new Map(); let v = 0;
+  const o = t.rttObjects[i], q = t.tileID.canonical, cel = new Map(); let v = 0;
+  // Una clau numèrica per quadrat, com a cobert. Evitem convertir tres coordenades
+  // a text i recuperar-les després per a tots els quadrats de cada fotograma.
+  const suma = (c, g) => {
+    const pes = (g > 1 ? 4 : 1) * Math.min(1, Math.pow(4, q.z - c.z));
+    v = Math.max(v, g);
+    for (let z = q.z; z <= Math.max(q.z, Math.min(c.z, q.z + 5)); z++) {
+      const x = z > c.z ? q.x : c.x >> (c.z - z), y = z > c.z ? q.y : c.y >> (c.z - z);
+      const k = xifraTros(z, x, y), trobat = cel.get(k);
+      if (trobat) { trobat.pes += pes; } else { cel.set(k, { z, x, y, pes }); }
+    }
+  };
   fontsDe(rt, i).forEach((f) => {
     const ara = peces(rt, f, t.tileID.key), e = o.n3Fet[f];
-    l.push(...sobren(f, e, ara).filter(([, g]) => g > 1 || !mou));
-    ara.forEach((p) => { const g = guanyPeca(t, o, f, p); if (g > 1 || (g && (!mou || esNota(o, p.canonical)))) { l.push([p.canonical, g]); } });
+    for (const [c, g] of sobren(f, e, ara)) { if (g > 1 || !mou) { suma(c, g); } }
+    ara.forEach((p) => { const g = guanyPeca(t, o, f, p); if (g > 1 || (g && (!mou || esNota(o, p.canonical)))) { suma(p.canonical, g); } });
   });
-  l.forEach(([c, g]) => { v = Math.max(v, g); for (let z = q.z; z <= Math.max(q.z, Math.min(c.z, q.z + 5)); z++) { const k = z + '/' + (z > c.z ? q.x : c.x >> (c.z - z)) + '/' + (z > c.z ? q.y : c.y >> (c.z - z)); cel.set(k, (cel.get(k) || 0) + (g > 1 ? 4 : 1) * Math.min(1, Math.pow(4, q.z - c.z))); } });
-  let millor = null; cel.forEach((s, k) => { const [z, x, y] = k.split('/').map(Number), area = Math.pow(4, q.z - z), r = s / (area + 0.1); if (!millor || r > millor.r) { millor = { c: { z, x, y }, area, r, v }; } });
+  let millor = null; cel.forEach(({ z, x, y, pes }) => {
+    const area = 1 / (1 << (2 * (z - q.z))), r = pes / (area + 0.1);
+    if (!millor || r > millor.r) { millor = { c: { z, x, y }, area, r, v }; }
+  });
   return millor;
 }
 // La foto que hi ha pintada en un quadrat es veu borrosa? (píxels de pantalla per píxel de foto)
@@ -1676,7 +1722,7 @@ function trossosHD() {
   return mapa.terrain.tileManager.getRenderableTiles().map((t) => { const px = costatPx(t.tileID.canonical); return { t, d: 1 / (px * Math.pow(2, t.tileID.canonical.z)), cal: px * DPR / 1024 }; })
     .filter((x) => x.cal > 1.15).sort((a, b) => a.d - b.d).slice(0, detall.max).map((x) => x.t);
 }
-const midaTros = (t) => Math.max(0, ...t.rttObjects.map((o) => (o ? o.size : 0)));
+function midaTros(t) { let m = 0; for (const o of t.rttObjects) { if (o && o.size > m) { m = o.size; } } return m; }
 function aturaDetall() {
   clearTimeout(detall.espera); clearTimeout(detall.limit); clearInterval(detall.tic); detall.actiu = false; detall.carrega = false;
   const rt = mapa.painter && mapa.painter.renderToTexture, g = gestorHD(); if (rt) { rt.rttSize = 1024; } if (g) { g.pause(); }
@@ -3128,18 +3174,52 @@ if (!suportaWebGL()) {
     return actual;
   });
   const regioInicial = async R => { const g = await carregaRegio(R); if (g) { central(g.parts); } return g; };
-  Promise.all([actualInicial, historicInicial, relleuPropi(), Promise.all(REGIONS.map(regioInicial))]).then(([actual, dates, ir, regions]) => {
+  const relleuInicial = relleuPropi();
+  let totes;
+  const regionsInicials = Promise.all(REGIONS.map(regioInicial)).then(l => (totes = l));
+  Promise.all([actualInicial, historicInicial, relleuInicial]).then(async ([actual, dates, ir]) => {
+    const [[s, o], [nord, e]] = actual.mapa.limits;
+    // Si una regió triga, la càmera de prop ja cap dins el mapa central.
+    // Les vistes amples, altres regions, capes i dates esperen com sempre.
+    const aProp = !historicInicial && !u.capa && u.zm >= 12 && u.lat >= s && u.lat <= nord && u.lon >= o && u.lon <= e;
+    if (!aProp) { await regionsInicials; }
     avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB) });
-    E.actual = actual; if (window.marcaReserva) { window.marcaReserva(actual); } E.regions = regions.filter(Boolean);
+    E.actual = actual; if (window.marcaReserva) { window.marcaReserva(actual); }
     E.avuiData = actual.mapa.data;
     const m = (actual.est && actual.est.mapa) || actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);   // amb les zones de l'est, si en tenen, de la imatge més nova
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
-    capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })).concat(...E.regions.map((g) => g.parts)), suau: false }; enviaCapa('avui');
     // L'última és la del mapa de tot el web, a 20 m; les altres, anteriors
     const z = actual.zones && actual.zones[TOTA];
     E.ara = { d: E.avuiData, ara: true, km2: z && z.neu_est_ha != null ? z.neu_est_ha / 100 : null, clara: actual.visible >= CLARA, nota: notaVisibilitat(actual.visible) };
     E.hivern = anyHivern(E.avuiData);
-    creaMapa(u);
+    const posaRegions = regions => {
+      E.regions = regions.filter(Boolean);
+      capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })).concat(...E.regions.map((g) => g.parts)), suau: false }; enviaCapa('avui');
+    };
+    if (totes) { posaRegions(totes); creaMapa(u); }
+    else {
+      E.esperaRegions = regionsInicials.then(regions => {
+        posaRegions(regions);
+        // setTiles recarregaria totes les peces que ja esperen la neu.
+        // Abans de la metadada, MapLibre agafa els límits d'_options.
+        // Després, hasTile consulta la capsa projectada de tileBounds.
+        const amplia = () => {
+          const font = mapa.getSource('neu'), limits = estil(E.actual.mapa.limits).sources.neu.bounds;
+          font._options.bounds = limits;
+          const ajusta = () => {
+            if (font.bounds === limits || !font.tileBounds) { return; }
+            font.tileBounds = new font.tileBounds.constructor(limits, font.minzoom, font.maxzoom, mapa.style.projection.worldCoordinateHelper);
+            font.bounds = limits;
+          };
+          if (font.loaded()) { ajusta(); } else { font.once('data', ajusta); }
+          mapa.setMaxBounds(limitsEscena());   // També torna a triar les peces amb els límits nous.
+        };
+        if (mapa.getSource('neu')) { amplia(); } else { mapa.once('style.load', amplia); }
+        E.esperaRegions = null;
+      });
+      creaMapa(u);
+      await E.esperaRegions;
+    }
     posaHistoric(dates || []); triaData(E.ara);
     if (!u.nom) { revisaNom(); }
     if (u.clau && u.clau !== E.avuiData) { obreDia(u.clau); }

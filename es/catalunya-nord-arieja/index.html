@@ -3177,7 +3177,7 @@ quanScripts(function () {
     // Quan l'ortofoto ja es veu, i no abans: la foto sense neu, on la vigent en porta de vella (foto-neta.js)
     orto.on('load', function neta() {
       orto.off('load', neta);
-      var sc = document.createElement('script'); sc.src = 'foto-neta.js?v=13'; sc.onload = function () { window.fotoNeta(mapaL, orto); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'foto-neta.js?v=14'; sc.onload = function () { window.fotoNeta(mapaL, orto); }; document.head.appendChild(sc);
     });
     var rgb = window.fotoDia(mapaL, { attribution: window.credit('s2') });   // la foto del satèl·lit: opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general

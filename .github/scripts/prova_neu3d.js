@@ -351,6 +351,45 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
     assert.strictEqual(vm.runInContext('pngNeu.size', c), 5); assert(!vm.runInContext('pngNeu.has("neu/a.png?v=1")', c));
     await llegeixNeu('b'); await llegeixNeu('b'); assert.strictEqual(n, 17);
   }
+  // El relleu es pot avançar. La neu ha d'esperar les fonts de les regions veïnes
+  // i s'han de descartar les peces que han sortit de la vista durant l'espera.
+  {
+    let continua; const rebudes = [], url = 'neu://avui/real0/14/8238/6046';
+    const E = { clau: 'avui', esperaRegions: new Promise(ok => { continua = ok; }) };
+    const c = vm.createContext({ E, DOMException, compara: null, urlNeu: () => 'neu://avui/real0/{z}/{x}/{y}',
+      demanaTessela: async p => { rebudes.push(p.url); return p.url; } });
+    vm.runInContext(s.slice(s.indexOf('async function tesselaNeuAra('), s.indexOf("// La cua d'imatges de MapLibre")), c);
+    const a = new AbortController(), cancel = c.tesselaNeuAra({ url }, a), bona = c.tesselaNeuAra({ url }, new AbortController());
+    a.abort(); assert.strictEqual(rebudes.length, 0); continua();
+    await assert.rejects(cancel, { name: 'AbortError' });
+    assert.strictEqual(await bona, url); assert.deepStrictEqual(rebudes, [url]);
+  }
+  // La primera neu conserva la resolució i la cobertura. La llum s'hi afegeix en
+  // aturar-se i les imatges històriques mantenen la seva passada habitual.
+  {
+    const calculs = [];
+    class ImageData { constructor(w, h) { this.width = w; this.data = new Uint8ClampedArray(w * h * 4); } }
+    class OffscreenCanvas {
+      getContext() { return { putImageData: d => { this.im = [d.width, d.data[3], d.data[7]]; } }; }
+      transferToImageBitmap() { return this.im; }
+    }
+    const c = vm.createContext({ self: {}, URL, ImageData, OffscreenCanvas, calculs });
+    vm.runInContext(llegeix('neu3d-tesseles.js') + `
+      capes.avui = capes.abans = { parts: [] };
+      campsHD = async () => ({ cob: [1, 0], fneu: [1, 0], falta: false, algun: true, gruix: true });
+      demImatge = async () => { calculs.push('dem'); };
+      llumNeu = async () => { calculs.push('llum'); return null; };
+      llumFina = async () => { calculs.push('fina'); return null; };
+    `, c);
+    const neu = (dia, espera) => c.tesselaNeu('neu://' + dia + '/real0/14/8238/6046', espera);
+    const inici = await neu('avui', -2);
+    assert.deepStrictEqual(calculs, []); assert(inici.faltaGra && !inici.faltaNeu);
+    assert.strictEqual(inici.bm[0], 512); assert(inici.bm[1] > 0 && inici.bm[2] === 0);
+    const fina = await neu('avui', 0);
+    assert.deepStrictEqual(calculs.splice(0), ['dem', 'llum', 'fina']);
+    assert(!fina.faltaGra && !fina.faltaNeu); assert.deepStrictEqual(inici.bm, fina.bm);
+    await neu('abans', -2); assert.deepStrictEqual(calculs, ['dem', 'llum', 'fina']);
+  }
   // ---------- La cortina (neu3d-compara.js) i la fitxa del punt (neu3d-punt.js) ----------
   // La cortina s'agafa a peces internes de MapLibre: si una versió nova les canvia, s'ha de saber aquí i no al mapa
   const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');
@@ -604,6 +643,19 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
       const pas = (ms) => { e.ara += ms; mira(); x.buidaRepinta(); pinta(); };
       font('avui'); return { ...m, font, avisa, pas };
     };
+    // En allunyar el zoom, la neu prové d’una peça més grossa. Si només es repinta
+    // el quadrant d’una foto el mateix dia, el conjunt continua cobert de neu.
+    { const { e, x, vista: [t], rt, peca, posa, pinta, pas, avisa } = ambNeu(), k = t.tileID.key;
+      e.mou = false; x.posaNivell(0); posa(t, { neu: 2 }); pinta(); posa(t, { neu: 1 });
+      rt._coordsAscending.orto[k].push(peca(15, 16385, 16385)); e.gl.length = 0; pas(100);
+      const n = (nom) => e.gl.filter(([op]) => op === nom).length;
+      assert.deepStrictEqual([n('scissor'), n('blitFramebuffer'), n('bindFramebuffer')], [1, 7, 2], 'un sol parell de marcs per a totes les reduccions');
+      const o = t.rttObjects[0], pare = rt._coordsAscending.neu[k][0];
+      assert(o.n3Fet.neu.l.has(pare.key) && x.cobert([...o.n3Fet.neu.l.values()], t.tileID.canonical, 0), 'el quadrant que ha canviat de zoom conserva la neu');
+      assert.strictEqual(x.guany(rt, t, o, ['neu']), 0, 'la neu ja pintada no ha de fer tornar a dibuixar el quadrant');
+      pas(100); assert.strictEqual(n('scissor'), 1, 'no es repinta el mateix quadrant dos cops');
+      avisa(pare); assert.strictEqual(x.guany(rt, t, o, ['neu']), 2, 'una actualització de la peça grossa sí que s’ha de pintar');
+    }
     // Mirant el terreny de biaix, un fill i dotze nets cobreixen el pare. La tria nativa només es quedava amb un quart.
     { const { x, g, peca, font } = ambNeu(), gestor = g.neu;
       const i = lib.indexOf('_retainLoadedChildren(t,n){'), j = lib.indexOf('getLoadedTile(e){return this._inViewTiles.getLoadedTile', i);
