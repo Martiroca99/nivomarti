@@ -220,11 +220,11 @@ const orfes = new Map(), MAX_ORFES = MOBIL ? 12 : 40;
 function llenca(p, r) { if (orfes.get(p.url) === p) { orfes.delete(p.url); } if (r && r.bm && r.bm.close) { r.bm.close(); } }
 function deixaOrfe(q) { orfes.set(q.url, q); if (orfes.size > MAX_ORFES) { const v = orfes.values().next().value; llenca(v, v.resposta); } }
 const treballadors = Array.from({ length: N_TREB }, () => {
-  const T = { w: null, cua: [], marxa: 0, detalls: 0, pes: 0, viu: false, intents: 0, espera: 0 };   // pes: la feina que té pendent
+  const T = { w: null, cua: [], marxa: 0, detalls: 0, segonPla: 0, pes: 0, viu: false, intents: 0, espera: 0 };   // pes: la feina que té pendent
   const llegeix = (e) => {
     const r = e.data, p = pendents.get(r.id); T.viu = true; pendents.delete(r.id);
     if (p) {
-      if (p.tessela) { T.marxa--; if (p.gra) { T.detalls--; } T.pes -= p.pes; }
+      if (p.tessela) { T.marxa--; if (p.lluny != null) { T.segonPla--; } if (p.gra) { T.detalls--; } T.pes -= p.pes; }
       if (!p.anullada) { rep(p, r); } else if (r.error || orfes.get(p.url) !== p) { llenca(p, r); } else { p.resposta = r; }
     }
     seguent(T);
@@ -232,7 +232,7 @@ const treballadors = Array.from({ length: N_TREB }, () => {
   // Si el codi del treballador no es baixa (tall de xarxa), es torna a engegar, cada cop més espaiat i sense rendir-se: després de tres intents es donava per mort i,
   // encara que la connexió tornés, el mapa ja no s'obria
   const engega = () => {
-    T.w = new Worker(new URL('neu3d-tesseles.js?v=32', import.meta.url)); T.w.onmessage = llegeix;
+    T.w = new Worker(new URL('neu3d-tesseles.js?v=33', import.meta.url)); T.w.onmessage = llegeix;
     T.w.onerror = (e) => {
       if (T.viu) { return; }   // ja funcionava: és un error d'una peça, no del treballador
       if (e.preventDefault) { e.preventDefault(); }
@@ -253,14 +253,18 @@ function llunyDe(url) {   // del centre del mapa, en amplades del món
 }
 function seguent(T) {
   while (T.marxa < alaVegada && T.cua.length) {
-    let j = 0; for (let i = 1, m = tornDe(T.cua[0]); i < T.cua.length && m; i++) { const v = tornDe(T.cua[i]); if (v < m) { m = v; j = i; } }
-    // Queden places per a la neu nova i el relleu encara que hi hagi
-    // ortofotos lentes d'una vall anterior. No es bloqueja cap feina de primer pla.
-    if (T.cua[j].gra && T.detalls >= 4) {
-      j = T.cua.findIndex(p => !p.gra);
-      if (j < 0) { return; }
+    // Tant el gra com les fotos fines poden seguir en marxa en canviar de vall.
+    // Dels vuit llocs, dos sempre queden disponibles per a neu nova i relleu.
+    let j = -1, millor = Infinity;
+    for (let i = 0; i < T.cua.length && millor; i++) {
+      const p = T.cua[i];
+      if ((p.lluny != null && T.segonPla >= 6) || (p.gra && T.detalls >= 4)) { continue; }
+      const torn = tornDe(p);
+      if (torn < millor) { j = i; millor = torn; }
     }
+    if (j < 0) { return; }
     const q = T.cua.splice(j, 1)[0];
+    if (q.lluny != null) { T.segonPla++; }
     if (q.gra) { T.detalls++; }
     q.missatge = { tipus: 'tessel·la', id: q.id, url: q.url, cru: q.cru, espera: q.gra ? 0 : gra.obert ? ESPERA_GRA : -1 };
     // Les animacions i comparacions mantenen l'espera normal perquè poden
@@ -605,7 +609,8 @@ function posaIcones() {
   const d = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
   Object.entries(ICONES).forEach(([id, [w, h, dibuixa]]) => {
     if (mapa.hasImage(id)) { return; }
-    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w * d; c.height = h * d; x.scale(d, d); dibuixa(x);
+    // Llegim els píxels de seguida. Un llenç accelerat aquí espera que la GPU acabi de pintar tot el terreny.
+    const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = w * d; c.height = h * d; x.scale(d, d); dibuixa(x);
     mapa.addImage(id, x.getImageData(0, 0, w * d, h * d), { pixelRatio: d });
   });
 }
@@ -763,6 +768,13 @@ function creaMapa(inici) {
     zonesLliures();
     alaVegada = 8;
     $('n3-carrega').hidden = true; gra.obert = true; demanaGra();
+    if (!mapa.isSourceLoaded('neu')) { $('n3-posant').hidden = false; revisaPosant(); }
+    // Les set peticions de la cronologia ja no competeixen amb la primera neu.
+    // Un enllaç amb data o comparació ja les ha resoltes abans de crear el mapa.
+    if (!inici.clau && !inici.cmp) {
+      $('n3-barres').setAttribute('aria-busy', 'true');
+      historicEnCurs = carregaHistoric().then(posaHistoric).finally(() => $('n3-barres').removeAttribute('aria-busy'));
+    }
     // La guia és opcional: cap dependència nova per obrir el mapa.
     import('./neu3d-guia.js?v=2').then(m => m.guia(mapa)).catch(e => console.warn('Guia 3D', e));
     mapa.once('idle', () => { if (window.mapaObert) { window.mapaObert(); } });   // ara sí: desar el web per a sense connexió (comu.js)
@@ -782,7 +794,25 @@ function creaMapa(inici) {
   };
   const mira = (e) => { if (e.tile) { vistes[e.sourceId] = true; } };
   // El relleu de l'horitzó (peces molt més grosses que les del centre) no fa esperar: ve d'un altre servidor i arriba un moment després
-  const hiEs = (x) => { const g = mapa.style.tileManagers[x], z = mapa.getZoom() - 4.5; return mapa.isSourceLoaded(x) || (x !== 'neu' && !!g && !!g._inViewTiles && g._inViewTiles.getAllTiles().every((q) => q.tileID.canonical.z <= z || q.state === 'loaded')); };
+  const hiEs = (x) => {
+    if (mapa.isSourceLoaded(x)) { return true; }
+    const g = mapa.style.tileManagers[x], z = mapa.getZoom();
+    if (!g || !g._inViewTiles) { return false; }
+    const peces = g._inViewTiles.getAllTiles();
+    if (x !== 'neu') { return peces.every(q => q.tileID.canonical.z <= z - 4.5 || q.state === 'loaded'); }
+    // A prop, el primer pla ja és complet mentre la neu de l'horitzó continua baixant.
+    // No obrim mai només amb el fons, ni avancem la data d'una imatge històrica.
+    if (z < 12 || inici.clau || inici.cmp || inici.capa || mapa.isMoving()) { return false; }
+    const c = ml.MercatorCoordinate.fromLngLat(mapa.getCenter());
+    let centre = false;
+    for (const q of peces) {
+      const p = q.tileID.canonical, n = 2 ** p.z;
+      const dins = p.x === Math.floor(c.x * n) && p.y === Math.floor(c.y * n);
+      if (q.state !== 'loaded' && (dins || p.z >= z - 1)) { return false; }
+      if (dins && q.texture) { centre = true; }
+    }
+    return centre;
+  };
   const prou = () => { if (['dem', 'demo', 'neu'].every((x) => vistes[x] && hiEs(x))) { obre(); } };
   mapa.on('sourcedata', mira); mapa.on('render', prou);
   mapa.once('style.load', posaFotoPirineu);
@@ -1964,11 +1994,21 @@ async function revisaNom() {
   const toc = tocNom, reg = await regioDe(c.lat, c.lng), cat = !reg && await imatgeA(c.lat, c.lng).catch(() => null);
   if (toc === tocNom && !mapa.isMoving()) { const on = conegut(ara), regio = mapa.getZoom() < 9.5 ? tx('Pirineu') : reg ? tx(reg.R.nom) : cat ? tx('Pirineu català') : tx('Pirineu'); posaNom(on || regio, { lat: c.lat, lon: c.lng, prop: on ? 1500 : 0, provisional: !refugis.length }, on ? regio : ''); }
 }
+// La petició porta exactament l'URL de la capa vigent, amb la seva versió.
+// No es modifica la vista ni es canvia la data durant el vol.
+function anticipaNeu(lloc, parts) {
+  const { lat, lon } = lloc;
+  const p = parts.find(({ limits: l }) => lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]);
+  if (p) { treballadors[0].w.postMessage({ tipus: 'anticipa', base: document.baseURI, url: p.url }); }
+}
 function vola(l, nom) {
   if (!l || !mapa) { return; }
   aturaGir();
   const zm = zoomVista(l) || (MOBIL ? 12.1 : 12.5), c = mapa.getCenter();
   const km = distM({ lat: c.lat, lon: c.lng }, l) / 1000;
+  if (km > 2 && zm >= 12 && E.capa === 'cap' && !compara && !E.film && capes[E.clau]) {
+    anticipaNeu(l, capes[E.clau].parts);
+  }
   mapa.flyTo({ center: [l.lon, l.lat], zoom: zm, pitch: l.p || 62, bearing: l.b || 0, curve: 1.1,
     duration: reduit ? 0 : Math.round(Math.min(3500, 1400 + km * 25)), essential: true });
   posaNom(nom || l.nom, l);
@@ -2722,7 +2762,7 @@ function camsGeo() {
 }
 function iconaCam(color) {
   const d = 2, R = 13 * d, c = document.createElement('canvas'); c.width = c.height = R * 2 + 4 * d;
-  const cx = c.getContext('2d'), o = c.width / 2;
+  const cx = c.getContext('2d', { willReadFrequently: true }), o = c.width / 2;
   cx.fillStyle = color; cx.strokeStyle = '#fff'; cx.lineWidth = 2 * d;
   cx.beginPath(); cx.arc(o, o, R, 0, Math.PI * 2); cx.fill(); cx.stroke();
   cx.fillStyle = '#fff';   // càmera: cos + objectiu
@@ -2922,7 +2962,7 @@ let estacionsVa = false;   // mentre es crea, no se'n crea una altra
 async function activaEstacions() {
   if (estacionsVa) { return; } estacionsVa = true;
   try {
-    const m = await import('./neu3d-estacions.js?v=6');
+    const m = await import('./neu3d-estacions.js?v=7');
     estacions = m.creaEstacions({ ml, mapa, E, LANG, MOBIL, reduit, json, codiXema, dataL, nfL, escH, obreFitxa, desaURL, caixella: $('n3-est'), llegenda: $('n3-est-llegenda'),
       tanca: () => { tancaFitxes(); if (punt) { punt.tanca(); } }, amagat: () => !!compara, tot: () => { panells.tanca(); vola(TOT, tx('Pirineu català')); } });
     estacions.posaDia();
@@ -2971,12 +3011,12 @@ if (!suportaWebGL()) {
   // Només un enllaç històric necessita la cronologia abans de crear el mapa.
   const historicInicial = u.clau || u.cmp ? carregaHistoric() : null;
   // El relleu i la neu central ja es poden demanar mentre es llegeixen les altres regions.
-  const anticipa = (url) => treballadors[0].w.postMessage({ tipus: 'anticipa', base: document.baseURI, url });
-  anticipa();
+  const centre = ml.MercatorCoordinate.fromLngLat([u.lon, u.lat]);
+  const z = Math.min(13, Math.floor(u.zm)), n = 2 ** z;
+  treballadors[0].w.postMessage({ tipus: 'anticipa', base: document.baseURI,
+    relleu: z >= 12 ? [z, Math.floor(centre.x * n), Math.floor(centre.y * n)] : null });
   const central = (parts) => {
-    if (historicInicial || u.zm < 12 || u.capa) { return; }
-    const p = parts.find(({ limits: l }) => u.lat >= l[0][0] && u.lat <= l[1][0] && u.lon >= l[0][1] && u.lon <= l[1][1]);
-    if (p) { anticipa(p.url); }
+    if (!historicInicial && u.zm >= 12 && !u.capa) { anticipaNeu(u, parts); }
   };
   const actualInicial = json('dades/actual.json').then(actual => {
     const m = actual.est?.mapa || actual.mapa;
@@ -2997,10 +3037,6 @@ if (!suportaWebGL()) {
     E.hivern = anyHivern(E.avuiData);
     creaMapa(u);
     posaHistoric(dates || []); triaData(E.ara);
-    if (!historicInicial) {
-      $('n3-barres').setAttribute('aria-busy', 'true');
-      historicEnCurs = carregaHistoric().then(posaHistoric).finally(() => $('n3-barres').removeAttribute('aria-busy'));
-    }
     if (!u.nom) { revisaNom(); }
     if (u.clau && u.clau !== E.avuiData) { obreDia(u.clau); }
   }).catch(() => {

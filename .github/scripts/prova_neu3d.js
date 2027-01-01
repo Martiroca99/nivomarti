@@ -277,6 +277,35 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
   obrers.forEach((o) => { o.rebuts.length = 0; });
   demana('dem://13/4131/3021'); demana('neu://avui/real0@1,2/14/8262/6043'); demana('neu://avui/real0/13/4131/3021');
   assert.deepStrictEqual(obrers.map((o) => o.rebuts.length).sort(), [0, 0, 0, 3]);
+  // Després de canviar de vall, les fotos de l'anterior poden continuar en
+  // marxa. La neu i el relleu nous han de passar sense rebre'n cap resposta.
+  {
+    const ws = [];
+    class Wlent { constructor() { this.rebuts = []; ws.push(this); } postMessage(m) { this.rebuts.push(m); } }
+    const q = vm.createContext({ Worker: Wlent, URL, DOMException, navigator: { hardwareConcurrency: 4 }, MOBIL: true,
+      mapa: null, E: { clau: 'avui' }, compara: null });
+    vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\nalaVegada = 8; globalThis.demana = demanaTessela;', q);
+    const fila = url => { const a = new AbortController(); q.demana({ url }, a).catch(() => {}); return a; };
+    const lentes = Array.from({ length: 16 }, (_, i) => fila('fina://15/' + (16550 + i * 4) + '/12080'));
+    lentes.forEach(a => a.abort());
+    fila('neu://avui/real0/14/8238/6046'); fila('dem://13/4119/3023');
+    const enviades = ws.flatMap(w => w.rebuts.map(m => m.url));
+    assert(enviades.some(u => u.startsWith('neu:')) && enviades.some(u => u.startsWith('dem:')), 'la vall antiga bloqueja la nova');
+    assert(ws.every(w => w.rebuts.length <= 8), 'massa peticions simultànies');
+  }
+  // Travessar el zoom 12 comparteix la imatge. Una versió nova no pot
+  // heretar el bitmap anterior, i una descàrrega fallida es pot repetir.
+  {
+    let n = 0;
+    const c = vm.createContext({ self: {}, URL, clearTimeout() {}, setTimeout() {}, createImageBitmap: async () => ({ width: 20, height: 20 }),
+      llegeix: async () => { if (++n === 3) { throw new Error('prova'); } } });
+    vm.runInContext(llegeix('neu3d-tesseles.js') + '\nBASE="http://x/"; baixa=llegeix;', c);
+    const l = await vm.runInContext("Promise.all([imatgeLluny('a?v=1'), imatgePeca({u:'a?v=1'}), imatgeLluny('a?v=2')])", c);
+    assert.strictEqual(n, 2); assert.strictEqual(l[0], l[1]); assert.notStrictEqual(l[0], l[2]);
+    await assert.rejects(vm.runInContext("imatgeLluny('b')", c));
+    await vm.runInContext("imatgeLluny('b')", c);
+    assert.strictEqual(n, 4);
+  }
   // ---------- La cortina (neu3d-compara.js) i la fitxa del punt (neu3d-punt.js) ----------
   // La cortina s'agafa a peces internes de MapLibre: si una versió nova les canvia, s'ha de saber aquí i no al mapa
   const lib = llegeix('vendor/maplibre/maplibre-gl.mjs');

@@ -36,18 +36,32 @@ function dibuixaTros(cx, f, sx, sy, sw, sh, dx, dy, dw, dh) {
   if (c - a > 0.01 && d - b > 0.01) { cx.drawImage(f, a, b, Math.min(c, f.width - 0.002) - a, Math.min(d, f.height - 0.002) - b, dx + (a - sx) * ex, dy + (b - sy) * ey, (c - a) * ex, (d - b) * ey); }
 }
 
-// De lluny (z < 12) cal la imatge sencera de cada peça, uns 20 MB, i no es deixava anar mai: mirar tot el Pirineu en deixava més de 300 MB
-// ocupats. Al cap de 15 s sense fer-la servir s'allibera; si torna a caldre, surt de la memòria cau del navegador
-const usades = {}; let neteja = 0;
-function imatgeLluny(u) {
-  const p = bitmap(u), q = usades[u] = { p, t: Infinity }, ja = () => { q.t = performance.now(); }; p.then(ja, ja);   // Infinity: encara arriba
-  neteja = neteja || setInterval(() => {
-    const ara = performance.now();
-    for (const k in usades) { const v = usades[k]; if (ara - v.t > 15000) { delete usades[k]; if (imatges[k] === v.p) { delete imatges[k]; v.p.then((b) => b.close(), () => {}); } } }
-    if (!Object.keys(usades).length) { clearInterval(neteja); neteja = 0; }
-  }, 5000);
-  return p;
+// Cada PNG es descarrega i descodifica un sol cop quan coincideixen les vistes
+// de prop i de lluny. El termini més llarg protegeix les dues lectures.
+// Els blocs de classificació conserven la seva vida independent del bitmap.
+const usades = new Map();
+function imatgeNeu(u, ms) {
+  let q = usades.get(u);
+  if (!q) {
+    q = { ms, temps: 0 };
+    usades.set(u, q);
+    q.im = baixa(new URL(u, BASE)).then(b => createImageBitmap(b)).catch(e => {
+      if (usades.get(u) === q) { usades.delete(u); }
+      throw e;
+    });
+  }
+  q.ms = Math.max(q.ms, ms);
+  clearTimeout(q.temps);
+  return q.im.then(b => {
+    clearTimeout(q.temps);
+    q.temps = setTimeout(() => {
+      if (usades.get(u) === q) { usades.delete(u); }
+      b.close();
+    }, q.ms);
+    return b;
+  });
 }
+function imatgeLluny(u) { return imatgeNeu(u, 15000); }
 
 // ---------- Neu ----------
 // Sempre a 512 px (també de lluny): a les pantalles d'alta densitat una tessel·la de 256 es veu tova.
@@ -248,13 +262,9 @@ function pesosCR(t) {
 // totes abans de pintar res. La imatge descodificada, que ocupa 20 MB, es deixa anar quan fa tres segons que no se'n demana cap bloc
 const pecesNeu = {}, BLOC = 256;
 function imatgePeca(p) {
-  // La vista general i els blocs tenen caducitats diferents. Una no pot
-  // tancar l'ImageBitmap de l'altra en travessar el llindar del zoom 12.
-  const im = p.im = p.im || baixa(new URL(p.u, BASE)).then(b => createImageBitmap(b)).then((b) => { p.W = b.width; p.H = b.height; return b; }, (e) => { p.im = null; throw e; });
-  clearTimeout(p.temps); im.then((b) => { clearTimeout(p.temps); p.temps = setTimeout(() => { p.im = null; b.close(); }, 3000); }, () => {});
-  return im;
+  return imatgeNeu(p.u, 3000).then(b => { p.W = b.width; p.H = b.height; return b; });
 }
-const pecaNeu = (u) => { const p = pecesNeu[u] || (pecesNeu[u] = { u, W: 0, H: 0, blocs: new Map(), im: null, temps: 0 }); return p.W ? Promise.resolve(p) : imatgePeca(p).then(() => p); };
+const pecaNeu = (u) => { const p = pecesNeu[u] || (pecesNeu[u] = { u, W: 0, H: 0, blocs: new Map() }); return p.W ? Promise.resolve(p) : imatgePeca(p).then(() => p); };
 async function classesPeca(u, finestra) {   // finestra(W, H): [x0, x1, y0, y1], els píxels que calen
   const p = await pecaNeu(u);
   const [x0, x1, y0, y1] = finestra(p.W, p.H), w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) { return p; }
@@ -1135,8 +1145,8 @@ function oblida(clau) {
   delete capes[clau];
   c.parts.forEach((p) => {
     if (Object.values(capes).some((q) => q.parts.some((r) => r.url === p.url))) { return; }
-    const im = imatges[p.url]; delete imatges[p.url]; delete pecesNeu[p.url]; delete pixNeu[p.url];
-    if (im) { im.then((b) => setTimeout(() => b.close(), 10000), () => {}); }   // les tessel·les a mig fer encara la poden necessitar
+    // imatgeNeu tanca el bitmap quan acabi el termini de l'última lectura.
+    usades.delete(p.url); delete pecesNeu[p.url]; delete pixNeu[p.url];
   });
 }
 
@@ -1146,7 +1156,9 @@ self.onmessage = async (e) => {
     // Comença abans que s'acabin de llegir les altres regions. La petició
     // normal reutilitza la promesa i es pot tornar a provar si la xarxa falla.
     BASE = d.base;
-    if (d.url) { pecaNeu(d.url).catch(() => {}); } else { indexPropi(); }
+    if (d.url) { pecaNeu(d.url).catch(() => {}); }
+    else if (d.relleu) { relleuPropi(...d.relleu).catch(() => {}); }
+    else { indexPropi(); }
     return;
   }
   if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; PREMUL = !!d.premul; MEMORIA = d.premul || d.memoria ? { willReadFrequently: true } : null; return; }

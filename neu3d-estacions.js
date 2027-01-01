@@ -77,7 +77,7 @@ export function creaEstacions(c) {
   function icona(e) {
     const sense = e.senseDades, t = text(e, nf), color = sense ? '#64748b' : colorGruix(e.gruix), id = 'gx:' + [t, color, e.veina ? 'q' : 'r', e.vell || sense ? 'v' : ''].join('|');
     if (mapa.hasImage(id)) { return id; }
-    const petit = sense || e.gruix < 1, cv = document.createElement('canvas'), cx = cv.getContext('2d'), fN = (petit ? 12 : 14.5) * DPR, h = (petit ? 18 : 23) * DPR, punta = 5 * DPR, v = 1.6 * DPR;
+    const petit = sense || e.gruix < 1, cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), fN = (petit ? 12 : 14.5) * DPR, h = (petit ? 18 : 23) * DPR, punta = 5 * DPR, v = 1.6 * DPR;
     const lletra = '700 ' + fN + 'px system-ui, sans-serif'; cx.font = lletra;
     const w = Math.ceil(Math.max(h, cx.measureText(t).width + (petit ? 11 : 13) * DPR)), r = e.veina ? 4 * DPR : h / 2, W = w + 2 * v, H = h + punta + 2 * v;
     cv.width = Math.ceil(W); cv.height = Math.ceil(H); cx.translate(v, v);
