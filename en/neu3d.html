@@ -142,7 +142,18 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 :root.app-mobil:root .pag-escena>header .contingut{flex-wrap:nowrap;justify-content:space-between}
 @media (max-height:500px){:root.app-mobil{--cap-h:46px}:root.app-mobil:root .pag-escena>header .contingut>h1{font-size:1.1rem}}
 
-/* El mapa: de vora a vora, i a sota en treu el cap la pàgina, perquè es vegi que continua */
+/* Fins que la guia trasllada la informació i el peu al diàleg, reserva la mateixa
+   barra que neu3d-guia.js. Si falla la guia, el text continua accessible més avall. */
+@media screen{
+  html.js .pag-escena:has(#n3-carrega:not([hidden])>.v3d-roda) :is(#contingut>#neu3d,footer[data-dades]){display:none}
+  html.js .pag-escena:not(.n3-visor){--n3-barra:46px}
+  @media (max-width:620px){html.js .pag-escena:not(.n3-visor){--n3-barra:51px}}
+  @media (min-width:1140px){html.js .pag-escena:not(.n3-visor){--cap-h:52px}}
+  html.js .pag-escena:not(.n3-visor) #mapa3d:not(:fullscreen,.maplibregl-pseudo-fullscreen){
+    --n3-marge:calc(var(--cap-h) + var(--ba-h,0px) + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + var(--n3-barra));
+    height:calc(100vh - var(--n3-marge));height:calc(100dvh - var(--n3-marge));min-height:180px;
+    margin-bottom:var(--n3-barra);box-shadow:0 var(--n3-barra) #08182e}
+}
 .n3-escena-caixa{--v-nit:rgba(9,20,38,.88);--v-camp:#152842;--v-vora:rgba(160,195,240,.22);--v-text:#eef4fc;--v-suau:#b7c8de;--v-glac:#8fc1ff;--v-sol:#ffd43b;
 --text:#eef4fc;--suau:#b7c8de;--neu:#8fc1ff;--neu-text:#8fc1ff;--xifra:#eef4fc;--targeta-a:#152842;--targeta-b:#0e1d34;--targeta-vora:rgba(160,195,240,.22);
 --sa-t:0px;--sa-b:0px;--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px);--m:12px;--n3-peu:104px;color:var(--v-text);color-scheme:dark;isolation:isolate}
@@ -410,7 +421,7 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .n3-escena-caixa:has(.n3-panell:not([hidden]),.n3-dates.obert,.n3-controls.obert) .maplibregl-ctrl-bottom-right{visibility:hidden}
 }
 @media (max-width:385px){.n3-titol>span,.n3-data-font{display:none}}
-/* App al mòbil: sota el mapa hi ha la barra de pestanyes, i en treu el cap prou pàgina per baixar-hi amb el dit */
+/* Mides de reserva de l'app al mòbil */
 html.app-mobil .pag-escena .n3-escena-caixa{height:calc(100vh - 66px - var(--ba-h) - 40px);height:calc(100svh - 66px - var(--ba-h) - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:300px}
 html.app-mobil .pag-escena .n3-escena-caixa .maplibregl-ctrl-group button{width:44px;height:44px}
 @media (max-height:500px){.pag-escena .n3-escena-caixa,html.app-mobil .pag-escena .n3-escena-caixa{height:calc(100vh - var(--ba-h,0px) - 40px);height:calc(100svh - var(--ba-h,0px) - 40px);min-height:230px}
