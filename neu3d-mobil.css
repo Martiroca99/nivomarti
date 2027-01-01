@@ -1,0 +1,91 @@
+/* Només es carrega al visor en pantalla petita. */
+@media (max-width:700px) {
+  :root{--cap-h:46px}
+  :root:root:root .pag-escena>header{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  :root:root:root .pag-escena>header .contingut{column-gap:6px}
+  :root:root:root .pag-escena>header .contingut>h1{font-size:1.05rem}
+  :root:root:root .pag-escena>header .muntanyes{height:21px;opacity:.35}
+}
+
+/* La capçalera compacta ja és més baixa que el llindar de desplaçament del web. */
+.pag-escena>.cap-mini{display:none}
+
+/* Lupa i brúixola als extrems. El camp obert ocupa tota la fila. */
+#mapa3d.n3-compacte .maplibregl-ctrl-top-right{top:calc(var(--m) + var(--sa-t))}
+.n3-compacte .n3-cerca>svg{display:none}
+.n3-compacte #n3-lupa,.n3-compacte #n3-detall{
+  display:grid;place-items:center;pointer-events:auto;cursor:pointer;margin:0;padding:0;
+  color:var(--v-text);border:0;background:none;border-radius:12px}
+.n3-compacte #n3-lupa{width:46px;height:46px}
+.n3-compacte #n3-lupa svg{width:25px;height:25px}
+.n3-compacte .n3-cerca:has(#n3-lupa[aria-expanded=false]){width:46px;right:auto}
+.n3-compacte #n3-lupa[aria-expanded=false]{background:rgba(7,18,35,.9);border:1px solid var(--v-vora)}
+.n3-compacte #n3-lupa[aria-expanded=false]~*{display:none}
+.n3-compacte #n3-lupa[aria-expanded=true]{position:absolute;left:0;top:0;z-index:1;color:var(--v-glac)}
+.n3-compacte #n3-lupa[aria-expanded=true] svg{display:none}
+.n3-compacte #n3-lupa[aria-expanded=true]::before{
+  content:"";width:10px;height:10px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.n3-compacte .n3-cerca:has(#n3-lupa[aria-expanded=true]){right:calc(var(--m) + var(--sa-r));width:auto;max-width:520px}
+.n3-compacte .n3-cerca input{padding-left:46px;font-size:16px}
+.n3-compacte:has(#n3-lupa[aria-expanded=true]) :is(.n3-sobre,.maplibregl-ctrl-top-right){visibility:hidden}
+
+/* La mateixa data i els mateixos avisos que al rètol original, sense duplicar dades. */
+#mapa3d.n3-compacte .n3-sobre{
+  top:calc(var(--m) + var(--sa-t));left:calc(var(--m) + var(--sa-l) + 52px);right:calc(var(--m) + var(--sa-r) + 52px);
+  width:auto;max-width:330px;max-height:calc(100% - var(--n3-peu) - var(--sa-t) - var(--sa-b) - 2*var(--m));
+  overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;padding:6px 10px;background:rgba(7,18,35,.91);
+  display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:2px 6px}
+.n3-compacte #n3-detall{
+  grid-area:1/1/3/-1;align-self:stretch;justify-items:end;align-items:start;z-index:1;
+  margin:-6px -9px;min-height:44px;padding:8px 10px 0;color:var(--v-glac)}
+.n3-compacte #n3-detall svg{width:14px;height:14px}
+.n3-compacte #n3-detall:focus-visible{outline:0}
+.n3-compacte .n3-sobre:has(#n3-detall:focus-visible){outline:3px solid var(--v-sol);outline-offset:2px}
+.n3-compacte #n3-nom{grid-area:1/1;font-size:.96rem;line-height:1.25}
+.n3-compacte .n3-falta{grid-column:1/-1;position:relative}
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-nom>span,
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data-mes,
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data>*{display:none}
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data{display:contents;font-size:.79rem;line-height:1.35}
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data :is(.n3-data-lloc,b[translate=no]){
+  display:block;grid-area:1/2;font-size:.82rem;font-weight:500;white-space:nowrap}
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data:not(.passat)>b:first-child,
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data.passat>.n3-data-r{
+  display:block;grid-area:2/1/3/-1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin:0;color:var(--v-suau);font-weight:500;letter-spacing:-.01em}
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data:has(.n3-novist):not(.passat)>b:first-child::before,
+.n3-compacte #n3-detall[aria-expanded=false]~#n3-data.passat:has(.n3-novist)>.n3-data-r::before{
+  content:"";display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;border-radius:50%;background:#ffbb61}
+
+/* Detall complet, també amb pantalles estretes. Les dates per regió conserven el seu botó. */
+#mapa3d.n3-compacte .n3-sobre:has(#n3-detall[aria-expanded=true]){padding-block:0 9px}
+.n3-compacte #n3-detall[aria-expanded=true]{grid-row:1;margin-block:0;align-items:center;padding-top:0}
+.n3-compacte #n3-detall[aria-expanded=true] svg{transform:rotate(180deg)}
+.n3-compacte #n3-detall[aria-expanded=true]~#n3-nom{grid-column:1/3;padding-block:6px}
+.n3-compacte #n3-detall[aria-expanded=true]~#n3-nom>span,
+.n3-compacte #n3-detall[aria-expanded=true]~#n3-data .n3-data-font{display:inline}
+.n3-compacte #n3-detall[aria-expanded=true]~#n3-nom>span::before{content:" · "}
+.n3-compacte #n3-detall[aria-expanded=true]~#n3-data{grid-column:1/-1;margin:0}
+.n3-compacte #n3-detall[aria-expanded=true]~#n3-data>b:first-child{display:block}
+.n3-compacte #n3-detall[aria-expanded=true]~#n3-data>.n3-sep{display:none}
+.n3-compacte #n3-data-mes:not([hidden]){
+  position:static;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  width:100%;height:auto;min-height:44px;padding:4px 8px;margin-top:5px;background:var(--v-camp);font-size:.84rem}
+.n3-compacte #n3-data-mes>span{position:static;width:auto;height:auto;clip-path:none}
+@media (max-width:359px) {
+  #mapa3d.n3-compacte{--m:6px}
+  .n3-compacte #n3-detall{margin-inline:-7px;padding-inline:8px}
+  #mapa3d.n3-compacte .n3-sobre{padding-inline:7px;column-gap:4px}
+  .n3-compacte #n3-detall[aria-expanded=false]~#n3-data{font-size:.74rem}
+}
+
+/* En panoràmica només deixem els avisos de càrrega, els crèdits i la sortida. */
+body.n3-panorama #mapa3d>.n3-clau,
+body.n3-panorama #mapa3d.n3-compacte>.n3-sobre:not(:has(.n3-falta:not([hidden]))),
+body.n3-panorama #mapa3d.n3-compacte>.n3-sobre>:not(.n3-falta){display:none!important}
+body.n3-panorama #n3-estat{
+  display:flex;justify-content:center;min-height:0;padding:0;border:0;height:0;position:relative;z-index:1}
+body.n3-panorama #n3-estat>:not(#n3-pano){display:none}
+body.n3-panorama #n3-estat #n3-pano{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));width:auto;min-height:44px;padding:0 14px}
+body.n3-panorama #n3-estat #n3-pano span{display:inline}
