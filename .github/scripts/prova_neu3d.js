@@ -674,6 +674,21 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
       font('2026-12-27'); peces[0].n3Neu = gestor._source.tiles[0];
       assert.deepStrictEqual(tria(), [primer.key], 'no recuperis els nets del dia anterior');
     }
+    // Dues peces fines de pares diferents reben el gra i en fer zoom passen a
+    // veure's els pares. Ni el primer retoc ni una espera han d'obrir un forat.
+    { const { e, x, vista: [t], rt, posa, pinta, pas, avisa } = ambNeu(), k = t.tileID.key;
+      e.mou = false; x.posaNivell(0); posa(t, { neu: 2 }); pinta();
+      const o = t.rttObjects[0], neu = o.n3Fet.neu, fines = rt._coordsAscending.neu[k];
+      avisa(fines[5]); avisa(fines[11]); e.mou = true; x.posaNivell(1); posa(t, { neu: 1 }); e.gl.length = 0;
+      const coberta = () => x.cobert([...neu.l.values()], t.tileID.canonical, 0), pares = rt._coordsAscending.neu[k];
+      pas(250); assert(coberta(), 'falta neu al primer quadrant mentre queda gra pendent');
+      assert.strictEqual(neu.vells.size, 1, 'el retoc del primer quadrant no pot validar el segon');
+      rt._coordsAscending.neu[k] = []; pas(1500);
+      assert(coberta(), 'el gra pendent no pot desprotegir la neu del mateix dia');
+      rt._coordsAscending.neu[k] = pares; pas(250); pas(250);
+      assert(coberta() && !neu.vells.size && !x.guany(rt, t, o, ['neu']), 'ha de quedar tota la neu actualitzada');
+      assert.deepStrictEqual(e.gl.filter(([op]) => op === 'scissor').map((c) => c[3]), [256, 256], 'només es retoca cada quadrant fi una vegada');
+    }
     // Arriba una foto, s'acaba el gra o s'afina el terreny abans que la neu torni a estar disponible.
     // Passats els dos terminis (48 i 1.000 ms), no es pot buidar ni el tros sencer ni el quadrat de la foto.
     for (const motiu of ['foto', 'gra', 'mida']) {

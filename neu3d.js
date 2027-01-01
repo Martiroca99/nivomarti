@@ -1266,7 +1266,7 @@ function anota(rt, t, o, i, zona) {   // zona: el quadrat acabat de pintar, o to
     // En allunyar-nos, el quadrat pot rebre neu d'una peça més grossa. Si al voltant
     // ja hi havia neu de la mateixa font amb aquest detall o més, la peça sencera
     // continua coberta. Així no en perdem constància ni la tornem a pintar.
-    const anteriors = !tot && f === 'neu' && e.font && e.font === fontNeuActiva() && !e.vells?.size ? [...e.l.values()] : null;
+    const anteriors = !tot && f === 'neu' && e.font && e.font === fontNeuActiva() ? [...e.l.values()] : null;
     if (!tot) { const claus = new Set(ara.map((q) => q.key)), quadrats = ara.map((q) => q.canonical), treure = new Set(sobren(f, e, ara).map(([p]) => p));
       [e.l, e.restes].forEach((l) => l.forEach((p, q) => {
         if (!emparentats(p, z) || (l === e.l && claus.has(q))) { return; }
@@ -1280,11 +1280,12 @@ function anota(rt, t, o, i, zona) {   // zona: el quadrat acabat de pintar, o to
       if (refentse(f, q)) { (e.vells = e.vells || new Set()).add(q.key); } else if (e.vells) { e.vells.delete(q.key); }
     });
     if (f === 'neu') {
-      // Un sol quadrant actualitzat no valida encara els altres tres.
+      // El gra pendent d'altres quadrants no canvia el dia. En canviar de
+      // font, un sol quadrant actualitzat no valida encara els altres tres.
       const font = fontNeuActiva();
       const conjunt = tot || e.font === font ? ara : peces(rt, f, k);
       const mateixa = q => { const p = gestors().neu.getTile(q); return p && (!p.n3Neu || p.n3Neu === font); };
-      e.font = !e.vells?.size && conjunt.every(mateixa) ? font : null;
+      e.font = (e.font === font || !e.vells?.size) && conjunt.every(mateixa) ? font : null;
     }
   });
   o.n3Prestat = false; o.n3Sap = new Map();
