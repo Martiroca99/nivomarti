@@ -1,0 +1,38 @@
+name: Compila els estils de la branca del botó de glaceres
+on:
+  push:
+    branches: [glaceres-boto-nou]
+    paths: [.github/workflows/compila-boto-glaceres.yml]
+permissions:
+  contents: write
+jobs:
+  css:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /estil.css
+            /estil.min.css
+            /scripts/css_min.py
+            *.html
+      - run: |
+          set -eu
+          echo '8ecc9f4b877fda967e12bfc13af5efe60e3a017e02944f868cf842a337afe030  scripts/css_min.py' | sha256sum -c -
+          python3 -I scripts/css_min.py
+          python3 -I scripts/css_min.py --comprova
+          echo 'f1d060a03d29f27a765dd624544e39be160d8e41d3b107bcc8ea77abf364ef97  estil.min.css' | sha256sum -c -
+          python3 -I - <<'PY'
+          import pathlib,subprocess
+          paths = subprocess.check_output(['git','diff','--name-only','-z']).split(b'\x00')
+          for path in paths:
+              if not path or path==b'estil.min.css':continue
+              assert path.endswith(b'.html')
+              before = subprocess.check_output(['git','show','HEAD:'+path.decode()])
+              assert before.replace(b'estil.min.css?v=4419e789',b'estil.min.css?v=f1d060a0') == pathlib.Path(path.decode()).read_bytes()
+          PY
+          git add -u -- estil.min.css '*.html'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Actualitza només la versió de l’estil compartit amb scripts/css_min.py"
+          git push origin HEAD:refs/heads/glaceres-boto-nou
