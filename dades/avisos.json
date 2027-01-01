@@ -7,7 +7,8 @@
   "raco-z0-s2-2026-12-30": "2026-12-31T07:52Z",
   "raco-z1-s2-2026-12-30": "2026-12-31T07:52Z",
   "raco-z2-s2-2026-12-30": "2026-12-31T07:52Z",
-  "allaus-2026-12-31-3332111": "2026-12-31T14:26Z"
+  "allaus-2026-12-31-3332111": "2026-12-31T14:26Z",
+  "raco-z1-neu-2027-01-01T16": "2027-01-01T16:37Z"
  },
  "darrers": [
   {
@@ -127,7 +128,18 @@
   "Prepirineu": "2026-12-30"
  },
  "pendents": [],
- "neu_mesurada": {},
+ "neu_mesurada": {
+  "Aran - Franja Nord de la Pallaresa": {
+   "quan": 1798821427,
+   "gruix": {
+    "VS": 18.5,
+    "YT": 42.0,
+    "Z1": 42.5,
+    "Z5": 30.0,
+    "Z6": 52.5
+   }
+  }
+ },
  "raco_est": {
   "Perafita - Puigpedrós": {
    "neu_est_ha": 12985,
