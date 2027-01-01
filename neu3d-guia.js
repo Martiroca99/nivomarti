@@ -140,4 +140,105 @@ export function guia(mapa) {
   mapa.on('resize', actualitza);
   mapa.on('idle', () => { if (!lloc) actualitza(); });
   actualitza();
+
+  // Controls de presentació. No es canvien la càmera ni les fonts del mapa.
+  const [pan, sortir, mes, menys] = {
+    ca: ['Panoràmica', 'Mostra els controls', 'Amplia el gràfic', 'Redueix el gràfic'],
+    es: ['Panorámica', 'Mostrar controles', 'Ampliar gráfico', 'Reducir gráfico'],
+    en: ['Panorama', 'Show controls', 'Expand chart', 'Shrink chart']
+  }[lang];
+  const estil = document.createElement('style');
+  estil.textContent = `
+  @media screen and (min-width:1140px) {
+    :root:root:root body.n3-visor>header{--cap-h:52px}
+    :root:root:root body.n3-visor>header .muntanyes{height:22px;opacity:.32}
+  }
+  #n3-estat #n3-pano,#n3-grafic{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    background:#162f4b;border:1px solid #496888;color:#edf6ff;cursor:pointer;font:600 13px system-ui}
+  #n3-estat #n3-pano:hover,#n3-grafic:hover{background:#23496e}
+  #n3-estat #n3-pano[aria-pressed=true]{color:#10213a;background:#fee09a}
+  #n3-pano svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+  #n3-grafic{display:none;border-radius:9px;padding:6px 9px;min-height:34px}
+  @media screen and (min-width:701px) and (min-height:501px){
+    #n3-grafic{display:inline-flex}
+    #n3-dates .n3-dates-cap h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #n3-dates.compacte{grid-template-columns:auto minmax(0,1fr);max-width:min(55vw,540px);gap:10px;padding:7px 10px}
+    #n3-dates.compacte :is(.n3-play,.n3-tria){display:none}
+    #n3-dates.compacte .n3-barra-d{min-width:60px;width:60px;flex-shrink:0}
+    #n3-dates.compacte .n3-col{height:22px}
+    #n3-dates.compacte .n3-col i{width:16px}
+    #n3-dates.compacte .n3-dia{visibility:visible;font-size:12px}
+    #n3-dates.compacte .n3-valor{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    #n3-dates.compacte .n3-barra-d.activa .n3-dia{color:var(--v-sol)}
+    #n3-dates.compacte .n3-barra-d:is(:hover,:focus-visible) .n3-valor{
+      inset:0 0 auto;clip-path:none;width:auto;height:23px;background:#1a3454;color:white;font-size:11px;opacity:1;padding:3px 0}
+  }
+  @media(max-width:1139px){#n3-estat #n3-pano span{display:none}#n3-estat #n3-pano{width:44px;padding:0}}
+  @media(max-width:440px){#n3-estat{display:grid;grid-template-columns:1fr auto auto;gap:0 5px}
+    #n3-estat button{grid-row:1/3;grid-column:3}#n3-estat #n3-pano{grid-column:2}
+    #n3-pos,#n3-alt{grid-column:1;font-size:11px}}
+  @media screen{
+    :root:root:root body.n3-panorama>header,
+    body.n3-panorama #mapa3d>:is(.n3-eines,.n3-cerca,.n3-controls,.n3-dates),
+    body.n3-panorama #mapa3d .maplibregl-ctrl-top-right{display:none}
+    body.n3-panorama #mapa3d>.n3-sobre{top:calc(var(--m) + var(--sa-t))}
+    body.n3-panorama #mapa3d .maplibregl-ctrl-bottom-right{bottom:calc(var(--m) + var(--sa-b))}
+    body.n3-panorama #mapa3d>.n3-clau{bottom:calc(var(--m) + var(--sa-b) + 32px)}
+  }`;
+  document.head.append(estil);
+  const pano = document.createElement('button');
+  pano.type = 'button';
+  pano.id = 'n3-pano';
+  pano.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M4 16l5-7 4 5 3-4 4 6"/></svg><span></span>';
+  barra.insertBefore(pano, obre);
+  const estat = actiu => {
+    document.body.classList.toggle('n3-panorama', actiu);
+    pano.setAttribute('aria-pressed',String(actiu));
+    pano.title = actiu ? sortir : pan;
+    pano.setAttribute('aria-label',pano.title);
+    pano.querySelector('span').textContent = pano.title;
+    ajusta();
+  };
+  const actiu = () => document.body.classList.contains('n3-panorama');
+  const incompatible = () => esc.matches('.amb-mou,.n3-cmp-on') ||
+    !!esc.querySelector('.n3-panell:not([hidden]),.n3-dates.obert,.n3-controls.obert');
+  const revisa = () => {
+    const bloquejat = incompatible();
+    if (bloquejat && actiu()) estat(false);
+    pano.disabled = bloquejat;
+    pano.style.opacity = bloquejat ? '.48' : '';
+  };
+  estat(false);
+  revisa();
+  pano.onclick = () => estat(!actiu());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && actiu() && !guia.open && !e.defaultPrevented) {
+      estat(false);
+      pano.focus({preventScroll:true});
+    }
+  });
+  const vigila = new MutationObserver(revisa);
+  [esc,...esc.querySelectorAll('.n3-panell,.n3-controls,.n3-dates')].forEach(el =>
+    vigila.observe(el,{attributes:true,attributeFilter:['class','hidden']}));
+  const datesUI = id('n3-dates'), barres = id('n3-barres');
+  const grafic = document.createElement('button');
+  grafic.id = 'n3-grafic';
+  grafic.type = 'button';
+  grafic.setAttribute('aria-controls','n3-barres n3-hivern n3-play');
+  datesUI.querySelector('.n3-dates-cap').append(grafic);
+  const centra = () => {
+    const ara = barres.querySelector('.activa');
+    if (!ara || !barres.clientWidth || barres.scrollWidth <= barres.clientWidth) return;
+    const r = ara.getBoundingClientRect(), b = barres.getBoundingClientRect();
+    if (r.left < b.left || r.right > b.right) barres.scrollLeft += (r.left+r.right-b.left-b.right)/2;
+  };
+  function amplia(si) {
+    datesUI.classList.toggle('compacte',!si);
+    grafic.setAttribute('aria-expanded',String(si));
+    grafic.textContent = si ? menys : mes;
+    requestAnimationFrame(centra);
+  }
+  grafic.onclick = () => amplia(datesUI.classList.contains('compacte'));
+  amplia(false);
+  new ResizeObserver(centra).observe(barres);
 }

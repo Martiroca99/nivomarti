@@ -751,7 +751,7 @@ function creaMapa(inici) {
     alaVegada = 8;
     $('n3-carrega').hidden = true; gra.obert = true; demanaGra();
     // La guia és opcional: cap dependència nova per obrir el mapa.
-    import('./neu3d-guia.js?v=1').then(m => m.guia(mapa)).catch(e => console.warn('Guia 3D', e));
+    import('./neu3d-guia.js?v=2').then(m => m.guia(mapa)).catch(e => console.warn('Guia 3D', e));
     mapa.once('idle', () => { if (window.mapaObert) { window.mapaObert(); } });   // ara sí: desar el web per a sense connexió (comu.js)
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
