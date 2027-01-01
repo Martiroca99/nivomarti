@@ -73,3 +73,15 @@
   .gel-atles .leaflet-control-scale {margin-bottom:36px}
   .ga-hint {padding:0 10px 12px}
 }
+
+.gel-atles .ga-bases {display:flex;align-items:center;gap:8px 14px;padding:0 16px 12px;flex-wrap:wrap}
+.gel-atles .ga-switch {display:flex;background:#061f3f;border:1px solid #ffffff47;border-radius:12px;padding:3px}
+#gel .ga-switch button {flex:1;background:transparent;color:#e4f3ff;border:0;min-height:40px;padding:7px 16px;border-radius:9px}
+#gel .ga-switch button[aria-pressed=true] {background:#b9eaff;color:#0a3053}
+.gel-atles .ga-note {color:#dcf0ff;font-size:13px;line-height:1.35;padding:0 12px 12px}
+.gel-atles .ga-note[hidden] {display:none}
+@media(max-width:760px){
+  .gel-atles .ga-bases {padding:0 10px 10px}
+  .gel-atles .ga-switch {flex:1 0 100%;box-sizing:border-box}
+  #gel .ga-switch button {padding:6px;min-height:44px}
+}
