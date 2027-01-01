@@ -1,0 +1,37 @@
+/* La cortina queda fixa a la pantalla mentre es mouen les dues fotos i el gel. */
+#scene.gel-lliure{touch-action:pan-y;cursor:ew-resize}
+#scene.gel-lliure:focus-visible{outline:3px solid var(--neu);outline-offset:3px}
+#scene.gel-aprop{touch-action:none;cursor:grab}
+#scene.gel-mou{cursor:grabbing}
+#scene.gel-lliure :is(#slide,.pane){pointer-events:none}
+#scene.gel-lliure #line::before{
+  content:"";position:absolute;inset:0 -22px;cursor:ew-resize;pointer-events:auto}
+#scene.gel-lliure #edges path{vector-effect:non-scaling-stroke}
+#scene.gel-lliure #edges path:nth-child(odd){stroke-width:3.5px}
+#scene.gel-lliure #edges path:nth-child(even){stroke-width:2px}
+@media (max-width:620px){
+  #scene.gel-lliure #edges path:nth-child(odd){stroke-width:2.9px}
+  #scene.gel-lliure #edges path:nth-child(even){stroke-width:1.55px}
+}
+#gel-zoom{
+  display:flex;align-items:center;gap:4px;padding:3px;margin:0 0 8px;
+  color:var(--xifra);background:var(--panell);
+  border:1px solid var(--targeta-vora);border-radius:var(--radi)}
+#gel #gel-zoom button{
+  display:grid;place-items:center;flex:none;width:42px;height:40px;padding:0;
+  border:0;border-radius:var(--radi-petit);background:none;color:var(--neu-text);
+  font:600 1.4rem/1 system-ui}
+#gel #gel-zoom button:is(:hover,:focus-visible):enabled{background:var(--targeta-b)}
+#gel #gel-zoom button:disabled{opacity:.42;cursor:default}
+#gel-zoom svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#gel #gel-zoom input{
+  flex:1;width:0;height:40px;margin:0;cursor:pointer;accent-color:var(--neu-text)}
+#gel-zoom output{width:4.7em;font-size:.88rem;font-weight:650;font-variant-numeric:tabular-nums;text-align:center}
+@media (max-width:900px),(pointer:coarse){
+  #gel #gel-zoom button{width:44px;height:44px}
+  #gel #gel-zoom input{height:44px}
+}
+@media (max-width:410px) {
+  #gel-zoom{gap:0;padding:1px}
+  #gel-zoom output{font-size:.77rem}
+}

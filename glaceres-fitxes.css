@@ -1,0 +1,47 @@
+/* Fitxes de glaceres. Les dades de cada perímetre s'acompanyen de la font i de l'any. */
+#gel-perfil:empty{display:none}
+#gel-perfil{display:grid;grid-template-columns:clamp(170px,20vw,232px) minmax(0,1fr);
+  margin:12px 0 16px;align-items:center;gap:clamp(14px,2.4vw,32px);border-radius:var(--radi);
+  background:var(--panell);padding:clamp(12px,1.4vw,18px);color:var(--text);--neu-text:var(--neu-panell)}
+#gel .gel-planta{
+  display:block;border:0;margin:0;padding:0;width:100%;overflow:hidden;color:#e3f7ff;
+  background-color:#102c49;background-image:linear-gradient(#80b7da14 1px,transparent 1px),linear-gradient(90deg,#80b7da14 1px,transparent 1px);
+  background-size:20px 20px;border-radius:var(--radi-petit);font:inherit}
+#gel .gel-planta svg{display:block;width:100%;max-height:154px}
+#gel .gel-planta text{fill:#fff;stroke:none;font:600 12px system-ui}
+#gel .gel-planta span{font-size:.82rem;font-weight:600;display:block;padding:7px 4px;background:#1a446a}
+#gel button.gel-planta:hover span{background:#215885}
+#gel .gel-context,#gel .gel-vincles,#gel .gel-massis{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;
+  color:var(--suau);font-size:.87rem;font-weight:550;line-height:1.35}
+#gel .gel-context{justify-content:space-between}
+#gel .gel-context strong{color:var(--xifra);font-size:1.03rem}
+#gel #gel-perfil a{color:var(--neu-panell);overflow-wrap:anywhere}
+#gel .gel-xifres{margin:12px 0;padding:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;
+  border-block:1px solid var(--sep);font-size:.88rem;color:var(--suau);font-weight:550;line-height:1.28}
+#gel .gel-xifres dd{margin:3px 0 0;font:750 clamp(1.05rem,1.75vw,1.45rem)/1.2 var(--lletra-t);
+  color:var(--xifra);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#gel .gel-xifres small,#gel #card .stats small,#gel #card .gel-canvi small{
+  display:block;color:var(--suau);font:500 .84rem/1.45 var(--lletra,system-ui);letter-spacing:normal;margin-top:3px}
+#gel .gel-vincles a{display:inline-block;font-size:.92rem;padding:5px 0}
+#gel #card .gel-canvi{margin-bottom:14px}
+#gel #card .gel-canvi p{margin-block:8px;font-size:.95rem}
+#gel #card .gel-canvi p strong{color:var(--xifra);font-size:1.12rem}
+#gel #card .gel-canvi small{text-align:justify;hyphens:auto}
+#gel .gel-proporcio{height:8px;border-radius:10px;background:color-mix(in srgb,var(--suau) 25%,transparent);margin:10px 0}
+#gel .gel-proporcio i{display:block;height:100%;border-radius:inherit;background:var(--neu-panell)}
+#gel .gel-massis{margin-top:13px;border-top:1px solid var(--sep);padding-top:12px;justify-content:space-between}
+#gel .gel-massis b{color:var(--xifra);font-size:1rem}
+@media (max-width:760px){
+  #gel-perfil{grid-template-columns:minmax(0,1fr);gap:10px}
+  #gel .gel-planta svg{height:132px}
+  #gel .gel-xifres{gap:12px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gel .gel-xifres dd{font-size:1.1rem}
+  #gel .gel-xifres>div:nth-child(3){grid-column:1/-1;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+  #gel .gel-xifres>div:nth-child(3) dd{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline}
+  #gel .gel-vincles span{width:100%}
+}
+@media (max-width:385px){
+  #gel .gel-xifres{grid-template-columns:1fr}
+  #gel .gel-xifres>div{display:flex;gap:2px 6px;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+  #gel .gel-xifres dd{text-align:end;margin:0}
+}

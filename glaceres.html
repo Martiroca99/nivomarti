@@ -19,6 +19,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=f1d060a0">
   <link rel="stylesheet" href="dades.css?v=41">
+  <link rel="stylesheet" href="glaceres-zoom.css?v=1">
+  <link rel="stylesheet" href="glaceres-fitxes.css?v=1">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <style>
 /* Resum de l'inventari i comparador. Colors i tipografia del tema compartit. */
@@ -801,6 +803,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <div class="g-fitxa">
     <div class="row"><h3 id="record"></h3><a id="local" class="boto-csv">CSV del sector</a></div>
+    <div id="gel-perfil" translate="no"></div>
     <div id="arees"></div>
     <p class="g-peu" id="which"></p>
     <details class="plec"><summary>Com s’han de llegir les imatges i els perímetres?</summary>
@@ -847,6 +850,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="comu.js?v=230"></script><i id="comu-llest" hidden></i>
+<script src="glaceres-zoom.js?v=1"></script>
+<script src="glaceres-fitxes.js?v=1"></script>
 <script src="vendor/leaflet/leaflet.js"></script><script>
 (()=>{
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ca-ES',{maximumFractionDigits:2});
@@ -901,6 +906,7 @@ $('wide').onclick=()=>{
 };
 
 let scale=1,site;
+const zoomGel=window.zoomGlaceres?.(saveComparison);
 function photo(side,key,label){
  const [,country,,,lat,lon]=site,fr=country==='FR',layer=$(key).value;
  $(label).textContent=$(key).selectedOptions[0].text;
@@ -919,12 +925,14 @@ function photo(side,key,label){
  if(!d.some((v,i)=>i%4===0&&v>4&&v<251&&d[i+3]))return fail();
  }catch(e){/* L’IGN pot limitar la lectura de píxels. */}
  panel.replaceChildren(img);
+ zoomGel?.source(panel,img,lat,lon);
  };
  img.src=(fr?'https://data.geopf.fr/wms-r/wms':'https://www.ign.es/wms/pnoa-historico')+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS='+(fr?'ORTHOIMAGERY.ORTHOPHOTOS':'')+layer+'&STYLES=&CRS=EPSG:4326&BBOX='+box+'&WIDTH=960&HEIGHT=652&FORMAT=image/'+(fr?'png':'jpeg');
 }
-function refresh(){outline();photo('left','a','one');photo('right','b','two');$('zoom').textContent='Zoom ×'+scale}
+function refresh(){outline();photo('left','a','one');photo('right','b','two');if(!zoomGel)$('zoom').textContent='Zoom ×'+scale}
 function choose(i,state){
  site=sites[i];scale=1;$('site').value=i;
+ zoomGel?.init(state,site,cryo[i]?cryo[i][4].flat():second[i].flatMap(id=>rgi[id][2]));
  const [name,c,ha,o,,,r]=site, current=cryo[i];
  $('recent').disabled=!current;
  $('recent').checked=!!current&&preferRecent;
@@ -933,6 +941,7 @@ function choose(i,state){
    'CryoPyr no inclou cap perímetre de 2023 per a aquest sector. Això no implica que no hi quedés gel.';
  $('which').textContent=(c==='FR'?'França':'Espanya')+' · Orientació '+o+(ha!=null?' · El 2023, Moraine hi va comptabilitzar '+fmt(ha)+' ha de '+(r?'gel residual':'glacera')+' amb una delimitació pròpia.':'');
 
+ window.fitxesGel?.sector(i,sites,current,rgi,second[i],items,massNames,obreFitxa);
  for(const k of ['a','b']){
  $(k).replaceChildren(...Object.entries(vols[c]).map(([t,v])=>new Option(t,v)));
  $(k).selectedIndex=Object.keys(vols[c]).indexOf(c==='FR'?(k==='a'?'1950–65':'IGN recent'):(k==='a'?'1956–57':'2024'));
@@ -941,7 +950,7 @@ function choose(i,state){
  if(state){
    if(state.has('recent')){preferRecent=state.get('recent')!=='0';$('recent').checked=!!current&&preferRecent}
    for(const k of ['a','b'])if([...$(k).options].some(o=>o.value===state.get(k)))$(k).value=state.get(k);
-   if(state.get('z')==='2')scale=2;
+   if(!zoomGel&&state.get('z')==='2')scale=2;
    if(state.has('x')&&/^\d{1,3}$/.test(state.get('x'))){
      $('slide').value=state.get('x');$('scene').style.setProperty('--x',$('slide').value+'%');
    }
@@ -953,19 +962,20 @@ function choose(i,state){
 }
 $('slide').oninput=e=>$('scene').style.setProperty('--x',e.target.value+'%');
 $('a').onchange=()=>photo('left','a','one');$('b').onchange=()=>photo('right','b','two');
-$('zoom').onclick=()=>{scale=scale===1?2:1;refresh()};
+if(!zoomGel)$('zoom').onclick=()=>{scale=scale===1?2:1;refresh()};
 function syncLanguage(){
  for(const link of document.querySelectorAll('.idiomes a'))link.hash=location.hash;
 }
 function saveComparison(){
  const params=new URLSearchParams({a:$('a').value,b:$('b').value,z:scale,x:$('slide').value,
    old:+$('old').checked,later:+$('later').checked,recent:+preferRecent});
+ zoomGel?.write(params);
  history.replaceState(null,'',location.pathname+location.search+'#gel-'+$('site').value+'&'+params);
  syncLanguage();
 }
 for(const k of ['a','b','old','later','recent'])$(k).addEventListener('change',saveComparison);
 $('slide').addEventListener('change',saveComparison);
-$('zoom').addEventListener('click',saveComparison);
+if(!zoomGel)$('zoom').addEventListener('click',saveComparison);
 function jump(i){choose(i);saveComparison();$('site').focus();$('compare').scrollIntoView()}
 $('site').onchange=e=>jump(+e.target.value);
 sites.forEach(([n,c,h,o,,,r],i)=>{
@@ -980,8 +990,7 @@ function polygons(db,color){
 }
 const [sectorHash,...params]=location.hash.split('&');
 const initial=Number(sectorHash.split('#gel-')[1]);
-choose(sites[initial]?initial:0,sites[initial]?new URLSearchParams(params.join('&')):null);
-syncLanguage();
+
 const dates=[1956,1990,2000,2011,2020,2023],study='https://doi.org/10.1080/17445647.2024.2347896';
 const data=[
 [[1850,1950,1985,2000,2007,2011,2016,2020,2023],[23,12.8,9.5,5,3.5,3,2.6,2,1.7],'km²','Moraine recopila estimacions de diversos autors. El 1850 és una reconstrucció i el 1950 inclou extrapolacions. El valor arrodonit de la sèrie de 2023 difereix del recompte detallat de sota.','https://www.asso-moraine.fr/glaciers'],
@@ -1010,8 +1019,12 @@ function pick(r,move=false){
  const [id,name,m,region,slug,year,old,now,note,sector]=r;
  for(const btn of $('results').children)btn.setAttribute('aria-pressed',String(+btn.value===id));
  $('card').innerHTML='<small>Núm. '+id+' · '+massNames[m]+' · '+region+'</small><h3>'+name+'</h3><strong>'+(year?'Desaparició · '+year:category(r)+' · 2024')+'</strong><div class="stats"><div><b>'+area(old)+'</b>Petita Edat de Gel</div><div><b>'+area(now)+'</b>Referència recent</div></div><p>'+note+'</p><div class="row"><a href="'+linkFor(r)+'">Fitxa i fotos de l’OPCC</a><a href="'+base+'macizo/'+paths[m]+'/">Massís</a></div>';
+ window.fitxesGel?.aparell(r,items);
  if(sector!=null){
- const b=document.createElement('button');b.className='g-action';b.textContent='Ortofotos · '+sites[sector][0]+' ↑';b.style.marginTop='14px';b.onclick=()=>jump(sector);$('card').append(b);
+ const b=document.createElement('button');b.className='g-action';b.textContent='Ortofotos · '+sites[sector][0]+' ↑';b.style.marginTop='14px';b.onclick=()=>{
+   if(site!==sites[sector])jump(sector);
+   else{saveComparison();$('site').focus({preventScroll:true});$('compare').scrollIntoView()}
+ };$('card').append(b);
  if(move&&site!==sites[sector])choose(sector);
  }else $('card').insertAdjacentHTML('beforeend','<p>Les imatges d’aquest aparell es consulten a l’OPCC. Aquest aparell no té una comparativa pròpia.</p>');
  if(move){history.replaceState(null,'',location.pathname+location.search+'#ag-'+id);syncLanguage()}
@@ -1039,6 +1052,14 @@ massNames.forEach((name,m)=>{
 });
 $('q').oninput=$('mass').onchange=$('status').onchange=()=>filterList();
 $('clearAll').onclick=()=>resetList();
+function obreFitxa(id){
+ $('q').value=$('mass').value=$('status').value='';
+ filterList(id);
+ history.replaceState(null,'',location.pathname+location.search+'#ag-'+id);
+ syncLanguage();
+}
+choose(sites[initial]?initial:0,sites[initial]?new URLSearchParams(params.join('&')):null);
+syncLanguage();
 const ag=Number(location.hash.split('#ag-')[1]),first=items[ag-1]||items.find(r=>r[9]===initial)||items[10];
 filterList(first[0]);if(ag&&items[ag-1]){$('opcc').scrollIntoView();if(first[9]!=null&&site!==sites[first[9]])choose(first[9])}
 if(sites[initial])$('compare').scrollIntoView();
