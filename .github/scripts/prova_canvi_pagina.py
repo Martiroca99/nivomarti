@@ -20,7 +20,7 @@ import sys
 import threading
 import time
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as TempsEsgotat
 
 ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 IDIOMES = ['', 'es/', 'en/']
@@ -70,6 +70,41 @@ class Silenci(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
         except ConnectionError:   # el navegador ha canviat de pàgina i ja no l'espera
             pass
+
+
+def prova_espera(nav, base, errors):
+    """La pàgina s'ha de poder llegir sense esperar ni la barra ni les eines del gel."""
+    for pagina, fitxer in [('muntanya.html', 'comu.js'), ('glaceres.html', 'gel-explora.js')]:
+        ctx = nav.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True,
+                              has_touch=True, service_workers='block')
+        retingudes = []
+        ctx.route(lambda u: not u.startswith(base) and not u.startswith(('data:', 'blob:')), lambda r: r.abort())
+        ctx.route(base + fitxer + '*', lambda r: retingudes.append(r))
+        p = ctx.new_page()
+        try:
+            p.goto(base + pagina, wait_until='commit')
+            # La petició resta pendent fins que s'han comprovat la pintura i una via de navegació.
+            p.wait_for_function("""() => performance.getEntriesByName('first-contentful-paint').length &&
+                document.querySelector('header h1')?.offsetHeight &&
+                document.querySelector('main')?.offsetHeight""", timeout=6000)
+            if fitxer == 'comu.js':
+                p.wait_for_selector('header nav .pagines a', state='visible', timeout=4000)
+            else:
+                p.wait_for_selector('.barra-app a.ba-munt', state='visible', timeout=4000)
+            if not retingudes:
+                errors.append(pagina + ': no s’ha pogut retenir ' + fitxer)
+            while retingudes:
+                retingudes.pop().continue_()
+            p.wait_for_selector('.barra-app a[aria-current="page"]', timeout=8000)
+            p.wait_for_selector('header nav .pagines', state='hidden', timeout=3000)
+            if pagina == 'glaceres.html':
+                p.wait_for_selector('#explora-gel .gx-tab', state='attached', timeout=8000)
+                if p.locator('header .seccions a[href$="#explora-gel"]').count() != 1:
+                    errors.append(pagina + ': cal un únic enllaç a Glaceres al detall')
+        except TempsEsgotat as exc:
+            errors.append(f'{pagina} amb {fitxer} lent: {str(exc).splitlines()[0]}')
+        finally:
+            ctx.close()
 
 
 def main():
@@ -130,6 +165,7 @@ def main():
                     if mal:
                         errors.append('%s, tornant a dalt: %s' % (pagina, mal))
             ctx.close()
+        prova_espera(nav, base, errors)
         nav.close()
     srv.shutdown()
     if errors:

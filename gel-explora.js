@@ -1,13 +1,4 @@
 /* Només es carrega a glaceres.html. Les dades geomètriques són les del comparador. */
-// La barra fixa i el menú del mòbil copien els enllaços quan s'inicia comu.js.
-(() => {
-  const first=document.querySelector('.seccions a[href$="#compare"]');
-  if(!first || !document.getElementById('explora-gel')) return;
-  const jump=document.createElement('a');
-  jump.href=location.pathname+location.search+'#explora-gel';
-  jump.textContent=({es:'Glaciares al detalle',en:'Glaciers in detail'})[document.documentElement.lang.slice(0,2)]||'Glaceres al detall';
-  first.after(jump);
-})();
 window.gelExplora = function(ctx){
   'use strict';
   const {sites,cryo,glaciers,groups,rgi,second,fmt} = ctx;
