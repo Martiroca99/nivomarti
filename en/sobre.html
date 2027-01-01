@@ -8,6 +8,17 @@
   <script src="i18n/en.js?v=1c31e6f3"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" as="script" href="comu.js?v=230" media="(max-width: 700px), (pointer: coarse) and (max-height: 500px)">
+  <script>(function(){
+    if (!matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) return;
+    // Si la barra no arriba, la navegació del web continua disponible a la capçalera.
+    setTimeout(function(){
+      if (document.querySelector('.barra-app')) return;
+      var css=document.createElement('style');
+      css.textContent='@media (max-width: 700px), (pointer: coarse) and (max-height: 500px){html.js:not(.app-mobil) header nav .pagines{display:flex}html.js:not(.app-mobil) .revela{opacity:1;transform:none}}';
+      document.head.appendChild(css);
+    },1500);
+  })();</script>
   <title>About the project and the author · Snow in Numbers</title>
   <meta name="description" content="Who makes Snow in Numbers: Martí Roca Camps, geographer. Why the project exists, how it is calculated, where the data come from and how to cite it.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/sobre.html">
@@ -43,7 +54,13 @@
     :root[data-tema="fosc"] main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); }
     @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) main.amb-icones .pagines-sobre .enllac-pagina[href$="validacio.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12.4l2.9 2.9 5.5-6'/%3E%3C/svg%3E"); } }
     @media print { .enllac-pagina { break-inside: avoid; } }</style>
-  <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <script>(function(){
+    var l=document.createElement('link');
+    l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';
+    l.setAttribute('blocking','render');document.head.appendChild(l);
+    // Amb la barra a la memòria cau tot apareix alhora. Si triga, mostra el contingut disponible.
+    if (matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) setTimeout(function(){l.remove();},250);
+  })();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/sobre.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/sobre.html">

@@ -8,6 +8,17 @@
   <script src="i18n/es-cronica.js?v=238bd478"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" as="script" href="comu.js?v=230" media="(max-width: 700px), (pointer: coarse) and (max-height: 500px)">
+  <script>(function(){
+    if (!matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) return;
+    // Si la barra no arriba, la navegació del web continua disponible a la capçalera.
+    setTimeout(function(){
+      if (document.querySelector('.barra-app')) return;
+      var css=document.createElement('style');
+      css.textContent='@media (max-width: 700px), (pointer: coarse) and (max-height: 500px){html.js:not(.app-mobil) header nav .pagines{display:flex}html.js:not(.app-mobil) .revela{opacity:1;transform:none}}';
+      document.head.appendChild(css);
+    },1500);
+  })();</script>
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
   <meta name="description" content="Cómo ha ido la semana para la nieve en el Pirineo catalán: superficie nevada, cota de nieve, comparación con lo normal y agua guardada en la nieve. Una crónica automática cada lunes, con canal RSS.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/cronica.html">
@@ -71,7 +82,13 @@
     #cr-arxiu a:is(.actiu, :hover) .cr-delta.puja { background: rgba(31, 111, 235, .05); } /* la fila ja és blava: amb els dos fons sumats, el text no arriba a 4,5:1 */
     .cr-st-obre { display: none; } .cr-st-obre[aria-busy="true"] { opacity: .6; }
     @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .cr-st-obre { display: inline-flex; align-items: center; gap: 8px; margin: -.3rem 0 1rem; } .cr-st-obre svg { width: 20px; height: 20px; } }</style>
-  <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <script>(function(){
+    var l=document.createElement('link');
+    l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';
+    l.setAttribute('blocking','render');document.head.appendChild(l);
+    // Amb la barra a la memòria cau tot apareix alhora. Si triga, mostra el contingut disponible.
+    if (matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) setTimeout(function(){l.remove();},250);
+  })();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/cronica.html#pagina", "url": "https://laneuenxifres.cat/es/cronica.html", "name": "Crónica semanal", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/cronica.html#molla"}, "description": "Cómo ha ido la semana para la nieve en el Pirineo catalán: superficie nevada, cota de nieve, comparación con lo normal y agua guardada en la nieve. Una crónica automática cada lunes, con canal RSS.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/cronica_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/cronica.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Crónica semanal", "item": "https://laneuenxifres.cat/es/cronica.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/cronica.html">

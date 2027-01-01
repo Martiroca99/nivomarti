@@ -8,6 +8,17 @@
   <script src="i18n/es.js?v=6e63d07c"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" as="script" href="comu.js?v=230" media="(max-width: 700px), (pointer: coarse) and (max-height: 500px)">
+  <script>(function(){
+    if (!matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) return;
+    // Si la barra no arriba, la navegació del web continua disponible a la capçalera.
+    setTimeout(function(){
+      if (document.querySelector('.barra-app')) return;
+      var css=document.createElement('style');
+      css.textContent='@media (max-width: 700px), (pointer: coarse) and (max-height: 500px){html.js:not(.app-mobil) header nav .pagines{display:flex}html.js:not(.app-mobil) .revela{opacity:1;transform:none}}';
+      document.head.appendChild(css);
+    },1500);
+  })();</script>
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
   <meta name="description" content="Más de 25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/clima.html">
@@ -35,7 +46,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=f1d060a0">
   <link rel="stylesheet" href="dades.css?v=41">
-  <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <script>(function(){
+    var l=document.createElement('link');
+    l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';
+    l.setAttribute('blocking','render');document.head.appendChild(l);
+    // Amb la barra a la memòria cau tot apareix alhora. Si triga, mostra el contingut disponible.
+    if (matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) setTimeout(function(){l.remove();},250);
+  })();</script>
   <script>(function () {
     var pre = {};
     function demana(f, cau) { return pre[f] = fetch(f, { cache: cau, priority: 'low' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); }); }

@@ -8,6 +8,17 @@
   <script src="i18n/en.js?v=1c31e6f3"></script>
   <script src="i18n/idioma.js?v=a082415a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" as="script" href="comu.js?v=230" media="(max-width: 700px), (pointer: coarse) and (max-height: 500px)">
+  <script>(function(){
+    if (!matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) return;
+    // Si la barra no arriba, la navegació del web continua disponible a la capçalera.
+    setTimeout(function(){
+      if (document.querySelector('.barra-app')) return;
+      var css=document.createElement('style');
+      css.textContent='@media (max-width: 700px), (pointer: coarse) and (max-height: 500px){html.js:not(.app-mobil) header nav .pagines{display:flex}html.js:not(.app-mobil) .revela{opacity:1;transform:none}}';
+      document.head.appendChild(css);
+    },1500);
+  })();</script>
   <title>Press: data, images and logos · Snow in Numbers</title>
   <meta name="description" content="Snow in Numbers press kit: description, up-to-date key figures, high-resolution images and logo for covering snow in the Catalan Pyrenees.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/premsa.html">
@@ -84,7 +95,13 @@
       .premsa-galeria figcaption a, .premsa-logos figcaption a { display: inline-block; padding: 9px 2px; margin-block: -9px; }
     }
   </style>
-  <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <script>(function(){
+    var l=document.createElement('link');
+    l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';
+    l.setAttribute('blocking','render');document.head.appendChild(l);
+    // Amb la barra a la memòria cau tot apareix alhora. Si triga, mostra el contingut disponible.
+    if (matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) setTimeout(function(){l.remove();},250);
+  })();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/premsa.html#pagina", "url": "https://laneuenxifres.cat/en/premsa.html", "name": "Press", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/premsa.html#molla"}, "description": "Snow in Numbers press kit: description, up-to-date key figures, high-resolution images and logo for covering snow in the Catalan Pyrenees.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/premsa_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/premsa.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Press", "item": "https://laneuenxifres.cat/en/premsa.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/premsa.html">

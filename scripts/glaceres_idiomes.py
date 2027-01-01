@@ -29,6 +29,7 @@ _TEXTOS = {
     'Sobre el projecte': ('Sobre el proyecto', 'About'),
     'En aquesta pàgina:': ('En esta página:', 'On this page:'),
     'Ortofotos': ('Ortofotos', 'Orthophotos'),
+    'Glaceres al detall': ('Glaciares al detalle', 'Glaciers in detail'),
     'Inventari': ('Inventario', 'Inventory'),
     'Gruix': ('Espesor', 'Ice thickness'),
     'Evolució': ('Evolución', 'Changes over time'),

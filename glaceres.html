@@ -4,6 +4,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" as="script" href="comu.js?v=230" media="(max-width: 700px), (pointer: coarse) and (max-height: 500px)">
+  <script>(function(){
+    if (!matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) return;
+    // Si la barra no arriba, la navegació del web continua disponible a la capçalera.
+    setTimeout(function(){
+      if (document.querySelector('.barra-app')) return;
+      var css=document.createElement('style');
+      css.textContent='@media (max-width: 700px), (pointer: coarse) and (max-height: 500px){html.js:not(.app-mobil) header nav .pagines{display:flex}html.js:not(.app-mobil) .revela{opacity:1;transform:none}}';
+      document.head.appendChild(css);
+    },1500);
+  })();</script>
 <title>Glaceres del Pirineu · La neu en xifres</title>
 <meta name="description" content="Compara ortofotos històriques del Pirineu, consulta els 93 aparells glacials de l’OPCC i explora la superfície de gel des de 1850.">
 <link rel="canonical" href="https://laneuenxifres.cat/glaceres.html">
@@ -22,7 +33,13 @@
   <link rel="stylesheet" href="glaceres-zoom.css?v=1">
   <link rel="stylesheet" href="glaceres-fitxes.css?v=1">
   <link rel="stylesheet" href="glaceres-atlas.css?v=4">
-  <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <script>(function(){
+    var l=document.createElement('link');
+    l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';
+    l.setAttribute('blocking','render');document.head.appendChild(l);
+    // Amb la barra a la memòria cau tot apareix alhora. Si triga, mostra el contingut disponible.
+    if (matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) setTimeout(function(){l.remove();},250);
+  })();</script>
 <style>
 /* Resum de l'inventari i comparador. Colors i tipografia del tema compartit. */
 #gel .row, #gel .g-cap, #tools, #switches, .g-labels {
@@ -267,7 +284,7 @@
         </div>
       </div>
       <div class="seccions"><span class="et-seccions">En aquesta pàgina:</span>
-        <a href="#compare">Ortofotos</a><a href="#opcc">Inventari</a><a href="#gruix-gel">Gruix</a><a href="#evolucio">Evolució</a><a href="#atlas">Mapa</a>
+        <a href="#compare">Ortofotos</a><a href="#explora-gel">Glaceres al detall</a><a href="#opcc">Inventari</a><a href="#gruix-gel">Gruix</a><a href="#evolucio">Evolució</a><a href="#atlas">Mapa</a>
       </div>
     </nav>
   </div>
@@ -875,12 +892,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="gel-explora.js?v=2"></script>
 <script src="comu.js?v=230"></script><i id="comu-llest" hidden></i>
 <script src="glaceres-zoom.js?v=2"></script>
 <script src="glaceres-fitxes.js?v=2"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="glaceres-atlas.js?v=6"></script>
+<script src="gel-explora.js?v=3"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ca-ES',{maximumFractionDigits:2});
