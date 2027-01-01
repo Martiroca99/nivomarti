@@ -3,7 +3,7 @@
 //   dem://z/x/y          relleu, en codificació Terrarium: les peces de dades/relleu/fi (el relleu fi de prop i el de lluny); on no n'hi ha, el
 //                        Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, i més enllà, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, premul, memoria} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url, espera, cru} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
+// Missatges: {tipus:'config', base, dem, orto, idxRel, cau, premul, memoria} · {tipus:'capa', clau, parts:[{url,limits}], suau, interpola} · {tipus:'tessel·la', id, url, espera, cru} · {tipus:'perfil', id, punts, clau} · {tipus:'oblida', clau}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
@@ -230,7 +230,7 @@ async function llumFina(z, x, y, SOL, espera) {
   return r;
 }
 // Classe de cada píxel de les peces (mateixos colors que tots els mapes del web): 0 res · 1 clapes · 2 neu. El que no es veu (núvol o fora de
-// la passada) no es pinta: s'hi veu el fons tal com és, i la pàgina ho diu sota la data
+// la passada) no es pinta, excepte els petits buits envoltats de neu de neuLocal a la vista real de prop
 function classe(r, g, b, a) {
   if (a < 128) { return 0; }
   return b > r + 40 ? (r < 100 ? 2 : 1) : 0;
@@ -267,13 +267,79 @@ async function classesPeca(u, finestra) {   // finestra(W, H): [x0, x1, y0, y1],
 function classesBloc(im, x, y) {
   const cx = llenc(BLOC), K = new Uint8Array(BLOC * BLOC); cx.imageSmoothingEnabled = false; cx.drawImage(im, -x, -y);
   const px = new Uint32Array(cx.getImageData(0, 0, BLOC, BLOC).data.buffer); let ant = 0, cl = 0; deixaLlenc(cx);
-  for (let q = 0; q < px.length; q++) { const v = px[q]; if (v !== ant) { ant = v; cl = classe(v & 255, (v >> 8) & 255, (v >> 16) & 255, v >>> 24); } K[q] = cl; }
+  for (let q = 0; q < px.length; q++) { const v = px[q]; if (v !== ant) { ant = v; const r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255, a = v >>> 24; cl = esNuvol(r, g, b, a) ? 3 : classe(r, g, b, a); } K[q] = cl; }
   return K;
 }
 // Amplada de la vora de la neu, en metres. El satèl·lit no la sap més fina que el seu píxel (20 m); una ratlla d'un píxel de pantalla semblava retallada
 // amb tisores. El contorn, que és el centre d'aquesta franja, no es mou
 const VORA_NEU = 10;
-async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
+// Només per a la vista real de prop de l'última passada. Classe 3 = groc de núvol,
+// mai la passada incompleta, un píxel transparent ni dades recuperades d'un altre dia.
+const esNuvol = (r, g, b, a) => a >= 128 && r >= 245 && g >= 198 && g <= 210 && b <= 27;
+const COSTAT = 48, AREA = 900;
+// Interpolació categòrica per unanimitat. Cal que TOT el contorn (8 veïns) sigui
+// neu contínua. Amb 20 m/píxel, fins a 36 ha i 960 m per eix. No encadenem
+// estimacions. K sempre és una còpia local, no es modifica la memòria cau.
+function interpola(K, w, h, x0, x1, y0, y1) {
+  const cua = new Int32Array(AREA + 1), veins = [-w-1, -w, -w+1, -1, 1, w-1, w, w+1];
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const o = y * w + x;
+      if (K[o] !== 3) { continue; }
+      let n = 1, be = true, a = x, b = x, c = y, d = y;
+      K[o] = 4; cua[0] = o;
+      for (let i = 0; i < n && be; i++) {
+        const q = cua[i], u = q % w, v = Math.floor(q / w);
+        a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v);
+        if (!u || !v || u === w - 1 || v === h - 1 || b - a >= COSTAT || d - c >= COSTAT) { be = false; break; }
+        for (const pas of veins) {
+          const k = q + pas;
+          if (K[k] === 3) {
+            K[k] = 4; cua[n++] = k;
+            if (n > AREA) { be = false; break; }
+          } else if (K[k] !== 2 && K[k] !== 4) { be = false; break; }
+        }
+      }
+      // 0 també impedeix que el tros restant d'un núvol rebutjat s'accepti tot sol.
+      for (let i = 0; i < n; i++) { K[cua[i]] = be ? 2 : 0; }
+    }
+  }
+}
+async function neuLocal(url, im, x0, x1, y0, y1, real) {
+  const K = im.K;
+  if (!K || !K.includes(3)) { return; }
+  if (real) {
+    // Un marge sencer evita costures entre blocs i entre tessel·les.
+    const a = Math.max(0, x0 - COSTAT), b = Math.min(im.W, x1 + COSTAT);
+    const c = Math.max(0, y0 - COSTAT), d = Math.min(im.H, y1 + COSTAT);
+    const M = (await classesPeca(url, () => [a, b, c, d])).K;
+    interpola(M, b - a, d - c, x0 - a, x1 - a, y0 - c, y1 - c);
+    for (let y = y0; y < y1; y++) {
+      const i = (y - c) * (b - a) + x0 - a;
+      K.set(M.subarray(i, i + x1 - x0), (y - y0) * (x1 - x0));
+    }
+  } else {
+    for (let i = 0; i < K.length; i++) { if (K[i] === 3) { K[i] = 0; } }
+  }
+}
+// La consulta d'un punt manté l'observació i indica a part si s'ha interpolat.
+async function estimada(capa, lat, lon) {
+  for (const p of capa.parts) {
+    const l = p.limits;
+    if (lat < l[0][0] || lat >= l[1][0] || lon < l[0][1] || lon >= l[1][1]) { continue; }
+    let x, y;
+    const im = await classesPeca(p.url, (W, H) => {
+      x = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * W);
+      y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * H);
+      return [x, x+1, y, y+1];
+    });
+    if (im.K[0] !== 3) { continue; }
+    await neuLocal(p.url, im, x, x+1, y, y+1, true);
+    if (im.K[0] === 2) { return true; }
+  }
+  return false;
+}
+async function campsHD(capa, lon0, lon1, my0, my1, T, mpx, real) {
   const cob = camp(T * T, true), fneu = camp(T * T);   // fneu només es llegeix on cob > 0
   let res = false, falta = false, algun = false, gruix = false, primera = true;   // gruix: hi ha prou neu en algun punt perquè calgui la llum fina i el gra
   // Les peces de les altres regions i les del Pirineu català comparteixen tessel·la: cadascuna només té dades al seu costat del límit, i
@@ -287,7 +353,7 @@ async function campsHD(capa, lon0, lon1, my0, my1, T, mpx) {
       x0 = Math.max(0, Math.floor(Math.min(sx, sx1)) - 2); x1 = Math.min(W, Math.ceil(Math.max(sx, sx1)) + 2); y0 = Math.max(0, Math.floor(sy) - 2); y1 = Math.min(H, Math.ceil(sy1) + 2);
       return [x0, x1, y0, y1];
     };
-    try { im = await classesPeca(p.url, finestra); } catch (e) { falta = true; continue; }
+    try { im = await classesPeca(p.url, finestra); await neuLocal(p.url, im, x0, x1, y0, y1, real); } catch (e) { falta = true; continue; }
     const W = im.W, H = im.H;
     // Cada peça té la seva mida de píxel: la vora (al 50 %) es talla abans d'ajuntar-les. VS i VF, com de dret és el tall de la neu i el de neu i clapes,
     // que és més ample: no és una vora del terreny
@@ -740,7 +806,7 @@ async function tesselaNeu(url, espera) {
     capa.parts.forEach((p) => { const l = p.limits; if (l[1][1] > lon0 && l[0][1] < lon1 && mercY(l[1][0]) > my1 && mercY(l[0][0]) < my0) { (z < 12 ? imatgeLluny(p.url) : pecaNeu(p.url)).catch(() => {}); } });
     if (mode === 'real' && z >= 9) { const k = Math.max(0, z - 13); demImatge(z - k, x >> k, y >> k).catch(() => {}); }
     let hd = null;
-    if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T, midaPx(z, y, T)); }
+    if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T, midaPx(z, y, T), mode === 'real' && capa.interpola); }
     let res = !!hd; if (hd) { faltaNeu = hd.falta; }
     if (!hd) {
       cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
@@ -1004,6 +1070,10 @@ async function relleuPerfil(I, punts) {
   };
 }
 async function perfil(punts, clau) {
+  if (clau === 'avui' && punts.length === 1 && punts[0].consultaVisual) {
+    const p = punts[0];
+    return [{ interpolada: await estimada(capes.avui, p.lat, p.lon) }];
+  }
   const FONTS = idxRel ? await Promise.all([idxRel, ...(idxRel.altres || [])].map((I) => relleuPerfil(I, punts))) : [];
   const capa = capes[clau] || capes.avui, out = [];
   for (const p of punts) {
@@ -1033,7 +1103,7 @@ self.onmessage = async (e) => {
     return;
   }
   if (d.tipus === 'oblida') { oblida(d.clau); return; }
-  if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
+  if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau, interpola: d.interpola }; return; }
   if (d.tipus === 'tessel·la') {
     try {
       const r = d.url.startsWith('dem:') ? await tesselaRelleu(d.url, d.cru) : d.url.startsWith('fina:') ? await tesselaFina(d.url) : await tesselaNeu(d.url, d.espera || 0);

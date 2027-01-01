@@ -21,7 +21,7 @@ window.fotoNeta = function (mapa, orto) {
       var obrer = null, espera = {}, n = 0, mes = dens ? 1 : 0;
       var demana = function (z, x, y, fet) {
         if (!obrer) {
-          obrer = new Worker('neu3d-tesseles.js?v=30');
+          obrer = new Worker('neu3d-tesseles.js?v=31');
           obrer.onmessage = function (e) { var f = espera[e.data.id]; delete espera[e.data.id]; if (f) { f(e.data.bm); } else if (e.data.bm) { e.data.bm.close(); } };
           obrer.onerror = function () { var tot = espera; espera = {}; Object.keys(tot).forEach(function (k) { tot[k](); }); };
           obrer.postMessage({ tipus: 'config', base: document.baseURI, memoria: true });   // memoria: al Safari hi sortirien peces d'un altre lloc (imatgeDe)
