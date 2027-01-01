@@ -1884,7 +1884,7 @@ quanScripts(function () {
     var eVis = document.getElementById('e-vis'), visZ = visibilitat(zona, z);
     var parcial = visZ != null && visZ < 90;
     document.getElementById('e-data-et').textContent = window.imatgeReserva === actual.data ? 'Càlcul de reserva' :
-      parcial ? msgNeu().imatge : nEst ? ETIQUETA_TOT : 'Última imatge clara';
+      parcial ? (nEst ? tr(ETIQUETA_TOT) + ' · ' : '') + msgNeu().imatge : nEst ? ETIQUETA_TOT : 'Última imatge clara';
     document.getElementById('tl-ara').textContent = notaTot() ? '(última imatge sencera)' :
       sencer().visible != null && sencer().visible < 90 ? '(' + msgNeu().imatge.toLowerCase() + ')' : '(última imatge clara)';
     eEst.hidden = !nEst; eEst.textContent = nEst ? nEst.frase : ''; eEst.parentNode.classList.toggle('amb-est', !!nEst);
