@@ -57,10 +57,13 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
   const names = L.layerGroup();
   const inventory = sites.map(([name,,ha,,lat,lng,residual],i)=>({name,ha,lat,lng,residual,i})).filter(s=>s.ha!=null);
   const bounds = L.latLngBounds(sites.map(s=>s.slice(4,6)));
+  let overviewZoom;
   function reset(){
     select.value = '';
     compare.disabled = true;
+    overviewZoom = Infinity;
     map.fitBounds(bounds,{paddingTopLeft:[56,40],paddingBottomRight:[40,45],animate:false});
+    overviewZoom = map.getZoom();
   }
   select.onchange = ()=>{
     if(select.value==='') return reset();
@@ -125,7 +128,8 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
       } else {
         marker.bindTooltip(s.name+' · '+fmt(s.ha)+' ha · Moraine').on('click',()=>jump(s.i));
       }
-      if(map.getZoom()>=13 || xy.x<0 || xy.y<0 || xy.x>size.x || xy.y>size.y) continue;
+      // Un grup no representa una sola glacera. Etiquetem només punts individuals en apropar-nos.
+      if(multi || map.getZoom() <= overviewZoom || xy.x<0 || xy.y<0 || xy.x>size.x || xy.y>size.y) continue;
       const w=Math.ceil(s.name.length*7.9+21);
       for(const [x,y] of [[-w/2,-51],[-w/2,23],[23,-13],[-w-23,-13]]){
         const l=xy.x+x, top=xy.y+y, r=l+w, bottom=top+26;
