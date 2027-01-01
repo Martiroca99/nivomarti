@@ -398,7 +398,9 @@ FontImatge.loadTile = function (p) {
   const font = (this.tiles || [])[0];
   if (!String(font).startsWith('neu:')) { return carregaImatge.call(this, p); }
   if (!buida) {   // Les primeres peces poden arribar abans del primer tros de terreny.
-    return carregaImatge.call(this, p).then((r) => { if (!p.aborted && p.texture && this.tiles[0] === font) { p.n3Neu = font; } return r; });
+    const carrega = carregaImatge.call(this, p);
+    const marca = (r) => { if (!p.aborted && p.texture && this.tiles[0] === font) { p.n3Neu = font; } return r; };
+    return typeof carrega?.then === 'function' ? carrega.then(marca) : marca(carrega);
   }
   const c = p.tileID.canonical, opcions = { useMipmap: true, premultiply: this._premultiplyAlpha }, refent = p.state === 'reloading' && p.texture && p.n3Neu === font;
   const fet = carregaPeca(p, (control) => tesselaNeuAra({ url: this.tiles[0].replace('{z}/{x}/{y}', c.z + '/' + c.x + '/' + c.y) }, control), ({ data }) => {
