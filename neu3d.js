@@ -251,6 +251,7 @@ function llunyDe(url) {   // del centre del mapa, en amplades del món
   const m = /(\d+)\/(\d+)\/(\d+)$/.exec(url), n = 2 ** m[1], c = mapa ? ml.MercatorCoordinate.fromLngLat(mapa.getCenter()) : { x: 0.5, y: 0.37 };
   return Math.hypot((Number(m[2]) + 0.5) / n - c.x, (Number(m[3]) + 0.5) / n - c.y);
 }
+let gestNeu = false;
 function seguent(T) {
   while (T.marxa < alaVegada && T.cua.length) {
     // Tant el gra com les fotos fines poden seguir en marxa en canviar de vall.
@@ -258,7 +259,7 @@ function seguent(T) {
     let j = -1, millor = Infinity;
     for (let i = 0; i < T.cua.length && millor; i++) {
       const p = T.cua[i];
-      if ((p.lluny != null && T.segonPla >= 6) || (p.gra && T.detalls >= 4)) { continue; }
+      if ((p.lluny != null && T.segonPla >= 6) || (p.gra && (gestNeu || T.detalls >= 4))) { continue; }
       const torn = tornDe(p);
       if (torn < millor) { j = i; millor = torn; }
     }
@@ -394,10 +395,15 @@ async function carregaPeca(p, demana, posa) {
 const FontImatge = ml.RasterTileSource.prototype, carregaImatge = FontImatge.loadTile, treuImatge = FontImatge.unloadTile;
 FontImatge.loadTile = function (p) {
   const buida = this.map.terrain && this.map.terrain._emptyDemTexture;   // la classe de textures de MapLibre no s'exporta: surt d'aquesta, que sempre hi és
-  if (!buida || !String((this.tiles || [])[0]).startsWith('neu:')) { return carregaImatge.call(this, p); }
-  const c = p.tileID.canonical, opcions = { useMipmap: true, premultiply: this._premultiplyAlpha }, refent = p.state === 'reloading' && p.texture;
+  const font = (this.tiles || [])[0];
+  if (!String(font).startsWith('neu:')) { return carregaImatge.call(this, p); }
+  if (!buida) {   // Les primeres peces poden arribar abans del primer tros de terreny.
+    return carregaImatge.call(this, p).then((r) => { if (!p.aborted && p.texture && this.tiles[0] === font) { p.n3Neu = font; } return r; });
+  }
+  const c = p.tileID.canonical, opcions = { useMipmap: true, premultiply: this._premultiplyAlpha }, refent = p.state === 'reloading' && p.texture && p.n3Neu === font;
   const fet = carregaPeca(p, (control) => tesselaNeuAra({ url: this.tiles[0].replace('{z}/{x}/{y}', c.z + '/' + c.x + '/' + c.y) }, control), ({ data }) => {
     const pintor = this.map.painter, gl = pintor.context.gl;
+    p.n3Neu = font;
     p.texture = p.texture || pintor.getTileTexture(data.width);
     if (p.texture) { p.texture.update(data, opcions); } else { p.texture = new buida.constructor(pintor.context, data, gl.RGBA, opcions); p.texture.bind(gl.LINEAR, gl.CLAMP_TO_EDGE, gl.LINEAR_MIPMAP_NEAREST); }
     data.close();
@@ -844,6 +850,10 @@ function creaMapa(inici) {
     mapa.on('render', aPunt); mapa.once('idle', () => { mapa.off('render', aPunt); recuperant(false); revisaLlum(); demanaDetall(); });
   });
   mapa.on('error', (e) => { if (e.tile) { refesErrades(); } });
+  // Durant el gest, deixem els treballadors lliures per al relleu i la neu que falta.
+  // El gra pendent es reprèn quan s'atura la càmera. Les peces ja visibles no canvien.
+  mapa.on('movestart', () => { gestNeu = true; });
+  mapa.on('moveend', () => { gestNeu = false; treballadors.forEach(seguent); });
   mapa.on('idle', neuSencera); mapa.on('idle', posaGra); mapa.on('moveend', () => { gra.cops.clear(); demanaGra(); }); mapa.on('idle', pintaDetall);
   mapa.on('moveend', revisaPosant); mapa.on('moveend', revisaNom); mapa.on('moveend', revisaRotul);
   vigilaFluidesa(); ajustaGestos();
@@ -1179,8 +1189,27 @@ function midaNova(t, base) {
 const consta = () => ({ l: new Map(), restes: new Map(), vells: null });
 const FONTS_FOTO = new Set(['orto-lluny', 'orto-prop', 'orto', 'orto-hd', ...IDS_FOTO]);
 const peces = (rt, f, k) => (rt._coordsAscending[f] && rt._coordsAscending[f][k]) || [];
-const refentse = (f, q) => { const p = gestors()[f].getTile(q); return !!p && p.state === 'reloading'; };
+const refentse = (f, q) => {
+  const g = gestors()[f], p = g.getTile(q);
+  return !!p && (p.state === 'reloading' || (f === 'neu' && !!p.n3Neu && p.n3Neu !== g._source.tiles[0]));
+};
 const fontsDe = (rt, i) => new Set(((rt._stacks && rt._stacks[i]) || []).map((id) => mapa.style._layers[id].source).filter(Boolean));
+const fontNeuActiva = () => !comparant && !E.film && E.capa === 'cap' && gestors().neu?._source.tiles?.[0];
+// Un canvi de relleu, fotografia o resolució pot fer esborrar la textura abans
+// que arribi la neu. Conservem només l'àrea ja coberta de la mateixa font.
+// L'arribada de peces torna a avaluar el guany sense cap bucle d'espera.
+function perdNeu(rt, t, o, c) {
+  const e = o?.n3Fet?.neu;
+  if (!e?.font || e.font !== fontNeuActiva() || (!e.l.size && !e.restes.size)) { return false; }
+  const ara = peces(rt, 'neu', t.tileID.key).map(q => q.canonical);
+  if (cobert(ara, c, 0)) { return false; }
+  for (const l of [e.l, e.restes]) {
+    for (const p of l.values()) {
+      if (emparentats(p, c) && !cobert(ara, p.z > c.z ? p : c, 0)) { return true; }
+    }
+  }
+  return false;
+}
 function anota(rt, t, o, i, zona) {   // zona: el quadrat acabat de pintar, o tot el tros
   const c = t.tileID.canonical, k = t.tileID.key, tot = !zona, z = zona || c, sota = pintura.salta ? pintura.salta.fonts : null; if (tot) { o.n3Fet = {}; }
   fontsDe(rt, i).forEach((f) => {
@@ -1196,6 +1225,13 @@ function anota(rt, t, o, i, zona) {   // zona: el quadrat acabat de pintar, o to
         l.delete(q); if (e.vells) { e.vells.delete(q); }
       })); }
     ara.forEach((q) => { if (!tot && !conte(z, q.canonical)) { return; } e.l.set(q.key, q.canonical); if (refentse(f, q)) { (e.vells = e.vells || new Set()).add(q.key); } else if (e.vells) { e.vells.delete(q.key); } });
+    if (f === 'neu') {
+      // Un sol quadrant actualitzat no valida encara els altres tres.
+      const font = fontNeuActiva();
+      const conjunt = tot || e.font === font ? ara : peces(rt, f, k);
+      const mateixa = q => { const p = gestors().neu.getTile(q); return p && (!p.n3Neu || p.n3Neu === font); };
+      e.font = !e.vells?.size && conjunt.every(mateixa) ? font : null;
+    }
   });
   o.n3Prestat = false; o.n3Sap = new Map();
 }
@@ -1266,6 +1302,10 @@ function hereta(t, c) {
 function ajunta(fets, c, quatre) {   // el que hi havia pintat al tros gros que toca aquest, o als quatre petits; una peça més grossa que ells, si és a tots
   const r = {}; new Set(fets.flatMap(Object.keys)).forEach((f) => {
     const e = r[f] = consta();
+    if (f === 'neu') {
+      const font = fontNeuActiva();
+      if (fets.every(x => !x[f] || x[f].font === font)) { e.font = font; }
+    }
     fets.forEach((x) => { if (x[f]) { [x[f].l, x[f].restes].forEach((l) => l.forEach((p, k) => {
       if (!emparentats(p, c)) { return; } (l === x[f].l && (!quatre || p.z > c.z || fets.every((y) => y[f] && y[f].l.has(k))) ? e.l : e.restes).set(k, p);
       if (x[f].vells && x[f].vells.has(k)) { (e.vells = e.vells || new Set()).add(k); }
@@ -1352,7 +1392,7 @@ function aprimaTerreny() {
     }
     for (const f in pila.revisions) { if (f in e._revisions && e._revisions[f] !== pila.revisions[f]) { return 'revision'; } }
     if (e._layerIds !== pila.layerIds && !pelZoom(e, pila.layerIds, zoom)) { return 'visibleLayers'; }
-    const g = guany(this, t, o, pila.sources); if (g && !o.n3Prestat && senseFoto([o])) { return 'sourceTiles'; } if (g) { encua(t.tileID.key, g); }
+    const g = guany(this, t, o, pila.sources); if (g && !o.n3Prestat && senseFoto([o]) && !perdNeu(this, t, o, t.tileID.canonical)) { return 'sourceTiles'; } if (g) { encua(t.tileID.key, g); }
     return e._zoom !== zoom && pila.layerIds.includes('ruta') ? 'zoom' : 'none';   // la línia de la ruta és l'única capa plana que depèn del zoom
   };
   // En moure's, mentre no hi hagi res de nou, no cal tornar a mirar quines peces cauen a cada tros. Els trossos, del més proper al més llunyà: el que queda darrere
@@ -1438,6 +1478,39 @@ function zoomPeca(z, dist, alt, centre, fov) {
 // I en dibuixar, demana tres cops per font quines peces es veuen, i les torna a triar i a ordenar: ara, un cop, i dos si és de rètols; i les de les fotos, la neu
 // i el relleu, només quan n'arriba alguna o se'n tornen a buscar (n3Ids)
 const SOVINT = new Set(['orto', 'topo', 'foto-fina', 'orto-hd', 'neu', 'neu2', 'ter']), ajornades = [], pintant = { ara: false, triades: new Map() };
+// En perspectiva, un sol quadrat pot tenir fills a diferents nivells de zoom.
+// MapLibre es queda amb els del primer nivell, fins i tot si deixen forats.
+// Només per a la neu, mantenim també els que omplen aquests forats fins que
+// arriba la peça que els substitueix. No es copia cap textura ni es demana res.
+function manteNeu(g) {
+  const tria = g._retainLoadedChildren;
+  if (!tria || g.n3NeuFixa) { return; }
+  g.n3NeuFixa = true;
+  g._retainLoadedChildren = function (triades, pendents) {
+    const falten = tria.call(this, triades, pendents);
+    if (!falten.size || comparant || E.film || E.capa !== 'cap') { return falten; }
+    const url = this._source.tiles[0], forats = new Set(), ocupat = new Set();
+    let minim = 16;
+    for (const id of falten) { const c = id.canonical; minim = Math.min(minim, c.z); forats.add(xifraTros(c.z, c.x, c.y)); }
+    const opcions = [];
+    for (const p of this._inViewTiles.getAllTiles()) {
+      if (!p.texture || p.n3Neu !== url || p.state !== 'loaded') { continue; }
+      const c = p.tileID.canonical;
+      if (triades[p.tileID.key]) { ocupat.add(xifraTros(c.z, c.x, c.y)); }
+      else if (c.z > minim) { opcions.push(p.tileID); }
+    }
+    opcions.sort((a, b) => a.canonical.z - b.canonical.z);
+    for (const id of opcions) {
+      const c = id.canonical;
+      for (let z = c.z - 1; z >= minim; z--) {
+        const k = xifraTros(z, c.x >> (c.z - z), c.y >> (c.z - z));
+        if (ocupat.has(k)) { break; }
+        if (forats.has(k)) { triades[id.key] = id; ocupat.add(xifraTros(c.z, c.x, c.y)); break; }
+      }
+    }
+    return falten;
+  };
+}
 function espaiaFonts() {
   const P = mapa.painter, pinta = P && P.render;
   if (pinta && !P.n3Pinta) { P.n3Pinta = true; P.render = function (...a) { pintant.ara = true; pintant.triades.clear(); pintura.nous = 0; ritme.fonts = 0; try { return pinta.apply(this, a); } finally { pintant.ara = false; } }; menysPintura(P); }
@@ -1470,6 +1543,7 @@ function espaiaFonts() {
         const k = id + (retols && noms ? '*' : ''); let l = pintant.triades.get(k); if (!l) { pintant.triades.set(k, l = tria.call(this, retols && noms)); } return l;
       };
     }
+    if (id === 'neu') { manteNeu(g); }
     if (id === 'dem') { unCop(g); return; }
     if (g.n3Espaiada) { return; }
     const refa = g.update, prop = SOVINT.has(id), cada = prop ? 110 : 240; let ultim = 0; g.n3Espaiada = true;
@@ -1527,6 +1601,7 @@ function buidaRepinta() {
     const px = costatPx(t.tileID.canonical) * (resolucio.actual || DPR), cal = mou ? (px > 560 ? 1024 : 512) : grans.includes(t) && !mancat(t.tileID.canonical) ? detall.mida : Math.max(1024, midaTros(t)), petit = t.n3Refes || comparant || midaTros(t) < cal || [...t.rttObjects].some((o) => !o || o.n3Prestat);   // n'hi pot faltar un, si s'acaba de tancar la comparació
     const zones = petit ? [] : t.rttObjects.map((o, i) => zonaDe(rt, t, i, mou)), z = zones.reduce((a, b) => (b && (!a || b.v > a.v || (b.v === a.v && b.area > a.area)) ? b : a), null); if (!z && !petit) { return; }
     const sencer = petit || z.area >= 1, guanyNou = z ? z.v : v;
+    if (t.rttObjects.some((o, i) => (sencer || zones[i]) && perdNeu(rt, t, o, sencer ? t.tileID.canonical : zones[i].c))) { t.n3Vol = 0; return; }
     if (espera(t, guanyNou, sencer ? t.tileID.canonical : z.c, ara)) { queden = true; urgent ||= guanyNou > 1; encua(k, v); return; }
     l.push({ k, t, zones, sencer, cal, v: guanyNou, px: px * (sencer ? 1 : Math.sqrt(z.area)) });
   });
@@ -1612,6 +1687,7 @@ function pintaDetall() {
   const volen = trossosHD(), tots = Object.values(mapa.terrain.tileManager._tiles);
   const sobra = tots.find((t) => midaTros(t) > 1024 && !volen.includes(t)), falta = volen.find((t) => midaTros(t) && midaTros(t) < detall.mida);
   if (!sobra && !falta) { return; }
+  const tros = sobra || falta; if (tros.rttObjects.some(o => perdNeu(rt, tros, o, tros.tileID.canonical))) { return; }
   if (sobra) { sobra.releaseRTT(mapa.painter); } else { rt.rttSize = detall.mida; falta.releaseRTT(mapa.painter); mapa.once('render', () => { rt.rttSize = 1024; }); }
   mapa.triggerRepaint();
 }

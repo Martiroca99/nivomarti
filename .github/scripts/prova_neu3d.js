@@ -550,6 +550,77 @@ assert(s.includes("mostraCapa('llum', !dades && LLUM.op > 0)") && s.includes("mo
       const pinta = () => { x.pintura.nous = 0; rt.renderLayer({}, mapa.style, R); }, mira = () => Object.values(tm._tiles).map((t) => t.rttObjects.map((o) => rt._stackDifference(t, o, { revisions: {}, layerIds: 'a', sources: capes }, 1))[0]), vista = Array.from({ length: quants }, (_, i) => tros(13, 4096 + i, 4096));
       x.posaNivell(1); entra(vista); return { ...m, R, vista, posa, entra, surt, pinta, mira };
     };
+    // La neu real a la vista normal. El dia forma part de l'URL de la font, però no pas de la clau de cada peça.
+    const ambNeu = () => {
+      const E = { fons: 'orto', capa: 'cap', mode: 'real', clau: 'avui' }, urlNeu = (dia) => 'neu://' + dia + '/real0@180.8,24.6/{z}/{x}/{y}';
+      const m = escena(1, { E, urlNeu }), { g, mapa, e, pinta, mira, x } = m;
+      const font = (dia) => { E.clau = dia; g.neu._source.tiles = [urlNeu(dia)]; };
+      const avisa = (q) => mapa._handleTerrainDataEvent({ dataType: 'source', sourceId: 'neu', sourceDataType: 'content', tile: q && { tileID: q } }, 'dem');
+      const pas = (ms) => { e.ara += ms; mira(); x.buidaRepinta(); pinta(); };
+      font('avui'); return { ...m, font, avisa, pas };
+    };
+    // Mirant el terreny de biaix, un fill i dotze nets cobreixen el pare. La tria nativa només es quedava amb un quart.
+    { const { x, g, peca, font } = ambNeu(), gestor = g.neu;
+      const i = lib.indexOf('_retainLoadedChildren(t,n){'), j = lib.indexOf('getLoadedTile(e){return this._inViewTiles.getLoadedTile', i);
+      assert(i > 0 && j > i && lib.includes('this.maxOverzooming=3'), 'MapLibre ha canviat la tria de fills: revisa manteNeu');
+      const Gestor = vm.runInNewContext('const e = { maxOverzooming: 3 }; class Gestor {' + lib.slice(i, j) + '} Gestor');
+      Object.setPrototypeOf(gestor, Gestor.prototype);
+      const id = (z, x, y) => ({ ...peca(z, x, y), overscaledZ: z, isOverscaled: () => false,
+        isChildOf: ({ canonical: q }) => z > q.z && (x >> (z - q.z)) === q.x && (y >> (z - q.z)) === q.y });
+      const fills = ({ canonical: q }) => [0, 1, 2, 3].map((n) => id(q.z + 1, q.x * 2 + (n & 1), q.y * 2 + (n >> 1)));
+      const pare = id(12, 2059, 1511), [primer, ...altres] = fills(pare), necessaris = [primer, ...altres.flatMap(fills)];
+      const peces = [...necessaris, ...fills(primer), id(14, 0, 0)].map((tileID) => ({ tileID, state: 'loaded', hasData: () => true, texture: {}, n3Neu: gestor._source.tiles[0] }));
+      gestor._inViewTiles.getAllTiles = () => peces;
+      const tria = () => { const l = {}; gestor._retainLoadedChildren(l, new Set([pare])); return Object.keys(l).sort(); };
+      assert.deepStrictEqual(tria(), [primer.key]); x.espaiaFonts();
+      assert.deepStrictEqual(tria(), necessaris.map((q) => q.key).sort(), 'conserva només els fills i nets que tapen forats');
+      font('2026-12-27'); peces[0].n3Neu = gestor._source.tiles[0];
+      assert.deepStrictEqual(tria(), [primer.key], 'no recuperis els nets del dia anterior');
+    }
+    // Arriba una foto, s'acaba el gra o s'afina el terreny abans que la neu torni a estar disponible.
+    // Passats els dos terminis (48 i 1.000 ms), no es pot buidar ni el tros sencer ni el quadrat de la foto.
+    for (const motiu of ['foto', 'gra', 'mida']) {
+      const { e, x, g, rt, vista: [t], pinta, pas, avisa, peca, posa } = ambNeu(), k = t.tileID.key;
+      if (motiu !== 'gra') { e.mou = false; x.posaNivell(0); }
+      pinta(); const abans = t.rttObjects[0]; e.gl.length = 0;
+      g.neu._inViewTiles.getAllTiles = () => [{ tileID: t.tileID, state: 'loading' }]; rt._coordsAscending.neu[k] = [];
+      if (motiu === 'foto') { rt._coordsAscending.orto[k].push(peca(14, 8193, 8193)); }
+      if (motiu === 'gra') { avisa(t.tileID); }
+      if (motiu === 'mida') { abans.size = 512; x.repinta.cua.set(k, 1); }
+      for (const ms of [0, 50, 1001, 2500]) {
+        if (ms === 1001 && e.mou) { e.mou = false; x.posaNivell(0); }
+        pas(ms); assert.strictEqual(t.rttObjects[0], abans, motiu + ': ha desaparegut la neu del tros');
+        assert(!e.gl.some((c) => c[0] === 'scissor'), motiu + ': ha desaparegut la neu d’un quadrat');
+      }
+      g.neu._inViewTiles.getAllTiles = () => []; posa(t, { neu: 1 }); rt._coordsAscending.neu[k].forEach(avisa);
+      for (let i = 0; i < 8; i++) { pas(250); }
+      assert(rt._coordsAscending.neu[k].every((q) => t.rttObjects[0].n3Fet.neu.l.has(q.key)), motiu + ': la neu fina ha d’acabar entrant');
+      assert.strictEqual(x.repinta.cua.size, 0, motiu + ': es continua repintant');
+    }
+    // Canvi de dia. Si el primer quadrat ja és nou quan marxen els altres tres, tampoc s'hi pot fixar neu antiga.
+    for (const noves of [0, 1, 4]) {
+      const { e, x, g, rt, vista: [t], pinta, pas, avisa, posa, font, peca } = ambNeu();
+      e.mou = false; x.posaNivell(0); posa(t, { neu: 1 }); pinta();
+      const peces = rt._coordsAscending.neu[t.tileID.key], bones = peces.slice(0, noves).map((q) => q.key), anterior = g.neu._source.tiles[0];
+      font('2026-12-27'); avisa();
+      if (noves) {
+        peces.forEach((q) => { g.neu.estats[q.key] = 'reloading'; }); pas(100);
+        for (const q of peces.slice(0, noves)) { delete g.neu.estats[q.key]; avisa(q); pas(100); }
+      } else {
+        // Una peça acabada de carregar del dia anterior encara apareix un fotograma com a disponible.
+        g.neu.getTile = () => ({ state: 'loaded', n3Neu: anterior }); pas(100);
+      }
+      peces.splice(noves); for (let i = 0; i < 8; i++) { pas(500); }
+      const neu = t.rttObjects[0].n3Fet.neu;
+      assert.deepStrictEqual([...neu.l.keys(), ...neu.restes.keys()].sort(), bones.sort(), 'en canviar de dia no ha de quedar cap quadrat de neu antiga');
+      assert(!neu.vells?.size && !x.repinta.cua.size, 'el canvi de dia ha d’acabar sense noves arribades');
+      if (noves === 4) {
+        // Quan les quatre peces noves arriben d'una en una també han de quedar protegides.
+        peces.length = 0; rt._coordsAscending.orto[t.tileID.key].push(peca(14, 8193, 8193));
+        pas(100); pas(1500);
+        assert.deepStrictEqual([...t.rttObjects[0].n3Fet.neu.l.keys()].sort(), bones, 'una foto nova ha esborrat neu del dia acabat de carregar');
+      }
+    }
     // El que es va pintant a quadrats ha d'acabar sempre, i ha de ser tan bo com pintar-ho tot de nou. Amb peces que arriben, se'n van, es refan i canvien de dia a
     // l'atzar, es compara cel·la a cel·la quina foto i quina neu s'hi veu. (31-12-2026: tornant a la vista general, un tros es repintava sense parar)
     { let llavor = 7; const atzar = (n) => { llavor = (llavor * 1103515245 + 12345) & 0x7fffffff; return (llavor >> 8) % n; }, Q = { z: 13, x: 4096, y: 4096 }, G = 32, FOTOS = ['orto-lluny', 'orto-prop', 'orto', 'orto-hd'];
