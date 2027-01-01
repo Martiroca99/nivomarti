@@ -2,7 +2,7 @@
 // són fraccions de la foto sencera des de la cantonada superior esquerra.
 window.zoomGlaceres = function (desa) {
   const $ = id => document.getElementById(id);
-  const scene = $('scene'), edges = $('edges'), split = $('slide'), plus = $('zoom');
+  const scene = $('scene'), edges = scene.querySelectorAll('#edges,#edges-right'), split = $('slide'), plus = $('zoom');
   const lang = document.documentElement.lang.slice(0, 2);
   const [more, less, fit, home, help, title, keys] = ({
     ca: ['Apropa', 'Allunya', 'Enquadra la glacera', 'Torna a la vista inicial',
@@ -67,7 +67,8 @@ window.zoomGlaceres = function (desa) {
       place(img,whole);
       if(detail) place(detail.img,detail.box);
     }
-    edges.setAttribute('viewBox',[(u-.5/z)*W,(v-.5/z)*H,W/z,H/z].join(' '));
+    const box=[(u-.5/z)*W,(v-.5/z)*H,W/z,H/z].join(' ');
+    for (const layer of edges) layer.setAttribute('viewBox',box);
     scene.classList.toggle('gel-aprop',z>1);
     const label='×'+z.toLocaleString(lang,{maximumFractionDigits:2});
     if (value.textContent!==label) value.textContent=label;
@@ -209,6 +210,10 @@ window.zoomGlaceres = function (desa) {
         return n && Number.isFinite(+n)?+n:fallback;
       };
       view=bounded(read('z',1),read('u',.5),read('v',.5));
+      this.fit(site,rings);
+      draw();
+    },
+    fit(site,rings) {
       // El centre del sector no sempre coincideix amb el del gel actual.
       const [, , , ,lat,lon]=site;
       let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
@@ -216,9 +221,11 @@ window.zoomGlaceres = function (desa) {
         const u=.5+(x-lon)/.05,v=.5-(y-lat)/.025;
         l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v);
       }
-      target=l<=r ? bounded(.8/Math.max(r-l,b-t),(l+r)/2,(t+b)/2) : whole;
+      // Deixem lloc a les dates de les fotos a la part superior del mòbil.
+      const marge=Math.min(.33,Math.max(.10,61/Math.max(1,scene.clientHeight)));
+      const z=clamp(Math.min(.82/(r-l),(.92-marge)/(b-t)),MIN,MAX);
+      target=l<=r ? bounded(z,(l+r)/2,(t+b)/2-(marge-.08)/(2*z)) : whole;
       frame.disabled=l>r;
-      draw();
     },
     source(panel,img,lat,lon) {
       const src={img,lat,lon};

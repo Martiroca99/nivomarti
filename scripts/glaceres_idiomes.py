@@ -64,14 +64,27 @@ _TEXTOS = {
         'Drag the slider to compare the surveys',
     ),
     'Perímetres de gel': ('Perímetros del hielo', 'Ice outlines'),
+    'Contorn de cada vol': ('Contorno de cada vuelo', 'Outline per survey'),
+    'Tria manual': ('Selección manual', 'Manual selection'),
+    'Les línies discontínues són referències d’altres dates. No indiquen el límit del gel en el moment del vol.': (
+        'Las líneas discontinuas son referencias de otras fechas. No indican el límite del hielo en el momento del vuelo.',
+        'Dashed lines show outlines from other dates. They do not mark the ice boundary at the time of the survey.',
+    ),
+    '≈ Contorn aproximat, digitalitzat a partir de cartografia publicada.': ('≈ Contorno aproximado, digitalizado a partir de cartografía publicada.', '≈ Approximate outline digitised from published maps.'),
+    'Els traços continus provenen del mateix vol. Hem digitalitzat els límits històrics de l’ERHIN (MITECO) per a': ('Los trazos continuos proceden del mismo vuelo. Hemos digitalizado los límites históricos del ERHIN (MITECO) para', 'Solid lines correspond to the same aerial survey. We digitised the historical ERHIN (MITECO) outlines for'),
+    'la Maladeta (1956)': ('la Maladeta (1956)', 'Maladeta (1956)'),
+    'i l’Aneto (1957)': ('y el Aneto (1957)', 'and Aneto (1957)'),
+    'El traçat del 2006 de tots dos sectors es basa en les figures I.7 i I.8 de': ('El trazado de 2006 de ambos sectores se basa en las figuras I.7 y I.8 de', 'The 2006 outlines for both sectors are based on figures I.7 and I.8 in'),
+    'A Ossoue, els contorns del 1948 i del 1983 provenen de les figures 6 i 7 de': ('En Ossoue, los contornos de 1948 y 1983 proceden de las figuras 6 y 7 de', 'We digitised the 1948 and 1983 outlines of Ossoue from figures 6 and 7 in'),
+    'Els contorns digitalitzats són orientatius. La precisió depèn del mapa original i de l’ajust a la foto. No els fem servir per calcular superfícies.': ('Los contornos digitalizados son orientativos. La precisión depende del mapa original y del ajuste a la foto. No los usamos para calcular superficies.', 'Digitised outlines are approximate. Accuracy depends on the original map and its alignment with the photo. We do not use them to calculate areas.'),
     'CSV del sector': ('CSV del sector', 'Sector CSV'),
     'Com s’han de llegir les imatges i els perímetres?': (
         '¿Cómo se interpretan las imágenes y los perímetros?',
         'How do I read the images and outlines?',
     ),
-    'El nord és a dalt. Els anys sobre les imatges corresponen als vols. Els contorns són independents del vol triat. La neu estacional, les ombres i els desajustos del relleu poden amagar el límit del gel. A les vores frontereres hi pot haver zones sense fotografia.': (
-        'El norte está arriba. Los años sobre las imágenes corresponden a los vuelos. Los contornos son independientes del vuelo elegido. La nieve estacional, las sombras y los desajustes del relieve pueden ocultar el límite del hielo. En las zonas fronterizas puede haber áreas sin fotografía.',
-        'North is at the top. The years above the images refer to the aerial surveys. The outlines are independent of the selected survey. Seasonal snow, shadows and terrain misalignment may obscure the ice edge. Image coverage may be incomplete near national borders.',
+    'El nord és a dalt. Els anys sobre les imatges corresponen als vols. Cada vol es compara amb el contorn disponible més proper en el temps. Per al vol recent de l’IGN es fa servir el més nou. En mode manual pots superposar els mateixos contorns a les dues fotos. La neu estacional, les ombres i els desajustos del relleu poden amagar el límit del gel. A les vores frontereres hi pot haver zones sense fotografia.': (
+        'El norte está arriba. Los años sobre las imágenes corresponden a los vuelos. Cada vuelo se compara con el contorno disponible más cercano en el tiempo. Para el vuelo reciente del IGN se usa el más nuevo. En modo manual puedes superponer los mismos contornos en las dos fotos. La nieve estacional, las sombras y los desajustes del relieve pueden ocultar el límite del hielo. En las zonas fronterizas puede haber áreas sin fotografía.',
+        'North is at the top. The years above the images refer to the aerial surveys. Each aerial image is paired with the closest available outline in time. The recent IGN image uses the latest outline. In manual mode you can overlay the same outlines on both photos. Seasonal snow, shadows and terrain misalignment may obscure the ice edge. Image coverage may be incomplete near national borders.',
     ),
     'El groc correspon al 9 de setembre de 2000 (GLIMS), el turquesa a l’1 d’octubre de 2011 (RGI) i el rosa a finals de l’estiu de 2023 (CryoPyr). El zoom pot retallar el perímetre. Les àrees són les que publica cada inventari. Els criteris de delimitació i agrupació difereixen entre fonts.': (
         'El amarillo corresponde al 9 de septiembre de 2000 (GLIMS), el turquesa al 1 de octubre de 2011 (RGI) y el rosa a finales del verano de 2023 (CryoPyr). El zoom puede recortar el perímetro. Las áreas son las publicadas por cada inventario. Los criterios de delimitación y agrupación difieren entre fuentes.',
