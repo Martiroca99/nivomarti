@@ -153,5 +153,5 @@
     extra.append(mass);
     stats.after(extra);
   }
-  window.fitxesGel={sector,aparell};
+  window.fitxesGel={sector,aparell,gruixPerNom:nom=>gruix.get(nom)};
 })();
