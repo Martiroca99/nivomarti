@@ -63,11 +63,19 @@ ok(etiquetes > 500, 'només %d etiquetes a dades/panorama' % etiquetes)
 
 # 3: veredicte de les rutes, a les pàgines publicades
 rutes, tapades = 0, 0
-nuvols = {k: r['parts']['nuvol'] for k, r in json.loads(llegeix('dades/llocs.json'))['rutes'].items()}
+# llocs.py (amb_est) només escriu a «est» els camps que han canviat.
+# La fitxa mostra la passada del lloc, que pot ser més nova que la general.
+llocs = json.loads(llegeix('dades/llocs.json'))
+est = (llocs.get('est') or {}).get('rutes', {})
+vista = {k: {**r, **est.get(k, {})} for k, r in llocs['rutes'].items()}
+nuvols = {k: r['parts']['nuvol'] for k, r in vista.items()}
 for l, d in (('ca', ''), ('es', 'es/'), ('en', 'en/')):
     for p in sorted((ARREL / d / 'rutes').glob('*.html')):
         s = p.read_text(encoding='utf-8')
         L = json.JSONDecoder().raw_decode(s, s.index('window.LLOC = ') + len('window.LLOC = '))[0]
+        ruta = vista[p.stem]
+        ok(L['data'] == (ruta.get('data') or llocs['data']) and L['pct'] == ruta['pct'],
+           '%srutes/%s: la data o la neu de la fitxa no coincideixen amb la imatge de la ruta' % (d, p.name))
         if L['pct'] is None:
             continue
         rutes += 1
@@ -86,7 +94,7 @@ ok(rutes >= 60, 'només %d rutes llegides' % rutes)
 # 4 i 5
 frases()
 tapats = 0
-cims = json.loads(llegeix('dades/llocs.json'))['cims']
+cims = llocs['cims']
 for d in ('cims', 'refugis', 'estacions', 'rutes'):
     for pre in ('', 'es/', 'en/'):
         for p in (ARREL / pre / d).glob('*.html'):
