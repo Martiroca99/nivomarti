@@ -1,0 +1,477 @@
+/* Només es carrega a glaceres.html. Les dades geomètriques són les del comparador. */
+window.gelExplora = function(ctx){
+  'use strict';
+  const {sites,cryo,glaciers,groups,rgi,second,fmt} = ctx;
+  const lang = document.documentElement.lang.slice(0,2);
+  const t = (ca,es,en) => lang==='en'?en:lang==='es'?es:ca;
+  const shell=document.getElementById('explora-gel');
+  const el=(parent,tag,cls,label)=>{
+    const node=document.createElement(tag);
+    if(cls) node.className=cls;
+    if(label!=null) node.textContent=label;
+    parent.append(node);
+    return node;
+  };
+  function button(parent,label,fn,cls='gx-btn'){
+    const b=el(parent,'button',cls,label);
+    b.type='button';
+    b.onclick=fn;
+    return b;
+  }
+  function select(parent,label,options,fn){
+    const sel=el(parent,'select','gx-select');
+    sel.setAttribute('aria-label',label);
+    options.forEach(([v,name])=>sel.add(new Option(name,v)));
+    sel.onchange=()=>fn(sel.value);
+    return sel;
+  }
+  function link(parent,text,url){
+    const a=el(parent,'a','',text);
+    a.href=url.startsWith('#')?location.pathname+location.search+url:url;
+    return a;
+  }
+  function name(i){
+    return i===3?t('Maladeta oriental','Maladeta oriental','Eastern Maladeta'):sites[i][0];
+  }
+  // CryoPyr no delimita la Maladeta occidental el 2023. Només comparem el cos oriental.
+  const sectors=sites.map(([label,co,ha,aspect],i)=>{
+    const old=(db,ids)=>{
+      const rows=ids.map(k=>db[k]).filter(row=>i!==3 || row[0]==='Maladeta E');
+      return {ha:rows.reduce((n,f)=>n+f[1]*100,0),polys:rows.map(f=>f[2])};
+    };
+    const f=cryo[i];
+    return {i,aspect,thickness:f?window.fitxesGel?.gruixPerNom?.(f[0]):null,
+      2000:old(glaciers,groups[i]),2011:old(rgi,second[i]),
+      2023:f?{ha:f[1],polys:f[4],min:f[2],max:f[3]}:null};
+  });
+  const periods=[[2000,2023],[2011,2023],[2000,2011]];
+  const options=periods.map(([a,b],k)=>[k,a+' – '+b]);
+  const source={2000:'GLIMS',2011:'RGI 6.0',2023:'CryoPyr'};
+  const periodNote=t(
+    'Els límits provenen d’inventaris diferents. Les discrepàncies locals poden reflectir diferències de cartografia. A la Maladeta només es compara el cos oriental.',
+    'Los límites proceden de inventarios distintos. Las discrepancias locales pueden reflejar diferencias cartográficas. En la Maladeta solo se compara el cuerpo oriental.',
+    'Outlines come from different inventories. Local differences may reflect mapping methods. Only Eastern Maladeta is compared.');
+  const fields=[
+    ['canvi',t('Canvis','Cambios','Change'),'M3 9 12 4 21 9 12 14Z M3 13 12 18 21 13 M3 17 12 22 21 17'],
+    ['relleu','3D','M2 19 9 5 14 14 17 9 23 19Z M6 11 9 13 11 10','gelRelleu'],
+    ['imatges',t('Animació','Animación','Animation'),'M4 5 Q4 3 6 3H18Q20 3 20 5V19Q20 21 18 21H6Q4 21 4 19Z M10 8 16 12 10 16Z','gelImatges'],
+    ['ranquing',t('Rànquing','Ranking','Ranking'),'M4 20V12H8V20Z M10 20V4H14V20Z M16 20V8H20V20Z'],
+    ['memoria',t('Història','Historia','History'),'M3 5V10H8 M3 10 A9 9 0 1 1 4 17 M12 7V12L16 14','gelMemoria'],
+    ['clima',t('Neu i clima','Nieve y clima','Snow & climate'),'M6 4V20 M2 8L10 16 M2 16L10 8 M17 4a2 2 0 0 1 2 2v8a4 4 0 1 1-4 0V6a2 2 0 0 1 2-2Z M17 10v7']
+  ];
+  const head=el(shell,'div','gx-head');
+  el(head,'h2','',t('Glaceres al detall','Glaciares al detalle','Glaciers in detail'));
+  const sitePicker=select(head,t('Sector de la glacera','Sector del glaciar','Glacier sector'),sites.map((s,i)=>[i,s[0]]),v=>ctx.select(+v));
+  let index=ctx.index,active,token=0;
+  const nav=el(shell,'div','gx-tabs');
+  nav.setAttribute('role','group');
+  nav.setAttribute('aria-label',t('Eines de glaceres','Herramientas de glaciares','Glacier tools'));
+  const sections=new Map();
+  for(const [key,title,path,module] of fields){
+    const b=button(nav,title,()=>open(key,true),'gx-tab');
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.setAttribute('viewBox','0 0 24 24');
+    icon.setAttribute('aria-hidden','true');
+    const p=document.createElementNS(icon.namespaceURI,'path');
+    p.setAttribute('d',path); icon.append(p); b.prepend(icon);
+    const root=el(shell,'div','gx-panel');
+    root.id='gel-eina-'+key;root.hidden=true;
+    b.setAttribute('aria-controls',root.id);
+    sections.set(key,{b,root,module,key});
+  }
+  function loadModule(section){
+    if(section.pending)return section.pending;
+    const asset='gel-'+section.key;
+    const js=el(document.head,'script');
+    const css=el(document.head,'link');
+    css.rel='stylesheet';
+    section.pending=Promise.all([js,css].map(n=>new Promise((resolve,reject)=>{
+      n.onload=resolve;n.onerror=reject;
+    }))).catch(err=>{js.remove();css.remove();section.pending=null;throw err});
+    css.href=asset+'.css?v=1';
+    js.src=asset+'.js?v=1';
+    return section.pending;
+  }
+  function locationFor(key){
+    return '#explora-gel/'+key+'/'+index;
+  }
+  function updateLink(){
+    history.replaceState(null,'',location.pathname+location.search+locationFor(active.key));
+    document.querySelectorAll('.idiomes a').forEach(a=>a.hash=location.hash);
+  }
+  async function open(key,manual=false){
+    const sec=sections.get(key);
+    if(!sec)return;
+    const current=++token;
+    if(active!==sec)active?.update?.pause?.();
+    active=sec;
+    for(const entry of sections.values()){
+      entry.root.hidden=sec!==entry;
+      entry.b.setAttribute('aria-pressed',String(sec===entry));
+    }
+    sitePicker.value=index;
+    sitePicker.hidden=!['canvi','relleu'].includes(key);
+    if(manual)updateLink();
+    try {
+      if(!sec.initialized){
+        if(sec.module){
+          sec.root.textContent=t('Carregant…','Cargando…','Loading…');
+          await loadModule(sec);
+          if(current!==token)return;
+        }
+        sec.root.replaceChildren();
+        const init=sec.module?window[sec.module]:{canvi:change,ranquing:ranking,clima:climate}[key];
+        const east=(db,sets)=>sets.map((ids,i)=>i===3?ids.filter(k=>db[k][0]==='Maladeta E'):ids);
+        const first=east(glaciers,groups);
+        sec.update=init({...ctx,root:sec.root,index,t,first,groups:first,second:east(rgi,second),select:v=>ctx.select(v)})||(()=>{});
+        sec.initialized=true;
+        sec.index=index;
+      }else if(sec.index!==index){
+        sec.index=index;
+        sec.update(index);
+      }
+      sec.update?.resume?.();
+    }catch(error){
+      console.warn('Glaceres',key,error);
+      sec.root.replaceChildren();
+      button(sec.root,t('Torna-ho a provar','Volver a intentar','Try again'),()=>open(key,true));
+    }
+  }
+  window.gelCanviSector=i=>{
+    index=+i;
+    sitePicker.value=index;
+    if(active?.initialized&&active.index!==index){
+      active.index=index;
+      active.update(index);
+    }
+    if(active && location.hash.startsWith('#explora-gel/')) updateLink();
+  };
+  function fromHash(){
+    const [anchor,key,value]=location.hash.split('/');
+    if(anchor!=='#explora-gel')return false;
+    if(value && /^\d+$/.test(value) && sites[+value]) ctx.select(+value);
+    open(sections.has(key)?key:'canvi',true);
+    shell.scrollIntoView({block:'start'});
+    return true;
+  }
+  const jumpMenu=document.querySelector('.seccions a[href$="#compare"]');
+  if(jumpMenu){
+    const tools=link(jumpMenu.parentNode,t('Glaceres al detall','Glaciares al detalle','Explore glaciers'),'#explora-gel');
+    jumpMenu.after(tools);
+  }
+  const shortcuts=document.querySelector('#intro .g-fila');
+  if(shortcuts){
+    const jump=link(shortcuts,t('Mapa de canvis i 3D','Mapa de cambios y 3D','Change map & 3D'),'#explora-gel');
+    jump.onclick=e=>{e.preventDefault();open('canvi',true);shell.scrollIntoView({block:'start'})};
+    shortcuts.prepend(jump);
+  }
+  shell.hidden=false;
+  window.addEventListener('hashchange',fromHash);
+  if(!fromHash()){
+    if('IntersectionObserver' in window){
+      const io=new IntersectionObserver(entries=>{
+        if(!entries.some(e=>e.isIntersecting))return;
+        io.disconnect();
+        if(!active)open('canvi');
+      },{rootMargin:'500px'});
+      io.observe(shell);
+    }else open('canvi');
+  }
+
+  function change({root,index:start}){
+    let idx=start, layer, pair=0, measuring=false, marks=[], rings, currentBounds;
+    const top=el(root,'div','gx-subhead');
+    const heading=el(top,'h3');
+    const period=select(top,t('Període del mapa','Periodo del mapa','Map period'),options,v=>{pair=+v;render()});
+    const wrap=el(root,'div','gx-layout');
+    const box=el(wrap,'div','gel-atles gx-box');
+    const canvas=el(box,'div','gx-map');
+    canvas.id='gx-map';
+    canvas.setAttribute('role','region');
+    const {map}=window.fonsGel({box,root:canvas,add:el,button,t});
+    const actions=box.querySelector('.ga-bases');
+    button(actions,t('Centra','Centrar','Recenter'),()=>center());
+    const measure=button(actions,t('Mesura','Medir','Measure'),()=>startMeasure(!measuring));
+    const guide=el(box,'div','gx-guide');
+    const msg=el(guide,'span');
+    msg.id='gx-instruction';
+    msg.setAttribute('role','status');
+    const clear=button(guide,t('Esborra','Borrar','Clear'),()=>startMeasure(true));
+    canvas.after(guide);
+    const side=el(wrap,'div','gx-meta');
+    const totals=el(side,'div','gx-area');
+    const legend=el(side,'div','gx-legend');
+    const actionsMore=el(side,'div','gx-extras');
+    const next=key=>{open(key,true);shell.scrollIntoView({block:'start'})};
+    button(actionsMore,t('Veure en 3D','Ver en 3D','View in 3D'),()=>next('relleu'));
+    button(actionsMore,t('Animació i story','Animación e historia','Play & share'),()=>next('imatges'));
+    const notice=el(root,'p','gx-note');
+    notice.id='gx-how';
+    const methods=el(root,'details','gx-method');
+    el(methods,'summary','',t('Com es calcula el canvi?','¿Cómo se calcula el cambio?','How is change calculated?'));
+    el(methods,'p','',periodNote);
+    el(methods,'p','',t('La diferència neta es calcula a partir de les superfícies publicades. El mapa superposa els polígons. La zona que només apareix al darrer inventari pot deure’s a la delimitació o a la neu estacional.',
+      'La diferencia neta se calcula a partir de las superficies publicadas. El mapa superpone los polígonos. La zona que solo aparece en el último inventario puede deberse a la delimitación o a la nieve estacional.',
+      'Net change uses published areas. The map overlays polygons. Areas unique to the later survey may reflect mapping differences or seasonal snow.'));
+    const credit=el(methods,'div','gx-links');
+    link(credit,'GLIMS · NSIDC','https://doi.org/10.7265/N5V98602');
+    link(credit,'RGI 6.0','https://doi.org/10.7265/N5-RGI-60');
+    link(credit,'CryoPyr · Izagirre et al. (2024)','https://doi.org/10.5281/zenodo.24463239');
+    link(credit,'CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
+    const drawing=L.layerGroup().addTo(map);
+    function center(){
+      if(currentBounds)map.fitBounds(currentBounds,{padding:[35,37],maxZoom:17,animate:false});
+    }
+    function instruction(){
+      const [a,b]=periods[pair];
+      clear.hidden=marks.length===0;
+      if(marks.length<2){
+        const year=marks.length?b:a;
+        msg.textContent=t('Toca el límit del ','Toca el límite de ','Tap the outline for ')+year+(marks.length?t(' (blau).',' (azul).',' (blue).'):t(' (groc).',' (amarillo).',' (yellow).'));
+        return;
+      }
+      const distance=map.distance(...marks);
+      const n=fmt(Math.round(distance));
+      msg.textContent=t('Distància entre límits','Distancia entre límites','Outline separation')+' · '+n+' m';
+      msg.textContent+=' ('+fmt(Math.round(distance/(b-a)*10)/10)+t(' m/any equivalents',' m/año equivalentes',' equivalent m/year')+')';
+    }
+    function startMeasure(on){
+      marks=[];drawing.clearLayers();measuring=on;
+      canvas.classList.toggle('gx-pick',on);
+      measure.setAttribute('aria-pressed',String(on));
+      canvas.setAttribute('aria-describedby',on?'gx-instruction':'gx-how');
+      guide.hidden=!on;
+      instruction();
+    }
+    function pick(ll){
+      if(!measuring)return;
+      if(marks.length===2) startMeasure(true);
+      const zoom=map.getZoom();
+      const p=map.project(ll,zoom);
+      let nearest,dist=Infinity;
+      for(const ring of rings[marks.length]){
+        let a=map.project(ring[ring.length-1],zoom);
+        for(const v of ring){
+          const b=map.project(v,zoom);
+          const q=L.LineUtil.closestPointOnSegment(p,a,b);
+          const delta=p.distanceTo(q);
+          if(delta<dist){dist=delta;nearest=q}
+          a=b;
+        }
+      }
+      if(!nearest||dist>32){instruction();msg.textContent+=' '+t('Apropa’t al traç.','Acércate al trazo.','Move closer to the line.');return}
+      const snapped=map.unproject(nearest,zoom);
+      marks.push(snapped);
+      L.circleMarker(snapped,{interactive:false,radius:6,color:'#031c38',weight:2,fillOpacity:1,fillColor:marks.length===1?'#ffcd44':'#7beeff'}).addTo(drawing);
+      if(marks.length===2){
+        for(const [color,weight] of [['#052039',5],['#fff',2]])L.polyline(marks,{interactive:false,color,weight}).addTo(drawing);
+      }
+      instruction();
+    }
+    map.on('click',e=>pick(e.latlng));
+    canvas.addEventListener('keydown',e=>{
+      if(!measuring)return;
+      if(e.key==='Escape')startMeasure(false);
+      if(e.key==='Enter'&&e.target===canvas){e.preventDefault();pick(map.getCenter())}
+    });
+    function render(){
+      const site=sectors[idx];
+      if(!site[2023])pair=2;
+      for(const opt of period.options)opt.disabled=!site[periods[+opt.value][1]];
+      period.value=pair;
+      const [a,b]=periods[pair], A=site[a], B=site[b];
+      startMeasure(false);
+      heading.textContent=idx===3?name(idx):t('On ha canviat el gel?','¿Dónde ha cambiado el hielo?','Where has the ice changed?');
+      canvas.setAttribute('aria-label',name(idx)+' · '+a+' – '+b);
+      const delta=B.ha-A.ha, pct=100*delta/A.ha;
+      const sign=x=>(x<0?'−':x>0?'+':'')+fmt(Math.abs(x));
+      totals.replaceChildren();
+      el(totals,'div','gx-lite',t('Canvi net de superfície','Cambio neto de superficie','Net area change'));
+      el(totals,'strong','',sign(Math.round(pct*10)/10)+' %');
+      el(totals,'div','gx-ha',sign(delta)+' ha');
+      const rows=el(totals,'div','gx-summary');
+      for(const [y,f] of [[a,A],[b,B]]){
+        const row=el(rows,'div');
+        el(row,'span','',source[y]+' · '+y);
+        el(row,'b','',fmt(f.ha)+' ha');
+      }
+      legend.replaceChildren();
+      for(const [label,color] of [
+        [t('Als dos inventaris','En ambos inventarios','Both surveys'),'#3bbaf9'],
+        [t('Només el ','Solo en ','Only in ')+a,'#ed5a54'],
+        [t('Només el ','Solo en ','Only in ')+b,'#b592f1']]){
+        const row=el(legend,'div');
+        el(row,'i').style.background=color;
+        el(row,'span','',label);
+      }
+      notice.textContent=(site[2023]?'':t('Sense contorn del 2023. ','Sin límite de 2023. ','No 2023 outline. '))+t(
+        'Per mesurar, marca un punt de cada límit. La distància és horitzontal i aproximada. Només representa el retrocés si compares el mateix front en la direcció del flux.',
+        'Para medir, marca un punto de cada límite. La distancia es horizontal y aproximada. Solo indica retroceso si se compara el mismo frente en la dirección del flujo.',
+        'Mark one point per outline. The horizontal distance is approximate. It indicates retreat only for the same front along the flow direction.');
+      const asLL=f=>f.polys.flat().map(r=>r.map(([x,y])=>L.latLng(y,x)));
+      rings=[asLL(A),asLL(B)];
+      currentBounds=L.latLngBounds(rings.flat(2)).pad(.02);
+      const proj=p=>L.CRS.EPSG3857.project(p);
+      const origin=proj(currentBounds.getNorthWest()),end=proj(currentBounds.getSouthEast());
+      const w=end.x-origin.x,h=origin.y-end.y;
+      const paths=rings.map(list=>list.map(r=>'M'+r.map(ll=>{
+        const p=proj(ll);
+        return (p.x-origin.x).toFixed(2)+','+(origin.y-p.y).toFixed(2);
+      }).join('L')+'Z').join(''));
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox',[0,0,w,h].join(' '));
+      svg.setAttribute('preserveAspectRatio','none');
+      // Fins i tot les illes de roca queden excloses gràcies a la regla parell-senar.
+      svg.innerHTML='<defs><path id="gx-a" fill-rule="evenodd" clip-rule="evenodd" d="'+paths[0]+'"/><path id="gx-b" fill-rule="evenodd" clip-rule="evenodd" d="'+paths[1]+'"/><clipPath id="gx-common"><use href="#gx-a" clip-rule="evenodd"/></clipPath></defs>'+
+        '<g opacity=".74"><use href="#gx-a" fill="#ed5a54"/><use href="#gx-b" fill="#b592f1"/><use href="#gx-b" clip-path="url(#gx-common)" fill="#3bbaf9"/></g>'+
+        ['a','b'].map((k,i)=>'<path d="'+paths[i]+'" fill="none" stroke="#061d37" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="'+paths[i]+'" fill="none" stroke="'+(i?'#80efff':'#ffce46')+'" stroke-width="2" vector-effect="non-scaling-stroke"/>').join('');
+      if(document.querySelector('base')){
+        const local=location.href.split('#')[0];
+        for(const ref of svg.querySelectorAll('use'))ref.setAttribute('href',local+ref.getAttribute('href'));
+        svg.querySelector('[clip-path]').setAttribute('clip-path','url('+local+'#gx-common)');
+      }
+      if(layer)layer.remove();
+      layer=L.svgOverlay(svg,currentBounds,{interactive:false,attribution:b===2023?'GLIMS / RGI · <a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr</a>':'GLIMS / RGI'}).addTo(map);
+      center();
+    }
+    function update(i){
+      if(i!==idx){pair=0;idx=i}
+      render();
+    }
+    update.resume=()=>{ map.invalidateSize({pan:false});center(); };
+    update(start);
+    return update;
+  }
+  function ranking({root}){
+    const controls=el(root,'div','gx-controls');
+    const metric=select(controls,t('Ordena per','Ordenar por','Sort by'),[
+      ['area',t('Superfície final','Superficie final','End area')],
+      ['ha',t('Pèrdua en hectàrees','Pérdida en hectáreas','Area loss')],
+      ['pct',t('Pèrdua percentual','Pérdida porcentual','Relative loss')],
+      ['thick',t('Pèrdua de gruix','Pérdida de espesor','Thinning')],
+      ['min',t('Cota mínima','Cota mínima','Lowest elevation')],
+      ['max',t('Cota màxima','Cota máxima','Highest elevation')]
+    ],render);
+    const period=select(controls,t('Període del rànquing','Periodo del ranking','Ranking period'),options,render);
+    const displayAspect=v=>lang==='en'?v.replace(/O/g,'W'):v;
+    const aspect=select(controls,t('Orientació','Orientación','Aspect'),[
+      ['',t('Orientació','Orientación','All aspects')],
+      ...[...new Set(sectors.map(s=>s.aspect))].sort().map(v=>[v,displayAspect(v)])],render);
+    const info=el(root,'p','gx-note');
+    const list=el(root,'ol','gx-rank');
+    const note=el(root,'p','gx-note');
+    const credits=el(root,'div','gx-links');
+    link(credits,'GLIMS · RGI 6.0','#compare');
+    link(credits,'CryoPyr 2023','https://doi.org/10.5281/zenodo.24463239');
+    link(credits,'Izagirre et al. (2024)','https://doi.org/10.1007/s10113-024-02333-1');
+    function render(){
+      const key=metric.value;
+      const isGeo=['min','max','thick'].includes(key);
+      period.hidden=isGeo;
+      const [a,b]=isGeo?[2020,2023]:periods[+period.value];
+      const unit=key==='pct'?'%':isGeo?'m':'ha';
+      const total=[];
+      for(const row of sectors){
+        if(!row[b] || (aspect.value&&row.aspect!==aspect.value)) continue;
+        const x=row[a]?.ha,y=row[b].ha;
+        const v=key==='area'?y:key==='ha'?x-y:key==='pct'?(x-y)*100/x:key==='thick'?(row.thickness==null?null:-row.thickness):row[b][key];
+        if(Number.isFinite(v))total.push({i:row.i,aspect:row.aspect,v});
+      }
+      total.sort((l,r)=>key==='min'?l.v-r.v:r.v-l.v);
+      const max=Math.max(1,...total.map(s=>s.v));
+      const years=key==='thick'?'2020 – 2023':key==='ha'||key==='pct'?source[a]+' '+a+' → '+source[b]+' '+b:source[b]+' '+b;
+      info.textContent=years+' · '+total.length+t(' sectors amb dades. Toca un nom per veure el mapa.',' sectores con datos. Toca un nombre para ver el mapa.',' sectors with data. Select a name to open the map.');
+      list.replaceChildren();
+      total.forEach(({i,v,aspect},pos)=>{
+        const item=el(list,'li');
+        const b=button(item,'',()=>{
+          ctx.select(i);
+          open('canvi',true);
+          const sel=sections.get('canvi').root.querySelector('select');
+          if(sel&&!isGeo){sel.value=period.value;sel.onchange()}
+          shell.scrollIntoView({block:'start'});
+        },'gx-line');
+        el(b,'span','gx-pos',String(pos+1));
+        const body=el(b,'span','gx-name',name(i));
+        el(body,'small','',displayAspect(aspect));
+        el(b,'b','',fmt(key==='pct'?Math.round(v*10)/10:v)+' '+unit);
+        const track=el(b,'span','gx-track');
+        el(track,'span').style.width=Math.max(0,100*v/max)+'%';
+      });
+      note.textContent=key==='thick'?t('Pèrdua mitjana de gruix acumulada en tres anys. S’hi inclouen les 12 glaceres amb mesures del període.',
+        'Pérdida media de espesor acumulada en tres años. Se incluyen los 12 glaciares con medidas del periodo.',
+        'Mean thinning over three years. Only the 12 glaciers with measurements for this period are included.'):periodNote;
+    }
+    render();
+  }
+
+  function climate({root}){
+    const intro=el(root,'div','gx-subhead');
+    el(intro,'h3','',t('Tres estius de fusió','Tres veranos de fusión','Three melt seasons'));
+    const controls=el(root,'div','gx-seasons');
+    const board=el(root,'div','gx-climate');
+    const glacier=el(board,'div','gx-glacier');
+    const snow=el(board,'div','gx-snow');
+    const sourceRow=el(root,'div','gx-links');
+    link(sourceRow,'Izagirre et al. (2024) · Fig. 5','https://doi.org/10.1007/s10113-024-02333-1');
+    link(sourceRow,'MODIS · VIIRS · ERA5-Land',t('clima.html','es/clima.html','en/clima.html'));
+    const zone=el(root,'div','gx-zone');
+    const result=el(root,'div','gx-meteo');
+    const help=el(root,'p','gx-note',t('Els dies de neu són la mitjana per punt d’octubre a juliol. La temperatura d’hivern és la mitjana de desembre a febrer per sobre dels 1.000 m. La data de fusió indica quan la reserva d’aigua de la neu baixa per primer cop del 10 % del màxim. Són dades regionals del Pirineu català. No mesuren la neu damunt de cada glacera.',
+      'Los días de nieve son el promedio por punto de octubre a julio. La temperatura de invierno es la media de diciembre a febrero por encima de 1.000 m. La fecha de fusión indica cuándo la reserva de agua de la nieve baja por primera vez del 10 % del máximo. Son datos regionales del Pirineo catalán. No miden la nieve sobre cada glaciar.',
+      'Snow days are averaged per location from October to July. Winter temperature is the December to February mean above 1,000 m. The melt date is the first day snow water storage drops below 10% of its peak. Regional figures for the Catalan Pyrenees do not measure snow on individual glaciers.'));
+    const series=[
+      [-.91,t('Estiu dins la mitjana','Verano en la media','An average summer'),
+        t('A l’abril ja hi havia poca aigua emmagatzemada a la neu. La temperatura i la precipitació d’estiu van quedar a prop de la mitjana.',
+          'En abril ya había poca agua almacenada en la nieve. La temperatura y la precipitación de verano se mantuvieron cerca de la media.',
+          'Snow water storage was already low in April. Summer temperature and precipitation were close to average.')],
+      [-3.42,t('Quatre mesos seguits de calor','Cuatro meses seguidos de calor','Four consecutive warm months'),
+        t('Les reserves d’aigua de la neu eren normals a l’abril. Al maig i al juliol, la temperatura va superar la mitjana en més de 3 °C.',
+          'El agua acumulada en la nieve era normal en abril. En mayo y julio, la temperatura superó la media en más de 3 °C.',
+          'Snow water storage was near normal in April. May and July were both more than 3 °C warmer than average.')],
+      [-3.07,t('Poca neu a la primavera','Poca nieve en primavera','Little spring snow'),
+        t('La poca neu de l’abril va deixar el gel exposat abans. La calor va continuar al setembre, amb una anomalia de +2,64 °C.',
+          'La escasa nieve de abril dejó el hielo expuesto antes. El calor continuó en septiembre, con una anomalía de +2,64 °C.',
+          'Low snow cover in April exposed ice earlier. Warm conditions persisted into September, 2.64 °C above average.')]
+    ];
+    let current=2,summary,region;
+    const buttons=series.map((_,i)=>button(controls,(2020+i)+'–'+(21+i),()=>{current=i;draw()}));
+    function describe(){
+      if(!summary)return;
+      const series=summary.indicadors[2020+current]?.[region.value];
+      result.replaceChildren();
+      if(!series?.complet){result.textContent=t('Sense sèrie completa.','Sin serie completa.','No complete series.');return}
+      const melt=series.fi_neu_swe?new Date(series.fi_neu_swe+'T12:00:00Z').toLocaleDateString(lang,{day:'numeric',month:'short',timeZone:'UTC'}):'—';
+      const metrics=[
+        [t('Dies de neu','Días de nieve','Snow days'),series.dies_neu,''],
+        [t('Temperatura d’hivern','Temperatura de invierno','Winter temperature'),series.t_hivern,' °C'],
+        [t('Màxim nevat','Máximo nevado','Peak snow cover'),series.sup_max_km2,' km²'],
+        [t('90 % de l’aigua fosa','90 % del agua fundida','90% melt threshold'),melt,'']
+      ];
+      for(const [label,value,unit] of metrics){
+        const div=el(result,'div');
+        el(div,'span','',label);
+        el(div,'b','',value==null?'—':typeof value==='number'?fmt(value)+unit:value);
+      }
+    }
+    function draw(){
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+      const [num,title,detail]=series[current];
+      snow.replaceChildren();glacier.replaceChildren();
+      el(glacier,'span','',t('Canvi mitjà de gruix','Cambio medio de espesor','Mean thickness change'));
+      el(glacier,'strong','','−'+fmt(-num)+' m');
+      el(glacier,'small','',current===2?t('13 masses de gel · mitjana ponderada per superfície','13 masas de hielo · media ponderada por superficie','13 ice bodies · area-weighted mean'):t('3 glaceres · Aneto, Mont Perdut i Infiernos','3 glaciares · Aneto, Monte Perdido e Infiernos','3 glaciers · Aneto, Monte Perdido and Infiernos'));
+      el(snow,'h4','',title);
+      el(snow,'p','',detail);
+      el(snow,'small','',t('Pirineu · Referència climàtica 1991–2020. La mostra canvia el 2022–23.','Pirineo · Referencia climática 1991–2020. La muestra cambia en 2022–23.','Pyrenees · Climate reference 1991–2020. The sample changes in 2022–23.'));
+      describe();
+    }
+    draw();
+    el(zone,'h4','',t('La mateixa temporada al Pirineu català','La misma temporada en el Pirineo catalán','The same season in the Catalan Pyrenees'));
+    fetch('dades/clima/resum.json').then(r=>r.ok?r.json():Promise.reject()).then(json=>{
+      summary=json;
+      region=select(zone,t('Zona de neu','Zona de nieve','Snow region'),summary.zones.map((name,i)=>[name,i?name:t('Tot el Pirineu català','Todo el Pirineo catalán','Catalan Pyrenees')]),describe);
+      describe();
+    }).catch(()=>{help.hidden=true;result.textContent=t('Dades regionals no disponibles.','Datos regionales no disponibles.','Regional data unavailable.')});
+  }
+};
