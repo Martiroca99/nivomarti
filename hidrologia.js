@@ -565,7 +565,13 @@
       var nb = com && anteriorEst(com.d);
       if (nb) { var sb = document.createElement('span'); sb.textContent = nb; $('n-barres').appendChild(document.createTextNode(' · ')); $('n-barres').appendChild(sb); }
       if (com && ud && ud.d !== com.d) {
-        var sm = document.createElement('span'); sm.textContent = 'El volum de dalt és de la setmana ' + dEl('del', diaMes(ud.d)) + ': els núvols hi tapaven massa alguna zona per comparar-les totes.';
+        var sm = document.createElement('span'), llengua = document.documentElement.lang.slice(0, 2);
+        // Les dates varien cada setmana. La frase no depèn de l'arribada del diccionari.
+        sm.setAttribute('translate', 'no');
+        var diaVolum = new Date(ud.d + 'T00:00:00').toLocaleDateString(llengua === 'en' ? 'en-GB' : 'es-ES', {day:'numeric', month:'short'});
+        sm.textContent = llengua === 'en' ? 'The volume above is for the week of ' + diaVolum + '. Clouds obscured too much of some areas to compare all zones.' :
+          llengua === 'es' ? 'El volumen de arriba es de la semana del ' + diaVolum + '. Las nubes ocultaban demasiado terreno en algunas zonas para compararlas todas.' :
+          'El volum de dalt és de la setmana ' + dEl('del', diaMes(ud.d)) + '. Els núvols hi tapaven massa alguna zona per comparar-les totes.';
         sm.style.display = 'block';   // línia pròpia: la frase d'abans acaba en punt o no segons l'idioma («24 des.», «in the east»)
         $('n-barres').appendChild(document.createTextNode(' ')); $('n-barres').appendChild(sm);
       }

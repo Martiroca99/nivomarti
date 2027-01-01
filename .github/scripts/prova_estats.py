@@ -730,6 +730,12 @@ def sense_dades(br, B, ok):
     veu = "(s) => [...document.querySelectorAll(s)].some(e => e.offsetParent !== null)"
     for nom, falla in (('la sèrie', r'dades/(web/serie|serie\.json)'), ('la llibreria dels gràfics', r'chart\.umd')):
         pg = Pagina(br, B, 'index.html', FA3, falla=falla)
+        if nom == 'la llibreria dels gràfics':
+            # Fins que ens acostem al primer gràfic no es demana Chart.js.
+            pg.p.wait_for_function("() => /[0-9]/.test(document.querySelector('#e-data').textContent)")
+            ok(not pg.p.evaluate("() => !!document.querySelector('script[src*=\"chart.umd\"]')"),
+               'portada: el mapa i les xifres arriben abans de demanar Chart.js', '')
+            pg.p.locator('#g-sup').evaluate("e => e.scrollIntoView({block:'center', behavior:'instant'})")
         t, x = pg.text('#estat .estat-error', conte='evolució'), pg.text('#resum-ara', conte='km²')
         ok('evolució de la temporada' in t and 'Torna-ho a provar' in t and 'km²' in x and pg.text('#resposta-curta', espera=False) and pg.p.evaluate(veu, '#mapa-neu .leaflet-pane *')
            and not pg.p.evaluate(veu, '.barra-evol ~ .grafics, #mes-context, .barra-evol .accions'), 'portada sense %s: el mapa i les xifres hi són, i ho diu un sol avís' % nom, '%s · %s' % (t, x))
