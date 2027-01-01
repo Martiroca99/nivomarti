@@ -121,7 +121,9 @@ public class GinyNeu extends AppWidgetProvider {
         RemoteViews rv = new RemoteViews(c.getPackageName(), layout);
         rv.setTextViewText(R.id.g_nom, v.nom);
         rv.setTextViewText(R.id.g_valor, v.valor);
-        rv.setTextViewText(R.id.g_sub, v.sub);
+        // En una sola línia, la data va davant perquè no quedi tallada en pantalles estretes.
+        boolean dataDavant = layout == R.layout.giny_petit && !v.dataCurta.isEmpty();
+        rv.setTextViewText(R.id.g_sub, dataDavant ? v.dataCurta + " · " + v.sub : v.sub);
         rv.setTextColor(R.id.g_sub, v.colorSub);
         if (layout == R.layout.giny_baix) { rv.setTextViewText(R.id.g_linia, v.img); }
         if (layout == R.layout.giny_gran) {

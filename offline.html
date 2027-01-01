@@ -136,11 +136,11 @@
   // ---- Barra de pestanyes i full «Més» de l'app (els mateixos noms, icones i ordre que a comu.js) ----
   var B = {
     '': { nav: "Seccions de l'app", p: ['Avui', 'Mapa 3D', 'Muntanya', 'Dades', 'Més'], full: 'Totes les pàgines', tanca: 'Tanca', no: 'Sense desar', g: ['Dades i gràfics', 'Més', 'Mètode'],
-      n: ['Clima i tendències', 'Hidrologia nival', 'Laboratori', 'Crònica', 'Postals del dia', 'Premsa', 'Com funciona', 'Validació', 'Sobre el projecte'] },
+      n: ['Clima i tendències', 'Glaceres', 'Hidrologia nival', 'Laboratori', 'Crònica', 'Postals del dia', 'Premsa', 'Com funciona', 'Validació', 'Sobre el projecte'] },
     es: { nav: 'Secciones de la app', p: ['Hoy', 'Mapa 3D', 'Montaña', 'Datos', 'Más'], full: 'Todas las páginas', tanca: 'Cerrar', no: 'Sin guardar', g: ['Datos y gráficos', 'Más', 'Método'],
-      n: ['Clima y tendencias', 'Hidrología nival', 'Laboratorio', 'Crónica', 'Postales del día', 'Prensa', 'Cómo funciona', 'Validación', 'Sobre el proyecto'] },
+      n: ['Clima y tendencias', 'Glaciares', 'Hidrología nival', 'Laboratorio', 'Crónica', 'Postales del día', 'Prensa', 'Cómo funciona', 'Validación', 'Sobre el proyecto'] },
     en: { nav: 'App sections', p: ['Today', '3D map', 'Mountain', 'Data', 'More'], full: 'All pages', tanca: 'Close', no: 'Not saved', g: ['Data and charts', 'More', 'Method'],
-      n: ['Climate and trends', 'Snow hydrology', 'Data lab', 'Weekly report', 'Pictures of the day', 'Press', 'How it works', 'Validation', 'About'] }
+      n: ['Climate and trends', 'Glaciers', 'Snow hydrology', 'Data lab', 'Weekly report', 'Pictures of the day', 'Press', 'How it works', 'Validation', 'About'] }
   }[l];
   var IC = {
     avui: '<path d="M2.5 19.5 9 9.5l3.6 5.2 2.2-3 6.7 7.8z"/><path d="m7.3 12.1 1.7.9 1.6-1.2"/><circle cx="17.5" cy="5.5" r="2.2"/>',
@@ -161,17 +161,18 @@
   var svg = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; };
   var arrel = l ? '/' + l + '/' : '/', cami = location.pathname, fitxer = cami.split('/').pop() || 'index.html';
   var actual = /\/(cims|estacions|refugis|rutes)\/[^/]+$/.test(cami) ? 'munt'
-    : ({ 'index.html': 'avui', 'neu3d.html': 'mapa', 'muntanya.html': 'munt', 'sortida.html': 'munt', 'clima.html': 'dades', 'hidrologia.html': 'dades', 'laboratori.html': 'dades' }[fitxer] || 'mes');
+    : ({ 'index.html': 'avui', 'neu3d.html': 'mapa', 'muntanya.html': 'munt', 'sortida.html': 'munt', 'clima.html': 'dades', 'glaceres.html': 'dades', 'hidrologia.html': 'dades', 'laboratori.html': 'dades' }[fitxer] || 'mes');
   var barra = document.getElementById('barra'), mes = document.getElementById('mes');
   barra.setAttribute('aria-label', B.nav);
   barra.innerHTML = [['avui', ''], ['mapa', 'neu3d.html'], ['munt', 'muntanya.html'], ['dades', 'clima.html'], ['mes', null]].map(function (p, i) {
     var dins = '<span class="ba-ic">' + svg(p[0]) + '</span><span class="ba-t">' + B.p[i] + '</span>', cur = p[0] === actual ? ' aria-current="page"' : '';
     return p[1] === null ? '<button type="button" aria-haspopup="dialog"' + cur + '>' + dins + '</button>' : '<a href="' + arrel + p[1] + '"' + cur + '>' + dins + '</a>';
   }).join('');
-  var PAGS = [['clima', 'hidrologia', 'laboratori'], ['cronica', 'postals', 'premsa'], ['funciona', 'validacio', 'sobre']];
+  var iNom = 0;
+  var PAGS = [['clima', 'glaceres', 'hidrologia', 'laboratori'], ['cronica', 'postals', 'premsa'], ['funciona', 'validacio', 'sobre']];
   mes.innerHTML = '<div class="mes-cap"><h2 id="mes-t">' + B.full + '</h2><button type="button" class="mes-tanca" aria-label="' + B.tanca + '">×</button></div>' + PAGS.map(function (g, i) {
-    return '<h3>' + B.g[i] + '</h3><div class="graella">' + g.map(function (k, j) {
-      return '<a href="' + arrel + (k === 'funciona' ? 'com-funciona' : k) + '.html">' + svg(k) + '<span>' + B.n[i * 3 + j] + '</span></a>';
+    return '<h3>' + B.g[i] + '</h3><div class="graella">' + g.map(function (k) {
+      return '<a href="' + arrel + (k === 'funciona' ? 'com-funciona' : k) + '.html">' + svg(k === 'glaceres' ? 'mapa' : k) + '<span>' + B.n[iNom++] + '</span></a>';
     }).join('') + '</div>';
   }).join('');
   barra.querySelector('button').addEventListener('click', function () {

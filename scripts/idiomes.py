@@ -11,6 +11,7 @@ al navegador amb el mateix diccionari.
 """
 import functools, json, os, re, sys, hashlib, html as htmlmod
 
+import glaceres_idiomes
 import credits           # el text de cada font de dades sota els gràfics (i18n/credits.json)
 import xifra_portada   # la xifra del dia, escrita a la portada en cada idioma
 import unitats           # número i unitat, sempre a la mateixa línia
@@ -307,7 +308,8 @@ def genera(idioma, dic, falten):
         if pag == 'cronica.html':
             src = cronica_portada.neutre(src)   # ídem amb l'última crònica
         src = credits.buida(src)
-        nou = credits.posa(tradueix_html(src, tr), idioma)
+        nou = (glaceres_idiomes.tradueix(src, idioma) if pag == 'glaceres.html'
+               else credits.posa(tradueix_html(src, tr), idioma))
         nou = enllacos(nou, pag, idioma, pags)
         nou = re.sub(r'<html lang="ca"', '<html lang="%s"' % idioma, nou, count=1)
         nou = nou.replace('content="ca_ES"', 'content="%s"' % IDIOMES[idioma]['locale'])
@@ -516,6 +518,7 @@ def sitemap():
     urls = re.findall(r'<url>.*?</url>', src, re.S)
     nous, fets = [], set()
     urls += ['<url><loc>%s%s</loc><changefreq>daily</changefreq><priority>0.8</priority></url>' % (URL, reg) for reg in REGIONS]     # si ja hi són, no es repeteixen
+    urls.append('<url><loc>%sglaceres.html</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>' % URL)
     for u in urls:
         loc = re.search(r'<loc>(.*?)</loc>', u).group(1)
         if loc in fets or any(loc.startswith(URL + i + '/') for i in IDIOMES):

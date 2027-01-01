@@ -58,6 +58,11 @@
    "url": "https://openmaptiles.org/",
    "oficial": "©OpenMapTiles ©OpenStreetMap contributors. ODbL license"
   },
+  "cryopyr": {
+   "ca": "CryoPyr", "es": "CryoPyr", "en": "CryoPyr",
+   "url": "https://doi.org/10.5281/zenodo.24463239",
+   "oficial": "CryoPyr"
+  },
   "osm": {
    "ca": "© col·laboradors d'OpenStreetMap (ODbL)", "es": "© colaboradores de OpenStreetMap (ODbL)", "en": "© OpenStreetMap contributors (ODbL)",
    "url": "https://www.openstreetmap.org/copyright",

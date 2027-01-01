@@ -251,22 +251,65 @@
   // ---------- 4. Últim estat sencer sense connexió ----------
   // Quan hi ha connexió (i no s'ha demanat estalviar dades), un cop per imatge nova: el service worker ho baixa en
   // segon pla, després que la pàgina hagi acabat de carregar, i ho desa per a quan no hi hagi cobertura.
-  function desaEstat() {
-    var sw = navigator.serviceWorker;
-    if (!sw || !sw.controller || navigator.onLine === false) { return; }
-    var cx = navigator.connection;
-    if (cx && (cx.saveData || /(^|-)2g$/.test(cx.effectiveType || ''))) { return; }
-    var llengua = LANG === 'ca' ? '' : LANG + '/';
-    fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-      var clauE = 'app-estat:' + llengua, marca = (a.data || '') + '|' + (a.actualitzat || '');
-      var ara = Date.now(), ant = null;
-      try { ant = JSON.parse(localStorage.getItem(clauE)); } catch (e) {}
-      // Una imatge nova, o cada 12 h (la previsió i els JSON de cada dia)
-      if (ant && ant.m === marca && ara - ant.t < 12 * 3600e3) { return; }
-      try { localStorage.setItem(clauE, JSON.stringify({ m: marca, t: ara })); } catch (e) {}
-      sw.controller.postMessage({ tipus: 'desa-estat', llengua: llengua });
-    }).catch(function () {});
+  var desant = false, pendent = false, intents = 0, reintent, avisDesament;
+  var llenguaEstat = LANG === 'ca' ? '' : LANG + '/', clauEstat = 'app-estat:' + llenguaEstat;
+  function mostraIncomplet(si) {
+    if (!si) { if (avisDesament) { avisDesament.remove(); avisDesament = null; } return; }
+    var pare = document.querySelector('main.cos-pagina') || document.querySelector('main') || document.querySelector('footer');
+    if (!pare || avisDesament) { return; }
+    avisDesament = document.createElement('p');
+    avisDesament.className = 'fora-linia';
+    avisDesament.setAttribute('role', 'status');
+    avisDesament.setAttribute('translate', 'no');
+    avisDesament.textContent = {
+      ca: 'Descàrrega incompleta. Poden faltar dades sense cobertura. Ho tornarem a provar quan hi hagi connexió.',
+      es: 'Descarga incompleta. Pueden faltar datos sin cobertura. Volveremos a intentarlo cuando haya conexión.',
+      en: 'Download incomplete. Some data may be unavailable offline. We’ll retry when connected.'
+    }[LANG];
+    pare.insertBefore(avisDesament, pare.firstChild);
   }
+  function acabaEstat(marca) {
+    desant = false; pendent = !marca;
+    clearTimeout(reintent);
+    mostraIncomplet(pendent);
+    if (marca) {
+      intents = 0;
+      // Només la versió que ha confirmat el servei. Les marques antigues, escrites abans de baixar, no serveixen.
+      try { localStorage.setItem(clauEstat, JSON.stringify({ m: marca, t: Date.now(), confirmat: true })); } catch (e) {}
+    } else if (navigator.onLine !== false && intents < 2) {
+      reintent = setTimeout(desaEstat, ++intents === 1 ? 30000 : 120000);
+    }
+  }
+  function desaEstat() {
+    var sw = navigator.serviceWorker, cx = navigator.connection;
+    if (desant || !sw || !sw.controller || navigator.onLine === false || document.hidden) { return; }
+    if (cx && (cx.saveData || /[23]g$/.test(cx.effectiveType || ''))) { return; }
+    desant = true;
+    fetch('dades/actual.json').then(function (r) {
+      if (!r.ok) { throw new Error('Dades no disponibles'); }
+      return r.json();
+    }).then(function (a) {
+      var marca = (a.data || '') + '|' + (a.actualitzat || ''), ant = null;
+      try { ant = JSON.parse(localStorage.getItem(clauEstat)); } catch (e) {}
+      if (ant && ant.confirmat && ant.m === marca && Date.now() - ant.t < 12 * 3600e3) {
+        desant = pendent = false;
+        mostraIncomplet(false);
+        return;
+      }
+      // El port només rep el resultat d'aquesta petició. Si el servei es reinicia, la marca queda intacta.
+      var canal = new MessageChannel();
+      var limit = setTimeout(function () { canal.port1.close(); acabaEstat(null); }, 120000);
+      canal.port1.onmessage = function (e) {
+        clearTimeout(limit); canal.port1.close();
+        var m = e.data || {};
+        acabaEstat(m.tipus === 'estat-desat' && m.llengua === llenguaEstat && m.marca || null);
+      };
+      try { sw.controller.postMessage({ tipus: 'desa-estat', llengua: llenguaEstat }, [canal.port2]); }
+      catch (err) { clearTimeout(limit); canal.port1.close(); throw err; }
+    }).catch(function () { acabaEstat(null); });
+  }
+  window.addEventListener('online', function () { intents = 0; quanPugui(desaEstat); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && pendent) { quanPugui(desaEstat); } });
   // Són més d'1 MB: no han de competir amb els mapes. S'espera que la pàgina estigui quieta (cap rajola ni capa de
   // mapa pendent durant 3 s seguits, i com a mínim 8 s després de carregar) i, amb connexió 3G, no es fa.
   function quanPugui(fn) {

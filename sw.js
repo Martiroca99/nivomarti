@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v26';
+var VERSIO = 'v27';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -225,6 +225,18 @@ function relleu(req, e) {
 }
 
 function xarxaPrimer(req, cau, max, clau, e) {
+  var desat = function () {
+    return caches.open(cau).then(function (c) {
+      return c.match(clau).then(function (r) {
+        return clau === new URL('dades/actual.json', self.location).href ? mapaDesat(c, r).catch(function () { return r; }) : r;
+      });
+    }).then(function (r) { return r || deSortides(clau); });
+  };
+  // Un segon fetch pot tornar un 200 de la memòria HTTP, fins i tot sense xarxa.
+  // El mapa confirmat té prioritat en aquest cas, amb les imatges i la data del mateix paquet.
+  if (self.navigator.onLine === false && clau === new URL('dades/actual.json', self.location).href) {
+    return desat().then(function (r) { return r || fetch(req); });
+  }
   var xarxa = revalida(req).catch(function () { return fetch(req); }).then(function (r) {
     if (r && r.ok && r.type === 'basic') {
       var copia = r.clone();
@@ -234,9 +246,6 @@ function xarxaPrimer(req, cau, max, clau, e) {
     }
     return r;
   });
-  var desat = function () {
-    return caches.open(cau).then(function (c) { return c.match(clau); }).then(function (r) { return r || deSortides(clau); });
-  };
   // Si la xarxa falla o triga massa, l'última còpia desada (si n'hi ha)
   return new Promise(function (resol, rebutja) {
     var fet = false;
@@ -447,85 +456,122 @@ self.addEventListener('message', function (e) {
   })));
 });
 
-// App al mòbil (app.js): l'últim estat sencer per consultar-lo sense cobertura. m.llengua = '', 'es/' o 'en/'.
-// Es fa en segon pla i d'un en un (sense saturar la connexió); si alguna cosa falla, es queda la còpia anterior.
-function desaEstat(llengua) {
+// App al mòbil. Les consultes normals poden actualitzar actual.json abans que arribin les
+// imatges. Sense xarxa, si la versió nova encara no és completa, fem servir el mapa confirmat
+// amb la seva data original. No etiquetem una imatge antiga amb la data de la nova.
+function capesEstat(a) {
+  var m = a && (a.est && a.est.mapa || a.mapa);
+  if (!m || !m.capes || !m.capes.neu || !(m.v || m.data)) { return []; }
+  var noms = [m.capes.neu, m.capes.neu_blanc, m.capes.neu_lluny, m.capes.neu_lluny_blau];
+  (m.capes.neu_parts || []).forEach(function (p) { noms.push(p.fitxer, p.blanc); });
+  var v = '?v=' + encodeURIComponent(m.v || m.data);
+  return noms.filter(Boolean).map(function (f) { return new URL(f + v, self.location).href; });
+}
+async function mapaDesat(c, r) {
+  var anterior = await (await caches.open(CAU_PREF)).match('mapa-confirmat');
+  if (!anterior || !r) { return anterior || r; }
+  try {
+    var urls = capesEstat(await r.clone().json());
+    if (!urls.length) { return anterior; }
+    var claus = new Set((await c.keys()).map(function (q) { return q.url; }));
+    return urls.every(function (url) { return claus.has(url); }) ? r : anterior;
+  } catch (e) { return anterior; }
+}
+
+// Una cua per no barrejar dues actualitzacions de pestanyes o llengües diferents.
+// Les peces amb versió es poden reprendre. No esborrem les anteriors ni substituïm
+// els índexs fins que hàgim verificat totes les descàrregues.
+var cuaEstat = Promise.resolve(), enCurs = {};
+async function desaEstat(llengua) {
   var abs = function (u) { return new URL(u, self.location).href; };
-  var feina = [], comu = '';
-  function guarda(cau, clau, url) {
-    return fetch(new Request(url, { cache: 'no-cache' })).then(function (r) {
-      if (!r || !r.ok || r.type !== 'basic') { return null; }
-      return caches.open(cau).then(function (c) { return c.put(clau, r.clone()).then(function () { return r; }); });
-    }).catch(function () { return null; });
+  var dades = await caches.open(CAU_DADES), pagines = await caches.open(CAU_PAGINES), fitxers = await caches.open(CAU_ESTATIC);
+  var pendents = [], scripts = new Set(), antics = [], comu = '', actual, respostaActual;
+  async function baixa(url, mode) {
+    var u = new URL(url);
+    if (u.origin !== self.location.origin || u.pathname.indexOf(ARREL) !== 0) { throw new Error('URL fora de l’app'); }
+    var control = new AbortController(), limit = setTimeout(function () { control.abort(); }, 20000);
+    try {
+      var r = await fetch(url, { cache: mode || 'no-cache', signal: control.signal });
+      if (r.status !== 200 || r.type !== 'basic' || r.redirected) { throw new Error('Resposta incompleta'); }
+      var cos = await r.clone().blob();
+      if (!cos.size || (u.pathname.indexOf('.') >= 0 && !/\.html$/.test(u.pathname) && /^text\/html/.test(cos.type))) {
+        throw new Error('Fitxer buit o resposta HTML inesperada');
+      }
+      if (/\.(png|webp)$/.test(u.pathname) && !/^image\/(png|webp)/.test(cos.type)) { throw new Error('Capa invàlida'); }
+      return r;
+    } finally { clearTimeout(limit); }
   }
-  function estatic(url) {
-    return caches.open(CAU_ESTATIC).then(function (c) {
-      return c.match(url).then(function (ja) { if (ja && !dubtos(ja)) { return; } return fetch(url, { cache: ja ? 'no-cache' : 'default' }).then(function (r) { if (r && r.ok && r.type === 'basic') { return desaEstatic(c, url, r); } }); });
-    }).catch(function () {});
+  async function estatic(url) {
+    var ja = await fitxers.match(url);
+    if (ja && !dubtos(ja)) { return; }
+    await desaEstatic(fitxers, url, await baixa(url, ja ? 'no-cache' : 'default'));
   }
-  // Pàgines: i els seus CSS i JS (els ?v= de la pàgina d'avui; la <base> de les pàgines es/ en/ apunta a l'arrel)
-  ESTAT_PAGINES.forEach(function (p) {
-    var url = abs((llengua + p) || './');
-    feina.push(function () {
-      return guarda(CAU_PAGINES, clauPagina({ url: url }), url).then(function (r) {
-        if (!r) { return; }
-        return r.text().then(function (h) {
-          var b = /<base href="([^"]*)"/.exec(h), base = new URL(b ? b[1] : './', url).href, urls = [], m, re = /(?:src|href)="([^"#]+\.(?:css|js)(?:\?v=[^"]*)?)"/g;
-          while ((m = re.exec(h))) { var u = new URL(m[1], base); if (u.origin === self.location.origin && u.pathname.indexOf(ARREL) === 0) { urls.push(u.href); if (u.pathname === ARREL + 'comu.js') { comu = u.href; } } }
-          pubPagines = Math.max(pubPagines, publicada(r));
-          return urls.filter(function (u, i) { return urls.indexOf(u) === i; }).reduce(function (pr, u) { return pr.then(function () { return estatic(u); }); }, Promise.resolve());
-        });
-      });
-    });
-  });
-  // Els scripts que comu.js demana ell mateix (el cercador i les funcions de l'app): no surten a l'HTML i, si la connexió es perdia
-  // abans que el navegador estigués lliure per baixar-los, no quedaven desats
-  feina.push(function () {
-    return caches.open(CAU_ESTATIC).then(function (c) { return c.match(comu); }).then(function (r) { return r ? r.text() : ''; }).then(function (t) {
-      return Promise.all((t.match(/'[a-z0-9-]+\.js\?v=[^']+'/g) || []).map(function (x) { return estatic(abs(x.slice(1, -1))); }));
-    });
-  });
-  // L'última crònica (la primera de l'índex): sense ella, la pàgina s'obre buida
-  feina.push(function () {
-    return guarda(CAU_DADES, abs('dades/croniques/index.json'), abs('dades/croniques/index.json')).then(function (r) { return r ? r.json() : null; }).then(function (ix) {
-      if (ix && ix[0] && ix[0].data) { var u = abs('dades/croniques/' + ix[0].data + '.json'); return guarda(CAU_DADES, u, u); }
-    });
-  });
-  // Dades: els JSON i, de l'actual.json, la capa de neu sencera amb el mateix ?v= que demana el mapa (comu.js capaNeu: m.v, l'empremta, o la data)
-  // (dels *_ara.json, també el fitxer de temporades anteriors que diuen, si encara no hi és)
-  ESTAT_DADES.forEach(function (d) {
-    var u = abs(d);
-    feina.push(function () {
-      return guarda(CAU_DADES, u, u).then(function (r) { return r && /_ara\.json$/.test(d) ? r.json() : null; }).then(function (a) {
-        if (!a || !a.passat) { return; }
-        var p = abs(a.passat);
-        return caches.open(CAU_DADES).then(function (c) {
-          return c.match(p).then(function (ja) { return ja ? null : fetch(p).then(function (r) { if (r && r.ok && r.type === 'basic') { return desaPassat(c, p, r); } }); });
-        });
-      });
-    });
-  });
-  feina.push(function () {
-    return caches.open(CAU_DADES).then(function (c) { return c.match(abs('dades/actual.json')); }).then(function (r) { return r ? r.json() : null; }).then(function (a) {
-      var m = a && (a.est && a.est.mapa || a.mapa); if (!m || !m.capes) { return; }   // la capa que pinta la portada (index.html capaNeu)
-      var v = '?v=' + encodeURIComponent(m.v || m.data), llista = [m.capes.neu, m.capes.neu_blanc, m.capes.neu_lluny, m.capes.neu_lluny_blau].concat((m.capes.neu_parts || []).map(function (p) { return p.fitxer; }))
-        .filter(Boolean).map(function (f) { return abs(f + v); });
-      return llista.reduce(function (pr, u) {
-        return pr.then(function () {
-          return caches.open(CAU_DADES).then(function (c) {
-            return c.match(u).then(function (ja) { return ja || guarda(CAU_DADES, u, u); }).then(function () {
-              // Les còpies d'imatges anteriors del mateix fitxer ja no calen (no es retallen soles)
-              return c.keys().then(function (ks) {
-                var cami = u.split('?')[0];
-                return Promise.all(ks.filter(function (k) { return k.url !== u && k.url.split('?')[0] === cami; }).map(function (k) { return c.delete(k); }));
-              });
-            });
-          });
-        });
-      }, Promise.resolve());
-    }).catch(function () {});
-  });
-  return feina.reduce(function (pr, f) { return pr.then(f).catch(function () {}); }, Promise.resolve());
+  // Pàgines i dependències de la mateixa versió, incloses les que comu.js carrega en diferit.
+  for (var p of ESTAT_PAGINES) {
+    var url = abs((llengua + p) || './'), r = await baixa(url), h = await r.clone().text();
+    var b = /<base href="([^"]*)"/.exec(h), base = new URL(b ? b[1] : './', url).href, m;
+    var re = /(?:src|href)="([^"#]+\.(?:css|js)(?:\?v=[^"]*)?)"/g;
+    while ((m = re.exec(h))) {
+      var u = new URL(m[1], base);
+      if (u.origin !== self.location.origin || u.pathname.indexOf(ARREL) !== 0) { continue; }
+      scripts.add(u.href);
+      if (u.pathname === ARREL + 'comu.js') { comu = u.href; }
+    }
+    // La portada carrega el mapa i els gràfics amb JS, també si mai s'han desplegat.
+    var llistes = /window\.scripts(?:Diferits|Grafics)\s*=\s*\[([^\]]*)\]/g;
+    while ((m = llistes.exec(h))) {
+      var fitxer = /['"]([a-z0-9_./-]+\.js(?:\?v=[a-z0-9_.-]+)?)['"]/gi, ref;
+      while ((ref = fitxer.exec(m[1]))) { scripts.add(new URL(ref[1], base).href); }
+    }
+    pubPagines = Math.max(pubPagines, publicada(r));
+    pendents.push([pagines, clauPagina({ url: url }), r]);
+  }
+  for (var js of scripts) { await estatic(js); }
+  if (!comu) { throw new Error('Falta el programa principal'); }
+  var text = await (await fitxers.match(comu)).text();
+  for (var nom of text.match(/'[a-z0-9-]+\.js\?v=[^']+'/g) || []) { await estatic(abs(nom.slice(1, -1))); }
+
+  // Els JSON s'han de poder llegir. Seguim les referències a la crònica més recent i les sèries anteriors.
+  var llista = ESTAT_DADES.slice();
+  for (var d of llista) {
+    var clau = abs(d), resp = await baixa(clau), a = await resp.clone().json();
+    if (d === 'dades/actual.json') { actual = a; respostaActual = resp; continue; }
+    if (d === 'dades/croniques/index.json' && a[0] && a[0].data) { llista.push('dades/croniques/' + a[0].data + '.json'); }
+    if (/_ara\.json$/.test(d) && a.passat) {
+      var passatUrl = abs(a.passat);
+      if (!await dades.match(passatUrl)) {
+        var hist = await baixa(passatUrl);
+        await hist.clone().json();
+        await dades.put(passatUrl, hist);
+      }
+      antics.push(passatUrl);
+    }
+    pendents.push([dades, clau, resp]);
+  }
+  var capes = capesEstat(actual);
+  if (!capes.length || !actual.data) { throw new Error('Falta el mapa de neu'); }
+  // Primera baixada: una peça de neu que no arriba no ha de deixar sense Clima,
+  // Sortides o Crònica. Només s'afegeixen fitxers que no tenen cap còpia anterior.
+  var pendentsAmbCopia = [];
+  for (var entrada of pendents) {
+    if (await entrada[0].match(entrada[1])) { pendentsAmbCopia.push(entrada); }
+    else { await entrada[0].put(entrada[1], entrada[2]); }
+  }
+  for (var capa of capes) {
+    if (!await dades.match(capa)) { await dades.put(capa, await baixa(capa)); }
+  }
+  // Publica la data al final. Un 503, un tall de xarxa o una quota esgotada mai no confirmen el paquet.
+  for (var item of pendentsAmbCopia) { await item[0].put(item[1], item[2]); }
+  await dades.put(abs('dades/actual.json'), respostaActual.clone());
+  await (await caches.open(CAU_PREF)).put('mapa-confirmat', respostaActual);
+  var camins = new Set(capes.map(function (s) { return s.split('?')[0]; }));
+  for (var k of await dades.keys()) {
+    if (camins.has(k.url.split('?')[0]) && capes.indexOf(k.url) < 0) { await dades.delete(k); }
+  }
+  for (var vell of antics) {
+    for (var germana of await germanes(dades, vell)) { await dades.delete(germana); }
+  }
+  return (actual.data || '') + '|' + (actual.actualitzat || '');
 }
 self.addEventListener('message', function (e) {
   var m = e.data;
@@ -539,8 +585,13 @@ self.addEventListener('message', function (e) {
   }
   if (m.tipus === 'fresc') { frescFins = Date.now() + 20000; if (e.ports && e.ports[0]) { e.ports[0].postMessage(1); } return; }
   if (m.tipus !== 'desa-estat' || ['', 'es/', 'en/'].indexOf(m.llengua) < 0) { return; }
-  e.waitUntil(desaEstat(m.llengua).then(function () {
-    if (e.source && e.source.postMessage) { e.source.postMessage({ tipus: 'estat-desat' }); }
+  if (!enCurs[m.llengua]) {
+    var feina = cuaEstat.then(function () { return desaEstat(m.llengua); }).catch(function () { return null; });
+    cuaEstat = enCurs[m.llengua] = feina.then(function (marca) { delete enCurs[m.llengua]; return marca; });
+  }
+  e.waitUntil(enCurs[m.llengua].then(function (marca) {
+    var desti = e.ports && e.ports[0] || e.source;
+    if (desti) { desti.postMessage({ tipus: marca ? 'estat-desat' : 'estat-incomplet', marca: marca, llengua: m.llengua }); }
   }));
 });
 

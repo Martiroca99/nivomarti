@@ -57,8 +57,8 @@ android {
         applicationId "io.github.martiroca99.neuenxifres"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 4
-        versionName "1.1.1"
+        versionCode 5
+        versionName "1.1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // The name for the application
@@ -192,7 +192,7 @@ task generateShorcutsFile {
                             'android:action': 'android.intent.action.MAIN',
                             'android:targetPackage': twaManifest.applicationId,
                             'android:targetClass': twaManifest.applicationId + '.LauncherActivity',
-                            'android:data': s.url)
+                            'android:data': 'https://' + twaManifest.hostName + s.url)
                     'categories'('android:name': 'android.intent.category.LAUNCHER')
                 }
             }
@@ -201,6 +201,27 @@ task generateShorcutsFile {
 }
 
 preBuild.dependsOn(generateShorcutsFile)
+
+// El primer ús, sense cap descàrrega, ha d'oferir els mateixos llocs que la web.
+// Si només hi ha la carpeta android/, es conserva la còpia inclosa a l'app.
+def llocsWeb = rootProject.file('../dades/llocs.json')
+def llocsGiny = file('src/main/res/raw/giny_llocs.json')
+preBuild.doFirst {
+    if (llocsWeb.isFile()) {
+        def origen = new groovy.json.JsonSlurper().parse(llocsWeb, 'UTF-8')
+        def resum = [:]
+        ['cims', 'estacions'].each { grup ->
+            if (!origen[grup]) { throw new GradleException("Falten llocs a dades/llocs.json: " + grup) }
+            resum[grup] = origen[grup].collectEntries { id, lloc ->
+                [(id): lloc.findAll { k, v -> k in ['nom', 'alt', 'zona'] }]
+            }
+        }
+        def json = new groovy.json.JsonGenerator.Options().disableUnicodeEscaping().build().toJson(resum)
+        if (!llocsGiny.isFile() || llocsGiny.getText('UTF-8') != json) {
+            llocsGiny.setText(json, 'UTF-8')
+        }
+    }
+}
 
 repositories {
     

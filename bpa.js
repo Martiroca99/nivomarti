@@ -75,5 +75,50 @@
     var ofi = z && String(z.perill_text || '').replace(/\s+/g, ' ').trim();
     return partit(z) && ofi ? '<span class="bpa-ofi" translate="no">' + t().ofi + '<span lang="ca">' + text(ofi) + '</span></span>' : '';
   }
-  window.Bpa = { avui: avui, grau: grau, partit: partit, vigent: vigent, vigents: vigents, motiu: motiu, emissio: emissio, frase: frase, text: text, varia: function () { return t().varia; } };
+  // Compartim la consulta entre els blocs d'una pàgina. No es desa cap resposta al disc.
+  var consulta, inici, dataConsulta;
+  function demana(d) {
+    if (consulta && dataConsulta === d && Date.now() - inici < 1000) { return consulta; }
+    dataConsulta = d; inici = Date.now();
+    var c = window.AbortController ? new AbortController() : null;
+    var limit = c && setTimeout(function () { c.abort(); }, 20000);
+    var url = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + d + ';1';
+    var p = consulta = fetch(url, { cache: 'no-store', signal: c ? c.signal : undefined })
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+      .then(function (b) { return vigents(b, d); });
+    p.then(function () { clearTimeout(limit); }, function () { clearTimeout(limit); if (consulta === p) { consulta = null; } });
+    return p;
+  }
+  // Un grau antic no es pot conservar mentre es comprova el nou. En reprendre una pestanya
+  // o canviar de dia, buida() retira també les còpies que servirien per repintar una altra zona.
+  // La promesa retornada correspon al primer dibuix (panell imprimible).
+  function segueix(rep, buida) {
+    var seq = 0, darrerDia, iniciBloc, alarma;
+    function programa() {
+      clearTimeout(alarma);
+      var h = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Madrid', hour12: false }).split(':');
+      var finsMitjanit = 86400 - (Number(h[0]) * 3600 + Number(h[1]) * 60 + Number(h[2]));
+      alarma = setTimeout(function () { if (!document.hidden) { actualitza(); } }, Math.min(900, finsMitjanit) * 1000);
+    }
+    function actualitza() {
+      var id = ++seq, d = darrerDia = avui();
+      iniciBloc = Date.now();
+      programa();
+      if (id > 1) { buida(); }
+      return demana(d).then(function (b) {
+        if (id !== seq) { return; }
+        if (avui() !== d) { return actualitza(); }
+        return rep(b);
+      }).catch(function (e) { if (id === seq) { buida(e); } });
+    }
+    function torna(e) {
+      if (document.hidden || (e.type === 'pageshow' && !e.persisted)) { return; }
+      if (avui() !== darrerDia || e.type === 'online' || Date.now() - iniciBloc >= 1000) { actualitza(); }
+    }
+    document.addEventListener('visibilitychange', torna);
+    window.addEventListener('pageshow', torna);
+    window.addEventListener('online', torna);
+    return actualitza();
+  }
+  window.Bpa = { avui: avui, grau: grau, partit: partit, vigent: vigent, vigents: vigents, segueix: segueix, motiu: motiu, emissio: emissio, frase: frase, text: text, varia: function () { return t().varia; } };
 })();

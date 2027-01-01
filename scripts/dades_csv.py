@@ -248,6 +248,9 @@ def sentinel2(arees_modis_tot):
     arees = [(z, round(statistics.median(a))) for z, a in area.items() if a]
     s2_tot = dict(arees).get("Tota l'àrea")
     notes = [
+        d3('La neu sota els núvols s’estima per franges d’altitud a cada zona i al conjunt. Per al total, utilitzeu zona_id=tot. La suma de les zones pot diferir del total, fins i tot el mateix dia.',
+           'La nieve bajo las nubes se estima por franjas de altitud en cada zona y en el conjunto. Para el total, usad zona_id=tot. La suma de las zonas puede diferir del total, incluso el mismo día.',
+           'Snow under clouds is estimated by elevation band separately for each zone and for the entire area. Use zona_id=tot for the overall estimate. Zone estimates may add up to a different total even on the same day.'),
         d3('Les cotes per orientació no porten r2; la seva marca només diu per què són buides (ok = calculada).',
            'Las cotas por orientación no llevan r2; su marca solo dice por qué están vacías (ok = calculada).',
            'Aspect snow lines carry no r2; their flag only says why they are empty (ok = computed).'),

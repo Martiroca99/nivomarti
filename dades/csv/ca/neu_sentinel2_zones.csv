@@ -37,6 +37,7 @@
 #   sota_1000: la cota és per sota dels 1.000 m, el límit inferior del càlcul: hi ha MOLTA neu (cota buida)
 #   sobre_3200: la cota és per sobre dels 3.200 m, el límit superior del càlcul (cota buida)
 #   sense_dades: no hi ha prou terreny vist per calcular-la (cota buida)
+# Notes: La neu sota els núvols s’estima per franges d’altitud a cada zona i al conjunt. Per al total, utilitzeu zona_id=tot. La suma de les zones pot diferir del total, fins i tot el mateix dia.
 # Notes: Les cotes per orientació no porten r2; la seva marca només diu per què són buides (ok = calculada).
 # Notes: Àrea derivada de les mateixes dades (mediana de neu_estimada_ha / nevat_pct); varia unes dècimes cada dia segons les vores de la imatge.
 # Notes: La mateixa àrea dona 3.746 km² amb Sentinel-2 i 3.716,3 km² amb MODIS: la diferència ve sobretot de la mida del píxel (30 m o 500 m) a les vores de les zones.

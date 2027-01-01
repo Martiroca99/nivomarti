@@ -175,6 +175,23 @@ with sync_playwright() as pw:
     mira('panell: segon dia, grau 3', obre('panell.html', PER_DIA, '2026-12-21', *PANELL), te('3', 'arcat'))
     mira('panell: butlletí caducat', obre('panell.html', PER_DIA, '2026-12-23', *PANELL), '–')
 
+    def repren(ctx, p):
+        # L'API continua responent amb el butlletí d'ahir. El grau anterior s'ha de retirar
+        # immediatament i canviar de zona no l'ha de recuperar de la memòria de la pàgina.
+        abans = text(p, '#rd-allaus .rd-grau')
+        p.clock.set_fixed_time('2026-12-22T09:00:00+01:00')
+        retirat = p.evaluate("""() => {
+          window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+          return !document.querySelector('#rd-allaus .rd-grau');
+        }""")
+        p.wait_for_function("() => document.getElementById('rd-allaus').textContent.includes('caducar')", timeout=10000)
+        p.select_option('#sel-zona', CURT['aran'])
+        return (abans, retirat, p.locator('#rd-allaus .rd-grau').count(),
+                'caducar el 21 de desembre' in text(p, '#rd-allaus'), p.locator('#rd-allaus').get_attribute('href'))
+
+    mira('portada: en reprendre la pestanya, el grau caducat desapareix i no torna en triar una zona',
+         obre('index.html', PER_DIA, '2026-12-21', *PORTADA, fes=repren), ('3', True, 0, True, 'https://bpa.icgc.cat/'))
+
     # L'assistent («Demà»), el planificador de rutes i el full de sortida que en surt
     def dema(ctx, p):
         p.locator('#as-dies [data-k="1"]').click()

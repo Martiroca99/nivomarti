@@ -205,13 +205,21 @@
     var valor = bpa.querySelector('.valor'), det = bpa.querySelector('.detall'), zones = String(bpa.getAttribute('data-zona') || '').split('|').map(function (t) { return norm(t).slice(0, 8); });   // una ruta pot tocar dues zones («A|B»)
     // El detall ja porta de fàbrica la zona i l'enllaç al butlletí: aquí només s'hi afegeix, perquè l'enllaç hi sigui sempre, també si falla
     var linia = function (text, classe) { var l = document.createElement('span'); l.className = classe; l.style.display = 'block'; l.textContent = text; det.appendChild(l); return l; };
-    valor.textContent = L0.carrega;
+    var detallInicial = det.innerHTML;
+    function buidaBpa(e) {
+      det.innerHTML = detallInicial;
+      var cad = window.Bpa ? Bpa.motiu(e) : '';
+      valor.textContent = !e ? L0.carrega : cad ? '–' : e.message === 'buit' ? L0.no_bpa : L0.bpa_falla;
+      if (cad) { linia(window.elsDies ? window.elsDies(cad) : cad, 'rt-bpa-emes'); }
+    }
+    buidaBpa();
     // bpa.js: grau i vigència del butlletí, la mateixa regla a tot el web
     new Promise(function (ok, ko) {
       if (window.Bpa) { ok(); return; }
-      var sc = document.createElement('script'); sc.src = 'bpa.js?v=4'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
-    }).then(function () { return fetch('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + Bpa.avui() + ';1'); }).then(function (r) { return r.json(); }).then(function (llista) {
-      var hi = Bpa.vigents(llista).filter(function (x) { return zones.indexOf(norm(x.nom_zona).slice(0, 8)) >= 0; })
+      var sc = document.createElement('script'); sc.src = 'bpa.js?v=5'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    }).then(function () { return Bpa.segueix(pintaBpa, buidaBpa); }).catch(buidaBpa);
+    function pintaBpa(llista) {
+      var hi = llista.filter(function (x) { return zones.indexOf(norm(x.nom_zona).slice(0, 8)) >= 0; })
         .sort(function (a, b) { return Bpa.grau(b) - Bpa.grau(a); });
       var z = hi[0], g = Bpa.grau(z);
       valor.innerHTML = '';
@@ -231,11 +239,7 @@
         var em = Bpa.emissio(hi);      // de quin butlletí surt el grau
         if (em) { linia(em, 'rt-bpa-emes').setAttribute('translate', 'no'); }
       } else { valor.textContent = z ? L0.sense_grau : L0.no_bpa; }
-    }).catch(function (e) {
-      var cad = window.Bpa ? Bpa.motiu(e) : '';
-      valor.textContent = cad ? '–' : e && e.message === 'buit' ? L0.no_bpa : L0.bpa_falla;
-      if (cad) { linia(window.elsDies ? window.elsDies(cad) : cad, 'rt-bpa-emes'); }      // «va caducar l'1 de gener»
-    });
+    }
   }
 
   // ---------- Vista des del cim (scripts/panorama.py): dues imatges fixes del relleu (sense neu i nevat) i la màscara de la

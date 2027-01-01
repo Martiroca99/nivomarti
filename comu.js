@@ -721,6 +721,7 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
     "icgc": ["https://www.icgc.cat/", "© ICGC, CC BY 4.0", "Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0"],
     "icgc-info": ["https://www.icgc.cat/", "", "Institut Cartogràfic i Geològic de Catalunya (ICGC)"],
     "omt": ["https://openmaptiles.org/", "", "© OpenMapTiles"],
+    "cryopyr": ["https://doi.org/10.5281/zenodo.24463239", "", "CryoPyr"],
     "osm": ["https://www.openstreetmap.org/copyright", "", "© col·laboradors d'OpenStreetMap (ODbL)", "© colaboradores de OpenStreetMap (ODbL)", "© OpenStreetMap contributors (ODbL)"],
     "eox": ["https://cloudless.eox.at", "", "EOxCloudless by EOX IT Services GmbH"],
     "pnoa": ["https://www.scne.es/", "", "PNOA, CC BY 4.0 scne.es"],
@@ -2007,6 +2008,9 @@ window.insisteix = function (url) {
 
   // Finestreta amb els passos (iPhone, o quan el navegador no ofereix el diàleg d'instal·lació)
   function guia() {
+    var widget = {ca: 'La instal·lació des del navegador et dona accés a la web sense connexió. El giny de neu requereix l’aplicació nativa d’Android.',
+      es: 'La instalación desde el navegador permite consultar la web sin conexión. El widget de nieve requiere la aplicación nativa de Android.',
+      en: 'Installing from the browser lets you use the website offline. The snow widget requires the native Android app.'};
     var passos = ios ? (ios26 ? T.passosIos26 : T.passosIos) : (android ? T.passosAndroid : T.passosPc);
     var fons = document.createElement('div');
     fons.className = 'guia-app-fons';
@@ -2014,7 +2018,7 @@ window.insisteix = function (url) {
       '<div class="cap"><img src="' + iconaApp + '" alt=""><strong class="tit" id="guia-app-t">' + T.titol + '</strong>' +
       '<button type="button" class="tanca" aria-label="' + T.tanca + '">×</button></div>' +
       '<ol>' + passos.map(function (p) { return '<li>' + p.replace('{C}', ICONA_COMPARTIR).replace('{I}', ICONA_INSTAL) + '</li>'; }).join('') + '</ol>' +
-      '<p class="nota">' + T.fet + '</p></div>';
+      '<p class="nota">' + T.fet + '</p>' + (android ? '<p class="nota">' + (widget[lang] || widget.ca) + '</p>' : '') + '</div>';
     var abans = document.activeElement, surt = null;
     function tanca(perEnrere) {
       if (!fons.parentNode) { return; }
@@ -2842,7 +2846,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=12', src).href : 'cerca.js?v=12';
+  var url = src ? new URL('cerca.js?v=13', src).href : 'cerca.js?v=13';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
@@ -2944,11 +2948,18 @@ window.avisError = function (cont, text) {
   var fitxer = (location.pathname.split('/').pop() || 'index.html').replace(/^$/, 'index.html');
   var base = document.querySelector('base') ? document.querySelector('base').getAttribute('href') : '';
   var esLloc = /\/(cims|estacions|refugis|rutes)\/[^/]+$/.test(location.pathname);
-  var GRUP = { 'index.html': 'avui', 'neu3d.html': 'mapa', 'muntanya.html': 'munt', 'sortida.html': 'munt', 'clima.html': 'dades', 'hidrologia.html': 'dades', 'laboratori.html': 'dades' };
+  var GRUP = { 'index.html': 'avui', 'neu3d.html': 'mapa', 'muntanya.html': 'munt', 'sortida.html': 'munt', 'clima.html': 'dades', 'glaceres.html': 'dades', 'hidrologia.html': 'dades', 'laboratori.html': 'dades' };
   var actual = esLloc ? 'munt' : (GRUP[fitxer] || 'mes');
   var PEST = [['avui', inici ? inici.getAttribute('href') : './'], ['mapa', href('neu3d.html')], ['munt', href('muntanya.html')], ['dades', href('clima.html')], ['mes', null]];
+  var glaceres = {ca: 'Glaceres', es: 'Glaciares', en: 'Glaciers'}[lang] || 'Glaceres';
+  var clima = nav.querySelector('a[href="' + href('clima.html') + '"]');
+  if (clima && !nav.querySelector('a[href="' + href('glaceres.html') + '"]')) {
+    var gel = document.createElement('a');
+    gel.className = 'pag'; gel.href = href('glaceres.html'); gel.textContent = glaceres;
+    clima.after(gel);
+  }
   var PAGS = [
-    [T.gDades, [['clima.html', 'clima', text('clima.html', 'Clima')], ['hidrologia.html', 'hidrologia', text('hidrologia.html', 'Hidrologia')], ['laboratori.html', 'laboratori', text('laboratori.html', 'Laboratori')]]],
+    [T.gDades, [['clima.html', 'clima', text('clima.html', 'Clima')], ['glaceres.html', 'mapa', glaceres], ['hidrologia.html', 'hidrologia', text('hidrologia.html', 'Hidrologia')], ['laboratori.html', 'laboratori', text('laboratori.html', 'Laboratori')]]],
     [T.gMes, [['cronica.html', 'cronica', text('cronica.html', 'Crònica')], ['postals.html', 'postals', T.postals], ['premsa.html', 'premsa', T.premsa]]],
     [T.gMetode, [['com-funciona.html', 'funciona', text('com-funciona.html', 'Com funciona')], ['validacio.html', 'validacio', text('validacio.html', 'Validació')], ['sobre.html', 'sobre', text('sobre.html', 'Sobre')]]]
   ];
@@ -4492,7 +4503,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=11'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=12'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

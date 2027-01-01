@@ -1878,6 +1878,18 @@ function llegenda() {
 // ---------- El que hi ha a sobre del mapa (neu3d-escena.js) ----------
 const panells = creaPanells(escena, (id) => { if (id === 'n3-p-ruta') { dibuixaPerfil(); } else if (id === 'n3-p-llum') { llum.dibuixa(); } else if (id === 'n3-dates') { barraActiva(); } });
 vigilaBarra(escena); creaNotes(escena);
+// Les accions sense panell tanquen «Més». Llum i Vista retornen el focus al botó visible.
+const tancaAltres = () => { if (panells.obert() === 'n3-altres') { panells.tanca(true); } };
+$('n3-cmp').addEventListener('change', tancaAltres);
+$('n3-comparteix').addEventListener('click', tancaAltres);
+function tornaAMes(e) {
+  if (!PETIT.matches || !['n3-p-llum', 'n3-controls'].includes(panells.obert())) { return; }
+  if ((e.type === 'keydown' && e.key === 'Escape') || (e.type === 'click' && e.target.closest('.n3-tanca'))) {
+    setTimeout(() => { if (!panells.obert()) { $('n3-b-altres').focus({ preventScroll: true }); } });
+  }
+}
+document.addEventListener('keydown', tornaAMes, true);
+escena.addEventListener('click', tornaAMes, true);
 
 // ---------- Mira els vessants / gira sola ----------
 const RUMB = { S: 0, O: 90, N: 180, E: 270 };   // per veure els vessants que miren al sud, mires cap al nord
@@ -2024,15 +2036,23 @@ function diesHivern(any, idx, imatges, dies) {
   (idx.temporades[any] || []).forEach((f) => {
     if (!f.f || f.ara || f.amaga) { return; }
     const x = serie.filter((q) => q.data <= f.d).pop();
-    if (!x || diesEntre(x.data, f.d) >= FINESTRA || x.visible < CLARA || x.data <= usat || out.some((q) => q.d === x.data)) { return; }
+    if (!x || diesEntre(x.data, f.d) >= FINESTRA || !(x.visible >= CLARA) || x.data <= usat || out.some((q) => q.d === x.data)) { return; }
     const z = x.zones[TOTA], punt = z.pct_nevat ? z.neu_est_ha / z.pct_nevat : 0;
     if (Math.abs(f.neu_ha - z.neu_obs_ha) > Math.max(0.1 * z.neu_obs_ha, punt)) { return; }
     usat = x.data; posa(x, f, f.hd || f.f, f.d);
   });
   return out.sort((a, b) => (a.d < b.d ? -1 : 1));
 }
-// L'hivern de l'última imatge surt en obrir la pàgina (3 kB); els altres, quan es trien
+// L'última observació també es pot consultar quan és parcial, però només s'animen els dies clars.
+const diesFilm = (dates) => dates.filter((d) => !d.ara || d.clara);
+// L'hivern de l'última imatge es carrega en segon pla. Els altres, quan es trien.
 const hiverns = {};   // any -> promesa de la llista de dies
+const textos3D = {
+  ca: ['Imatge parcial', 'visible', 'Trams de la ruta', 'Tots els trams', 'Tram', 'Trams separats. Els salts no es compten. Tria un tram per volar-hi.', 'Neu de l’última imatge', 'No s’ha pogut obrir el lector de rutes. Torna-ho a provar.'],
+  es: ['Imagen parcial', 'visible', 'Tramos de la ruta', 'Todos los tramos', 'Tramo', 'Tramos separados. Los saltos no se cuentan. Elige un tramo para sobrevolarlo.', 'Nieve de la última imagen', 'No se ha podido abrir el lector de rutas. Vuelve a intentarlo.'],
+  en: ['Partial image', 'visible', 'Route segments', 'All segments', 'Segment', 'Separate segments. Gaps are excluded. Select a segment to fly over it.', 'Snow from the latest image', 'Could not open the route reader. Try again.']
+};
+const [PARCIAL, VISIBLE, TRAMS, TOTS_TRAMS, TRAM, AVIS_TRAMS, NEU_IMATGE, ERROR_LECTOR] = textos3D[LANG] || textos3D.ca;
 let seriePassat = null;
 function baixaSerie() {
   return seriePassat || (seriePassat = new Promise((ok, ko) => {
@@ -2046,7 +2066,7 @@ function carregaHivern(any) {
 const ambVersio = (x) => Object.assign(x, { url: x.url + '?v=' + (capes._tl.v || 1) });
 function carregaDates() {
   return Promise.all([json('dades/timelapse/index.json'), json('dades/timelapse/imatges.json').catch(() => ({ imatges: [] })), json('dades/web/serie_ara.json')]).then(([idx, im, serie]) => {
-    capes._tl = idx; capes._ara = serie.dies;
+    capes._tl = idx;
     const ult = serie.dies.length ? serie.dies[serie.dies.length - 1].data : null; if (!ult) { return []; }
     return diesHivern(anyHivern(ult), idx, im.imatges || [], serie.dies).map(ambVersio);
   }).catch(() => []);
@@ -2067,15 +2087,32 @@ function noVist(d, curt) {   // curt: sense dir a quines regions
 }
 function carregaRegio(R) {
   const A = R.carpeta + '/';
-  return Promise.all([json(A + 'dades/actual.json'), json(A + 'dades/timelapse/index.json').catch(() => null)]).then(([act, idx]) => {
+  return json(A + 'dades/actual.json').then((act) => {
     // est: zones amb una imatge més nova que la de la regió, cadascuna amb el seu dia (scripts/parcials_regio.py)
-    const est = act.est, m = (est && est.mapa) || act.mapa, v = '?v=' + encodeURIComponent(m.v || m.data), setmanes = {};
+    const est = act.est, m = (est && est.mapa) || act.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
+    const dies = [...new Set([act.mapa.data, ...Object.values((est && est.zones) || {}).map((z) => z.data)])].sort();
+    return { R, data: act.mapa.data, dies, zones: { ...act.zones, ...(est && est.zones) }, omple: m.capes.omple || [], tapat: pctTapat(act), fora: Object.keys(act.fora || {}).length > 0, foraColor: !!m.fora_color, limits: m.limits, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), ...setmanesDe(R) };
+  }).then((g) => { perdudes.delete(R); return g; }, () => { perdudes.add(R); return null; });
+}
+// També serveix quan la regió arriba en un reintent després de l'històric.
+const historics = new Map();
+const setmanesDe = (R) => historics.get(R) || { setmanes: {}, idx: null };
+let historicEnCurs;
+function carregaHistoric() {
+  const regions = REGIONS.map(async (R) => {
+    const A = R.carpeta + '/', setmanes = {};
+    const idx = await json(A + 'dades/timelapse/index.json').catch(() => null);
     Object.values((idx && idx.temporades) || {}).forEach((l) => l.forEach((f) => {
       if (f.f && !f.ara && !f.amaga) { setmanes[f.d] = [{ url: A + (f.hd || f.f) + '?v=' + (idx.v || 1), limits: idx.limits, vist: f.vist }]; }
     }));
-    const dies = [...new Set([act.mapa.data, ...Object.values((est && est.zones) || {}).map((z) => z.data)])].sort();
-    return { R, data: act.mapa.data, dies, zones: { ...act.zones, ...(est && est.zones) }, omple: m.capes.omple || [], tapat: pctTapat(act), fora: Object.keys(act.fora || {}).length > 0, foraColor: !!m.fora_color, limits: m.limits, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), setmanes, idx };
-  }).then((g) => { perdudes.delete(R); return g; }, () => { perdudes.add(R); return null; });
+    historics.set(R, { setmanes, idx });
+  });
+  return Promise.all([carregaDates(), ...regions]).then(([dates]) => dates);
+}
+function posaHistoric(dates) {
+  E.regions.forEach((g) => Object.assign(g, setmanesDe(g.R)));
+  E.dates = E.datesAra = dates.filter((x) => x.d < E.avuiData && anyHivern(x.d) === E.hivern).concat(E.ara);
+  pintaHiverns(); pintaBarres();
 }
 const limitsRegio = {}, zonesR = (k) => limitsRegio[k] || (limitsRegio[k] = json(k + '/dades/zones.geojson').catch(() => { limitsRegio[k] = null; return null; }));
 // Regió on cau el punt, o null (els límits de les zones només es baixen si es toca un cim del seu voltant)
@@ -2106,29 +2143,34 @@ async function onCau(lat, lon) {
   const zr = (await zonesR(reg.R.carpeta)), q = zr && zr.features.find((x) => dinsDe(x, lat, lon)), za = (q && reg.zones[q.properties.nom]) || {};
   return { reg: { ...reg, data: za.data || reg.data }, de: f.properties.href, im: { data: za.data || reg.data } };
 }
+// La cobertura de la zona i la de la sèrie general es calculen sobre àmbits diferents.
+const notaVisibilitat = (v) => v >= CLARA ? '' : PARCIAL + (v != null ? ' · ' + nf(v, 1) + '\u00a0% ' + VISIBLE : '');
 // La imatge que es veu en un punt: { data, tapat (% de la seva zona o regió que no es va veure) }, o null fora de totes les zones
 let zonesCat = null;
 const zonesC = () => zonesCat || (zonesCat = json('dades/zones.geojson').catch(() => { zonesCat = null; return null; }));
 async function imatgeA(lat, lon) {
-  const reg = await regioDe(lat, lon); if (reg) { return { data: reg.data, tapat: reg.tapat, omplert: reg.omple.length > 0 }; }
+  const reg = await regioDe(lat, lon); if (reg) { return { data: reg.data, tapat: reg.tapat, nota: notaVisibilitat(100 - reg.tapat), omplert: reg.omple.length > 0 }; }
   const g = await zonesC();
   const z = g && g.features.find((f) => dinsDe(f, lat, lon)), est = E.actual.est; if (!g) { throw new Error('zones'); } if (!z) { return null; }
   const nova = est && est.zones && est.zones[z.properties.nom], deZona = nova || (E.actual.zones || {})[z.properties.nom];
-  return { data: nova ? est.data : E.avuiData, tapat: (deZona && deZona.pct_sense_dades) || 0 };
+  const tapat = deZona && deZona.pct_sense_dades;
+  return { data: nova ? est.data : E.avuiData, tapat, nota: notaVisibilitat(tapat == null ? null : 100 - tapat) };
 }
 function pintaBarres() {
+  $('n3-play').disabled = diesFilm(E.dates).length < 2;
   const cont = $('n3-barres'), max = Math.max(1, ...E.dates.map((d) => d.km2 || 0));
   cont.innerHTML = E.dates.map((d, i) => {
     const alt = d.km2 == null ? 0 : Math.max(3, d.km2 / max * 100);
     const act = d.ara ? E.clau === 'avui' : E.clau === d.d;
-    return '<button type="button" class="n3-barra-d' + (act ? ' activa' : '') + '" data-i="' + i + '" aria-pressed="' + act + '">' +
+    const parcial = d.ara && !d.clara;
+    return '<button type="button" class="n3-barra-d' + (act ? ' activa' : '') + (parcial ? ' parcial' : '') + '" data-i="' + i + '" aria-pressed="' + act + '"' + (parcial ? ' title="' + d.nota + '"' : '') + '>' +
       '<span class="n3-valor">' + (d.km2 == null ? '–' : nf(d.km2) + '\u00a0km²') + '</span>' +
       '<span class="n3-col"><i style="height:' + alt + '%"></i></span>' +
-      '<span class="n3-dia">' + dataCat(d.d) + '</span></button>';
+      '<span class="n3-dia">' + dataCat(d.d) + (parcial ? '<span class="n3-busca-viu"> · ' + d.nota + '</span>' : '') + '</span></button>';
   }).join('');
   cont.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     const k = Number(b.dataset.i), a = mou && mou.actiu();
-    if (a && a.tipus === 'hivern' && a.llista === E.dates) { a.ves(k); return; }
+    if (a && a.tipus === 'hivern' && a.llista.includes(E.dates[k])) { a.ves(a.llista.indexOf(E.dates[k])); return; }
     (a ? a.tanca() : Promise.resolve()).then(() => triaData(E.dates[k]));
   }));
   barraActiva();
@@ -2187,7 +2229,8 @@ function rotulAra() {
   if (rotul.lloc && rotul.lloc.fora) { $('n3-data').innerHTML = '<b>' + CT.fora + '</b>'; avisLloc(null); return; }
   const llista = datesRegions(), l = rotul.lloc, obert = !!llista && rotul.obert, dies = [E.avuiData, E.actual.est && E.actual.est.data, ...E.regions.flatMap((g) => g.dies)].filter(Boolean).sort();
   const data = l ? l.data : dies[0], reserva = !!window.imatgeReserva && data === window.imatgeReserva, quan = l || !llista ? dataCat(data) : interval(dies[0], dies.at(-1));
-  $('n3-data').innerHTML = '<b>' + (reserva ? 'Càlcul de reserva' : window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui') + '</b><span class="n3-sep"> · </span><b class="n3-data-lloc">' + quan + '</b>' + (obert ? '<span class="n3-data-r">Sentinel-2, 20\u00a0m</span>' : l || !llista ? '<span class="n3-data-font"> · Sentinel-2</span>' : '') +
+  const parcial = l ? l.nota : E.ara.nota;
+  $('n3-data').innerHTML = '<b>' + (reserva ? 'Càlcul de reserva' : parcial || (window.quanImatge && data && !window.quanImatge(data).avui ? 'Última imatge clara' : 'Avui')) + '</b><span class="n3-sep"> · </span><b class="n3-data-lloc">' + quan + '</b>' + (obert ? '<span class="n3-data-r">Sentinel-2, 20\u00a0m</span>' : l || !llista ? '<span class="n3-data-font"> · Sentinel-2</span>' : '') +
     (obert ? llista + noVist(E.ara) : !llista ? noVist(E.ara) : !l ? noVist(E.ara, true) : l.tapat >= MIN_TAPAT ? '<span class="n3-novist">' + txtNoVist(l.omplert) + '</span>' : '');
   const b = $('n3-data-mes'); b.hidden = !llista; b.setAttribute('aria-expanded', obert);
   avisLloc(llista ? l : null);
@@ -2239,7 +2282,7 @@ function triaData(d) {
   if (nova && !E.film && !E.vola && E.capa === 'cap') { esperaRetol(clau, vell, passat); }
   if (E.capa === 'gruix') { demanaGruix(); }
   barraActiva(); desaURL();
-  return ruta && ruta.clau !== clau ? carregaRuta(ruta.text, true) : Promise.resolve();   // la neu sota la ruta, del dia triat
+  return ruta && ruta.clau !== clau ? carregaRuta(ruta.traca, true, ruta.tram) : Promise.resolve();   // la neu sota la ruta, del dia triat
 }
 // ---------- Compara dues dates amb una cortina (neu3d-compara.js, es carrega quan es demana) ----------
 let compara = null, comparaVol = 0, comparaFent = null, comparaEnllac = null;   // comparaFent: la que s'està obrint; comparaEnllac: les dates de l'enllaç, mentre es baixen
@@ -2250,7 +2293,7 @@ async function obreCompara(inici) {
   let nova = null;
   try {
     const m = await import('./neu3d-compara.js?v=9');
-    await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
+    await historicEnCurs; await comparaFent; if (torn !== comparaVol) { return; }   // s'ha tancat mentre es baixava; una d'abans que encara s'obria ha de plegar primer
     if (mapa.getLayer('orto-prop')) { posaFotoPirineu(); }   // la cortina copia les capes que hi ha en obrir-se: amb un enllaç, aquesta encara no hi seria
     // Si miraves una setmana passada, és la de l'esquerra; a la dreta, l'última
     comparaFent = m.creaCompara({ mapa, caixa, E, capes, enviaCapa, oblida: (clau) => avisaTots({ tipus: 'oblida', clau }), urlNeu, pendents: neuPendent, incompletes, viu: () => torn === comparaVol, lleuger: (si) => posaNivell(si ? fluid.nivell : 0), detall: detallCompara, LANG, MOBIL, reduit,
@@ -2299,7 +2342,7 @@ async function zonesDe(punts) {
   return punts.map((p) => { const x = Math.floor((p.lon - l[0][1]) / (l[1][1] - l[0][1]) * c.width), y = Math.floor((y1 - mercY(p.lat)) / (y1 - y0) * c.height); return x >= 0 && y >= 0 && x < c.width && y < c.height ? px[(y * c.width + x) * 4 + 2] : 0; });
 }
 const obreMou = (b, fes) => { if (!mapa || b.getAttribute('aria-busy')) { return; } panells.tanca(); if (punt) { punt.tanca(); } aturaGir(); b.setAttribute('aria-busy', 'true'); treuCompara().then(moviment).then((M) => { tancaCompara(); return fes(M); }).catch((e) => { console.warn('moviment 3D', e); if (mou) { mou.tanca(); } }).then(() => b.removeAttribute('aria-busy')); };
-$('n3-play').addEventListener('click', () => { if (E.dates.length > 1) { obreMou($('n3-play'), (M) => M.hivern(E.dates, $('n3-play'))); } });
+$('n3-play').addEventListener('click', () => { const dies = diesFilm(E.dates); if (dies.length > 1) { obreMou($('n3-play'), (M) => M.hivern(dies, $('n3-play'))); } });
 $('n3-vola').addEventListener('click', () => obreMou($('n3-vola'), (M) => M.vol($('n3-vola'))));
 // Tria d'hivern: canvia les barres; el mapa no canvia fins que no se'n tria un dia o es reprodueix
 function pintaHiverns() {
@@ -2314,7 +2357,7 @@ async function triaHivern(any) {
   if (!l) { b.removeAttribute('aria-busy'); s.value = E.hivern; return; }
   if (mou && E.hivern !== any) { await mou.tanca(); if (Number(s.value) !== any) { return; } }
   b.removeAttribute('aria-busy');
-  E.hivern = any; E.dates = l; $('n3-play').disabled = l.length < 2; pintaBarres();
+  E.hivern = any; E.dates = l; pintaBarres();
 }
 $('n3-hivern').addEventListener('change', (e) => triaHivern(Number(e.target.value)));
 // Un dia d'un enllaç (#d=): el de la llista del seu hivern o, si és un diumenge dels enllaços vells, el seu mapa setmanal
@@ -2405,20 +2448,38 @@ function revisaPosant() {
 }
 { const el = document.createElement('div'); el.id = 'n3-falta'; el.className = 'n3-falta'; el.hidden = true; el.setAttribute('role', 'status'); el.textContent = t('Falta part de la neu: no s\'ha pogut carregar'); $('n3-data').after(el); }
 function distM(a, b) { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.sqrt(x * x + y * y) * 6371000; }
-const esLloc = (p) => Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;   // fals també si no és un número
-function llegeixGpx(text) {
-  const doc = new DOMParser().parseFromString(text, 'application/xml');
-  if (doc.getElementsByTagName('parsererror').length) { throw new Error(t('El fitxer no és un GPX vàlid.')); }
-  const n = doc.querySelector('trk > name, rte > name, metadata > name');
-  // Un GPX pot dur la mateixa ruta més d'un cop (el «GPX amb la neu» d'aquest web hi afegeix els trams nevats): només la primera traça
-  const trk = doc.querySelector('trk');
-  let pts = trk ? [...trk.querySelectorAll('trkpt')] : []; if (!pts.length) { pts = [...doc.querySelectorAll('rtept')]; }
-  let l = pts.map((p) => ({ lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')) })).filter(esLloc);
-  if (!l.length) {   // KML: <coordinates>lon,lat,alt …</coordinates>
-    [...doc.getElementsByTagName('coordinates')].forEach((e) => e.textContent.trim().split(/\s+/).forEach((t) => { const v = t.split(',').map(Number); if (v.length >= 2 && esLloc({ lat: v[1], lon: v[0] })) { l.push({ lat: v[1], lon: v[0] }); } }));
+// El mateix lector que «Planifica la sortida». Els GPX de més d'un tram es netegen per
+// separat perquè al visor també es pugui triar un tram curt, sense unir-ne els extrems.
+async function llegeixGpx(text) {
+  if (!window.RutaImporta) {
+    try { await import('./ruta-importa.js?v=7'); } catch { throw new Error(ERROR_LECTOR); }
   }
-  if (l.length < 2) { throw new Error(t('No hi he trobat cap traça (calen almenys dos punts).')); }
-  return { nom: n ? n.textContent.trim() : '', punts: l };
+  const RI = window.RutaImporta, doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) { throw new Error(t('El fitxer no és un GPX vàlid.')); }
+  const tots = (el, nom) => [...el.getElementsByTagNameNS('*', nom)];
+  // Els GPX exportats aquí inclouen traces addicionals de neu i pendent que dupliquen la primera.
+  const traces = tots(doc, 'trk'), propies = /^La neu en xifres/.test(doc.documentElement.getAttribute('creator') || '');
+  const segments = (propies ? traces.slice(0, 1) : traces).flatMap((tr) => tots(tr, 'trkseg'));
+  if (segments.length < 2) {
+    const g = await RI.llegeix(text); return { nom: g.nom, trams: [g] };
+  }
+  const xml = new XMLSerializer(), trams = [];
+  for (const seg of segments) {
+    if (tots(seg, 'trkpt').length < 2) { continue; }
+    const g = await RI.llegeix('<gpx><trk>' + xml.serializeToString(seg) + '</trk></gpx>');
+    trams.push(g);
+  }
+  if (!trams.length) { throw new Error(t('No hi he trobat cap traça (calen almenys dos punts).')); }
+  const nom = doc.querySelector('metadata > name, trk > name');
+  return { nom: nom ? nom.textContent.trim() : '', trams };
+}
+function mostresTrams(trams) {
+  const m = [];
+  trams.forEach((g, tram) => {
+    const inici = m.length ? m.at(-1).d : 0;
+    for (const p of remostreja(g.punts)) { p.d += inici; p.tram = tram; m.push(p); }
+  });
+  return m;
 }
 function remostreja(l) {
   const out = [{ lat: l[0].lat, lon: l[0].lon, d: 0 }]; let acum = 0, seg = 0;
@@ -2445,23 +2506,39 @@ function neuRuta() {
   const d = E.dates.find((x) => x.d === ruta.clau && !x.ara), fins = d && d.setmana, dia = fins || ruta.clau;
   return (window.elsDies || String)(t(E.setmanal === ruta.clau ? 'Neu del mapa setmanal del' : fins ? 'Neu del mapa setmanal fins al' : 'Neu de la imatge del') + ' ' + dataCat(dia) + ' ' + dia.slice(0, 4));
 }
-const kmTxt = (m) => (m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2)) + '\u00a0km';
-let tocRuta = 0;
-async function carregaRuta(text, quiet) {
-  const toc = ++tocRuta;
-  const est = $('n3-ruta-estat'); if (!quiet) { est.hidden = false; est.textContent = t('Analitzant la ruta…'); }
-  let g; try { g = llegeixGpx(text); } catch (e) { est.textContent = e.message; return; }
-  const m = remostreja(g.punts);
+const kmTxt = (m) => m < 1000 ? nf(m) + '\u00a0m' : (m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2)) + '\u00a0km';
+let tocRuta = 0, tracaOberta = null;
+const triaTram = $('n3-ruta-trams');
+triaTram.setAttribute('aria-label', TRAMS);
+triaTram.addEventListener('change', () => { if (tracaOberta) { carregaRuta(tracaOberta, false, Number(triaTram.value)); } });
+async function carregaRuta(origen, quiet, tram = -1) {
+  const toc = ++tocRuta, est = $('n3-ruta-estat');
+  if (!quiet) { est.hidden = false; est.textContent = t('Analitzant la ruta…'); }
+  let g;
+  try { g = typeof origen === 'string' ? await llegeixGpx(origen) : origen; }
+  catch (e) { if (toc === tocRuta) { est.textContent = e.message; } return; }
   if (!quiet && mou) { await mou.tanca(); }
-  if (m.length > 4000) { est.textContent = t('La ruta és massa llarga (més de 100\u00a0km).'); return; }
+  if (toc !== tocRuta) { return; }
+  if (ruta && (g !== tracaOberta || tram !== ruta.tram)) { netejaResultatRuta(); }
+  if (g !== tracaOberta) {
+    tracaOberta = g; triaTram.hidden = g.trams.length < 2;
+    triaTram.replaceChildren(new Option(TOTS_TRAMS, '-1'));
+    if (!triaTram.hidden) { g.trams.forEach((q, i) => triaTram.add(new Option(TRAM + ' ' + (i + 1) + ' · ' + kmTxt(q.dist), String(i)))); }
+  }
+  const parts = tram < 0 ? g.trams : [g.trams[tram]];
+  if (parts.reduce((s, q) => s + q.dist, 0) > 100000) { est.textContent = t('La ruta és massa llarga (més de 100\u00a0km).'); return; }
+  const m = mostresTrams(parts);
+  if (m.length < 2 || !m.at(-1).d) { est.textContent = t('No hi he trobat cap traça (calen almenys dos punts).'); return; }
   // Si mentrestant es tria una altra setmana, es torna a mirar: la neu i la data han de ser del mateix dia
   let pf, clau, dies;
   try { do { clau = E.clau; pf = await perfilRuta(m, clau); dies = clau === 'avui' ? await diesRuta(m) : []; } while (clau !== E.clau && toc === tocRuta); } catch (e) { if (toc === tocRuta) { est.hidden = false; est.textContent = t('No s\'ha pogut analitzar la ruta.'); } return; }
   if (toc !== tocRuta) { return; }
   m.forEach((p, i) => { Object.assign(p, pf[i]); if (p.alt == null && mapa) { const a = mapa.queryTerrainElevation([p.lon, p.lat]); p.alt = a != null ? a / ((mapa.getTerrain() || {}).exaggeration || 1) : null; } p.neu = p.neu || 'fora'; });
   if (m.every((p) => p.neu === 'fora')) { est.hidden = false; est.textContent = t('La ruta és fora del mapa, que només arriba al Pirineu.'); return; }
-  ruta = { nom: g.nom, m, clau, text, dies };
-  pintaRuta(); resumRuta(); est.hidden = true;
+  ruta = { nom: g.nom, m, clau, traca: g, tram, dies };
+  pintaRuta(); resumRuta();
+  est.textContent = [parts.length > 1 ? AVIS_TRAMS : '', ...new Set(parts.flatMap((q) => q.avisos))].filter(Boolean).join(' ');
+  est.hidden = !est.textContent;
   if (quiet) { return; }
   const b = new ml.LngLatBounds(); m.forEach((p) => b.extend([p.lon, p.lat]));
   const c = b.getCenter(); posaNom(g.nom || t('La teva ruta'), { lat: c.lat, lon: c.lng, radi: distM({ lat: c.lat, lon: c.lng }, { lat: b.getNorth(), lon: b.getEast() }) });
@@ -2478,7 +2555,8 @@ function pintaRuta() {
   if (!mapa || !ruta || !mapa.getSource('ruta')) { return; }
   const m = ruta.m, fs = []; let cur = null;
   for (let i = 1; i < m.length; i++) {
-    const dret = (m[i].pmax || 0) >= 30 || (m[i - 1].pmax || 0) >= 30;
+    if (m[i].tram !== m[i - 1].tram) { cur = null; continue; }
+    const dret = pendentTram(m[i - 1], m[i]) >= 30;
     if (!cur || cur.properties.dret !== dret) { cur = { type: 'Feature', properties: { dret }, geometry: { type: 'LineString', coordinates: [[m[i - 1].lon, m[i - 1].lat]] } }; fs.push(cur); }
     cur.geometry.coordinates.push([m[i].lon, m[i].lat]);
   }
@@ -2495,17 +2573,19 @@ function posaPunts(cursor) {
   mostraCapa('ruta-punts', fs.length > 0);
 }
 function resumRuta() {
-  const m = ruta.m; let puja = 0, max = -1, neu = 0, vist = 0, dret = 0, dretNeu = 0, sap = 0;
-  const suau = m.map((p, i) => { let s = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(m.length - 1, i + 2); k++) { if (m[k].alt != null) { s += m[k].alt; n++; } } return n ? s / n : null; });
+  const m = ruta.m; let puja = 0, max = m[0].alt ?? -1, neu = 0, vist = 0, dret = 0, dretNeu = 0, sap = 0;
+  const suau = m.map((p, i) => { let s = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(m.length - 1, i + 2); k++) { if (m[k].tram === p.tram && m[k].alt != null) { s += m[k].alt; n++; } } return n ? s / n : null; });
   for (let i = 1; i < m.length; i++) {
     const p = m[i], dd = p.d - m[i - 1].d;
     if (p.alt != null) { max = Math.max(max, p.alt); }
+    if (p.tram !== m[i - 1].tram) { continue; }
     if (suau[i] != null && suau[i - 1] != null && suau[i] > suau[i - 1]) { puja += suau[i] - suau[i - 1]; }
     const ambNeu = p.neu === 'neu' || p.neu === 'clapes';
     if (ambNeu) { neu += p.neu === 'clapes' ? dd / 2 : dd; }   // com a «Planifica la sortida» (ruta.js)
     if (ambNeu || p.neu === 'sense') { vist += dd; }   // el que no es veu no és «sense neu»: no compta, i es diu
-    if (p.pmax != null) { sap += dd; }
-    if ((p.pmax || 0) >= 30) { dret += dd; if (ambNeu) { dretNeu += dd; } }
+    const pendent = pendentTram(m[i - 1], p);
+    if (pendent != null) { sap += dd; }
+    if (pendent >= 30) { dret += dd; if (ambNeu) { dretNeu += dd; } }
   }
   // El pendent que no s'ha pogut calcular no és «cap tram»: es diu
   const tot = m[m.length - 1].d, ignora = (tot - sap) / tot >= 0.01 ? ' <small>' + t('sense dades de') + ' ' + kmTxt(tot - sap) + '</small>' : '';
@@ -2514,12 +2594,16 @@ function resumRuta() {
     [t('Distància'), kmTxt(tot)], [t('Desnivell positiu'), nf(puja) + '\u00a0m'], [t('Altitud màxima'), max > 0 ? nf(max) + '\u00a0m' : '–'],
     [t('Per neu'), vist ? nf(neu / vist * 100) + '\u00a0%' + ((tot - vist) / tot >= 0.05 ? ' <small>' + t('del que es veu') + ' (' + kmTxt(vist) + ')</small>' : '') : '– <small>' + t('no es veu') + '</small>'], [t('Terreny de 30° o més'), dret ? kmTxt(dret) + (dretNeu ? ' <small>' + kmTxt(dretNeu) + ' ' + t('amb neu') + '</small>' : '') + ignora : sap ? t('cap tram') + ignora : '– <small>' + t('no se sap') + '</small>']
   ].map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('');
-  $('n3-ruta-data').textContent = ruta.clau === 'avui' ? t('Neu de l\'última imatge clara') + ' (Sentinel-2' + (ruta.dies.length ? ', ' + interval(ruta.dies[0], ruta.dies.at(-1)) : '') + ')' : neuRuta();
+  $('n3-ruta-data').textContent = ruta.clau === 'avui' ? (E.ara && !E.ara.clara ? NEU_IMATGE : t('Neu de l\'última imatge clara')) + ' (Sentinel-2' + (ruta.dies.length ? ', ' + interval(ruta.dies[0], ruta.dies.at(-1)) : '') + ')' : neuRuta();
   // Fora de l'àmbit i fora de la passada comparteixen el gris de «sense dades» (COL_NEU.fora): la llegenda ho diu quan toca
   const lg = $('n3-ruta-res').querySelector('.ruta-llegenda span:nth-child(5)');
   if (lg) { lg.dataset.t = lg.dataset.t || lg.lastChild.textContent; lg.lastChild.textContent = m.some((p) => p.neu === 'passada') ? t('Fora de l\'àmbit o de la imatge') : lg.dataset.t; }
-  $('n3-ruta-res').hidden = false; $('n3-ruta-treu').hidden = false; $('n3-vola').hidden = m.length < 12;
+  $('n3-ruta-res').hidden = false; $('n3-ruta-treu').hidden = false; $('n3-vola').hidden = m.length < 12 || m[0].tram !== m.at(-1).tram;
   dibuixaPerfil();
+}
+// Mateix criteri al mapa, al perfil i al resum, sigui quin sigui el sentit de la marxa.
+function pendentTram(a, b) {
+  return a.tram !== b.tram || a.pmax == null || b.pmax == null ? null : Math.max(a.pmax, b.pmax);
 }
 function dibuixaPerfil(cursor) {
   const cv = $('n3-ruta-perfil'); if (!ruta || !cv.offsetWidth) { return; }
@@ -2537,18 +2621,18 @@ function dibuixaPerfil(cursor) {
   // Àrea pintada segons la neu (un polígon per tram del mateix color, sense costures)
   cx.globalAlpha = 0.85;
   for (let i = 1; i < m.length;) {
-    if (m[i - 1].alt == null || m[i].alt == null) { i++; continue; }
+    if (m[i - 1].tram !== m[i].tram || m[i - 1].alt == null || m[i].alt == null) { i++; continue; }
     const c = m[i].neu, i0 = i - 1;
-    while (i < m.length && m[i].neu === c && m[i].alt != null) { i++; }
+    while (i < m.length && m[i].tram === m[i0].tram && m[i].neu === c && m[i].alt != null) { i++; }
     cx.fillStyle = COL_NEU[c] || COL_NEU.fora; cx.beginPath(); cx.moveTo(X(m[i0].d), T + h);
     for (let k = i0; k < i; k++) { cx.lineTo(X(m[k].d), Y(m[k].alt)); }
     cx.lineTo(X(m[i - 1].d), T + h); cx.fill();
   }
   cx.globalAlpha = 1; cx.strokeStyle = '#eef4fc'; cx.lineWidth = 1.4; cx.beginPath();
-  let ini = true; m.forEach((p) => { if (p.alt == null) { ini = true; return; } if (ini) { cx.moveTo(X(p.d), Y(p.alt)); ini = false; } else { cx.lineTo(X(p.d), Y(p.alt)); } }); cx.stroke();
+  let ini = true; m.forEach((p, i) => { if (i && p.tram !== m[i - 1].tram) { ini = true; } if (p.alt == null) { ini = true; return; } if (ini) { cx.moveTo(X(p.d), Y(p.alt)); ini = false; } else { cx.lineTo(X(p.d), Y(p.alt)); } }); cx.stroke();
   // Trams de 30° o més: franja vermella a sota
   cx.fillStyle = '#e5383b';
-  for (let i = 1; i < m.length; i++) { if ((m[i].pmax || 0) >= 30) { cx.fillRect(X(m[i - 1].d), T + h + 2, Math.max(1, X(m[i].d) - X(m[i - 1].d)), 4); } }
+  for (let i = 1; i < m.length; i++) { if (pendentTram(m[i - 1], m[i]) >= 30) { cx.fillRect(X(m[i - 1].d), T + h + 2, Math.max(1, X(m[i].d) - X(m[i - 1].d)), 4); } }
   // Eix de distàncies
   cx.fillStyle = gris; cx.textAlign = 'center'; cx.textBaseline = 'top';
   const pk = tot > 20000 ? 5000 : tot > 8000 ? 2000 : tot > 3000 ? 1000 : 500;
@@ -2558,15 +2642,18 @@ function dibuixaPerfil(cursor) {
 function cursorPerfil(ev) {
   if (!ruta) { return; }
   const cv = $('n3-ruta-perfil'), r = cv.getBoundingClientRect(), L = 44, R = 8, m = ruta.m, tot = m[m.length - 1].d;
-  const d = Math.max(0, Math.min(tot, (ev.clientX - r.left - L) / (r.width - L - R) * tot)), p = m[Math.min(m.length - 1, Math.round(d / PAS_RUTA))];
+  const d = Math.max(0, Math.min(tot, (ev.clientX - r.left - L) / (r.width - L - R) * tot)), p = m.reduce((a, b) => Math.abs(b.d - d) < Math.abs(a.d - d) ? b : a);
   dibuixaPerfil(p); posaPunts(p);
   const NEU_TXT = { neu: 'neu', clapes: 'clapes', sense: 'sense neu', nuvol: 'núvol', passada: 'la imatge no hi arriba', fora: 'fora de l\'àrea' };
   $('n3-ruta-punt').textContent = kmTxt(p.d) + ' · ' + (p.alt != null ? nf(p.alt) + '\u00a0m' : '–') + (p.pmax != null ? ' · ' + t('fins a') + ' ' + nf(p.pmax) + '°' : '') + ' · ' + t(NEU_TXT[p.neu]);
 }
+function netejaResultatRuta() {
+  ruta = null; $('n3-vola').hidden = true; $('n3-ruta-res').hidden = true; $('n3-ruta-punt').textContent = '';
+  if (mapa && mapa.getSource('ruta')) { mapa.getSource('ruta').setData(BUIT); mapa.getSource('ruta-punts').setData(BUIT); ['ruta-vora', 'ruta', 'ruta-punts'].forEach((id) => mostraCapa(id, false)); }
+}
 function treuRuta() {
   if (mou && mou.actiu() && mou.actiu().tipus === 'vol') { mou.tanca(); }
-  tocRuta++; ruta = null; $('n3-vola').hidden = true; $('n3-ruta-res').hidden = true; $('n3-ruta-treu').hidden = true; $('n3-ruta-estat').hidden = true; $('n3-ruta-fitxer').value = '';
-  if (mapa && mapa.getSource('ruta')) { mapa.getSource('ruta').setData(BUIT); mapa.getSource('ruta-punts').setData(BUIT); ['ruta-vora', 'ruta', 'ruta-punts'].forEach((id) => mostraCapa(id, false)); }
+  tocRuta++; netejaResultatRuta(); tracaOberta = null; triaTram.hidden = true; triaTram.replaceChildren(); $('n3-ruta-treu').hidden = true; $('n3-ruta-estat').hidden = true; $('n3-ruta-fitxer').value = '';
 }
 $('n3-ruta-fitxer').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) { f.text().then(carregaRuta); } });
 $('n3-ruta-exemple').addEventListener('click', () => { fetch('dades/relleu/exemple-nuria-puigmal.gpx').then((r) => { if (!r.ok) { throw new Error(r.status); } return r.text(); }).then(carregaRuta).catch(() => { const e = $('n3-ruta-estat'); e.hidden = false; e.textContent = t('No s\'ha pogut carregar l\'exemple. Comprova la connexió i torna-ho a provar.'); }); });
@@ -2864,7 +2951,9 @@ if (!suportaWebGL()) {
   if (u.capa && (window.Terreny || u.capa === 'gruix')) { E.capa = u.capa; const r = document.querySelector('input[name="n3-capa"][value="' + u.capa + '"]'); if (r) { r.checked = true; } }
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   u.provisional = !u.nom; posaNom(u.nom || tx('Pirineu català'), u);   // d'un enllaç amb un lloc sense nom: el que hi ha a tocar del centre
-  Promise.all([json('dades/actual.json'), carregaDates(), relleuPropi(), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
+  // Només un enllaç històric necessita la cronologia abans de crear el mapa.
+  const historicInicial = u.clau || u.cmp ? carregaHistoric() : null;
+  Promise.all([json('dades/actual.json'), historicInicial, relleuPropi(), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
     avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB) });
     E.actual = actual; if (window.marcaReserva) { window.marcaReserva(actual); } E.regions = regions.filter(Boolean);
     E.avuiData = actual.mapa.data;
@@ -2872,11 +2961,15 @@ if (!suportaWebGL()) {
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
     capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })).concat(...E.regions.map((g) => g.parts)), suau: false }; enviaCapa('avui');
     // L'última és la del mapa de tot el web, a 20 m; les altres, anteriors
-    const ult = (capes._ara || []).find((x) => x.data === E.avuiData), z = ult && ult.zones[TOTA];
-    E.ara = { d: E.avuiData, ara: true, km2: z && z.neu_est_ha != null ? z.neu_est_ha / 100 : null };
-    E.dates = E.datesAra = dates.filter((x) => x.d < E.avuiData).concat(E.ara); E.hivern = anyHivern(E.avuiData);
+    const z = actual.zones && actual.zones[TOTA];
+    E.ara = { d: E.avuiData, ara: true, km2: z && z.neu_est_ha != null ? z.neu_est_ha / 100 : null, clara: actual.visible >= CLARA, nota: notaVisibilitat(actual.visible) };
+    E.hivern = anyHivern(E.avuiData);
     creaMapa(u);
-    pintaHiverns(); $('n3-play').disabled = E.dates.length < 2; pintaBarres(); triaData(E.ara);
+    posaHistoric(dates || []); triaData(E.ara);
+    if (!historicInicial) {
+      $('n3-barres').setAttribute('aria-busy', 'true');
+      historicEnCurs = carregaHistoric().then(posaHistoric).finally(() => $('n3-barres').removeAttribute('aria-busy'));
+    }
     if (!u.nom) { revisaNom(); }
     if (u.clau && u.clau !== E.avuiData) { obreDia(u.clau); }
   }).catch(() => {

@@ -19,7 +19,7 @@ from serie_s2 import MAX_TAPAT, avui_est  # noqa: E402
 VELL = dt.date.fromisoformat(ACTUAL['data'])
 NOU = VELL + dt.timedelta(days=9)
 ALTRA = 'Pallaresa'
-# Zones de l'oest que la imatge del total veu almenys a mitges: les altres porten «No es veu» i no es comparen
+# Zones de l'oest que la imatge del total veu almenys a mitges. Les altres només indiquen la visibilitat.
 BEN_VISTES = tuple(z for z in ACTUAL['zones'] if z not in ("Tota l'àrea", TER) and ACTUAL['zones'][z]['pct_sense_dades'] <= MAX_TAPAT)
 res = []
 
@@ -75,8 +75,15 @@ def zones(br, B, l, ara, a):
     for z, x in f.items():
         v, dia = (a['est']['zones'][z], NOU) if z in a['est']['zones'] else (a['zones'][z], VELL)
         km = '< 1' if 0 < v['neu_est_ha'] < 100 else str(int(v['neu_est_ha'] / 100 + .5))
-        if v['pct_sense_dades'] > MAX_TAPAT:      # massa tapada pels núvols: la data i cap xifra
-            be = net(x['km']) == '–' and net(x['pct']) == {'ca': 'No es veu', 'es': 'No se ve', 'en': 'Not visible'}[l]
+        if v['pct_sense_dades'] > MAX_TAPAT:
+            # La visibilitat, sense confondre-la amb el percentatge de terreny nevat.
+            visible = 100 - v['pct_sense_dades']
+            if visible <= 0:
+                estat = {'ca': 'No es veu', 'es': 'No se ve', 'en': 'Not visible'}[l]
+            else:
+                xifra = '< 1' if visible < 1 else '< 50' if visible >= 49.5 else str(int(visible + .5))
+                estat = xifra + ' % visible'
+            be = net(x['km']) == '–' and net(x['pct']) == estat
         else:
             be = net(x['km']) == km + ' km²' and (v['neu_est_ha'] < 100 or net(x['pct']) == dec(v['pct_nevat']) + ' %')
         if not net(x['dia']).startswith('%d ' % dia.day) or not be:
@@ -95,14 +102,28 @@ def zones(br, B, l, ara, a):
     ok(pg.p.evaluate("document.getElementById('sel-zona').value") == TER and text(pg, '#ra-km') == '77' and [z for z, x in f.items() if x['ara']] == [TER] and len(f) == 8,
        l + ': tocar una zona la tria a tota la pàgina', (text(pg, '#ra-km'), list(f)))
     ok('Núria' in text(pg, '#rd-gruix .rd-s') and net(text(pg, '#rd-gruix .rd-v')) == '12 cm', l + ': «Gruix ara» de la zona, amb el nom de l\'estació', text(pg, '#rd-gruix'))
+    # La pestanya ha dormit més de 12 h i la XEMA ara falla. Cal retirar també el gruix
+    # de la taula i de la frase que es llegeix en veu alta, encara que no hi hagi resposta nova.
+    pg.dades = {'dades/actual.json': json.dumps(a)}
+    pg.falla = 'nzvn-apee|yqwd-vj5e'
+    pg.p.clock.set_system_time(ara + dt.timedelta(hours=14))
+    pg.p.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}))")
+    antic = {'ca': 'Sense lectures recents', 'es': 'Sin lecturas recientes', 'en': 'No recent readings'}[l]
+    f = pg.p.evaluate(FILES)
+    ok(text(pg, '#rd-gruix .rd-s') == antic and pg.p.get_attribute('#rd-gruix', 'data-veu') == antic
+       and len(f) == 8 and all(x['gruix'] is None for x in f.values()),
+       l + ': en reprendre la pestanya no es presenten els gruixos antics com a actuals', (text(pg, '#rd-gruix'), f))
     ok(not errors, l + ': zona per zona, sense errors de JavaScript', errors)
     pg.ctx.close()
 
 
 def zones_casos(br, B, ara, a):
-    # Sense XEMA: la taula surt igual, sense la columna del gruix ni cap 0 inventat. Una zona tapada pels núvols no porta xifra
+    # Sense XEMA, la visibilitat continua disponible encara que falti el gruix.
     b = json.loads(json.dumps(a))
     b['zones'][ALTRA]['pct_sense_dades'] = 80
+    b['zones']['Prepirineu']['pct_sense_dades'] = 100
+    b['zones']['Perafita - Puigpedrós']['pct_sense_dades'] = 99.8
+    b['zones']['Ribagorçana - Vall Fosca']['pct_sense_dades'] = 50.1
     pg = Pagina(br, B, 'index.html', ara, dades={'dades/actual.json': json.dumps(b)}, falla='nzvn-apee')
     pg.p.wait_for_function("() => document.querySelectorAll('#zones-avui tbody tr').length === 7", timeout=20000)
     pg.p.clock.run_for(12000)
@@ -117,7 +138,11 @@ def zones_casos(br, B, ara, a):
     f = pg.p.evaluate(FILES)
     ok(all(x['gruix'] is None for x in f.values()) and 'no responen ara' in text(pg, '#rd-gruix').replace('\u00a0', ' '),
        'sense XEMA: la rajola diu que les estacions no responen, cap gruix a la taula i la resta surt igual', (text(pg, '#rd-gruix'), f))
-    ok('%' not in f[ALTRA]['pct'] and 'km' not in f[ALTRA]['km'], 'zona tapada: «No es veu», sense xifra', f[ALTRA])
+    for z, esperat in ((ALTRA, '20 % visible'), ('Prepirineu', 'No es veu'),
+                       ('Perafita - Puigpedrós', '< 1 % visible'), ('Ribagorçana - Vall Fosca', '< 50 % visible')):
+        ok(' '.join(f[z]['pct'].split()) == esperat and f[z]['km'] == '–',
+           z + ' mostra «' + esperat + '» sense donar una superfície nevada', f[z])
+    pg.ctx.close()
 
 
 BARRA = '''() => { const t = (s) => { const e = document.querySelector(s); return e && e.offsetParent ? e.textContent.replace(/[\\s\\u00a0]+/g, ' ').trim() : ''; },

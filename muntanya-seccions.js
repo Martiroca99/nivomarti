@@ -2,7 +2,6 @@
 // Cada secció es carrega només quan s'hi arriba fent scroll.
 (function () {
   'use strict';
-  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
@@ -38,25 +37,35 @@
 
   // =================== ALLAUS ===================
   function initAllaus() {
-    var avui = Bpa.avui(), falla = '';
     var mapa = L.map('al-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
     if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // creat abans de DOMContentLoaded, comu.js no el veu: al mòbil quedava sense ⤢ i es movia amb un dit
     var topo = new window.TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: window.credit('icgc-mapa') }).addTo(mapa);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, vel gris (comu.js)
     if (window.opcioOrto) { window.opcioOrto(mapa, topo); }   // topogràfic o ortofoto (comu.js)
-    Promise.all([json('dades/zones.geojson'), json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); }).catch(function (e) { falla = Bpa.motiu(e); return []; })]).then(function (r) {
-      var bpa = r[1] || [], perClau = {};
-      bpa.forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
-      if (bpa.length) { $('al-dates').textContent = ('Butlletí emès ' + dEl('el', dataCat(bpa[0].databutlleti)) + (bpa[0].datavalidesabutlleti ? ' · vàlid fins ' + dEl('al', dataCat(bpa[0].datavalidesabutlleti)) : '') + '.').replace(/ (el|al) (?=(1|11) )/g, function (m, a) { return RN_LANG !== 'ca' ? m : a === 'el' ? ' l\'' : ' a l\''; }); }
-      var capa = L.geoJSON(r[0], {
-        style: function (f) {
-          var z = perClau[norm(f.properties.nom).slice(0, 8)], g = Bpa.grau(z);
-          return { color: '#fff', weight: 1.5, fillColor: g ? GRAUS[g][1] : '#cfd6e0', fillOpacity: 0.75 };
-        },
+    json('dades/zones.geojson').then(function (geo) {
+      // Un sol mapa. El color, l'etiqueta i el clic sempre llegeixen la versió vigent.
+      var perClau = {}, triada = null;
+      function deZona(nom) {
+        var z = perClau[norm(nom).slice(0, 8)];
+        return z && Bpa.vigent(z) ? z : null;
+      }
+      function estilZona(f) {
+        var g = Bpa.grau(deZona(f.properties.nom));
+        return { color: '#fff', weight: 1.5, fillColor: g ? GRAUS[g][1] : '#cfd6e0', fillOpacity: 0.75 };
+      }
+      function etiqueta(nom) {
+        var z = deZona(nom), g = Bpa.grau(z);
+        return '<b>' + esc(nom) + '</b><br>' + (g ? g + ' · ' + GRAUS[g][0] : z ? 'Sense grau' : '–');
+      }
+      var capa = L.geoJSON(geo, {
+        style: estilZona,
         onEachFeature: function (f, l) {
-          var z = perClau[norm(f.properties.nom).slice(0, 8)], g = Bpa.grau(z);
-          l.bindTooltip('<b>' + esc(f.properties.nom) + '</b><br>' + (g ? g + ' · ' + GRAUS[g][0] : 'Sense grau'), { sticky: true });
-          l.on('click', function () { var fes = function () { zonaBpa(f.properties.nom, z); vesALaZona(); }; if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(fes); } else { fes(); } });
+          var nom = f.properties.nom;
+          l.bindTooltip(etiqueta(nom), { sticky: true });
+          l.on('click', function () {
+            var fes = function () { triada = nom; zonaBpa(nom, deZona(nom)); vesALaZona(); };
+            if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(fes); } else { fes(); }
+          });
         }
       }).addTo(mapa);
       // El marge de sota és per a la línia de crèdits, que tapava el sud del Prepirineu
@@ -64,13 +73,27 @@
       mapa.fitBounds(capa.getBounds(), MARGE);
       // Si canvia de mida (finestra, mòbil girat), es torna a centrar
       if (window.ResizeObserver) { new ResizeObserver(function () { mapa.invalidateSize(); mapa.fitBounds(capa.getBounds(), MARGE); }).observe($('al-mapa')); }
-      // Per defecte, la zona amb més perill
-      var pitjor = r[0].features.map(function (f) { var z = perClau[norm(f.properties.nom).slice(0, 8)]; return { nom: f.properties.nom, z: z, g: Bpa.grau(z) }; })
-        .sort(function (a, b) { return b.g - a.g; })[0];
-      if (pitjor) { zonaBpa(pitjor.nom, pitjor.z); }
-      // Sense butlletí, l'avís va al lloc del seu text; la rosa de neu (Sentinel-2) s'hi queda
-      if (!bpa.length) { var av = $('al-zona').querySelector('.carregant') || $('al-zona'); av.outerHTML = '<p class="carregant error">' + (falla.indexOf('bpa.icgc.cat') >= 0 ? '<span translate="no">' + esc(falla).replace('bpa.icgc.cat', '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>') + '</span>'
-        : (falla ? '<span translate="no">' + esc(falla) + '</span>' : 'No s\'ha pogut carregar el butlletí.') + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.') + '</p>'; }
+      function pinta(bpa, e) {
+        perClau = {};
+        bpa.forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
+        $('al-dates').setAttribute('translate', 'no');
+        $('al-dates').textContent = Bpa.emissio(bpa);
+        capa.setStyle(estilZona);
+        capa.eachLayer(function (l) { l.setTooltipContent(etiqueta(l.feature.properties.nom)); });
+        var pitjor = geo.features.map(function (f) { return f.properties.nom; })
+          .sort(function (a, b) { return Bpa.grau(deZona(b)) - Bpa.grau(deZona(a)); })[0];
+        var nom = triada || pitjor;
+        if (nom) { zonaBpa(nom, deZona(nom)); }
+        if (!bpa.length) {
+          var av = $('al-zona').querySelector('.carregant'), falla = Bpa.motiu(e);
+          if (av) {
+            av.classList.toggle('error', !!e);
+            av.innerHTML = falla ? '<span translate="no">' + esc(falla).replace('bpa.icgc.cat', '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>') + '</span>'
+              : (e ? 'No s\'ha pogut carregar el butlletí.' : '…') + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.';
+          }
+        }
+      }
+      return Bpa.segueix(pinta, function (e) { pinta([], e); });
     }).catch(function () {   // sense els límits de les zones no hi ha res per tocar: enllaç al butlletí oficial
       $('al-zona-t').textContent = 'Perill d\'allaus per zona'; $('al-zona').classList.remove('espera');
       $('al-zona').innerHTML = '<p class="carregant error">No s\'han pogut carregar les zones del mapa. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';

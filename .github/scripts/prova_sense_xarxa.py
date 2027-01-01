@@ -114,7 +114,7 @@ def menu(ctx, base, problemes):
         q.goto(base + l + 'validacio.html', wait_until='load')
         fora = q.evaluate(MENU, '.barra-app a, .barra-app button') + q.evaluate(MENU, '.graella a')
         q.close()
-        if len(app) != 14 or app != fora:
+        if len(app) != 15 or app != fora:
             dif = [(a.split('|')[0], b.split('|')[0]) for a, b in zip(app, fora) if a != b]
             problemes.append('offline.html (%s): la barra o el full «Més» no són com els de comu.js: %s' % (l or 'ca', dif or (len(app), len(fora))))
 

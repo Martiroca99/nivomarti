@@ -176,6 +176,11 @@ def main():
     for i, n in enumerate(noms_zona):
         llocs.append(['zona', noms(n, tr['es'].get(n), tr['en'].get(n)), None, None, 'index.html#zona=' + n.replace(' ', '%20'), str(i)])
 
+    # Les fitxes i els àlies surten del mateix inventari que el comparador.
+    gel = llegeix('glaceres.html')
+    aparells, _, massissos = json.JSONDecoder().raw_decode(gel.split('const [items,paths,massNames]=', 1)[1].lstrip())[0]
+    noms_alt = dict(re.findall(r"(\d+):'([^']+)'", gel.split('const aliases={', 1)[1].split('};', 1)[0]))
+
     # Pàgines, seccions i glossari, en cada idioma (textos de les pàgines ja traduïdes)
     pags = {}
     for l in IDIOMES:
@@ -229,6 +234,10 @@ def main():
                 z = f['properties']['nom']
                 if z not in ZONES_FORA:
                     llista.append(['seccio', tr[l].get(z, z), '%s/#zona=%s' % (carpeta, quote(z)), nom])
+        llista.append(['pagina', {'ca':'Glaceres del Pirineu','es':'Glaciares de los Pirineos','en':'Pyrenean glaciers'}[l],
+                       'glaceres.html', None, 'glaceres glaciares glaciers OPCC'])
+        for num, nom, massis, *_ in aparells:
+            llista.append(['glacera', nom, 'glaceres.html#ag-' + str(num), massissos[massis], noms_alt.get(str(num), '')])
         pags[l] = llista
 
     sortida = {'llocs': llocs, 'zones': {l: [tr[l].get(n, n) for n in noms_zona] for l in IDIOMES}, 'pagines': pags}

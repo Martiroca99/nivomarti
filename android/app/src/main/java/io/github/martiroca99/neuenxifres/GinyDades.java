@@ -32,7 +32,7 @@ final class GinyDades {
 
     /** El que pinta el giny. */
     static final class Vista {
-        String nom = "", valor = "", sub = "", linia = "", img = "", conf = "", url = WEB;
+        String nom = "", valor = "", sub = "", linia = "", img = "", dataCurta = "", conf = "", url = WEB;
         int colorSub = 0xFFDFE7F2;
         int colorConf = 0;          // 0: sense punt
         boolean ambDades;
@@ -91,6 +91,13 @@ final class GinyDades {
         return lloc.startsWith("cim:") || lloc.startsWith("estacio:");
     }
 
+    /** Mateixos llindars que window.confianca i widget.html. -1 indica visibilitat desconeguda. */
+    static int nivellConfianca(int dies, int visible) {
+        if (dies > 10 || (visible >= 0 && visible < 50)) { return 2; }
+        if (dies > 5 || (visible >= 0 && visible < 70)) { return 1; }
+        return 0;
+    }
+
     // ---------- La vista ----------
 
     static Vista vista(Context c, String lloc, String avuiS, String llocsS) {
@@ -147,8 +154,8 @@ final class GinyDades {
                 if (z != null && data.equals(zn != null ? dataNova(avui, zn) : avui.optString("data"))) { visible = z.optInt("visible", -1); }
             }
             v.img = textImatge(c, data);          // la imatge, en una línia a part (sempre sencera)
-            int dies = diesDes(data);
-            int n = (visible >= 0 && visible < 50) || dies > 10 ? 2 : dies > 5 ? 1 : 0;
+            v.dataCurta = dataCurta(c, data);
+            int n = nivellConfianca(diesDes(data), visible);
             v.conf = r.getString(n == 2 ? R.string.giny_conf_baixa : n == 1 ? R.string.giny_conf_mitjana : R.string.giny_conf_alta);
             v.colorConf = n == 2 ? 0xFFF87171 : n == 1 ? 0xFFFBBF24 : 0xFF4ADE80;
             v.ambDades = true;
@@ -167,11 +174,16 @@ final class GinyDades {
     static String textImatge(Context c, String dataIso) {
         Resources r = c.getResources();
         if (diesDes(dataIso) == 0) { return r.getString(R.string.giny_img_avui); }
+        return r.getString(R.string.giny_img_data, dataCurta(c, dataIso));
+    }
+
+    /** Data explícita al giny petit, vàlida encara que no es pugui actualitzar de matinada. */
+    static String dataCurta(Context c, String dataIso) {
+        Resources r = c.getResources();
         String[] p = dataIso.split("-");
         String[] mesos = r.getStringArray(R.array.giny_mesos);
         String m = mesos[Integer.parseInt(p[1]) - 1];
-        String d = Integer.parseInt(p[2]) + "\u00a0" + m;
-        return r.getString(R.string.giny_img_data, d);
+        return Integer.parseInt(p[2]) + "\u00a0" + m;
     }
 
     /**

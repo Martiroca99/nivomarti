@@ -1245,14 +1245,39 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=229" defer></script>
+<script src="comu.js?v=230" defer></script>
 <script src="origen.js?v=18" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['serie-s2.js?v=5', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=44', 'terreny.js?v=4', 'xema-mapa.js?v=40',
-  'vendor/chart.umd.js', 'grafics.js?v=18', 'grafics-diu.js?v=6', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
+  'grafics-diu.js?v=6'];
+window.scriptsGrafics = ['vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'grafics.js?v=18', 'llisca-temporades.js?v=3', 'dues-dates.js?v=3'];
+// Una sola descàrrega en ordre. La portada i els resums no depenen de Chart.
+(function () {
+  var carrega, resol;
+  window.graficsLlestos = new Promise(function (r) { resol = r; });
+  window.demanaGrafics = function () {
+    if (carrega) { return; }
+    carrega = true;
+    Promise.all(window.scriptsGrafics.map(function (src) {
+      return new Promise(function (ok, error) {
+        var script = document.createElement('script');
+        script.async = false; script.src = src;
+        script.onload = ok; script.onerror = error;
+        document.body.appendChild(script);
+      });
+    })).then(function () { resol(!!window.Chart); }, function () { resol(false); });
+  };
+  window.addEventListener('beforeprint', window.demanaGrafics);
+  function directe() {
+    var desti = document.getElementById(location.hash.slice(1).split('&')[0]);
+    if (desti && (desti.closest('.grafic, .grafics, #observacio') || desti.querySelector('.grafic'))) { window.demanaGrafics(); }
+  }
+  window.addEventListener('hashchange', directe);
+  directe();
+})();
 </script>
 <script>
 quanScripts(function () {
@@ -1307,6 +1332,9 @@ quanScripts(function () {
     if (q && q.reserva) { return opcio ? q.etiqueta : 'Càlcul de reserva'; }
     if (d && actual && d === sencer().data && notaTot()) { return 'Última imatge sencera' + (opcio && q ? ' · ' + q.curta : ''); }
     if (d && actual && actual.data && d < actual.data) { return 'Imatge més neta' + (opcio && q ? ' · ' + q.curta : ''); }
+    if (d && actual && d === sencer().data && sencer().visible != null && sencer().visible < 90) {
+      return msgNeu().imatge + (opcio && q ? ' · ' + q.curta : '');
+    }
     if (q && q.avui) { return opcio ? 'Ara · última imatge' : 'Ara'; }
     return opcio ? 'Última imatge clara' + (q ? ' · ' + q.curta : '') : 'Última imatge clara';
   }
@@ -1339,7 +1367,26 @@ quanScripts(function () {
   }
   // «actual» és el que toca a la zona triada (pinta, window.vistaZona); sencer() és sempre el de tota l'àrea
   function sencer() { return actual && actual.base || actual; }
-  function estimatsOn(zona) { return foraImatge(zona) ? 'estimats on no arriba la imatge' : 'estimats sota núvols'; }
+  function visibilitat(zona, z) {
+    return zona === ZONA_TOTA || !z || z.pct_sense_dades == null ? actual.visible : 100 - z.pct_sense_dades;
+  }
+  function msgNeu() {
+    var t = {
+      ca: { imatge:'Imatge parcial', obs:'observats', est:'estimats a la part no visible' },
+      es: { imatge:'Imagen parcial', obs:'observados', est:'estimados en la parte no visible' },
+      en: { imatge:'Partial image', obs:'observed', est:'estimated in the unseen area' }
+    };
+    return t[document.documentElement.lang.slice(0, 2)] || t.ca;
+  }
+  function desglossaNeu(id, z) {
+    if (z.neu_est_ha == null || z.neu_obs_ha == null || z.neu_est_ha - z.neu_obs_ha < 50) { return; }
+    var observats = Math.round(z.neu_obs_ha / 100), estimats = Math.round(z.neu_est_ha / 100) - observats;
+    if (estimats < 1) { return; }
+    var detall = document.createElement('span'), t = msgNeu();
+    detall.setAttribute('translate', 'no');
+    detall.textContent = ' · ' + num(observats) + '\u00a0km² ' + t.obs + ' · ' + num(estimats) + '\u00a0km² ' + t.est;
+    document.getElementById(id).appendChild(detall);
+  }
   // Darrera vista clara d'una zona: la imatge més nova on els núvols no tapaven més de la meitat de la zona
   function vistaClara(zona) {
     var clara = function (z) { return z && (z.pct_sense_dades == null || z.pct_sense_dades <= 50); }, d = null;
@@ -1671,7 +1718,7 @@ quanScripts(function () {
     } else if (document.readyState === 'complete') { setTimeout(perfilsAra, 0); } else { window.addEventListener('load', function () { setTimeout(perfilsAra, 0); }); }
   }).catch(errorEstat);   // no s'han pogut baixar (connexió): es diu i es pot tornar a provar
 
-  function opcionsBase(extra) {
+  function opcionsBase(extra, titol) {
     var c = fosc() ? '#9aabc2' : '#5b6475', g = fosc() ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
     var o = {
       locale: 'ca-ES', responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
@@ -1684,7 +1731,11 @@ quanScripts(function () {
     // Al mòbil (app), només esdeveniments tàctils: el «mouseout» que el navegador simula després d'un toc
     // (quan el toc canvia el perfil de sota) esborrava el globus a l'instant. Tocar fora el tanca (més avall).
     if (window.fullApp && window.fullApp.actiu && window.fullApp.actiu()) { o.events = ['touchstart', 'touchmove', 'click']; }
-    return Chart.helpers.merge(o, extra || {});
+    // Només es resol la configuració quan ja s'ha carregat el motor del gràfic.
+    return function () {
+      var opcions = Chart.helpers.merge(o, extra || {});
+      return titol ? Chart.helpers.merge(opcions, titol) : opcions;
+    };
   }
   // Al mòbil, tocar fora d'un gràfic amaga el globus que hi hagi obert (com fa grafics.js a les altres pàgines)
   document.addEventListener('pointerdown', function (e) {
@@ -1707,8 +1758,21 @@ quanScripts(function () {
   function desplaca(d, anys) { var p = d.split('-'); var x = new Date(+p[0] + anys, +p[1] - 1, +p[2]); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
   // «Temporada 2026-27», com a la resta de gràfics i al selector (abans «2026-2027» només aquí)
   function tempCurta(t) { return String(t).replace(/^(\d{4})-\d{2}(\d{2})$/, '$1-$2'); }
+  var graficsDisponibles = false, graficsPendents = {};
+  window.graficsLlestos.then(function (ok) {
+    if (!ok) { senseGrafics(); return; }
+    registraConnectors();
+    graficsDisponibles = true;
+    Object.keys(graficsPendents).forEach(function (id) { graficsPendents[id](); });
+    graficsPendents = {};
+    document.dispatchEvent(new Event('comp-temporades'));
+    document.dispatchEvent(new Event('grafics-disponibles'));
+  });
   function dibuixa(id, cfg) {
+    delete graficsPendents[id];
     var crea = function () {
+      if (!graficsDisponibles) { graficsPendents[id] = crea; window.demanaGrafics(); return; }
+      cfg.options = cfg.options();
       // El botó «Tota la temporada» pot haver canviat entre que es demana el gràfic i que es crea
       if (posaZoom && /^g-(sup|cota)$/.test(id)) { cfg.options.scales.x.max = posaZoom(); }
       if (grafics[id]) { grafics[id].destroy(); }
@@ -1814,11 +1878,13 @@ quanScripts(function () {
     var z = (actual.zones || {})[zona];
     document.getElementById('e-data').textContent = dataLlarga(actual.data);
     var nEst = zona === ZONA_TOTA ? notaTot() : null, eEst = document.getElementById('e-est');
-    document.getElementById('e-data-et').textContent = window.imatgeReserva === actual.data ? 'Càlcul de reserva' : nEst ? ETIQUETA_TOT : 'Última imatge clara';
-    document.getElementById('tl-ara').textContent = notaTot() ? '(última imatge sencera)' : '(última imatge clara)';
+    var eVis = document.getElementById('e-vis'), visZ = visibilitat(zona, z);
+    var parcial = visZ != null && visZ < 90;
+    document.getElementById('e-data-et').textContent = window.imatgeReserva === actual.data ? 'Càlcul de reserva' :
+      parcial ? msgNeu().imatge : nEst ? ETIQUETA_TOT : 'Última imatge clara';
+    document.getElementById('tl-ara').textContent = notaTot() ? '(última imatge sencera)' :
+      sencer().visible != null && sencer().visible < 90 ? '(' + msgNeu().imatge.toLowerCase() + ')' : '(última imatge clara)';
     eEst.hidden = !nEst; eEst.textContent = nEst ? nEst.frase : ''; eEst.parentNode.classList.toggle('amb-est', !!nEst);
-    // Quants dies fa la imatge i quina part de la zona es veia, amb la confiança de la xifra (comu.js, la mateixa regla a tot el web)
-    var eVis = document.getElementById('e-vis'), visZ = zona === ZONA_TOTA || !z || z.pct_sense_dades == null ? actual.visible : 100 - z.pct_sense_dades;
     if (window.confianca) {
       var cf = window.confianca(actual.data, visZ, zona === ZONA_TOTA);
       cf.pinta(eVis);
@@ -1828,14 +1894,13 @@ quanScripts(function () {
       document.getElementById('e-pct').textContent = pctNevat(z) + (zona === ZONA_TOTA ? '\u00a0% de ' + num(AREA_TOTA_KM2) + '\u00a0km² per sobre de ' + num(1000) + '\u00a0m' : '\u00a0% de la zona');
       afegeixZona(document.getElementById('e-pct'), zona);
       // Part estimada sota núvols (la part tapada de cada franja es suposa com la vista): es diu a part
-      var sotaNuvols = z.neu_est_ha != null && z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
-      if (sotaNuvols >= 1) { document.getElementById('e-pct').appendChild(document.createTextNode(' · ' + num(sotaNuvols) + '\u00a0km² ' + estimatsOn(zona))); }
+      desglossaNeu('e-pct', z);
       pintaCotes(z);
     }
     pintaResum(zona, z);
     document.dispatchEvent(new CustomEvent('zona-triada', { detail: zona }));   // «Avui al Pirineu aragonès» (resposta.js)
 
-    if (typeof Chart === 'undefined' || serie.falla) { senseGrafics(); return; }
+    if (serie.falla) { senseGrafics(); return; }
     var llista = [];   // un pas per gràfic o taula
 
     // --- Sèrie de la temporada
@@ -1925,9 +1990,9 @@ quanScripts(function () {
     dibuixa('g-sup', {
       type: 'line',
       data: { datasets: setsSup },
-      options: Chart.helpers.merge(opcionsBase({ plugins: { legend: llegendaComp, tooltip: { callbacks: {
+      options: opcionsBase({ plugins: { legend: llegendaComp, tooltip: { callbacks: {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + '\u00a0km²' + etiquetaB(it); } } } },
-        scales: { x: eixZoom, y: { beginAtZero: true, title: { display: true, text: 'km²' } } } }), titolData)
+        scales: { x: eixZoom, y: { beginAtZero: true, title: { display: true, text: 'km²' } } } }, titolData)
     });
     });
 
@@ -1958,11 +2023,11 @@ quanScripts(function () {
     var cotaMin = Infinity;
     sets.forEach(function (d) { d.data.forEach(function (p) { if (p && p.y != null && p.y < cotaMin) { cotaMin = p.y; } }); });
     cotaMin = isFinite(cotaMin) ? Math.min(2400, Math.max(1000, Math.floor((cotaMin - 200) / 200) * 200)) : 1000;
-    dibuixa('g-cota', { type: 'line', data: { datasets: sets }, options: Chart.helpers.merge(opcionsBase({
+    dibuixa('g-cota', { type: 'line', data: { datasets: sets }, options: opcionsBase({
       plugins: { legend: llegendaComp, tooltip: { callbacks: {
         // La xifra és la mesurada, la mateixa que la de les targetes; si la línia, suavitzada, passa lluny, també es diu. Sense cota, el punt és al sostre només per dibuixar-lo: aquell 3.400 no és cap altitud i no es diu
         label: function (it) { return it.raw.sense ? it.dataset.label + ': ' + tr('sense cota') + etiquetaB(it) : it.dataset.label + ': ' + num(it.raw.real != null ? it.raw.real : it.parsed.y) + '\u00a0m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (' + tr('línia suavitzada') + ': ' + num(it.parsed.y) + '\u00a0m)' : ''); } } } },
-      scales: { x: eixZoom, y: { min: cotaMin, max: 3600, ticks: { stepSize: 200 }, title: { display: true, text: 'Altitud (m)' } } } }), titolData) });
+      scales: { x: eixZoom, y: { min: cotaMin, max: 3600, ticks: { stepSize: 200 }, title: { display: true, text: 'Altitud (m)' } } } }, titolData) });
 
     });
     llista.push(function () { diuTemporada(zona, temp, dies); });
@@ -1984,7 +2049,7 @@ quanScripts(function () {
   function refaPerfils() {
     acabaPassos();
     var zona = document.getElementById('sel-zona').value, temp = document.getElementById('sel-temporada').value;
-    if (!ultimPinta || ultimPinta.zona !== zona || ultimPinta.temp !== temp || typeof Chart === 'undefined') { pinta(); return; }
+    if (!ultimPinta || ultimPinta.zona !== zona || ultimPinta.temp !== temp) { pinta(); return; }
     pintaEstacio.apply(null, ultimPinta.args);
     pintaDiesPerfil(zona, temp, ultimPinta.dies);
   }
@@ -2895,7 +2960,7 @@ quanScripts(function () {
     var x = ch.scales.x.getPixelForValue(a.t), ctx = ch.ctx;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.max(0, x), ch.height); ctx.clip();
   }
-  if (typeof Chart !== 'undefined') {
+  function registraConnectors() {
     Chart.register({
       id: 'tallTemps',
       // Si es retallen tots els conjunts, el retall va abans de tot (així també afecta l'ombra de sota la línia)
@@ -3685,8 +3750,7 @@ quanScripts(function () {
     document.getElementById('ra-pct-t').textContent = zona === ZONA_TOTA ? 'del terreny per sobre de ' + num(1000) + '\u00a0m' : 'de la zona';
     posaZona(document.getElementById('bs-zona'), zona === ZONA_TOTA ? '' : nomZona(zona));   // la zona, al títol del quadre
     // Part estimada sota els núvols: es diu a part (la mateixa regla que «e-pct»)
-    var sota = z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
-    if (sota >= 1) { document.getElementById('ra-pct-t').appendChild(document.createTextNode(' · ' + num(sota) + '\u00a0km² ' + estimatsOn(zona))); }
+    desglossaNeu('ra-pct-t', z);
     var h = habitualZona(zona), bH = document.getElementById('ra-hab'), tH = document.getElementById('ra-hab-t');
     var aC = document.getElementById('avanc-clima');   // Clima i tendències, amb la mateixa zona
     if (aC && /^clima\.html/.test(aC.getAttribute('href'))) { aC.href = aC.getAttribute('href').split('#')[0] + (zona === ZONA_TOTA ? '' : '#zona=' + encodeURIComponent(zona)); }
@@ -3709,7 +3773,7 @@ quanScripts(function () {
     pintaRespostaCurta(zona, z, h, L);
     // La barra «Comparat amb l'habitual» és de la zona triada, amb el % de dalt; la de tot l'àmbit la pinta pintaComparacio.
     // Sense % (poques temporades, zona tapada o gairebé mai nevada) no hi ha res a comparar i el quadre no surt
-    window.habitualZonaS2 = zona === ZONA_TOTA ? (serie.falla || typeof Chart === 'undefined' ? false : null) : h.r == null || h.poca ? false :
+    window.habitualZonaS2 = zona === ZONA_TOTA ? (serie.falla ? false : null) : h.r == null || h.poca ? false :
       [h.r, h.rang, h.nAltres >= 5 ? h.terc : null, actual.data, h.posicio, h.kmAra, h.nAltres, h.nAltres + h.fora.length, true];
     if (window.barraHabitual) { window.barraHabitual(); }
     // Dada de més de 10 dies (comu.js estatDada): les frases van en passat
@@ -3756,7 +3820,7 @@ quanScripts(function () {
     eP.hidden = !prop;
     if (prop) { eP.textContent = L.propera(prop.quan === 'data' ? L.data(prop.data) : L[prop.quan]); }
     var nTot = zona === ZONA_TOTA ? notaTot() : null;
-    var det = [posicio + (nTot ? L.imatgeTot(L.data(actual.data)) + ' ' + nTot.frase : L.imatge(L.data(actual.data))) + (canvis.length ? ' ' + L.canvis(canvis, passat, nTot && L.data(actual.data)) : !araVista ? ' ' + L.pocVista(num(z.pct_sense_dades) + '\u00a0%') : '')];
+    var det = [posicio + (nTot ? L.imatgeTot(L.data(actual.data)) + ' ' + nTot.frase : visibilitat(zona, z) != null && visibilitat(zona, z) < 90 ? msgNeu().imatge + ' · ' + L.data(actual.data) + '.' : L.imatge(L.data(actual.data))) + (canvis.length ? ' ' + L.canvis(canvis, passat, nTot && L.data(actual.data)) : !araVista ? ' ' + L.pocVista(num(z.pct_sense_dades) + '\u00a0%') : '')];
     // Passades de Sentinel-2 posteriors a la imatge, descartades perquè la major part de l'àrea quedava tapada
     // Els dies que han donat una imatge nova a alguna zona (actual.est) no es donen per descartats
     var pas = serie.passades || {}, zEst = sencer().est && sencer().est.zones || {}, bons = Object.keys(zEst).map(function (k) { return zEst[k].data || sencer().est.data; });
@@ -4110,7 +4174,7 @@ quanScripts(function () {
   var perfilEnCua = false;
 
   function pintaPerfil() {
-    if (typeof Chart === 'undefined') { return; }
+    delete graficsPendents['g-perfil'];
     var zona = document.getElementById('sel-zona').value;
     var colorNeu = fosc() ? '#5aa2ff' : '#1f6feb';
     var pf = diaTriat ? perfilDe(diaTriat, zona) : null;
@@ -4223,7 +4287,8 @@ quanScripts(function () {
   }
   var grafic = null, resum = null;
   function pintaTendencia() {
-    if (!resum || typeof Chart === 'undefined') { return; }
+    if (!resum) { return; }
+    if (!window.Chart) { return; }
     var f = fosc(), text = f ? '#dfe7f2' : '#1d2330', suau = f ? '#9aabc2' : '#5b6475', reixa = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
     var fred = f ? '#5aa2ff' : '#1f6feb', calid = f ? '#ff8a65' : '#e8590c', gris = f ? '#9aabc2' : '#6b7280';
     var files = resum.temporades.map(function (a) { var i = (resum.indicadors[a] || {})[ZT] || {}; return { a: a, v: i.dies_neu, complet: i.complet }; })
@@ -4264,6 +4329,7 @@ quanScripts(function () {
                   y: { beginAtZero: true, ticks: { color: suau }, grid: { color: reixa }, title: { display: true, text: 'dies', color: suau } } } } });
     document.getElementById('tend-bloc').hidden = false;
   }
+  document.addEventListener('grafics-disponibles', pintaTendencia);
   document.addEventListener('canvitema', pintaTendencia);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pintaTendencia);
   // La tendència des del 2000 és dins «Més context» (plegat): el resum (sense les corbes habituals, ~12 kB) es baixa quan t'hi acostes

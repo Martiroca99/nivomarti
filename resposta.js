@@ -25,7 +25,7 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
     ca: {
-      za: { tit: 'Zona per zona', que: 'data, neu i gruix de cada zona', zona: 'Zona', km: 'Neu', pct: 'Terreny nevat', img: 'Imatge', gruix: 'Gruix ara', tot: 'Tot el Pirineu català', nord: 'Nord del Cadí-Moixeró', ocult: 'No es veu', est: '{0} estacions', una: '1 estació', cap: 'cap estació',
+      za: { tit: 'Zona per zona', que: 'data, neu i gruix de cada zona', zona: 'Zona', km: 'Neu', pct: 'Terreny nevat', img: 'Imatge', gruix: 'Gruix ara', tot: 'Tot el Pirineu català', nord: 'Nord del Cadí-Moixeró', ocult: 'No es veu', visible: '{0} visible', antic: 'Sense lectures recents', est: '{0} estacions', una: '1 estació', cap: 'cap estació',
         legenda: 'Per a cada zona: la neu que hi va veure el satèl·lit, el dia de la imatge i el gruix que mesuren ara les estacions',
         nota: 'El gruix va del mínim al màxim de les estacions automàtiques de {0}\u00a0m o més (XEMA, Meteocat).', fora: [' {0} és fora de les set zones i només compta al total.', ' {0} són fora de les set zones i només compten al total.'], notaEst: ' La imatge {1} només cobria l\'est: el total de dalt continua sent {0}.', ko: 'Les estacions del Meteocat no responen ara: hi falta el gruix de cada zona.', de: function (d, n) { return (n === 1 || n === 11 ? 'de l\'' : 'del ') + d; } },
       escolta: '🔊', atura: '■', escoltaT: 'Escolta-ho', aturaT: 'Atura', veu: 'ca-ES', record: 'Com es decideix →',
@@ -54,7 +54,7 @@
         res: 'Des d\'ahir no hi ha canvis destacats: {0}.', rImg: 'cap imatge nova del satèl·lit', rGruix: 'cap estació amb {0}\u00a0cm de neu més o menys', rGrau: 'el mateix grau màxim de perill d\'allaus', aText: 'el butlletí d\'allaus ha canviat a {0}, amb el mateix grau màxim', aTextZ: 'el butlletí d\'allaus ha canviat, amb el mateix grau màxim' },
       nadalCurt: 'Per Nadal, des del 2000, la neu cobreix de mitjana el <b>{0}&nbsp;%</b> del Pirineu català (MODIS, context). Més: {1} ({2}&nbsp;%); menys: {3} ({4}&nbsp;%).' },
     es: {
-      za: { tit: 'Zona por zona', que: 'fecha, nieve y espesor de cada zona', zona: 'Zona', km: 'Nieve', pct: 'Terreno nevado', img: 'Imagen', gruix: 'Espesor ahora', tot: 'Todo el Pirineo catalán', nord: 'Norte del Cadí-Moixeró', ocult: 'No se ve', est: '{0} estaciones', una: '1 estación', cap: 'sin estación',
+      za: { tit: 'Zona por zona', que: 'fecha, nieve y espesor de cada zona', zona: 'Zona', km: 'Nieve', pct: 'Terreno nevado', img: 'Imagen', gruix: 'Espesor ahora', tot: 'Todo el Pirineo catalán', nord: 'Norte del Cadí-Moixeró', ocult: 'No se ve', visible: '{0} visible', antic: 'Sin lecturas recientes', est: '{0} estaciones', una: '1 estación', cap: 'sin estación',
         legenda: 'Para cada zona: la nieve que vio el satélite, el día de la imagen y el espesor que miden ahora las estaciones',
         nota: 'El espesor va del mínimo al máximo de las estaciones automáticas de {0}\u00a0m o más (XEMA, Meteocat).', fora: [' {0} está fuera de las siete zonas y solo cuenta en el total.', ' {0} están fuera de las siete zonas y solo cuentan en el total.'], notaEst: ' La imagen {1} solo cubría el este: el total de arriba sigue siendo {0}.', ko: 'Las estaciones del Meteocat no responden ahora: falta el espesor de cada zona.', de: function (d) { return 'del ' + d; } },
       escolta: '🔊', atura: '■', escoltaT: 'Escúchalo', aturaT: 'Para', veu: 'es-ES', record: 'Cómo se decide →',
@@ -84,7 +84,7 @@
         res: 'Desde ayer no hay cambios destacables: {0}.', rImg: 'ninguna imagen nueva del satélite', rGruix: 'ninguna estación con {0}\u00a0cm de nieve más o menos', rGrau: 'el mismo grado máximo de peligro de aludes', aText: 'el boletín de aludes ha cambiado en {0}, con el mismo grado máximo', aTextZ: 'el boletín de aludes ha cambiado, con el mismo grado máximo' },
       nadalCurt: 'En Navidad, desde 2000, la nieve cubre de media el <b>{0}&nbsp;%</b> del Pirineo catalán (MODIS, contexto). Más: {1} ({2}&nbsp;%); menos: {3} ({4}&nbsp;%).' },
     en: {
-      za: { tit: 'Zone by zone', que: 'date, snow and depth of each zone', zona: 'Zone', km: 'Snow', pct: 'Snow-covered ground', img: 'Image', gruix: 'Depth now', tot: 'All the Catalan Pyrenees', nord: 'North Cadí-Moixeró', ocult: 'Not visible', est: '{0} stations', una: '1 station', cap: 'no station',
+      za: { tit: 'Zone by zone', que: 'date, snow and depth of each zone', zona: 'Zone', km: 'Snow', pct: 'Snow-covered ground', img: 'Image', gruix: 'Depth now', tot: 'All the Catalan Pyrenees', nord: 'North Cadí-Moixeró', ocult: 'Not visible', visible: '{0} visible', antic: 'No recent readings', est: '{0} stations', una: '1 station', cap: 'no station',
         legenda: 'For each zone: the snow seen by the satellite, the day of the image and the depth measured now at the stations',
         nota: 'Depth runs from the lowest to the highest value at automatic stations at {0}\u00a0m or above (XEMA, Meteocat).', fora: [' {0} lies outside the seven zones and only counts towards the total.', ' {0} lie outside the seven zones and only count towards the total.'], notaEst: ' The image from {1} only covered the east: the total above is still from {0}.', ko: 'The Meteocat stations are not responding right now: the depth of each zone is missing.', de: function (d) { return d; } },
       escolta: '🔊', atura: '■', escoltaT: 'Listen', aturaT: 'Stop', veu: 'en-GB', record: 'How it is decided →',
@@ -177,6 +177,7 @@
   }
   function mostraRecord() { var el = $('rd-record'); if (el) { el.hidden = !dades.record || zona !== TOTA; } }
   function canviaZona(z) {
+    revisaGruix();
     if (!z || z === zona) { pintaAhir(); return; }   // la portada s'ha tornat a pintar: la comparació amb la imatge d'abans ja pot ser-hi
     zona = z; posaTitol(); pintaAhir();
     if (dades.actual) { cota(dades.actual); }
@@ -247,11 +248,41 @@
   function socrata(t, p) { return window.insisteix(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
   // Amb un comu.js d'abans (pestanya oberta mentre es publicava) la funció no hi és: és un error com qualsevol altre, no una pàgina a mitges
   function lectures(desde) { return window.lecturesGruix ? window.lecturesGruix(desde) : Promise.reject(new Error('comu.js antic')); }
+  // L'edat de les lectures mana també quan no hi ha xarxa o quan es reprèn una pestanya.
+  // El canvi d'ahir admet 6 h; el gruix i el canvi des de la imatge, 12 h.
+  var caducaGruix;
+  function programaCaducitat() {
+    clearTimeout(caducaGruix);
+    var fi = Infinity;
+    ['gruix', 'canvis', 'gruix24'].forEach(function (k) {
+      (dades[k] || []).forEach(function (q) { fi = Math.min(fi, q.x + (k === 'gruix24' ? 6 : 12) * HORA); });
+    });
+    Object.keys(dades.seques || {}).forEach(function (z) { fi = Math.min(fi, dades.seques[z] + 12 * HORA); });
+    if (isFinite(fi)) { caducaGruix = setTimeout(revisaGruix, Math.max(1, fi - Date.now() + 1)); }
+  }
+  function revisaGruix() {
+    if (!dades.gruix) { return; }
+    var ara = Date.now(), canvi = false;
+    ['gruix', 'canvis', 'gruix24'].forEach(function (k) {
+      if (!dades[k]) { return; }
+      var v = dades[k].filter(function (q) { return ara - q.x <= (k === 'gruix24' ? 6 : 12) * HORA; });
+      if (v.length !== dades[k].length) { dades[k] = v; canvi = true; }
+    });
+    Object.keys(dades.seques || {}).forEach(function (z) {
+      if (ara - dades.seques[z] > 12 * HORA) { delete dades.seques[z]; canvi = true; }
+    });
+    programaCaducitat();
+    if (!canvi) { return; }
+    dades.senseGruix = !dades.gruix.length;
+    posaDia(); pintaGruix(); pintaZones(); pintaAhir();
+    if (dades.canvis) { pintaDesDe(); }
+  }
   // Dos passos, perquè la font té estones lentes: primer el gruix d'ara i d'ahir (lectures dels últims dies) i, quan arriben les
   // d'abans, el canvi des de la imatge
   function desDe(a, reintent) {   // si la XEMA falla, es torna a provar un sol cop
     var ini = new Date(a.data + 'T11:00:00Z'), dies = (Date.now() - ini.getTime()) / 86400000;
     if (!window.netejaGruix) { return; }
+    revisaGruix();
     // Amb la imatge d'ahir o d'avui (o massa vella) no es diu què ha canviat des de la imatge, però sí des d'ahir (1c)
     var nomesAhir = dies < 1.5 || dies > 20;
     if (nomesAhir) { senseCanvi(); }
@@ -264,19 +295,20 @@
         dades.zonesOk = !!gj;
         dades.gruix24 = est.map(function (e) {
           var c = canvi24(per[e.codi_estacio] || [], Date.now());
-          return c && { nom: nomEstacio(e), d: c.d, clar: c.clar, zona: zonaDe(gj, Number(e.latitud), Number(e.longitud)) };
+          return c && { x: c.x, nom: nomEstacio(e), d: c.d, clar: c.clar, zona: zonaDe(gj, Number(e.latitud), Number(e.longitud)) };
         }).filter(Boolean);
         // El gruix d'ara de cada estació: l'última lectura, com als cercles del mapa (xema-mapa.js); amb més de 12 hores ja no és d'ara
         dades.gruix = est.map(function (e) {
           var u = gruixAra(netejaGruix(per[e.codi_estacio] || []));
-          return u && Date.now() - u.x <= 12 * HORA ? { nom: nomEstacio(e), alt: window.altXema(e.altitud), cm: Math.max(0, Math.round(u.y)), zona: zonaDe(gj, Number(e.latitud), Number(e.longitud)) } : null;
+          return u && Date.now() - u.x <= 12 * HORA ? { x: u.x, nom: nomEstacio(e), alt: window.altXema(e.altitud), cm: Math.max(0, Math.round(u.y)), zona: zonaDe(gj, Number(e.latitud), Number(e.longitud)) } : null;
         }).filter(Boolean);
-        dades.senseGruix = !dades.gruix.length; dades.gruixKo = false;
+        dades.senseGruix = !dades.gruix.length; dades.gruixKo = false; programaCaducitat();
         posaDia(); pintaGruix(); pintaZones();
         pintaAhir();
         if (!nomesAhir) { desDeImatge(a, ini.getTime(), est, gj); }
       });
     }).catch(function (e) {
+      revisaGruix();
       if (dades.gruix || reintent || (e && e.message === 'sense resposta')) { return false; }   // després de 25 s insistint, ja es diu
       setTimeout(function () { desDe(a, true); }, 4000); return true;
     }).then(function (espero) {
@@ -309,11 +341,11 @@
         if (s.length < 4 || s[0].x - ini > 12 * HORA || Date.now() - s[s.length - 1].x > 12 * HORA) { return; }
         var p0 = s[0].y, p1 = s[s.length - 1].y;
         var zE = zonaDe(gj, Number(e.latitud), Number(e.longitud));
-        if (p0 < 1 && p1 < 1) { dades.seques[zE] = true; return; }   // sense neu ni abans ni ara: no compta a la mediana, però l'estació funciona
+        if (p0 < 1 && p1 < 1) { dades.seques[zE] = Math.max(dades.seques[zE] || 0, s[s.length - 1].x); return; }   // sense neu ni abans ni ara: no compta a la mediana, però l'estació funciona
         var pE = zEst && zEst[zE] ? s.filter(function (q) { return q.x >= iniE; })[0] : null;
-        canvis.push({ nom: nomEstacio(e), d: Math.round(p1 - p0), dEst: pE && pE.x - iniE < 12 * HORA ? Math.round(p1 - pE.y) : null, zona: zE });
+        canvis.push({ x: s[s.length - 1].x, nom: nomEstacio(e), d: Math.round(p1 - p0), dEst: pE && pE.x - iniE < 12 * HORA ? Math.round(p1 - pE.y) : null, zona: zE });
       });
-      dades.canvis = canvis; pintaDesDe();
+      dades.canvis = canvis; programaCaducitat(); pintaDesDe();
     }).catch(function () { senseCanvi(); if (!reintent) { setTimeout(function () { desDeImatge(a, ini, est, gj, true); }, 4000); } });   // sense les lectures del dia de la imatge no hi ha rajola del canvi (si arriben a la segona, torna); el gruix d'ara ja hi és
   }
   function nomEstacio(e) { return String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''); }
@@ -338,6 +370,7 @@
     var tota = zona === TOTA, v = dades.gruix.filter(function (g) { return tota || g.zona === zona; }), K = L.k, el = $('rd-gruix');
     var ambAlt = function (g) { return g.nom + ' (' + nf(g.alt) + '\u00a0m)'; }, alts = v.map(function (g) { return g.alt; });   // de quines altituds surt: no és el gruix de tot el Pirineu
     if (!el) { return; }
+    if (dades.senseGruix) { tessel('rd-gruix', '–', L.za.antic, L.za.antic); return; }
     if ((!tota && !dades.zonesOk) || (tota && v.length < 3)) { el.hidden = true; equilibra(); return; }
     var cm = v.map(function (g) { return g.cm; }).sort(function (p, q) { return p - q; }), n = cm.length, val, sub;
     if (!n) { val = K.capEst; sub = K.capEstS; }
@@ -358,7 +391,9 @@
       var id = z[0], v = window.vistaZona ? window.vistaZona(a, id) : a, x = v.zones[id]; if (!x || x.neu_est_ha == null) { return ''; }
       var ocult = x.pct_sense_dades > 50, nova = v.data !== a.data;
       var nom = id === TOTA ? Z.tot : /^Vessant/.test(id) ? Z.nord : LANG === 'ca' ? z[4] : nomCurt(z);
-      var pct = ocult ? Z.ocult : ((window.pctPetit && window.pctPetit(x.pct_nevat, x.neu_est_ha, 0.1)) || x.pct_nevat.toLocaleString(L.loc)) + '\u00a0%';
+      var visible = 100 - x.pct_sense_dades;
+      var parcial = visible <= 0 ? Z.ocult : f(Z.visible, (visible < 1 ? '&lt; 1' : visible >= 49.5 ? '&lt; 50' : nf(visible)) + '\u00a0%');
+      var pct = ocult ? parcial : ((window.pctPetit && window.pctPetit(x.pct_nevat, x.neu_est_ha, 0.1)) || x.pct_nevat.toLocaleString(L.loc)) + '\u00a0%';
       var km = ocult ? '–' : (x.neu_est_ha > 0 && x.neu_est_ha < 100 ? '< 1' : nf(x.neu_est_ha / 100)) + '\u00a0km²', g = '', gs = '';
       if (ambGruix) {
         var cm = hiHaGruix ? dades.gruix.filter(function (q) { return id === TOTA || q.zona === id; }).map(function (q) { return q.cm; }).sort(function (p, q) { return p - q; }) : null, n = cm && cm.length;
@@ -463,7 +498,7 @@
     var d = Math.round(u.y - a.y), dm = mediana3h(u.x) - mediana3h(a.x);
     var y = brut.filter(function (q) { return u.x - q.x <= 12 * HORA; }).map(function (q) { return Math.max(0, q.y); });
     var vaive = y.reduce(function (m, v, i) { return i ? m + Math.abs(v - y[i - 1]) : 0; }, 0) - Math.abs(y[y.length - 1] - y[0]);
-    return { d: d, clar: vaive < VAIVE && (Math.abs(d) < LLINDAR || (Math.abs(dm) >= LLINDAR && dm * d > 0)) };
+    return { x: u.x, d: d, clar: vaive < VAIVE && (Math.abs(d) < LLINDAR || (Math.abs(dm) >= LLINDAR && dm * d > 0)) };
   }
   function ambSigne(v, sgn) { return v.filter(function (c) { return c.clar && c.d * sgn >= LLINDAR; }).sort(function (p, q) { return sgn * (q.d - p.d); }); }
   function llistaA(v, i) { return v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + i + v[v.length - 1]; }
@@ -534,6 +569,7 @@
     var avui = Bpa.avui(), d = new Date(avui + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1);
     var ahir = d.toISOString().slice(0, 10), net = function (q) { return String(q || '').replace(/\W+/g, ' ').trim().toLowerCase(); };
     return json(BPA_API + ahir + ';1').then(function (b) {
+      if (bAvui !== dades.butlleti || avui !== Bpa.avui()) { return; }
       b = Bpa.vigents(b, ahir);
       dades.bpaAhir = { dia: avui, zones: ZONES.map(function (z) {
         var x = zonaBpa(bAvui, z), y = zonaBpa(b, z), perDies = [x, y].some(function (q) { return Bpa.partit(q) && PER_DIES.test(q.perill_text || ''); });
@@ -570,34 +606,39 @@
   // bpa.js (grau i vigència del butlletí, compartit amb tot el web): aquest fitxer és async, així que el demana ell mateix
   function ambBpa() {
     if (window.Bpa) { return Promise.resolve(); }
-    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'bpa.js?v=4'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'bpa.js?v=5'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
   }
   function zonaBpa(b, z) { return b.filter(function (q) { return norm(q.nom_zona).slice(0, 8) === norm(z[0]).slice(0, 8); })[0]; }
   // Una zona que falta, o amb un grau al text que l'API no dona en el camp de sempre, no és «sense grau»: és una dada que falta (null)
   function grauBpa(x) { return !x ? null : Bpa.grau(x) || (/\([1-5]\)/.test(x.perill_text || '') ? null : 0); }
   function allaus() {
-    ambBpa().then(function () { return json(BPA_API + Bpa.avui() + ';1'); }).then(function (b) {
-      b = Bpa.vigents(b);
-      var zs = ZONES.map(function (z) {
-        var x = zonaBpa(b, z);
-        return { id: z[0], nom: nomCurt(z), curt: LANG === 'ca' ? z[4] : nomCurt(z), g: grauBpa(x), partit: Bpa.partit(x) };
-      });
-      var nFalta = zs.filter(function (z) { return z.g == null; }).length;
-      if (nFalta && !zs.some(function (z) { return z.g; })) { throw new Error('incomplet'); }   // cap grau llegible: l'enllaç a l'ICGC
-      dades.bpa = zs; pintaAllaus();
-      return allausAhir(b).catch(function () {});   // si l'arxiu falla, la rajola d'avui no se'n ressent
-    }).catch(senseButlleti).then(function () { espera.bpa = false; pintaAhir(); });
+    ambBpa().then(function () { return Bpa.segueix(repButlleti, senseButlleti); })
+      .catch(senseButlleti).then(function () { espera.bpa = false; pintaAhir(); });
+  }
+  function repButlleti(b) {
+    var zs = ZONES.map(function (z) {
+      var x = zonaBpa(b, z);
+      return { id: z[0], nom: nomCurt(z), curt: LANG === 'ca' ? z[4] : nomCurt(z), g: grauBpa(x), partit: Bpa.partit(x) };
+    });
+    var nFalta = zs.filter(function (z) { return z.g == null; }).length;
+    if (nFalta && !zs.some(function (z) { return z.g; })) { throw new Error('incomplet'); }   // cap grau llegible: l'enllaç a l'ICGC
+    dades.butlleti = b; dades.bpa = zs; pintaAllaus();
+    return allausAhir(b).then(pintaAhir).catch(function () {});   // si l'arxiu falla, la rajola d'avui no se'n ressent
   }
 
   var hrefAllaus = null;
   // e: per què no hi ha butlletí; sense e, encara no ha contestat
   function senseButlleti(e) {
+    dades.bpa = dades.bpaAhir = dades.butlleti = null;
+    posaDia(); pintaAhir();
     var el = $('rd-allaus'), cad = e && window.Bpa ? Bpa.motiu(e) : ''; if (!el) { return; }
     if (hrefAllaus == null) { hrefAllaus = el.getAttribute('href'); }
     el.href = 'https://bpa.icgc.cat/'; el.target = '_blank'; el.rel = 'noopener';
     tessel('rd-allaus', cad ? L.k.caduc : 'ICGC', cad || L.bpa.replace(/<[^>]+>/g, ''), cad || L.bpa);
   }
   function pintaAllaus() {
+    var dia = Bpa.avui();
+    if (!dades.butlleti || !dades.butlleti.every(function (z) { return Bpa.vigent(z, dia); })) { senseButlleti(); return; }
     var elA = $('rd-allaus'); if (elA && hrefAllaus == null) { hrefAllaus = elA.getAttribute('href'); }
     if (elA) { elA.removeAttribute('target'); elA.removeAttribute('rel'); }
     var zs = dades.bpa, una = zona === TOTA ? null : zs.filter(function (z) { return z.id === zona; })[0];
@@ -738,9 +779,10 @@
       despres(function () {
         desDe(a);
         allaus();
-        // El gruix de les estacions, en directe (cada 10 min); el butlletí, un altre cop si la pàgina s'ha quedat oberta des d'ahir
-        var dia = window.diesDes && window.diesDes('2000-01-01');
-        if (window.xemaViu) { xemaViu(function () { desDe(a); if (window.diesDes('2000-01-01') !== dia) { dia = window.diesDes('2000-01-01'); allaus(); } }); }
+        // El gruix es consulta cada 10 min. El BPA té rellotge propi, també sense xarxa.
+        if (window.xemaViu) { xemaViu(function () { desDe(a); }); }
+        document.addEventListener('visibilitychange', revisaGruix);
+        window.addEventListener('pageshow', revisaGruix);
         setTimeout(function () { espera.gruix = espera.bpa = false; pintaAhir(); }, 12000);   // una font que no respon no reté l'altra
         nadal();
         records(a);

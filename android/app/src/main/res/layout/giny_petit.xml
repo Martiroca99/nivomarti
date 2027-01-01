@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Giny petit (2x1, 2x2): el lloc, la xifra i què vol dir -->
+<!-- Giny petit (2x1, 2x2): el lloc, la xifra, la data i què vol dir -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -53,9 +53,15 @@
 
         <TextView
             android:id="@+id/g_valor"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
             android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="13sp"
+            android:autoSizeMaxTextSize="28sp"
+            android:autoSizeStepGranularity="1sp"
             android:maxLines="1"
             android:shadowColor="#55000000"
             android:shadowRadius="4"
@@ -70,6 +76,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#DFE7F2"
+            android:includeFontPadding="false"
             android:textSize="11sp" />
     </LinearLayout>
 </FrameLayout>

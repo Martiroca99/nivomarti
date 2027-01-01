@@ -15,18 +15,18 @@
     ca: { ph: 'Cerca un cim, una estació, un refugi, una ruta…', tanca: 'Tanca', cancel: 'Cancel·la', buit: 'Cap resultat per a «{0}».', buit2: 'Prova amb una altra paraula o només el començament del nom.',
       recents: 'Cercats fa poc', populars: 'Per començar', esborra: 'Esborra', ajuda: '↑↓ per moure\'t · Intro per obrir · Esc per tancar', error: 'No s\'ha pogut carregar el cercador. Torna-ho a provar.',
       curt: 'nevat', nevat: '% de terreny nevat a l\'última imatge clara (Sentinel-2)', mesos: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], titol: 'Cercador', resultats: '{0} resultats', resultat: '1 resultat',
-      t: { cim: 'Cim', estacio: 'Estació d\'esquí', ruta: 'Ruta d\'esquí de muntanya', refugi: 'Refugi', gruix: 'Estació que mesura el gruix', zona: 'Zona nivoclimàtica', pagina: 'Pàgina', seccio: 'Secció', glossari: 'Glossari' },
-      g: { cim: 'Cims', estacio: 'Estacions d\'esquí', ruta: 'Rutes d\'esquí de muntanya', refugi: 'Refugis', gruix: 'Gruix de neu mesurat', zona: 'Zones', pagina: 'Pàgines', seccio: 'Seccions', glossari: 'Glossari' } },
+      t: { glacera: 'Glacera', cim: 'Cim', estacio: 'Estació d\'esquí', ruta: 'Ruta d\'esquí de muntanya', refugi: 'Refugi', gruix: 'Estació que mesura el gruix', zona: 'Zona nivoclimàtica', pagina: 'Pàgina', seccio: 'Secció', glossari: 'Glossari' },
+      g: { glacera: 'Glaceres', cim: 'Cims', estacio: 'Estacions d\'esquí', ruta: 'Rutes d\'esquí de muntanya', refugi: 'Refugis', gruix: 'Gruix de neu mesurat', zona: 'Zones', pagina: 'Pàgines', seccio: 'Seccions', glossari: 'Glossari' } },
     es: { ph: 'Busca una cima, una estación, un refugio, una ruta…', tanca: 'Cerrar', cancel: 'Cancelar', buit: 'Ningún resultado para «{0}».', buit2: 'Prueba con otra palabra o solo el principio del nombre.',
       recents: 'Buscados hace poco', populars: 'Para empezar', esborra: 'Borrar', ajuda: '↑↓ para moverte · Intro para abrir · Esc para cerrar', error: 'No se ha podido cargar el buscador. Vuelve a probar.',
       curt: 'nevado', nevat: '% de terreno nevado en la última imagen despejada (Sentinel-2)', mesos: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], titol: 'Buscador', resultats: '{0} resultados', resultat: '1 resultado',
-      t: { cim: 'Cima', estacio: 'Estación de esquí', ruta: 'Ruta de esquí de montaña', refugi: 'Refugio', gruix: 'Estación que mide el espesor', zona: 'Zona nivoclimática', pagina: 'Página', seccio: 'Sección', glossari: 'Glosario' },
-      g: { cim: 'Cimas', estacio: 'Estaciones de esquí', ruta: 'Rutas de esquí de montaña', refugi: 'Refugios', gruix: 'Espesor de nieve medido', zona: 'Zonas', pagina: 'Páginas', seccio: 'Secciones', glossari: 'Glosario' } },
+      t: { glacera: 'Glaciar', cim: 'Cima', estacio: 'Estación de esquí', ruta: 'Ruta de esquí de montaña', refugi: 'Refugio', gruix: 'Estación que mide el espesor', zona: 'Zona nivoclimática', pagina: 'Página', seccio: 'Sección', glossari: 'Glosario' },
+      g: { glacera: 'Glaciares', cim: 'Cimas', estacio: 'Estaciones de esquí', ruta: 'Rutas de esquí de montaña', refugi: 'Refugios', gruix: 'Espesor de nieve medido', zona: 'Zonas', pagina: 'Páginas', seccio: 'Secciones', glossari: 'Glosario' } },
     en: { ph: 'Search for a peak, ski resort, hut, route…', tanca: 'Close', cancel: 'Cancel', buit: 'No results for “{0}”.', buit2: 'Try another word or just the start of the name.',
       recents: 'Recent searches', populars: 'To get started', esborra: 'Clear', ajuda: '↑↓ to move · Enter to open · Esc to close', error: 'The search could not be loaded. Please try again.',
       curt: 'snow', nevat: '% of ground snow-covered in the latest clear image (Sentinel-2)', mesos: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], titol: 'Search', resultats: '{0} results', resultat: '1 result',
-      t: { cim: 'Peak', estacio: 'Ski resort', ruta: 'Ski touring route', refugi: 'Mountain hut', gruix: 'Snow depth station', zona: 'Snow-climate zone', pagina: 'Page', seccio: 'Section', glossari: 'Glossary' },
-      g: { cim: 'Peaks', estacio: 'Ski resorts', ruta: 'Ski touring routes', refugi: 'Mountain huts', gruix: 'Measured snow depth', zona: 'Zones', pagina: 'Pages', seccio: 'Sections', glossari: 'Glossary' } }
+      t: { glacera: 'Glacier', cim: 'Peak', estacio: 'Ski resort', ruta: 'Ski touring route', refugi: 'Mountain hut', gruix: 'Snow depth station', zona: 'Snow-climate zone', pagina: 'Page', seccio: 'Section', glossari: 'Glossary' },
+      g: { glacera: 'Glaciers', cim: 'Peaks', estacio: 'Ski resorts', ruta: 'Ski touring routes', refugi: 'Mountain huts', gruix: 'Measured snow depth', zona: 'Zones', pagina: 'Pages', seccio: 'Sections', glossari: 'Glossary' } }
   }[lang];
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
   var nf = function (x) { return Number(x).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'ca-ES'); };
@@ -36,6 +36,7 @@
   var PRE = lang === 'ca' ? '' : lang + '/';
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
   var IC = {
+    glacera: '<path d="M2 19 9 5l4 5 2-3 7 12zM6 11l4 1 1-3m2 1 2 4 3-2"/>',
     lupa: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
     cim: '<path d="M2.5 19.5 9 9.5l3.6 5.2 2.2-3 6.7 7.8z"/><path d="m7.3 12.1 1.7.9 1.6-1.2"/>',
     estacio: '<path d="M3 5.5 21 3"/><path d="M12 4.3v5"/><rect x="8" y="9.3" width="8" height="6.5" rx="1.6"/><path d="M8 12.5h8"/><path d="M3 21h18"/>',
@@ -49,7 +50,7 @@
     rellotge: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
   };
   // Ordre dels grups quan empaten
-  var ORDRE = { cim: 0, estacio: 1, ruta: 2, refugi: 3, gruix: 4, zona: 5, pagina: 6, seccio: 7, glossari: 8 };
+  var ORDRE = { cim: 0, estacio: 1, ruta: 2, refugi: 3, gruix: 4, zona: 5, pagina: 6, seccio: 7, glossari: 8, glacera: 9 };
   var POPULARS = ['cims/pica-estats.html', 'cims/puigmal.html', 'estacions/baqueira.html', 'cims/montardo.html', 'rutes/bastiments-vallter.html', 'refugis/colomers.html'];
 
   // Text sense accents ni majúscules, lletra a lletra (per saber on marcar la coincidència al nom original)

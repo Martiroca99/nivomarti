@@ -142,6 +142,8 @@ def textos(avui, l, regio=False):
         est = nota['curta'].replace(NB, ' ') if nota else ''
         return t[k + '_tot' if nota else k].format(est=est[:1].lower() + est[1:], data=quan, km=km, pct=art(pct, l), pct0=pct, pos=t[k + '_pos'].format(**pd) if p and en_temporada and k == 'desc' else '', hab=t[k + '_hab'].format(hab=art(num(hab, l), l)) if amb_hab else '')
     frase = omple('frase') + (' ' + nota['frase'] if nota else '')
+    if not nota and z.get('visible') is not None and z['visible'] < 90:
+        frase = frase.replace('imatge clara', 'imatge parcial').replace('imagen despejada', 'imagen parcial').replace('clear Sentinel-2', 'partial Sentinel-2')
     if p and en_temporada:
         frase += t['frase_pos1' if p['lloc'] == 1 else 'frase_posn' if p['lloc'] == p['de'] else 'frase_pos'].format(**pd)
     if avui.get('origen') == 'reserva':

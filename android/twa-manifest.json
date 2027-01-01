@@ -21,8 +21,8 @@
     "path": "./upload.keystore",
     "alias": "upload"
   },
-  "appVersionName": "1.1.1",
-  "appVersionCode": 4,
+  "appVersionName": "1.1.2",
+  "appVersionCode": 5,
   "shortcuts": [
     {
       "name": "A la muntanya",
@@ -63,5 +63,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "1.0.1"
+  "appVersion": "1.1.2"
 }

@@ -139,7 +139,7 @@
 <body>
 <header class="eines"><button type="button" id="desa">Desa en PDF</button><span class="idiomes" id="idiomes"></span><a id="torna" href="./">← La neu en xifres</a></header>
 <main id="fulls"><p class="error">…</p></main>
-<script src="bpa.js?v=4"></script>
+<script src="bpa.js?v=5"></script>
 <script src="serie-s2.js?v=5"></script>
 <script src="dades-web.js?v=2"></script>
 <script>
@@ -322,7 +322,7 @@ window.insisteix = function (url) {
         '<b>Allaus</b>: el grau més alt de cada zona al Butlletí de Perill d\'Allaus (BPA) vigent de l\'ICGC (bpa.icgc.cat), que mana sempre; zones d\'allaus al Geoíndex de l\'ICGC. <b>Previsió</b>: la del Meteocat (meteomuntanya.cat); aquí no en fem.',
         '<b>Aigua</b> <span class="beta">BETA</span>: Sentinel-2 + gruix XEMA, estimació setmanal no validada en volum; només l\'ordre de magnitud.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Dades CC BY 4.0.', error: 'No s\'han pogut carregar les dades del panell.',
-      aEst: 'a l\'est, {0}', estNota: 'Cada zona, amb la seva última imatge. El total és el de l\'última que veu tot el Pirineu, no la suma de les zones.', aiguaDif: 'A l\'aigua, les zones amb data són d\'una altra setmana: no es poden sumar.', estMapa: 'Neu a la imatge del {0} (blau) i, a l\'est, a la del {1}. Sota els núvols, sense color. Mapa a 20\u00a0m; xifres sobre una graella de 30\u00a0m.', estDIm: 'Δ des de la imatge', estImg: 'Imatge del {0}.',
+      aEst: 'a l\'est, {0}', totalNota: 'La neu sota els núvols s’estima per franges d’altitud a cada zona i al conjunt. Per això, la suma de les zones pot diferir del total.', estNota: 'Si hi ha imatges de dies diferents, el total correspon a la darrera imatge de tot el Pirineu.', aiguaDif: 'A l\'aigua, les zones amb data són d\'una altra setmana: no es poden sumar.', estMapa: 'Neu a la imatge del {0} (blau) i, a l\'est, a la del {1}. Sota els núvols, sense color. Mapa a 20\u00a0m; xifres sobre una graella de 30\u00a0m.', estDIm: 'Δ des de la imatge', estImg: 'Imatge del {0}.',
       edat: { vella: '<b>Dada {0}, de fa {1} dies.</b> És l\'última imatge clara que tenim. Des d\'aleshores la neu pot haver canviat molt.',
         vellaTot: '<b>Dada {0}, de fa {1} dies.</b> És l\'última imatge clara que tenim de tot el Pirineu català. Des d\'aleshores la neu pot haver canviat molt.',
         vellaZona: '<b>Dada {0}, de fa {1} dies.</b> És l\'última imatge clara que tenim d\'aquesta zona. Des d\'aleshores la neu pot haver canviat molt.',
@@ -347,7 +347,7 @@ window.insisteix = function (url) {
         '<b>Aludes</b>: el grado más alto de cada zona en el boletín de peligro de aludes (BPA) vigente del ICGC (bpa.icgc.cat), que manda siempre; zonas de aludes en el Geoíndex del ICGC. <b>Previsión</b>: la del Meteocat (meteomuntanya.cat); aquí no la hacemos.',
         '<b>Agua</b> <span class="beta">BETA</span>: Sentinel-2 + espesor XEMA, estimación semanal no validada en volumen; solo el orden de magnitud.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Datos CC BY 4.0.', error: 'No se han podido cargar los datos del panel.',
-      aEst: 'en el este, {0}', estNota: 'Cada zona, con su última imagen. El total es el de la última que ve todo el Pirineo, no la suma de las zonas.', aiguaDif: 'En el agua, las zonas con fecha son de otra semana: no se pueden sumar.', estMapa: 'Nieve en la imagen del {0} (azul) y, en el este, en la del {1}. Bajo las nubes, sin color. Mapa a 20\u00a0m; cifras sobre una cuadrícula de 30\u00a0m.', estDIm: 'Δ desde la imagen', estImg: 'Imagen del {0}.',
+      aEst: 'en el este, {0}', totalNota: 'La nieve bajo las nubes se estima por franjas de altitud en cada zona y en el conjunto. Por eso, la suma de las zonas puede diferir del total.', estNota: 'Si hay imágenes de distintos días, el total corresponde a la última imagen de todo el Pirineo.', aiguaDif: 'En el agua, las zonas con fecha son de otra semana: no se pueden sumar.', estMapa: 'Nieve en la imagen del {0} (azul) y, en el este, en la del {1}. Bajo las nubes, sin color. Mapa a 20\u00a0m; cifras sobre una cuadrícula de 30\u00a0m.', estDIm: 'Δ desde la imagen', estImg: 'Imagen del {0}.',
       edat: { vella: '<b>Dato del {0}, de hace {1} días.</b> Es la última imagen despejada que tenemos. Desde entonces la nieve puede haber cambiado mucho.',
         vellaTot: '<b>Dato del {0}, de hace {1} días.</b> Es la última imagen despejada que tenemos de todo el Pirineo catalán. Desde entonces la nieve puede haber cambiado mucho.',
         vellaZona: '<b>Dato del {0}, de hace {1} días.</b> Es la última imagen despejada que tenemos de esta zona. Desde entonces la nieve puede haber cambiado mucho.',
@@ -372,7 +372,7 @@ window.insisteix = function (url) {
         '<b>Avalanches</b>: the highest level for each zone in the current ICGC avalanche bulletin (BPA, bpa.icgc.cat), which always prevails; avalanche zones in the ICGC Geoíndex. <b>Forecast</b>: use Meteocat\'s (meteomuntanya.cat); we do not make one.',
         '<b>Water</b> <span class="beta">BETA</span>: Sentinel-2 + XEMA depth, weekly estimate not validated in volume; order of magnitude only.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Data CC BY 4.0.', error: 'The panel data could not be loaded.',
-      aEst: 'east, {0}', estNota: 'Each zone uses its latest image. The total is from the latest image of the whole Pyrenees, not the sum of the zones.', aiguaDif: 'For water, zones with a date are from another week, so they cannot be added up.', estMapa: 'Snow in the image from {0} (blue) and, in the east, from {1}. Under cloud, no colour. Map at 20\u00a0m; figures on a 30\u00a0m grid.', estDIm: 'Δ since the image', estImg: 'Image from {0}.',
+      aEst: 'east, {0}', totalNota: 'Snow under clouds is estimated by elevation band separately for each zone and for the entire area. Zone estimates may therefore add up to a different total.', estNota: 'When dates differ, the total uses the latest image of the entire area.', aiguaDif: 'For water, zones with a date are from another week, so they cannot be added up.', estMapa: 'Snow in the image from {0} (blue) and, in the east, from {1}. Under cloud, no colour. Map at 20\u00a0m; figures on a 30\u00a0m grid.', estDIm: 'Δ since the image', estImg: 'Image from {0}.',
       edat: { vella: '<b>Data from {0}, {1} days ago.</b> This is the latest clear image we have. The snow may have changed a lot since then.',
         vellaTot: '<b>Data from {0}, {1} days ago.</b> This is the latest clear image we have of the whole Catalan Pyrenees. The snow may have changed a lot since then.',
         vellaZona: '<b>Data from {0}, {1} days ago.</b> This is the latest clear image we have of this zone. The snow may have changed a lot since then.',
@@ -391,7 +391,6 @@ window.insisteix = function (url) {
     ['Prepirineu', 42.22, 1.75, 'Prepirineu']
   ];
   function curt(k) { var n = ZONES[k][3]; return n === 'Aran' && L === 'es' ? 'Arán' : n === 'Prepirineu' && L !== 'ca' ? (L === 'es' ? 'Prepirineo' : 'Pre-Pyrenees') : n; }
-  var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
   var COLORS = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/', ALT_XEMA = 1400;
   // Mateixes regles que la portada (index.html): cota fiable, «on comença la neu», confiança (comu.js window.CONFIANCA)
@@ -481,7 +480,7 @@ window.insisteix = function (url) {
     var avui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     var dies = Math.max(0, Math.round((Date.parse(avui + 'T00:00:00Z') - Date.parse(dataISO + 'T00:00:00Z')) / 86400000));
     var vis = visible == null ? null : Math.round(visible);
-    return { dies: dies, vis: vis, nivell: (vis != null && vis < CONF.minVisible) || dies > CONF.diesMitjana ? 'baixa' : (vis != null && vis < CONF.minAlta) || dies > CONF.diesAlta ? 'mitjana' : 'alta' };
+    return { dies: dies, vis: vis, nivell: (visible != null && visible < CONF.minVisible) || dies > CONF.diesMitjana ? 'baixa' : (visible != null && visible < CONF.minAlta) || dies > CONF.diesAlta ? 'mitjana' : 'alta' };
   }
   // % de l'habitual: serie-s2.js, el mateix càlcul que la portada
   // Àrea de la zona (index.html areaDe) i regla de «poca neu» de la portada: amb una mitjana per sota del 5 % de la zona, el % salta massa i no es diu
@@ -515,7 +514,15 @@ window.insisteix = function (url) {
   function pctNevat(z) { return z.neu_est_ha > 0 && z.pct_nevat < 0.05 ? '&lt; ' + nf(0.1, 1) : nf(z.pct_nevat, 1); }
   // Posició entre temporades (avui.json, posicio): «8a de 8», «8.ª de 8», «8th of 8» (comu.js posicioText)
   function posTxt(p) { var n = p.lloc, u = n % 10; return n + (L === 'en' ? (n % 100 >= 10 && n % 100 <= 20 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th') + ' of ' : L === 'es' ? '.ª de ' : 'a de ') + p.de; }
-  function habTxt(h) { return h ? '<span class="' + (/menys/.test(h.jud) ? 'baix' : /mes/.test(h.jud) ? 'alt' : '') + '">' + pctHab(h) + '\u00a0%</span> <small>' + T.jud[h.jud] + (h.n < 5 ? ' (' + fw(T.poques, h.n) + ')' : '') + (h.dia ? ' · ' + h.dia : '') + '</small>' : '–'; }
+  // Un 78 % de la mitjana equival a un 22 % menys. El judici per tercils és un altre indicador.
+  function habTxt(h) {
+    if (!h) { return '–'; }
+    var dif = h.r - 100, canvi = h.r === 0 && h.km > 0 ? '' :
+      ' (' + (dif > 0 ? '+' : dif < 0 ? '−' : '') + Math.abs(dif) + '\u00a0%)';
+    var classe = /menys/.test(h.jud) ? 'baix' : /mes/.test(h.jud) ? 'alt' : '';
+    return '<span class="' + classe + '" title="' + T.jud[h.jud] + '">' + pctHab(h) + '\u00a0' + T.c.hab +
+      '</span><small>' + canvi + (h.n < 5 ? ' · ' + fw(T.poques, h.n) : '') + (h.dia ? ' · ' + h.dia : '') + '</small>';
+  }
   // Aigua: última setmana de la millor estimació (Sentinel-2 + XEMA) de swe_alta.json, com hidrologia.js
   function aigua(sa, zona) {
     if (!sa) { return null; }      // swe_alta.json (BETA) no ha arribat: la resta del panell surt igual
@@ -588,9 +595,7 @@ window.insisteix = function (url) {
 
   // ---------- Dades en directe (cada bloc falla sol, sense tombar el panell) ----------
   function allaus() {
-    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-    return json(BPA_API + avui + ';1').then(function (b) {
-      b = Bpa.vigents(b);
+    return Bpa.segueix(function (b) {
       var g = ZONES.map(function (z) {
         var x = b.filter(function (q) { return norm(q.nom_zona).slice(0, 8) === norm(z[0]).slice(0, 8); })[0];
         return Bpa.grau(x);
@@ -600,9 +605,9 @@ window.insisteix = function (url) {
       omple('al-t', bola(mx));
       omple('k-allaus', mx ? bola(mx) + ' ' + T.graus[mx] : T.senseGrau);
       omple('k-allaus-d', mx ? fw(T.fins, on.length === 7 ? T.tot : on.join(', ')).replace(': ', ': <br>') : 'BPA, ICGC');
-    }).catch(function (e) {
+    }, function (e) {
       for (var k = 0; k < ZONES.length; k++) { omple('al-' + k, '<span class="pendent">–</span>'); }
-      omple('al-t', '<span class="pendent">–</span>'); omple('k-allaus', '–'); omple('k-allaus-d', Bpa.motiu(e) || T.noBpa);
+      omple('al-t', '<span class="pendent">–</span>'); omple('k-allaus', '–'); omple('k-allaus-d', '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">' + (e ? Bpa.motiu(e) || T.noBpa : T.carregant) + '</a>');
     });
   }
   function socrata(t, p) { return window.insisteix(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
@@ -755,7 +760,7 @@ window.insisteix = function (url) {
       ['N', 'E', 'S', 'O'].map(function (o) { return '<th>' + T.or[o] + '</th>'; }).join('') + '<th class="sep">' + T.c.allaus + '</th><th class="sep">' + T.c.est + '</th><th>' + T.c.gmax + '</th><th class="sep">' + T.c.hm3 + '</th></tr></thead><tbody role="rowgroup">' +
       fila(TOT, null) + ZONES.map(function (z, k) { return fila(z[0], k); }).join('') + '</tbody></table>';
 
-    var nota = [ae && T.estNota, at && ZONES.some(function (z) { var q = aig[z[0]]; return q && q.dia !== at.dia; }) && T.aiguaDif].filter(Boolean).join(' ');
+    var nota = [T.totalNota, ae && T.estNota, at && ZONES.some(function (z) { var q = aig[z[0]]; return q && q.dia !== at.dia; }) && T.aiguaDif].filter(Boolean).join(' ');
     if (nota) { taula += '<p class="peu nou-est">' + nota + '</p>'; }
 
     var am = ae && ae.mapa || act.mapa, compost = ae && am === ae.mapa;      // amb zones de dues dates, el mapa compost: l'est, de la imatge nova

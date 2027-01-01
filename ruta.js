@@ -9,7 +9,6 @@
   'use strict';
   function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
   var GRAUS = { 1: ['Feble', '#ccff66'], 2: ['Moderat', '#ffff00'], 3: ['Marcat', '#ff9900'], 4: ['Fort', '#ff0000'], 5: ['Molt fort', '#000000'] };
   var ORIENT = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   var PAS = 25;            // m entre mostres de la ruta
@@ -905,24 +904,32 @@
       return;
     }
     el.innerHTML = '';
-    if (!bpa || bpa.dia !== dia) {   // el butlletí es desa només per al dia en què s'ha demanat i, si falla, es torna a provar
-      var p = bpa = json(BPA_API + dia + ';1').then(function (b) { return Bpa.vigents(b); }).catch(function (e) { if (bpa === p) { bpa = null; } var r = []; r.motiu = Bpa.motiu(e); return r; });
-      bpa.dia = dia;
+    r.bpaFins = null;
+    // Un únic seguiment per al planificador. Si es canvia la ruta durant la consulta,
+    // només es repinta la ruta activa i es retiren també les dates de la sortida desada.
+    if (!bpa) {
+      bpa = { zones: null };
+      Bpa.segueix(function (llista) {
+        bpa.zones = llista;
+        if (ruta && ruta.zones.length) { pintaBpa(ruta); }
+      }, function (e) {
+        bpa.zones = e ? [] : null;
+        if (e) { bpa.zones.motiu = Bpa.motiu(e); }
+        if (ruta && ruta.zones.length) { pintaBpa(ruta); }
+      });
     }
-    bpa.then(function (b) {
-      if (ruta !== r) { return; }
-      var perClau = {}, hiHa = false;
-      (b || []).forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
-      r.bpaFins = null;
-      el.innerHTML = r.zones.map(function (nom) {
-        var z = perClau[norm(nom).slice(0, 8)], g = Bpa.grau(z);
-        if (z) { hiHa = true; var f = String(z.datavalidesabutlleti || z.databutlleti || dia).slice(0, 10); if (!r.bpaFins || f < r.bpaFins) { r.bpaFins = f; } }   // per a la sortida desada (sortida.js)
-        var probs = z ? (z.problems || []).map(function (p) { return esc(p.tipus_situacio); }).join(', ') : '';
-        return '<div class="ruta-bpa-z"><span class="num" style="background:' + (g ? GRAUS[g][1] : '#cfd6e0') + ';color:' + (g === 5 ? '#fff' : '#111') + '">' + (g || '–') + '</span>' +
-          '<span><b>' + esc(nom) + '</b><br><span>' + (g ? 'Perill ' + GRAUS[g][0].toLowerCase() : z ? 'Sense grau' : b && b.motiu ? '<span translate="no">' + esc(b.motiu) + '</span>' : b && b.length ? 'Aquesta zona no surt al butlletí d\'avui' : 'No s\'ha pogut carregar el butlletí') + '</span>' + (probs ? ' · <span>' + probs + '</span>' : '') + (Bpa.frase(z) ? '<br><small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
-      }).join('') + (r.foraZona >= 100 ? '<p class="peu ruta-bpa-fora">' + km(r.foraZona) + '\u00a0km de la ruta són fora de les zones del butlletí de l\'ICGC, i el grau de sobre no hi val. <span>Butlletins oficials dels territoris veïns:</span> ' + BPA_VEINS + '</p>' : '') +
-        (hiHa ? '<p class="peu"><span>Perill d\'allaus d\'avui a les zones per on passa la ruta.</span> <span translate="no">' + esc(Bpa.emissio(r.zones.map(function (nom) { return perClau[norm(nom).slice(0, 8)]; }))) + '</span></p>' : '') + enllac;
-    });
+    var b = bpa.zones;
+    if (!b || !b.every(function (z) { return Bpa.vigent(z, dia); })) { el.innerHTML = enllac; return; }
+    var perClau = {}, hiHa = false;
+    (b || []).forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
+    el.innerHTML = r.zones.map(function (nom) {
+      var z = perClau[norm(nom).slice(0, 8)], g = Bpa.grau(z);
+      if (z) { hiHa = true; var f = String(z.datavalidesabutlleti || z.databutlleti || dia).slice(0, 10); if (!r.bpaFins || f < r.bpaFins) { r.bpaFins = f; } }   // per a la sortida desada (sortida.js)
+      var probs = z ? (z.problems || []).map(function (p) { return esc(p.tipus_situacio); }).join(', ') : '';
+      return '<div class="ruta-bpa-z"><span class="num" style="background:' + (g ? GRAUS[g][1] : '#cfd6e0') + ';color:' + (g === 5 ? '#fff' : '#111') + '">' + (g || '–') + '</span>' +
+        '<span><b>' + esc(nom) + '</b><br><span>' + (g ? 'Perill ' + GRAUS[g][0].toLowerCase() : z ? 'Sense grau' : b && b.motiu ? '<span translate="no">' + esc(b.motiu) + '</span>' : b && b.length ? 'Aquesta zona no surt al butlletí d\'avui' : 'No s\'ha pogut carregar el butlletí') + '</span>' + (probs ? ' · <span>' + probs + '</span>' : '') + (Bpa.frase(z) ? '<br><small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
+    }).join('') + (r.foraZona >= 100 ? '<p class="peu ruta-bpa-fora">' + km(r.foraZona) + '\u00a0km de la ruta són fora de les zones del butlletí de l\'ICGC, i el grau de sobre no hi val. <span>Butlletins oficials dels territoris veïns:</span> ' + BPA_VEINS + '</p>' : '') +
+      (hiHa ? '<p class="peu"><span>Perill d\'allaus d\'avui a les zones per on passa la ruta.</span> <span translate="no">' + esc(Bpa.emissio(r.zones.map(function (nom) { return perClau[norm(nom).slice(0, 8)]; }))) + '</span></p>' : '') + enllac;
   }
 
   // =================== CONTROLS ===================

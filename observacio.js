@@ -2,10 +2,8 @@
 // Totes les fonts són públiques, sense clau i permeten la consulta des del navegador (CORS), així que no cal
 // cap pas al workflow: les dades es demanen cada cop que algú obre la pestanya.
 (function () {
-  function dEl(a, d) { return window.elDia ? window.elDia(a, d) : a + ' ' + d; }      // «l'11 de gener», no «el 11» (comu.js)
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var XEMA_DADES = 'nzvn-apee', XEMA_ESTACIONS = 'yqwd-vj5e';
-  var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
   var CAMS = 'https://app.projecte4estacions.com/snapshots/';
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ALT_MIN_XEMA = 1400;   // només estacions d'alta muntanya (les baixes donen soroll de pocs cm)
@@ -101,7 +99,6 @@
   }
   var LG = (document.documentElement.lang || 'ca').slice(0, 2);
   function lectura(d) { return ({ es: 'Lectura: ', en: 'Reading: ' }[LG] || 'Lectura: ') + hora(d); }
-  function dataCat(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function error(el, txt) { el.innerHTML = '<p class="carregant error">' + esc(txt) + '</p>'; }   // mateix avís que a la resta del web (comu.js hi afegeix «Torna-ho a provar»)
 
   // ---------- Pestanyes ----------
@@ -256,6 +253,14 @@
       $where: "codi_estacio='" + codi + "' AND codi_variable in ('" + V_GRUIX + "','" + V_TEMP + "') AND data_lectura > '" + isoUTC(new Date(Date.now() - 15 * 86400000)) + "'",
       $order: 'data_lectura', $limit: 5000
     }).then(function (r) {
+      if (triadaXema !== codi) { return; }
+      if (window.demanaGrafics) {
+        window.demanaGrafics();
+        return window.graficsLlestos.then(function (ok) { if (ok) { pintaSerie(r); } });
+      }
+      pintaSerie(r);
+    }).catch(function () { if (triadaXema !== codi || grafXema) { return; } $('x-titol').textContent = e.nom + ' · no s\'ha pogut carregar la sèrie'; });
+    function pintaSerie(r) {
       if (typeof Chart === 'undefined' || triadaXema !== codi) { return; }   // mentrestant se n'ha triat una altra
       var gruix = [], temp = [];
       r.forEach(function (l) {
@@ -284,16 +289,15 @@
           }
         }
       });
-    }).catch(function () { if (triadaXema !== codi || grafXema) { return; } $('x-titol').textContent = e.nom + ' · no s\'ha pogut carregar la sèrie'; });
+    }
   }
 
   // ---------- 3. BPA ----------
   function initBpa() {
     var cont = $('b-zones');
-    json(BPA_API + Bpa.avui() + ';1').then(function (zones) {
-      zones = Bpa.vigents(zones);
-      var z0 = zones[0];
-      $('b-dates').textContent = 'Butlletí emès ' + dEl('el', dataCat(z0.databutlleti)) + (z0.datavalidesabutlleti ? ' · vàlid fins ' + dEl('al', dataCat(z0.datavalidesabutlleti)) : '') + '.';
+    $('b-dates').setAttribute('translate', 'no');
+    Bpa.segueix(function (zones) {
+      $('b-dates').textContent = Bpa.emissio(zones);
       cont.innerHTML = zones.map(function (z) {
         var g = Bpa.grau(z), info = GRAUS[g];
         var caixa = g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + info[1] : '') + '">' + g + '</div>'
@@ -310,7 +314,11 @@
           (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') +
           (textos ? '<details><summary>Llegeix el text</summary>' + textos + '</details>' : '') + '</div>';
       }).join('');
-    }).catch(function (e) { error(cont, Bpa.motiu(e) || 'No s\'ha pogut carregar el butlletí. Consulta\'l directament a bpa.icgc.cat.'); });
+    }, function (e) {
+      $('b-dates').textContent = '';
+      if (!e) { cont.textContent = '…'; return; }
+      error(cont, Bpa.motiu(e) || 'No s\'ha pogut carregar el butlletí. Consulta\'l directament a bpa.icgc.cat.');
+    });
   }
 
   // ---------- 4. Webcams ----------
