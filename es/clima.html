@@ -46,6 +46,19 @@
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "Dataset", "@id": "https://laneuenxifres.cat/clima.html#dataset", "name": "La nieve en cifras: clima de la nieve en el Pirineo de Cataluña desde 2000", "description": "Superficie nevada diaria por zona y orientación desde 2000 (MODIS), agua en la nieve, nieve caída y fusión (ERA5-Land), isoterma de 0 °C (XEMA) e indicadores de cada temporada en el Pirineo de Cataluña.", "url": "https://laneuenxifres.cat/es/clima.html", "inLanguage": "es", "isAccessibleForFree": true, "isPartOf": {"@id": "https://laneuenxifres.cat/#dataset"}, "keywords": ["nieve", "Pirineo", "Cataluña", "clima", "MODIS", "ERA5-Land", "tendencia"], "spatialCoverage": {"@type": "Place", "name": "Pirineo de Cataluña", "geo": {"@type": "GeoShape", "box": "42.11 0.64 42.87 2.41"}}, "temporalCoverage": "2000-10-01/..", "measurementTechnique": ["Teledetección MODIS (índice NDSI)", "Reanálisis ERA5-Land", "Estaciones XEMA"], "variableMeasured": ["Superficie nevada", "Agua en la nieve", "Nieve caída", "Isoterma de 0 °C", "Albedo de la nieve"], "creator": {"@type": "Person", "@id": "https://laneuenxifres.cat/sobre.html#autor", "name": "Martí Roca Camps", "url": "https://laneuenxifres.cat/es/sobre.html"}, "license": "https://creativecommons.org/licenses/by/4.0/", "version": "2.0", "dateModified": "2026-12-28", "distribution": [{"@type": "DataDownload", "name": "Indicadores por temporada desde 2000", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/clima/resum.json"}, {"@type": "DataDownload", "name": "Indicadores por temporada desde 2000 (CSV)", "encodingFormat": "text/csv", "contentUrl": "https://laneuenxifres.cat/dades/csv/es/indicadors_temporada.csv"}, {"@type": "DataDownload", "name": "Lista de archivos CSV, con la serie diaria de cada temporada", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/csv/index.json"}], "isBasedOn": [{"@type": "CreativeWork", "name": "MODIS MOD10A1/MYD10A1 Snow Cover (NASA)", "url": "https://nsidc.org/data/mod10a1"}, {"@type": "CreativeWork", "name": "ERA5-Land (ECMWF / Copernicus Climate Change Service)", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"}, {"@type": "CreativeWork", "name": "XEMA, Servei Meteorològic de Catalunya", "url": "https://analisi.transparenciacatalunya.cat/"}]}
   </script>
+<style>
+#acces-glaceres {display:grid;grid-template-columns:auto minmax(0,1fr) auto;max-width:1200px;margin:12px auto;gap:2px 14px;padding:12px 24px;background:var(--pagina);border-color:var(--pagina-vora)}
+#acces-glaceres:hover {border-color:var(--neu)}
+#acces-glaceres strong {font-size:1.28rem;color:var(--xifra);line-height:1.25}
+#acces-glaceres .text-gel {grid-column:2;text-align:justify;hyphens:auto}
+#acces-glaceres svg {grid-column:1;grid-row:1/3;background:color-mix(in srgb,var(--neu) 10%,transparent);width:45px;height:45px;border-radius:12px;color:var(--neu-text);padding:8px}
+#acces-glaceres .fletxa-pagina {grid-column:3;color:var(--neu-text)}
+@media(max-width:600px){
+ #acces-glaceres {gap:3px 10px;margin:10px 6px;padding:12px}
+ #acces-glaceres strong {font-size:1.13rem}
+ #acces-glaceres .text-gel {font-size:.85rem}
+}
+</style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/clima.html#pagina", "url": "https://laneuenxifres.cat/es/clima.html", "name": "Clima y tendencias", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/clima.html#molla"}, "description": "Más de 25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/clima_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Clima y tendencias", "item": "https://laneuenxifres.cat/es/clima.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/clima.html">
@@ -69,6 +82,7 @@
         <a class="pag" href="es/">La nieve en cifras</a>
         <a class="pag" href="es/neu3d.html">Nieve en 3D</a>
         <a class="pag" href="es/clima.html" aria-current="page">Clima y tendencias</a>
+        <a class="pag" href="es/glaceres.html">Glaceres</a>
         <a class="pag" href="es/muntanya.html">En la montaña</a>
         <a class="pag" href="es/hidrologia.html">Hidrología nival</a>
         <a class="pag" href="es/laboratori.html">Laboratorio</a>
@@ -601,6 +615,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <label>Temporada: <select id="c-temp"></select></label>
   <button type="button" class="boto-play boto-zoom espera" id="c-zoom" title="Muestra toda la temporada (de noviembre a junio) o solo las semanas con datos">⤢ Toda la temporada</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('c-zoom').hidden=true;}})();</script>
 </div>
+
+<a class="enllac-pagina" id="acces-glaceres" href="es/glaceres.html">
+  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 18 9 4l4 7 3-5 7 12M6 10l2 1 2-2 2 1M2 21c7-5 9 2 15-6l-4-4M7 22c5-2 9 1 14-4"/></svg>
+  <strong>Glaceres del Pirineu</strong>
+  <span class="text-gel">Compara ortofotos i consulta els perímetres de gel del 2000, el 2011 i el 2023.</span>
+  <span class="fletxa-pagina" aria-hidden="true">→</span>
+</a>
 
 <section class="dades revela visible" id="historia" data-xifres>
   <h2>Desde 2000: la tendencia</h2>
