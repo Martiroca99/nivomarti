@@ -2,13 +2,6 @@
  "imatge": "2026-12-30",
  "cronica": "2026-12-28",
  "dia": {
-  "2026-12-25": {
-   "09:00": "gruix-2026-12-25",
-   "11:30": "zona-vessants-Aran",
-   "14:00": "ruta-montsent-sallente",
-   "17:30": "landsat-2005-01-11",
-   "20:30": "sabies-fusio-1500"
-  },
   "2026-12-26": {
    "09:00": "gruix-2026-12-26",
    "11:30": "zona-extensio-Ribagorçana",
@@ -50,6 +43,13 @@
    "14:00": "cim-bastiments",
    "17:30": "landsat-2010-03-14",
    "20:30": "sabies-nadal-Cadí-Moixeró"
+  },
+  "2027-01-01": {
+   "09:00": "gruix-2027-01-01",
+   "11:30": "zona-extensio-Ter-Freser",
+   "14:00": "cim-mauberme",
+   "17:30": "mapa-any-2023",
+   "20:30": "sabies-fusio-2000"
   }
  },
  "historial": {
@@ -84,6 +84,10 @@
   "zona-extensio-Cadí-Moixeró": "2026-12-31",
   "cim-bastiments": "2026-12-31",
   "landsat-2010-03-14": "2026-12-31",
-  "sabies-nadal-Cadí-Moixeró": "2026-12-31"
+  "sabies-nadal-Cadí-Moixeró": "2026-12-31",
+  "zona-extensio-Ter-Freser": "2027-01-01",
+  "cim-mauberme": "2027-01-01",
+  "mapa-any-2023": "2027-01-01",
+  "sabies-fusio-2000": "2027-01-01"
  }
 }
