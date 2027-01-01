@@ -40,6 +40,17 @@
   /* I venint d'una altra pàgina del web, el primer dibuix espera que hi hagi tot el tros de dalt (#dalt-llest): sense això sortia un instant sense capçalera */
   if(document.referrer.indexOf(location.origin+'/')===0){(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#dalt-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" as="script" href="comu.js?v=230" media="(max-width: 700px), (pointer: coarse) and (max-height: 500px)">
+  <script>(function(){
+    if (!matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) return;
+    // Si la barra no arriba, la navegació del web continua disponible a la capçalera.
+    setTimeout(function(){
+      if (document.querySelector('.barra-app')) return;
+      var css=document.createElement('style');
+      css.textContent='@media (max-width: 700px), (pointer: coarse) and (max-height: 500px){html.js:not(.app-mobil) header nav .pagines{display:flex}html.js:not(.app-mobil) .revela{opacity:1;transform:none}}';
+      document.head.appendChild(css);
+    },1500);
+  })();</script>
   <title>Is there snow in the Aragonese Pyrenees? Snow cover, snow line and map · Snow in Numbers</title>
   <meta name="description" content="Snow conditions in the Aragonese Pyrenees, latest image of the whole Aragonese Pyrenees, from 15 December 2026 (newer: Jacetània, 30 Dec; Alt Gàllego, 28 Dec): 610 km² of snow (23 % of the terrain above 1,000 m), 7th of 7 seasons from most to least snow and 40 % of normal. Snow map and snow line.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/arago/">

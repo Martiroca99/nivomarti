@@ -38,6 +38,17 @@
   /* I venint d'una altra pàgina del web, el primer dibuix espera que hi hagi tot el tros de dalt (#dalt-llest): sense això sortia un instant sense capçalera */
   if(document.referrer.indexOf(location.origin+'/')===0){(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#dalt-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preload" as="script" href="comu.js?v=230" media="(max-width: 700px), (pointer: coarse) and (max-height: 500px)">
+  <script>(function(){
+    if (!matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) return;
+    // Si la barra no arriba, la navegació del web continua disponible a la capçalera.
+    setTimeout(function(){
+      if (document.querySelector('.barra-app')) return;
+      var css=document.createElement('style');
+      css.textContent='@media (max-width: 700px), (pointer: coarse) and (max-height: 500px){html.js:not(.app-mobil) header nav .pagines{display:flex}html.js:not(.app-mobil) .revela{opacity:1;transform:none}}';
+      document.head.appendChild(css);
+    },1500);
+  })();</script>
   <title>Hi ha neu al Pirineu de Luchon a Navarra? Superfície nevada, cota i mapa · La neu en xifres</title>
   <meta name="description" content="Estat de la neu al Pirineu de Luchon a Navarra, imatge del 25 de desembre de 2026: 2.053 km² de neu (61,4 % del terreny per sobre de 1.000 m), 3a de 6 temporades de més a menys neu i el 125 % de l'habitual. Mapa i cota de neu.">
   <link rel="canonical" href="https://laneuenxifres.cat/luchon-navarra/">
