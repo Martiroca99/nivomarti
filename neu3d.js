@@ -205,7 +205,7 @@ const pendents = new Map();
 let idTessela = 0;
 // Gra de l'ortofoto sobre la neu. Mentre el mapa s'obre no se n'espera: la neu surt llisa. Després, el porta de bon principi si la foto arriba en ESPERA_GRA ms,
 // i si no la peça es torna a demanar quan el mapa és quiet, i llavors s'espera que hi sigui (posaGra)
-const ESPERA_GRA = 48, gra = { peces: new Set(), cops: new Map(), refent: new Map(), obert: false, tic: 0 };   // peces: les adreces de les que encara no en tenen
+const ESPERA_GRA = 150, gra = { peces: new Set(), cops: new Map(), refent: new Map(), obert: false, tic: 0 };   // peces: les adreces de les que encara no en tenen
 // Arriba la resposta d'un treballador
 function rep(p, r) {
   const neu = p.tessela && p.url.startsWith('neu:');
@@ -262,10 +262,12 @@ function seguent(T) {
     }
     const q = T.cua.splice(j, 1)[0];
     if (q.gra) { T.detalls++; }
-    const normal = !E.film && !E.vola && !compara && E.mode === 'real' && E.capa === 'cap';
-    const rapid = normal && (mapa?.isMoving() || T.cua.some(p => !p.gra && p.url.startsWith('neu:')));
-    const espera = q.gra ? 0 : !gra.obert || rapid ? -1 : normal ? ESPERA_GRA : 150;
-    q.missatge = { tipus: 'tessel·la', id: q.id, url: q.url, cru: q.cru, espera };
+    q.missatge = { tipus: 'tessel·la', id: q.id, url: q.url, cru: q.cru, espera: q.gra ? 0 : gra.obert ? ESPERA_GRA : -1 };
+    // Les animacions i comparacions mantenen l'espera normal perquè poden
+    // no tenir una segona passada. Explorar el mapa prioritza la cobertura.
+    if (gra.obert && !q.gra && q.url.startsWith('neu:') && !E.film && !E.vola && !compara && E.mode === 'real' && E.capa === 'cap') {
+      q.missatge.espera = mapa?.isMoving() || T.cua.some(p => !p.gra && p.url.startsWith('neu:')) ? -1 : 48;
+    }
     T.marxa++; pendents.set(q.id, q); T.w.postMessage(q.missatge);
   }
 }
@@ -339,7 +341,7 @@ function demanaTessela(params, abort) {
     } else {
       const T = treballadorDe(params.url); q = { id: ++idTessela, url: params.url, cru: params.cru, ok, ko, tessela: true, gra: ambGra };
       if (q.gra || q.url.startsWith('fina:')) { q.lluny = llunyDe(q.url); }
-      else if (q.url.startsWith('neu:')) { q.centre = llunyDe(q.url); }
+      else if (gra.obert && q.url.startsWith('neu:')) { q.centre = llunyDe(q.url); }
       q.pes = pesDe(q); T.pes += q.pes; q.T = T; T.cua.push(q); seguent(T);
     }
     abort.signal.addEventListener('abort', () => {
@@ -1401,7 +1403,7 @@ function zoomPeca(z, dist, alt, centre, fov) {
   return z + Math.log2(centre / d) + P.k * Math.log2(alt / d) / 2 + P.mes;
 }
 // MapLibre calcula a cada fotograma quines peces toquen de cada font, i en tenim més de quinze: era la meitat de la feina del processador.
-// En moure's, la neu s'actualitza cada 70 ms, les altres fonts de prop cada 110 ms i les altres (fons llunyans, rètols) cada 240, i no més de dues per fotograma.
+// En moure's, les fonts que es veuen de prop ho fan cada 110 ms i les altres (fons llunyans, rètols) cada 240, i no més de dues per fotograma.
 // El relleu (dem), sempre: és el que diu quins trossos de terreny hi ha, i si n'entra un de nou les de prop s'hi posen al dia (vegeu aprimaTerreny).
 // I en dibuixar, demana tres cops per font quines peces es veuen, i les torna a triar i a ordenar: ara, un cop, i dos si és de rètols; i les de les fotos, la neu
 // i el relleu, només quan n'arriba alguna o se'n tornen a buscar (n3Ids)
@@ -1440,7 +1442,7 @@ function espaiaFonts() {
     }
     if (id === 'dem') { unCop(g); return; }
     if (g.n3Espaiada) { return; }
-    const refa = g.update, prop = SOVINT.has(id), cada = id === 'neu' ? 70 : prop ? 110 : 240; let ultim = 0; g.n3Espaiada = true;
+    const refa = g.update, prop = SOVINT.has(id), cada = prop ? 110 : 240; let ultim = 0; g.n3Espaiada = true;
     const posa = (...a) => { ultim = performance.now(); g.n3Ids = null; if (!prop) { ritme.noms = true; if (id === 'ruta' && g.used) { pintura.brut = true; } } return refa.apply(g, a); };
     g.update = function (camera, ajuda, terreny) {
       const fa = performance.now() - ultim;
