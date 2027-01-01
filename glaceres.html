@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glaceres del Pirineu · La neu en xifres</title>
+<meta name="description" content="Compara ortofotos històriques del Pirineu, consulta l’inventari de glaceres de 2023 i explora la superfície de gel des de 1850.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#102f40;font:16px/1.5 system-ui}main,nav{width:min(1120px,92%);margin:auto}nav,.row,header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0;border-bottom:1px solid #cad9dd}a{color:#026579;text-underline-offset:4px}nav a{text-decoration:none;font-weight:700}header{padding:32px 0 22px}h1,h2,p{margin:0}h1,h2{letter-spacing:-.045em;line-height:1.08}h1{font-size:clamp(35px,5vw,62px)}h2{font-size:clamp(26px,3vw,38px)}small,.tag{font-weight:750;color:#006979;letter-spacing:.1em;text-transform:uppercase;font-size:12px}p,footer{color:#46616d;margin-top:12px}section{margin:24px 0 52px}select,button{font:inherit;color:inherit;padding:10px;background:white;border:1px solid #b6ccd1;border-radius:10px;max-width:100%;cursor:pointer}#site{font-size:21px;font-weight:700}
+#scene{position:relative;overflow:hidden;border-radius:18px;background:#102f40;height:clamp(330px,44vw,545px);margin:14px 0;--x:50%;color:white}
+.pane,.pane img,#slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pane{display:grid;place-items:center;background:#143947;text-align:center;padding:15%}#left{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#slide{opacity:0;cursor:ew-resize;margin:0}#scene:focus-within{outline:3px solid #029aaa}#line{position:absolute;left:var(--x);height:100%;border-left:2px solid white;pointer-events:none}#line b{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:#10384a;padding:9px 13px;font-size:22px;box-shadow:0 2px 12px #0005}
+#scene span{position:absolute;top:14px;left:12px;background:#062434e6;padding:6px 12px;border-radius:8px;pointer-events:none;font-weight:700}#scene span.end{left:auto;right:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stats div{padding:18px;background:#dcebef;border-radius:14px}.stats b{display:block;font-size:clamp(22px,3vw,36px);letter-spacing:-.04em}
+#map{height:320px;border-radius:16px;background:#dee9eb}#chart{margin:24px 0}#chart div{display:grid;grid-template-columns:48px 1fr 85px;align-items:center;gap:10px;margin:9px 0;font-variant-numeric:tabular-nums}i{height:22px;background:linear-gradient(90deg,#07516c,#23a4ab);border-radius:0 5px 5px 0}#chart b{text-align:right}details{padding:16px 0;border-bottom:1px solid #cbdade}summary{cursor:pointer;font-weight:bold}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #cad9dd}footer{padding:30px 0}#note{font-size:14px}#tools{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:620px){.stats div{padding:10px;font-size:13px}.stats{gap:5px}.stats b{font-size:20px}select,button{padding:8px;font-size:14px}#scene span{font-size:13px}nav{font-size:14px}#tools{width:100%}td,th{padding:6px;font-size:14px}}
+</style>
+<nav><a href="index.html">❄ La neu en xifres</a><a href="#evolucio">Evolució ↓</a><a href="#atlas">Inventari ↓</a></nav>
+<main><header><div><small>Observatori del gel · Pirineu</small><h1>Glaceres del Pirineu</h1></div><select id="site" aria-label="Glacera"></select></header>
+<div class="row"><strong id="info"></strong><div id="tools"><select id="a" aria-label="Vol esquerre"></select><select id="b" aria-label="Vol dret"></select><button id="zoom">Zoom ×1</button></div></div>
+<div id="scene"><div class="pane" id="right"></div><div class="pane" id="left"></div><div id="line"><b>↔</b></div><span id="one"></span><span class="end" id="two"></span><input type="range" id="slide" aria-label="Percentatge visible del vol esquerre"></div>
+<div class="row"><strong>Arrossega la barra per comparar els vols</strong><a id="credit"></a></div>
+<p id="note">Nord a dalt. Els anys indiquen la campanya del vol. La neu estacional, les ombres i els desajustos del relleu poden amagar el límit del gel. Les superfícies provenen dels inventaris científics.</p>
+<section><small>Campanya 2025–2026 · IPE-CSIC</small><h2>Un any de pèrdua de gruix</h2>
+<div class="stats"><div><b>−3,1 m</b>Ossoue</div><div><b>−2,4 m</b>Aneto</div><div><b>−2,3 m</b>Mont Perdut</div></div>
+<p>Canvi mitjà del gruix del gel en tres glaceres durant la campanya. A la Llardana, la pèrdua mitjana va ser d’1,5 m. Aquestes mesures de gruix no permeten actualitzar les hectàrees de l’inventari. <a href="https://www.jacatimes.es/2026/11/los-glaciares-de-monte-perdido-y-aneto.html">Jaca Times</a> · <a href="https://www.diariodelaltoaragon.es/noticias/comarcas/2026/11/03/glaciar-aneto-avanza-su-final-pierde-2-4-metros-hielo-vuelve-fragmentarse-2065408.html">Diario del Alto Aragón</a></p></section>
+<section id="evolucio"><div class="row"><h2>Quant gel s’ha perdut?</h2><select id="series" aria-label="Sèrie històrica"><option>Tot el Pirineu</option><option>Massís de la Maladeta</option><option>Ossoue</option><option>Aneto · cos principal</option><option>Tempestades</option></select></div>
+<div id="stats" class="stats"></div><div id="chart"></div><p id="method"></p><div class="row"><a id="source">Consulta la font ↗</a><a id="csv" download="superficie-glacial.csv">Descarrega la sèrie CSV ↓</a></div></section>
+<section id="atlas"><small>Inventari de 2023 · Association Moraine</small><h2>El gel dels dos vessants</h2>
+<div class="stats"><div><b>13</b>glaceres</div><div><b>4</b>masses residuals</div><div><b>162,3 ha</b>en conjunt</div></div>
+<div id="map"></div><p>Centres orientatius dels sectors. Tria un nom per obrir el comparador. El blau indica una glacera i l’ocre, gel residual.</p>
+<table><thead><tr><th>Nom</th><th>Estat</th><th>Orient.</th><th>ha</th></tr></thead><tbody id="list"></tbody></table>
+<details><summary>Com s’han comptat les glaceres?</summary><p>La classificació de <a href="https://www.asso-moraine.fr/glaciers">Moraine</a> agrupa fragments sota un mateix nom. L’inventari de 2023 atribueix 144,4 ha a glaceres i 17,9 ha a gel residual. És una fotografia d’aquell any. L’estat pot haver canviat des d’aleshores.</p></details>
+<details><summary>Què va passar amb les petites glaceres de la Maladeta?</summary><p>El 1956, Alba i Llosas ocupaven 0,8 i 2,1 ha. Ja no hi consten amb superfície el 1990. Salenques deixa de tenir superfície registrada el 2011, Coronas el 2020 i Barrancs el 2023. Aquests anys corresponen a observacions, no a la data exacta de desaparició del gel. <a href="https://doi.org/10.1080/17445647.2024.2347896">Taula 2 de l’estudi</a>.</p></details>
+</section><footer><a href="index.html">← Torna a La neu en xifres</a><a href="neu3d.html">Neu en 3D →</a></footer></main>
+<script src="vendor/leaflet/leaflet.js"></script><script>
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ca-ES',{maximumFractionDigits:2});
+// Nom, estat territorial, ha, exposició, latitud i longitud aproximades, gel residual
+const sites=[
+['Aneto','ES',37,'NNE',42.6375,.660],
+['Mont Perdut','ES',26.5,'NE',42.681,.037],
+['Ossoue','FR',24,'E',42.7725,-.135],
+['Maladeta','ES',16,'N',42.652,.636],
+['Gabiétous','FR',8,'N',42.7,-.064,1],
+['Taillon','FR',7.4,'NE',42.698,-.049],
+['Llardana','ES',7.4,'NO',42.66,.431],
+['Oulettes de Gaube','FR',5.5,'N',42.781,-.142],
+['Seil de la Baque','FR',5,'NE',42.7,.51],
+['Tempestades','ES',4.7,'NE',42.631,.68],
+['Astazou','FR',4.6,'NNE',42.709,.026,1],
+['Infiernos Central','ES',4.5,'N',42.777,-.236],
+['Pailla Est','FR',2.9,'N',42.709,.014,1],
+['La Múnia','FR',2.6,'NNO',42.718,.134],
+['Barroude','FR',2.4,'NNE',42.731,.14,1],
+['Las Néous','FR',2.3,'E',42.841,-.281],
+['Arcouzan','FR',1.5,'E',42.8,1.094]];
+const vols={ES:{'1956–57':'AMS_1956-1957','1981–86':'Nacional_1981-1986','2006':'PNOA2006','2024':'PNOA2024'},FR:{'1950–65':'.1950-1965','1965–80':'.1965-1980','2006–10':'2006-2010','IGN recent':''}};
+let scale=1,site;
+function photo(side,key,label){
+ const [,country,,,lat,lon]=site,fr=country==='FR',layer=$(key).value;
+ $(label).textContent=$(key).selectedOptions[0].text;
+ const x=.025/scale,y=.0125/scale,box=[lat-y,lon-x,lat+y,lon+x].map(n=>n.toFixed(5)).join(',');
+ const img=new Image(),panel=$(side);
+ panel.textContent='Carregant…';panel.dataset.request=key+layer+box;
+ const req=panel.dataset.request;
+ function fail(){if(panel.dataset.request===req)panel.textContent='Vol no disponible. Tria’n un altre.'}
+ img.alt=site[0]+' · '+$(label).textContent;
+ img.onerror=fail;
+ img.onload=()=>{
+ if(panel.dataset.request!==req)return;
+ try{
+ const c=document.createElement('canvas').getContext('2d');c.drawImage(img,0,0,32,32);
+ const d=c.getImageData(0,0,32,32).data;
+ if(!d.some((v,i)=>i%4===0&&v>4&&v<251&&d[i+3]))return fail();
+ }catch(e){/* L’IGN pot limitar la lectura de píxels. */}
+ panel.replaceChildren(img);
+ };
+ img.src=(fr?'https://data.geopf.fr/wms-r/wms':'https://www.ign.es/wms/pnoa-historico')+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS='+(fr?'ORTHOIMAGERY.ORTHOPHOTOS':'')+layer+'&STYLES=&CRS=EPSG:4326&BBOX='+box+'&WIDTH=960&HEIGHT=652&FORMAT=image/'+(fr?'png':'jpeg');
+}
+function refresh(){photo('left','a','one');photo('right','b','two');$('zoom').textContent='Zoom ×'+scale}
+function choose(i){
+ site=sites[i];scale=1;$('site').value=i;
+ const [name,c,ha,o,,,r]=site;
+ $('info').textContent=(r?'Gel residual':'Glacera')+' · '+fmt(ha)+' ha el 2023 · '+o+' · '+(c==='FR'?'França':'Espanya');
+ for(const k of ['a','b']){
+ $(k).replaceChildren(...Object.entries(vols[c]).map(([t,v])=>new Option(t,v)));
+ $(k).selectedIndex=Object.keys(vols[c]).indexOf(c==='FR'?(k==='a'?'1950–65':'IGN recent'):(k==='a'?'1956–57':'2024'));
+ }
+ $('credit').textContent=c==='FR'?'© IGN France · Géoplateforme ↗':'© IGN España · PNOA històric ↗';
+ $('credit').href=c==='FR'?'https://remonterletemps.ign.fr/':'https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web';
+ refresh();
+}
+$('slide').oninput=e=>$('scene').style.setProperty('--x',e.target.value+'%');
+$('a').onchange=()=>photo('left','a','one');$('b').onchange=()=>photo('right','b','two');
+$('zoom').onclick=()=>{scale=scale===1?2:1;refresh()};
+function jump(i){choose(i);history.replaceState(null,'','#gel-'+i);$('site').focus();window.scrollTo(0,0)}
+$('site').onchange=e=>jump(+e.target.value);
+sites.forEach(([n,c,h,o,,,r],i)=>{
+ $('site').add(new Option(n,i));
+ const tr=$('list').insertRow();
+ tr.innerHTML='<td><a href="#gel-'+i+'">'+n+'</a></td><td>'+(r?'Residual':'Glacera')+'</td><td>'+o+'</td><td>'+fmt(h)+'</td>';
+ tr.querySelector('a').onclick=e=>{e.preventDefault();jump(i)};
+});
+const initial=Number(location.hash.split('#gel-')[1]);choose(sites[initial]?initial:0);
+const dates=[1956,1990,2000,2011,2020,2023],study='https://doi.org/10.1080/17445647.2024.2347896';
+const data=[
+[[1850,1950,1985,2000,2007,2011,2016,2020,2023],[23,12.8,9.5,5,3.5,3,2.6,2,1.7],'km²','Moraine recopila estimacions de diversos autors. El 1850 és una reconstrucció i el 1950 inclou extrapolacions. El valor arrodonit de la sèrie de 2023 difereix del recompte detallat de sota.','https://www.asso-moraine.fr/glaciers'],
+[dates,[242.4,203.5,181.1,109.6,81.7,51.9],'ha','Massís sencer. Els totals publicats a la taula 2 segueixen un criteri de delimitació diferent del de Moraine.',study],
+[[1924,1948,1950,1953,1983,1988,1992,2004,2007,2011,2013],[89.8,80.4,73,72.8,76.9,70,62,55,46,45,45],'ha','Selecció de mesures de Marti et al. (2015), suplement, taula 6. Entre 1953 i 1983 la superfície es va mantenir relativament estable.','https://tc.copernicus.org/articles/9/1773/2015/tc-9-1773-2015-supplement.pdf#page=13'],
+[dates,[114.4,100.6,90.9,62.7,44,34],'ha','Després de la fragmentació es mostra el cos principal. Moraine agrega fragments en el seu inventari.',study],
+[dates,[28.3,19.8,17.4,7.9,6.2,4.7],'ha','Superfície publicada per a Tempestades, taula 2.',study]];
+function chart(){
+ const [years,v,u,m,url]=data[$('series').selectedIndex];
+ const end=v.at(-1),loss=100*(1-end/v[0]);
+ $('stats').innerHTML=[[v[0]+' '+u,years[0]],[fmt(end)+' '+u,years.at(-1)],['−'+fmt(+loss.toFixed(1))+' %','Variació']].map(([n,t])=>'<div><b>'+n.replace('.',',')+'</b>'+t+'</div>').join('');
+ $('chart').innerHTML=v.map((n,i)=>'<div>'+years[i]+'<i style="width:'+100*n/v[0]+'%"></i><b>'+fmt(n)+' '+u+'</b></div>').join('');
+ $('method').textContent=m;$('source').href=url;
+ $('csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent('Àmbit;Any;Superfície ('+u+');Font\n'+years.map((y,i)=>[$('series').selectedOptions[0].text,y,fmt(v[i]),url].join(';')).join('\n'));
+}
+$('series').onchange=chart;chart();
+if(window.L){
+ const map=L.map('map',{scrollWheelZoom:false}).fitBounds(sites.map(s=>s.slice(4,6)),{padding:[24,24]});
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+ sites.forEach(([n,c,h,o,x,y,r],i)=>L.circleMarker([x,y],{radius:6+Math.sqrt(h),color:'white',weight:2,fillColor:r?'#a15412':'#006e8c',fillOpacity:.9}).bindTooltip(n+' · '+fmt(h)+' ha').on('click',()=>jump(i)).addTo(map))
+}else $('map').hidden=true;
+</script></html>
