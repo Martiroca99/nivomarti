@@ -167,7 +167,7 @@ async function llumNeu(z, x, y, SOL, espera) {
   const k = z - zd, s = T_DEM >> k, ox = (x - ((x >> k) << k)) * s, oy = (y - ((y >> k) << k)) * s, W = T_DEM;
   // Si el relleu encara baixa, la primera passada ja pot pintar la cobertura.
   // La passada de detall (espera = 0) reutilitza la promesa de demImatge sense límit.
-  const limit = espera < 0 ? 80 : espera, inici = limit ? performance.now() : 0;
+  const limit = espera < 0 ? 16 : espera, inici = limit ? performance.now() : 0;
   let im; try { im = await ambLimit(demImatge(zd, x >> k, y >> k), limit); } catch (e) { return undefined; }   // sense relleu, la neu surt llisa: s'ha de tornar a demanar
   if (!im) { return undefined; }
   const d = im.data, H = new Float32Array(W * W), res = midaPx(z, y, s);
@@ -220,6 +220,7 @@ async function relleuPropi(z, x, y) {
 }
 async function llumFina(z, x, y, SOL, espera) {
   if (z < 13) { return null; }
+  if (espera < 0) { return undefined; }   // ja es demanarà en la passada de detall
   const zf = z > 13 ? 13 : 12, k = z - zf, X = x >> k, Y = y >> k, H = await ambLimit(relleuPropi(zf, X, Y), espera);
   if (!H || H.falta) { return H ? undefined : H; }
   const s = T_FI >> k, r = campsLlum(H.H, T_FI, midaPx(z, y, s), SOL, (x - (X << k)) * s, (y - (Y << k)) * s, s);
@@ -247,7 +248,9 @@ function pesosCR(t) {
 // totes abans de pintar res. La imatge descodificada, que ocupa 20 MB, es deixa anar quan fa tres segons que no se'n demana cap bloc
 const pecesNeu = {}, BLOC = 256;
 function imatgePeca(p) {
-  const im = p.im = p.im || bitmap(p.u).then((b) => { delete imatges[p.u]; p.W = b.width; p.H = b.height; return b; }, (e) => { p.im = null; throw e; });
+  // La vista general i els blocs tenen caducitats diferents. Una no pot
+  // tancar l'ImageBitmap de l'altra en travessar el llindar del zoom 12.
+  const im = p.im = p.im || baixa(new URL(p.u, BASE)).then(b => createImageBitmap(b)).then((b) => { p.W = b.width; p.H = b.height; return b; }, (e) => { p.im = null; throw e; });
   clearTimeout(p.temps); im.then((b) => { clearTimeout(p.temps); p.temps = setTimeout(() => { p.im = null; b.close(); }, 3000); }, () => {});
   return im;
 }
@@ -267,7 +270,7 @@ async function classesPeca(u, finestra) {   // finestra(W, H): [x0, x1, y0, y1],
 function classesBloc(im, x, y) {
   const cx = llenc(BLOC), K = new Uint8Array(BLOC * BLOC); cx.imageSmoothingEnabled = false; cx.drawImage(im, -x, -y);
   const px = new Uint32Array(cx.getImageData(0, 0, BLOC, BLOC).data.buffer); let ant = 0, cl = 0; deixaLlenc(cx);
-  for (let q = 0; q < px.length; q++) { const v = px[q]; if (v !== ant) { ant = v; const r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255, a = v >>> 24; cl = esNuvol(r, g, b, a) ? 3 : classe(r, g, b, a); } K[q] = cl; }
+  for (let q = 0; q < px.length; q++) { const v = px[q]; if (v !== ant) { ant = v; const r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255, a = v >>> 24; cl = esNuvol(r, g, b, a) ? 3 : a >= 128 && dePle(r, g, b) >= 0 ? 5 : classe(r, g, b, a); } K[q] = cl; }
   return K;
 }
 // Amplada de la vora de la neu, en metres. El satèl·lit no la sap més fina que el seu píxel (20 m); una ratlla d'un píxel de pantalla semblava retallada
@@ -276,12 +279,13 @@ const VORA_NEU = 10;
 // Només per a la vista real de prop de l'última passada. Classe 3 = groc de núvol,
 // mai la passada incompleta, un píxel transparent ni dades recuperades d'un altre dia.
 const esNuvol = (r, g, b, a) => a >= 128 && r >= 245 && g >= 198 && g <= 210 && b <= 27;
-const COSTAT = 48, AREA = 900;
-// Interpolació categòrica per unanimitat. Cal que TOT el contorn (8 veïns) sigui
-// neu contínua. Amb 20 m/píxel, fins a 36 ha i 960 m per eix. No encadenem
-// estimacions. K sempre és una còpia local, no es modifica la memòria cau.
+const COSTAT = 96, AREA = 2500, PROFUNDITAT = 15;
+// Buit de núvol envoltat només de neu, contínua o a clapes. Fins a 100 ha a
+// 20 m/píxel, 96 cel·les per eix i 15 anells com a màxim des del contorn.
+// Es treballa en una còpia. 4 = visitat, 5 = dada recuperada d'un altre dia.
 function interpola(K, w, h, x0, x1, y0, y1) {
   const cua = new Int32Array(AREA + 1), veins = [-w-1, -w, -w+1, -1, 1, w-1, w, w+1];
+  const valors = new Uint8Array(AREA);
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       const o = y * w + x;
@@ -297,29 +301,62 @@ function interpola(K, w, h, x0, x1, y0, y1) {
           if (K[k] === 3) {
             K[k] = 4; cua[n++] = k;
             if (n > AREA) { be = false; break; }
-          } else if (K[k] !== 2 && K[k] !== 4) { be = false; break; }
+          } else if (K[k] !== 1 && K[k] !== 2 && K[k] !== 4) { be = false; break; }
         }
       }
-      // 0 també impedeix que el tros restant d'un núvol rebutjat s'accepti tot sol.
-      for (let i = 0; i < n; i++) { K[cua[i]] = be ? 2 : 0; }
+      // Avança un anell cada cop. Voten els veïns de l'anell anterior, amb
+      // més pes als ortogonals. Empats a favor de clapes. L'ordre no influeix.
+      let fets = 0;
+      for (let pas = 0; be && fets < n && pas < PROFUNDITAT; pas++) {
+        let fi = fets;
+        for (let i = fets; i < n; i++) {
+          const q = cua[i]; let vot = 0, vist = false;
+          for (let j = 0; j < 8; j++) {
+            const v = K[q + veins[j]];
+            if (v !== 1 && v !== 2) { continue; }
+            vist = true;
+            const pes = j === 1 || j === 3 || j === 4 || j === 6 ? 2 : 1;
+            vot += v === 2 ? pes : -pes;
+          }
+          if (vist) { cua[i] = cua[fi]; cua[fi] = q; valors[fi++] = vot > 0 ? 2 : 1; }
+        }
+        while (fets < fi) { K[cua[fets]] = valors[fets]; fets++; }
+      }
+      // Si falla una sola condició es descarta el buit sencer, incloses les vores.
+      if (fets !== n) { for (let i = 0; i < n; i++) { K[cua[i]] = 0; } }
     }
   }
 }
+// La primera passada i la de detall comparteixen només la classificació visual.
+// Clau per imatge (inclosa la data) i finestra exacta, fins a 32 finestres per treballador.
+const finestresNeu = new Map();
 async function neuLocal(url, im, x0, x1, y0, y1, real) {
   const K = im.K;
-  if (!K || !K.includes(3)) { return; }
-  if (real) {
-    // Un marge sencer evita costures entre blocs i entre tessel·les.
+  if (!K) { return; }
+  if (real && K.includes(3)) {
+    const clau = [url, x0, x1, y0, y1].join('|'), fet = finestresNeu.get(clau);
+    if (fet) { K.set(fet); return; }
     const a = Math.max(0, x0 - COSTAT), b = Math.min(im.W, x1 + COSTAT);
     const c = Math.max(0, y0 - COSTAT), d = Math.min(im.H, y1 + COSTAT);
     const M = (await classesPeca(url, () => [a, b, c, d])).K;
-    interpola(M, b - a, d - c, x0 - a, x1 - a, y0 - c, y1 - c);
-    for (let y = y0; y < y1; y++) {
-      const i = (y - c) * (b - a) + x0 - a;
-      K.set(M.subarray(i, i + x1 - x0), (y - y0) * (x1 - x0));
+    if (M.includes(1) || M.includes(2)) {
+      interpola(M, b - a, d - c, x0 - a, x1 - a, y0 - c, y1 - c);
+      for (let y = y0; y < y1; y++) {
+        const i = (y - c) * (b - a) + x0 - a;
+        K.set(M.subarray(i, i + x1 - x0), (y - y0) * (x1 - x0));
+      }
+    } else { for (let i = 0; i < K.length; i++) { if (K[i] === 3) { K[i] = 0; } } }
+    if (M.includes(5)) {
+      for (let i = 0; i < K.length; i++) { if (K[i] === 5) { K[i] = 2; } }
     }
-  } else {
-    for (let i = 0; i < K.length; i++) { if (K[i] === 3) { K[i] = 0; } }
+    if (K.length <= 65536 && K.length > 1) {
+      finestresNeu.set(clau, K.slice());
+      if (finestresNeu.size > 32) { finestresNeu.delete(finestresNeu.keys().next().value); }
+    }
+  } else if (K.includes(3) || K.includes(5)) {
+    for (let i = 0; i < K.length; i++) {
+      if (K[i] === 3) { K[i] = 0; } else if (K[i] === 5) { K[i] = 2; }
+    }
   }
 }
 // La consulta d'un punt manté l'observació i indica a part si s'ha interpolat.
@@ -335,7 +372,7 @@ async function estimada(capa, lat, lon) {
     });
     if (im.K[0] !== 3) { continue; }
     await neuLocal(p.url, im, x, x+1, y, y+1, true);
-    if (im.K[0] === 2) { return true; }
+    if (im.K[0] === 2 || im.K[0] === 1) { return true; }
   }
   return false;
 }
@@ -360,7 +397,15 @@ async function campsHD(capa, lon0, lon1, my0, my1, T, mpx, real) {
     const aug = Math.max(1, T / (sx1 - sx)), tou = Math.max(1, VORA_NEU / mpx), VS = aug / tou, VF = Math.max(1, VS / 2), F0 = Math.max(0, 0.5 - 0.5 * VF), F1 = Math.min(1, 0.5 + 0.5 * VF);
     const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) { continue; }
     res = true;
-    const K = im.K, KA = new Uint8Array(w * h), KN = new Uint8Array(w * h); let hi = 0;   // KA: hi ha neu o clapes · KN: hi ha neu
+    // Si una sola classe cobreix la peça i el marge, l'esplín és constant.
+    // És el mateix resultat que el camí ràpid de blocs de 4 × 4.
+    const K = im.K;
+    if (primera && sx >= 0 && sy >= 0 && sx1 <= W && sy1 <= H && K.every(v => v === K[0])) {
+      if (!K[0]) { continue; }
+      cob.fill(1); fneu.fill(K[0] === 1 ? F0 : F1);
+      algun = gruix = true; primera = false; continue;
+    }
+    const KA = new Uint8Array(w * h), KN = new Uint8Array(w * h); let hi = 0;   // KA: hi ha neu o clapes · KN: hi ha neu
     for (let q = 0; q < K.length; q++) { const c = K[q]; hi |= c; KA[q] = c ? 1 : 0; KN[q] = c >> 1; }
     if (!hi) { continue; }
     // U = classe del bloc de 4 × 4 que comença a cada píxel si és tot igual (255 si no): camí ràpid lluny de les vores
@@ -1097,6 +1142,13 @@ function oblida(clau) {
 
 self.onmessage = async (e) => {
   const d = e.data;
+  if (d.tipus === 'anticipa') {
+    // Comença abans que s'acabin de llegir les altres regions. La petició
+    // normal reutilitza la promesa i es pot tornar a provar si la xarxa falla.
+    BASE = d.base;
+    if (d.url) { pecaNeu(d.url).catch(() => {}); } else { indexPropi(); }
+    return;
+  }
   if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; MAX_CAU = d.cau || 400; PREMUL = !!d.premul; MEMORIA = d.premul || d.memoria ? { willReadFrequently: true } : null; return; }
   if (d.tipus === 'perfil') {
     try { self.postMessage({ id: d.id, perfil: await perfil(d.punts, d.clau) }); } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
