@@ -96,7 +96,7 @@ def revisa_workflows():
         avis('workflows', 'sense GITHUB_TOKEN: no es poden revisar les execucions')
         return
     cap = {'Authorization': f'Bearer {TOKEN}', 'Accept': 'application/vnd.github+json'}
-    for fitxer, max_dies in [('actualitza.yml', 8), ('clima.yml', 8), ('temporades.yml', None)]:
+    for fitxer, max_dies in [('actualitza.yml', 8), ('clima.yml', 2), ('temporades.yml', None)]:
         try:
             _, _, cos = baixa(f'https://api.github.com/repos/{REPO}/actions/workflows/{fitxer}/runs?per_page=30', cap)
         except Exception as e:
@@ -140,6 +140,23 @@ def comprova_zona(nom_fitxer, dia, nom, z):
     r2 = z.get('r2')
     if r2 is not None and r2 > 1.01:   # pot ser negatiu (ajust pitjor que la mitjana), no és un error
         error('dades', f'{llocs}: r2 fora de rang ({r2})')
+
+
+def revisa_tall_clima(resum, any_inici):
+    """Un resum refet avui pot contenir sèries antigues. El 31 de juliol s'acaba el seguiment."""
+    avui = AVUI.date()
+    if avui > dt.date(any_inici + 1, 7, 31):
+        return
+    inici = dt.date(any_inici, 10, 1)
+    ind = resum['indicadors'].get(str(any_inici), {}).get("Tota l'àrea", {})
+    # Earth Engine sol trigar uns cinc dies. ERA5-Land pot arribar més tard.
+    for camp, nom, marge in [('fins_neu', 'MODIS/VIIRS', 7), ('fins_swe', 'aigua ERA5-Land', 10),
+                             ('fins_neu_caiguda', 'neu caiguda ERA5-Land', 10)]:
+        tall = ind.get(camp)
+        retard = (avui - dt.date.fromisoformat(tall)).days if tall else (avui - inici).days + 1
+        if retard > marge:
+            detall = f'última dada del {tall}' if tall else 'cap dada aquesta temporada'
+            error('antiguitat', f'Clima {nom}: {detall} (més de {marge} dies de retard)')
 
 
 def revisa_dades():
@@ -241,6 +258,7 @@ def revisa_dades():
         resum = llegeix_json('dades/clima/resum.json')
         if resum.get('exemple'):
             error('clima', 'dades/clima/resum.json encara és de mostra')
+        revisa_tall_clima(resum, t)
         if dies_des_de(resum['actualitzat']) > 9:
             error('antiguitat', f'dades/clima/resum.json fa més de 9 dies que no s\'actualitza ({resum["actualitzat"]})')
         falten = [a for a in range(2000, t + 1) if not (ARREL / f'dades/clima/temporada_{a}.json').exists()]

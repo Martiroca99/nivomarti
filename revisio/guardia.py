@@ -48,7 +48,7 @@ TASQUES = [
     ('observacions.yml', 'diari', (5, 23)),
     ('avisos.yml', 'diari', (6, 17)),
     ('salut.yml', 'diari', (7, 23)),
-    ('clima.yml', 'dilluns', (7, 37)),
+    ('clima.yml', 'diari', (7, 37)),
     ('swe_alta.yml', 'dilluns', (8, 43)),
     ('timelapse.yml', 'dilluns', (9, 47)),
     ('recalcul.yml', 'dilluns', (10, 23)),
@@ -229,8 +229,13 @@ def main():
             continue
         abans = dt.datetime.now(UTC) - dt.timedelta(seconds=5)
         try:
+            opcions = []
+            if fitxer == 'clima.yml' and desde.weekday() != 0:
+                # Entre revisions de dilluns només cal recuperar la temporada oberta.
+                any_inici = ara.year - int(ara.month < 10)
+                opcions = ['-f', f'inputs[des_de]={any_inici}']
             gh('-X', 'POST', f'repos/{REPO}/actions/workflows/{fitxer}/dispatches',
-               '-f', 'ref=main')
+               '-f', 'ref=main', *opcions)
         except RuntimeError as e:
             informe['errors'].append(f'{fitxer}: no s\'ha pogut llançar ({e})')
             continue

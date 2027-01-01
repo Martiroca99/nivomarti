@@ -1,17 +1,17 @@
 name: Clima i tendències
 
-# Calcula les dades de la pàgina "Clima i tendències" (MODIS, ERA5-Land i XEMA) temporada a temporada,
-# de la més recent a la més antiga. Les temporades acabades que ja estan calculades se salten,
-# així que cada setmana només es recalcula la temporada en curs.
-# Si s'atura per temps, torna-la a llançar: continua on ho havia deixat.
+# Cada dia, només la temporada en curs. Els dilluns es revisa també l'arxiu
+# (se salten les temporades completes) i es refà la crònica setmanal.
 on:
   schedule:
-    - cron: '37 7 * * 1'        # cada dilluns a les 07:37 UTC, després de l'actualització principal
-  push:                        # només a main: les branques de prova no gasten quota d'Earth Engine
-    branches: [main]            # (per provar en una branca, llança-ho a mà amb workflow_dispatch)
+    - cron: '37 7 * * 1'        # dilluns, manteniment setmanal
+    - cron: '37 7 * * 0,2-6'    # de dimarts a diumenge, només la temporada en curs
+  push:
+    branches: [main]
     paths:
       - 'scripts/clima_neu.py'
-      # canviar aquest fitxer no el llança: gastaria quota sense que el càlcul hagi canviat
+      - 'scripts/clima_viirs.py'
+      - 'qualitat/viirs/llindars.json'
   workflow_dispatch:
     inputs:
       des_de:
@@ -34,6 +34,9 @@ jobs:
   clima:
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    env:
+      DES_DE: ${{ github.event.inputs.des_de }}
+      DIARI: ${{ github.event_name == 'push' || (github.event_name == 'schedule' && github.event.schedule == '37 7 * * 0,2-6') }}
     steps:
       - uses: actions/checkout@v5
 
@@ -49,49 +52,56 @@ jobs:
         env:
           EE_SERVICE_ACCOUNT_KEY: ${{ secrets.EE_SERVICE_ACCOUNT_KEY }}
           EE_PROJECT: ${{ secrets.EE_PROJECT }}
-          DES_DE: ${{ github.event.inputs.des_de }}
           FORCA: ${{ github.event.inputs.forca }}
           BRANCA: ${{ github.ref_name }}
           PYTHONUNBUFFERED: '1'
         run: |
           git config user.name "actualitzacio-neu[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          darrer=$(( 10#$(date -u +%m) >= 10 ? $(date -u +%Y) : $(date -u +%Y) - 1 ))
           primer=${DES_DE:-2000}
+          if [ "$DIARI" = true ]; then primer=$darrer; fi
+          if ! [[ "$primer" =~ ^[0-9]{4}$ ]] || [ "$primer" -lt 2000 ] || [ "$primer" -gt "$darrer" ]; then
+            echo "::error::L'any d'inici ha d'estar entre 2000 i $darrer"; exit 1
+          fi
           extra=""
           if [ "$FORCA" = "sí" ] || [ "$FORCA" = "si" ]; then extra="--forca"; fi
-          darrer=$(( 10#$(date -u +%m) >= 10 ? $(date -u +%Y) : $(date -u +%Y) - 1 ))   # inclou la temporada en curs
-          errors=0; actual=ok
           for any in $(seq "$darrer" -1 "$primer"); do
             echo "::group::Temporada $any-$((any + 1))"
             for intent in 1 2 3 4; do
-              git fetch -q origin "$BRANCA" && git reset -q --hard "origin/$BRANCA"
-              # Des del 2024-25, els hiverns es corregeixen amb VIIRS (NASA GIBS, sense Earth Engine). Si falla, no es desa res
-              if ! { python scripts/clima_neu.py --temporada "$any" $extra && { [ "$any" -lt 2024 ] || python scripts/clima_viirs.py --temporada "$any"; }; }; then
-                echo "::warning::La temporada $any-$((any + 1)) ha fallat"; errors=$((errors + 1))
-                if [ "$any" = "$darrer" ]; then actual=ko; fi; break
-              fi
+              git fetch -q origin "$BRANCA"
+              git reset -q --hard "origin/$BRANCA"
+              python scripts/clima_neu.py --temporada "$any" $extra
+              if [ "$any" -ge 2024 ]; then python scripts/clima_viirs.py --temporada "$any"; fi
               git add dades/clima/
               if git diff --cached --quiet; then break; fi
               git commit -q -m "Clima: temporada $any-$((any + 1)) calculada"
               if git push origin "HEAD:$BRANCA"; then break; fi
+              if [ "$intent" -eq 4 ]; then
+                echo "::error::No s'ha pogut desar la temporada $any-$((any + 1)) després de 4 intents"; exit 1
+              fi
               echo "Hi ha hagut canvis al repositori mentre es calculava: es torna a provar."
             done
             echo "::endgroup::"
           done
-          [ "$errors" -lt 3 ] && [ "$actual" = ok ]   # si falla la temporada en curs (l'única que canvia), vermell
 
-      # La crònica setmanal, els indicadors climàtics (indicadors_neu.py) i la neu del dia de Nadal (nadal.py) fan servir MODIS i ERA5-Land: es tornen a escriure amb les dades noves (sense Earth Engine)
-      - name: Actualitza la crònica setmanal
-        if: always() && github.ref_name == 'main'
+      # dades-web.yml parteix el resum per a les pàgines quan acaba aquest workflow.
+      - name: Actualitza els indicadors, la neu de Nadal i la crònica setmanal
+        if: always() && !cancelled() && github.ref_name == 'main'
         run: |
           for intent in 1 2 3 4; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            python scripts/cronica.py
-            python scripts/indicadors_neu.py || echo "::warning::No s'han pogut calcular els indicadors climàtics"
-            python scripts/nadal.py || echo "::warning::No s'ha pogut actualitzar la neu del dia de Nadal"
-            git add dades/croniques/ cronica.xml es/cronica.xml en/cronica.xml dades/clima/indicadors.json dades/clima/nadal.json
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            if [ "$DIARI" != true ] && [ "${DES_DE:-2000}" = 2000 ]; then
+              python scripts/cronica.py
+              git add dades/croniques/ cronica.xml es/cronica.xml en/cronica.xml
+            fi
+            python scripts/indicadors_neu.py
+            python scripts/nadal.py
+            git add dades/clima/indicadors.json dades/clima/nadal.json
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
-            git commit -q -m "Crònica setmanal actualitzada ($(date -u +%Y-%m-%d))"
+            git commit -q -m "Indicadors de clima actualitzats ($(date -u +%Y-%m-%d))"
             if git push origin HEAD:main; then exit 0; fi
           done
+          echo "::error::No s'han pogut desar els indicadors després de 4 intents"
           exit 1

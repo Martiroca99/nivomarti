@@ -395,6 +395,12 @@ def calcula_temporada(any_ini, c, m):
         diari.update(modis_tram(c, m, tram))
     while dies and not any(f[2] > 0 for f in diari.get(dies[-1]) or []):     # últims dies encara sense imatge
         dies.pop()
+    # Una incidència temporal a Earth Engine no ha d'escurçar la sèrie ja publicada.
+    if vell and not vell.get('exemple'):
+        anteriors = len((vell.get('modis') or {}).get('clar') or [])
+        if len(dies) < anteriors:
+            raise RuntimeError('Temporada %d: només hi ha %d dies MODIS dels %d ja publicats. Es conserva la sèrie anterior.'
+                               % (any_ini, len(dies), anteriors))
     if not dies:
         print('  Encara no hi ha imatges MODIS.')
         return False
@@ -433,18 +439,39 @@ def data_de(inici, i):
 
 
 def indicadors(t, nom):
-    ini = t['inici']; any_ini = t['temporada']
+    ini = t['inici']
     mz = t['modis']['zones'].get(nom) or {}
     ez = (t.get('era5') or {}).get(nom) or {}
     area = (t.get('arees_km2') or {}).get(nom, {}).get('total')
     pct = mz.get('total') or []
     r = {}
-    v = [x for x in pct if x is not None]
+    en_curs = not t.get('complet')
+
+    def mostres(serie, camp_fi, mesos=()):
+        """Desa la data de l'últim valor disponible dins el període de cada indicador."""
+        valors = []
+        for i, x in enumerate(serie):
+            if x is None or (mesos and data_de(ini, i)[5:7] not in mesos):
+                continue
+            valors.append(x)
+            ultim = i
+        if en_curs and valors:
+            r[camp_fi] = data_de(ini, ultim)
+        return valors
+
+    v = mostres(pct, 'fins_neu')
     if v and area:
         mx = max(v); imx = pct.index(mx)
         r['sup_max_km2'] = round(mx * area / 100)
         r['data_max'] = data_de(ini, imx)
-        r['dies_neu'] = round(sum(v) / 100)                       # dies de neu mitjans d'un punt de la zona
+        dies_neu = sum(v) / 100                                  # dies de neu mitjans d'un punt de la zona
+        r['dies_neu'] = round(dies_neu)
+        if en_curs:
+            r['dies_neu_precis'] = round(dies_neu, 3)
+            # L'acumulat inclou els dies estimats després de l'últim dia clar de la zona.
+            clar = (t['modis'].get('ultim_clar') or {}).get(nom)
+            if clar:
+                r['ultim_clar'] = clar
         # dies amb més de la meitat del terreny nevat
         r['dies_50'] = sum(1 for x in v if x >= 50)
         if mx >= 5:
@@ -457,11 +484,11 @@ def indicadors(t, nom):
             i20 = max((i for i, x in enumerate(pct) if x is not None and x >= 0.2 * mx), default=None)
             if i80 is not None and i20 is not None and i20 > i80 and i20 < len(pct) - 1:
                 r['vel_fusio_km2_dia'] = round((0.6 * mx * area / 100) / (i20 - i80), 1)
-    alb = [x for i, x in enumerate(mz.get('albedo') or []) if x is not None and data_de(ini, i)[5:7] in ('03', '04')]
+    alb = mostres(mz.get('albedo') or [], 'fins_albedo_primavera', ('03', '04'))
     if len(alb) >= 20:
         r['albedo_primavera'] = round(sum(alb) / len(alb), 1)
     swe = ez.get('swe') or []
-    vs = [x for x in swe if x is not None]
+    vs = mostres(swe, 'fins_swe')
     if vs:
         mx = max(vs); imx = swe.index(mx)
         r['swe_max_mm'] = mx
@@ -473,14 +500,14 @@ def indicadors(t, nom):
             if fi is not None and fi > imx:
                 r['fi_neu_swe'] = data_de(ini, fi)
                 r['fusio_mm_dia'] = round((mx - swe[fi]) / (fi - imx), 1)
-    neu = [x for x in ez.get('neu') or [] if x is not None]
+    neu = mostres(ez.get('neu') or [], 'fins_neu_caiguda')
     if neu:
         r['neu_caiguda_mm'] = round(sum(neu))
-    tt = [x for i, x in enumerate(ez.get('t') or []) if x is not None and data_de(ini, i)[5:7] in ('12', '01', '02')]
+    tt = mostres(ez.get('t') or [], 'fins_t_hivern', ('12', '01', '02'))
     if len(tt) >= 60:
         r['t_hivern'] = round(sum(tt) / len(tt), 2)
     if nom == ZONA_TOTA and t.get('xema'):
-        iso = [x for i, x in enumerate(t['xema']['isoterma']) if x is not None and data_de(ini, i)[5:7] in ('12', '01', '02', '03')]
+        iso = mostres(t['xema']['isoterma'], 'fins_isoterma_hivern', ('12', '01', '02', '03'))
         if len(iso) >= 40:
             r['isoterma_hivern'] = round(sum(iso) / len(iso))
     r['complet'] = bool(t.get('complet'))
