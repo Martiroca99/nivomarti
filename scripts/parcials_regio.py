@@ -22,6 +22,7 @@ Estat a <regió>/dades/parcials.json: què s'ha mirat de cada dia i per què s'h
 import argparse
 import datetime as dt
 import hashlib
+import json
 import os
 import shutil
 import sys
@@ -331,6 +332,11 @@ def vigent(estat, base, dates, mapa):
     return estat.get('base') == base and 'omple' in mapa['capes'] and set(dates) <= set(estat.get('mirats', []))
 
 
+def versio_nival(actual):
+    contingut = {k: v for k, v in actual.items() if k not in ('actualitzat', 'properes', 'versio_nival')}
+    return nr.empremta(json.dumps(contingut, sort_keys=True, allow_nan=False).encode())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('regio', choices=nr.REGIONS)
@@ -369,6 +375,7 @@ def main():
         actual['est'] = est
         print('Zones amb una imatge més nova: ' + ', '.join('%s (%s): %.0f km²' % (n, z['data'], z['neu_est_ha'] / 100) for n, z in est['zones'].items()))
     print('Forats omplerts amb: ' + (', '.join(mapa['capes'].get('omple') or []) or 'res'))
+    actual['versio_nival'] = versio_nival(actual)
     web.desa(nr.F_ACTUAL, actual)
 
 

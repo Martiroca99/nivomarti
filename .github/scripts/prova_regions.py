@@ -41,6 +41,9 @@ def prova(regio):
         z, t = d['zones'], d['zones'][TOTA]
         exigeix(set(z) == noms | {TOTA}, '%s: falten zones' % d['data'])
         exigeix(all(0 <= x['pct_nevat'] <= 100 and 0 <= x['pct_sense_dades'] <= 100 for x in z.values()), '%s: %% fora de rang' % d['data'])
+        # Es pot sumar la neu observada d'una mateixa passada. Cada terme està arrodonit a hectàrees.
+        observada = sum(z[n]['neu_obs_ha'] for n in noms)
+        exigeix(abs(observada - t['neu_obs_ha']) <= (len(noms) + 1) / 2, '%s: la neu observada no suma' % d['data'])
         # Sota els núvols, el total i cada zona estimen per separat: només han de quadrar exactament els dies clars
         suma = sum(z[n]['neu_est_ha'] for n in noms)
         exigeix(t['pct_sense_dades'] > 1 or abs(suma - t['neu_est_ha']) < max(100, 0.003 * suma), '%s: les zones sumen %d ha i el total %d' % (d['data'], suma, t['neu_est_ha']))

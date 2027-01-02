@@ -81,16 +81,34 @@ def main():
             ok(text(pg, '#resposta-curta .rc-v') == tit and '296' in t and '750' in t and re.search(r'\b11 (dies|días|days)', t), l + ': el titular parla de les dues zones, no de «l\'est»', t)
             ok(re.search(r'\b15 (al|to) 25\b', text(pg, '#mapa-data')), l + ': el peu diu de quin dia a quin dia', text(pg, '#mapa-data'))
             ok(falta in text(pg, '#mapa-falta'), l + ': es diu que una part no es veu i què s\'hi pinta', text(pg, '#mapa-falta'))
+            av = text(pg, '[data-avis-regio]')
+            ok('15/12/2026' in av and '11' in av, l + ': avís de la imatge regional, no de la darrera local', av)
+            ok('15/12/2026' in text(pg, '.interval-mosaic') and '25/12/2026' in text(pg, '.interval-mosaic'), l + ': interval del mosaic')
             for z in (JAC, SOB, GAL, TOT, JAC, GAL, JAC):          # de pressa, sense esperar
                 tria(pg, z)
             for z, xifra, dia in ((JAC, '362', D2), (GAL, '388', D1), (SOB, None, VELL)):
                 tria(pg, z)
                 pg.p.wait_for_timeout(1000)
+                av = text(pg, '[data-avis-regio]')
+                ok(bool(av) == (dia == VELL), l + ': avís de ' + z, av)
                 v = [text(pg, s) for s in ('#ra-km', '#mapa-data', '#e-data')]
                 ok((not xifra or v[0] == xifra) and all(re.search(r'\b%d\b' % dia.day, x) for x in v[1:]) and not any(re.search(r'\b%d\b' % d.day, x) for d in (VELL, D1, D2) if d != dia for x in v[1:]),
                    '%s: %s amb la seva xifra i només la seva data' % (l, z), v)
             ok('undefined' not in t and 'NaN' not in t and not errors, l + ': sense errors de JavaScript', errors)
             pg.ctx.close()
+        # Mínim de visibilitat i restauració de la fitxa quan tornem al total.
+        feble = cas()
+        feble['zones'][SOB].update(pct_sense_dades=95, neu_obs_ha=428, neu_est_ha=6570)
+        pg = Pagina(br, B, 'arago/index.html', ara, dades=dades(feble, 0))
+        pg.p.wait_for_function("() => document.querySelector('#resposta-curta .rc-v')")
+        tria(pg, SOB)
+        pg.p.wait_for_function("() => document.querySelector('#ra-detall').textContent.includes('61,42')")
+        ok(not pg.p.locator('#ra-km').is_visible() and not pg.p.locator('#e-cota').is_visible(), 'amb un 5 % visible, sense xifra ni cota destacades')
+        ok('4,28' in text(pg, '#ra-detall') and 'poc fiable' in text(pg, '#ra-detall'), 'només al detall, amb avís i desglossament')
+        tria(pg, TOT)
+        pg.p.wait_for_function("() => document.querySelector('#resum-ara .ra-xifres').style.display !== 'none'")
+        ok('15/12/2026' in text(pg, '[data-avis-regio]'), 'el total recupera el seu avís')
+        pg.ctx.close()
         # La fitxa d'un punt que no es va veure
         for ruta in ('arago/index.html', 'index.html'):
             for i, fora, de in ((0, False, D1), (1, True, VELL)):

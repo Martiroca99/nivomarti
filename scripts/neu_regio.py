@@ -118,10 +118,12 @@ def fraccio_sense_nuvol(data, c, info=None):
     de núvol poden ser un vel transparent, i això només ho diuen les bandes (motor.es_nuvol)."""
     dins, vist = c['zona'] > 0, np.zeros(c['forma'], bool)
     cobertura = np.zeros(c['forma'], bool)
+    peces = {}
     for t in motor.TESSELES:
         escenes = motor.escenes_l2a(data, t)
+        peces[t] = [sat for sat, _ in escenes]
         if info is not None:
-            info.setdefault('peces_scl', {})[t] = [sat for sat, _ in escenes]
+            info['peces_scl'] = peces
         if not escenes:
             raise motor.SenseImatge('falta L2A/SCL de ' + t)
         te_scl = False
@@ -143,7 +145,16 @@ def fraccio_sense_nuvol(data, c, info=None):
     if info is not None:
         info['cobertura_scl'] = round(100 * float(cobertura[dins].mean()), 3)
         info['prefiltre_scl'] = round(100 * float(vist[dins].mean()), 3)
-    return float(vist[dins].mean())
+    fraccio = float(vist[dins].mean())
+    if fraccio < MIN_SENSE_NUVOL:
+        # Si manca la classificació d'un satèl·lit que va passar, el prefiltre pot donar un fals descart.
+        for t in motor.TESSELES:
+            l1c = {s for s, _, _ in motor.escenes_l1c(data, t)}
+            if info is not None:
+                info.setdefault('peces_l1c', {})[t] = sorted(l1c)
+            if not l1c or not l1c.issubset(peces[t]):
+                raise motor.SenseImatge('L1C/SCL incomplet de ' + t)
+    return fraccio
 
 
 def desa_classes(data, vist, neu, c):
@@ -179,17 +190,19 @@ def calcula_dia(data, c, info=None):
     im = motor.imatge(data, 'l1c', c)
     files, vist, neu = motor.calcula(im, c)
     visible = float(vist[c['zona'] > 0].mean())
-    info['visible'] = round(100 * visible, 4)
+    info.update(visible=round(100 * visible, 4), visible_rang=round(100 * float(vist[c['rang']].mean()), 4),
+                satellits=sorted(im), fora=fora_imatge(im, c))
     if visible < web.MIN_VISIBLE:
         info['motiu'] = 'visibilitat'
         return None, round(100 * visible)
     glac, tapat = motor.nuvol_de_glac(im, c)
+    info.update(vel=bool(glac), fraccio_bosc_clar=round(float(tapat), 4))
     if glac or data in web.llegeix(F_GLAC, {'dies': {}})['dies'].get(os.path.basename(REGIO), []):                                # sembla neu, però és un núvol: el que se'n veu de debò, com a molt
         info['motiu'] = 'nuvol_glac'
         return None, round(100 * visible * (1 - tapat))
     info['motiu'] = 'admesa'
     desa_classes(data, vist, neu & vist, c)
-    return dict(web.resultat_dia(files, c['noms'], data, visible, amb_perfil=True), fora=fora_imatge(im, c)), web.perfils_dia(files, c['noms'])
+    return dict(web.resultat_dia(files, c['noms'], data, visible, amb_perfil=True), fora=info['fora']), web.perfils_dia(files, c['noms'])
 
 
 def fora_imatge(im, c):
@@ -461,6 +474,9 @@ def acaba(fets, perfils, fins, fora_ara, c, avui, anys, refes_mapes):
     fora_ara = fora_ara.get(data) if data in fora_ara else vell.get('fora') if vell.get('data') == data else None
     if fora_ara:
         actual['fora'] = fora_ara
+    registre = web.llegeix(os.path.join(DADES, 'revisio_s2.json'), {})
+    # L'hora de cada reintent queda al registre tècnic. A la fitxa només hi arriba el diagnòstic.
+    actual['revisio'] = {d: x['motiu'] for d, x in registre.items() if d > data}
     mapa = vell.get('mapa')
     if refes_mapes or not mapa or mapa['data'] != data or mapa['mm'] != web.VERSIO_MASCARA or mapa['m'] != web.VERSIO_MAPA:
         mapa = tots_els_mapes(data, visibles, c)

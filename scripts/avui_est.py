@@ -36,7 +36,10 @@ def main():
         for nom, resum in bloc['zones'].items():
             z = act['est']['zones'][nom]
             resum.update({k: z[k] for k in ('neu_obs_ha', 'neu_est_ha', 'pct_sense_dades', 'sense_suport_ha') if k in z})
-    if bloc == avui.get('est'):
+    nova_versio = bool(sys.argv[1:] and act.get('versio_nival') and avui.get('versio_nival') != act['versio_nival'])
+    if nova_versio:
+        avui['versio_nival'] = act['versio_nival']
+    if not nova_versio and bloc == avui.get('est'):
         print('avui.json ja va amb la imatge de les zones més noves.' if bloc else 'avui.json: cap zona amb una imatge més nova.')
         return
     avui.pop('est', None)

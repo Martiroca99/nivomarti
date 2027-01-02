@@ -440,6 +440,8 @@ def genera(html, carpeta):
     p.canvia("    pD.textContent = det.join(' ');", "    detallRegio(zona, z, det, bons);\n    pD.textContent = det.join(' ');")
     p.canvia("if (desc.length) { det.push(L.passades(desc, desc.map(function (d) { return num(pas[d]) + '\\u00a0%'; }))); }",
              "if (desc.length) { det.push(textRegio('Passades sense total regional', 'Pasadas sin total regional', 'Passes without a regional total') + ' · ' + desc.map(diaRegio).join(', ') + '.'); }")
+    p.canvia('    var hiHaOrient = c50 != null || baix || perInici;',
+             '    var hiHaOrient = fitxaVisible(z) && (c50 != null || baix || perInici);')
     with open(os.path.join(ARREL, 'scripts', 'vigencia_regio.js'), encoding='utf-8') as fitxer:
         p.canvia('  function pintaResum(zona, z) {', fitxer.read() + '  function pintaResum(zona, z) {')
     return credits.anys(idiomes.posa_blocs(unitats.html(p.h), r['carpeta'] + '/', 'ca'), r['carpeta'])

@@ -3776,6 +3776,24 @@ quanScripts(function () {
         'Toca un punto para consultar su fecha. El relleno no entra en el recuento',
         'Tap a point to check its date. Gap fills are excluded from the figures');
   }
+  // La fitxa desplegable tampoc ha de presentar com a fiables les cotes d'una zona tapada.
+  function fitxaVisible(z) {
+    var pct = document.getElementById('fz-pct');
+    var motiu = document.getElementById('fz-cota-d');
+    if (!(z.pct_sense_dades > MAX_TAPAT)) {
+      pct.removeAttribute('translate');
+      motiu.removeAttribute('translate');
+      return true;
+    }
+    pct.setAttribute('translate', 'no');
+    motiu.setAttribute('translate', 'no');
+    document.getElementById('fz-ha').textContent = '–';
+    document.getElementById('fz-cota').textContent = '–';
+    pct.textContent = Number((100 - z.pct_sense_dades).toFixed(1)).toLocaleString(document.documentElement.lang) +
+      textRegio(' % visible', ' % visible', ' % visible');
+    motiu.textContent = textRegio('Visibilitat insuficient', 'Visibilidad insuficiente', 'Insufficient visibility');
+    return false;
+  }
   function detallRegio(zona, z, det, bons) {
     var a = sencer(), feble = z.pct_sense_dades > MAX_TAPAT;
     var decimal = function (v) { return Number(v.toFixed(2)).toLocaleString(document.documentElement.lang); };
@@ -3818,12 +3836,33 @@ quanScripts(function () {
         (inf > 0 && z.neu_est_ha > 0 ? ' (' + decimal(100 * inf / z.neu_est_ha) + ' %)' : '') + '.');
       if (z.sense_suport_ha > 0) {
         det.push(textRegio('Terreny en franges sense observacions', 'Terreno en franjas sin observaciones',
-          'Terrain in elevation bands without observations') + ' · ' + km2(z.sense_suport_ha) + '.');
+          'Terrain in elevation bands without observations') + ' · ' + km2(z.sense_suport_ha) + '. ' +
+          textRegio('Si només variem la neu d’aquestes franges', 'Si solo variamos la nieve de estas franjas',
+            'Varying snow cover in these bands alone') + ' · ' + km2(z.neu_est_ha) + ' – ' +
+          km2(z.neu_est_ha + z.sense_suport_ha) + '.');
       }
     }
+    if (zona === ZONA_TOTA && z.neu_est_ha > z.neu_obs_ha) {
+      det.push(textRegio('El total extrapola per franges de 100 m del conjunt de la regió. Pot diferir de la suma per zones.',
+        'El total extrapola por franjas de 100 m del conjunto de la región. Puede diferir de la suma por zonas.',
+        'The total uses 100 m elevation bands across the region. It can differ from the sum of local estimates.'));
+    }
     if (zona === ZONA_TOTA && bons.length) {
-      det.push(textRegio('Imatges locals', 'Imágenes locales', 'Local images') + ' · ' +
+      det.push(textRegio('Passades útils per zones, sense renovar el total', 'Pasadas útiles por zonas, sin renovar el total',
+        'Passes used locally, leaving the regional total unchanged') + ' · ' +
         Array.from(new Set(bons)).sort().map(diaRegio).join(', ') + '.');
+    }
+    if (zona === ZONA_TOTA && a.revisio) {
+      var motius = {
+        pendent: textRegio('Falten peces', 'Faltan piezas', 'Incomplete scene'),
+        prefiltre_scl: textRegio('Prefiltre de cobertura i núvols', 'Prefiltro de cobertura y nubes', 'Coverage and cloud prefilter'),
+        visibilitat: textRegio('Menys del 50 % visible', 'Menos del 50 % visible', 'Less than 50% visible'),
+        nuvol_glac: textRegio('Núvol de glaç', 'Nube de hielo', 'Ice cloud')
+      };
+      Object.keys(motius).forEach(function (k) {
+        var ds = Object.keys(a.revisio).filter(function (d) { return a.revisio[d] === k; }).sort();
+        if (ds.length) { det.push(motius[k] + ' · ' + ds.map(diaRegio).join(', ') + '.'); }
+      });
     }
     // Una correcció de la mateixa imatge no és una adquisició nova.
     try {
@@ -4157,7 +4196,7 @@ quanScripts(function () {
     else if (ci != null) { perInici = true; et.textContent = 'On comença la neu'; val.textContent = '≈\u00a0' + m(ci) + '\u00a0m'; det.textContent = 'primera franja amb un 20\u00a0% nevat'; }
     else { val.textContent = '–'; det.textContent = 'neu dispersa'; }
     // Orientacions
-    var hiHaOrient = c50 != null || baix || perInici;
+    var hiHaOrient = fitxaVisible(z) && (c50 != null || baix || perInici);
     document.getElementById('fz-orient-bloc').hidden = !hiHaOrient;
     if (hiHaOrient) {
       document.getElementById('fz-orient-et').textContent = perInici ? 'On comença la neu, per orientació (m)' : 'Cota per orientació (m)';

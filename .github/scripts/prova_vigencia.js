@@ -33,6 +33,9 @@ async function prova() {
     assert.match(frase.textContent,/15\/12\/2026/);
     c.detallRegio('A',{pct_sense_dades:50},[],[]);
     assert.equal(estil.display,undefined);
+    const marge = [];
+    c.detallRegio('A',{pct_sense_dades:50,neu_obs_ha:5,neu_est_ha:5,sense_suport_ha:10},marge,[]);
+    assert.match(marge.join(' '), /0[.,]05 km² – 0[.,]15 km²/);
     const det = [];
     c.detallRegio('A',{pct_sense_dades:100,neu_est_ha:0,neu_obs_ha:0},det,[]);
     assert.doesNotMatch(det.join(' '),/km²/);

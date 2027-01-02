@@ -29,6 +29,13 @@ class Vigencia(unittest.TestCase):
         self.assertFalse(p.vigent({'base': [2], 'mirats': []}, [3], [], {'capes': {'omple': []}}))
         self.assertFalse(p.vigent({'base': [3], 'mirats': []}, [3], ['pendent'], {'capes': {'omple': []}}))
 
+    def test_versio(self):
+        a = dict(data='2026-12-15', actualitzat='2027-01-02T04:45Z', mapa=dict(v='A'), zones=dict(A=dict(neu_est_ha=3)))
+        b = dict(a, actualitzat='2027-01-02T11:23Z', properes=['2027-01-03'], versio_nival=p.versio_nival(a))
+        self.assertEqual(p.versio_nival(a), p.versio_nival(b))
+        for camp in (dict(mapa=dict(v='B')), dict(zones=dict(A=dict(neu_est_ha=4))), dict(est=dict(data='2026-12-30'))):
+            self.assertNotEqual(p.versio_nival(a), p.versio_nival(dict(a, **camp)))
+
     def test_descoberta(self):
         with patch.object(motor, 'TESSELES', ('A', 'B')), patch.object(nr, 'dates_tessela', side_effect=[['01', '02'], ['02', '03']]):
             self.assertEqual(nr.dates_disponibles('01', '03'), ['01', '02', '03'])
@@ -48,6 +55,13 @@ class Vigencia(unittest.TestCase):
                 nr.fraccio_sense_nuvol('2027-01-01', c)
             banda.side_effect = None
             self.assertEqual(nr.fraccio_sense_nuvol('2027-01-01', c), .25)
+
+            banda.return_value = (np.full((1, 4), 9), bo[1])
+            with patch.object(motor, 'escenes_l1c', return_value=[('B', {}, 0)]):
+                with self.assertRaises(motor.SenseImatge):
+                    nr.fraccio_sense_nuvol('2027-01-01', c)
+            with patch.object(motor, 'escenes_l1c', return_value=[('A', {}, 0)]):
+                self.assertEqual(nr.fraccio_sense_nuvol('2027-01-01', c), 0)
 
     def test_suport(self):
         files = [dict(franja=0, orient=1, tot=100, obs=100, neu=30), dict(franja=1, orient=1, tot=20, obs=0, neu=0)]
