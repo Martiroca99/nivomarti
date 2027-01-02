@@ -2,13 +2,6 @@
  "imatge": "2026-12-30",
  "cronica": "2026-12-28",
  "dia": {
-  "2026-12-26": {
-   "09:00": "gruix-2026-12-26",
-   "11:30": "zona-extensio-Ribagorçana",
-   "14:00": "cim-pica-estats",
-   "17:30": "mapa-any-2025",
-   "20:30": "sabies-nevada-2021-12-02"
-  },
   "2026-12-27": {
    "09:00": "gruix-2026-12-27",
    "11:30": "zona-vessants-Ribagorçana",
@@ -50,6 +43,13 @@
    "14:00": "cim-mauberme",
    "17:30": "mapa-any-2023",
    "20:30": "sabies-fusio-2000"
+  },
+  "2027-01-02": {
+   "09:00": "gruix-2027-01-02",
+   "11:30": "zona-vessants-Perafita-Puigpedrós",
+   "14:00": "cim-balandrau",
+   "17:30": "landsat-2018-01-31",
+   "20:30": "sabies-nevada-2022-03-11"
   }
  },
  "historial": {
@@ -88,6 +88,10 @@
   "zona-extensio-Ter-Freser": "2027-01-01",
   "cim-mauberme": "2027-01-01",
   "mapa-any-2023": "2027-01-01",
-  "sabies-fusio-2000": "2027-01-01"
+  "sabies-fusio-2000": "2027-01-01",
+  "zona-vessants-Perafita-Puigpedrós": "2027-01-02",
+  "cim-balandrau": "2027-01-02",
+  "landsat-2018-01-31": "2027-01-02",
+  "sabies-nevada-2022-03-11": "2027-01-02"
  }
 }
