@@ -20,8 +20,8 @@ window.gelFitxa = function(ctx){
   const action=el(root,'div','ge-actions');
   const refs=el(root,'div','gx-links g-fonts');
   const gis=el(root,'div');
-  const area=x=>fmt(x)+' ha';
-  const refYear=y=>typeof y==='number'?y:String(y).match(/2005/)?t('ja el 2005','ya en 2005','by 2005'):'≈ '+String(y).match(/\d{4}/)?.[0];
+  const area=x=>fmt(x)+'\u00a0ha';
+  const refYear=y=>typeof y==='number'?y:String(y).match(/2005/)?t('ja el 2005','ya en 2005','by 2005'):'≈\u00a0'+String(y).match(/\d{4}/)?.[0];
   const four=new Map([[0,-2.4],[2,-3.1],[1,-2.3],[6,-1.5]]);
   const report='https://cryopyr.csic.es/2026/10/29/resultados-de-la-monitorizacion-de-los-glaciares-pirenaicos-2025-2026/';
   function draw(row){
@@ -83,9 +83,9 @@ window.gelFitxa = function(ctx){
         const metric=(title,val,src)=>{
           const cell=el(info,'div');link(cell,title,src);el(cell,'b','',val);
         };
-        metric(t('Cotes · 2023','Cotas · 2023','Elevation · 2023'),fmt(data.min)+'–'+fmt(data.max)+' m','https://doi.org/'+ctx.doi[2023]);
-        if(s.thickness!=null)metric(t('Canvi de gruix','Cambio de espesor','Thickness change')+' · 2020–23',fmt(s.thickness)+' m',ctx.article);
-        if(four.has(i))metric(t('Canvi de gruix','Cambio de espesor','Thickness change')+' · 2025–26',fmt(four.get(i))+' m',report);
+        metric(t('Cotes · 2023','Cotas · 2023','Elevation · 2023'),fmt(data.min)+'–'+fmt(data.max)+'\u00a0m','https://doi.org/'+ctx.doi[2023]);
+        if(s.thickness!=null)metric(t('Canvi de gruix','Cambio de espesor','Thickness change')+' · 2020–23',fmt(s.thickness)+'\u00a0m',ctx.article);
+        if(four.has(i))metric(t('Canvi de gruix','Cambio de espesor','Thickness change')+' · 2025–26',fmt(four.get(i))+'\u00a0m',report);
         link(refs,'CryoPyr · Izagirre et al. (2024)',ctx.article);
       }
       tools.download(gis,i);
@@ -98,7 +98,7 @@ window.gelFitxa = function(ctx){
       button(action,t('Animació','Animación','Animation'),()=>ctx.go('imatges',i));
     }
     if(year)button(action,t('Cronologia','Cronología','Timeline'),()=>ctx.go('memoria',ctx.index,{h:'temps',ext:id}));
-    else if(mapped&&[0,1,2,3,7].includes(i))button(action,t('Història','Historia','History'),()=>ctx.go('memoria',i,{h:i===2?'ossoue':'fotos',foto:i}));
+    else if(mapped&&i!=null)button(action,t('Història','Historia','History'),()=>ctx.go('memoria',i,{h:'sector'}));
   }
   function change(row){
     if(row[9]!=null)ctx.select(row[9]);

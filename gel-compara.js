@@ -109,7 +109,7 @@
       });
       const w=distance*k;
       draw('path',{d:'M8 140v4h'+w+'v-4',stroke:'#c2d9ec',fill:'none','stroke-width':1.4});
-      draw('text',{x:14+w,y:148,fill:'#c2d9ec','font-size':14},distance+' m');
+      draw('text',{x:14+w,y:148,fill:'#c2d9ec','font-size':14},distance+'\u00a0m');
       return svg;
     });
   }
@@ -254,7 +254,7 @@
       const h=s[2023].min;
       return h<2500?0:h<2750?1:h<3000?2:3;
     }
-    const bands=['< '+fmt(2500),fmt(2500)+'–'+fmt(2749),fmt(2750)+'–'+fmt(2999),'≥ '+fmt(3000)];
+    const bands=['< '+fmt(2500),fmt(2500)+'–'+fmt(2749),fmt(2750)+'–'+fmt(2999),'≥\u00a0'+fmt(3000)];
     function render(){
       const altitude=mode.value==='z';
       options(period,altitude?periodOptions.filter(([i])=>periods[i][1]===2023):periodOptions,preferred);
@@ -297,7 +297,7 @@
         row.addEventListener('toggle',()=>{if(row.isConnected)ctx.changed?.();});
         const summary=add(row,'summary','gc-summary');
         const line=add(summary,'span','gc-line');
-        const title=add(line,'span','gc-label',altitude?bands[key]+' m':key);
+        const title=add(line,'span','gc-label',altitude?bands[key]+'\u00a0m':key);
         add(title,'small','',' ('+members.length+')');
         add(line,'strong','',label(total));
         bar(summary,100*total/maximum);

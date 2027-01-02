@@ -160,7 +160,7 @@
         // La barra es manté activa als extrems perquè el teclat permeti tornar.
         wipe.hidden=!frame;
         wipe.value=position;
-        wipe.setAttribute('aria-valuetext',years[0]+' · '+position+' %, '+years[1]+' · '+(100-position)+' %');
+        wipe.setAttribute('aria-valuetext',years[0]+' · '+position+'\u00a0%, '+years[1]+' · '+(100-position)+'\u00a0%');
         labels[0].hidden=split&&position<28;
         labels[1].hidden=split&&position>72;
       }

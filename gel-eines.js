@@ -63,7 +63,7 @@ window.einesGel = function(ctx){
     function append(id,name,i,ha,polys,alt={}){
       const properties={name,sector:i===null?null:sites[i][0],year,area_ha:+ha.toFixed(6),...alt,
         inventory:source[year],source:'https://doi.org/'+doi[year],attribution:rights[year],license,
-        processing:'La neu en xifres · '+(year===2023?'Reprojected to WGS 84, simplified at 0.35 m.':'Pyrenean subset, reprojected to WGS 84.')+' Published areas, not measured on display geometry.'};
+        processing:'La neu en xifres · '+(year===2023?'Reprojected to WGS 84, simplified at 0.35\u00a0m.':'Pyrenean subset, reprojected to WGS 84.')+' Published areas, not measured on display geometry.'};
       result.push({type:'Feature',id:year+'-'+id,properties,geometry:{type:'MultiPolygon',coordinates:polys.map(poly=>poly.map(wind))}});
     }
     if(year===2023){
@@ -86,9 +86,9 @@ window.einesGel = function(ctx){
       'Coordenadas WGS 84. Cada elemento conserva la superficie publicada, la autoría, la fuente y la licencia. Los contornos del visor están adaptados para la web.',
       'WGS 84 coordinates. Each feature includes the published area, attribution, source and licence. These outlines are adapted for the web.'));
     if(sector===null)el(d,'p','gx-note',t(
-      'CryoPyr publica 143,2 ± 1,8 ha en total. La suma de les superfícies individuals arrodonides dona 143,3 ha.',
-      'CryoPyr publica 143,2 ± 1,8 ha en total. Las superficies individuales redondeadas suman 143,3 ha.',
-      'CryoPyr reports 143.2 ± 1.8 ha in total. The rounded individual areas add up to 143.3 ha.'));
+      'CryoPyr publica 143,2 ± 1,8\u00a0ha en total. La suma de les superfícies individuals arrodonides dona 143,3\u00a0ha.',
+      'CryoPyr publica 143,2 ± 1,8\u00a0ha en total. Las superficies individuales redondeadas suman 143,3\u00a0ha.',
+      'CryoPyr reports 143.2 ± 1.8\u00a0ha in total. The rounded individual areas add up to 143.3\u00a0ha.'));
     const panel=el(d,'div','ge-actions');
     const status=el(d,'div','gx-note');status.setAttribute('role','status');
     for(const y of [2011,2023]){
