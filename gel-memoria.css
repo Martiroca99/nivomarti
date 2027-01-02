@@ -116,3 +116,28 @@
   #gel .gm .gm-layers {gap:2px;padding:4px}
   #gel .gm .gm-layers span {font-size:.68rem}
 }
+
+#gel .gm-mode {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 20px}
+#gel .gm-mode .gm-button {width:100%;border-radius:11px;min-height:44px;font-size:.92rem;padding:7px}
+#gel .gm-mode .gm-button[aria-pressed=true],#gel .gm-counts .gm-button[aria-pressed=true] {border-color:var(--neu);color:var(--neu-text);box-shadow:inset 0 0 0 1px var(--neu);background:var(--gx-tint2)}
+#gel .gm .gm-lost {margin-top:0;border-top:0;padding:0}
+#gel .gm-counts {margin-top:12px;background:var(--gx-tint);border-radius:13px;padding:13px}
+#gel .gm-decades {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 10px}
+#gel .gm-decades .gm-button {min-width:0;display:grid;gap:6px;grid-template-columns:minmax(0,1fr);justify-items:center;border:1px solid transparent;border-radius:10px;font-size:.85rem;padding:6px 0;color:var(--gx-ink);background:var(--targeta-b);font-weight:550}
+#gel .gm-decades .gm-button[disabled] {opacity:.68}
+#gel .gm-decades strong {font:700 1.24rem var(--lletra-t)}
+#gel .gm-stick {width:min(54px,58%);display:flex;flex-direction:column;justify-content:flex-end;height:85px}
+#gel .gm-stick i {display:block;background:var(--neu);width:100%}
+#gel .gm-stick i:first-child {background:#dd9135}
+#gel .gm-counts .gm-detail {color:var(--suau);font-size:.87rem;margin-bottom:8px}
+#gel .gm-counts>.gm-button {min-height:40px;font-size:.84rem}
+@media(max-width:680px){
+  #gel .gm-mode {grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:13px;gap:5px}
+  #gel .gm-mode .gm-button {padding:6px;font-size:.86rem}
+  #gel .gm-counts {padding:8px}
+  #gel .gm-decades {gap:3px}
+  #gel .gm-decades .gm-button {font-size:clamp(.65rem,3vw,.84rem)}
+  #gel .gm-stick {height:64px}
+}
+#gel .gm-mode .gm-button,#gel .gm-counts>.gm-button {background:var(--targeta-b);color:var(--text);border:1px solid var(--gx-line);font-family:inherit;font-weight:620;padding:7px;line-height:1.24;border-radius:10px}
+#gel .gm-mode .gm-button:hover,#gel .gm-counts .gm-button:hover {border-color:var(--neu)}

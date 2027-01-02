@@ -350,3 +350,53 @@
   #gel select:not(.ga-head select) {appearance:auto;background-image:none;padding-right:6px}
   #gel [aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
 }
+
+/* Vuit eines, dues fileres compactes al mòbil i accessos directes a la portada. */
+#gel #intro .g-fila a.ge-jump {grid-column:auto;justify-self:stretch;background:var(--gx-tint);color:var(--neu-panell);font-size:.9rem;min-height:44px;padding:7px;line-height:1.2;border:1px solid var(--gx-line);border-radius:11px;text-align:center}
+#gel #intro .g-fila a.ge-jump svg {order:0;width:18px;height:18px}
+#gel #intro .g-fila a.ge-jump:hover {background:var(--gx-tint2)}
+#gel .gx-head {gap:8px;flex-wrap:nowrap}
+#gel .gx-head h2 {flex:1;min-width:0}
+#gel .gx-head select {width:min(230px,38%);min-width:0}
+#gel .gx-tab {font-size:.88rem;min-width:0;gap:6px;overflow-wrap:anywhere}
+#gel .gx-tabs {grid-template-columns:repeat(8,minmax(0,1fr));margin:12px 0 18px;gap:3px}
+#gel .gx-panel {min-width:0}
+#gel .ge-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#gel .ge-actions .gx-btn {min-width:0;max-width:100%;font-size:.88rem}
+#gel .ge-caution {border-inline-start:3px solid #d59b28;padding:8px 11px;background:color-mix(in srgb,#edb24b 10%,var(--targeta-b));color:var(--text);border-radius:0 10px 10px 0;font-size:.92rem;line-height:1.45;margin:10px 0}
+#gel .ge-share {position:relative;max-width:100%;flex:none}
+#gel .gx-head .ge-share button {width:44px;padding:5px}
+#gel .ge-result:not(:empty),#gel .ge-copy:not([hidden]) {display:block;position:absolute;inset:auto 0 -43px auto;z-index:1200;padding:9px 14px;background:#102e51;color:white;box-shadow:0 2px 6px #0002;border-radius:8px;width:max-content;font-size:.85rem}
+#gel input.ge-copy:not([hidden]) {width:min(242px,64vw);font:inherit;border:1px solid #acd9ff}
+#gel .ge-actions .ge-share input.ge-copy:not([hidden]) {position:static;width:100%;margin-top:5px}
+#gel #card .ge-record {display:inline-flex;margin:12px 0 0 6px;vertical-align:middle}
+#gel .ge-download {margin-top:12px}
+#gel .ge-download .gx-links {display:flex;gap:8px 16px;flex-wrap:wrap}
+#gel .ge-download .gx-links a {color:var(--neu-text);text-decoration:underline}
+#gel .ge-download p {margin:8px 0}
+#gel .ge-download summary {color:var(--neu-text)}
+#gel .ge-groups {margin-top:18px;min-width:0}
+#gel #explora-gel {scroll-margin-top:12px}
+#gel .gx-map,#gel .gx-panel button {scroll-margin-top:88px}
+@media(max-width:1180px){
+  #gel .gx-tab {flex-direction:column;min-height:54px;padding:6px 1px;gap:3px;font-size:.81rem}
+}
+@media(max-width:800px){
+  #gel .gx-tabs {grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:2px;margin:9px 0 13px}
+  #gel .gx-tab {min-height:52px;padding:5px 0;font-size:clamp(.7rem,2.95vw,.83rem)}
+  #gel .gx-tab svg.gx-icon {width:18px;height:18px}
+  #gel .gx-head h2 {font-size:clamp(1.05rem,4.35vw,1.3rem)}
+  #gel .gx-head select {width:42%;padding-right:21px;padding-left:7px;font-size:.87rem}
+  #gel .gx-head .ge-share button {width:40px}
+  #gel .ge-actions {gap:7px}
+  #gel .ge-actions .gx-btn {padding:8px 10px;font-size:.85rem}
+  #gel .gx-head {gap:6px}
+  #gel .ge-record-actions .gx-btn {flex:1}
+  #gel #card .ge-record {margin-left:0}
+}
+@media(max-width:365px){
+  #gel .gx-tab {font-size:.68rem}
+  #gel .gx-head {flex-wrap:wrap}
+  #gel .gx-head select {width:100%;order:3}
+  #gel #intro .g-fila a.ge-jump {font-size:.81rem}
+}

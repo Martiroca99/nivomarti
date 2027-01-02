@@ -61,6 +61,8 @@ window.gelImatges = function (ctx) {
   icon(make,'M7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20V4Q5 2 7 2Z M10 18H14 M9 10H15 M12 7V13');
   const meta=el(aside,'div','gi-meta');
   meta.setAttribute('aria-live','polite');
+  const stat=el(aside,'div','gi-values');
+  mode.after(stat);
   const legend=el(meta,'strong');
   const source=el(meta,'span');
   const explanation=el(aside,'div','gi-note');
@@ -239,6 +241,22 @@ window.gelImatges = function (ctx) {
     loaded=null;
     Array.from(line.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===j)));
     badge.textContent=f.label;
+    stat.replaceChildren();
+    stat.hidden=photoMode;
+    if(!photoMode){
+      const base=layers.find(l=>l.area>0);
+      if(f.l?.area!=null&&base){
+        const delta=(f.l.area/base.area-1)*100;
+        el(stat,'strong','',fmt(f.l.area)+' ha');
+        el(stat,'span','',f.l===base?t('Referència · ','Referencia · ','Baseline · ')+base.year:
+          (delta>0?'+':'')+fmt(Math.round(delta*10)/10)+' % · '+base.year+'–'+f.l.year);
+        const track=el(stat,'div');
+        el(track,'i').style.width=f.l.area/Math.max(...layers.map(l=>l.area||0))*100+'%';
+      }else{
+        el(stat,'span','',t('Contorn aproximat sense superfície publicada.','Contorno aproximado sin superficie publicada.','Approximate outline without a published area.'));
+      }
+    }
+    ctx.changed?.();
     step.textContent=String(j+1).padStart(2,'0')+' / '+String(frames.length).padStart(2,'0');
     viewer.classList.toggle('gi-photo',photoMode);
     viewer.setAttribute('aria-label',name(f.l)+' · '+f.label);
@@ -377,5 +395,11 @@ window.gelImatges = function (ctx) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   update(ctx.index??0);
   update.pause=stop;
+  update.state=()=>({mode:photoMode?'vol':'gel',frame});
+  update.restore=p=>{
+    stop();
+    if(p.has('mode')&&(p.get('mode')==='vol')!==photoMode)changeMode(p.get('mode')==='vol');
+    if(p.has('frame')&&frames[+p.get('frame')])show(+p.get('frame'));
+  };
   return update;
 };

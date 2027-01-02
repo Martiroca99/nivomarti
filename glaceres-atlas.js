@@ -151,6 +151,7 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
   reset();
   map.on('moveend',draw);
   draw();
+  return {map,box,select};
 };
 
 // Un mateix fons per als dos mapes de glaceres. Les instàncies són independents.
