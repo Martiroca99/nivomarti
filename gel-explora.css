@@ -412,8 +412,8 @@
 #gel #explora-gel .gm-cover .gm-browse button:hover {border-color:var(--neu)}
 #gel #explora-gel .gm-cover .gm-browse button:focus-visible {outline-color:var(--neu);outline-offset:2px}
 #gel #explora-gel .gv-card {gap:var(--esp-2)}
-#gel #explora-gel .gv-card p {min-height:0}
-#gel #explora-gel .gv-text:has(.gv-actions button+button) .gv-card p {min-height:6em}
+#gel #explora-gel .gv-card:has(+.gv-actions>.gx-btn+.gx-btn) {--gv-altura-relat:6em}
+#gel #explora-gel .gv-card p {min-height:var(--gv-altura-relat,0)}
 #gel #explora-gel .gv-legend:not(:empty) {margin-top:4px;padding-top:12px;border-top:1px solid var(--sep);gap:8px 16px}
 #gel #explora-gel .gv-legend span::before {box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 42%,transparent)}
 #gel #explora-gel .gv-trips>div {margin-top:var(--esp-3)}
