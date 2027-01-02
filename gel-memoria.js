@@ -67,8 +67,28 @@
     const byId=new Map(items.map(row=>[row[0],row]));
     const menu=el(root,'div','gm-mode');
     const tabs=new Map(), extra=new Map();
+    const subnav=el(root,'div','gm-secondary');
+    const subButtons=new Map();
+    function secondaryMenu(key,a,b,labels){
+      const row=el(subnav,'div','gm-choices');
+      row.setAttribute('role','group');
+      row.setAttribute('aria-label',key);
+      row.hidden=true;
+      for(const [i,dest] of [a,b].entries()){
+        const next=button(row,labels[i],()=>activate(dest));
+        next.dataset.history=dest;
+        subButtons.set(dest,next);
+      }
+      return row;
+    }
+    const sides=secondaryMenu(t('Vessant','Vertiente','Side of the range'),'1850','sud',[
+      t('Pirineu francès','Pirineo francés','French Pyrenees'),t('Pirineu espanyol','Pirineo español','Spanish Pyrenees')]);
+    const eras=secondaryMenu('Maladeta','sector','maladeta',[
+      t('Fotos i mapa','Fotos y mapa','Photos and map'),t('Evolució','Evolución','Changes')+' 1820–1999']);
+    const overview=inventory(root);
+    overview.hidden=true;
     const available=[
-      ['sector',t('Per glacera','Por glaciar','By glacier')],
+      ['sector',t('Casos d’estudi','Casos de estudio','Case studies')],
       ['fotos',t('Arxiu','Archivo','Archive'),'gelFotos'],
       ['1850',t('Mapa ≈1850','Mapa ≈1850','Map ≈1850'),'gel1850'],
       ['temps',t('Cronologia','Cronología','Timeline')]
@@ -86,6 +106,72 @@
         box.hidden=true;
         extra.set(key,{box,module});
       }
+    }
+    for(const [key,module] of [['sud','gelSud'],['maladeta','gelMaladeta']]){
+      const box=el(root,'div','gm-tool');
+      box.hidden=true;
+      extra.set(key,{box,module});
+    }
+    const isCase=()=>viewed==='sector'||viewed==='maladeta';
+    function navigation(){
+      const tab=viewed==='sud'?'1850':isCase()?'sector':viewed;
+      for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===tab));
+      for(const [key,b] of subButtons)b.setAttribute('aria-pressed',String(key===viewed));
+      sides.hidden=tab!=='1850';
+      eras.hidden=tab!=='sector'||index!==3;
+      subnav.hidden=sides.hidden&&eras.hidden;
+      overview.hidden=viewed!=='sud';
+      if(!root.hidden)picker.hidden=!isCase();
+    }
+    // Recompte dels dibuixos, separat de les geometries amb llicència oberta.
+    function inventory(container){
+      const recap=el(container,'div','gm-south');
+      const heading=el(recap,'div','gm-south-caption');
+      el(heading,'strong','',t('47 contorns identificats','47 contornos identificados','47 outlines identified'));
+      el(heading,'span','',t('Sis sectors · cap al 1850','Seis sectores · hacia 1850','Six sectors · around 1850'));
+      const note=el(recap,'p');
+      note.append(t('Hem comptat els contorns del costat espanyol als mapes de ','Hemos contado los contornos del lado español en los mapas de ','We counted outlines on the Spanish side in the maps by '));
+      link(note,'Marti (2016) · fig. 1.2','https://theses.hal.science/tel-01540865/document#page=161');
+      note.append(t('. El mapa de sota mostra les dues reconstruccions disponibles de la Maladeta i Alba.','. El mapa inferior muestra las dos reconstrucciones disponibles de la Maladeta y Alba.','. The map below shows the two available reconstructions of Maladeta and Alba.'));
+      const info=el(recap,'details');
+      el(info,'summary','',t('Recompte per sector i mètode','Recuento por sector y método','Counts by sector and method'));
+      const table=el(info,'table');
+      const names=[t('Balaitús i Infiernos','Balaitús e Infiernos','Balaïtous and Infiernos'),t('Vinyamala','Vignemale','Vignemale'),
+        t('Gavarnie i Mont Perdut','Gavarnie y Monte Perdido','Gavarnie and Monte Perdido'),t('Pic Long i la Múnia','Pic Long y La Munia','Pic Long and La Munia'),
+        t('Posets i Perdiguero','Posets y Perdiguero','Posets and Perdiguero'),t('Aneto i Maladeta','Aneto y Maladeta','Aneto and Maladeta')];
+      const counts=[[7,6],[3,4],[9,20],[1,9],[11,20],[16,0]];
+      const head=el(el(table,'thead'),'tr');
+      for(const col of [t('Sector','Sector','Sector'),t('Espanya','España','Spain'),t('França','Francia','France')])el(head,'th','',col).scope='col';
+      const body=el(table,'tbody');
+      function row(group,name,values){
+        const tr=el(group,'tr');
+        el(tr,'th','',name).scope='row';
+        for(const count of values)el(tr,'td','',count);
+      }
+      names.forEach((name,i)=>row(body,name,counts[i]));
+      row(el(table,'tfoot'),'Total',[0,1].map(k=>counts.reduce((sum,c)=>sum+c[k],0)));
+      el(info,'p','',t(
+        'Els sis mapes contenen 106 traçats. La tesi descriu 109 glaceres al conjunt del Pirineu i situa el Besiberri i el Mont Valier sense detallar-ne els límits. Al quart sector comptem un traçat just sota el marc. Una glacera antiga pot correspondre a diverses masses de gel actuals.',
+        'Los seis mapas contienen 106 trazados. La tesis describe 109 glaciares en el conjunto del Pirineo y sitúa el Besiberri y el Mont Valier sin detallar sus límites. En el cuarto sector contamos un trazado justo bajo el marco. Un glaciar antiguo puede corresponder a varias masas de hielo actuales.',
+        'The six maps show 106 outlines. The thesis describes 109 glaciers across the Pyrenees and locates Besiberri and Mont Valier without detailed outlines. In panel four we counted one outline just below the frame. A former glacier may correspond to several present-day ice bodies.'));
+      const method=el(info,'p');
+      method.append(t('Per situar els mapes hem utilitzat 30 contorns del 2011 de l’','Para situar los mapas hemos utilizado 30 contornos de 2011 del ','We aligned the maps using 30 outlines from 2011 in '));
+      link(method,'RGI 6.0','https://rgidata.org/user_guide/regions/rgi11.html#additional-information');
+      method.append(t('. Hem comprovat a quin costat queda la major part de cada traçat amb la frontera de l’','. Hemos comprobado en qué lado queda la mayor parte de cada trazado con la frontera del ','. We assigned each outline to the country containing most of its area, checking the border against '));
+      link(method,'IGN','https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0');
+      method.append(t(' i els ',' y los ',' and '));
+      link(method,t('límits municipals francesos','límites municipales franceses','French municipal boundaries'),'https://geo.api.gouv.fr/decoupage-administratif/communes');
+      method.append('.');
+      const limits=el(info,'p');
+      limits.append(t('Aquest recompte propi i els 93 contorns francesos de ','Este recuento propio y los 93 contornos franceses de ','Our count and the 93 French outlines from '));
+      link(limits,'Mourey et al. (2026)','https://doi.org/10.1038/s41597-026-09097-9');
+      limits.append(t(' fan servir criteris diferents i no es poden sumar. Per als traçats de la tesi, consulta la figura original.',' usan criterios diferentes y no se pueden sumar. Para los trazados de la tesis, consulta la figura original.',' use different criteria and should not be added together. See the original thesis for the outlines.'));
+      const data=el(info,'div','gx-links');
+      for(const [label,file] of [[t('Recompte','Recuento','Counts'),'recompte-per-sector'],[t('Ajust del 2011','Ajuste de 2011','2011 alignment'),'control-grafic-2011']]){
+        ctx.link(data,label+' · CSV','dades/gel-historia/'+file+'.csv').download=file+'.csv';
+      }
+      link(data,t('Inventari transfronterer','Inventario transfronterizo','Cross-border inventory')+' · IUGG 2015','https://hal.science/hal-01198720/file/Poster_RGI_Pyr.pdf#page=2');
+      return recap;
     }
     const openedMaps=[];
     const baseCredit=fr=>window.credit?.(fr?'bdortho':'pnoa')||
@@ -129,9 +215,9 @@
       t('Les morrenes encara dibuixen el límit que assolia la glacera cap al 1850. Un segle de fotografies permet seguir com ha anat aflorant la roca.',
         'Las morrenas aún dibujan el límite del glaciar hacia 1850. Un siglo de fotografías permite seguir cómo ha ido aflorando la roca.',
         'Moraines still mark the edge of the glacier around 1850. A century of photographs shows the rock emerging as the ice thinned.'),
-      t('Cap al 1990 el gel es va separar en dos cossos a la Torre Cordier. El 2023 el sector occidental ja no mostrava senyals de moviment.',
-        'Hacia 1990 el hielo se dividió en dos cuerpos junto a la Torre Cordier. En 2023 el sector occidental ya no mostraba señales de movimiento.',
-        'Around 1990 the ice split in two near Torre Cordier. By 2023 the western section no longer showed signs of movement.'),
+      t('Durant els anys noranta el gel es va separar en dos cossos a la Torre Cordier. El 2023 el sector occidental ja no mostrava senyals de moviment.',
+        'En los años noventa el hielo se dividió en dos cuerpos junto a la Torre Cordier. En 2023 el sector occidental ya no mostraba señales de movimiento.',
+        'In the 1990s the ice split in two near Torre Cordier. By 2023 the western section no longer showed signs of movement.'),
       t('Entre el 2020 i el 2022, un despreniment va cobrir de roques part del gel. Sota la superfície fosca encara hi ha gel a les imatges del 2022.',
         'Entre 2020 y 2022 un desprendimiento cubrió de rocas parte del hielo. En las imágenes de 2022 aún hay hielo bajo la superficie oscura.',
         'A rockfall buried part of the ice between 2020 and 2022. In the 2022 images there is still ice beneath the dark debris.'),
@@ -558,7 +644,9 @@
     function update(i){
       index=i;
       for(const tool of extra.values())tool.update?.(i);
+      if(viewed==='maladeta'&&i!==3){activate('sector');return}
       if(viewed!=='sector')return;
+      navigation();
       middle=false;mode='archive';
       if(enlarged)closeZoom();
       root.dataset.sector=i;
@@ -577,6 +665,8 @@
       const opccLink=link(actions,(yrs[i]?t('Arxiu','Archivo','Archive')+' '+yrs[i]:t('Fitxa i fotos','Ficha y fotos','Record and photos'))+' · OPCC',url);
       icon(opccLink,'M5 19L19 5 M6 5H19V18',17);
       if([0,1,3,7].includes(i))button(actions,t('Més fotos','Más fotos','More photos'),()=>ctx.go('memoria',i,{h:'fotos',foto:i}));
+      if(i===2)button(actions,t('La Maladeta en nou etapes','La Maladeta en nueve etapas','Maladeta in nine stages'),()=>ctx.go('memoria',3,{h:'maladeta'}));
+      if(i===3)button(actions,t('Contorns i fronts històrics','Contornos y frentes históricos','Historical outlines and fronts'),()=>ctx.go('memoria',3,{h:'sud'}));
       const full=button(actions,t('Ortofotos i zoom','Ortofotos y zoom','Aerial viewer'),()=>ctx.jump(index));
       icon(full,'M16 16L21 21 M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10 M6 10H14 M10 6V14',18);
       origin.replaceChildren(t('Relat i arxiu de camp','Relato y archivo de campo','Field history and archive')+' · Jordi Camins / OPCC · ');
@@ -742,7 +832,7 @@
     const citations=el(root,'div','gx-links g-fonts');
     function resume(){
       if(root.hidden)return;
-      picker.hidden=viewed!=='sector';
+      navigation();
       resize();
       extra.get(viewed)?.update?.resume?.();
     }
@@ -753,10 +843,9 @@
         if(selected!=null&&selected!==index)ctx.select(selected);
       }
       extra.get(viewed)?.update?.pause?.();
-      viewed=tabs.has(which)?which:'sector';
-      for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===viewed));
+      viewed=tabs.has(which)||extra.has(which)?which:'sector';
+      navigation();
       cover.hidden=intro.hidden=trail.hidden=viewed!=='sector';
-      if(!root.hidden)picker.hidden=viewed!=='sector';
       section.hidden=viewed!=='temps';
       for(const [key,data] of extra)data.box.hidden=key!==viewed;
       citations.replaceChildren();
@@ -772,7 +861,10 @@
             await ctx.load(viewed);
             if(n!==nonce)return;
             tool.box.replaceChildren();
-            tool.update=window[tool.module]({...ctx,index,root:tool.box,select:ctx.jump})||(()=>{});
+            tool.update=window[tool.module]({...ctx,index,root:tool.box,select:ctx.jump,
+              openSouth:()=>ctx.go('memoria',3,{h:'sud',...extra.get('sud').update?.state?.()}),
+              openMaladeta:()=>ctx.go('memoria',3,{h:'maladeta',...extra.get('maladeta').update?.state?.()})
+            })||(()=>{});
           }catch(err){
             if(n!==nonce)return;
             console.warn('Glaceres',viewed,err);

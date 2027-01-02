@@ -247,3 +247,28 @@ html:has(.gm-dialog[open]) {overflow:hidden}
   #gel .gm-mode {grid-template-columns:1fr .85fr 1fr 1.17fr;gap:4px}
   #gel .gm-mode .gm-button {padding:5px 2px;font-size:clamp(.72rem,3.2vw,.86rem);overflow-wrap:normal}
 }
+
+/* Història · selecció del vessant i de la sèrie de la Maladeta */
+#gel .gm-choices {display:flex;gap:4px;padding:4px;border-radius:13px;background:var(--gx-tint);width:fit-content;max-width:100%;margin:-5px 0 16px}
+#gel .gm-choices .gm-button {flex:1 1 auto;padding:7px 15px;min-height:44px;background:transparent;color:var(--text);border:1px solid transparent;font:630 .94rem/1.26 var(--lletra-t,system-ui);border-radius:10px;cursor:pointer}
+#gel .gm-choices .gm-button:hover {border-color:var(--gx-line)}
+#gel .gm-choices .gm-button[aria-pressed=true] {color:#fff;border-color:#1363b0;background:#105d9b}
+#gel .gm-south {border:1px solid var(--gx-line);border-radius:14px;padding:14px 18px;margin:0 0 18px;text-align:left;background:var(--gx-tint);font-size:.96rem;line-height:1.52;color:var(--text)}
+#gel .gm-south-caption {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 14px}
+#gel .gm-south-caption strong {font:700 1.17rem/1.2 var(--lletra-t,system-ui);color:var(--gx-ink)}
+#gel .gm-south-caption span {font-weight:550;font-size:.92em}
+#gel .gm-south p {margin:8px 0 0;text-align:left;overflow-wrap:anywhere;line-height:inherit;font-size:1em}
+#gel .gm-south a,#gel .gm-south summary {color:var(--neu-text);text-underline-offset:3px}
+#gel .gm-south summary {padding:10px 0 1px;cursor:pointer;font-weight:650}
+#gel .gm-south table {width:100%;max-width:640px;margin:12px 0;font-size:.96em;table-layout:fixed;border-collapse:collapse;white-space:normal}
+#gel .gm-south :is(td,th) {text-align:right;padding:6px 5px;color:var(--text);font-variant-numeric:tabular-nums;white-space:normal;border-bottom:1px solid var(--gx-line);overflow-wrap:anywhere}
+#gel .gm-south th:first-child {text-align:left;width:53%}
+#gel .gm-south tbody th {font-weight:450}
+#gel .gm-south tfoot {font-weight:700}
+@media(max-width:600px){
+  #gel .gm-choices {width:100%;box-sizing:border-box}
+  #gel .gm-choices .gm-button {font-size:.9rem;flex:1 1 50%;padding:5px}
+  #gel .gm-south {padding:12px;font-size:.92rem}
+  #gel .gm-south :is(td,th) {padding:5px 2px}
+  #gel .gm-south th:first-child {width:47%}
+}

@@ -1,0 +1,4 @@
+figure3_name,fig_height_m,current_name,elevation_m,lon_etrs89,lat_etrs89,record_id,source,easting_25831,northing_25831
+Alba,3118,Tuca d'Alba,3112,0.62069397,42.65593201,117,https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1130310763737&type=pdf#page=6,304983.43,4725352.32
+Cordier,3254,Tuca d'el Cabo de la Tartèra,3266,0.63342395,42.64918537,124,https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1130310763737&type=pdf#page=6,306005.9,4724573.81
+Maladeta,3308,Tuca de la Maladeta,3312,0.64038889,42.64641667,127,https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1130310763737&type=pdf#page=6,306568.28,4724250.39

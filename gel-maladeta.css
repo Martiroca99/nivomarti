@@ -1,0 +1,57 @@
+/* La Maladeta · Història. Les etapes comparteixen la mateixa graella per evitar salts. */
+#gel .gma {min-width:0;color:var(--text);font-variant-numeric:tabular-nums}
+#gel .gma-grid {display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:center;gap:clamp(18px,3vw,40px)}
+#gel .gma-figure,#gel .gma-axis {min-width:0}
+#gel .gma-map {background:linear-gradient(150deg,#102943,#184a68);color:white;border-radius:14px;overflow:hidden}
+#gel .gma-map>svg {display:block;width:100%;height:auto;aspect-ratio:116/84}
+#gel .gma-map text {font-family:var(--lletra-t,system-ui)}
+#gel .gma-stack {display:grid;min-width:0;grid-template-columns:minmax(0,1fr)}
+#gel .gma-stack>span {grid-area:1/1;min-width:0}
+#gel .gma-stack>span[aria-hidden=true] {visibility:hidden;pointer-events:none;user-select:none}
+#gel .gma-keys {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 44px;align-items:center;background:var(--gx-navy,#092749);gap:6px;font-size:.88rem;padding:7px 8px;box-sizing:border-box}
+#gel .gma-key {line-height:1.28;text-align:center;min-width:0}
+#gel .gma-key>span {display:flex;align-items:center;justify-content:center;gap:6px;font-size:.85em;color:#d9ecf8}
+#gel .gma-key>span::before {content:"";width:20px;border-top:2px dashed #ffd573}
+#gel .gma-keys .gma-ice>span::before,#gel .gma-keys .gma-single>span::before {border-top:3px solid #6af0ff}
+#gel .gma-key>strong {color:#fff;font-size:1em;font-weight:650}
+#gel .gma-keys.gma-muted .gma-key {opacity:.68}
+#gel .gma .gma-keys .gma-toggle {display:grid;place-items:center;padding:0;width:44px;background:transparent;color:#fff;border:1px solid #7396b7}
+#gel .gma .gma-keys .gma-toggle[aria-pressed=true] {background:#c9ecff;color:#092749;border-color:#c9ecff}
+#gel .gma .gma-keys .gma-toggle[aria-pressed=true] .gma-slash {display:none}
+#gel .gma .gma-keys .gma-toggle:hover {border-color:#fff;box-shadow:0 0 0 1px #fff}
+#gel .gma .gma-keys .gma-toggle svg {display:block;width:22px;height:22px}
+#gel .gma-controls {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:12px;margin-top:8px}
+#gel .gma-controls input[type=range] {display:block;width:100%;height:34px;min-width:0;padding:0;margin:0;cursor:pointer;accent-color:var(--neu);touch-action:pan-y;direction:ltr}
+#gel .gma-limits {display:flex;justify-content:space-between;color:var(--suau);font-size:.82rem;line-height:1.25}
+#gel .gma button {border-radius:10px;box-sizing:border-box;cursor:pointer;min-height:44px;font:650 .96rem/1.26 var(--lletra-t,system-ui);border:1px solid var(--gx-line);color:var(--neu-text);background:var(--gx-tint)}
+#gel .gma .gma-arrow {font-size:1.35rem;padding:0}
+#gel .gma button:disabled {opacity:.46;cursor:default}
+#gel .gma button:not(:disabled):hover {border-color:var(--neu);background:var(--gx-tint2)}
+#gel .gma :is(button,input,summary,a):focus-visible {outline:3px solid var(--neu);outline-offset:3px}
+#gel .gma-story {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#gel .gma-story h3 {margin:0;color:var(--gx-ink);font:710 clamp(1.25rem,2.1vw,1.75rem)/1.18 var(--lletra-t,system-ui);letter-spacing:-.02em}
+#gel .gma-value {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:12px;border-top:1px solid var(--gx-line);font-family:var(--lletra-t,system-ui)}
+#gel .gma-value .gma-date {text-align:center;background:var(--gx-tint2);color:var(--neu-text);padding:4px 10px;border-radius:8px;font-weight:720}
+#gel .gma-value .gma-area {text-align:right;color:var(--gx-ink);font-size:clamp(1.55rem,2.6vw,2.05rem);line-height:1.18;letter-spacing:-.03em}
+#gel .gma-story p {margin:0;text-align:left;line-height:1.48;font-size:1rem}
+#gel .gma-story .gma-loss {font-size:.94rem;color:var(--suau)}
+#gel .gma-story .gma-open {padding:8px 15px;justify-self:start}
+#gel .gm .gma p.gma-source {margin:16px 0 0;padding-top:13px;border-top:1px solid var(--gx-line);line-height:1.6}
+#gel .gma-bars {max-width:780px}
+#gel .gma-bars .gma-row {width:100%;display:grid;grid-template-columns:6.25rem minmax(0,1fr) 5rem;padding:0 6px;align-items:center;gap:8px;text-align:left;border-color:transparent;background:transparent;color:var(--text);font-weight:500}
+#gel .gma-row i {display:block;height:10px;border-radius:3px;background:var(--neu);opacity:.65}
+#gel .gma-row strong {text-align:right}
+#gel .gma-bars .gma-row[aria-pressed=true] {background:var(--gx-tint2);font-weight:500;color:var(--neu-text)}
+#gel .gma-row[aria-pressed=true] i {opacity:1}
+@media (max-width:780px) {
+  #gel .gma-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+  #gel .gma-story {display:contents}
+  #gel .gma-story h3 {grid-row:1}
+  #gel .gma-story .gma-value {grid-row:2;border-top:none;padding-top:0}
+  #gel .gma-figure {grid-row:3}
+  #gel .gma-keys {gap:4px;font-size:.82rem}
+  #gel .gma-controls {gap:8px}
+  #gel .gma-story p {font-size:.95rem}
+  #gel .gma-story .gma-open {justify-self:stretch}
+  #gel .gma-bars .gma-row {grid-template-columns:5.7rem minmax(0,1fr) 4.3rem;gap:6px;font-size:.88rem}
+}

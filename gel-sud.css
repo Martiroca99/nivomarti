@@ -1,0 +1,69 @@
+/* Només el mapa històric de la Maladeta. */
+#gel .gsud {font-variant-numeric:tabular-nums; min-width:0}
+#gel .gsud .gx-subhead {gap:8px; flex-wrap:wrap}
+#gel .gsud-grid {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(238px,1fr);align-items:start;gap:clamp(16px,2.1vw,25px)}
+#gel .gsud-atlas {background:var(--gx-navy);color:#fff;border-radius:15px;position:relative;overflow:hidden;isolation:isolate;min-width:0}
+#gel .gsud-map {height:clamp(340px,34vw,440px);width:100%;margin:0;min-width:0;min-height:0;position:relative;isolation:isolate;color:white;font:inherit;background-color:#102f50;background-image:linear-gradient(#bfe9ff0e 1px,transparent 1px),linear-gradient(90deg,#bfe9ff0e 1px,transparent 1px),linear-gradient(140deg,#102846,#16476a);background-size:35px 35px,35px 35px,100% 100%}
+#gel .gsud-map:focus-visible {outline-offset:-3px}
+#gel .gsud-map .leaflet-control-zoom {border:1px solid #ffffff50;border-radius:10px;overflow:hidden}
+#gel .gsud-map .leaflet-control-zoom a {width:44px;height:44px;line-height:44px;color:white;background:#082340ed;text-decoration:none;border-color:#ffffff30}
+#gel .gsud-map .leaflet-control-zoom a.leaflet-disabled {color:#b6c5d5}
+#gel .gsud-map .leaflet-control-attribution {font-size:10px;line-height:1.35;background:#fffffff0;color:#12345f}
+#gel .gsud-map .leaflet-control-attribution a {color:#12345f}
+#gel .gsud-map .leaflet-control-scale-line {background:#f9fcffeb;color:#092749;font-size:11px;text-shadow:none;border-color:#58758b}
+#gel .gsud-north {position:absolute;top:10px;right:13px;font-size:13px;font-weight:700;color:white;text-shadow:0 1px 3px #06183a;pointer-events:none}
+#gel .gsud-north::after {content:"";display:block;width:12px;height:17px;background:#d1f3ff;clip-path:polygon(50% 0,100% 100%,50% 79%,0 100%)}
+#gel .gsud-map .gsud-peak {background:none;border:0;pointer-events:none}
+#gel .gsud-peak::before {content:"";display:block;width:12px;height:11px;background:#edfaff;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#gel .gsud-peak span {display:block;width:max-content;transform:translateX(calc(6px - 50%));font:650 .81rem/1.35 var(--lletra-t,system-ui);color:#fff;text-shadow:#06203b 0 1px 3px,#06203b 0 0 4px,#06203b 0 0 5px}
+#gel .gsud-status:not([hidden]) {display:grid;position:absolute;inset:0 0 78px;align-content:center;justify-items:center;gap:10px;text-align:center;padding:15px}
+#gel .gsud-status .gx-btn {background:#c9e6ff;color:#092949}
+#gel .gsud-picks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:6px}
+#gel .gsud-picks .gx-btn {display:flex;flex-flow:column;gap:3px;min-width:0;padding:7px 3px;background:transparent;color:#becdda;border-color:#466682;font-size:.88rem}
+#gel .gsud-picks .gx-btn[aria-pressed=true] {border-color:#7293ae;background:#183e63;color:white}
+#gel .gsud-picks strong {display:flex;gap:6px;align-items:center;font-size:.96rem}
+#gel .gsud-picks strong::before,#gel .gsud-count::before {content:"";width:20px;display:inline-block;border-top:3px dashed #9aaec8}
+#gel .gsud-picks [aria-pressed=true] strong::before {border-color:#ffd072}
+#gel .gsud-picks button+button strong::before {border-top-style:dotted}
+#gel .gsud-picks button+button[aria-pressed=true] strong::before {border-color:#85eeff}
+#gel .gsud-picks span {font-weight:500;min-height:1.2em}
+#gel .gsud-side {display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
+#gel .gsud-label {display:grid;gap:6px;font-size:1rem}
+#gel .gsud select {min-width:0;width:100%;margin:0;font:550 1rem/1.25 var(--lletra-t,system-ui)}
+#gel .gsud-count:not([hidden]) {display:flex;gap:8px;align-items:center;font-size:.88rem;line-height:1.3}
+#gel .gsud-count::before {border:0;height:4px;background:#ff91c4;box-shadow:0 0 0 1px #962560;border-radius:3px}
+#gel .gsud p {font-size:.91rem;text-align:left;line-height:1.48;margin:0}
+#gel .gsud p.gsud-hint {font-size:.86rem;color:var(--suau)}
+#gel .gsud-files {border-top:1px solid var(--gx-line);padding-top:6px;display:flex;flex-wrap:wrap;gap:0 14px}
+#gel .gsud-files a {display:flex;align-items:center;min-height:40px;font-size:.86rem;font-weight:600;color:var(--neu-text);text-decoration:underline;text-underline-offset:3px}
+#gel .gsud p.gsud-refs {font-size:var(--t-xs,.8rem);color:var(--suau);line-height:1.55;margin-top:12px}
+#gel .gsud-refs a,#gel .gsud details a {color:inherit;text-decoration:underline;text-underline-offset:3px}
+#gel .gsud details p {margin:0 0 10px}
+@media (max-width:760px) {
+  #gel .gsud-grid {grid-template-columns:minmax(0,1fr);gap:13px}
+  #gel .gsud-map {height:clamp(256px,76vw,370px)}
+  #gel .gsud-label {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:.94rem}
+  #gel .gsud .gsud-label select {width:auto;flex:1;min-width:130px;font-size:.94rem}
+  #gel .gsud .gsud-picks strong {font-size:.86rem}
+  #gel .gsud .gsud-picks .gx-btn {font-size:.82rem}
+  #gel .gsud .gsud-side {gap:9px}
+}
+#gel .gsud-tools {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#gel .gsud .gsud-tools .gx-btn {padding:8px 12px}
+#gel .gsud-map .leaflet-gsudAerial-pane {opacity:.91}
+#gel .gsud-map .leaflet-gsudAerial-pane :is(.leaflet-image-layer,.leaflet-tile) {filter:none!important;max-width:none!important;max-height:none!important;border-radius:0}
+#gel .gsud-map .gsud-missing {visibility:hidden!important}
+#gel .gsud-map .gsud-line {filter:drop-shadow(0 0 1px #04182a) drop-shadow(0 1px 1.1px #031935)}
+#gel .gsud-peak::before {filter:drop-shadow(0 0 2px #001627)}
+#gel .gsud-peak span {text-shadow:0 1px 2px #06192f,0 -1px 2px #06192f,1px 0 1px #06192f,-1px 0 1px #06192f,0 0 4px #06192f}
+#gel .gsud-north {border-radius:8px;padding:4px 8px 8px;text-align:center;background:#082340bc}
+#gel .gsud-map .leaflet-bottom.leaflet-right {max-width:calc(100% - 88px)}
+#gel .gsud .gsud-map .leaflet-control-attribution {white-space:normal;overflow:visible;text-overflow:clip;max-height:none;max-width:100%;line-height:1.28;text-align:right}
+#gel .gsud-warning:not([hidden]) {position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;color:white;background:#082340ed;padding:5px 8px;border-radius:7px;line-height:1.3;font-size:.8rem;text-align:center}
+@media (max-width:500px){
+  #gel .gsud .gsud-tools .gx-btn {font-size:.87rem;padding:8px 10px}
+  #gel .gsud-tools {flex-grow:1}
+  #gel .gsud-tools button {flex-grow:1}
+}
+#gel .gsud-map.gsud-both .gsud-outline-0 {stroke-width:4.4px}
+#gel .gsud-map.gsud-both .gsud-outline-1 {filter:drop-shadow(0 0 .7px #06203b)}

@@ -125,7 +125,7 @@ window.gelExplora = function(ctx){
     const pending=Promise.all([js,css].map(n=>new Promise((resolve,reject)=>{
       n.onload=resolve;n.onerror=reject;
     }))).catch(err=>{js.remove();css.remove();assets.delete(key);throw err});
-    const version=['memoria','imatges'].includes(key)?4:2;
+    const version=key==='memoria'?5:key==='imatges'?4:2;
     css.href=asset+'.css?v='+version;
     js.src=asset+'.js?v='+version;
     assets.set(key,pending);
@@ -233,7 +233,8 @@ window.gelExplora = function(ctx){
     if(anchor!=='#explora-gel')return false;
     const params=new URLSearchParams(query);
     const row=key==='fitxa'?ctx.items.find(r=>r[0]===+params.get('id')):null;
-    const selected=key==='memoria'&&params.get('h')==='ossoue'?2:row?.[9]??(value && /^\d+$/.test(value) && sites[+value]?+value:index);
+    const caseIndex=key==='memoria'?({ossoue:2,maladeta:3})[params.get('h')]:null;
+    const selected=Number.isInteger(caseIndex)?caseIndex:row?.[9]??(value && /^\d+$/.test(value) && sites[+value]?+value:index);
     go(sections.has(key)?key:'canvi',selected,params);
     return true;
   }

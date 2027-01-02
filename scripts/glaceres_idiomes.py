@@ -5,6 +5,11 @@ import re
 
 
 _TEXTOS = {
+    'El gel al vessant espanyol': ('El hielo en la vertiente española', 'Ice on the Spanish side'),
+    '· recompte propi dels traçats de la figura 1.2.': ('· recuento propio de los trazados de la figura 1.2.', '· our count of outlines in figure 1.2.'),
+    'La Maladeta i Alba en nou etapes': ('La Maladeta y Alba en nueve etapas', 'Maladeta and Alba in nine stages'),
+    '· figura 3 adaptada i taula 1 ·': ('· figura 3 adaptada y tabla 1 ·', '· adapted figure 3 and table 1 ·'),
+    'Fronts de la Maladeta ·': ('Frentes de la Maladeta ·', 'Maladeta glacier fronts ·'),
     'Glaceres del Pirineu · La neu en xifres': (
         'Glaciares del Pirineo · La nieve en cifras',
         'Glaciers of the Pyrenees · Snow in Numbers',
