@@ -148,6 +148,8 @@ def interaccio(bloc):
         opcio.set_checked(filtre)
         n = fitxes.count()
         comptador = bloc.locator('.gm-counter').inner_text()
+        punts = bloc.locator('.gm-extent .gm-pin').all_inner_texts()
+        comprova(sum(int(s) for s in punts) == n, 'el mapa i la llista de desaparicions no coincideixen')
         comprova(0 < n < 51 if filtre else n == 51, f'inventari amb {n} fitxes, filtre {filtre}')
         comprova(re.search(rf'\b{n}\s*/\s*51\b', comptador), f'comptador incorrecte, {comptador}')
         comprova(bloc.locator('.gm-list [aria-pressed=true]').count() == 1,
@@ -184,14 +186,27 @@ def recorregut(nav, base, idioma, ample, inici, errors):
             selector.select_option(str(i))
             sector(p, i)
         pas = 'tornada des del rànquing'
+        comprova(p.locator('.gx-tabs .gx-tab').count() == 5, 'calen cinc pestanyes principals')
+        p.locator('[data-group="dades"]').click()
         for eina in ('ranquing', 'memoria'):
-            p.locator(f'.gx-tab[aria-controls="gel-eina-{eina}"]').click()
+            p.locator(f'[aria-controls="gel-eina-{eina}"]').click()
             p.locator(f'#gel-eina-{eina}').wait_for()
         sector(p, resta[-1])
         pas = 'canvi del fragment sense recarregar'
         p.evaluate("i => location.hash = '#explora-gel/memoria/' + i", inici)
         p.locator(f'{PANELL}[data-sector="{inici}"]').wait_for()
         sector(p, inici)
+        pas = 'viatge en el temps i connexió amb la sèrie de satèl·lit'
+        p.locator('[data-group="evolucio"]').click()
+        fites = p.locator('.gt-steps button')
+        fites.first.wait_for()
+        comprova(fites.count() >= 5, 'falten documents al viatge en el temps')
+        fites.last.click()
+        comprova(p.locator('.gt-year').inner_text() == '2026', 'falta la imatge de 2026')
+        p.locator('.gt-more button').click()
+        p.wait_for_function("() => location.hash.includes('/satellit/') && location.hash.includes('s2b=2026')")
+        comprova(p.locator('.gs2-years button').count() == 10, 'calen deu estius a Sentinel-2')
+        amplada(p.locator('#gel-eina-satellit'))
     except (AssertionError, ErrorNavegador) as exc:
         errors.append(f'{cas} · {pas} · {str(exc)[:650]}')
     finally:

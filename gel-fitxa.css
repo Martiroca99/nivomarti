@@ -15,22 +15,66 @@
 #gel .gf-stats dd,#gel .gf-measures b {color:var(--xifra);font:700 1.3rem/1.14 var(--lletra-t);letter-spacing:-.015em;margin:4px 0 0}
 #gel .gf-box {min-width:0;margin:0}
 #gel .gf-box .gx-map {height:clamp(250px,35vh,365px);background:#d5e7ee;isolation:isolate;position:relative;border-radius:12px}
-#gel .gf-box .ga-bases {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
-#gel .gf-map-label {font-size:.81rem;color:var(--suau);font-weight:620;display:flex;align-items:center;gap:6px;margin-bottom:5px}
-#gel .gf-map-label:before {content:'';width:14px;height:3px;background:#f75a9a}
+#gel .gf-box .ga-bases {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 10px}
+#gel .gf-map-label {font-size:.81rem;color:#e3f2ff;font-weight:620;display:flex;align-items:center;gap:6px}
+#gel .gf-map-label:before {content:'';width:14px;height:4px;background:var(--gf-date,#f75a9a);box-shadow:0 0 0 1px #08294d66;border-radius:4px}
 #gel .gf-box .ga-note {margin:6px 0 0}
 #gel .gf-later h4 {font:700 1.16rem/1.3 var(--lletra-t);margin:18px 0 10px}
-#gel .gf-bar {display:grid;grid-template-columns:minmax(134px,auto) 1fr minmax(76px,auto);align-items:center;gap:10px;font-size:.9rem;min-height:34px}
-#gel .gf-bar span {background:var(--gx-tint2);border-radius:4px}
-#gel .gf-bar i {display:block;border-radius:4px;height:11px;background:linear-gradient(90deg,#176bc6,#56c2e9)}
-#gel .gf-bar b {text-align:right;color:var(--xifra)}
 #gel .gf-measures {grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
 @media(max-width:740px){
   #gel #explora-gel .gf-header select {width:100%}
   #gel .gf-body {grid-template-columns:minmax(0,1fr);gap:12px}
   #gel .gf-hero {padding:16px}
-  #gel .gf-bar {grid-template-columns:111px 1fr 70px;font-size:.81rem;gap:5px}
   #gel .gf-measures {grid-template-columns:1fr}
   #gel .gf-measures div {flex-direction:row;align-items:center;gap:10px}
   #gel .gf-measures b {font-size:1.03rem;flex:none;margin:0}
+}
+/* Les tres siluetes es projecten a la mateixa escala i es poden seleccionar. */
+#gel .gf-series-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+#gel .gf-series-top h4{margin:0;color:var(--gx-ink);text-wrap:balance;flex:1}
+#gel .gf-bearing{display:grid;grid-template-columns:36px 1fr;gap:2px 8px;line-height:1.15;align-items:center}
+#gel .gf-bearing span{grid-row:span 2;width:36px;height:36px;border-radius:50%;background:#102e50;position:relative;display:grid;place-items:center}
+#gel .gf-bearing span:before{content:'';width:14px;height:26px;clip-path:polygon(50% 0,95% 70%,50% 54%,5% 70%);background:#adf2ff;transform:rotate(var(--bearing))}
+#gel .gf-bearing small{font-size:.77rem;color:var(--suau)}
+#gel .gf-bearing strong{font:700 1.05rem var(--lletra-t);color:var(--gx-ink)}
+#gel .gf-series{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px;position:relative;background:var(--gx-water);border-radius:15px;padding:10px;font-variant-numeric:tabular-nums}
+#gel .gf-series:before{content:'';height:1px;left:15%;right:15%;position:absolute;top:24px;background:#b9daef70}
+#gel .gf-sample{display:flex;flex-direction:column;align-items:center;position:relative;gap:3px;min-width:0;background:transparent;color:#fff;font:inherit;line-height:1.18;border:1px solid transparent;border-radius:10px;padding:9px 10px 11px;text-align:center}
+#gel .gf-sample[aria-pressed=true]{border-color:var(--gf-date);background:#01183459;box-shadow:inset 0 -3px var(--gf-date)}
+#gel .gf-sample:focus-visible{outline:2px solid white;outline-offset:1px}
+#gel .gf-time{font:700 1.02rem/1.1 var(--lletra-t);color:var(--gf-date)}
+#gel .gf-time:before{content:'';display:block;width:9px;height:9px;background:var(--gf-date);border-radius:50%;margin:0 auto 6px;box-shadow:0 0 0 3px #092a4c}
+#gel .gf-sample small{font-size:.81rem;color:#c5e1fc}
+#gel .gf-sample b{font:700 1.19rem/1.2 var(--lletra-t)}
+#gel .gf-sample svg{display:block;width:100%;height:auto;max-height:87px;fill:var(--gf-date);fill-opacity:.52;stroke:var(--gf-date);stroke-width:1.4;stroke-linejoin:round;margin:5px 0}
+#gel .gf-bar{display:block;width:100%;height:7px;background:#d9eaff33;border-radius:3px;margin:2px 0 7px;overflow:hidden}
+#gel .gf-bar i{display:block;border-radius:3px;height:100%;background:var(--gf-date)}
+#gel .gf-help{margin:10px 0 12px}
+#gel .gf-help p,#gel .gf-data p,#gel .gf-later p{margin:6px 0;text-align:justify}
+#gel .gf-rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;margin:10px 0}
+#gel .gf-event{display:flex;flex-direction:column;gap:5px;border:1px solid var(--gx-line);background:var(--gx-tint);border-radius:10px;padding:12px;color:var(--text);font:inherit;text-align:justify;font-size:.88rem;line-height:1.28}
+#gel .gf-event strong{display:flex;align-items:center;gap:7px;color:var(--neu-text);font-size:.98rem}
+#gel .gf-event strong:before{content:'';width:7px;height:7px;flex:none;border-radius:50%;background:currentColor;border:2px solid currentColor}
+#gel .gf-event.gf-approx strong:before{background:none}
+#gel .gf-event[aria-pressed=true]{background:var(--gx-water);color:#fff;border-color:transparent}
+#gel .gf-event[aria-pressed=true] strong{color:var(--gx-ice)}
+@media(hover:hover){
+  #gel button.gf-sample:hover{background:#ffffff19;border-color:var(--gf-date)}
+  #gel .gf-event:hover{border-color:var(--neu)}
+}
+@media(max-width:740px){
+  #gel .gf-series{gap:4px;padding:6px;border-radius:12px}
+  #gel .gf-series:before{top:18px}
+  #gel .gf-sample{padding:7px 4px 9px}
+  #gel .gf-sample b{font-size:clamp(.89rem,3.8vw,1.1rem)}
+  #gel .gf-sample small{font-size:clamp(.7rem,3vw,.8rem)}
+  #gel .gf-sample svg{margin:5px 0}
+  #gel .gf-sample .gf-time{font-size:.96rem}
+  #gel .gf-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gel .gf-event{padding:10px;font-size:.85rem}
+  #gel .gf-event strong{font-size:.91rem}
+  #gel .gf-later h4{font-size:1.07rem}
+  #gel .gf-measures b{font-size:.98rem}
+  #gel .gf-later+.ge-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gel .gf-later+.ge-actions button:only-child,#gel .gf-later+.ge-actions button:last-child:nth-child(odd){grid-column:span 2}
 }

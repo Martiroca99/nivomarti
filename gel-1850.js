@@ -15,6 +15,8 @@
   // Correspondències espacials, no equivalències d’inventaris. El Petit Vignemale
   // i les Oulettes coincideixen dins d’un sol polígon del màxim històric.
   const siteToFid={2:72,4:53,5:87,7:73,8:24,10:32,12:76,13:70,14:34,15:58,16:1,17:73};
+  // Consulta de lectura perquè la línia del temps comparteixi exactament la mateixa reconstrucció.
+  window.gelMaximHistoric=i=>({fid:siteToFid[i],record:records[siteToFid[i]],study,data,license});
   const add=(parent,tag,cls,label)=>{
     const node=document.createElement(tag);
     if(cls)node.className=cls;

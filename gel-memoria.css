@@ -294,3 +294,16 @@ html:has(.gm-dialog[open]) {overflow:hidden}
   #gel .gm-guide-links a {flex-basis:115px;padding-left:7px;padding-right:21px}
   #gel .gm-guide-links .gm-icon {right:3px}
 }
+#gel .gm-extent {margin:14px 0 6px}
+#gel .gm-extent .gx-map {height:clamp(264px,44vh,455px);isolation:isolate;border-radius:12px;background:#31617c}
+#gel .gm-extent .ga-bases,#gel .gm-places {display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+#gel .gm-places {margin:10px 0;justify-content:flex-start}
+#gel .gm-extent .gm-pin {border-radius:50%;display:grid;place-items:center;color:#fff;background:#12365a;border:2px solid #ecf8ff;box-shadow:0 2px 6px #0008;font:bold 16px/1 system-ui}
+#gel .gm-extent .gm-pin.gm-current {color:#052444;background:#ffdd82;border-color:white}
+#gel .gm-extent .gm-pin:focus-visible {outline:4px solid #4be2ff}
+#gel .gm-sources .gm-source a {display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:baseline}
+#gel .gm-extent .gm-places {padding:0 10px 12px}
+#gel .gm-extent .ga-bases {padding-top:8px}
+#gel .gm-extent .ga-bases .ga-switch {flex:1 1 auto}
+#gel .gm-extent .ga-bases button {padding:6px 9px}
+#gel .gm-extent .ga-preview>.fons-ko {display:none}

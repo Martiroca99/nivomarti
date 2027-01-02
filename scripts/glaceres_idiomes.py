@@ -5,6 +5,14 @@ import re
 
 
 _TEXTOS = {
+    'Imatges de satèl·lit i relleu': ('Imágenes de satélite y relieve', 'Satellite imagery and terrain'),
+    'Neu i gel a l’estiu': ('Nieve y hielo en verano', 'Summer snow and ice'),
+    '· agost i setembre del 2017 al 2026 ·': ('· agosto y septiembre de 2017 a 2026 ·', '· August and September, 2017–2026 ·'),
+    'Perfils del terreny': ('Perfiles del terreno', 'Terrain profiles'),
+    'Canvi de gruix del 2020 al 2023': ('Cambio de espesor de 2020 a 2023', 'Thickness change from 2020 to 2023'),
+    '· figura 4 retallada per sector ·': ('· figura 4 recortada por sector ·', '· figure 4 cropped by sector ·'),
+    'Mapa de les desaparicions': ('Mapa de las desapariciones', 'Map of ice loss sites'),
+    '· ubicacions orientatives per zona ·': ('· ubicaciones orientativas por zona ·', '· approximate locations by area ·'),
     'El gel al vessant espanyol': ('El hielo en la vertiente española', 'Ice on the Spanish side'),
     '· recompte propi dels traçats de la figura 1.2.': ('· recuento propio de los trazados de la figura 1.2.', '· our count of outlines in figure 1.2.'),
     'La Maladeta i Alba en nou etapes': ('La Maladeta y Alba en nueve etapas', 'Maladeta and Alba in nine stages'),

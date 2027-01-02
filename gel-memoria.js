@@ -54,6 +54,128 @@
   const arcs={"0":[[[42.642193,0.639061],[42.642774,0.638718],[42.64343,0.638794],[42.644021,0.639151],[42.644609,0.639275],[42.645097,0.639589],[42.64538,0.640048],[42.645562,0.640697],[42.645882,0.641342],[42.646301,0.641704],[42.646724,0.642347],[42.64692,0.643883],[42.647244,0.644808],[42.647814,0.646054],[42.648662,0.647432],[42.649158,0.648306],[42.649345,0.649328],[42.650082,0.650149],[42.650231,0.650892],[42.65066,0.651955],[42.651081,0.652411],[42.651197,0.653248],[42.651881,0.655192],[42.653018,0.657496],[42.653129,0.658007],[42.652998,0.658431],[42.652725,0.658672],[42.651896,0.658554],[42.65103,0.658298],[42.650132,0.658182],[42.649611,0.657916],[42.648891,0.658216],[42.648096,0.658097],[42.64743,0.657368],[42.647124,0.65761],[42.646534,0.657392],[42.646366,0.657677],[42.646447,0.658515],[42.646429,0.659637],[42.64691,0.661819],[42.64753,0.664091],[42.647785,0.665019],[42.647791,0.665486],[42.647589,0.665771],[42.646966,0.665648],[42.645714,0.664888],[42.643558,0.663685],[42.641886,0.662562],[42.641224,0.662067],[42.640914,0.662122],[42.640479,0.663021],[42.640273,0.663073],[42.639611,0.662624],[42.638564,0.661718],[42.638324,0.661818],[42.638085,0.662011],[42.637665,0.661556],[42.637646,0.660295],[42.637605,0.659876],[42.637324,0.659463]]],"3":[[[42.652685,0.629956],[42.65313,0.629757],[42.653442,0.629842],[42.653966,0.630271],[42.654367,0.630587],[42.654571,0.630394],[42.654874,0.629942],[42.655131,0.629818],[42.655565,0.630017],[42.655955,0.63073],[42.656608,0.631716],[42.656833,0.631804],[42.657174,0.631537],[42.657511,0.630991],[42.657994,0.631047],[42.658894,0.631256],[42.659792,0.631325],[42.660034,0.631365],[42.660039,0.631715],[42.659821,0.632142],[42.659313,0.632716],[42.659479,0.633436],[42.659748,0.634176],[42.660402,0.635209],[42.660877,0.63585],[42.661525,0.636556],[42.661721,0.636972],[42.661642,0.637464],[42.661357,0.637986],[42.659771,0.637983],[42.659621,0.638314],[42.659558,0.63876],[42.659705,0.639316],[42.660095,0.640053],[42.660219,0.640307],[42.660258,0.640562],[42.660071,0.640778],[42.659901,0.640946],[42.659906,0.641226],[42.660137,0.64171],[42.660489,0.642191],[42.660476,0.642495],[42.660342,0.642756],[42.660017,0.642928],[42.659687,0.642774],[42.659375,0.642619],[42.65796,0.642588],[42.65744,0.642345],[42.657059,0.642262],[42.656727,0.641944],[42.656158,0.641983],[42.656011,0.642501],[42.655515,0.642795],[42.655328,0.642963],[42.655334,0.643337],[42.655515,0.643963],[42.65538,0.64413],[42.654893,0.643863],[42.654289,0.643833],[42.653849,0.643214],[42.653209,0.643092],[42.652685,0.642615],[42.652066,0.642726],[42.652034,0.642913],[42.65258,0.643646],[42.653417,0.6443],[42.653358,0.644933],[42.653226,0.645357],[42.652865,0.64546],[42.652139,0.645293],[42.651219,0.644921],[42.65044,0.644662]]],"6":[[[42.654591,0.42647],[42.65499,0.426457],[42.655583,0.426182],[42.655764,0.425579],[42.655728,0.425307],[42.655631,0.424949],[42.655895,0.424348],[42.656579,0.423267],[42.656907,0.423124],[42.657386,0.423285],[42.657641,0.424105],[42.657769,0.424493],[42.657854,0.424923],[42.658418,0.425499],[42.658871,0.425901],[42.659115,0.426237],[42.659262,0.427678],[42.6591,0.428367],[42.658831,0.429195],[42.658504,0.429764],[42.658322,0.430439],[42.657997,0.430894],[42.657152,0.431685],[42.656509,0.432327]]],"9":[[[42.628821,0.662204],[42.629437,0.66186],[42.630387,0.661975],[42.630707,0.662666],[42.6311,0.66359],[42.631057,0.664151],[42.630912,0.664879],[42.631076,0.665482]],[[42.631127,0.666578],[42.631261,0.667508],[42.631583,0.668293],[42.631832,0.668823]],[[42.633541,0.671299],[42.633891,0.671687],[42.634466,0.672092],[42.635204,0.673006],[42.635486,0.673418],[42.635755,0.674158],[42.635954,0.674807],[42.635926,0.675251],[42.635691,0.675678],[42.635163,0.676112],[42.634424,0.676296],[42.634113,0.676187],[42.633629,0.67613]],[[42.631538,0.674622],[42.630773,0.674222],[42.63025,0.673793],[42.629674,0.673294],[42.629485,0.673393],[42.629341,0.674144],[42.629072,0.674595],[42.628559,0.674865],[42.628147,0.674993]]]};
   // Schrader (1874) segons López-Moreno et al. (2016), fig. 1. No s’ha reconstruït el tram ocult.
   const marbore=[[42.683269,0.049152],[42.683864,0.048592],[42.684166,0.048116],[42.684637,0.046765],[42.684802,0.045988],[42.684712,0.045296],[42.684952,0.044424],[42.685117,0.043696],[42.685422,0.041747],[42.685618,0.041168],[42.68595,0.040939],[42.686635,0.04107],[42.687726,0.040878],[42.688493,0.040621],[42.688911,0.039905],[42.689364,0.039191],[42.690002,0.038339],[42.690457,0.037575],[42.6907,0.036605],[42.691098,0.03525],[42.691535,0.033799],[42.69204,0.032498],[42.69253,0.031786],[42.692726,0.031206],[42.693506,0.030459],[42.693977,0.029107],[42.694534,0.027219],[42.695108,0.02602],[42.695625,0.024278],[42.695904,0.023309],[42.695784,0.022371],[42.695591,0.021478],[42.695939,0.021985],[42.69631,0.023034],[42.696668,0.023199],[42.697152,0.022683],[42.697682,0.021825],[42.697695,0.021334],[42.697505,0.020294],[42.698736,0.020305],[42.699501,0.020096],[42.700052,0.019828],[42.700601,0.01961],[42.700667,0.018484],[42.700209,0.01797],[42.699207,0.017529],[42.698486,0.017396],[42.697083,0.017082],[42.696366,0.016802],[42.695508,0.016368],[42.693772,0.016284],[42.693008,0.016443],[42.692371,0.017247],[42.691993,0.017867],[42.691764,0.018297],[42.691591,0.019369],[42.691392,0.020047],[42.690745,0.021242],[42.690161,0.022785],[42.689738,0.023697],[42.689408,0.023877],[42.68878,0.022963],[42.688594,0.023151],[42.688579,0.023739],[42.688309,0.024364],[42.687747,0.025073],[42.687548,0.025751],[42.687555,0.026831],[42.687428,0.027561],[42.687096,0.02779],[42.68591,0.027438],[42.684838,0.026895],[42.684334,0.026773],[42.683271,0.027261],[42.682841,0.028467],[42.682044,0.029852],[42.681762,0.030918],[42.68134,0.03183],[42.679972,0.031518],[42.679143,0.031379],[42.678478,0.031887],[42.678017,0.032895],[42.677585,0.03415],[42.677139,0.035944],[42.67701,0.036723],[42.676695,0.036315],[42.676549,0.034983],[42.676202,0.034426],[42.675702,0.035531],[42.676027,0.036921],[42.676238,0.038502],[42.676316,0.039683],[42.676112,0.041882],[42.676709,0.042598],[42.677353,0.042875],[42.678039,0.042958],[42.679182,0.042179],[42.679879,0.041869],[42.680989,0.042316],[42.681703,0.042695],[42.681907,0.043196],[42.681879,0.045599],[42.682005,0.047667],[42.682221,0.049101]];
+  window.gelArxiu = t=>{
+    const stories=[
+      t('El 2006 es va separar un fragment de gel sota la punta Oliveras. El 2022 ja havia desaparegut.',
+        'En 2006 se separó un fragmento de hielo bajo la punta Oliveras. En 2022 ya había desaparecido.',
+        'In 2006 a patch of ice broke away below Punta Oliveras. By 2022 it had disappeared.'),
+      t('El 2023 la glacera inferior es va fragmentar. Al graó de dalt, el gel havia deixat de mostrar signes de moviment.',
+        'En 2023 se fragmentó el glaciar inferior. En el escalón superior, el hielo había dejado de mostrar signos de movimiento.',
+        'The lower glacier split in 2023. On the upper ledge, the ice had stopped showing signs of movement.'),
+      t('Les morrenes encara dibuixen el límit que assolia la glacera cap al 1850. Un segle de fotografies permet seguir com ha anat aflorant la roca.',
+        'Las morrenas aún dibujan el límite del glaciar hacia 1850. Un siglo de fotografías permite seguir cómo ha ido aflorando la roca.',
+        'Moraines still mark the edge of the glacier around 1850. A century of photographs shows the rock emerging as the ice thinned.'),
+      t('Durant els anys noranta el gel es va separar en dos cossos a la Torre Cordier. El 2023 el sector occidental ja no mostrava senyals de moviment.',
+        'En los años noventa el hielo se dividió en dos cuerpos junto a la Torre Cordier. En 2023 el sector occidental ya no mostraba señales de movimiento.',
+        'In the 1990s the ice split in two near Torre Cordier. By 2023 the western section no longer showed signs of movement.'),
+      t('Entre el 2020 i el 2022, un despreniment va cobrir de roques part del gel. Sota la superfície fosca encara hi ha gel a les imatges del 2022.',
+        'Entre 2020 y 2022 un desprendimiento cubrió de rocas parte del hielo. En las imágenes de 2022 aún hay hielo bajo la superficie oscura.',
+        'A rockfall buried part of the ice between 2020 and 2022. In the 2022 images there is still ice beneath the dark debris.'),
+      t('Les morrenes situen l’antic front molt més avall. A la Petita Edat del Gel la llengua del Taillon arribava a fer 1,44\u00a0km de llarg.',
+        'Las morrenas sitúan el antiguo frente mucho más abajo. En la Pequeña Edad de Hielo la lengua del Taillón alcanzó 1,44\u00a0km de longitud.',
+        'Moraines mark the former front far downslope. During the Little Ice Age the Taillon glacier reached a length of 1.44\u00a0km.'),
+      t('Entre el 1985 i el 2024 el gel va abandonar bona part del vessant fins a quedar arrecerat al peu de la cresta del Posets i les Espases.',
+        'Entre 1985 y 2024 el hielo se retiró ladera arriba hasta quedar al pie de la cresta de Posets y las Espadas.',
+        'Between 1985 and 2024 the ice retreated up the slope to the foot of the ridge linking Posets and Las Espadas.'),
+      t('Als anys noranta, una roca que aflorava al centre va dividir el front en dues llengües. Després, el gel va recular fins a quedar per damunt de la roca.',
+        'En los años noventa, una roca que afloró en el centro dividió el frente en dos lenguas. Más tarde, el hielo retrocedió por encima de la roca.',
+        'In the 1990s a rock outcrop split the front into two tongues. The ice later retreated above the outcrop.'),
+      t('El 1986 encara hi havia geleres al graó inferior, vora el llac del Portilló. En menys de deu anys van desaparèixer.',
+        'En 1986 aún quedaban heleros en el escalón inferior, cerca del lago del Portillón. Desaparecieron en menos de diez años.',
+        'In 1986 small ice bodies still survived on the lower ledge near Lac du Portillon. They disappeared within a decade.'),
+      t('El 2004 es va separar una porció del costat oriental de la glacera. El 2012 aquest fragment ja s’havia fos del tot.',
+        'En 2004 se separó una porción del lado oriental del glaciar. En 2012 este fragmento ya se había fundido por completo.',
+        'Ice broke away on the eastern side of the glacier in 2004. By 2012 that fragment had melted away.'),
+      t('Als anys noranta va cessar el moviment. A partir del 2017, el gel va començar a separar-se en dos fragments al peu de les canals.',
+        'En los años noventa cesó el movimiento. A partir de 2017 el hielo empezó a dividirse en dos fragmentos al pie de las canales.',
+        'The ice stopped flowing in the 1990s. In 2017 it began to split in two at the foot of the gullies.'),
+      t('El gel del sector central i el de l’occidental estaven units a la Petita Edat del Gel. L’occidental va desaparèixer el 2012.',
+        'Los sectores central y occidental estaban unidos durante la Pequeña Edad de Hielo. El occidental desapareció en 2012.',
+        'The central and western ice bodies were joined during the Little Ice Age. The western one disappeared in 2012.'),
+      t('El 2017 només quedava una franja de gel sota la paret del Gran Astazou. El 2024 ocupava una hectàrea segons l’OPCC.',
+        'En 2017 solo quedaba una franja de hielo bajo la pared del Gran Astazou. En 2024 ocupaba una hectárea según el OPCC.',
+        'By 2017 only a strip of ice remained beneath the Grand Astazou wall. The OPCC put its area at one hectare in 2024.'),
+      t('L’arxiu conserva dues vistes des del coll de la Múnia, del 1895 i el 2007. Els graons de roca del circ de Tromosa ajuden a situar el gel.',
+        'El archivo conserva dos vistas desde el collado de la Munia, de 1895 y 2007. Los escalones de roca del circo de Tromouse ayudan a ubicar el hielo.',
+        'The archive includes views from the Col de la Munia in 1895 and 2007. The rock ledges in the Cirque de Troumouse help locate the ice.'),
+      t('Les allaus de la muralla de Barroude alimentaven la glacera. Durant la Petita Edat del Gel feia uns 700\u00a0m de llarg i va mantenir el moviment fins cap al 2010.',
+        'Los aludes de la muralla de Barroude alimentaban el glaciar. En la Pequeña Edad de Hielo medía unos 700\u00a0m y mantuvo su actividad hasta alrededor de 2010.',
+        'Avalanches off the Barroude wall fed the glacier. It was about 700\u00a0m long during the Little Ice Age and remained active until around 2010.'),
+      t('El 1985 el lòbul oriental encara feia més de 900\u00a0m de llarg. El 2012 se’n va estimar la longitud en uns 300\u00a0m.',
+        'En 1985 el lóbulo oriental aún medía más de 900\u00a0m de largo. En 2012 se estimó su longitud en unos 300\u00a0m.',
+        'In 1985 the eastern lobe was still over 900\u00a0m long. By 2012 its estimated length was about 300\u00a0m.'),
+      t('És la glacera més oriental del Pirineu. Les canals hi concentren neu i l’ombra de les parets ajuda a conservar el gel, fins i tot en un massís que no arriba als 3.000\u00a0m.',
+        'Es el glaciar más oriental del Pirineo. Las canales acumulan nieve y la sombra de las paredes protege el hielo, incluso en un macizo que no alcanza los 3.000\u00a0m.',
+        'The easternmost glacier in the Pyrenees survives in a massif below 3,000\u00a0m. Gullies funnel snow into it and the cliffs shade the ice.'),
+      t('Fins a començaments del segle XX, el gel s’unia al de les Oulettes de Gaube. En retirar-se la llengua, el Petit Vignemale va quedar penjat a la paret.',
+        'Hasta comienzos del siglo XX el hielo se unía al de Oulettes de Gaube. Al retirarse la lengua, el Petit Vignemale quedó colgado en la pared.',
+        'Until the early 20th century the ice joined Oulettes de Gaube. As its tongue retreated, Petit Vignemale became a hanging glacier.')
+    ];
+    const assets='img/glaceres/historia/';
+    const article=(volume,page,year,p)=>'https://tc.copernicus.org/articles/'+volume+'/'+page+'/'+year+'/tc-'+volume+'-'+page+'-'+year+'.pdf#page='+p;
+    const cc4='https://creativecommons.org/licenses/by/4.0/';
+    const mp=article(10,681,2016,8);
+    const archivePairs={
+      0:{file:'aneto',years:[1982,2022],ratio:'389/220',
+        note:t('Les dues estrelles vermelles indiquen el mateix punt. Mira com ha canviat la distància entre la roca i el gel.',
+          'Las estrellas rojas marcan el mismo punto. Observa cómo ha cambiado la distancia entre la roca y el hielo.',
+          'The red stars mark the same point. Look at how the distance between the rock and the ice has changed.'),
+        credits:[['I. Vidaller et al. (2023) · Fig. 2a–b',article(17,3177,2023,7)],['1982 · Fernando Biarge, Fototeca DPH'],['CC BY 4.0',cc4]]},
+      1:{file:'montperdut',years:[1981,2011],ratio:'470/340',
+        note:t('A finals d’estiu, amb trenta anys de diferència. Fixa’t en la franja de roca que separa els dos pisos de gel.',
+          'Finales de verano, con treinta años de diferencia. Fíjate en la franja de roca entre los dos niveles de hielo.',
+          'Two late summers, thirty years apart. Look at the band of rock between the two levels of ice.'),
+        credits:[['J. I. López-Moreno et al. (2016) · Fig. 4',mp],['CC BY 3.0',cc]]},
+      2:{file:'ossoue',years:[1911,2011],ratio:'391/279',
+        note:t('Un segle des del mateix vessant. Desplaça la barra i fixa’t en la roca que aflora al centre de la glacera.',
+          'Un siglo desde la misma vertiente. Mueve la barra y observa la roca que aflora en el centro del glaciar.',
+          'A century on the same slope. Move the slider to see rock emerging in the middle of the glacier.'),
+        credits:[['L. Gaurier (1911) · P. René (2011)'],['R. Marti et al. (2015) · Fig. 2',source+8],['CC BY 3.0',cc]]},
+      3:{file:'maladeta',years:[1892,2006],ratio:'3/2',
+        note:t('Dues perspectives diferents. El 1892, la morrena fotografiada per Eugène Trutat. El juliol del 2006, el vessant encara amb neu.',
+          'Dos perspectivas distintas. En 1892, la morrena fotografiada por Eugène Trutat. En julio de 2006, la ladera todavía nevada.',
+          'Different viewpoints. Eugène Trutat photographed the moraine in 1892. The July 2006 view shows snow still on the slope.'),
+        credits:[['1892 · Eugène Trutat · Bibliothèque de Toulouse · TRU B 117','https://commons.wikimedia.org/wiki/File:Moraine_du_glacier_de_la_Maladetta,_Luchon_(environs),_24_ao%C3%BBt_1892_(8140994717).jpg'],
+          [t('Domini públic','Dominio público','Public domain')],['2006 · Pablo Moratinos','https://commons.wikimedia.org/wiki/File:Maladeta.jpg'],['CC BY-SA 2.5','https://creativecommons.org/licenses/by-sa/2.5/']]},
+      4:{file:'gabietous',years:[2020,2022],ratio:'482/356',
+        note:t('Vols de dron del setembre de 2020 i l’octubre de 2022. Observa l’acumulació de roques sobre el gel.',
+          'Vuelos de dron de septiembre de 2020 y octubre de 2022. Observa las rocas acumuladas sobre el hielo.',
+          'Drone flights in September 2020 and October 2022. Look for the debris that has accumulated on the ice.'),
+        credits:[['E. Izagirre et al. (2024) · Fig. 4','https://doi.org/10.1007/s42990-024-00149-z'],['CC BY 4.0',cc4]]},
+      11:{file:'inferns',years:[2016,2022],ratio:'5/4',
+        note:t('El 2018 la neu amagava bona part dels blocs que es veuen el 2016 i el 2022. Canvia l’any per veure l’efecte de la neu.',
+          'En 2018 la nieve ocultaba buena parte de los bloques visibles en 2016 y 2022. Cambia el año para ver el efecto de la nieve.',
+          'In 2018 snow hid much of the debris visible in 2016 and 2022. Switch years to see the effect of snow.'),
+        credits:[['L. Cancer-Pomar et al. (2023) · Fig. 23','https://doi.org/10.3390/geosciences13020040'],['CC BY 4.0',cc4]]}
+    };
+    archivePairs[5]={file:'taillon',years:[2006,2013],ratio:'4/3',
+      note:t('Fixa’t en la paret que separa els dos replans. Les fotografies són de l’agost del 2006 i el setembre del 2013.',
+        'Observa la pared que separa los dos escalones. Las fotos son de agosto de 2006 y septiembre de 2013.',
+        'Find the cliff between the two ledges. The pictures were taken in August 2006 and September 2013.'),
+      credits:[['2006 · Tigerente','https://commons.wikimedia.org/wiki/File:Pic_du_Taillon_Pyrenees_20060821b.jpg'],
+        ['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],
+        ['2013 · Jesús Alba Svitil','https://commons.wikimedia.org/wiki/File:Glaciar_de_Taill%C3%B3n.jpg'],
+        ['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/']]};
+    const aerialCredit=fr=>fr
+      ? [['IGN France · BD ORTHO®','https://remonterletemps.ign.fr/'],['BD ORTHO® Historique','https://www.data.gouv.fr/datasets/bd-ortho-r-historique'],['Licence Ouverte 2.0','https://www.etalab.gouv.fr/licence-ouverte-open-licence/']]
+      : [['IGN España · AMS 1956–1957 / PNOA 2024 · SCNE','https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web'],['CC BY 4.0 · scne.es','https://www.ign.es/web/ign/portal/politica-datos']];
+    const erhin='https://www.miteco.gob.es/content/dam/miteco/es/agua/publicaciones/Libro%20ERHIN_tcm30-215000.pdf#page=';
+    const moraineURL='https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/LOS_GLACIARES_ESPANOLES_EVOLUCION_tcm30-215200.pdf#page=11';
+    const outlinesURL='https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/ecosistemas-y-conectividad/01rocososyglaciares_2_metodossuperficie_tcm30-506032.pdf#page=35';
+    const layerSources={
+      2000:['GLIMS · 2000','https://doi.org/10.7265/N5V98602'],
+      2011:['RGI 6.0 · 2011','https://doi.org/10.7265/N5-RGI-60'],
+      2023:['CryoPyr · 2023 · CC BY 4.0','https://doi.org/10.5281/zenodo.24463239']
+    };
+    const records={
+      0:[[136,110,81,64],236,'9.3'],
+      1:[[10+40,9+35,6+30,4+28],235,'5.2 A + B'],
+      3:[[75,65,43+8,28+5],236,'9.2 A + B'],
+      6:[[24,22,16,9],141,'7.1'],
+      9:[[35,30,11,10],236,'9.5']
+    };
+    return {stories,assets,article,cc4,mp,archivePairs,aerialCredit,erhin,moraineURL,outlinesURL,layerSources,records,boxes,contexts,arcs,marbore,ossoue1850,source,cc};
+  };
   window.gelMemoria = function (ctx) {
     const {root,cryo,glaciers,items,massNames,t,fmt}=ctx;
     root.classList.add('gm');
@@ -93,7 +215,7 @@
       ['sector',t('Casos d’estudi','Casos de estudio','Case studies')],
       ['fotos',t('Arxiu','Archivo','Archive'),'gelFotos'],
       ['1850',t('Mapa ≈1850','Mapa ≈1850','Map ≈1850'),'gel1850'],
-      ['temps',t('Cronologia','Cronología','Timeline')]
+      ['temps',t('Extincions','Extinciones','Extinctions')]
     ];
     let viewed='sector',nonce=0;
     const picker=root.closest('#explora-gel').querySelector('.gx-head select');
@@ -244,110 +366,7 @@
     }
     // Sectors del comparador. El relat prové de la fitxa OPCC del sector,
     // excepte el despreniment de Gabiétous (Izagirre et al., 2024).
-    const stories=[
-      t('El 2006 es va separar un fragment de gel sota la punta Oliveras. El 2022 ja havia desaparegut.',
-        'En 2006 se separó un fragmento de hielo bajo la punta Oliveras. En 2022 ya había desaparecido.',
-        'In 2006 a patch of ice broke away below Punta Oliveras. By 2022 it had disappeared.'),
-      t('El 2023 la glacera inferior es va fragmentar. Al graó de dalt, el gel havia deixat de mostrar signes de moviment.',
-        'En 2023 se fragmentó el glaciar inferior. En el escalón superior, el hielo había dejado de mostrar signos de movimiento.',
-        'The lower glacier split in 2023. On the upper ledge, the ice had stopped showing signs of movement.'),
-      t('Les morrenes encara dibuixen el límit que assolia la glacera cap al 1850. Un segle de fotografies permet seguir com ha anat aflorant la roca.',
-        'Las morrenas aún dibujan el límite del glaciar hacia 1850. Un siglo de fotografías permite seguir cómo ha ido aflorando la roca.',
-        'Moraines still mark the edge of the glacier around 1850. A century of photographs shows the rock emerging as the ice thinned.'),
-      t('Durant els anys noranta el gel es va separar en dos cossos a la Torre Cordier. El 2023 el sector occidental ja no mostrava senyals de moviment.',
-        'En los años noventa el hielo se dividió en dos cuerpos junto a la Torre Cordier. En 2023 el sector occidental ya no mostraba señales de movimiento.',
-        'In the 1990s the ice split in two near Torre Cordier. By 2023 the western section no longer showed signs of movement.'),
-      t('Entre el 2020 i el 2022, un despreniment va cobrir de roques part del gel. Sota la superfície fosca encara hi ha gel a les imatges del 2022.',
-        'Entre 2020 y 2022 un desprendimiento cubrió de rocas parte del hielo. En las imágenes de 2022 aún hay hielo bajo la superficie oscura.',
-        'A rockfall buried part of the ice between 2020 and 2022. In the 2022 images there is still ice beneath the dark debris.'),
-      t('Les morrenes situen l’antic front molt més avall. A la Petita Edat del Gel la llengua del Taillon arribava a fer 1,44\u00a0km de llarg.',
-        'Las morrenas sitúan el antiguo frente mucho más abajo. En la Pequeña Edad de Hielo la lengua del Taillón alcanzó 1,44\u00a0km de longitud.',
-        'Moraines mark the former front far downslope. During the Little Ice Age the Taillon glacier reached a length of 1.44\u00a0km.'),
-      t('Entre el 1985 i el 2024 el gel va abandonar bona part del vessant fins a quedar arrecerat al peu de la cresta del Posets i les Espases.',
-        'Entre 1985 y 2024 el hielo se retiró ladera arriba hasta quedar al pie de la cresta de Posets y las Espadas.',
-        'Between 1985 and 2024 the ice retreated up the slope to the foot of the ridge linking Posets and Las Espadas.'),
-      t('Als anys noranta, una roca que aflorava al centre va dividir el front en dues llengües. Després, el gel va recular fins a quedar per damunt de la roca.',
-        'En los años noventa, una roca que afloró en el centro dividió el frente en dos lenguas. Más tarde, el hielo retrocedió por encima de la roca.',
-        'In the 1990s a rock outcrop split the front into two tongues. The ice later retreated above the outcrop.'),
-      t('El 1986 encara hi havia geleres al graó inferior, vora el llac del Portilló. En menys de deu anys van desaparèixer.',
-        'En 1986 aún quedaban heleros en el escalón inferior, cerca del lago del Portillón. Desaparecieron en menos de diez años.',
-        'In 1986 small ice bodies still survived on the lower ledge near Lac du Portillon. They disappeared within a decade.'),
-      t('El 2004 es va separar una porció del costat oriental de la glacera. El 2012 aquest fragment ja s’havia fos del tot.',
-        'En 2004 se separó una porción del lado oriental del glaciar. En 2012 este fragmento ya se había fundido por completo.',
-        'Ice broke away on the eastern side of the glacier in 2004. By 2012 that fragment had melted away.'),
-      t('Als anys noranta va cessar el moviment. A partir del 2017, el gel va començar a separar-se en dos fragments al peu de les canals.',
-        'En los años noventa cesó el movimiento. A partir de 2017 el hielo empezó a dividirse en dos fragmentos al pie de las canales.',
-        'The ice stopped flowing in the 1990s. In 2017 it began to split in two at the foot of the gullies.'),
-      t('El gel del sector central i el de l’occidental estaven units a la Petita Edat del Gel. L’occidental va desaparèixer el 2012.',
-        'Los sectores central y occidental estaban unidos durante la Pequeña Edad de Hielo. El occidental desapareció en 2012.',
-        'The central and western ice bodies were joined during the Little Ice Age. The western one disappeared in 2012.'),
-      t('El 2017 només quedava una franja de gel sota la paret del Gran Astazou. El 2024 ocupava una hectàrea segons l’OPCC.',
-        'En 2017 solo quedaba una franja de hielo bajo la pared del Gran Astazou. En 2024 ocupaba una hectárea según el OPCC.',
-        'By 2017 only a strip of ice remained beneath the Grand Astazou wall. The OPCC put its area at one hectare in 2024.'),
-      t('L’arxiu conserva dues vistes des del coll de la Múnia, del 1895 i el 2007. Els graons de roca del circ de Tromosa ajuden a situar el gel.',
-        'El archivo conserva dos vistas desde el collado de la Munia, de 1895 y 2007. Los escalones de roca del circo de Tromouse ayudan a ubicar el hielo.',
-        'The archive includes views from the Col de la Munia in 1895 and 2007. The rock ledges in the Cirque de Troumouse help locate the ice.'),
-      t('Les allaus de la muralla de Barroude alimentaven la glacera. Durant la Petita Edat del Gel feia uns 700\u00a0m de llarg i va mantenir el moviment fins cap al 2010.',
-        'Los aludes de la muralla de Barroude alimentaban el glaciar. En la Pequeña Edad de Hielo medía unos 700\u00a0m y mantuvo su actividad hasta alrededor de 2010.',
-        'Avalanches off the Barroude wall fed the glacier. It was about 700\u00a0m long during the Little Ice Age and remained active until around 2010.'),
-      t('El 1985 el lòbul oriental encara feia més de 900\u00a0m de llarg. El 2012 se’n va estimar la longitud en uns 300\u00a0m.',
-        'En 1985 el lóbulo oriental aún medía más de 900\u00a0m de largo. En 2012 se estimó su longitud en unos 300\u00a0m.',
-        'In 1985 the eastern lobe was still over 900\u00a0m long. By 2012 its estimated length was about 300\u00a0m.'),
-      t('És la glacera més oriental del Pirineu. Les canals hi concentren neu i l’ombra de les parets ajuda a conservar el gel, fins i tot en un massís que no arriba als 3.000\u00a0m.',
-        'Es el glaciar más oriental del Pirineo. Las canales acumulan nieve y la sombra de las paredes protege el hielo, incluso en un macizo que no alcanza los 3.000\u00a0m.',
-        'The easternmost glacier in the Pyrenees survives in a massif below 3,000\u00a0m. Gullies funnel snow into it and the cliffs shade the ice.'),
-      t('Fins a començaments del segle XX, el gel s’unia al de les Oulettes de Gaube. En retirar-se la llengua, el Petit Vignemale va quedar penjat a la paret.',
-        'Hasta comienzos del siglo XX el hielo se unía al de Oulettes de Gaube. Al retirarse la lengua, el Petit Vignemale quedó colgado en la pared.',
-        'Until the early 20th century the ice joined Oulettes de Gaube. As its tongue retreated, Petit Vignemale became a hanging glacier.')
-    ];
-    const assets='img/glaceres/historia/';
-    const article=(volume,page,year,p)=>'https://tc.copernicus.org/articles/'+volume+'/'+page+'/'+year+'/tc-'+volume+'-'+page+'-'+year+'.pdf#page='+p;
-    const cc4='https://creativecommons.org/licenses/by/4.0/';
-    const mp=article(10,681,2016,8);
-    const archivePairs={
-      0:{file:'aneto',years:[1982,2022],ratio:'389/220',
-        note:t('Les dues estrelles vermelles indiquen el mateix punt. Mira com ha canviat la distància entre la roca i el gel.',
-          'Las estrellas rojas marcan el mismo punto. Observa cómo ha cambiado la distancia entre la roca y el hielo.',
-          'The red stars mark the same point. Look at how the distance between the rock and the ice has changed.'),
-        credits:[['I. Vidaller et al. (2023) · Fig. 2a–b',article(17,3177,2023,7)],['1982 · Fernando Biarge, Fototeca DPH'],['CC BY 4.0',cc4]]},
-      1:{file:'montperdut',years:[1981,2011],ratio:'470/340',
-        note:t('A finals d’estiu, amb trenta anys de diferència. Fixa’t en la franja de roca que separa els dos pisos de gel.',
-          'Finales de verano, con treinta años de diferencia. Fíjate en la franja de roca entre los dos niveles de hielo.',
-          'Two late summers, thirty years apart. Look at the band of rock between the two levels of ice.'),
-        credits:[['J. I. López-Moreno et al. (2016) · Fig. 4',mp],['CC BY 3.0',cc]]},
-      2:{file:'ossoue',years:[1911,2011],ratio:'391/279',
-        note:t('Un segle des del mateix vessant. Desplaça la barra i fixa’t en la roca que aflora al centre de la glacera.',
-          'Un siglo desde la misma vertiente. Mueve la barra y observa la roca que aflora en el centro del glaciar.',
-          'A century on the same slope. Move the slider to see rock emerging in the middle of the glacier.'),
-        credits:[['L. Gaurier (1911) · P. René (2011)'],['R. Marti et al. (2015) · Fig. 2',source+8],['CC BY 3.0',cc]]},
-      3:{file:'maladeta',years:[1892,2006],ratio:'3/2',
-        note:t('Dues perspectives diferents. El 1892, la morrena fotografiada per Eugène Trutat. El juliol del 2006, el vessant encara amb neu.',
-          'Dos perspectivas distintas. En 1892, la morrena fotografiada por Eugène Trutat. En julio de 2006, la ladera todavía nevada.',
-          'Different viewpoints. Eugène Trutat photographed the moraine in 1892. The July 2006 view shows snow still on the slope.'),
-        credits:[['1892 · Eugène Trutat · Bibliothèque de Toulouse · TRU B 117','https://commons.wikimedia.org/wiki/File:Moraine_du_glacier_de_la_Maladetta,_Luchon_(environs),_24_ao%C3%BBt_1892_(8140994717).jpg'],
-          [t('Domini públic','Dominio público','Public domain')],['2006 · Pablo Moratinos','https://commons.wikimedia.org/wiki/File:Maladeta.jpg'],['CC BY-SA 2.5','https://creativecommons.org/licenses/by-sa/2.5/']]},
-      4:{file:'gabietous',years:[2020,2022],ratio:'482/356',
-        note:t('Vols de dron del setembre de 2020 i l’octubre de 2022. Observa l’acumulació de roques sobre el gel.',
-          'Vuelos de dron de septiembre de 2020 y octubre de 2022. Observa las rocas acumuladas sobre el hielo.',
-          'Drone flights in September 2020 and October 2022. Look for the debris that has accumulated on the ice.'),
-        credits:[['E. Izagirre et al. (2024) · Fig. 4','https://doi.org/10.1007/s42990-024-00149-z'],['CC BY 4.0',cc4]]},
-      11:{file:'inferns',years:[2016,2022],ratio:'5/4',
-        note:t('El 2018 la neu amagava bona part dels blocs que es veuen el 2016 i el 2022. Canvia l’any per veure l’efecte de la neu.',
-          'En 2018 la nieve ocultaba buena parte de los bloques visibles en 2016 y 2022. Cambia el año para ver el efecto de la nieve.',
-          'In 2018 snow hid much of the debris visible in 2016 and 2022. Switch years to see the effect of snow.'),
-        credits:[['L. Cancer-Pomar et al. (2023) · Fig. 23','https://doi.org/10.3390/geosciences13020040'],['CC BY 4.0',cc4]]}
-    };
-    archivePairs[5]={file:'taillon',years:[2006,2013],ratio:'4/3',
-      note:t('Fixa’t en la paret que separa els dos replans. Les fotografies són de l’agost del 2006 i el setembre del 2013.',
-        'Observa la pared que separa los dos escalones. Las fotos son de agosto de 2006 y septiembre de 2013.',
-        'Find the cliff between the two ledges. The pictures were taken in August 2006 and September 2013.'),
-      credits:[['2006 · Tigerente','https://commons.wikimedia.org/wiki/File:Pic_du_Taillon_Pyrenees_20060821b.jpg'],
-        ['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],
-        ['2013 · Jesús Alba Svitil','https://commons.wikimedia.org/wiki/File:Glaciar_de_Taill%C3%B3n.jpg'],
-        ['CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/']]};
-    const aerialCredit=fr=>fr
-      ? [['IGN France · BD ORTHO®','https://remonterletemps.ign.fr/'],['BD ORTHO® Historique','https://www.data.gouv.fr/datasets/bd-ortho-r-historique'],['Licence Ouverte 2.0','https://www.etalab.gouv.fr/licence-ouverte-open-licence/']]
-      : [['IGN España · AMS 1956–1957 / PNOA 2024 · SCNE','https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web'],['CC BY 4.0 · scne.es','https://www.ign.es/web/ign/portal/politica-datos']];
+    const {stories,assets,article,cc4,mp,archivePairs,aerialCredit,erhin,moraineURL,outlinesURL,layerSources,records}=window.gelArxiu(t);
     function cite(parent,refs){
       const p=el(parent,'p','gm-source');
       refs.forEach(([label,url],k)=>{
@@ -504,14 +523,6 @@
     const actions=el(trail,'div','gm-line');
     const origin=el(trail,'p','gm-source gm-origin');
     const docs=el(trail,'div','gm-docs');
-    const erhin='https://www.miteco.gob.es/content/dam/miteco/es/agua/publicaciones/Libro%20ERHIN_tcm30-215000.pdf#page=';
-    const moraineURL='https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/LOS_GLACIARES_ESPANOLES_EVOLUCION_tcm30-215200.pdf#page=11';
-    const outlinesURL='https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/ecosistemas-y-conectividad/01rocososyglaciares_2_metodossuperficie_tcm30-506032.pdf#page=35';
-    const layerSources={
-      2000:['GLIMS · 2000','https://doi.org/10.7265/N5V98602'],
-      2011:['RGI 6.0 · 2011','https://doi.org/10.7265/N5-RGI-60'],
-      2023:['CryoPyr · 2023 · CC BY 4.0','https://doi.org/10.5281/zenodo.24463239']
-    };
     // Només els trams de morrena visibles i la línia oberta del circ de Marboré.
     // Les línies històriques es guarden en ordre [lat, lon]. Ni àrees ni interpolació.
     function showMap(i){
@@ -637,13 +648,6 @@
 
       historyMap={map:m,reset};
     }
-    const records={
-      0:[[136,110,81,64],236,'9.3'],
-      1:[[10+40,9+35,6+30,4+28],235,'5.2 A + B'],
-      3:[[75,65,43+8,28+5],236,'9.2 A + B'],
-      6:[[24,22,16,9],141,'7.1'],
-      9:[[35,30,11,10],236,'9.5']
-    };
     const recentViews={
       7:['oulettes-2011','En rouge','Glacier_des_Oulettes_de_Gaube_IMGP0861.JPG','16.06.2011'],
       17:['petitvignemale-2011','En rouge','Glacier_du_Petit_Vignemale_IMGP0858.JPG','16.06.2011'],
@@ -706,6 +710,7 @@
       if([0,1,3,7].includes(i))button(actions,t('Més fotos','Más fotos','More photos'),()=>ctx.go('memoria',i,{h:'fotos',foto:i}));
       if(i===2)button(actions,t('La Maladeta en nou etapes','La Maladeta en nueve etapas','Maladeta in nine stages'),()=>ctx.go('memoria',3,{h:'maladeta'}));
       if(i===3)button(actions,t('Contorns i fronts històrics','Contornos y frentes históricos','Historical outlines and fronts'),()=>ctx.go('memoria',3,{h:'sud'}));
+      button(actions,t('Viatge en el temps','Viaje en el tiempo','Time travel'),()=>ctx.go('viatge',i));
       const full=button(actions,t('Ortofotos i zoom','Ortofotos y zoom','Aerial viewer'),()=>ctx.jump(index));
       icon(full,'M16 16L21 21 M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10 M6 10H14 M10 6V14',18);
       origin.replaceChildren(t('Relat i arxiu de camp','Relato y archivo de campo','Field history and archive')+' · Jordi Camins / OPCC · ');
@@ -728,6 +733,98 @@
     const steps=el(timeline,'div','gm-decades');
     const datesNote=el(timeline,'p','gm-detail');
     const resetDates=button(timeline,t('Totes les dècades','Todas las décadas','All decades'),()=>{decade='';render();ctx.changed()});
+    // Centres de consulta per zona, triats amb els topònims dels cims (OSM)
+    // i contrastats amb les fitxes de camp. No són fronts ni centroides del gel.
+    const areas=[
+      [42.618,.730,2],[42.637,.700,3,4],[42.631,.684,5,6],[42.620,.675,7,8],
+      [42.626,.659,12],[42.640,.638,14],[42.655,.627,17,18],
+      [42.687,.551,19],[42.698,.544,20,21,22],[42.699,.532,23],
+      [42.692,.522,24],[42.689,.514,25],[42.700,.568,26],[42.700,.562,27],
+      [42.702,.548,29],[42.704,.537,31,32,33],[42.713,.521,34],
+      [42.656,.439,39,40],[42.647,.433,42,43,44],[42.627,.411,46],
+      [42.704,.138,48],[42.713,.111,50],[42.835,.119,51],[42.837,.115,52],
+      [42.799,.103,54],[42.679,.029,60],[42.688,.031,62],[42.697,.013,68],
+      [42.690,-.045,73],[42.699,-.045,74],[42.698,-.061,76],[42.764,-.139,81,82],
+      [42.779,-.262,84],[42.781,-.260,85],[42.785,-.261,87],
+      [42.836,-.287,90],[42.832,-.288,91],[42.836,-.293,92,93]
+    ];
+    const overviewBox=el(section,'div','gel-atles gm-extent');
+    const extent=el(overviewBox,'div','gx-map');
+    const zoneButtons=el(overviewBox,'div','gm-places');
+    extent.setAttribute('role','region');
+    extent.setAttribute('aria-label',t('Zones de desaparició','Zonas de desaparición','Zones of ice loss'));
+    const help=el(section,'p','gm-source',t(
+      'Cada número compta els aparells de la zona. Toca’l per acostar-t’hi. La posició és orientativa i diverses fitxes poden compartir un indret.',
+      'Cada número cuenta los aparatos de la zona. Tócalo para acercarte. La posición es orientativa y varias fichas pueden compartir un lugar.',
+      'Each number counts ice bodies in the area. Tap to zoom in. Locations are approximate and several records can share a site.')+' ');
+    link(help,'Jordi Camins · OPCC', 'https://criosfera.opcc-ctp.org/ca/');
+    help.append(' · ');
+    link(help,'© OpenStreetMap · ODbL','https://www.openstreetmap.org/copyright');
+    help.append(' · ');
+    ctx.link(help,'PNOA · IGN France · ICGC','#fonts-mapes');
+    let general,markers,visible=[];
+    function drawPoints(){
+      if(!general)return;
+      markers.clearLayers();
+      const piles=[];
+      for(const [lat,lon,...keys] of areas){
+        const members=visible.filter(v=>keys.includes(v[0]));
+        if(!members.length)continue;
+        const center=L.latLng(lat,lon),pt=general.latLngToLayerPoint(center);
+        const near=piles.find(p=>p.pt.distanceTo(pt)<43);
+        if(near){near.rows.push(...members);near.points.push(center)}
+        else piles.push({pt,points:[center],rows:members});
+      }
+      for(const {points,rows} of piles){
+        const focus=rows.some(v=>v[0]===focusId);
+        const label=rows.map(v=>v[1]+' · '+when(v)).join(', ');
+        const bounds=L.latLngBounds(points);
+        const marker=L.marker(points[0],{title:label,alt:label,icon:L.divIcon({
+          className:'gm-pin'+(focus?' gm-current':''),html:String(rows.length),iconSize:[40,40]
+        })}).addTo(markers);
+        marker.getElement()?.setAttribute('aria-label',label);
+        marker.on('click',()=>{
+          if(points.length>1){
+            general.fitBounds(bounds,{padding:[40,40],maxZoom:17,animate:false});
+          }else{
+            general.setView(points[0],Math.max(14,general.getZoom()),{animate:false});
+            open(rows[0]);
+          }
+        });
+      }
+    }
+    function frameAll(){
+      if(!general||!visible.length)return;
+      const coords=areas.filter(a=>visible.some(r=>a.slice(2).includes(r[0]))).map(a=>a.slice(0,2));
+      general.invalidateSize({pan:false});
+      general.fitBounds(coords,{maxZoom:14,padding:[29,29],animate:false});
+      drawPoints();
+    }
+    function locate(id,zoom){
+      zoneButtons.replaceChildren();
+      if(!general)return;
+      const [lat,lon,...ids]=areas.find(a=>a.slice(2).includes(id));
+      for(const v of visible.filter(r=>ids.includes(r[0]))){
+        const b=button(zoneButtons,v[1]+' · '+when(v),()=>open(v,true));
+        b.setAttribute('aria-pressed',String(v[0]===id));
+      }
+      button(zoneButtons,t('Fitxa i fotos','Ficha y fotos','Record & photos'),()=>panel.scrollIntoView({block:'center'}));
+      if(zoom)general.setView([lat,lon],14,{animate:false});
+      drawPoints();
+    }
+    function plot(rows){
+      visible=rows;
+      overviewBox.hidden=!rows.length||!window.L||!window.fonsGel;
+      if(overviewBox.hidden)return;
+      if(!general){
+        general=window.fonsGel({box:overviewBox,root:extent,add:el,button:ctx.button,t}).map;
+        openedMaps.push(general);
+        markers=L.layerGroup().addTo(general);
+        general.on('zoomend',drawPoints);
+        button(overviewBox.querySelector('.ga-bases'),t('Totes les zones','Todas las zonas','All zones'),frameAll);
+      }
+      frameAll();
+    }
     const grid=el(section,'div','gm-grid');
     const choices=el(grid,'div','gm-block');
     const search=el(choices,'input','gm-search');
@@ -743,7 +840,7 @@
     const only=el(filters,'label','gm-only');
     const check=el(only,'input');
     check.type='checkbox';
-    el(only,'span','',t('Amb mapa','Con mapa','Mapped'));
+    el(only,'span','',t('Amb contorn GLIMS','Con contorno GLIMS','With GLIMS outline'));
     const counter=el(choices,'strong','gm-counter');
     counter.setAttribute('aria-live','polite');
     const list=el(choices,'div','gm-list');
@@ -789,6 +886,7 @@
     function open(row,scroll=false){
       const [id,name,m,region,slug,,area]=row;
       focusId=id;
+      locate(id,scroll);
       for(const b of list.children) b.setAttribute('aria-pressed',String(Number(b.value)===id));
       headline.replaceChildren();
       el(headline,'span','',name);
@@ -841,11 +939,12 @@
         b.value=row[0];
         el(b,'span','',row[1]);
         if(mapped.has(row[0])) {
-          const label=el(b,'small','',t('Mapa','Mapa','Map'));
+          const label=el(b,'small','',t('Contorn','Contorno','Outline'));
           icon(label,'M3 5L9 3 15 5 21 3V19L15 21 9 19 3 21Z M9 3V19 M15 5V21',16);
         }
         el(b,'b','',when(row));
       });
+      plot(rows);
       panel.hidden=!rows.length;
       if(rows.length){
         open(rows.find(r=>r[0]===focusId)||rows[0]);
@@ -925,6 +1024,7 @@
           check.checked=params.get('maps')==='1';
           if(byId.get(+params.get('ext'))?.[5]!=null)focusId=+params.get('ext');
           render();
+          if(params.has('ext')&&visible.some(v=>v[0]===focusId))locate(focusId,true);
         }
       }else{
         if(root.dataset.sector!==String(index))update(index);
