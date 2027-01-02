@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/andorra.yml'
       - 'scripts/neu_regio.py'
       - 'scripts/parcials_regio.py'
       - 'scripts/vist.py'
@@ -40,7 +41,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      # Una execució en cua pot precedir el commit de dades de l'anterior. Comença des de la
+      # punta de la branca un cop adquirit el torn i conserva el rebase per als altres robots.
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
