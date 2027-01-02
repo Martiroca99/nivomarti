@@ -88,10 +88,12 @@
       }
     }
     const openedMaps=[];
+    const baseCredit=fr=>window.credit?.(fr?'bdortho':'pnoa')||
+      (fr?'<a href="https://geoservices.ign.fr/bdortho">© IGN France · BD ORTHO</a>':'<a href="https://www.scne.es/">PNOA · CC BY 4.0 scne.es</a>');
     function background(map,fr,error) {
       const tiles=L.tileLayer(fr?aerialFR:aerialES,{
         maxZoom:18,updateWhenIdle:true,keepBuffer:1,
-        attribution:fr?'<a href="https://geoservices.ign.fr/bdortho">© IGN France · BD ORTHO</a>':'<a href="https://www.scne.es/">PNOA · CC BY 4.0 scne.es</a>'
+        attribution:baseCredit(fr)
       });
       error.hidden=true;
       tiles.on('tileerror',()=>{if(map.hasLayer(tiles))error.hidden=false;});
@@ -465,7 +467,7 @@
       mapBox.setAttribute('role','region');mapBox.setAttribute('aria-label',name+' · '+mapHead.firstChild.textContent);
       const [s,w,n,e]=contexts[i]||boxes[i];
       const bbox=L.latLngBounds([s,w],[n,e]);
-      const attribution=fr?'© IGN France · BD ORTHO':'© PNOA 2024 · SCNE';
+      const attribution=baseCredit(fr);
       const img=L.imageOverlay(assets+(contexts[i]?'circ-'+i:'vol-'+i+'-1')+'.webp',bbox,{attribution,pane:'tilePane',zIndex:4,interactive:false});
       let tiles=null,failed=false;
       const error=el(mapBox,'div','gm-error',t('Fons parcial','Fondo parcial','Partial background'));

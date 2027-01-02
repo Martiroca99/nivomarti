@@ -30,6 +30,7 @@
     const a=add(parent,'a','',title);
     a.href=url;
     a.rel='noopener'; a.target='_blank';
+    return a;
   }
   function download(rows){
     const source='Mourey et al. (2026). A glacier inventory for the last Little Ice Age maximum in mainland France. Figshare v3.';
@@ -82,15 +83,15 @@
       '93 contornos reconstruidos en 13 macizos de la vertiente francesa. El recuento del OPCC abarca ambas vertientes.',
       '93 reconstructed outlines across 13 massifs on the French side. The OPCC count covers both sides.'));
     const footer=add(container,'p','gp19-source');
-    link(footer,'Mourey et al. (2026)',study);
+    const mourey=link(footer,'Mourey et al. (2026)',study);
     footer.append(' · ');
     link(footer,'Figshare v3',data);
     footer.append(' · ');
     link(footer,'CC BY 4.0',license);
     footer.append(' · ');
-    link(footer,'GLIMS · NSIDC','https://doi.org/10.7265/N5V98602');
+    const glims=link(footer,'GLIMS · NSIDC','https://doi.org/10.7265/N5V98602');
     footer.append(' · ');
-    link(footer,'CryoPyr · Izagirre et al. (2024)','https://doi.org/10.5281/zenodo.24463239');
+    const cryoRef=link(footer,'CryoPyr · Izagirre et al. (2024)','https://doi.org/10.5281/zenodo.24463239');
     footer.append(' · ');
     link(footer,'CC BY 4.0',license);
     const details=add(container,'details','gx-method');
@@ -216,7 +217,8 @@
       const note=add(box,'div','gp19-error',t('Ortofoto incompleta','Ortofoto incompleta','Incomplete aerial image'));
       note.hidden=true;
       const tiles=L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&FORMAT=image/jpeg&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM',{
-        maxZoom:18,updateWhenIdle:true,keepBuffer:1,attribution:'<a href="https://geoservices.ign.fr/bdortho">© IGN France · BD ORTHO</a>'
+        maxZoom:18,updateWhenIdle:true,keepBuffer:1,
+        attribution:window.credit?.('bdortho')||'<a href="https://geoservices.ign.fr/bdortho">© IGN France · BD ORTHO</a>'
       }).addTo(map);
       tiles.on('tileerror',()=>{note.hidden=false;});
       tiles.on('load',()=>{note.hidden=!tiles.getContainer()?.querySelector('img:not(.leaflet-tile-loaded)');});
@@ -227,7 +229,8 @@
       const multi=coords=>coords.map(p=>p.map(ring));
       const pane='glacialRef';
       map.createPane(pane).style.zIndex='405';
-      const hist={attribution:'<a href="'+data+'">Mourey et al. (2026)</a>'};
+      // Les fonts específiques d’aquest inventari reutilitzen les cites del peu.
+      const hist={attribution:window.credit?.('mourey')||mourey.outerHTML};
       for(const id of ids){
         const p=L.polygon(multi(records[id][4]),hist).bindTooltip(records[id][0]);
         p.on('click',()=>pick(id));
@@ -238,12 +241,12 @@
       for(const i of glimsIds){
         const g=glaciers[i];
         if(g)L.polygon(g[2].map(ring),{color:'#ffcd54',fillOpacity:.11,weight:2,interactive:false,pane,
-          attribution:'<a href="https://doi.org/10.7265/N5V98602">GLIMS</a>'}).addTo(baseLayer);
+          attribution:window.credit?.('glims')||glims.outerHTML}).addTo(baseLayer);
       }
       for(const i of Object.keys(siteToFid)){
         const c=cryo[i];
         if(c)L.polygon(multi(c[4]),{color:'#ff71c4',fillOpacity:.34,weight:2.4,interactive:false,pane,
-          attribution:'<a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr</a>'}).addTo(recentLayer);
+          attribution:window.credit?.('cryopyr')||cryoRef.outerHTML}).addTo(recentLayer);
       }
       for(const [bit,title,layer] of [[1,'≈1850',selectedLayer],[2,'2000',baseLayer],[4,'2023',recentLayer]]){
         const b=button(layers,title,()=>{
