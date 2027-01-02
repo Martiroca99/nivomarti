@@ -86,6 +86,22 @@ def main():
             if np_.temporada_de(f['d']) == t and f['d'] < data and os.path.exists(os.path.join(ARREL, f['f'])):
                 posa(dia, cls, classes(os.path.join(ARREL, f['f']), mida), np_.dia_temporada(f['d'], t))
                 imatges.append(f['d'])
+    # Hi ha regions sense imatges.json (només s'hi arxiven passades molt clares).
+    # Recupera els dies admesos amb graella diària exacta. Mai els mosaics setmanals,
+    # que no permeten atribuir al píxel la data del fotograma.
+    if os.environ.get('NEU_ARREL_REGIO'):
+        serie = np_.llegeix(os.path.join(DADES, 'serie.json')) or {}
+        for pas in serie.get('dies', []):
+            antic = pas['data']
+            if antic >= data or antic in imatges or np_.temporada_de(antic) != t:
+                continue
+            ruta = os.path.join(DADES, 'timelapse', 'dies', antic + '.png')
+            if os.path.isfile(ruta):
+                with Image.open(ruta) as capa:
+                    if capa.size != mida:
+                        continue
+                posa(dia, cls, classes(ruta, mida), np_.dia_temporada(antic, t))
+                imatges.append(antic)
     ara = classes(os.path.join(ARREL, act['mapa']['capes']['neu']), mida)
     posa(dia, cls, ara, d)
     dia[~ambit | (cls == MAI)] = 0

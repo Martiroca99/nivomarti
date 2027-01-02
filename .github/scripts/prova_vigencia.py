@@ -84,11 +84,17 @@ class Vigencia(unittest.TestCase):
             (d / 'timelapse/index.json').write_text(json.dumps(dict(limits=limites, mida_hd=[8, 8])))
             pol = dict(type='Polygon', coordinates=[[[1, 42], [1, 43], [2, 43], [2, 42], [1, 42]]])
             (d / 'zones.geojson').write_text(json.dumps(dict(features=[dict(properties=dict(nom='A'), geometry=pol)])))
-            Image.new('RGBA', (8, 8)).save(d / 'neu.png')
+            Image.new('RGBA', (8, 8), (250, 204, 21, 141)).save(d / 'neu.png')
+            (d / 'timelapse/dies').mkdir()
+            (d / 'serie.json').write_text(json.dumps({'dies': [{'data': '2026-12-24'}, {'data': '2027-01-01'}]}))
+            Image.new('RGBA', (8, 8), (29, 78, 216, 255)).save(d / 'timelapse/dies/2026-12-24.png')
+            Image.new('RGBA', (8, 8)).save(d / 'timelapse/dies/2026-12-27.png')  # no admès
             subprocess.run([sys.executable, str(ARREL / 'scripts/vist.py')], env=dict(os.environ, NEU_ARREL_REGIO=str(r)), check=True)
             info = json.loads((d / 'neu_punt/vist.json').read_text())
             self.assertEqual((info['data'], info['limits']), (m['data'], limites))
-            self.assertTrue((d / 'neu_punt/vist.png').exists())
+            self.assertEqual(info['imatges'], ['2026-12-24', '2027-01-01'])
+            with Image.open(d / 'neu_punt/vist.png') as im:
+                self.assertEqual(im.getpixel((4, 4)), (84, 0, 1))  # 24-XII, neu
 
 
 if __name__ == '__main__':
