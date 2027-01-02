@@ -1,0 +1,31 @@
+reel
+https://raw.githubusercontent.com/Martiroca99/nivomarti/instagram-diari/dies/2027-01-02/reel2_mateix_dia.mp4
+3000
+La mateixa època, cada hivern.
+
+Cada mapa del vídeo és la setmana amb imatge clara de Sentinel-2 més propera a la de l'última imatge, des que hi ha imatges (2017). Els hiverns que no surten a la llista no tenen cap imatge clara aquella setmana:
+
+· 2018-19: 943 km²
+· 2019-20: 1.357 km²
+· 2020-21: 2.302 km²
+· 2021-22: 1.476 km²
+· 2022-23: 919 km²
+· 2023-24: 697 km²
+· 2024-25: 1.313 km²
+· Aquest hivern (30 de desembre): 1.138 km²
+
+A les zones de l'est n'hi ha una de més nova, de l'1 de gener.
+
+Cada mapa ajunta les imatges clares de 14 dies: si va nevar just al final, la neu nova encara no hi surt.
+
+Per a la data del 30 de desembre, aquesta és la 6a temporada amb més neu de les 8 que es poden comparar. Aquesta comparació no surt dels mapes del vídeo: fa servir la neu de cada temporada aquell mateix dia, com al web.
+
+Aquell dia, la més nevada de les anteriors tenia 2,9 vegades la superfície nevada de la que menys. Aquesta variabilitat d'un any a l'altre és normal al Pirineu: tot depèn de quan arriben les nevades grans i de quant dura el fred després.
+
+Una precisió: un sol hivern no fa tendència. Per parlar de clima calen sèries de trenta anys o més; aquesta comparació explica com va la temporada, no si el clima canvia.
+
+Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.
+
+Al web pots comparar qualsevol setmana de cada hivern: enllaç a la bio.
+.
+#pirineo #nieve #hivern #clima #catalunya

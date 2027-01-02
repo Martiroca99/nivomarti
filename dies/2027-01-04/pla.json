@@ -1,0 +1,110 @@
+{
+ "dia": "2027-01-04",
+ "imatge": "2026-12-30",
+ "tria": {
+  "ruta": "certascan-graus",
+  "zona": "Ribagorçana - Vall Fosca",
+  "cim": "molieres",
+  "postal": false,
+  "any": "2019",
+  "arxiu": "mauberme",
+  "curiositat": "fusio-2500",
+  "joc": "nadal-Prepirineu"
+ },
+ "peces": [
+  {
+   "hora": "09:00",
+   "tipus": "post",
+   "fitxer": "post1_gruix_de_neu.jpg",
+   "text": "Centímetres de neu, estació per estació.\n\nLes estacions automàtiques del Meteocat a més de 1.400 m marcaven això el 2 de gener a les 15 h:\n· Sasseuva (2.226 m, Val d'Aran): 66 cm\n· Bonabé (1.691 m, Pallars Sobirà): 52 cm\n· Bonaigua (2.262 m, Pallars Sobirà): 45 cm\n· Certascan (2.398 m, Pallars Sobirà): 40 cm\n· Lac Redon (2.245 m, Val d'Aran): 25 cm\n\nCompte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: 1.138 km² a la imatge del 30 de desembre, la 6a de 8 temporades, de més a menys neu, per aquestes dates i el 78 % de l'habitual. A les zones de l'est n'hi ha una de més nova, de l'1 de gener.\n\nTotes les estacions, sobre el mapa: enllaç a la bio.\n.\n#pirineus #neu #esqui #raquetes #meteocat"
+  },
+  {
+   "hora": "10:00",
+   "tipus": "story",
+   "fitxer": "story2_zona_del_dia.jpg"
+  },
+  {
+   "hora": "12:00",
+   "tipus": "story",
+   "fitxer": "story3_rutes.jpg"
+  },
+  {
+   "hora": "13:00",
+   "tipus": "reel",
+   "fitxer": "reel1_cim.mp4",
+   "fitxers": [
+    "reel1_cim.mp4"
+   ],
+   "text": "Quin cim és? Tens 9 segons i dues pistes. ⏱️\n\nQuantes pistes t'han calgut? Digues-ho als comentaris: 0, 1 o 2.\n\nLa resposta: Gra de Fajol, de 2.714 m, al Ter-Freser. La foto és del satèl·lit Sentinel-2, de l'1 de gener de 2027, amb el nord a dalt. La neu que es veu blava és a l'ombra.\n\nQuin cim vols que busquem a la pròxima?\n\n📷 Copernicus Sentinel-2\n\n#LaNeuEnXifres #Pirineu #Muntanya #Cims #Endevina",
+   "portada_ms": 5500
+  },
+  {
+   "hora": "14:00",
+   "tipus": "story",
+   "fitxer": "story4_ruta_del_dia.jpg"
+  },
+  {
+   "hora": "15:00",
+   "tipus": "story",
+   "fitxer": "story5_arxiu.jpg"
+  },
+  {
+   "hora": "16:00",
+   "tipus": "carrusel",
+   "fitxer": "carrusel_1.jpg",
+   "fitxers": [
+    "carrusel_1.jpg",
+    "carrusel_2.jpg",
+    "carrusel_3.jpg",
+    "carrusel_4.jpg",
+    "carrusel_5.jpg",
+    "carrusel_6.jpg"
+   ],
+   "text": "4 cims, 4 fotos des de l'espai. Quants n'encertes sense mirar la solució? 👀\n\nApunta les respostes i llisca fins al final. Si en fas quatre de quatre, digues-ho als comentaris.\n\nLes fotos són dels dies 15 de desembre de 2026 i 1 de gener de 2027, amb el nord a dalt. La neu que es veu blava és a l'ombra.\n\nEnvia-ho a qui diu que se'ls sap tots.\n\n📷 Copernicus Sentinel-2\n\n#LaNeuEnXifres #Pirineu #Muntanya #Cims #Endevina",
+   "portada_ms": 0
+  },
+  {
+   "hora": "17:00",
+   "tipus": "story",
+   "fitxer": "story6_cims.jpg"
+  },
+  {
+   "hora": "18:00",
+   "tipus": "reel",
+   "fitxer": "reel2_mateix_dia.mp4",
+   "fitxers": [
+    "reel2_mateix_dia.mp4"
+   ],
+   "text": "A finals de desembre, cada hivern ha estat diferent.\n\nCada mapa del vídeo és la setmana amb imatge clara de Sentinel-2 més propera a la de l'última imatge, des que hi ha imatges (2017). Els hiverns que no surten a la llista no tenen cap imatge clara aquella setmana:\n\n· 2018-19: 943 km²\n· 2019-20: 1.357 km²\n· 2020-21: 2.302 km²\n· 2021-22: 1.476 km²\n· 2022-23: 919 km²\n· 2023-24: 697 km²\n· 2024-25: 1.313 km²\n· Aquest hivern (30 de desembre): 1.138 km²\n\nA les zones de l'est n'hi ha una de més nova, de l'1 de gener.\n\nCada mapa ajunta les imatges clares de 14 dies: si va nevar just al final, la neu nova encara no hi surt.\n\nPer a la data del 30 de desembre, aquesta és la 6a temporada amb més neu de les 8 que es poden comparar. Aquesta comparació no surt dels mapes del vídeo: fa servir la neu de cada temporada aquell mateix dia, com al web.\n\nAquell dia, la més nevada de les anteriors tenia 2,9 vegades la superfície nevada de la que menys. Aquesta variabilitat d'un any a l'altre és normal al Pirineu: tot depèn de quan arriben les nevades grans i de quant dura el fred després.\n\nUna precisió: un sol hivern no fa tendència. Per parlar de clima calen sèries de trenta anys o més; aquesta comparació explica com va la temporada, no si el clima canvia.\n\nCom ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.\n\nAl web pots comparar qualsevol setmana de cada hivern: enllaç a la bio.\n.\n#pirineus #neu #canviclimatic #abansiara #catalunya",
+   "portada_ms": 3000
+  },
+  {
+   "hora": "19:00",
+   "tipus": "story",
+   "fitxer": "story7_joc.jpg"
+  },
+  {
+   "hora": "20:00",
+   "tipus": "story",
+   "fitxer": "story8_resposta.jpg"
+  },
+  {
+   "hora": "21:00",
+   "tipus": "reel",
+   "fitxer": "reel3_cortina.mp4",
+   "fitxers": [
+    "reel3_cortina.mp4"
+   ],
+   "text": "El mateix lloc, gairebé les mateixes dates. I no sembla la mateixa serralada.\n\nAixò és la Cerdanya i el Cadí, vist des del satèl·lit.\n\n29 de gener de 1994: 71 % del terreny amb neu.\n1 de febrer de 1995: 34 %.\n\nNo és cap tendència: són dos dies concrets de dos hiverns diferents, i ensenyen com pot canviar el Pirineu d'un any a l'altre. El percentatge és del vessant nord del Cadí-Moixeró.\n\nQuin dels dos hiverns recordes?\n\n📷 Landsat (USGS/NASA)\n\n#LaNeuEnXifres #Pirineu #Muntanya #Neu #Landsat",
+   "portada_ms": 8000
+  }
+ ],
+ "descartades": [
+  {
+   "fitxer": "story1_bon_dia.jpg",
+   "errors": [
+    "text fora de la imatge o del marge: «1.138 km²»"
+   ]
+  }
+ ]
+}

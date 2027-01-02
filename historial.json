@@ -1,0 +1,92 @@
+{
+ "2026-12-27": {
+  "clau": "nevada",
+  "imatge": "2026-12-15",
+  "codis": [
+   "Z6",
+   "Z6",
+   "Z3"
+  ],
+  "zona": null,
+  "nom": "nevada",
+  "text": "El gruix de neu ha pujat 25 cm a Sasseuva (2.226 m) en set dies.\n\nA Malniu (2.229 m), gairebé a la mateixa altitud, ha pujat 12 cm.\n\nÉs el canvi del gruix que mesura el sensor, no tota la neu que ha caigut: la neu nova s'assenta i el vent la mou.\n\nCom l'has trobada, si hi has anat aquests dies?\n\nGruix: estacions automàtiques del Meteocat, dades provisionals (26 de desembre de 2026, 23.00 h).\n.\n#pirineus #snow #esquidemuntanya #gruixdeneu #catalunya",
+  "portada_ms": 3447,
+  "fet": "2026-12-27"
+ },
+ "2026-12-28": {
+  "clau": "contrast",
+  "imatge": "2026-12-15",
+  "codis": [
+   "Z1",
+   "ZE"
+  ],
+  "zona": null,
+  "nom": "contrast",
+  "text": "Dues estacions gairebé a la mateixa altitud: a la Bonaigua (2.262 m) hi ha 41 cm de neu; al Port del Comte (2.288 m), 15.\n\nL'altitud compta, però també d'on venen les nevades, l'orientació i el vent.\n\nQuina de les dues coneixes millor?\n\nGruix: estacions automàtiques del Meteocat, dades provisionals (28 de desembre de 2026, 15.30 h). Fotos: satèl·lit NOAA-20, NASA.\n.\n#pirineo #nieve #skimo #freeride #catalunya",
+  "portada_ms": 1950,
+  "fet": "2026-12-28",
+  "est": "2026-12-24"
+ },
+ "2026-12-29": {
+  "clau": "rang",
+  "imatge": "2026-12-15",
+  "codis": [
+   "Z6"
+  ],
+  "zona": null,
+  "nom": "rang",
+  "text": "On hi ha més gruix de neu? A Sasseuva (2.226 m), amb 50 cm.\n\nA l'altre extrem de la llista, a Salòria (2.451 m) n'hi ha 1.\n\nSón onze estacions per sobre de 1.700 m. El gruix és el del punt on hi ha el sensor: uns metres més enllà pot ser molt diferent.\n\nGruix: estacions automàtiques del Meteocat, dades provisionals (29 de desembre de 2026, 6.30 h).\n.\n#neu #mountains #esqui #raquetes #catalunya",
+  "portada_ms": 1950,
+  "fet": "2026-12-29",
+  "est": "2026-12-24"
+ },
+ "2026-12-30": {
+  "clau": "baixada",
+  "imatge": "2026-12-15",
+  "codis": [
+   "Z3",
+   "Z9"
+  ],
+  "zona": null,
+  "nom": "baixada",
+  "text": "En una setmana, el gruix ha baixat 22 cm a Malniu (2.229 m): de 31 a 9.\n\nOn menys ha canviat és al Prat d'Aguiló (2.145 m): de 21 a 22 cm.\n\nQue el gruix baixi no vol dir que tota aquesta neu s'hagi fos: també s'assenta i el vent la mou.\n\nGruix: estacions automàtiques del Meteocat, dades provisionals (30 de desembre de 2026, 5.30 h). Fotos: satèl·lit NOAA-20, NASA.\n.\n#pirineus #neu #esquidemuntanya #gruixdeneu #catalunya",
+  "portada_ms": 4237,
+  "fet": "2026-12-30",
+  "est": "2026-12-24"
+ },
+ "2026-12-31": {
+  "clau": "orientacio",
+  "imatge": "2026-12-30",
+  "codis": [],
+  "zona": "Ribagorçana - Vall Fosca",
+  "nom": "orientacio",
+  "text": "A la Ribagorçana i la Vall Fosca, la neu contínua comença a 2.050 m a l'obaga i a 2.300 m a la solana: 250 metres de diferència.\n\nL'obaga és el vessant que mira al nord. A l'hivern el sol hi toca poc i la neu hi aguanta més avall.\n\nDiem que és contínua a partir de l'altitud on cobreix més de la meitat del terreny.\n\nSuperfície amb neu: Copernicus Sentinel-2, imatge del 30 de desembre de 2026.\n.\n#pirineu #muntanya #Sentinel2 #observaciodelaterra #altaribagorca",
+  "portada_ms": 1950,
+  "fet": "2026-12-31",
+  "est": null
+ },
+ "2027-01-01": {
+  "clau": "repartiment",
+  "imatge": "2026-12-30",
+  "codis": [],
+  "zona": "Aran - Franja Nord de la Pallaresa",
+  "nom": "repartiment",
+  "text": "El 58 % de la superfície nevada del Pirineu català és a l'Aran i el nord del Pallars: 664 dels 1.138 km².\n\nI dins de cada zona? La que té més terreny nevat: Aran i nord del Pallars (76,8 %). La que menys: Ter-Freser (0,3 %).\n\nLes set zones són les nivoclimàtiques de l'ICGC.\n\nSuperfície amb neu: Copernicus Sentinel-2, imatge del 30 de desembre de 2026.\n.\n#pirineus #snow #mantellnival #Copernicus #valdaran",
+  "portada_ms": 1950,
+  "fet": "2027-01-01",
+  "est": null
+ },
+ "2027-01-03": {
+  "clau": "rang",
+  "imatge": "2026-12-30",
+  "codis": [
+   "Z6"
+  ],
+  "zona": null,
+  "nom": "rang",
+  "text": "On hi ha més gruix de neu? A Sasseuva (2.226 m), amb 66 cm.\n\nA l'altre extrem de la llista, a Salòria (2.451 m) n'hi ha 4.\n\nSón deu estacions per sobre de 1.700 m. El gruix és el del punt on hi ha el sensor: uns metres més enllà pot ser molt diferent.\n\nGruix: estacions automàtiques del Meteocat, dades provisionals (2 de gener de 2027, 13.30 h).\n.\n#neu #mountains #skimo #freeride #catalunya",
+  "portada_ms": 1950,
+  "fet": "2027-01-02",
+  "est": "2027-01-01"
+ }
+}

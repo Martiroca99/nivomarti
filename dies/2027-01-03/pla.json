@@ -1,0 +1,107 @@
+{
+ "dia": "2027-01-03",
+ "imatge": "2026-12-30",
+ "tria": {
+  "ruta": "carabassa-campllong",
+  "zona": "Aran - Franja Nord de la Pallaresa",
+  "cim": "mauberme",
+  "postal": false,
+  "any": "2018",
+  "arxiu": "bassiero",
+  "curiositat": "fusio-2000",
+  "joc": "nadal-Cadí-Moixeró"
+ },
+ "peces": [
+  {
+   "hora": "09:00",
+   "tipus": "post",
+   "fitxer": "post4_sabies_que.jpg",
+   "text": "Fins quan dura la neu? A 2.000 m, al Pirineu de Catalunya la neu sol aguantar fins a principis d'abril.\n\nÉs la data típica en què aquella franja d'altitud baixa del 50 % de terreny nevat, mitjana dels hiverns 2017-2025 amb imatges Sentinel-2. Entre els 1.500 i els 2.500 m hi ha una diferència de 83 dies: uns 8 dies més de neu per cada 100 m de desnivell.\n\nSón mitjanes de tot l'àmbit: en una obaga la neu dura setmanes més que en una solana a la mateixa altitud. Al web tens les dates per zona, orientació i altitud.\n.\n#neu #mountains #clima #dades #desgel"
+  },
+  {
+   "hora": "10:00",
+   "tipus": "story",
+   "fitxer": "story2_zona_del_dia.jpg"
+  },
+  {
+   "hora": "12:00",
+   "tipus": "story",
+   "fitxer": "story3_estacions.jpg"
+  },
+  {
+   "hora": "13:00",
+   "tipus": "reel",
+   "fitxer": "reel1_cim.mp4",
+   "fitxers": [
+    "reel1_cim.mp4"
+   ],
+   "text": "Un cim, dues pistes i 9 segons. L'encertes? ⛰️\n\nEnvia-ho a qui diu que se'ls sap tots.\n\nLa resposta: Comaloforno, de 3.029 m, a la zona Ribagorçana-Vall Fosca. La foto és del satèl·lit Sentinel-2, del 15 de desembre de 2026, amb el nord a dalt. La neu que es veu blava és a l'ombra.\n\nQuin cim vols que busquem a la pròxima?\n\n📷 Copernicus Sentinel-2\n\n#LaNeuEnXifres #Pirineu #Muntanya #Cims #Endevina",
+   "portada_ms": 5500
+  },
+  {
+   "hora": "14:00",
+   "tipus": "story",
+   "fitxer": "story4_ruta_del_dia.jpg"
+  },
+  {
+   "hora": "15:00",
+   "tipus": "story",
+   "fitxer": "story5_arxiu.jpg"
+  },
+  {
+   "hora": "16:00",
+   "tipus": "carrusel",
+   "fitxer": "carrusel_1.jpg",
+   "fitxers": [
+    "carrusel_1.jpg",
+    "carrusel_2.jpg",
+    "carrusel_3.jpg",
+    "carrusel_4.jpg",
+    "carrusel_5.jpg",
+    "carrusel_6.jpg"
+   ],
+   "text": "El mateix lloc, cinc hiverns. Cada cop que llisques, més neu. ❄️\n\nAixò és la Cerdanya i el Cadí:\n· 19 de febrer de 1990: 17 %\n· 17 de març de 2017: 28 %\n· 9 de març de 2014: 38 %\n· 6 de febrer de 1991: 56 %\n· 14 de març de 2010: 67 %\n\nLes fotos van de menys a més neu, no per ordre d'anys. A l'última imatge tens les 28 fotos que hem mesurat, com a molt una per hivern.\n\nCada foto és un sol dia, no la mitjana de l'hivern, i no marca cap tendència. El percentatge és del vessant nord del Cadí-Moixeró.\n\nQuin any vols veure de prop?\n\n📷 Landsat (USGS/NASA)\n\n#LaNeuEnXifres #Pirineu #Muntanya #Neu #Landsat",
+   "portada_ms": 0
+  },
+  {
+   "hora": "17:00",
+   "tipus": "story",
+   "fitxer": "story6_cims.jpg"
+  },
+  {
+   "hora": "18:00",
+   "tipus": "reel",
+   "fitxer": "reel_18_rang.mp4",
+   "text": "On hi ha més gruix de neu? A Sasseuva (2.226 m), amb 66 cm.\n\nA l'altre extrem de la llista, a Salòria (2.451 m) n'hi ha 4.\n\nSón deu estacions per sobre de 1.700 m. El gruix és el del punt on hi ha el sensor: uns metres més enllà pot ser molt diferent.\n\nGruix: estacions automàtiques del Meteocat, dades provisionals (2 de gener de 2027, 13.30 h).\n.\n#neu #mountains #skimo #freeride #catalunya",
+   "portada_ms": 1950
+  },
+  {
+   "hora": "19:00",
+   "tipus": "story",
+   "fitxer": "story7_joc.jpg"
+  },
+  {
+   "hora": "20:00",
+   "tipus": "story",
+   "fitxer": "story8_resposta.jpg"
+  },
+  {
+   "hora": "21:00",
+   "tipus": "reel",
+   "fitxer": "reel3_cortina.mp4",
+   "fitxers": [
+    "reel3_cortina.mp4"
+   ],
+   "text": "Dues fotos des de l'espai i 26 anys entremig.\n\nAixò és l'Aran i l'Alta Ribagorça, vist des del satèl·lit.\n\n29 de gener de 1994: 81 % del terreny amb neu.\n6 de febrer de 2020: 54 %.\n\nNo és cap tendència: són dos dies concrets de dos hiverns diferents, i ensenyen com pot canviar el Pirineu d'un any a l'altre. El percentatge és de la zona Ribagorçana-Vall Fosca.\n\nEnvia-ho a algú que ja pujava a la neu el 1994.\n\n📷 Landsat (USGS/NASA)\n\n#LaNeuEnXifres #Pirineu #Muntanya #Neu #Landsat",
+   "portada_ms": 8000
+  }
+ ],
+ "descartades": [
+  {
+   "fitxer": "story1_bon_dia.jpg",
+   "errors": [
+    "text fora de la imatge o del marge: «1.138 km²»"
+   ]
+  }
+ ]
+}
