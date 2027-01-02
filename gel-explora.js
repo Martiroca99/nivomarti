@@ -90,13 +90,15 @@ window.gelExplora = function(ctx){
     'CryoPyr no publica un perímetro de 2023 para este sector. El último contorno es de 2011. Esto no indica que el hielo haya desaparecido.',
     'CryoPyr has no 2023 outline for this sector. The latest one is from 2011. This does not mean the ice has disappeared.');
   // Un fragment per eina. Els cinc grups no canvien les adreces que ja s'han compartit.
+  const defaultTool='canvi';
   const groupsUI=[
     ['explora',t('Explora','Explora','Explore'),'M3 5 9 3 15 5 21 3V19L15 21 9 19 3 21Z M9 3V19M15 5V21',[
+      ['canvi',t('Canvis','Cambios','Changes')],
       ['mapa',t('Mapa','Mapa','Map'),'gelVisita'],['ortos',t('Ortofotos','Ortofotos','Aerials')],
       ['relleu','3D','gelRelleu'],['parella',t('Dues glaceres','Dos glaciares','Two glaciers'),'gelParella']]],
-    ['evolucio',t('Evolució','Evolución','Change'),'M3 4V20H21 M6 7L11 12L15 9L21 16 M16 16H21V11',[
+    ['evolucio',t('Evolució','Evolución','Evolution'),'M3 4V20H21 M6 7L11 12L15 9L21 16 M16 16H21V11',[
       ['viatge',t('Viatge en el temps','Viaje en el tiempo','Time travel'),'gelViatge'],
-      ['canvi',t('Superfície','Superficie','Area')],['imatges',t('Animació','Animación','Animation'),'gelImatges'],
+      ['imatges',t('Animació','Animación','Animation'),'gelImatges'],
       ['seccio',t('Perfil i gruix','Perfil y espesor','Profile & thickness'),'gelSeccio']]],
     ['historia',t('Història','Historia','History'),'M3 5V10H8 M3 10 A9 9 0 1 1 4 17 M12 7V12L16 14',[
       ['memoria',t('Història','Historia','History'),'gelMemoria']]],
@@ -155,6 +157,7 @@ window.gelExplora = function(ctx){
     for(const [key,label,module] of entries){
       if(key==='ortos'){button(menu,label,()=>ctx.jump(index),'gx-tool').setAttribute('aria-controls','compare');continue}
       const b=entries.length===1?main:button(menu,label,()=>open(key,true),'gx-tool');
+      if(key==='canvi')icon(b,'M3 9 12 4 21 9 12 14Z M3 13 12 18 21 13 M3 17 12 22 21 17');
       const root=el(shell,'div','gx-panel');
       root.id='gel-eina-'+key;root.hidden=true;
       b.setAttribute('aria-controls',root.id);
@@ -206,7 +209,7 @@ window.gelExplora = function(ctx){
   let restoring=false,ownedHash=location.hash;
   function locationFor(){
     const state=new URLSearchParams(active?.update?.state?.()||{});
-    return '#explora-gel/'+(active?.key||'canvi')+'/'+index+(state.size?'?'+state:'');
+    return '#explora-gel/'+(active?.key||defaultTool)+'/'+index+(state.size?'?'+state:'');
   }
   function updateLink(){
     if(!active?.initialized||restoring)return;
@@ -292,10 +295,12 @@ window.gelExplora = function(ctx){
       button(sec.root,t('Torna-ho a provar','Volver a intentar','Try again'),()=>open(key,true,params));
     }
   }
+  let mapShortcut;
   window.gelCanviSector=i=>{
     index=+i;
     favorite();save('sector',index);
     sitePicker.value=index;
+    if(mapShortcut)mapShortcut.hash='explora-gel/mapa/'+index;
     if(active?.initialized&&active.index!==index){
       active.index=index;
       active.update(index);
@@ -317,7 +322,7 @@ window.gelExplora = function(ctx){
     const row=key==='fitxa'?ctx.items.find(r=>r[0]===+params.get('id')):null;
     const caseIndex=key==='memoria'?({ossoue:2,maladeta:3})[params.get('h')]:null;
     const selected=Number.isInteger(caseIndex)?caseIndex:row?.[9]??(value && /^\d+$/.test(value) && sites[+value]?+value:index);
-    go(sections.has(key)?key:'mapa',selected,params);
+    go(sections.has(key)?key:defaultTool,selected,params);
     return true;
   }
   window.gelFitxaBoto=(container,r)=>{
@@ -336,7 +341,8 @@ window.gelExplora = function(ctx){
   if(shortcuts){
     const inventory=shortcuts.querySelector('.g-action');
     const source=shortcuts.querySelector('a[href^="https"]');
-    const jump=link(shortcuts,t('Mapa i 3D','Mapa y 3D','Map & 3D'),'#explora-gel');
+    const jump=link(shortcuts,t('Mapa i 3D','Mapa y 3D','Map & 3D'),'#explora-gel/mapa/'+index);
+    mapShortcut=jump;
     jump.className='gx-jump';
     icon(jump,'M3 5 9 3 15 5 21 3V19L15 21 9 19 3 21Z M9 3V19M15 5V21');
     if(inventory){
@@ -367,10 +373,10 @@ window.gelExplora = function(ctx){
       const io=new IntersectionObserver(entries=>{
         if(!entries.some(e=>e.isIntersecting))return;
         io.disconnect();
-        if(!active)open('mapa');
+        if(!active)open(defaultTool);
       },{rootMargin:'500px'});
       io.observe(shell);
-    }else open('mapa');
+    }else open(defaultTool);
   }
 
   function change({root,index:start}){
@@ -404,6 +410,8 @@ window.gelExplora = function(ctx){
     canvas.before(guide);
     const side=el(wrap,'div','gx-meta');
     const totals=el(side,'div','gx-area');
+    totals.setAttribute('aria-live','polite');
+    totals.setAttribute('aria-atomic','true');
     const legend=el(box,'div','gx-legend');
     canvas.after(legend);
     const actionsMore=el(side,'div','gx-extras');

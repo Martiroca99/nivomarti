@@ -49,7 +49,7 @@
 
 /* Targetes de lectura. Mateixa superfície i escala tipogràfica que els gràfics del web. */
 #gel #intro {justify-content:flex-start;padding:0;min-width:0}
-#gel #intro>div:first-child,#gel .gx-area,#gel .gx-glacier,
+#gel #intro>div:first-child,#gel .gx-glacier,
 #gel #explora-gel :is(.gv-card,.gf-hero,.gm-cover) {
   background:var(--panell);color:var(--text);border-radius:var(--radi);box-shadow:none;
   padding:clamp(16px,2vw,24px);
@@ -209,23 +209,35 @@
 #gel .gx-legend i {flex:none;height:11px;width:11px;border:1px solid #ffffff55;border-radius:3px}
 #gel .gx-meta {min-width:0;display:grid;align-self:start;gap:12px}
 #gel #gx-how {border-top:1px solid var(--gx-line);margin:3px 0 0;padding-top:14px}
+/* Canvis. Els dos inventaris comparteixen l'escala de les barres. */
+#gel .gx-area {
+  position:relative;isolation:isolate;border-radius:var(--radi);padding:clamp(17px,2vw,24px);
+  background:var(--gx-water);color:#fff;
+}
+#gel .gx-area::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:var(--gx-contours) top right / auto 100% no-repeat;
+  mask-image:linear-gradient(35deg,transparent 32%,#000 100%);
+}
 #gel .gx-area strong,#gel .gx-glacier strong {display:block;color:var(--xifra);font:750 clamp(2.35rem,4vw,3.55rem)/1.04 var(--lletra-t);letter-spacing:-.04em;margin:10px 0}
+#gel .gx-area strong {color:var(--gx-ice);white-space:nowrap}
 #gel .gx-ha {font-size:1.12rem;font-weight:620}
-#gel .gx-lite {font-size:.92rem;font-weight:500;line-height:1.25;color:var(--suau)}
-.gx-summary {margin-top:22px;border-top:1px solid var(--sep);display:grid;gap:18px;padding-top:20px}
-.gx-summary>div {display:grid;grid-template-columns:auto auto;align-items:center;gap:9px;font-size:.89rem;line-height:1.32;color:var(--text)}
-.gx-summary>div::after {content:'';grid-column:1/-1;height:6px;border-radius:8px;background:linear-gradient(to right,var(--suau) var(--extent),var(--sep) var(--extent))}
-.gx-summary>div:last-child::after {background:linear-gradient(to right,var(--neu-panell) var(--extent),var(--sep) var(--extent))}
-.gx-summary b {text-align:right;color:var(--xifra);white-space:nowrap}
+#gel .gx-lite {font-size:.94rem;font-weight:600;line-height:1.3;color:#eff7ff}
+.gx-summary {margin-top:22px;border-top:1px solid #ffffff42;display:grid;gap:18px;padding-top:20px}
+.gx-summary>div {display:grid;grid-template-columns:auto auto;align-items:center;gap:9px;font-size:.89rem;line-height:1.32;color:#e4f5ff}
+.gx-summary>div::after {content:'';grid-column:1/-1;height:6px;border-radius:8px;background:linear-gradient(to right,#a9c7e4 var(--extent),#ffffff24 var(--extent))}
+.gx-summary>div:last-child::after {background:linear-gradient(to right,#69dcff var(--extent),#ffffff24 var(--extent))}
+.gx-summary b {text-align:right;color:white;white-space:nowrap}
 #gel .gx-extras {display:grid;gap:8px}
 #gel .gx-extras button {font-size:.9rem;padding:10px 8px;min-height:46px}
 @media(max-width:980px){
   #gel .gx-layout {grid-template-columns:minmax(0,1fr);gap:12px}
-  #gel .gx-meta {gap:10px}
+  /* Primer la xifra, després el mapa i les accions. */
+  #gel .gx-meta {display:contents}
   #gel .gx-extras {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #gel .gx-area {display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:0 20px}
+  #gel .gx-area {grid-row:1;display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:0 20px}
   #gel .gx-area strong {font-size:2rem}
-  #gel .gx-summary {grid-column:2;grid-row:1/4;border-top:0;border-left:1px solid var(--sep);margin:0;padding:0 0 0 20px;gap:15px}
+  #gel .gx-summary {grid-column:2;grid-row:1/4;border-top:0;border-left:1px solid #ffffff42;margin:0;padding:0 0 0 20px;gap:15px}
 }
 @media(max-width:760px){
   #gel .gx-box .ga-bases {display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:6px;padding:8px}
@@ -345,7 +357,7 @@
   #gel #card .ge-record {margin-left:0}
 }
 
-/* Capçalera i navegació. El subratllat identifica el grup i el botó ple, l'eina. */
+/* Capçalera i navegació. Blau clar per al grup actiu, botó ple per a l'eina. */
 #gel .gx-head {gap:var(--gx-gap);flex-wrap:wrap}
 #gel .gx-head h2 {flex:1;min-width:0;margin:0}
 #gel .gx-head select {width:min(270px,38%);font-size:1rem}
@@ -356,25 +368,25 @@
 #gel .gx-head .gx-star[aria-pressed=true] .gx-icon {fill:#ffce55;stroke:#855311}
 #gel .gx-tabs {
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gx-gap);
-  margin:var(--esp-4) 0;border-bottom:1px solid var(--gx-line);
+  margin:var(--esp-4) 0;padding:6px;border-radius:var(--radi-bloc);background:var(--gx-water);
 }
 #gel .gx-tab {
-  position:relative;min-width:0;min-height:50px;padding:10px 4px;gap:8px;
-  color:var(--suau);background:transparent;border:0;border-radius:var(--radi-petit) var(--radi-petit) 0 0;
+  min-width:0;min-height:50px;padding:10px 4px;gap:8px;
+  color:#e5f4ff;background:transparent;border:0;border-radius:10px;
   font-size:clamp(.94rem,1.4vw,1.05rem);font-weight:600;
 }
-#gel .gx-tab .gx-icon {width:22px;height:22px}
-#gel .gx-tab[aria-pressed=true] {color:var(--neu-panell);background:var(--gx-tint);font-weight:700}
-#gel .gx-tab[aria-pressed=true]::after {
-  content:"";position:absolute;inset:auto 0 -1px;height:3px;border-radius:3px;background:currentColor;
-}
-#gel .gx-tab[aria-pressed=true] svg {stroke-width:2}
+#gel .gx-tab .gx-icon {width:22px;height:22px;color:var(--gx-ice)}
+#gel .gx-tab[aria-pressed=true] {color:var(--gx-navy);background:var(--gx-ice);font-weight:700;box-shadow:0 2px 6px #001c3a44}
+#gel .gx-tab[aria-pressed=true] svg {color:inherit;stroke-width:2}
 
 /* Els mòduls d'història i del mapa es carreguen segons l'eina activa. */
 #gel #explora-gel :is(.gx-tools,.gm-mode) {
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gx-gap);margin:0 0 20px;
 }
 #gel #explora-gel #gel-grup-clima {grid-template-columns:repeat(2,minmax(0,1fr))}
+#gel #explora-gel #gel-grup-explora {grid-template-columns:repeat(5,minmax(0,1fr))}
+#gel #explora-gel #gel-grup-evolucio {grid-template-columns:repeat(3,minmax(0,1fr))}
+#gel .gx-tool .gx-icon {margin-right:7px;width:18px;height:18px}
 #gel #explora-gel :is(.gx-tool,.gm-mode .gm-button) {
   display:flex;align-items:center;justify-content:center;text-align:center;
   padding:8px 10px;min-height:44px;min-width:0;cursor:pointer;text-wrap:balance;
@@ -388,8 +400,9 @@
 #gel :is(.gx-tab,.gx-star,.gx-tool,.gm-mode .gm-button,.ge-share button,.g-fila a):focus-visible {
   outline:3px solid var(--neu);outline-offset:2px;
 }
+#gel .gx-tabs .gx-tab:focus-visible {outline:2px solid #ffdc72;outline-offset:1px}
 @media(hover:hover) {
-  #gel .gx-tab:hover {color:var(--neu-panell);background:var(--gx-tint)}
+  #gel .gx-tab[aria-pressed=false]:hover {background:#ffffff1a}
   #gel #intro .g-fila a:not(.gx-jump):hover,#gel .gx-head button:hover,
   #gel #explora-gel :is(.gx-tool,.gm-mode .gm-button):not([aria-pressed=true]):hover {
     color:var(--neu-panell);border-color:var(--neu);background:var(--gx-tint);
@@ -445,7 +458,7 @@
   #gel .gx-head {padding-top:6px}
   #gel .gx-head h2:has(+select:not([hidden])) {flex:0 0 100%}
   #gel .gx-head select {flex:1;width:auto}
-  #gel .gx-tabs {margin:var(--esp-3) 0 var(--esp-4);gap:var(--esp-2)}
+  #gel .gx-tabs {margin:var(--esp-3) 0 var(--esp-4);gap:var(--esp-2);padding:5px}
   #gel .gx-tab {font-size:clamp(.75rem,3.2vw,.9rem)}
   #gel #explora-gel :is(.gx-tools,.gm-mode) {margin-bottom:var(--esp-4)}
   #gel #explora-gel :is(.gx-tool,.gm-mode .gm-button) {padding:7px 8px;font-size:.9rem}
@@ -458,14 +471,23 @@
   #gel #explora-gel .gv-box .ga-switch button {flex:1}
   #gel #explora-gel .gv-box .ga-bases>.gx-btn {margin:0;width:100%}
 }
+@media(min-width:561px) and (max-width:760px){
+  #gel #explora-gel #gel-grup-explora {grid-template-columns:1.15fr .85fr 1fr .65fr 1.35fr}
+}
 @media(max-width:560px){
   #gel #explora-gel :is(.gx-tools,.gm-mode) {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #gel .gx-tabs {grid-template-columns:1.1fr 1.24fr 1.12fr .89fr .85fr;gap:4px}
+  #gel #explora-gel #gel-grup-explora {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #gel #explora-gel #gel-grup-explora .gx-tool {grid-column:span 2;padding-inline:4px}
+  #gel #explora-gel #gel-grup-explora .gx-tool:nth-last-child(-n+2) {grid-column:span 3}
+  #gel #explora-gel #gel-grup-evolucio {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gel #gel-grup-evolucio .gx-tool:first-child {grid-column:1/-1}
+  #gel .gx-tabs {grid-template-columns:1.1fr 1.24fr 1.12fr .95fr .85fr;gap:4px;padding:4px}
   #gel #explora-gel .gv-box .ga-bases {gap:var(--esp-2);padding:8px 8px 0}
 }
 @media(max-width:375px){
-  #gel .gx-tabs {grid-template-columns:1.08fr 1.24fr 1.08fr 1fr .86fr;margin-inline:-6px}
+  #gel .gx-tabs {grid-template-columns:1.08fr 1.24fr 1.08fr 1fr minmax(44px,.9fr);margin-inline:-6px}
   #gel .gx-tab {font-size:.71rem}
+  #gel .gx-tool .gx-icon {display:none}
 }
 @media(max-width:440px){
   #gel #opcc .filters {grid-template-columns:minmax(0,1fr)}
