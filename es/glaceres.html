@@ -140,6 +140,13 @@
 #gel .plec {margin:10px 0 0}
 #gel .plec summary {font-size:.95rem;font-weight:600;color:var(--neu-text);padding:8px 0;line-height:1.3}
 #gel .plec p {font-size:.92rem}
+#gel #fonts, #gel #fonts-vols, #gel #fonts [id] {scroll-margin-top:84px}
+#gel #fonts {margin-top:0;border-top:0}
+#gel .g-fonts {font-size:var(--t-xs);line-height:1.55;color:var(--suau);margin:7px 0}
+#gel .g-fonts a {color:inherit;text-underline-offset:3px}
+#gel .g-fonts a:hover {color:var(--neu-text)}
+#gel .gx-links.g-fonts {gap:4px 12px}
+#gel .gx-links.g-fonts a {font-size:inherit}
 #gel .filters {display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;margin:16px 0}
 #gel .filters > * {width:100%;min-width:0}
 #gel #q {padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23638ab6' fill='none' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E");background-position:11px center;background-size:19px;background-repeat:no-repeat}
@@ -811,8 +818,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <div class="g-fila">
       <a class="g-action" href="es/glaceres.html#opcc">Explora el inventario <span aria-hidden="true">↓</span></a>
-      <a href="https://criosfera.opcc-ctp.org/ca/origen-de-les-dades/">Fuente y método del OPCC</a>
     </div>
+    <p class="g-fonts"><a href="es/glaceres.html#fonts">Fuentes</a> · <a href="https://criosfera.opcc-ctp.org/ca/origen-de-les-dades/">Jordi Camins · Criosfera Pirineos (OPCC)</a> · 1982–1985 / 2024</p>
   </div>
   <div id="compare">
     <div class="g-cap"><h2>Antes y ahora</h2><select id="site" aria-label="Sector del comparador"></select></div>
@@ -850,7 +857,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div id="gel-perfil" translate="no"></div>
     <div id="arees"></div>
     <p class="g-peu" id="which"></p>
-    <details class="plec"><summary>¿Cómo se interpretan las imágenes y los perímetros?</summary>
+    <p class="g-fonts"><a href="es/glaceres.html#fonts">Fuentes</a> · <a href="https://doi.org/10.7265/N5V98602">GLIMS (2000)</a> · <a href="https://doi.org/10.7265/N5-RGI-60">RGI 6.0 (2011)</a> · <span id="font-cryopyr"><a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr (2023)</a> · </span><a href="es/glaceres.html#fonts-vols">Fuentes de los contornos históricos</a></p>
+    <details class="plec" id="fonts-vols"><summary>¿Cómo se interpretan las imágenes y los perímetros?</summary>
       <p>El norte está arriba. Los años sobre las imágenes corresponden a los vuelos. Cada vuelo se compara con el contorno disponible más cercano en el tiempo. Para el vuelo reciente del IGN se usa el más nuevo. En modo manual puedes superponer los mismos contornos en las dos fotos. La nieve estacional, las sombras y los desajustes del relieve pueden ocultar el límite del hielo. En las zonas fronterizas puede haber áreas sin fotografía.</p>
       <p>Los trazos continuos proceden del mismo vuelo. Hemos digitalizado los límites históricos del ERHIN (MITECO) para <a href="https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/evolucion-superficie-maladeta-ortofotos_tcm30-539458.pdf">la Maladeta (1956)</a> <a href="https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/LOS_GLACIARES_ESPANOLES_EVOLUCION_tcm30-215200.pdf#page=11">y el Aneto (1957)</a>. El traçat del 2006 de tots dos sectors es basa en les figures I.7 i I.8 de <a href="https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/ecosistemas-y-conectividad/01rocososyglaciares_2_metodossuperficie_tcm30-506032.pdf#page=35">Pérez-Alberti (2019), MITECO</a>.</p>
       <p>En Ossoue, los contornos de 1948 y 1983 proceden de las figuras 6 y 7 de <a href="https://tc.copernicus.org/articles/9/1773/2015/tc-9-1773-2015.pdf#page=11">Marti et al. (2015)</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Els contorns digitalitzats són orientatius. La precisió depèn del mapa original i de l’ajust a la foto. No els fem servir per calcular superfícies.</p>
@@ -867,32 +875,64 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <div class="filters"><input type="search" id="q" placeholder="Nombre o número" aria-label="Nombre o número"><select id="mass" aria-label="Macizo"><option value="">Todos los macizos</option></select><select id="status" aria-label="Estado"><option value="">Todos los estados</option><option value="live">Con hielo en 2024</option><option value="Glaciar">Glaciar</option><option value="Helero">Helero</option><option value="Residual">Residual</option><option value="lost">Desaparecidos</option><option value="pics">Con ortofotos</option></select><button id="clearAll" class="boto-play">Limpiar filtros</button></div>
 <div class="row"><strong id="total" role="status"></strong><a class="boto-csv" id="download" download="inventari-pirineu.csv">CSV de la selección</a></div>
 <div id="explore"><div id="results" role="group" aria-label="Resultados"></div><article id="card" aria-live="polite"></article></div>
+<p class="g-fonts"><a href="es/glaceres.html#fonts">Fuentes</a> · <a href="https://criosfera.opcc-ctp.org/ca/">Criosfera Pirineos (OPCC)</a> · 76 fichas de Jordi Camins</p>
 <details class="plec"><summary>¿Cómo se han interpretado las 76 fichas del OPCC?</summary>
 <p>Hemos separado los aparatos que comparten ficha y conservado los números originales. Las superficies de la Pequeña Edad de Hielo son estimaciones. Cuando un glaciar se divide en varias unidades, indicamos la superficie conjunta en la nota y dejamos en blanco el dato individual.</p>
 <p>Las cifras recientes proceden del texto de cada ficha, que no siempre indica la fecha de medición. No deben sumarse como si procedieran de una misma campaña. Las fechas de extinción corresponden a la observación o catalogación. Un guion indica que no se ha asignado un valor individual. La nieve estacional puede persistir tras la desaparición del hielo glaciar.</p>
 <p>La clasificación individual es una interpretación de las descripciones del OPCC. Hemos agrupado los neveros de hielo con los heleros y separado los aparatos residuales. En Montferrat, por ejemplo, la ficha describe un nevero aunque lo etiqueta como glaciar. Hemos seguido la descripción. Las fotos y las descripciones completas se pueden consultar en <a href="https://criosfera.opcc-ctp.org/ca/">Criosfera Pirineos</a>. Revisión de enero de 2027.</p></details>
 <details class="plec"><summary>Compara los 12 macizos</summary><p>Elige un macizo para filtrar el inventario. Las dos últimas columnas indican hectáreas.</p><table id="massTable"><thead><tr><th>Macizo</th><th>Inicio</th><th>Con hielo</th><th>≈1850</th><th>2024</th></tr></thead><tbody></tbody></table>
+<p class="g-fonts"><a href="es/glaceres.html#fonts">Fuentes</a> · <a href="https://criosfera.opcc-ctp.org/ca/">Fichas de los 12 macizos</a> · OPCC</p>
 <p>En Néouvielle usamos las 119,5 ha del texto, con las que se reproduce el total pirenaico, en lugar de las 154 ha del destacado. En el Aneto y la Maladeta, las 48,7 ha de la portada y del texto difieren de las 51,9 ha del destacado. Un guion indica que no hemos verificado un total explícito para el macizo.</p></details>
 </section>
 <section class="dades" id="gruix-gel"><div class="g-cap"><h2>Pérdida de espesor en un año</h2><small>Campaña 2025–2026 · IPE-CSIC</small></div>
 <div class="stats"><div><b>−3,1 m</b>Ossoue</div><div><b>−2,4 m</b>Aneto</div><div><b>−2,3 m</b>Mont Perdut</div></div>
-<p>Cambio medio del espesor del hielo en tres glaciares durante la campaña. En la Llardana, la pérdida media fue de 1,5 m. Estas medidas de espesor no permiten actualizar las hectáreas del inventario. <a href="https://www.jacatimes.es/2026/11/los-glaciares-de-monte-perdido-y-aneto.html">Jaca Times</a> · <a href="https://www.diariodelaltoaragon.es/noticias/comarcas/2026/11/03/glaciar-aneto-avanza-su-final-pierde-2-4-metros-hielo-vuelve-fragmentarse-2065408.html">Diario del Alto Aragón</a></p></section>
+<p>Cambio medio del espesor del hielo en tres glaciares durante la campaña. En la Llardana, la pérdida media fue de 1,5 m. Estas medidas de espesor no permiten actualizar las hectáreas del inventario.</p>
+<p class="g-fonts"><a href="es/glaceres.html#fonts">Fuentes</a> · CryoPyr · IPE-CSIC · <a href="https://cryopyr.csic.es/2026/10/29/resultados-de-la-monitorizacion-de-los-glaciares-pirenaicos-2025-2026/">Informe de campaña 2025–2026</a></p>
+<p class="g-fonts"><span>Otras referencias</span> · <a href="https://www.jacatimes.es/2026/11/los-glaciares-de-monte-perdido-y-aneto.html">Jaca Times</a> · <a href="https://www.diariodelaltoaragon.es/noticias/comarcas/2026/11/03/glaciar-aneto-avanza-su-final-pierde-2-4-metros-hielo-vuelve-fragmentarse-2065408.html">Diario del Alto Aragón</a></p></section>
 <section class="dades" id="evolucio"><div class="g-cap"><h2>¿Cuánto hielo se ha perdido?</h2><select id="series" aria-label="Serie histórica"><option>Todo el Pirineo</option><option>Macizo de la Maladeta</option><option>Ossoue</option><option>Aneto · cuerpo principal</option><option>Tempestades</option></select></div>
-<div id="stats" class="stats"></div><div id="chart"></div><p id="method"></p><div class="row"><a id="source">Consulta la fuente</a><a class="boto-csv" id="csv" download="superficie-glacial.csv">CSV de la serie</a></div></section>
+<div id="stats" class="stats"></div><div id="chart"></div><p id="method"></p><div class="row"><p class="g-fonts"><a href="es/glaceres.html#fonts">Fuentes</a> · <a id="source">Consulta la fuente</a></p><a class="boto-csv" id="csv" download="superficie-glacial.csv">CSV de la serie</a></div></section>
 <section class="dades" id="atlas"><div class="g-cap"><h2>Mapa de perímetros</h2><small>GLIMS · RGI · CryoPyr</small></div>
 <div id="map" role="region" aria-label="Mapa de los glaciares del Pirineo"></div>
 <p>Amplía el mapa para ver los límites del hielo. El rosa indica el perímetro de finales del verano de 2023. Puedes superponer los contornos de 2000 y 2011. Toca un contorno rosa o un punto para abrir el comparador.</p>
+<p class="g-fonts"><a href="es/glaceres.html#fonts">Fuentes</a> · <a href="https://doi.org/10.7265/N5V98602">GLIMS (2000)</a> · <a href="https://doi.org/10.7265/N5-RGI-60">RGI 6.0 (2011)</a> · <a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr (2023)</a> · <a href="es/glaceres.html#fonts-mapes">Mapas base</a></p>
 <h3>Inventario de Moraine · 2023</h3>
 <p>Los puntos sitúan los 17 sectores de Moraine. El azul indica un glaciar y el ocre, hielo residual. La capa de CryoPyr delimita 15 masas de hielo, entre ellas Petit Vignemale. Utiliza un criterio de clasificación distinto.</p>
 <div class="stats"><div><b>13</b>glaciares</div><div><b>4</b>masas residuales</div><div><b>162,3 ha</b>en conjunto</div></div>
 <table><thead><tr><th>Nombre</th><th>Estado</th><th>Orient.</th><th>ha</th></tr></thead><tbody id="list"></tbody></table>
+<p class="g-fonts"><a href="es/glaceres.html#fonts">Fuentes</a> · <a href="https://www.asso-moraine.fr/glaciers">Association Moraine (2023)</a></p>
 <details class="plec"><summary>¿Cómo se han contado los glaciares?</summary><p>La clasificación de <a href="https://www.asso-moraine.fr/glaciers">Moraine</a> agrupa fragmentos bajo un mismo nombre. Los totales de 2023 y los del OPCC de 2024 no son directamente comparables. El inventario de 2023 atribuye 144,4 ha a glaciares y 17,9 ha a hielo residual. Es una imagen de aquel año. El estado puede haber cambiado desde entonces.</p></details>
 <details class="plec"><summary>¿Qué pasó con los pequeños glaciares de la Maladeta?</summary><p>En 1956, Alba y Llosas ocupaban 0,8 y 2,1 ha. En 1990 ya no figuraban con superficie registrada. Salenques dejó de tener superficie registrada en 2011, Coronas en 2020 y Barrancs en 2023. Estos años corresponden a observaciones, no a la fecha exacta de desaparición del hielo. <a href="https://doi.org/10.1080/17445647.2024.2347896">Tabla 2 del estudio</a>.</p></details>
 </section>
+<section class="dades" aria-label="Fuentes y detalles">
+  <details class="plec" id="fonts">
+    <summary>Fuentes y detalles</summary>
+    <p><strong>Inventarios</strong><br>
+      <a href="https://criosfera.opcc-ctp.org/ca/origen-de-les-dades/">Jordi Camins · Criosfera Pirineos (OPCC)</a> · 93 aparatos glaciares y estado del hielo en 2024.<br>
+      <a href="https://www.asso-moraine.fr/glaciers">Association Moraine</a> · 17 sectores en 2023 y evolución del conjunto del Pirineo desde 1850.</p>
+    <p id="fonts-limits"><strong>Perímetros del mapa</strong><br>
+      2000 · <a href="https://doi.org/10.7265/N5V98602">GLIMS y NSIDC</a> · IPE-CSIC<br>
+      2011 · <a href="https://doi.org/10.7265/N5-RGI-60">Randolph Glacier Inventory 6.0</a> · RGI Consortium (2017)<br>
+      2023 · <a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr · IPE-CSIC</a> · <a href="https://doi.org/10.1007/s10113-024-02333-1">Izagirre et al. (2024)</a> · Zenodo v1.0 (2026) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <p><strong>Series históricas</strong><br>
+      <a href="https://doi.org/10.1080/17445647.2024.2347896">Vidaller et al. (2024)</a> · Maladeta, Aneto y Tempestades, tabla 2.<br>
+      <a href="https://doi.org/10.5194/tc-9-1773-2015">Marti et al. (2015)</a> · Ossoue. Fotografías de L. Gaurier (1911) y P. René (2011), figura 2 · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
+    <p><strong>Espesor del hielo y clima</strong><br>
+      <a href="https://doi.org/10.1007/s10113-024-02333-1">Izagirre et al. (2024)</a> · Estado de los glaciares y cambios de espesor hasta 2023.<br>
+      <a href="https://cryopyr.csic.es/2026/10/29/resultados-de-la-monitorizacion-de-los-glaciares-pirenaicos-2025-2026/">Campaña 2025–2026 del IPE-CSIC</a> · Ossoue, Aneto, Monte Perdido y Llardana.<br>
+      <a href="es/clima.html">Nieve y temperatura en el Pirineo catalán</a> · <a href="https://doi.org/10.5067/MODIS/MOD10A1.061">MODIS (NASA)</a> · <a href="https://doi.org/10.5067/UAJGR7WVWDDI">VIIRS (NASA)</a> · <a href="https://doi.org/10.24381/cds.e2161bac">ERA5-Land (Copernicus)</a></p>
+    <p id="fonts-mapes"><strong>Ortofotos y cartografía</strong><br>
+      <a href="https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web">IGN España · PNOA</a> · <a href="https://remonterletemps.ign.fr/">IGN France · Remonter le temps</a> · <a href="https://geoservices.ign.fr/bdortho">BD ORTHO</a><br>
+      <a href="es/glaceres.html#fonts-vols">Límites históricos digitalizados</a> · ERHIN (MITECO), Pérez-Alberti (2019) y Marti et al. (2015).<br>
+      <a href="es/com-funciona.html#dades">Mapas base y relieve</a> · <a href="https://www.icgc.cat/">ICGC</a> · <a href="https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice">Copernicus Sentinel-2</a> · <a href="https://cloudless.eox.at">EOxCloudless</a> · <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.scne.es/">MDT05</a> · <a href="https://geoservices.ign.fr/rgealti">RGE ALTI</a> · <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus DEM</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a></p>
+    <p>En La neu en xifres elaboramos las comparaciones y las clasificaciones a partir de los inventarios y los estudios citados. Los datos y las imágenes originales conservan sus licencias.</p>
+  </details>
+</section>
 </div>
 </main>
+
 <footer>
-  <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/com-funciona.html">¿Cómo funciona?</a>
+  <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/hidrologia.html">Hidrología nival</a> · <a href="es/com-funciona.html">Cómo funciona</a>
+  <p class="peu-llicencia">Fuentes revisadas el <time datetime="2027-01-02">2 de enero de 2027</time> · Contenido propio bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="es/glaceres.html#fonts">Fuentes</a> · OPCC, Moraine, GLIMS, RGI, CryoPyr, PNOA e IGN France · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
@@ -901,7 +941,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="glaceres-fitxes.js?v=2"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="glaceres-atlas.js?v=6"></script>
-<script src="gel-explora.js?v=3"></script>
+<script src="gel-explora.js?v=4"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -1027,6 +1067,7 @@ function choose(i,state){
  site=sites[i];scale=1;$('site').value=i;
  zoomGel?.init(state,site,cryo[i]?cryo[i][4].flat():second[i].flatMap(id=>rgi[id][2]));
  const [name,c,ha,o,,,r]=site, current=cryo[i];
+ $('font-cryopyr').hidden=!current;
  $('recent').disabled=!current;
  $('recent').checked=!!current&&preferRecent;
  $('cryonote').textContent=current?
@@ -1096,12 +1137,15 @@ const data=[
 [[1924,1948,1950,1953,1983,1988,1992,2004,2007,2011,2013],[89.8,80.4,73,72.8,76.9,70,62,55,46,45,45],'ha','Selección de medidas de Marti et al. (2015), suplemento, tabla 6. Entre 1953 y 1983 la superficie se mantuvo relativamente estable.','https://tc.copernicus.org/articles/9/1773/2015/tc-9-1773-2015-supplement.pdf#page=13'],
 [dates,[114.4,100.6,90.9,62.7,44,34],'ha','Tras la fragmentación se muestra el cuerpo principal. Moraine agrupa los fragmentos en su inventario.',study],
 [dates,[28.3,19.8,17.4,7.9,6.2,4.7],'ha','Superficie publicada para Tempestades, tabla 2.',study]];
+const langIndex=Math.max(0,['ca','es','en'].indexOf(document.documentElement.lang.slice(0,2)));
 function chart(){
  const [years,v,u,m,url]=data[$('series').selectedIndex];
  const end=v.at(-1),loss=100*(1-end/v[0]);
  $('stats').innerHTML=[[v[0]+' '+u,years[0]],[fmt(end)+' '+u,years.at(-1)],['−'+fmt(+loss.toFixed(1))+'\u00a0%','Variación']].map(([n,t])=>'<div><b>'+n.replace('.',',')+'</b>'+t+'</div>').join('');
  $('chart').innerHTML=v.map((n,i)=>'<div>'+years[i]+'<i style="width:'+100*n/v[0]+'%"></i><b>'+fmt(n)+' '+u+'</b></div>').join('');
  $('method').textContent=m;$('source').href=url;
+ $('source').textContent=url===study?'Vidaller et al. (2024) · '+['Taula 2','Tabla 2','Table 2'][langIndex]:
+   $('series').selectedIndex===0?'Association Moraine · 1850–2023':'Marti et al. (2015) · '+['Taula 6 del suplement','Tabla 6 del suplemento','Supplementary Table 6'][langIndex];
  $('csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent('Ámbito;Año;Superficie ('+u+');Fuente\n'+years.map((y,i)=>[$('series').selectedOptions[0].text,y,fmt(v[i]),url].join(';')).join('\n'));
 }
 $('series').onchange=chart;chart();
@@ -1173,6 +1217,14 @@ window.addEventListener('hashchange',()=>{
  syncLanguage();
 });
 
+// Si s'ha tornat a plegar la mateixa destinació, l'URL no canvia i no hi ha hashchange.
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a || a.hash!==location.hash || a.origin!==location.origin || a.pathname!==location.pathname ||
+    !a.hash.startsWith('#fonts') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+ const target=document.getElementById(a.hash.slice(1)), panel=target?.closest('details.plec');
+ if(panel && !panel.open){panel.open=true;target.scrollIntoView();}
+});
 if(window.gelExplora){
  window.gelExplora({sites,cryo,glaciers,rgi,groups,first:groups,second,items,paths,massNames,vols,limitsVol,reference,fmt,obreFitxa,jump,index:+$('site').value,select:i=>{if(sites[i] && +$('site').value!==i)choose(i)}});
 }

@@ -231,6 +231,59 @@ _TEXTOS = {
         'Mapa de los glaciares del Pirineo',
         'Map of glaciers in the Pyrenees',
     ),
+    # Fonts, citació i peu de pàgina
+    'A La neu en xifres elaborem les comparacions i els rànquings a partir dels inventaris i els estudis citats. Les dades i les imatges originals conserven les seves llicències.': (
+        'En La neu en xifres elaboramos las comparaciones y las clasificaciones a partir de los inventarios y los estudios citados. Los datos y las imágenes originales conservan sus licencias.',
+        'At La neu en xifres we use the inventories and studies cited here to produce the comparisons and rankings. The original data and images retain their own licences.',
+    ),
+    '· 76 fitxes de Jordi Camins': ('· 76 fichas de Jordi Camins', '· 76 records by Jordi Camins'),
+    'Fitxes dels 12 massissos': ('Fichas de los 12 macizos', 'Profiles of the 12 massifs'),
+    'Criosfera Pirineus (OPCC)': ('Criosfera Pirineos (OPCC)', 'Criosfera Pirineus (OPCC)'),
+    'Fonts dels contorns històrics': ('Fuentes de los contornos históricos', 'Sources of historical outlines'),
+    'Mapes de fons': ('Mapas base', 'Basemaps'),
+    'Altres referències': ('Otras referencias', 'Further reading'),
+    'Informe de campanya 2025–2026': ('Informe de campaña 2025–2026', '2025–2026 field report'),
+    'Fonts i detalls': ('Fuentes y detalles', 'Sources and details'),
+    'Inventaris': ('Inventarios', 'Inventories'),
+    'Jordi Camins · Criosfera Pirineus (OPCC)': ('Jordi Camins · Criosfera Pirineos (OPCC)', 'Jordi Camins · Criosfera Pirineus (OPCC)'),
+    '· 93 aparells glacials i estat del gel el 2024.': ('· 93 aparatos glaciares y estado del hielo en 2024.', '· 93 ice bodies and their status in 2024.'),
+    '· 17 sectors el 2023 i evolució del conjunt del Pirineu des del 1850.': (
+        '· 17 sectores en 2023 y evolución del conjunto del Pirineo desde 1850.',
+        '· 17 sectors in 2023 and changes across the Pyrenees since 1850.',
+    ),
+    'Perímetres del mapa': ('Perímetros del mapa', 'Glacier outlines on the map'),
+    'GLIMS i NSIDC': ('GLIMS y NSIDC', 'GLIMS and NSIDC'),
+    'Sèries històriques': ('Series históricas', 'Historical series'),
+    '· Maladeta, Aneto i Tempestades, taula 2.': ('· Maladeta, Aneto y Tempestades, tabla 2.', '· Maladeta, Aneto and Tempestades, Table 2.'),
+    '· Ossoue. Fotografies de L. Gaurier (1911) i P. René (2011), figura 2 ·': (
+        '· Ossoue. Fotografías de L. Gaurier (1911) y P. René (2011), figura 2 ·',
+        '· Ossoue. Photographs by L. Gaurier (1911) and P. René (2011), Figure 2 ·',
+    ),
+    'Gruix del gel i clima': ('Espesor del hielo y clima', 'Ice thickness and climate'),
+    '· Estat de les glaceres i canvis de gruix fins al 2023.': (
+        '· Estado de los glaciares y cambios de espesor hasta 2023.',
+        '· Glacier status and changes in ice thickness up to 2023.',
+    ),
+    'Campanya 2025–2026 de l’IPE-CSIC': ('Campaña 2025–2026 del IPE-CSIC', 'IPE-CSIC 2025–2026 field campaign'),
+    '· Ossoue, Aneto, Mont Perdut i Llardana.': ('· Ossoue, Aneto, Monte Perdido y Llardana.', '· Ossoue, Aneto, Mont Perdut and Llardana.'),
+    'Neu i temperatura al Pirineu català': ('Nieve y temperatura en el Pirineo catalán', 'Snow and temperature in the Catalan Pyrenees'),
+    'Ortofotos i cartografia': ('Ortofotos y cartografía', 'Aerial imagery and maps'),
+    'Límits històrics digitalitzats': ('Límites históricos digitalizados', 'Digitised historical outlines'),
+    '· ERHIN (MITECO), Pérez-Alberti (2019) i Marti et al. (2015).': (
+        '· ERHIN (MITECO), Pérez-Alberti (2019) y Marti et al. (2015).',
+        '· ERHIN (MITECO), Pérez-Alberti (2019) and Marti et al. (2015).',
+    ),
+    'Mapes de fons i relleu': ('Mapas base y relieve', 'Basemaps and terrain'),
+    'Fonts revisades el': ('Fuentes revisadas el', 'Sources last checked on'),
+    '2 de gener de 2027': ('2 de enero de 2027', '2 January 2027'),
+    '· Contingut propi sota llicència': ('· Contenido propio bajo licencia', '· Original content licensed under'),
+    'Fonts': ('Fuentes', 'Sources'),
+    '· OPCC, Moraine, GLIMS, RGI, CryoPyr, PNOA i IGN France ·': (
+        '· OPCC, Moraine, GLIMS, RGI, CryoPyr, PNOA e IGN France ·',
+        '· OPCC, Moraine, GLIMS, RGI, CryoPyr, PNOA and IGN France ·',
+    ),
+    'Com citar-lo': ('Cómo citarlo', 'How to cite'),
+    'Premsa': ('Prensa', 'Press'),
 }
 
 _TERRITORIS = {
@@ -453,6 +506,9 @@ def tradueix(src, idioma):
             if 'const [items,paths,massNames]' in fragment:
                 fragments[num] = _script(fragment, i)
         elif not fragment.startswith(('<style', '<!--')):
+            if fragment.startswith('<a '):
+                fragment = fragment.replace('https://creativecommons.org/licenses/by/4.0/deed.ca',
+                                            f'https://creativecommons.org/licenses/by/4.0/deed.{idioma}')
             if fragment.startswith('<html '):
                 fragment = fragment.replace('lang="ca"', f'lang="{idioma}"')
             fragments[num] = _ATRIBUTS.sub(lambda m: m[1] + text_visible(m[2]) + '"', fragment)

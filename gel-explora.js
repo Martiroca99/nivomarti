@@ -30,6 +30,35 @@ window.gelExplora = function(ctx){
     a.href=url.startsWith('#')?location.pathname+location.search+url:url;
     return a;
   }
+  // Cada eina cita només els inventaris i els estudis que utilitza.
+  const doi={2000:'10.7265/N5V98602',2011:'10.7265/N5-RGI-60',2023:'10.5281/zenodo.24463239'};
+  const article='https://doi.org/10.1007/s10113-024-02333-1';
+  function references(root){
+    const row=el(root,'div','gx-links g-fonts');
+    link(row,t('Fonts','Fuentes','Sources'),'#fonts');
+    return row;
+  }
+  function outlines(row,years){
+    row.replaceChildren(row.firstElementChild);
+    for(const y of years){
+      link(row,source[y]+' ('+y+')','https://doi.org/'+doi[y]);
+    }
+    if(years.includes(2023)){
+      link(row,'Izagirre et al. (2024) · IPE-CSIC',article);
+      link(row,'CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
+    }
+  }
+  function otherSources(key,root){
+    const row=references(root);
+    if(key==='memoria'){
+      link(row,'Marti et al. (2015) · Fig. 2, 6','https://doi.org/10.5194/tc-9-1773-2015');
+      link(row,'Criosfera · OPCC','https://criosfera.opcc-ctp.org/ca/');
+    }else{
+      link(row,'GLIMS · RGI · CryoPyr','#fonts-limits');
+      if(key==='imatges')link(row,t('Contorns històrics','Contornos históricos','Historical outlines'),'#fonts-vols');
+      link(row,key==='relleu'?t('Ortofotos i relleu','Ortofotos y relieve','Orthophotos and terrain'):'PNOA · IGN France','#fonts-mapes');
+    }
+  }
   function icon(parent,d){
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('class','gx-icon');
@@ -131,6 +160,7 @@ window.gelExplora = function(ctx){
         const east=(db,sets)=>sets.map((ids,i)=>i===3?ids.filter(k=>db[k][0]==='Maladeta E'):ids);
         const first=east(glaciers,groups);
         sec.update=init({...ctx,root:sec.root,index,t,first,groups:first,second:east(rgi,second),select:v=>ctx.select(v)})||(()=>{});
+        if(sec.module)otherSources(key,sec.root);
         sec.initialized=true;
         sec.index=index;
       }else if(sec.index!==index){
@@ -233,11 +263,7 @@ window.gelExplora = function(ctx){
     el(methods,'p','',t('La diferència neta es calcula a partir de les superfícies publicades. El mapa superposa els polígons. La zona que només apareix al darrer inventari pot deure’s a la delimitació o a la neu estacional.',
       'La diferencia neta se calcula a partir de las superficies publicadas. El mapa superpone los polígonos. La zona que solo aparece en el último inventario puede deberse a la delimitación o a la nieve estacional.',
       'Net change uses published areas. The map overlays polygons. Areas unique to the later survey may reflect mapping differences or seasonal snow.'));
-    const credit=el(methods,'div','gx-links');
-    link(credit,'GLIMS · NSIDC','https://doi.org/10.7265/N5V98602');
-    link(credit,'RGI 6.0','https://doi.org/10.7265/N5-RGI-60');
-    link(credit,'CryoPyr · Izagirre et al. (2024)','https://doi.org/10.5281/zenodo.24463239');
-    link(credit,'CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
+    const credit=references(root);
     const drawing=L.layerGroup().addTo(map);
     function center(){
       if(currentBounds)map.fitBounds(currentBounds,{padding:[35,37],maxZoom:17,animate:false});
@@ -300,6 +326,7 @@ window.gelExplora = function(ctx){
       for(const opt of period.options)opt.disabled=!site[periods[+opt.value][1]];
       period.value=pair;
       const [a,b]=periods[pair], A=site[a], B=site[b];
+      outlines(credit,[a,b]);
       startMeasure(false);
       heading.textContent=idx===3?name(idx):t('On ha canviat el gel?','¿Dónde ha cambiado el hielo?','Where has the ice changed?');
       canvas.setAttribute('aria-label',name(idx)+' · '+a+' – '+b);
@@ -352,7 +379,7 @@ window.gelExplora = function(ctx){
         svg.querySelector('[clip-path]').setAttribute('clip-path','url('+local+'#gx-common)');
       }
       if(layer)layer.remove();
-      layer=L.svgOverlay(svg,currentBounds,{interactive:false,attribution:b===2023?'GLIMS / RGI · <a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr</a>':'GLIMS / RGI'}).addTo(map);
+      layer=L.svgOverlay(svg,currentBounds,{interactive:false,attribution:[a,b].map(y=>'<a href="https://doi.org/'+doi[y]+'">'+source[y]+'</a>').join(' · ')}).addTo(map);
       center();
     }
     function update(i){
@@ -392,15 +419,19 @@ window.gelExplora = function(ctx){
     const info=el(root,'p','gx-note');
     const list=el(root,'ol','gx-rank');
     const note=el(root,'p','gx-note');
-    const credits=el(root,'div','gx-links');
-    link(credits,'GLIMS · RGI 6.0','#compare');
-    link(credits,'CryoPyr 2023','https://doi.org/10.5281/zenodo.24463239');
-    link(credits,'Izagirre et al. (2024)','https://doi.org/10.1007/s10113-024-02333-1');
+    const credits=references(root);
     function render(){
       const key=metric.value;
       const isGeo=['min','max','thick'].includes(key);
       period.hidden=isGeo;
       const [a,b]=isGeo?[2020,2023]:periods[+period.value];
+      outlines(credits,key==='thick'?[]:key==='area'||isGeo?[b]:[a,b]);
+      if(key==='thick'){
+        link(credits,'Izagirre et al. (2024) · 2020–2023',article);
+        link(credits,t('Contorns','Contornos','Outlines')+' · CryoPyr (2023)','https://doi.org/'+doi[2023]);
+        link(credits,'CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
+      }
+      link(credits,t('Orientació','Orientación','Aspect')+' · Association Moraine (2023, '+t('17 sectors','17 sectores','17 sectors')+')','https://www.asso-moraine.fr/glaciers');
       const unit=key==='pct'?'%':isGeo?'m':'ha';
       const total=[];
       for(const row of sectors){
@@ -451,8 +482,8 @@ window.gelExplora = function(ctx){
     const board=el(root,'div','gx-climate');
     const glacier=el(board,'div','gx-glacier');
     const snow=el(board,'div','gx-snow');
-    const sourceRow=el(root,'div','gx-links');
-    link(sourceRow,'Izagirre et al. (2024) · Fig. 5','https://doi.org/10.1007/s10113-024-02333-1');
+    const sourceRow=references(root);
+    link(sourceRow,'Izagirre et al. (2024) · '+t('pàg. 9 i fig. 5','pág. 9 y fig. 5','p. 9 and Fig. 5'),article);
     link(sourceRow,'MODIS · VIIRS · ERA5-Land',t('clima.html','es/clima.html','en/clima.html'));
     const zone=el(root,'div','gx-zone');
     const result=el(root,'div','gx-meteo');

@@ -140,6 +140,13 @@
 #gel .plec {margin:10px 0 0}
 #gel .plec summary {font-size:.95rem;font-weight:600;color:var(--neu-text);padding:8px 0;line-height:1.3}
 #gel .plec p {font-size:.92rem}
+#gel #fonts, #gel #fonts-vols, #gel #fonts [id] {scroll-margin-top:84px}
+#gel #fonts {margin-top:0;border-top:0}
+#gel .g-fonts {font-size:var(--t-xs);line-height:1.55;color:var(--suau);margin:7px 0}
+#gel .g-fonts a {color:inherit;text-underline-offset:3px}
+#gel .g-fonts a:hover {color:var(--neu-text)}
+#gel .gx-links.g-fonts {gap:4px 12px}
+#gel .gx-links.g-fonts a {font-size:inherit}
 #gel .filters {display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;margin:16px 0}
 #gel .filters > * {width:100%;min-width:0}
 #gel #q {padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23638ab6' fill='none' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E");background-position:11px center;background-size:19px;background-repeat:no-repeat}
@@ -811,8 +818,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <div class="g-fila">
       <a class="g-action" href="en/glaceres.html#opcc">Explore the inventory <span aria-hidden="true">↓</span></a>
-      <a href="https://criosfera.opcc-ctp.org/ca/origen-de-les-dades/">OPCC source and methodology</a>
     </div>
+    <p class="g-fonts"><a href="en/glaceres.html#fonts">Sources</a> · <a href="https://criosfera.opcc-ctp.org/ca/origen-de-les-dades/">Jordi Camins · Criosfera Pirineus (OPCC)</a> · 1982–1985 / 2024</p>
   </div>
   <div id="compare">
     <div class="g-cap"><h2>Then and now</h2><select id="site" aria-label="Comparison sector"></select></div>
@@ -850,7 +857,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div id="gel-perfil" translate="no"></div>
     <div id="arees"></div>
     <p class="g-peu" id="which"></p>
-    <details class="plec"><summary>How do I read the images and outlines?</summary>
+    <p class="g-fonts"><a href="en/glaceres.html#fonts">Sources</a> · <a href="https://doi.org/10.7265/N5V98602">GLIMS (2000)</a> · <a href="https://doi.org/10.7265/N5-RGI-60">RGI 6.0 (2011)</a> · <span id="font-cryopyr"><a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr (2023)</a> · </span><a href="en/glaceres.html#fonts-vols">Sources of historical outlines</a></p>
+    <details class="plec" id="fonts-vols"><summary>How do I read the images and outlines?</summary>
       <p>North is at the top. The years above the images refer to the aerial surveys. Each aerial image is paired with the closest available outline in time. The recent IGN image uses the latest outline. In manual mode you can overlay the same outlines on both photos. Seasonal snow, shadows and terrain misalignment may obscure the ice edge. Image coverage may be incomplete near national borders.</p>
       <p>Solid lines correspond to the same aerial survey. We digitised the historical ERHIN (MITECO) outlines for <a href="https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/evolucion-superficie-maladeta-ortofotos_tcm30-539458.pdf">Maladeta (1956)</a> <a href="https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/evaluacion-de-los-recursos-hidricos/LOS_GLACIARES_ESPANOLES_EVOLUCION_tcm30-215200.pdf#page=11">and Aneto (1957)</a>. El traçat del 2006 de tots dos sectors es basa en les figures I.7 i I.8 de <a href="https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/ecosistemas-y-conectividad/01rocososyglaciares_2_metodossuperficie_tcm30-506032.pdf#page=35">Pérez-Alberti (2019), MITECO</a>.</p>
       <p>We digitised the 1948 and 1983 outlines of Ossoue from figures 6 and 7 in <a href="https://tc.copernicus.org/articles/9/1773/2015/tc-9-1773-2015.pdf#page=11">Marti et al. (2015)</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Els contorns digitalitzats són orientatius. La precisió depèn del mapa original i de l’ajust a la foto. No els fem servir per calcular superfícies.</p>
@@ -867,32 +875,64 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <div class="filters"><input type="search" id="q" placeholder="Name or number" aria-label="Name or number"><select id="mass" aria-label="Massif"><option value="">All massifs</option></select><select id="status" aria-label="Status"><option value="">All statuses</option><option value="live">With ice in 2024</option><option value="Glacier">Glacier</option><option value="Glacieret">Glacieret</option><option value="Residual">Residual</option><option value="lost">Disappeared</option><option value="pics">With orthophotos</option></select><button id="clearAll" class="boto-play">Clear filters</button></div>
 <div class="row"><strong id="total" role="status"></strong><a class="boto-csv" id="download" download="inventari-pirineu.csv">Selection CSV</a></div>
 <div id="explore"><div id="results" role="group" aria-label="Results"></div><article id="card" aria-live="polite"></article></div>
+<p class="g-fonts"><a href="en/glaceres.html#fonts">Sources</a> · <a href="https://criosfera.opcc-ctp.org/ca/">Criosfera Pirineus (OPCC)</a> · 76 records by Jordi Camins</p>
 <details class="plec"><summary>How did we interpret the 76 OPCC records?</summary>
 <p>We separated the ice bodies that share a record and kept their original numbers. Areas for the Little Ice Age are estimates. When a glacier splits into several units, we give their combined area in the note and leave the individual value blank.</p>
 <p>Recent figures come from the individual records, which do not always give the measurement date. They should not be added up as if they came from a single survey. Disappearance dates refer to the observation or catalogue entry. A dash means no individual value was assigned. Seasonal snow can persist after the glacier ice has disappeared.</p>
 <p>We classified each ice body by interpreting the OPCC descriptions. We grouped ice patches with glacierets and kept residual ice bodies separate. For example, the Montferrat record describes an ice patch despite the glacier label. We followed the description. Photos and full descriptions are available on <a href="https://criosfera.opcc-ctp.org/ca/">Pyrenean Cryosphere</a>. Reviewed in January 2027.</p></details>
 <details class="plec"><summary>Compare the 12 massifs</summary><p>Choose a massif to filter the inventory. The last two columns show areas in hectares.</p><table id="massTable"><thead><tr><th>Massif</th><th>Initial</th><th>With ice</th><th>≈1850</th><th>2024</th></tr></thead><tbody></tbody></table>
+<p class="g-fonts"><a href="en/glaceres.html#fonts">Sources</a> · <a href="https://criosfera.opcc-ctp.org/ca/">Profiles of the 12 massifs</a> · OPCC</p>
 <p>For Néouvielle we use the 119.5 ha in the text, which reproduces the total for the Pyrenees, instead of the highlighted figure of 154 ha. For Aneto and Maladeta, the 48.7 ha on the overview page and in the text differ from the highlighted 51.9 ha. A dash means we have not verified an explicit total for the massif.</p></details>
 </section>
 <section class="dades" id="gruix-gel"><div class="g-cap"><h2>Ice thinning over one year</h2><small>2025–2026 survey · IPE-CSIC</small></div>
 <div class="stats"><div><b>−3.1 m</b>Ossoue</div><div><b>−2.4 m</b>Aneto</div><div><b>−2.3 m</b>Mont Perdut</div></div>
-<p>Mean change in ice thickness on three glaciers during the survey. At Llardana the mean loss was 1.5 m. Thickness measurements cannot be used to update the areas in the inventory. <a href="https://www.jacatimes.es/2026/11/los-glaciares-de-monte-perdido-y-aneto.html">Jaca Times</a> · <a href="https://www.diariodelaltoaragon.es/noticias/comarcas/2026/11/03/glaciar-aneto-avanza-su-final-pierde-2-4-metros-hielo-vuelve-fragmentarse-2065408.html">Diario del Alto Aragón</a></p></section>
+<p>Mean change in ice thickness on three glaciers during the survey. At Llardana the mean loss was 1.5 m. Thickness measurements cannot be used to update the areas in the inventory.</p>
+<p class="g-fonts"><a href="en/glaceres.html#fonts">Sources</a> · CryoPyr · IPE-CSIC · <a href="https://cryopyr.csic.es/2026/10/29/resultados-de-la-monitorizacion-de-los-glaciares-pirenaicos-2025-2026/">2025–2026 field report</a></p>
+<p class="g-fonts"><span>Further reading</span> · <a href="https://www.jacatimes.es/2026/11/los-glaciares-de-monte-perdido-y-aneto.html">Jaca Times</a> · <a href="https://www.diariodelaltoaragon.es/noticias/comarcas/2026/11/03/glaciar-aneto-avanza-su-final-pierde-2-4-metros-hielo-vuelve-fragmentarse-2065408.html">Diario del Alto Aragón</a></p></section>
 <section class="dades" id="evolucio"><div class="g-cap"><h2>How much ice has been lost?</h2><select id="series" aria-label="Historical series"><option>All the Pyrenees</option><option>Maladeta massif</option><option>Ossoue</option><option>Aneto · main ice body</option><option>Tempestades</option></select></div>
-<div id="stats" class="stats"></div><div id="chart"></div><p id="method"></p><div class="row"><a id="source">View source</a><a class="boto-csv" id="csv" download="superficie-glacial.csv">Series CSV</a></div></section>
+<div id="stats" class="stats"></div><div id="chart"></div><p id="method"></p><div class="row"><p class="g-fonts"><a href="en/glaceres.html#fonts">Sources</a> · <a id="source">View source</a></p><a class="boto-csv" id="csv" download="superficie-glacial.csv">Series CSV</a></div></section>
 <section class="dades" id="atlas"><div class="g-cap"><h2>Ice outline map</h2><small>GLIMS · RGI · CryoPyr</small></div>
 <div id="map" role="region" aria-label="Map of glaciers in the Pyrenees"></div>
 <p>Zoom in to see the ice edges. Pink marks the outlines in late summer 2023. You can overlay the outlines from 2000 and 2011. Tap a pink outline or a point to open the comparison.</p>
+<p class="g-fonts"><a href="en/glaceres.html#fonts">Sources</a> · <a href="https://doi.org/10.7265/N5V98602">GLIMS (2000)</a> · <a href="https://doi.org/10.7265/N5-RGI-60">RGI 6.0 (2011)</a> · <a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr (2023)</a> · <a href="en/glaceres.html#fonts-mapes">Basemaps</a></p>
 <h3>Moraine inventory · 2023</h3>
 <p>Dots mark the 17 Moraine sectors. Blue indicates a glacier and ochre indicates residual ice. The CryoPyr layer outlines 15 ice bodies, including Petit Vignemale. It uses a different classification system.</p>
 <div class="stats"><div><b>13</b>glaciers</div><div><b>4</b>residual ice bodies</div><div><b>162.3 ha</b>in total</div></div>
 <table><thead><tr><th>Name</th><th>Status</th><th>Aspect</th><th>ha</th></tr></thead><tbody id="list"></tbody></table>
+<p class="g-fonts"><a href="en/glaceres.html#fonts">Sources</a> · <a href="https://www.asso-moraine.fr/glaciers">Association Moraine (2023)</a></p>
 <details class="plec"><summary>How were the glaciers counted?</summary><p>The classification used by <a href="https://www.asso-moraine.fr/glaciers">Moraine</a> groups fragments under a single name. The 2023 totals and the OPCC totals for 2024 are not directly comparable. The 2023 inventory records 144.4 ha of glaciers and 17.9 ha of residual ice. It is a snapshot of that year. Conditions may have changed since then.</p></details>
 <details class="plec"><summary>What happened to the small glaciers of Maladeta?</summary><p>In 1956, Alba covered 0.8 ha and Llosas 2.1 ha. By 1990 neither had a recorded area. The first observations without a recorded area were in 2011 for Salenques, 2020 for Coronas and 2023 for Barrancs. These are observation years, not the exact dates when the ice disappeared. <a href="https://doi.org/10.1080/17445647.2024.2347896">Table 2 of the study</a>.</p></details>
 </section>
+<section class="dades" aria-label="Sources and details">
+  <details class="plec" id="fonts">
+    <summary>Sources and details</summary>
+    <p><strong>Inventories</strong><br>
+      <a href="https://criosfera.opcc-ctp.org/ca/origen-de-les-dades/">Jordi Camins · Criosfera Pirineus (OPCC)</a> · 93 ice bodies and their status in 2024.<br>
+      <a href="https://www.asso-moraine.fr/glaciers">Association Moraine</a> · 17 sectors in 2023 and changes across the Pyrenees since 1850.</p>
+    <p id="fonts-limits"><strong>Glacier outlines on the map</strong><br>
+      2000 · <a href="https://doi.org/10.7265/N5V98602">GLIMS and NSIDC</a> · IPE-CSIC<br>
+      2011 · <a href="https://doi.org/10.7265/N5-RGI-60">Randolph Glacier Inventory 6.0</a> · RGI Consortium (2017)<br>
+      2023 · <a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr · IPE-CSIC</a> · <a href="https://doi.org/10.1007/s10113-024-02333-1">Izagirre et al. (2024)</a> · Zenodo v1.0 (2026) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <p><strong>Historical series</strong><br>
+      <a href="https://doi.org/10.1080/17445647.2024.2347896">Vidaller et al. (2024)</a> · Maladeta, Aneto and Tempestades, Table 2.<br>
+      <a href="https://doi.org/10.5194/tc-9-1773-2015">Marti et al. (2015)</a> · Ossoue. Photographs by L. Gaurier (1911) and P. René (2011), Figure 2 · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
+    <p><strong>Ice thickness and climate</strong><br>
+      <a href="https://doi.org/10.1007/s10113-024-02333-1">Izagirre et al. (2024)</a> · Glacier status and changes in ice thickness up to 2023.<br>
+      <a href="https://cryopyr.csic.es/2026/10/29/resultados-de-la-monitorizacion-de-los-glaciares-pirenaicos-2025-2026/">IPE-CSIC 2025–2026 field campaign</a> · Ossoue, Aneto, Mont Perdut and Llardana.<br>
+      <a href="en/clima.html">Snow and temperature in the Catalan Pyrenees</a> · <a href="https://doi.org/10.5067/MODIS/MOD10A1.061">MODIS (NASA)</a> · <a href="https://doi.org/10.5067/UAJGR7WVWDDI">VIIRS (NASA)</a> · <a href="https://doi.org/10.24381/cds.e2161bac">ERA5-Land (Copernicus)</a></p>
+    <p id="fonts-mapes"><strong>Aerial imagery and maps</strong><br>
+      <a href="https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web">IGN España · PNOA</a> · <a href="https://remonterletemps.ign.fr/">IGN France · Remonter le temps</a> · <a href="https://geoservices.ign.fr/bdortho">BD ORTHO</a><br>
+      <a href="en/glaceres.html#fonts-vols">Digitised historical outlines</a> · ERHIN (MITECO), Pérez-Alberti (2019) and Marti et al. (2015).<br>
+      <a href="en/com-funciona.html#dades">Basemaps and terrain</a> · <a href="https://www.icgc.cat/">ICGC</a> · <a href="https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice">Copernicus Sentinel-2</a> · <a href="https://cloudless.eox.at">EOxCloudless</a> · <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.scne.es/">MDT05</a> · <a href="https://geoservices.ign.fr/rgealti">RGE ALTI</a> · <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus DEM</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a></p>
+    <p>At La neu en xifres we use the inventories and studies cited here to produce the comparisons and rankings. The original data and images retain their own licences.</p>
+  </details>
+</section>
 </div>
 </main>
+
 <footer>
-  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/clima.html">Climate and trends</a> · <a href="en/com-funciona.html">How does it work?</a>
+  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/clima.html">Climate and trends</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a>
+  <p class="peu-llicencia">Sources last checked on <time datetime="2027-01-02">2 January 2027</time> · Original content licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="en/glaceres.html#fonts">Sources</a> · OPCC, Moraine, GLIMS, RGI, CryoPyr, PNOA and IGN France · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
@@ -901,7 +941,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="glaceres-fitxes.js?v=2"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="glaceres-atlas.js?v=6"></script>
-<script src="gel-explora.js?v=3"></script>
+<script src="gel-explora.js?v=4"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:2});
@@ -1027,6 +1067,7 @@ function choose(i,state){
  site=sites[i];scale=1;$('site').value=i;
  zoomGel?.init(state,site,cryo[i]?cryo[i][4].flat():second[i].flatMap(id=>rgi[id][2]));
  const [name,c,ha,o,,,r]=site, current=cryo[i];
+ $('font-cryopyr').hidden=!current;
  $('recent').disabled=!current;
  $('recent').checked=!!current&&preferRecent;
  $('cryonote').textContent=current?
@@ -1096,12 +1137,15 @@ const data=[
 [[1924,1948,1950,1953,1983,1988,1992,2004,2007,2011,2013],[89.8,80.4,73,72.8,76.9,70,62,55,46,45,45],'ha','Selected measurements from Marti et al. (2015), supplement, Table 6. The area remained relatively stable between 1953 and 1983.','https://tc.copernicus.org/articles/9/1773/2015/tc-9-1773-2015-supplement.pdf#page=13'],
 [dates,[114.4,100.6,90.9,62.7,44,34],'ha','After fragmentation, the figures show the main ice body. Moraine groups the fragments in its inventory.',study],
 [dates,[28.3,19.8,17.4,7.9,6.2,4.7],'ha','Published area for Tempestades, Table 2.',study]];
+const langIndex=Math.max(0,['ca','es','en'].indexOf(document.documentElement.lang.slice(0,2)));
 function chart(){
  const [years,v,u,m,url]=data[$('series').selectedIndex];
  const end=v.at(-1),loss=100*(1-end/v[0]);
  $('stats').innerHTML=[[v[0]+' '+u,years[0]],[fmt(end)+' '+u,years.at(-1)],['−'+fmt(+loss.toFixed(1))+'\u00a0%','Change']].map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join('');
  $('chart').innerHTML=v.map((n,i)=>'<div>'+years[i]+'<i style="width:'+100*n/v[0]+'%"></i><b>'+fmt(n)+' '+u+'</b></div>').join('');
  $('method').textContent=m;$('source').href=url;
+ $('source').textContent=url===study?'Vidaller et al. (2024) · '+['Taula 2','Tabla 2','Table 2'][langIndex]:
+   $('series').selectedIndex===0?'Association Moraine · 1850–2023':'Marti et al. (2015) · '+['Taula 6 del suplement','Tabla 6 del suplemento','Supplementary Table 6'][langIndex];
  $('csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent('Area covered;Year;Ice area ('+u+');Source\n'+years.map((y,i)=>[$('series').selectedOptions[0].text,y,fmt(v[i]),url].join(';')).join('\n'));
 }
 $('series').onchange=chart;chart();
@@ -1173,6 +1217,14 @@ window.addEventListener('hashchange',()=>{
  syncLanguage();
 });
 
+// Si s'ha tornat a plegar la mateixa destinació, l'URL no canvia i no hi ha hashchange.
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a || a.hash!==location.hash || a.origin!==location.origin || a.pathname!==location.pathname ||
+    !a.hash.startsWith('#fonts') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+ const target=document.getElementById(a.hash.slice(1)), panel=target?.closest('details.plec');
+ if(panel && !panel.open){panel.open=true;target.scrollIntoView();}
+});
 if(window.gelExplora){
  window.gelExplora({sites,cryo,glaciers,rgi,groups,first:groups,second,items,paths,massNames,vols,limitsVol,reference,fmt,obreFitxa,jump,index:+$('site').value,select:i=>{if(sites[i] && +$('site').value!==i)choose(i)}});
 }
