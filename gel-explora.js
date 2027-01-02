@@ -125,7 +125,7 @@ window.gelExplora = function(ctx){
     const pending=Promise.all([js,css].map(n=>new Promise((resolve,reject)=>{
       n.onload=resolve;n.onerror=reject;
     }))).catch(err=>{js.remove();css.remove();assets.delete(key);throw err});
-    const version=key==='memoria'?5:key==='imatges'?4:2;
+    const version=key==='memoria'?6:key==='imatges'?4:2;
     css.href=asset+'.css?v='+version;
     js.src=asset+'.js?v='+version;
     assets.set(key,pending);

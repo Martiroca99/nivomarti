@@ -88,6 +88,32 @@ def sector(p, i):
     amplada(bloc)
 
 
+def guia_sud(bloc):
+    bloc.locator('[data-history="sud"]').click()
+    guia = bloc.locator('.gm-south .gm-guide')
+    resum = guia.locator('summary')
+    llista = guia.locator('.gm-guide-list')
+    resum.click()
+    llista.wait_for()
+    sectors = llista.locator(':scope > li')
+    comprova(sectors.count() == 6, 'la guia del vessant sud ha de tenir sis sectors')
+    pdf = 'https://theses.hal.science/tel-01540865/document#page='
+    for i, pagines in enumerate(((163, 164), (164,), (165,), (161,), (161,), (166,))):
+        enllacos = sectors.nth(i).locator('a:visible')
+        mapes = enllacos.evaluate_all('as => as.map(a => [a.href, a.target])')
+        comprova(mapes == [[pdf + str(n), '_blank'] for n in pagines],
+                 f'enllaços incorrectes al sector {i + 1} de la guia del vessant sud, {mapes}')
+        if i in (3, 4):  # Mateixa pàgina del PDF, dos requadres diferents.
+            comprova(re.search(rf'\s{i + 1}\b', enllacos.inner_text()),
+                     f'falta la referència al requadre {i + 1} de la figura 1.2')
+    amplada(llista)
+    amplada(bloc)
+    resum.click()
+    llista.wait_for(state='hidden')
+    bloc.locator('[data-history="1850"]').click()
+    bloc.locator('.gp19').wait_for()
+
+
 def interaccio(bloc):
     control = bloc.locator('.gm-wipe')
     control.press('Home')
@@ -114,6 +140,8 @@ def interaccio(bloc):
         bloc.locator(f'[data-mode="{mode}"]').click()
         bloc.locator(css).wait_for()
         amplada(bloc)
+        if mode == '1850':
+            guia_sud(bloc)
     fitxes = bloc.locator('.gm-lost .gm-list .gm-button')
     opcio = bloc.locator('.gm-only input')
     for filtre in (False, True, False):

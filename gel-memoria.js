@@ -86,6 +86,8 @@
     const eras=secondaryMenu('Maladeta','sector','maladeta',[
       t('Fotos i mapa','Fotos y mapa','Photos and map'),t('Evolució','Evolución','Changes')+' 1820–1999']);
     const overview=inventory(root);
+    const guide=overview.querySelector('.gm-guide');
+    guide.addEventListener('toggle',()=>{if(viewed==='sud')ctx.changed()});
     overview.hidden=true;
     const available=[
       ['sector',t('Casos d’estudi','Casos de estudio','Case studies')],
@@ -126,20 +128,57 @@
     // Recompte dels dibuixos, separat de les geometries amb llicència oberta.
     function inventory(container){
       const recap=el(container,'div','gm-south');
-      const heading=el(recap,'div','gm-south-caption');
-      el(heading,'strong','',t('47 contorns identificats','47 contornos identificados','47 outlines identified'));
-      el(heading,'span','',t('Sis sectors · cap al 1850','Seis sectores · hacia 1850','Six sectors · around 1850'));
-      const note=el(recap,'p');
-      note.append(t('Hem comptat els contorns del costat espanyol als mapes de ','Hemos contado los contornos del lado español en los mapas de ','We counted outlines on the Spanish side in the maps by '));
-      link(note,'Marti (2016) · fig. 1.2','https://theses.hal.science/tel-01540865/document#page=161');
-      note.append(t('. El mapa de sota mostra les dues reconstruccions disponibles de la Maladeta i Alba.','. El mapa inferior muestra las dos reconstrucciones disponibles de la Maladeta y Alba.','. The map below shows the two available reconstructions of Maladeta and Alba.'));
-      const info=el(recap,'details');
-      el(info,'summary','',t('Recompte per sector i mètode','Recuento por sector y método','Counts by sector and method'));
-      const table=el(info,'table');
+      const thesis='https://theses.hal.science/tel-01540865/document';
+      // La versió de HAL té nou pàgines abans de la numeració impresa.
+      const page=n=>thesis+'#page='+(n+9);
       const names=[t('Balaitús i Infiernos','Balaitús e Infiernos','Balaïtous and Infiernos'),t('Vinyamala','Vignemale','Vignemale'),
         t('Gavarnie i Mont Perdut','Gavarnie y Monte Perdido','Gavarnie and Monte Perdido'),t('Pic Long i la Múnia','Pic Long y La Munia','Pic Long and La Munia'),
         t('Posets i Perdiguero','Posets y Perdiguero','Posets and Perdiguero'),t('Aneto i Maladeta','Aneto y Maladeta','Aneto and Maladeta')];
       const counts=[[7,6],[3,4],[9,20],[1,9],[11,20],[16,0]];
+      const totals=[0,1].map(k=>counts.reduce((sum,c)=>sum+c[k],0));
+      const heading=el(recap,'div','gm-south-caption');
+      el(heading,'strong','',totals[0]+' '+t('contorns identificats','contornos identificados','outlines identified'));
+      el(heading,'span','',t('Sis sectors · cap al 1850','Seis sectores · hacia 1850','Six sectors · around 1850'));
+      const note=el(recap,'p');
+      note.append(t('Hem comptat els contorns del vessant espanyol a la tesi de ','Hemos contado los contornos de la vertiente española en la tesis de ','We counted the outlines on the Spanish side in the thesis by '));
+      link(note,'Renaud Marti (2016) · fig. 1.2',page(152));
+      note.append(t('. A sota pots comparar dos límits de la Maladeta i Alba.','. Debajo puedes comparar dos límites de la Maladeta y Alba.','. The map below compares two outlines of Maladeta and Alba.'));
+      const maps=el(recap,'details','gm-guide');
+      const title=el(maps,'summary');
+      el(title,'span','',t('Mapes originals per sector','Mapas originales por sector','Original maps by sector'));
+      el(title,'small','','PDF');
+      el(maps,'p','gm-guide-note',t(
+        'Els enllaços obren la tesi de Marti (13 MB). Si el lector no salta al mapa, busca la figura o el número imprès al peu de pàgina.',
+        'Los enlaces abren la tesis de Marti (13 MB). Si el lector no salta al mapa, busca la figura o el número impreso al pie de página.',
+        'The links open Marti’s thesis (13 MB). If your reader opens the wrong page, look for the figure or the printed page number.'));
+      // El Pic Long i la Múnia i els Posets i el Perdiguero es veuen als requadres 4 i 5
+      // del mapa de conjunt. La figura 1.7 correspon al Néouvielle i al Pays Bâché.
+      const panel=t('Requadre','Recuadro','Panel');
+      const refs=[
+        [[154,'1.4',t('Balaitús','Balaitús','Balaïtous')],[155,'1.5','Infiernos']],
+        [[155,'1.6']], [[156,'1.8']], [[152,'1.2',panel+' 4']], [[152,'1.2',panel+' 5']], [[157,'1.9']]
+      ];
+      const list=el(maps,'ol','gm-guide-list');
+      names.forEach((name,i)=>{
+        const entry=el(list,'li');
+        const h=el(entry,'div','gm-guide-name');
+        el(h,'span','',i+1).setAttribute('aria-hidden','true');
+        el(h,'strong','',name);
+        const n=counts[i][0];
+        el(h,'small','',n+' '+(n===1?t('contorn','contorno','outline'):t('contorns','contornos','outlines')));
+        const links=el(entry,'div','gm-guide-links');
+        for(const [printed,fig,label=t('Obre el mapa','Abrir el mapa','Open map')] of refs[i]){
+          const a=link(links,'',page(printed));
+          const caption='Fig. '+fig+' · '+t('p.','pág.','p.')+' '+printed;
+          el(a,'span','',label);
+          el(a,'span','',caption);
+          a.setAttribute('aria-label',[label,name,caption,'PDF',t('pestanya nova','pestaña nueva','new tab')].join(' · '));
+          icon(a,'M6 18L18 6M7 6H18V17',16);
+        }
+      });
+      const info=el(recap,'details');
+      el(info,'summary','',t('Recompte i mètode','Recuento y método','Counts and method'));
+      const table=el(info,'table');
       const head=el(el(table,'thead'),'tr');
       for(const col of [t('Sector','Sector','Sector'),t('Espanya','España','Spain'),t('França','Francia','France')])el(head,'th','',col).scope='col';
       const body=el(table,'tbody');
@@ -149,7 +188,7 @@
         for(const count of values)el(tr,'td','',count);
       }
       names.forEach((name,i)=>row(body,name,counts[i]));
-      row(el(table,'tfoot'),'Total',[0,1].map(k=>counts.reduce((sum,c)=>sum+c[k],0)));
+      row(el(table,'tfoot'),'Total',totals);
       el(info,'p','',t(
         'Els sis mapes contenen 106 traçats. La tesi descriu 109 glaceres al conjunt del Pirineu i situa el Besiberri i el Mont Valier sense detallar-ne els límits. Al quart sector comptem un traçat just sota el marc. Una glacera antiga pot correspondre a diverses masses de gel actuals.',
         'Los seis mapas contienen 106 trazados. La tesis describe 109 glaciares en el conjunto del Pirineo y sitúa el Besiberri y el Mont Valier sin detallar sus límites. En el cuarto sector contamos un trazado justo bajo el marco. Un glaciar antiguo puede corresponder a varias masas de hielo actuales.',
@@ -844,6 +883,7 @@
       }
       extra.get(viewed)?.update?.pause?.();
       viewed=tabs.has(which)||extra.has(which)?which:'sector';
+      if(viewed==='sud'&&params)guide.open=params.get('guia')==='1';
       navigation();
       cover.hidden=intro.hidden=trail.hidden=viewed!=='sector';
       section.hidden=viewed!=='temps';
@@ -912,7 +952,7 @@
       if(viewed==='temps')return {h:viewed,q:search.value,dec:decade,mt:mountain.value,maps:+check.checked,ext:focusId};
       if(viewed==='sector')return {h:viewed,wipe:wipe.value,aerial:+(mode==='flight'),mid:+middle,
         lines:[...toggles.querySelectorAll('[aria-pressed]')].map((b,i)=>b.getAttribute('aria-pressed')==='true'?i:'').join(''),...ctx.tools.mapState(historyMap?.map,peg)};
-      return {h:viewed,...extra.get(viewed)?.update?.state?.()};
+      return {h:viewed,...(viewed==='sud'&&guide.open?{guia:1}:{}),...extra.get(viewed)?.update?.state?.()};
     };
     update.restore=params=>activate(params.get('h')||'sector',params);
     if(!ctx.params)activate('sector');

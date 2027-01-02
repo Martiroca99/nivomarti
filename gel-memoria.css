@@ -259,7 +259,26 @@ html:has(.gm-dialog[open]) {overflow:hidden}
 #gel .gm-south-caption span {font-weight:550;font-size:.92em}
 #gel .gm-south p {margin:8px 0 0;text-align:left;overflow-wrap:anywhere;line-height:inherit;font-size:1em}
 #gel .gm-south a,#gel .gm-south summary {color:var(--neu-text);text-underline-offset:3px}
-#gel .gm-south summary {padding:10px 0 1px;cursor:pointer;font-weight:650}
+#gel .gm-south summary {display:flex;align-items:center;gap:8px;list-style:none;min-height:44px;line-height:1.32;cursor:pointer;font-weight:650}
+#gel .gm-south summary::-webkit-details-marker {display:none}
+#gel .gm-south summary::before {content:"";flex:none;width:7px;height:7px;margin:0 4px 0 2px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#gel .gm-south details[open] summary::before {transform:rotate(135deg);margin-bottom:4px}
+#gel .gm-south :is(summary,a):focus-visible {outline:3px solid var(--neu);outline-offset:2px;border-radius:6px}
+#gel .gm-south .gm-guide {margin:10px 0 0;border-block:1px solid var(--gx-line)}
+#gel .gm-guide summary small {font-size:.74em;letter-spacing:.04em;border:1px solid var(--gx-line);border-radius:5px;padding:2px 5px}
+#gel .gm-south .gm-guide-note {margin:0 0 12px;color:var(--suau);font-size:.9em}
+#gel .gm-guide-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:10px;list-style:none;padding:0;margin:0 0 14px}
+#gel .gm-guide-list li {display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--targeta-b);padding:11px 12px 9px;border-radius:12px;border:1px solid var(--gx-line);min-width:0;margin:0}
+#gel .gm-guide-name {display:flex;align-items:center;gap:8px;text-align:left;line-height:1.27}
+#gel .gm-guide-name span {flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;color:var(--gx-ice);background:var(--gx-navy);font-weight:680;font-size:.86em}
+#gel .gm-guide-name strong {font-weight:660;overflow-wrap:anywhere;color:var(--gx-ink)}
+#gel .gm-guide-name small {margin-left:auto;color:var(--suau);font-size:.86em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#gel .gm-guide-links {display:flex;flex-wrap:wrap;gap:6px}
+#gel .gm-guide-links a {flex:1 1 124px;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:48px;box-sizing:border-box;padding:5px 25px 5px 9px;border-radius:8px;font-size:.9em;text-decoration:none;background:var(--gx-tint);line-height:1.35;overflow-wrap:anywhere}
+#gel .gm-guide-links a:hover {background:var(--gx-tint2);text-decoration:underline}
+#gel .gm-guide-links a span:first-of-type {font-weight:630}
+#gel .gm-guide-links a span+span {font-size:.9em;color:var(--suau)}
+#gel .gm-guide-links .gm-icon {position:absolute;right:6px;top:50%;transform:translateY(-50%)}
 #gel .gm-south table {width:100%;max-width:640px;margin:12px 0;font-size:.96em;table-layout:fixed;border-collapse:collapse;white-space:normal}
 #gel .gm-south :is(td,th) {text-align:right;padding:6px 5px;color:var(--text);font-variant-numeric:tabular-nums;white-space:normal;border-bottom:1px solid var(--gx-line);overflow-wrap:anywhere}
 #gel .gm-south th:first-child {text-align:left;width:53%}
@@ -271,4 +290,7 @@ html:has(.gm-dialog[open]) {overflow:hidden}
   #gel .gm-south {padding:12px;font-size:.92rem}
   #gel .gm-south :is(td,th) {padding:5px 2px}
   #gel .gm-south th:first-child {width:47%}
+  #gel .gm-guide-list li {padding:10px 8px 8px}
+  #gel .gm-guide-links a {flex-basis:115px;padding-left:7px;padding-right:21px}
+  #gel .gm-guide-links .gm-icon {right:3px}
 }
