@@ -54,7 +54,7 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
     const poly = L.polygon(f[4].map(p=>p.map(r=>r.map(([x,y])=>[y,x]))),{
       color:'#ff73bc',weight:2.6,fillOpacity:.25,bubblingMouseEvents:false,
       attribution:window.credit ? window.credit('cryopyr') : '<a href="https://doi.org/10.5281/zenodo.24463239">CryoPyr</a>'
-    }).bindTooltip((i===3?'Maladeta oriental':sites[i][0])+' · '+fmt(f[1])+' ha · 2023').on('click',()=>jump(i));
+    }).bindTooltip((i===3?'Maladeta oriental':sites[i][0])+' · '+fmt(f[1])+'\u00a0ha · 2023').on('click',()=>jump(i));
     recent.set(i,poly);
   });
   const points = L.layerGroup();
@@ -130,7 +130,7 @@ window.atlesGlaceres = function ({sites, cryo, glaciers, rgi, polygons, jump, fm
         if(xy.x>=0&&xy.y>=0&&xy.x<=size.x&&xy.y<=size.y) hint.hidden=false;
         marker.on('click',()=>map.fitBounds(items.map(v=>[v.lat,v.lng]),{padding:[54,54],maxZoom:16,animate:false}));
       } else {
-        marker.bindTooltip(s.name+' · '+fmt(s.ha)+' ha · Moraine').on('click',()=>jump(s.i));
+        marker.bindTooltip(s.name+' · '+fmt(s.ha)+'\u00a0ha · Moraine').on('click',()=>jump(s.i));
       }
       // Un grup no representa una sola glacera. Etiquetem només punts individuals en apropar-nos.
       if(multi || map.getZoom() <= overviewZoom || xy.x<0 || xy.y<0 || xy.x>size.x || xy.y>size.y) continue;

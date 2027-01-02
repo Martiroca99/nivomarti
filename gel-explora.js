@@ -51,7 +51,7 @@ window.gelExplora = function(ctx){
   function otherSources(key,root){
     const row=references(root);
     if(key==='memoria'){
-      link(row,'Marti et al. (2015) · Fig. 2, 6','https://doi.org/10.5194/tc-9-1773-2015');
+      link(row,t('Perímetres','Perímetros','Outlines'),'#fonts-limits');
       link(row,'Criosfera · OPCC','https://criosfera.opcc-ctp.org/ca/');
     }else{
       link(row,'GLIMS · RGI · CryoPyr','#fonts-limits');
@@ -102,7 +102,7 @@ window.gelExplora = function(ctx){
   const head=el(shell,'div','gx-head');
   el(head,'h2','',t('Glaceres al detall','Glaciares al detalle','Glaciers in detail'));
   const sitePicker=select(head,t('Sector de la glacera','Sector del glaciar','Glacier sector'),sites.map((s,i)=>[i,s[0]]),v=>ctx.select(+v));
-  let index=ctx.index,active,token=0;
+  let index=ctx.index,active,token=0,archiveJump;
   const nav=el(shell,'div','gx-tabs');
   nav.setAttribute('role','group');
   nav.setAttribute('aria-label',t('Eines de glaceres','Herramientas de glaciares','Glacier tools'));
@@ -124,8 +124,9 @@ window.gelExplora = function(ctx){
     section.pending=Promise.all([js,css].map(n=>new Promise((resolve,reject)=>{
       n.onload=resolve;n.onerror=reject;
     }))).catch(err=>{js.remove();css.remove();section.pending=null;throw err});
-    css.href=asset+'.css?v=2';
-    js.src=asset+'.js?v=2';
+    const version=section.key==='memoria'?3:2;
+    css.href=asset+'.css?v='+version;
+    js.src=asset+'.js?v='+(section.key==='imatges'?3:version);
     return section.pending;
   }
   function locationFor(key){
@@ -146,7 +147,7 @@ window.gelExplora = function(ctx){
       entry.b.setAttribute('aria-pressed',String(sec===entry));
     }
     sitePicker.value=index;
-    sitePicker.hidden=!['canvi','relleu','imatges'].includes(key);
+    sitePicker.hidden=!['canvi','relleu','imatges','memoria'].includes(key);
     if(manual)updateLink();
     try {
       if(!sec.initialized){
@@ -177,6 +178,7 @@ window.gelExplora = function(ctx){
   window.gelCanviSector=i=>{
     index=+i;
     sitePicker.value=index;
+    if(archiveJump)archiveJump.hash=locationFor('memoria');
     if(active?.initialized&&active.index!==index){
       active.index=index;
       active.update(index);
@@ -206,6 +208,14 @@ window.gelExplora = function(ctx){
     if(source)icon(source,'M5 19 19 5 M6 5H19V18');
     jump.onclick=e=>{e.preventDefault();open('canvi',true);shell.scrollIntoView({block:'start'})};
     shortcuts.prepend(jump);
+    archiveJump=link(shortcuts,fields.find(f=>f[0]==='memoria')[1],locationFor('memoria'));
+    archiveJump.className='g-action';
+    icon(archiveJump,fields.find(f=>f[0]==='memoria')[2]);
+    jump.after(archiveJump);
+    archiveJump.onclick=e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();open('memoria',true);shell.scrollIntoView({block:'start'});
+    };
   }
   shell.hidden=false;
   window.addEventListener('hashchange',fromHash);
@@ -278,7 +288,7 @@ window.gelExplora = function(ctx){
       }
       const distance=map.distance(...marks);
       const n=fmt(Math.round(distance));
-      msg.textContent=t('Distància entre límits','Distancia entre límites','Outline separation')+' · '+n+' m';
+      msg.textContent=t('Distància entre límits','Distancia entre límites','Outline separation')+' · '+n+'\u00a0m';
       msg.textContent+=' ('+fmt(Math.round(distance/(b-a)*10)/10)+t(' m/any equivalents',' m/año equivalentes',' equivalent m/year')+')';
     }
     function startMeasure(on){
@@ -334,13 +344,13 @@ window.gelExplora = function(ctx){
       const sign=x=>(x<0?'−':x>0?'+':'')+fmt(Math.abs(x));
       totals.replaceChildren();
       el(totals,'div','gx-lite',t('Canvi net de superfície','Cambio neto de superficie','Net area change'));
-      el(totals,'strong','',sign(Math.round(pct*10)/10)+' %');
-      el(totals,'div','gx-ha',sign(delta)+' ha');
+      el(totals,'strong','',sign(Math.round(pct*10)/10)+'\u00a0%');
+      el(totals,'div','gx-ha',sign(delta)+'\u00a0ha');
       const rows=el(totals,'div','gx-summary');
       for(const [y,f] of [[a,A],[b,B]]){
         const row=el(rows,'div');
         el(row,'span','',source[y]+' · '+y);
-        el(row,'b','',fmt(f.ha)+' ha');
+        el(row,'b','',fmt(f.ha)+'\u00a0ha');
         row.style.setProperty('--extent',100*f.ha/Math.max(A.ha,B.ha)+'%');
       }
       legend.replaceChildren();
@@ -487,22 +497,22 @@ window.gelExplora = function(ctx){
     link(sourceRow,'MODIS · VIIRS · ERA5-Land',t('clima.html','es/clima.html','en/clima.html'));
     const zone=el(root,'div','gx-zone');
     const result=el(root,'div','gx-meteo');
-    const help=el(root,'p','gx-note',t('Els dies de neu són la mitjana per punt d’octubre a juliol. La temperatura d’hivern és la mitjana de desembre a febrer per sobre dels 1.000 m. La data de fusió indica quan la reserva d’aigua de la neu baixa per primer cop del 10 % del màxim. Són dades regionals del Pirineu català. No mesuren la neu damunt de cada glacera.',
-      'Los días de nieve son el promedio por punto de octubre a julio. La temperatura de invierno es la media de diciembre a febrero por encima de 1.000 m. La fecha de fusión indica cuándo la reserva de agua de la nieve baja por primera vez del 10 % del máximo. Son datos regionales del Pirineo catalán. No miden la nieve sobre cada glaciar.',
-      'Snow days are averaged per location from October to July. Winter temperature is the December to February mean above 1,000 m. The melt date is the first day snow water storage drops below 10% of its peak. Regional figures for the Catalan Pyrenees do not measure snow on individual glaciers.'));
+    const help=el(root,'p','gx-note',t('Els dies de neu són la mitjana per punt d’octubre a juliol. La temperatura d’hivern és la mitjana de desembre a febrer per sobre dels 1.000\u00a0m. La data de fusió indica quan la reserva d’aigua de la neu baixa per primer cop del 10\u00a0% del màxim. Són dades regionals del Pirineu català. No mesuren la neu damunt de cada glacera.',
+      'Los días de nieve son el promedio por punto de octubre a julio. La temperatura de invierno es la media de diciembre a febrero por encima de 1.000\u00a0m. La fecha de fusión indica cuándo la reserva de agua de la nieve baja por primera vez del 10\u00a0% del máximo. Son datos regionales del Pirineo catalán. No miden la nieve sobre cada glaciar.',
+      'Snow days are averaged per location from October to July. Winter temperature is the December to February mean above 1,000\u00a0m. The melt date is the first day snow water storage drops below 10% of its peak. Regional figures for the Catalan Pyrenees do not measure snow on individual glaciers.'));
     const series=[
       [-.91,t('Estiu dins la mitjana','Verano en la media','An average summer'),
         t('A l’abril ja hi havia poca aigua emmagatzemada a la neu. La temperatura i la precipitació d’estiu van quedar a prop de la mitjana.',
           'En abril ya había poca agua almacenada en la nieve. La temperatura y la precipitación de verano se mantuvieron cerca de la media.',
           'Snow water storage was already low in April. Summer temperature and precipitation were close to average.')],
       [-3.42,t('Quatre mesos seguits de calor','Cuatro meses seguidos de calor','Four consecutive warm months'),
-        t('Les reserves d’aigua de la neu eren normals a l’abril. Al maig i al juliol, la temperatura va superar la mitjana en més de 3 °C.',
-          'El agua acumulada en la nieve era normal en abril. En mayo y julio, la temperatura superó la media en más de 3 °C.',
-          'Snow water storage was near normal in April. May and July were both more than 3 °C warmer than average.')],
+        t('Les reserves d’aigua de la neu eren normals a l’abril. Al maig i al juliol, la temperatura va superar la mitjana en més de 3\u00a0°C.',
+          'El agua acumulada en la nieve era normal en abril. En mayo y julio, la temperatura superó la media en más de 3\u00a0°C.',
+          'Snow water storage was near normal in April. May and July were both more than 3\u00a0°C warmer than average.')],
       [-3.07,t('Poca neu a la primavera','Poca nieve en primavera','Little spring snow'),
-        t('La poca neu de l’abril va deixar el gel exposat abans. La calor va continuar al setembre, amb una anomalia de +2,64 °C.',
-          'La escasa nieve de abril dejó el hielo expuesto antes. El calor continuó en septiembre, con una anomalía de +2,64 °C.',
-          'Low snow cover in April exposed ice earlier. Warm conditions persisted into September, 2.64 °C above average.')]
+        t('La poca neu de l’abril va deixar el gel exposat abans. La calor va continuar al setembre, amb una anomalia de +2,64\u00a0°C.',
+          'La escasa nieve de abril dejó el hielo expuesto antes. El calor continuó en septiembre, con una anomalía de +2,64\u00a0°C.',
+          'Low snow cover in April exposed ice earlier. Warm conditions persisted into September, 2.64\u00a0°C above average.')]
     ];
     let current=2,summary,region;
     const buttons=series.map((_,i)=>button(controls,(2020+i)+'–'+(21+i),()=>{current=i;draw()}));
@@ -516,7 +526,7 @@ window.gelExplora = function(ctx){
         [t('Dies de neu','Días de nieve','Snow days'),series.dies_neu,''],
         [t('Temperatura d’hivern','Temperatura de invierno','Winter temperature'),series.t_hivern,' °C'],
         [t('Màxim nevat','Máximo nevado','Peak snow cover'),series.sup_max_km2,' km²'],
-        [t('90 % de l’aigua fosa','90 % del agua fundida','90% melt threshold'),melt,'']
+        [t('90\u00a0% de l’aigua fosa','90\u00a0% del agua fundida','90% melt threshold'),melt,'']
       ];
       const symbols=['M12 2V22 M8 5L12 8L16 5 M8 19L12 16L16 19 M3 7L21 17 M3 17L21 7 M3 11L7 9L7 5 M17 19V15L21 13 M3 13L7 15V19 M17 5V9L21 11',
         'M9 14V5A3 3 0 0 1 15 5V14A5 5 0 1 1 9 14 M12 9V18 M18 7H21 M18 11H20',
@@ -533,7 +543,7 @@ window.gelExplora = function(ctx){
       const [num,title,detail]=series[current];
       snow.replaceChildren();glacier.replaceChildren();
       el(glacier,'span','',t('Canvi mitjà de gruix','Cambio medio de espesor','Mean thickness change'));
-      el(glacier,'strong','','−'+fmt(-num)+' m');
+      el(glacier,'strong','','−'+fmt(-num)+'\u00a0m');
       el(glacier,'small','',current===2?t('13 masses de gel · mitjana ponderada per superfície','13 masas de hielo · media ponderada por superficie','13 ice bodies · area-weighted mean'):t('3 glaceres · Aneto, Mont Perdut i Infiernos','3 glaciares · Aneto, Monte Perdido e Infiernos','3 glaciers · Aneto, Monte Perdido and Infiernos'));
       el(snow,'h4','',title);
       el(snow,'p','',detail);

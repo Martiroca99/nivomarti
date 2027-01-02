@@ -193,7 +193,7 @@ window.gelImatges = function (ctx) {
     const length=scale*H/metres;
     c.font='600 25px system-ui';c.fillStyle='#061d39d9';
     if(withPhoto)c.fillRect(24,H-95,Math.max(146,length+38),72);
-    c.fillStyle='#fff';c.fillText(scale+' m',42,H-62);
+    c.fillStyle='#fff';c.fillText(scale+'\u00a0m',42,H-62);
     c.fillRect(42,H-47,length,4);
     for(const n of [0,.5,1])c.fillRect(42+n*length-1.5,H-55,3,12);
     c.restore();
@@ -267,7 +267,7 @@ window.gelImatges = function (ctx) {
       draw(c,f.l,photoMode,f.dash);
       const l=f.l;
       legend.textContent=(f.dash?t('Referència','Referencia','Reference'):t('Contorn','Contorno','Outline'))+' · '+approx(l)+l.year+' · '+l.source+
-        (l.area!=null?' · '+fmt(l.area)+' ha':'');
+        (l.area!=null?' · '+fmt(l.area)+'\u00a0ha':'');
     }else if(loaded){
       legend.textContent=t('Sense contorn proper al vol','Sin contorno cercano al vuelo','No outline close to the flight date');
     }
@@ -309,7 +309,7 @@ window.gelImatges = function (ctx) {
     g.restore();
     const l=f.l;
     if(l){
-      const metric=l.area!=null?fmt(l.area)+' ha':t('Contorn aproximat','Contorno aproximado','Approximate outline');
+      const metric=l.area!=null?fmt(l.area)+'\u00a0ha':t('Contorn aproximat','Contorno aproximado','Approximate outline');
       text(metric+' · '+l.year,58,1382,78);
     }else text(t('Glaceres del Pirineu','Glaciares del Pirineo','Pyrenean glaciers'),58,1382,74);
     let y=1440;

@@ -61,7 +61,7 @@
       '<path d="'+d+'" stroke="'+color+'" stroke-width="1.5" fill="'+color+'" fill-opacity=".54" fill-rule="evenodd" stroke-linejoin="round"/>'+
       '<path d="M17 11l-5 15 5-3 5 3Z" fill="#ecf8ff"/><text x="17" y="39" text-anchor="middle">N</text>'+
       '<path d="M13 131v5h'+(k*escala).toFixed(2)+'v-5" stroke="#fff" stroke-width="2"/>'+
-      '<text x="13" y="126">'+escala+' m</text><text x="228" y="136" text-anchor="end">'+etiqueta+'</text></svg>';
+      '<text x="13" y="126">'+escala+'\u00a0m</text><text x="228" y="136" text-anchor="end">'+etiqueta+'</text></svg>';
     if (fit) vista.append(bloc('span','',fit.textContent.trim() || fit.title));
     return vista;
   }
