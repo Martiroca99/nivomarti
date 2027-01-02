@@ -170,7 +170,7 @@ window.gelViatge=function(ctx){
     base.hidden=!s.background;
     base.textContent=!s.background?'':(cropped?t('Retall','Recorte','Crop')+' · ':'')+now+' · '+s.background;
     more.replaceChildren();
-    button(more,s.sat?t('Altres estius','Otros veranos','Other summers'):t('Veure el detall','Ver detalle','View detail'),s.action);
+    button(more,s.sat?t('Altres estius','Otros veranos','Other summers'):t('Més detalls','Más detalles','More details'),s.action);
     previous.disabled=!k;next.disabled=k===steps.length-1;
     slider.value=String(k);slider.setAttribute('aria-valuetext',s.label+' · '+s.kind);
     for(const [i,b] of [...row.children].entries())b.setAttribute('aria-pressed',String(i===k));

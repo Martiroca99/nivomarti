@@ -194,7 +194,7 @@ window.gelExplora = function(ctx){
     const pending=Promise.all([js,css].map(n=>new Promise((resolve,reject)=>{
       n.onload=resolve;n.onerror=reject;
     }))).catch(err=>{js.remove();css.remove();assets.delete(key);throw err});
-    const version=({memoria:7,imatges:5,fitxa:3,'1850':3,mapa:1,viatge:1,seccio:1,parella:1,satellit:1})[key]||2;
+    const version=({memoria:7,imatges:5,fitxa:3,'1850':3,mapa:1,viatge:2,seccio:1,parella:1,satellit:1})[key]||2;
     css.href=asset+'.css?v='+version;
     js.src=asset+'.js?v='+version;
     assets.set(key,pending);
