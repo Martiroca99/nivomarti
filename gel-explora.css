@@ -1,5 +1,7 @@
 /* Glaceres. Les variables de text i de superfícies segueixen els dos temes del web. */
 #gel {
+  --gx-gap:var(--esp-3);
+  --gx-edge:color-mix(in srgb,var(--neu) 38%,var(--targeta-vora));
   --gx-navy:#092749;--gx-ice:#bdeaff;--gx-line:var(--targeta-vora);
   --gx-tint:color-mix(in srgb,var(--neu) 6%,var(--targeta-b));
   --gx-tint2:color-mix(in srgb,var(--neu) 12%,var(--targeta-b));
@@ -10,11 +12,9 @@
 }
 #gel .gx-icon {display:block;width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #gel :where(.g-cap,.gx-head,.gx-subhead) :is(h2,h3),#gel .g-fitxa h3 {color:var(--gx-ink);text-wrap:balance}
-#gel section.dades {border-radius:18px;box-shadow:0 6px 21px #0e345915,0 1px 3px #0e345909}
 #gel :where(#intro,#compare,.g-fitxa,#explora-gel) p {line-height:1.52}
 #gel .g-cap {gap:10px 18px}
 #gel .g-cap>small,#gel .gel-context {letter-spacing:.012em}
-#gel .g-cap h2,#gel .gx-head h2,#gel #compare h2 {margin:0;font:720 clamp(1.48rem,2.4vw,2rem)/1.14 var(--lletra-t);letter-spacing:-.025em}
 #gel select:not(.ga-head select),#gel #q {
   border-radius:10px;border:1px solid var(--gx-line);min-height:44px;
   font-family:inherit;font-weight:550;box-shadow:0 1px 2px #082a4d08;
@@ -46,45 +46,40 @@
 #gel #results button[aria-pressed=true] {box-shadow:inset 3px 0 var(--neu)}
 #gel #card h3 {letter-spacing:-.025em}
 
-/* Portada. Les corbes de nivell decoratives provenen del fons del web. */
+
+/* Targetes de lectura. Mateixa superfície i escala tipogràfica que els gràfics del web. */
 #gel #intro {justify-content:flex-start;padding:0;min-width:0}
-#gel #intro>div:first-child,#gel .gx-area,#gel .gx-glacier {
-  --gx-panel:linear-gradient(105deg,#082543 4%,#0c3b66 71%,#125681);
-  border-radius:15px;position:relative;isolation:isolate;
-  background:var(--gx-panel);color:white;overflow:hidden;
+#gel #intro>div:first-child,#gel .gx-area,#gel .gx-glacier,
+#gel #explora-gel :is(.gv-card,.gf-hero,.gm-cover) {
+  background:var(--panell);color:var(--text);border-radius:var(--radi);box-shadow:none;
+  padding:clamp(16px,2vw,24px);
 }
-#gel #intro>div:first-child::before,#gel .gx-area::before,#gel .gx-glacier::before {
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
-  background:var(--gx-contours) top right / auto 100% no-repeat;
-  mask-image:linear-gradient(35deg,transparent 32%,#000 100%);
-}
-#gel #intro>div:first-child {padding:clamp(20px,2.2vw,30px);box-shadow:inset 0 1px 1px #accfff33}
-#gel #intro .g-eyebrow {color:var(--gx-ice);font:680 .78rem/1.35 var(--lletra-t);text-transform:uppercase;letter-spacing:.09em;margin-bottom:18px}
+#gel #intro .g-eyebrow {color:var(--neu-panell);font:700 .8rem/1.35 var(--lletra-t);text-transform:uppercase;letter-spacing:.065em;margin-bottom:16px}
 #gel .g-eyebrow::before {content:'';display:inline-block;width:21px;height:15px;margin-right:8px;vertical-align:-2px;background:currentColor;clip-path:polygon(0 100%,30% 30%,43% 55%,63% 5%,100% 100%)}
-#gel #intro h2 {color:#f4faff;font-size:clamp(1.42rem,2.3vw,1.9rem);line-height:1.12;letter-spacing:-.015em}
-#gel #intro .g-dada {font:755 clamp(3.8rem,6.1vw,5.25rem)/1.03 var(--lletra-t);color:white;letter-spacing:-.055em;margin:8px 0 12px}
-#gel .g-dada span {font-size:.48em;letter-spacing:-.025em;color:var(--gx-ice);font-weight:580}
-#gel #intro .g-resum {color:#ebf6ff;font-size:.99rem;line-height:1.44;margin:0}
-#gel .g-resum strong {color:#b6edff;font-weight:700}
-#gel .g-barres {margin:20px 0 0;border-top:1px solid #cce8ff44;padding-top:16px}
-#gel .g-labels {font-size:.88rem;color:#deefff;gap:4px}
-#gel .g-labels b {color:#fff;font-weight:660}
-#gel .g-traç {height:7px;margin:6px 0 13px;background:#d4eaff21}
+#gel #intro h2 {font-size:clamp(1.4rem,2.2vw,1.8rem)}
+#gel #intro .g-dada {font:750 clamp(3.6rem,6vw,5rem)/1.04 var(--lletra-t);color:var(--xifra);letter-spacing:-.035em;margin:6px 0 12px}
+#gel .g-dada span {font-size:.48em;letter-spacing:0;font-weight:600}
+#gel #intro .g-resum {font-size:1rem;line-height:1.5;margin:0}
+#gel .g-resum strong {color:var(--xifra)}
+#gel .g-barres {margin:20px 0 0;border-top:1px solid var(--sep);padding-top:16px}
+#gel .g-labels {font-size:.89rem;gap:4px}
+#gel .g-labels b {color:var(--xifra);font-weight:680}
+#gel .g-traç {height:7px;margin:6px 0 13px}
 #gel .g-traç:last-child {margin-bottom:0}
-#gel .g-traç::before {background:#7ce6ff}
-#gel .g-traç.passat::before {background:#a5c9e6}
+#gel .g-traç:not(.passat)::before {background:var(--neu-panell)}
 #gel #intro>div:nth-child(2){padding:0 2px}
 #gel #intro h3 {font-size:clamp(1.17rem,1.75vw,1.43rem);line-height:1.18;letter-spacing:-.014em;margin:22px 0 8px;color:var(--gx-ink)}
 #gel #intro h3+p {font-size:.96rem;line-height:1.52;margin:0 0 15px}
-#gel #intro .g-fila {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px;align-items:center;margin-top:0}
-#gel #intro .g-fila a {display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:.91rem;min-height:46px;font-weight:650;line-height:1.2;text-decoration:none;border-radius:10px;text-align:center;padding:8px 6px}
-#gel #intro .gx-jump {background:#125bbb;color:white}
-#gel #intro .g-action {background:var(--gx-tint);color:var(--neu-panell);border:1px solid var(--gx-line)}
-#gel #intro .g-fila a:last-child {grid-column:1/-1;justify-self:start;min-height:36px;font-size:.82rem;padding-left:1px;color:var(--suau);font-weight:530;gap:4px}
-#gel #intro .g-fila a:last-child svg {order:1;width:15px;height:15px}
-#gel #intro .gx-jump:hover {background:#104c9e}
-#gel #intro .g-action:hover {background:var(--gx-tint2)}
-#gel #intro .g-fila a:last-child:hover {text-decoration:underline}
+#gel #intro .g-fila {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gx-gap);margin:var(--esp-2) 0 0}
+#gel #intro .g-fila a {
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px;
+  color:var(--neu-text);background:var(--targeta-b);border:1px solid var(--gx-edge);border-radius:var(--radi-pill);
+  font-size:.94rem;font-weight:600;line-height:1.25;text-decoration:none;text-align:center;
+}
+#gel #intro .g-fila a svg {width:19px;height:19px}
+#gel #intro .g-fila a:only-child {grid-column:1/-1}
+#gel #intro .g-fila .gx-jump {background:var(--ple);color:var(--ple-text);border-color:transparent}
+#gel #intro .g-fonts {margin:var(--esp-3) 0 0}
 #gel .gran #intro .g-fila {align-self:end}
 @media(min-width:701px){
   #gel #intro-gel.gran #intro {grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}
@@ -97,17 +92,17 @@
   #gel #intro-gel #intro .g-fila {grid-column:2;align-self:end}
 }
 @media(max-width:700px){
-  #gel #intro-gel {padding-top:10px;gap:10px}
-  #gel #intro>div:first-child {padding:19px 18px;margin:0 -4px;border-radius:13px}
-  #gel #intro .g-eyebrow {font-size:.71rem;margin-bottom:12px}
+  #gel {--gx-gap:10px}
+  #gel #intro-gel {gap:16px;padding-top:14px}
+  #gel #intro>div:first-child {padding:var(--esp-4)}
+  #gel #intro .g-eyebrow {font-size:.77rem;margin-bottom:12px}
   #gel #intro .g-dada {margin:3px 0 9px;font-size:3.75rem}
   #gel #intro .g-resum {font-size:.92rem}
   #gel .g-barres {padding-top:12px;margin-top:13px}
   #gel .g-traç {height:6px;margin:4px 0 8px}
   #gel .g-labels {font-size:.82rem}
   #gel #intro h3 {margin-top:16px}
-  #gel #intro h3+p {margin-bottom:12px;font-size:.9rem}
-  #gel #intro .g-fila {gap:3px 7px}
+  #gel #intro h3+p {margin-bottom:16px;font-size:.9rem}
 }
 
 /* Ortofotos, controls i fitxa del sector. */
@@ -136,7 +131,7 @@
 #gel #compare #cryonote:not(:empty) {border-left:3px solid #e764ae;padding-left:10px;line-height:1.38;color:var(--text);margin-bottom:0}
 #gel #record {font-size:clamp(1.35rem,2.1vw,1.7rem);font-weight:720}
 #gel .g-fitxa>.row {gap:8px}
-#gel .boto-csv {font-size:.87rem;min-height:40px;padding:8px 12px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+#gel .boto-csv {font-size:.87rem;min-height:44px;padding:8px 12px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radi-pill)}
 #gel #gel-perfil {background:var(--gx-tint);border:1px solid var(--gx-line)}
 #gel .gel-planta {background-color:#0b2949}
 #gel .gel-planta span {min-height:40px;line-height:1.3;padding:11px 6px;color:#dcf4ff;background:#123d66}
@@ -149,7 +144,7 @@
   #gel #compare h2 {font-size:1.32rem}
   #gel #scene .any-vol {font-size:.78rem;padding:5px 8px}
   #gel #modes label {padding:6px 3px;font-size:.82rem;gap:5px}
-  #gel #tools,#gel #arees {gap:7px}
+  #gel #arees {gap:8px}
   #gel #tools select,#gel #site {padding-left:9px;padding-right:25px;background-position:right 5px center}
   #gel #compare .g-peu {font-size:.82rem}
   #gel .g-fitxa #arees span {font-size:.78rem}
@@ -157,7 +152,6 @@
 }
 @media(max-width:360px){
   #gel #compare .g-cap {grid-template-columns:minmax(0,1fr)}
-  #gel #intro .g-fila a {font-size:.81rem}
 }
 
 /* Canvi d'eina i selectors compartits. */
@@ -165,17 +159,10 @@
 #explora-gel [hidden]{display:none!important}
 #explora-gel :is(.gx-head,.gx-subhead,.gx-controls,.gx-zone,.gx-seasons,.gx-links){display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
 #explora-gel :is(.gx-head,.gx-subhead,.gx-zone){justify-content:space-between}
-#gel .gx-head select {width:min(235px,45%);font-size:1rem}
 #gel .gx-subhead h3,#gel .gx-zone h4,#gel .gx-snow h4 {margin:0;letter-spacing:-.02em}
 #gel .gx-subhead h3 {font:700 clamp(1.23rem,2vw,1.5rem)/1.16 var(--lletra-t)}
 #gel .gx-subhead {margin-bottom:13px}
-#gel .gx-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px;border-radius:15px;background:var(--gx-water);margin:16px 0 21px}
 #gel .gx-tab,#gel .gx-btn {display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:650;font-size:.93rem;line-height:1.2;border-radius:10px;min-height:44px}
-#gel .gx-tab {color:#e5f4ff;background:transparent;border:0;min-height:50px;padding:8px 4px;position:relative}
-#gel .gx-tab .gx-icon {width:22px;height:22px;color:#b9e6ff}
-#gel .gx-tab[aria-pressed=true] {color:#062548;background:var(--gx-ice);box-shadow:0 2px 6px #001c3a44}
-#gel .gx-tab[aria-pressed=true] svg {color:inherit;stroke-width:2}
-#gel .gx-tab:focus-visible {outline:2px solid #ffcf54;outline-offset:0}
 #gel .gx-btn {padding:9px 14px;color:var(--neu-panell);background:var(--gx-tint);border:1px solid var(--gx-line)}
 #gel .gx-btn[aria-pressed=true] {background:#165ca9;color:white;border-color:transparent}
 #gel .gx-note,#gel .gx-method,.gx-links,.gx-snow small {font-size:.89rem;line-height:1.48;color:var(--suau)}
@@ -183,7 +170,6 @@
 #gel .gx-links a {font-size:.84rem;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
 #gel .gx-links a:hover {text-decoration-color:currentColor}
 @media(hover:hover) {
-  #gel .gx-tab:hover {background:#ffffff17}
   #gel .gx-btn:hover,#gel .gx-extras .gx-btn:hover {border-color:var(--neu);background:var(--gx-tint2)}
   #gel .gx-btn[aria-pressed=true]:hover {background:#165ca9}
 }
@@ -192,24 +178,10 @@
   #gel .gx-panel:not([hidden]){animation:gx-enter .17s ease-out}
   @keyframes gx-enter {from{opacity:.55}to{opacity:1}}
 }
-@media(max-width:980px){
-  #gel .gx-tab {font-size:.86rem;flex-direction:column;gap:5px}
-}
 @media(max-width:740px){
-  #gel .gx-head {gap:8px;flex-wrap:nowrap}
-  #gel .gx-head h2 {font-size:1.36rem}
-  #gel .gx-head select {width:43%;flex:none;padding:8px 25px 8px 9px;background-position:right 5px center;font-size:.93rem}
-  #gel .gx-tabs {grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 15px;gap:3px;padding:5px}
-  #gel .gx-tab {min-height:55px;font-size:.81rem;padding:7px 1px;gap:4px;line-height:1.15}
-  #gel .gx-tab svg.gx-icon {width:20px;height:20px}
   #gel .gx-subhead {gap:8px;margin-bottom:10px;flex-wrap:nowrap}
   #gel .gx-subhead h3 {font-size:1.1rem}
   #gel .gx-subhead select {width:auto;padding:8px 25px 8px 9px;background-position:right 5px center;font-size:.89rem;flex:none}
-}
-@media(max-width:355px){
-  #gel .gx-head h2 {font-size:1.18rem}
-  #gel .gx-head select {width:46%;font-size:.86rem}
-  #gel .gx-tab {font-size:.77rem}
 }
 
 /* Mapa i llegenda. El color queda sempre al costat de la capa que descriu. */
@@ -237,15 +209,14 @@
 #gel .gx-legend i {flex:none;height:11px;width:11px;border:1px solid #ffffff55;border-radius:3px}
 #gel .gx-meta {min-width:0;display:grid;align-self:start;gap:12px}
 #gel #gx-how {border-top:1px solid var(--gx-line);margin:3px 0 0;padding-top:14px}
-#gel .gx-area {padding:clamp(17px,2vw,24px)}
-#gel .gx-area strong,#gel .gx-glacier strong {display:block;color:#c0edff;font:750 clamp(2.35rem,4vw,3.55rem)/1.04 var(--lletra-t);letter-spacing:-.04em;margin:10px 0}
+#gel .gx-area strong,#gel .gx-glacier strong {display:block;color:var(--xifra);font:750 clamp(2.35rem,4vw,3.55rem)/1.04 var(--lletra-t);letter-spacing:-.04em;margin:10px 0}
 #gel .gx-ha {font-size:1.12rem;font-weight:620}
-#gel .gx-lite {font-size:.92rem;font-weight:500;line-height:1.25;color:#eff7ff}
-.gx-summary {margin-top:22px;border-top:1px solid #ffffff42;display:grid;gap:18px;padding-top:20px}
-.gx-summary>div {display:grid;grid-template-columns:auto auto;align-items:center;gap:9px;font-size:.89rem;line-height:1.32;color:#e4f5ff}
-.gx-summary>div::after {content:'';grid-column:1/-1;height:6px;border-radius:8px;background:linear-gradient(to right,#a9c7e4 var(--extent),#ffffff24 var(--extent))}
-.gx-summary>div:last-child::after {background:linear-gradient(to right,#69dcff var(--extent),#ffffff24 var(--extent))}
-.gx-summary b {text-align:right;color:white;white-space:nowrap}
+#gel .gx-lite {font-size:.92rem;font-weight:500;line-height:1.25;color:var(--suau)}
+.gx-summary {margin-top:22px;border-top:1px solid var(--sep);display:grid;gap:18px;padding-top:20px}
+.gx-summary>div {display:grid;grid-template-columns:auto auto;align-items:center;gap:9px;font-size:.89rem;line-height:1.32;color:var(--text)}
+.gx-summary>div::after {content:'';grid-column:1/-1;height:6px;border-radius:8px;background:linear-gradient(to right,var(--suau) var(--extent),var(--sep) var(--extent))}
+.gx-summary>div:last-child::after {background:linear-gradient(to right,var(--neu-panell) var(--extent),var(--sep) var(--extent))}
+.gx-summary b {text-align:right;color:var(--xifra);white-space:nowrap}
 #gel .gx-extras {display:grid;gap:8px}
 #gel .gx-extras button {font-size:.9rem;padding:10px 8px;min-height:46px}
 @media(max-width:980px){
@@ -254,14 +225,14 @@
   #gel .gx-extras {grid-template-columns:repeat(2,minmax(0,1fr))}
   #gel .gx-area {display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:0 20px}
   #gel .gx-area strong {font-size:2rem}
-  #gel .gx-summary {grid-column:2;grid-row:1/4;border-top:0;border-left:1px solid #ffffff44;margin:0;padding:0 0 0 20px;gap:15px}
+  #gel .gx-summary {grid-column:2;grid-row:1/4;border-top:0;border-left:1px solid var(--sep);margin:0;padding:0 0 0 20px;gap:15px}
 }
 @media(max-width:760px){
   #gel .gx-box .ga-bases {display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:6px;padding:8px}
   #gel .gx-box .ga-bases>.gx-btn {padding:0 9px;margin:0;width:100%;height:44px}
   #gel .gx-box .ga-bases>.gx-btn:first-of-type span {display:none}
   #gel .gx-box .ga-switch {min-width:0}
-  #gel .gx-box .ga-switch button {padding:5px 3px;font-size:.84rem;min-height:42px}
+  #gel .gx-box .ga-switch button {padding:5px 3px;font-size:.84rem;min-height:44px}
   #gel #gx-map {height:clamp(315px,45svh,425px)}
   #gel .gx-box .leaflet-control-scale {margin-bottom:38px}
   #gel .gx-box .ga-note {padding:0 12px 12px;font-size:.76rem}
@@ -317,8 +288,7 @@
 #gel .gx-empty {padding:22px 0;color:var(--suau)}
 #gel .gx-seasons {margin-bottom:16px;gap:6px}
 #gel .gx-climate {display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:24px;align-items:center}
-#gel .gx-glacier {border-radius:15px;padding:22px;background-color:var(--gx-navy);color:#fff}
-#gel .gx-glacier small {display:block;color:#d3edff;line-height:1.4}
+#gel .gx-glacier small {display:block;color:var(--suau);line-height:1.4}
 #gel .gx-snow h4,#gel .gx-zone h4 {font-size:1.25rem}
 #gel .gx-zone {border-top:1px solid var(--gx-line);padding:16px 0;margin-top:20px}
 .gx-meteo {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
@@ -351,17 +321,8 @@
   #gel [aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
 }
 
-/* Capçalera i accessos directes a la portada. */
-#gel #intro .g-fila a.ge-jump {grid-column:auto;justify-self:stretch;background:var(--gx-tint);color:var(--neu-panell);font-size:.9rem;min-height:44px;padding:7px;line-height:1.2;border:1px solid var(--gx-line);border-radius:11px;text-align:center}
-#gel #intro .g-fila a.ge-jump svg {order:0;width:18px;height:18px}
-#gel #intro .g-fila a.ge-jump:hover {background:var(--gx-tint2)}
-#gel .gx-head {gap:8px;flex-wrap:nowrap}
-#gel .gx-head h2 {flex:1;min-width:0}
-#gel .gx-head select {width:min(230px,38%);min-width:0}
-#gel .gx-tab {font-size:.88rem;min-width:0;gap:6px;overflow-wrap:anywhere}
-#gel .gx-tabs {grid-template-columns:repeat(8,minmax(0,1fr));margin:12px 0 18px;gap:3px}
 #gel .gx-panel {min-width:0}
-#gel .ge-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#gel .ge-actions {display:flex;align-items:center;gap:var(--gx-gap);flex-wrap:wrap;margin:var(--esp-4) 0}
 #gel .ge-actions .gx-btn {min-width:0;max-width:100%;font-size:.88rem}
 #gel .ge-caution {border-inline-start:3px solid #d59b28;padding:8px 11px;background:color-mix(in srgb,#edb24b 10%,var(--targeta-b));color:var(--text);border-radius:0 10px 10px 0;font-size:.92rem;line-height:1.45;margin:10px 0}
 #gel .ge-share {position:relative;max-width:100%;flex:none}
@@ -378,58 +339,139 @@
 #gel .ge-groups {margin-top:18px;min-width:0}
 #gel #explora-gel {scroll-margin-top:12px}
 #gel .gx-map,#gel .gx-panel button {scroll-margin-top:88px}
-@media(max-width:1180px){
-  #gel .gx-tab {flex-direction:column;min-height:54px;padding:6px 1px;gap:3px;font-size:.81rem}
-}
 @media(max-width:800px){
-  #gel .gx-tabs {grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:2px;margin:9px 0 13px}
-  #gel .gx-tab {min-height:52px;padding:5px 0;font-size:clamp(.7rem,2.95vw,.83rem)}
-  #gel .gx-tab svg.gx-icon {width:18px;height:18px}
-  #gel .gx-head h2 {font-size:clamp(1.05rem,4.35vw,1.3rem)}
-  #gel .gx-head select {width:42%;padding-right:21px;padding-left:7px;font-size:.87rem}
-  #gel .gx-head .ge-share button {width:40px}
-  #gel .ge-actions {gap:7px}
   #gel .ge-actions .gx-btn {padding:8px 10px;font-size:.85rem}
-  #gel .gx-head {gap:6px}
   #gel .ge-record-actions .gx-btn {flex:1}
   #gel #card .ge-record {margin-left:0}
 }
-@media(max-width:365px){
-  #gel .gx-tab {font-size:.68rem}
-  #gel .gx-head {flex-wrap:wrap}
-  #gel .gx-head select {width:100%;order:3}
-  #gel #intro .g-fila a.ge-jump {font-size:.81rem}
+
+/* Capçalera i navegació. El subratllat identifica el grup i el botó ple, l'eina. */
+#gel .gx-head {gap:var(--gx-gap);flex-wrap:wrap}
+#gel .gx-head h2 {flex:1;min-width:0;margin:0}
+#gel .gx-head select {width:min(270px,38%);font-size:1rem}
+#gel .gx-head .gx-star,#gel .gx-head .ge-share button {
+  display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;
+  background:var(--targeta-b);color:var(--neu-text);border:1px solid var(--gx-edge);border-radius:50%;
+}
+#gel .gx-head .gx-star[aria-pressed=true] .gx-icon {fill:#ffce55;stroke:#855311}
+#gel .gx-tabs {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gx-gap);
+  margin:var(--esp-4) 0;border-bottom:1px solid var(--gx-line);
+}
+#gel .gx-tab {
+  position:relative;min-width:0;min-height:50px;padding:10px 4px;gap:8px;
+  color:var(--suau);background:transparent;border:0;border-radius:var(--radi-petit) var(--radi-petit) 0 0;
+  font-size:clamp(.94rem,1.4vw,1.05rem);font-weight:600;
+}
+#gel .gx-tab .gx-icon {width:22px;height:22px}
+#gel .gx-tab[aria-pressed=true] {color:var(--neu-panell);background:var(--gx-tint);font-weight:700}
+#gel .gx-tab[aria-pressed=true]::after {
+  content:"";position:absolute;inset:auto 0 -1px;height:3px;border-radius:3px;background:currentColor;
+}
+#gel .gx-tab[aria-pressed=true] svg {stroke-width:2}
+
+/* Els mòduls d'història i del mapa es carreguen segons l'eina activa. */
+#gel #explora-gel :is(.gx-tools,.gm-mode) {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gx-gap);margin:0 0 20px;
+}
+#gel #explora-gel #gel-grup-clima {grid-template-columns:repeat(2,minmax(0,1fr))}
+#gel #explora-gel :is(.gx-tool,.gm-mode .gm-button) {
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:8px 10px;min-height:44px;min-width:0;cursor:pointer;text-wrap:balance;
+  font:inherit;font-weight:600;font-size:.94rem;line-height:1.24;overflow-wrap:anywhere;
+  border-radius:var(--radi-pill);border:1px solid var(--gx-edge);box-shadow:none;
+  background:var(--targeta-b);color:var(--neu-text);
+}
+#gel #explora-gel :is(.gx-tool,.gm-mode .gm-button)[aria-pressed=true] {
+  background:var(--ple);color:var(--ple-text);border-color:transparent;
+}
+#gel :is(.gx-tab,.gx-star,.gx-tool,.gm-mode .gm-button,.ge-share button,.g-fila a):focus-visible {
+  outline:3px solid var(--neu);outline-offset:2px;
+}
+@media(hover:hover) {
+  #gel .gx-tab:hover {color:var(--neu-panell);background:var(--gx-tint)}
+  #gel #intro .g-fila a:not(.gx-jump):hover,#gel .gx-head button:hover,
+  #gel #explora-gel :is(.gx-tool,.gm-mode .gm-button):not([aria-pressed=true]):hover {
+    color:var(--neu-panell);border-color:var(--neu);background:var(--gx-tint);
+  }
+  #gel #intro .g-fila .gx-jump:hover {background:color-mix(in srgb,var(--ple) 88%,var(--text))}
 }
 
-/* Un sol nivell principal, amb les eines del grup actiu a sota. */
-#gel #explora-gel {scroll-margin-top:12px}
-#gel .gx-tabs {grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0}
-#gel .gx-tab {font-size:clamp(.88rem,1.35vw,1.05rem)}
-#gel .gx-tools {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:16px}
-#gel .gx-tools .gx-tool,#gel .gx-head .gx-star {cursor:pointer;background:var(--targeta-b);color:var(--gx-ink);border:1px solid var(--gx-line);border-radius:11px;font:inherit;font-weight:600;font-size:.94rem;line-height:1.16;min-height:44px;padding:6px}
-#gel .gx-tools .gx-tool[aria-pressed=true] {border-color:var(--neu);color:var(--neu-text);background:var(--gx-tint2);box-shadow:inset 0 0 0 1px var(--neu)}
-#gel .gx-head .gx-star {display:grid;place-items:center;flex:none;width:44px;color:var(--neu-text)}
-#gel .gx-head .gx-star[aria-pressed=true] .gx-icon {fill:#ffce55;stroke:#855311}
-#gel .gx-head .gx-star:focus-visible,#gel .gx-tools .gx-tool:focus-visible {outline:3px solid var(--neu);outline-offset:1px}
-#gel .gx-tools .gx-tool:hover,#gel .gx-head .gx-star:hover {background:var(--gx-tint)}
-#gel .gx-tools {grid-template-columns:unset}
-@media(max-width:760px){
-  #gel #explora-gel {padding-inline:10px}
-  #gel .gx-tabs {padding:4px 3px;gap:2px;margin:9px 0}
-  #gel .gx-tab {font-size:clamp(.68rem,3.05vw,.84rem);overflow-wrap:normal;min-height:49px;letter-spacing:-.02em}
-  #gel .gx-head {flex-wrap:wrap;gap:5px}
-  #gel .gx-head select {width:min(42%,200px);padding-inline:6px 19px;font-size:.85rem}
-  #gel .gx-head .gx-star,#gel .gx-head .ge-share button {width:39px;min-height:42px}
-  #gel .gx-tools {gap:4px;margin-bottom:12px}
-  #gel .gx-tools .gx-tool {font-size:clamp(.72rem,3vw,.87rem);padding:4px 2px;letter-spacing:-.015em}
-  #gel #gel-grup-evolucio {grid-template-columns:1.16fr 1fr 1fr .95fr}
+/* Separació entre les accions independents. Les línies de temps conserven l'escala. */
+#gel #explora-gel :is(.gv-actions,.gv-trips>div,.gs-tabs,.gs-years,.gs-pair,.gs-list,.gp-fields,.gp-settings,.gt-steps,.gt-player,.gx-seasons,.gm-places,.gs2-years),
+#gel .stats,#gel #tools,#gel #switches {gap:var(--gx-gap)}
+#gel #explora-gel .gm-choices {margin-top:0;gap:var(--esp-2)}
+#gel #explora-gel :is(.gv-status,.gf-hero small) {color:var(--neu-panell)}
+#gel #explora-gel :is(.gv-card,.gf-hero) h3 {color:var(--xifra)}
+#gel #explora-gel :is(.gv-card p,.gf-hero strong) {color:var(--text)}
+#gel #explora-gel .gm-cover .gm-story {color:var(--text);max-width:43rem}
+#gel #explora-gel .gm-cover .gm-ident small {color:var(--neu-panell)}
+#gel #explora-gel .gm-cover .gm-ident h2 {color:var(--xifra)}
+#gel #explora-gel .gm-cover .gm-browse {color:var(--suau);gap:var(--gx-gap)}
+#gel #explora-gel .gm-cover .gm-browse button {color:var(--neu-text);background:var(--targeta-b);border-color:var(--gx-edge)}
+#gel #explora-gel .gm-cover .gm-browse button:hover {border-color:var(--neu)}
+#gel #explora-gel .gm-cover .gm-browse button:focus-visible {outline-color:var(--neu);outline-offset:2px}
+#gel #explora-gel .gv-card {gap:var(--esp-2)}
+#gel #explora-gel .gv-card p {min-height:0}
+#gel #explora-gel .gv-text:has(.gv-actions button+button) .gv-card p {min-height:6em}
+#gel #explora-gel .gv-legend:not(:empty) {margin-top:4px;padding-top:12px;border-top:1px solid var(--sep);gap:8px 16px}
+#gel #explora-gel .gv-legend span::before {box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 42%,transparent)}
+#gel #explora-gel .gv-trips>div {margin-top:var(--esp-3)}
+#gel #explora-gel .gv-actions .gx-btn {margin:var(--esp-3) 0 0}
+#gel #explora-gel .gv-actions .gx-btn:last-child {color:var(--ple-text);background:var(--ple)}
+#gel #explora-gel .gv-trips {margin-top:var(--esp-4)}
+#gel #explora-gel :is(.gv-trips,.gv-actions) .gx-btn,#gel .ge-actions .gx-btn,#gel #clearAll {border-radius:var(--radi-pill);min-height:44px;text-align:center;text-decoration:none}
+#gel #explora-gel .gv-box .ga-bases {gap:var(--gx-gap);padding:10px 10px 0}
+#gel #explora-gel .gv-box {gap:10px}
+#gel #explora-gel .gv-box .ga-bases button {min-height:44px;display:flex;align-items:center;justify-content:center}
+#gel #explora-gel .gv-layout {gap:var(--esp-4)}
+#gel .gx-box .ga-bases {gap:var(--esp-2)}
+#gel #explora-gel .gt-player {margin:var(--esp-4) 0 var(--esp-2);grid-template-columns:44px minmax(94px,auto) 44px minmax(0,1fr)}
+#gel #explora-gel .gt-more .gx-btn {min-height:44px}
+#gel .ge-record-actions .gx-btn {flex:1 1 124px}
+#gel .ge-record-actions .ge-share {flex:1 1 auto}
+#gel .ge-record-actions .ge-share .gx-btn {width:100%}
+#gel #explora-gel #gel-eina-mapa>.ge-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#gel #opcc .filters {gap:var(--gx-gap)}
+#gel #opcc .row {gap:var(--gx-gap)}
+#gel #modes label {min-height:44px}
+@media(max-width:800px){
+  #gel .gx-tab {flex-direction:column;gap:5px;padding:9px 0;font-size:.9rem}
+  #gel #explora-gel .gv-box .ga-bases button {font-size:.87rem}
+  #gel #explora-gel #gel-eina-mapa>.ge-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gel #gel-eina-mapa>.ge-actions>.gx-btn:last-child:nth-child(odd) {grid-column:1/-1}
 }
-@media(max-width:410px){
-  #gel .gx-head select {order:0}
-  #gel .gx-head h2:has(+select:not([hidden])) {font-size:0;flex:0}
-  #gel .gx-head h2+select:not([hidden]) {flex:1;max-width:none}
-  #gel .gx-tab {font-size:clamp(.61rem,3vw,.77rem)}
+@media(max-width:700px){
+  #gel .gx-head {padding-top:6px}
+  #gel .gx-head h2:has(+select:not([hidden])) {flex:0 0 100%}
+  #gel .gx-head select {flex:1;width:auto}
+  #gel .gx-tabs {margin:var(--esp-3) 0 var(--esp-4);gap:var(--esp-2)}
+  #gel .gx-tab {font-size:clamp(.75rem,3.2vw,.9rem)}
+  #gel #explora-gel :is(.gx-tools,.gm-mode) {margin-bottom:var(--esp-4)}
+  #gel #explora-gel :is(.gx-tool,.gm-mode .gm-button) {padding:7px 8px;font-size:.9rem}
+  #gel #explora-gel .gv-layout {gap:var(--esp-3)}
+  #gel #explora-gel .gs2-years {gap:var(--esp-2)}
 }
-@media(max-width:355px){
-  #gel #gel-grup-evolucio,#gel #gel-grup-dades {grid-template-columns:1fr 1fr;grid-auto-flow:row}
+@media(max-width:500px){
+  #gel #explora-gel .gv-box .ga-bases {display:grid;grid-template-columns:1fr 1fr}
+  #gel #explora-gel .gv-box .ga-switch {grid-column:1/-1;width:100%;margin:0}
+  #gel #explora-gel .gv-box .ga-switch button {flex:1}
+  #gel #explora-gel .gv-box .ga-bases>.gx-btn {margin:0;width:100%}
+}
+@media(max-width:560px){
+  #gel #explora-gel :is(.gx-tools,.gm-mode) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gel .gx-tabs {grid-template-columns:1.1fr 1.24fr 1.12fr .89fr .85fr;gap:4px}
+  #gel #explora-gel .gv-box .ga-bases {gap:var(--esp-2);padding:8px 8px 0}
+}
+@media(max-width:375px){
+  #gel .gx-tabs {grid-template-columns:1.08fr 1.24fr 1.08fr 1fr .86fr;margin-inline:-6px}
+  #gel .gx-tab {font-size:.71rem}
+}
+@media(max-width:440px){
+  #gel #opcc .filters {grid-template-columns:minmax(0,1fr)}
+  #gel #opcc .filters>* {grid-area:auto}
+  #gel .ge-record-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+  #gel .ge-record-actions .ge-share {width:100%}
+  #gel #explora-gel .gt-player {grid-template-columns:44px 1fr 44px;row-gap:0}
+  #gel #explora-gel .gt-player input {grid-column:1/-1}
 }
