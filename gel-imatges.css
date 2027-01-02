@@ -50,3 +50,8 @@
   #gel .gi .gi-actions :is(a,button) {font-size:.83rem;padding:7px 4px;gap:5px}
   #gel .gi .gi-years button {font-size:.8rem}
 }
+
+#gel .gi-values {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin:0;padding:11px 14px;background:var(--gx-water);color:#e2f5ff;font-size:.89rem;line-height:1.35;border-radius:11px;font-variant-numeric:tabular-nums}
+#gel .gi-values strong {font:700 1.35rem/1.16 var(--lletra-t);color:white;letter-spacing:-.02em}
+#gel .gi-values div {flex-basis:100%;border-radius:3px;height:5px;background:#ffffff30;overflow:hidden}
+#gel .gi-values i {display:block;height:100%;background:#79e0ff;border-radius:3px}

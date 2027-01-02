@@ -54,9 +54,9 @@ def sector(p, i):
     comprova(bloc.get_attribute('data-sector') == str(i), 'el panell mostra un sector diferent')
     comprova(p.locator(SELECTOR).input_value() == str(i), 'el selector no coincideix amb el sector')
     fragment = f'#explora-gel/memoria/{i}'
-    comprova(p.url.endswith(fragment), f'URL inesperat {p.url}')
+    comprova(p.url.split('?')[0].endswith(fragment), f'URL inesperat {p.url}')
     enllacos = p.locator('.idiomes a').evaluate_all('as => as.map(a => a.hash)')
-    comprova(enllacos and all(h == fragment for h in enllacos), f'enllaços d’idioma {enllacos}')
+    comprova(enllacos and all(h == '#' + p.url.split('#')[-1] for h in enllacos), f'enllaços d’idioma {enllacos}')
     comprova(bloc.locator('.gm-lost').count() == 1, 'falta l’inventari o està duplicat')
     foto = bloc.locator('.gm-photo')
     control = foto.locator('.gm-wipe')
@@ -110,6 +110,10 @@ def interaccio(bloc):
     comprova(bloc.locator('.gm-sources[open] a').first.is_visible(), 'no es despleguen les fonts')
     amplada(bloc)
     resum.click()
+    for mode, css in [('fotos', '.gf-archive'), ('1850', '.gp19'), ('temps', '.gm-lost')]:
+        bloc.locator(f'[data-mode="{mode}"]').click()
+        bloc.locator(css).wait_for()
+        amplada(bloc)
     fitxes = bloc.locator('.gm-lost .gm-list .gm-button')
     opcio = bloc.locator('.gm-only input')
     for filtre in (False, True, False):
@@ -120,6 +124,8 @@ def interaccio(bloc):
         comprova(re.search(rf'\b{n}\s*/\s*51\b', comptador), f'comptador incorrecte, {comptador}')
         comprova(bloc.locator('.gm-list [aria-pressed=true]').count() == 1,
                  'falta la selecció única a l’inventari')
+    bloc.locator('[data-mode=sector]').click()
+    bloc.locator('.gm-photo').wait_for()
 
 
 def recorregut(nav, base, idioma, ample, inici, errors):

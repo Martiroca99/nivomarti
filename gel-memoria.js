@@ -65,6 +65,28 @@
     }
     const lost=items.filter(v=>v[5]!=null);
     const byId=new Map(items.map(row=>[row[0],row]));
+    const menu=el(root,'div','gm-mode');
+    const tabs=new Map(), extra=new Map();
+    const available=[
+      ['sector',t('Per glacera','Por glaciar','By glacier')],
+      ['fotos',t('Arxiu','Archivo','Archive'),'gelFotos'],
+      ['1850',t('Mapa ≈1850','Mapa ≈1850','Map ≈1850'),'gel1850'],
+      ['temps',t('Cronologia','Cronología','Timeline')]
+    ];
+    let viewed='sector',nonce=0;
+    const picker=root.closest('#explora-gel').querySelector('.gx-head select');
+    menu.setAttribute('role','group');
+    menu.setAttribute('aria-label',t('Història','Historia','History'));
+    for(const [key,text,module] of available){
+      const b=button(menu,text,()=>activate(key));
+      b.dataset.mode=key;
+      tabs.set(key,b);
+      if(module){
+        const box=el(root,'div','gm-tool');
+        box.hidden=true;
+        extra.set(key,{box,module});
+      }
+    }
     const openedMaps=[];
     function background(map,fr,error) {
       const tiles=L.tileLayer(fr?aerialFR:aerialES,{
@@ -281,13 +303,13 @@
     }
     function closeZoom(){if(dialog.open)dialog.close()}
     dialog.onclose=()=>{
-      enlarged=false;zoom.hidden=false;frame.insertBefore(viewer,extra);
+      enlarged=false;zoom.hidden=false;frame.insertBefore(viewer,midButton);
       if(!root.hidden)zoom.focus({preventScroll:true});
     };
     dialog.onclick=e=>{if(e.target===dialog)closeZoom()};
     if(!dialog.showModal)zoom.hidden=true;
-    const extra=button(frame,'',()=>{middle=!middle;setPhoto()});
-    extra.classList.add('gm-mid');
+    const midButton=button(frame,'',()=>{middle=!middle;setPhoto()});
+    midButton.classList.add('gm-mid');
     const note=el(frame,'p','gm-detail');
     const archive=sources(frame,t('Imatges i autoria','Imágenes y autoría','Images and credits'));
     const creditBody=el(archive,'div');
@@ -325,8 +347,8 @@
       before.textContent=leftYear.textContent=years[0];
       after.textContent=rightYear.textContent=years[1];
       wipe.setAttribute('aria-label',t('Compara','Compara','Compare')+' · '+alt+years.join(' / '));
-      extra.hidden=!(pair&&index===11);
-      extra.textContent=middle?t('Torna al 2016','Volver a 2016','Back to 2016'):t('Compara el 2018 amb el 2022','Compara 2018 con 2022','Compare 2018 with 2022');
+      midButton.hidden=!(pair&&index===11);
+      midButton.textContent=middle?t('Torna al 2016','Volver a 2016','Back to 2016'):t('Compara el 2018 amb el 2022','Compara 2018 con 2022','Compare 2018 with 2022');
       note.textContent=pair?pair.note:t('El nord és a dalt. La neu de cada vol pot amagar part del gel.','El norte está arriba. La nieve de cada vuelo puede ocultar parte del hielo.','North is up. Seasonal snow can hide ice in either image.');
       const refs=pair?pair.credits:aerialCredit(fr);
       creditBody.replaceChildren();enlargedCredit.replaceChildren();
@@ -482,7 +504,7 @@
       }
       reset();
       img.addTo(m);
-      m.on('moveend',backgroundIfNeeded);
+      m.on('moveend',()=>{backgroundIfNeeded();if(historyMap?.map===m&&viewed==='sector')ctx.changed()});
       backgroundIfNeeded();
       L.control.scale({imperial:false,maxWidth:70}).addTo(m);
 
@@ -532,12 +554,16 @@
       }
     }
     function update(i){
-      index=i;middle=false;mode='archive';
+      index=i;
+      for(const tool of extra.values())tool.update?.(i);
+      if(viewed!=='sector')return;
+      middle=false;mode='archive';
       if(enlarged)closeZoom();
       root.dataset.sector=i;
       const entries=items.filter(row=>row[9]===i);
       title.textContent=sites[i][0];
-      massif.textContent=t('La memòria del gel','La memoria del hielo','Glaciers through time')+(massNames[entries[0][2]]===sites[i][0]?'':' · '+massNames[entries[0][2]]);
+      const group=massNames[entries[0][2]];
+      massif.textContent=group===sites[i][0]?t('La memòria del gel','La memoria del hielo','Glaciers through time'):group;
       count.textContent=(i+1)+' / '+sites.length;
       story.textContent=stories[i];
       archive.open=false;
@@ -548,6 +574,7 @@
       const url=opcc+record[4]+'/';
       const opccLink=link(actions,(yrs[i]?t('Arxiu','Archivo','Archive')+' '+yrs[i]:t('Fitxa i fotos','Ficha y fotos','Record and photos'))+' · OPCC',url);
       icon(opccLink,'M5 19L19 5 M6 5H19V18',17);
+      if([0,1,3,7].includes(i))button(actions,t('Més fotos','Más fotos','More photos'),()=>ctx.go('memoria',i,{h:'fotos',foto:i}));
       const full=button(actions,t('Ortofotos i zoom','Ortofotos y zoom','Aerial viewer'),()=>ctx.jump(index));
       icon(full,'M16 16L21 21 M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10 M6 10H14 M10 6V14',18);
       origin.replaceChildren(t('Relat i arxiu de camp','Relato y archivo de campo','Field history and archive')+' · Jordi Camins / OPCC · ');
@@ -558,7 +585,6 @@
       if(i===4){origin.append(' · ');link(origin,'Izagirre et al. (2024)',archivePairs[i].credits[0][1])}
       origin.append('. '+t('Enllaços externs sense supervisió ni autorització de l’OPCC.','Enlaces externos sin supervisión ni autorización del OPCC.','External links are not supervised or authorised by the OPCC.'));
     }
-    update(index);
     const section=el(root,'div','gm-lost');
     el(section,'h3','',t('On ha desaparegut el gel?','¿Dónde ha desaparecido el hielo?','Where has the ice disappeared?'));
     el(section,'p','gm-detail',t('Consulta els aparells que l’inventari de l’OPCC dona per extingits. La data indica la desaparició documentada o estimada.','Consulta los aparatos que el inventario del OPCC da por extinguidos. La fecha indica la desaparición documentada o estimada.','Browse the ice bodies listed as extinct in the OPCC inventory. Dates indicate reported or estimated disappearance.'));
@@ -566,6 +592,11 @@
     const mapped=new Map([[26,'Graues'],[54,'Pays Bache'],[84,'Punta Zarra'],[85,'Infierno E'],[87,'Infierno W']]
       .map(([id,name])=>[id,glaciers.find(g=>g[0]===name)])
       .filter(([id,g])=>g&&byId.get(id)?.[5]!=null));
+    // Es compten les 51 entrades de l'inventari, incloses les dates imprecises.
+    const timeline=el(section,'div','gm-counts');
+    const steps=el(timeline,'div','gm-decades');
+    const datesNote=el(timeline,'p','gm-detail');
+    const resetDates=button(timeline,t('Totes les dècades','Todas las décadas','All decades'),()=>{decade='';render();ctx.changed()});
     const grid=el(section,'div','gm-grid');
     const choices=el(grid,'div','gm-block');
     const search=el(choices,'input','gm-search');
@@ -596,7 +627,34 @@
     const print=el(panel,'div','gm-print-slot');
     const year=v=>+(String(v[5]).match(/\d{4}/)?.[0]||0);
     const when=v=>typeof v[5]==='number'?String(v[5]):v[0]===8?t('Ja el 2005','Ya en 2005','By 2005'):'≈'+year(v);
-    let focusId=54, previous, mini;
+    let focusId=54, previous, mini, decade='';
+    const decades=Array.from(new Set(lost.map(v=>Math.floor(year(v)/10)*10))).sort();
+    const inDecade=(r,d)=>year(r)>=d&&year(r)<d+10;
+    function drawYears(rows){
+      const counts=decades.map(d=>rows.filter(r=>inDecade(r,d)));
+      const peak=Math.max(1,...counts.map(group=>group.length));
+      const n=rows.filter(v=>typeof v[5]!=='number').length;
+      datesNote.textContent=t('Any indicat a la fitxa o, en color ambre, data aproximada o límit.','Año indicado en la ficha o, en ámbar, fecha aproximada o límite.','Reported year or, in amber, approximate date or upper bound.')+' '+n+' / '+rows.length+t(' amb data imprecisa.',' con fecha imprecisa.',' with imprecise dates.');
+      steps.replaceChildren();
+      counts.forEach((group,i)=>{
+        const uncertain=group.filter(r=>typeof r[5]!=='number').length;
+        const d=decades[i],range=d+'–'+Math.min(2024,d+9);
+        const b=button(steps,'',()=>{decade=d===decade?'':d;render();ctx.changed();steps.children[i].focus({preventScroll:true})});
+        b.disabled=!group.length;
+        b.setAttribute('aria-pressed',String(decade===d));
+        b.setAttribute('aria-label',range+' · '+group.length+t(' extincions, ',' extinciones, ',' disappearances, ')+uncertain+t(' amb data imprecisa',' con fecha imprecisa',' with imprecise dates'));
+        el(b,'strong','',group.length);
+        const bar=el(b,'span','gm-stick');
+        for(const count of [uncertain,group.length-uncertain]){
+          const part=el(bar,'i');part.style.height=(100*count/peak)+'%';
+        }
+        el(b,'span','',widthLabel(d));
+      });
+      resetDates.setAttribute('aria-pressed',String(decade===''));
+    }
+    function widthLabel(d){
+      return d+'–'+String(Math.min(d+9,2024)).slice(-2);
+    }
     function open(row,scroll=false){
       const [id,name,m,region,slug,,area]=row;
       focusId=id;
@@ -640,7 +698,10 @@
     }
     function render(){
       const q=normalize(search.value);
-      const rows=lost.filter(r=>(!q||normalize(r[1]).includes(q)||String(r[0])===q)&&(mountain.value===''||r[2]===Number(mountain.value))&&(!check.checked||mapped.has(r[0])))
+      const subset=lost.filter(r=>(!q||normalize(r[1]).includes(q)||String(r[0])===q)&&(mountain.value===''||r[2]===Number(mountain.value))&&(!check.checked||mapped.has(r[0])));
+      if(decade&&!subset.some(r=>inDecade(r,decade)))decade='';
+      drawYears(subset);
+      const rows=subset.filter(r=>!decade||inDecade(r,decade))
         .sort((a,b)=>year(b)-year(a)||a[0]-b[0]);
       counter.textContent=rows.length+' / '+lost.length+' · '+t('Aparells extingits','Aparatos extinguidos','Extinct ice bodies');
       list.replaceChildren();
@@ -662,21 +723,105 @@
       }
       else el(list,'p','gm-detail',t('Cap coincidència. Revisa el nom i els filtres.','Sin resultados. Revisa el nombre y los filtros.','No matches. Check the name and filters.'));
     }
-    search.oninput=render;
+    search.maxLength=100;
+    search.oninput=()=>{render();ctx.changed()};
     mountain.onchange=check.onchange=render;
-    render();
+    let shownTimeline=false;
 
     function resize(){
       for(const m of openedMaps)if(m.getContainer().clientWidth)m.invalidateSize({pan:false});
-      historyMap?.map.invalidateSize({pan:false});
+      if(mapBox.clientWidth)historyMap?.map.invalidateSize({pan:false});
     }
     if(typeof ResizeObserver!=='undefined'){
       watch=new ResizeObserver(resize);
       watch.observe(mapBox);
       watch.observe(loc);
     }
-    update.resume=resize;
-    update.pause=closeZoom;
+    const citations=el(root,'div','gx-links g-fonts');
+    function resume(){
+      if(root.hidden)return;
+      picker.hidden=viewed!=='sector';
+      resize();
+      extra.get(viewed)?.update?.resume?.();
+    }
+    async function activate(which,params){
+      const n=++nonce;
+      if(which==='sector'&&!params&&viewed==='fotos'){
+        const selected=extra.get('fotos').update?.state?.().foto;
+        if(selected!=null&&selected!==index)ctx.select(selected);
+      }
+      extra.get(viewed)?.update?.pause?.();
+      viewed=tabs.has(which)?which:'sector';
+      for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===viewed));
+      cover.hidden=intro.hidden=trail.hidden=viewed!=='sector';
+      if(!root.hidden)picker.hidden=viewed!=='sector';
+      section.hidden=viewed!=='temps';
+      for(const [key,data] of extra)data.box.hidden=key!==viewed;
+      citations.replaceChildren();
+      ctx.link(citations,t('Fonts','Fuentes','Sources'),'#fonts');
+      if(viewed==='sector')ctx.link(citations,t('Perímetres','Perímetros','Outlines'),'#fonts-limits');
+      if(viewed==='temps')ctx.link(citations,'Criosfera · OPCC','https://criosfera.opcc-ctp.org/ca/');
+      citations.hidden=extra.has(viewed);
+      const tool=extra.get(viewed);
+      if(tool){
+        if(!tool.update){
+          tool.box.textContent=t('Carregant…','Cargando…','Loading…');
+          try{
+            await ctx.load(viewed);
+            if(n!==nonce)return;
+            tool.box.replaceChildren();
+            tool.update=window[tool.module]({...ctx,index,root:tool.box,select:ctx.jump})||(()=>{});
+          }catch(err){
+            if(n!==nonce)return;
+            console.warn('Glaceres',viewed,err);
+            tool.box.replaceChildren();
+            button(tool.box,t('Torna-ho a provar','Volver a intentar','Try again'),()=>activate(viewed,params));
+            return;
+          }
+        }
+        if(params)tool.update.restore?.(params);
+      }else if(viewed==='temps'){
+        if(!params&&!shownTimeline)render();
+        shownTimeline=true;
+        if(params){
+          search.value=(params.get('q')||'').slice(0,100);
+          const v=+params.get('dec');
+          decade=decades.includes(v)?v:'';
+          mountain.value=[...mountain.options].some(o=>o.value===params.get('mt'))?params.get('mt'):'';
+          check.checked=params.get('maps')==='1';
+          if(byId.get(+params.get('ext'))?.[5]!=null)focusId=+params.get('ext');
+          render();
+        }
+      }else{
+        if(root.dataset.sector!==String(index))update(index);
+        if(params){
+          const requested=params.get('aerial')==='1'?'flight':'archive';
+          const mid=index===11&&params.get('mid')==='1';
+          if(mode!==requested||middle!==mid){mode=requested;middle=mid;setPhoto()}
+          if(params.has('wipe')&&/^([0-9]{1,2}|100)$/.test(params.get('wipe')))slide(+params.get('wipe'));
+          const layers=[...toggles.querySelectorAll('[aria-pressed]')];
+          const lines=params.get('lines');
+          if(lines!==null&&/^[0-9]*$/.test(lines))layers.forEach((b,k)=>{
+            // Els enllaços antics només tenien dos límits, 1850 i 2023.
+            const id=which!=='ossoue'?k:k===layers.length-1?1:k===0?0:-1;
+            if((b.getAttribute('aria-pressed')==='true')!==lines.includes(String(id)))b.click();
+          });
+          ctx.tools.restoreMap(historyMap?.map,peg,params);
+        }
+      }
+      resume();
+      ctx.changed();
+    }
+    update.resume=resume;
+    update.pause=()=>{closeZoom();extra.get(viewed)?.update?.pause?.()};
+    update.state=()=>{
+      if(viewed==='temps')return {h:viewed,q:search.value,dec:decade,mt:mountain.value,maps:+check.checked,ext:focusId};
+      if(viewed==='sector')return {h:viewed,wipe:wipe.value,aerial:+(mode==='flight'),mid:+middle,
+        lines:[...toggles.querySelectorAll('[aria-pressed]')].map((b,i)=>b.getAttribute('aria-pressed')==='true'?i:'').join(''),...ctx.tools.mapState(historyMap?.map,peg)};
+      return {h:viewed,...extra.get(viewed)?.update?.state?.()};
+    };
+    update.restore=params=>activate(params.get('h')||'sector',params);
+    if(!ctx.params)activate('sector');
     return update;
   };
 })();

@@ -50,14 +50,9 @@ window.gelExplora = function(ctx){
   }
   function otherSources(key,root){
     const row=references(root);
-    if(key==='memoria'){
-      link(row,t('Perímetres','Perímetros','Outlines'),'#fonts-limits');
-      link(row,'Criosfera · OPCC','https://criosfera.opcc-ctp.org/ca/');
-    }else{
-      link(row,'GLIMS · RGI · CryoPyr','#fonts-limits');
-      if(key==='imatges')link(row,t('Contorns històrics','Contornos históricos','Historical outlines'),'#fonts-vols');
-      link(row,key==='relleu'?t('Ortofotos i relleu','Ortofotos y relieve','Orthophotos and terrain'):'PNOA · IGN France','#fonts-mapes');
-    }
+    link(row,'GLIMS · RGI · CryoPyr','#fonts-limits');
+    if(key==='imatges')link(row,t('Contorns històrics','Contornos históricos','Historical outlines'),'#fonts-vols');
+    link(row,key==='relleu'?t('Ortofotos i relleu','Ortofotos y relieve','Orthophotos and terrain'):'PNOA · IGN France','#fonts-mapes');
   }
   function icon(parent,d){
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -91,18 +86,23 @@ window.gelExplora = function(ctx){
     'Els límits provenen d’inventaris diferents. Les discrepàncies locals poden reflectir diferències de cartografia. A la Maladeta només es compara el cos oriental.',
     'Los límites proceden de inventarios distintos. Las discrepancias locales pueden reflejar diferencias cartográficas. En la Maladeta solo se compara el cuerpo oriental.',
     'Outlines come from different inventories. Local differences may reflect mapping methods. Only Eastern Maladeta is compared.');
+  const missing=t('CryoPyr no en publica cap perímetre el 2023. El darrer contorn disponible és del 2011. Això no indica que el gel hagi desaparegut.',
+    'CryoPyr no publica un perímetro de 2023 para este sector. El último contorno es de 2011. Esto no indica que el hielo haya desaparecido.',
+    'CryoPyr has no 2023 outline for this sector. The latest one is from 2011. This does not mean the ice has disappeared.');
   const fields=[
     ['canvi',t('Canvis','Cambios','Change'),'M3 9 12 4 21 9 12 14Z M3 13 12 18 21 13 M3 17 12 22 21 17'],
     ['relleu','3D','M2 19 9 5 14 14 17 9 23 19Z M6 11 9 13 11 10','gelRelleu'],
     ['imatges',t('Animació','Animación','Animation'),'M4 5 Q4 3 6 3H18Q20 3 20 5V19Q20 21 18 21H6Q4 21 4 19Z M10 8 16 12 10 16Z','gelImatges'],
     ['ranquing',t('Rànquing','Ranking','Ranking'),'M4 20V12H8V20Z M10 20V4H14V20Z M16 20V8H20V20Z'],
     ['memoria',t('Història','Historia','History'),'M3 5V10H8 M3 10 A9 9 0 1 1 4 17 M12 7V12L16 14','gelMemoria'],
-    ['clima',t('Neu i clima','Nieve y clima','Snow & climate'),'M6 4V20 M2 8L10 16 M2 16L10 8 M17 4a2 2 0 0 1 2 2v8a4 4 0 1 1-4 0V6a2 2 0 0 1 2-2Z M17 10v7']
+    ['clima',t('Clima','Clima','Climate'),'M6 4V20 M2 8L10 16 M2 16L10 8 M17 4a2 2 0 0 1 2 2v8a4 4 0 1 1-4 0V6a2 2 0 0 1 2-2Z M17 10v7'],
+    ['fitxa',t('Fitxa','Ficha','Profile'),'M4 3H20V21H4Z M8 8H16 M8 12H16 M8 16H13','gelFitxa'],
+    ['compara',t('Compara','Compara','Compare'),'M3 5H10V19H3Z M14 5H21V19H14Z','gelCompara']
   ];
   const head=el(shell,'div','gx-head');
   el(head,'h2','',t('Glaceres al detall','Glaciares al detalle','Glaciers in detail'));
   const sitePicker=select(head,t('Sector de la glacera','Sector del glaciar','Glacier sector'),sites.map((s,i)=>[i,s[0]]),v=>ctx.select(+v));
-  let index=ctx.index,active,token=0,archiveJump;
+  let index=ctx.index,active,token=0;
   const nav=el(shell,'div','gx-tabs');
   nav.setAttribute('role','group');
   nav.setAttribute('aria-label',t('Eines de glaceres','Herramientas de glaciares','Glacier tools'));
@@ -115,31 +115,62 @@ window.gelExplora = function(ctx){
     b.setAttribute('aria-controls',root.id);
     sections.set(key,{b,root,module,key});
   }
-  function loadModule(section){
-    if(section.pending)return section.pending;
-    const asset='gel-'+section.key;
-    const js=el(document.head,'script');
-    const css=el(document.head,'link');
+  const tools=window.einesGel({...ctx,el,button,link,t,icon,doi,source,missing});
+  const assets=new Map();
+  function load(key){
+    if(assets.has(key))return assets.get(key);
+    const asset='gel-'+key;
+    const js=el(document.head,'script'),css=el(document.head,'link');
     css.rel='stylesheet';
-    section.pending=Promise.all([js,css].map(n=>new Promise((resolve,reject)=>{
+    const pending=Promise.all([js,css].map(n=>new Promise((resolve,reject)=>{
       n.onload=resolve;n.onerror=reject;
-    }))).catch(err=>{js.remove();css.remove();section.pending=null;throw err});
-    const version=section.key==='memoria'?3:2;
+    }))).catch(err=>{js.remove();css.remove();assets.delete(key);throw err});
+    const version=['memoria','imatges'].includes(key)?4:2;
     css.href=asset+'.css?v='+version;
-    js.src=asset+'.js?v='+(section.key==='imatges'?3:version);
-    return section.pending;
+    js.src=asset+'.js?v='+version;
+    assets.set(key,pending);
+    return pending;
   }
-  function locationFor(key){
-    return '#explora-gel/'+key+'/'+index;
+  // Els fragments antics sense paràmetres continuen funcionant.
+  let restoring=false;
+  function locationFor(){
+    const state=new URLSearchParams(active?.update?.state?.()||{});
+    return '#explora-gel/'+(active?.key||'canvi')+'/'+index+(state.size?'?'+state:'');
   }
   function updateLink(){
-    history.replaceState(null,'',location.pathname+location.search+locationFor(active.key));
+    if(!active?.initialized||restoring)return;
+    const hash=locationFor();
+    if(hash!==location.hash)history.replaceState(null,'',location.pathname+location.search+hash);
     document.querySelectorAll('.idiomes a').forEach(a=>a.hash=location.hash);
   }
-  async function open(key,manual=false){
+  function changed(){
+    if(!restoring&&location.hash.startsWith('#explora-gel/')) updateLink();
+  }
+  const share=tools.share(head,()=>{updateLink();return location.href},true);
+  function go(key,i=index,state={}){
+    const params=new URLSearchParams(state);
+    restoring=true;
+    if(sites[i])ctx.select(i);
+    open(key,true,params);
+    shell.scrollIntoView({block:'start'});
+  }
+  function profile(i){
+    const r=ctx.items.find(row=>row[9]===i);
+    if(r)go('fitxa',i,{id:r[0]});
+  }
+  function apply(sel,v){
+    if(v===null||![...sel.options].some(o=>o.value===v&&!o.disabled))return;
+    sel.value=v;
+  }
+  const east=(db,sets)=>sets.map((ids,i)=>i===3?ids.filter(k=>db[k][0]==='Maladeta E'):ids);
+  const first=east(glaciers,groups);
+  const shared={...ctx,t,el,link,button,icon,tools,source,doi,article,periodNote,missing,load,go,name,first,groups:first,second:east(rgi,second),sectors};
+  async function open(key,manual=false,params=null){
     const sec=sections.get(key);
     if(!sec)return;
     const current=++token;
+    restoring=true;
+    share.querySelector('button').disabled=true;
     if(active!==sec)active?.update?.pause?.();
     active=sec;
     for(const entry of sections.values()){
@@ -148,20 +179,18 @@ window.gelExplora = function(ctx){
     }
     sitePicker.value=index;
     sitePicker.hidden=!['canvi','relleu','imatges','memoria'].includes(key);
-    if(manual)updateLink();
     try {
       if(!sec.initialized){
-        if(sec.module){
+        if(sec.module||key==='ranquing'){
           sec.root.textContent=t('Carregant…','Cargando…','Loading…');
-          await loadModule(sec);
+          await load(key==='ranquing'?'compara':key);
           if(current!==token)return;
         }
         sec.root.replaceChildren();
         const init=sec.module?window[sec.module]:{canvi:change,ranquing:ranking,clima:climate}[key];
-        const east=(db,sets)=>sets.map((ids,i)=>i===3?ids.filter(k=>db[k][0]==='Maladeta E'):ids);
-        const first=east(glaciers,groups);
-        sec.update=init({...ctx,root:sec.root,index,t,first,groups:first,second:east(rgi,second),select:v=>ctx.select(v)})||(()=>{});
-        if(sec.module)otherSources(key,sec.root);
+        const config={...shared,root:sec.root,index,params,select:key==='compara'||key==='ranquing'?profile:ctx.select,changed:()=>{if(sec===active)changed()}};
+        sec.update=init(config)||(()=>{});
+        if(['imatges','relleu'].includes(key))otherSources(key,sec.root);
         sec.initialized=true;
         sec.index=index;
       }else if(sec.index!==index){
@@ -169,30 +198,57 @@ window.gelExplora = function(ctx){
         sec.update(index);
       }
       sec.update?.resume?.();
+      if(params)await sec.update.restore?.(params);
+      if(current!==token)return;
+      restoring=false;
+      share.querySelector('button').disabled=false;
+      if(manual)updateLink();
     }catch(error){
+      if(current!==token)return;
+      restoring=false;
+      sec.initialized=false;
       console.warn('Glaceres',key,error);
       sec.root.replaceChildren();
-      button(sec.root,t('Torna-ho a provar','Volver a intentar','Try again'),()=>open(key,true));
+      button(sec.root,t('Torna-ho a provar','Volver a intentar','Try again'),()=>open(key,true,params));
     }
   }
   window.gelCanviSector=i=>{
     index=+i;
     sitePicker.value=index;
-    if(archiveJump)archiveJump.hash=locationFor('memoria');
     if(active?.initialized&&active.index!==index){
       active.index=index;
       active.update(index);
     }
-    if(active && location.hash.startsWith('#explora-gel/')) updateLink();
+    changed();
   };
+  shell.addEventListener('change',e=>{
+    if(active?.root.contains(e.target)||e.target===sitePicker)updateLink();
+  });
+  shell.addEventListener('click',e=>{
+    if(e.composedPath().includes(active?.root)&&e.target.closest('button'))changed();
+  });
   function fromHash(){
-    const [anchor,key,value]=location.hash.split('/');
+    const [address,query]=location.hash.split('?');
+    const [anchor,key,value]=address.split('/');
     if(anchor!=='#explora-gel')return false;
-    if(value && /^\d+$/.test(value) && sites[+value]) ctx.select(+value);
-    open(sections.has(key)?key:'canvi',true);
-    shell.scrollIntoView({block:'start',behavior:'instant'});
+    const params=new URLSearchParams(query);
+    const row=key==='fitxa'?ctx.items.find(r=>r[0]===+params.get('id')):null;
+    const selected=key==='memoria'&&params.get('h')==='ossoue'?2:row?.[9]??(value && /^\d+$/.test(value) && sites[+value]?+value:index);
+    go(sections.has(key)?key:'canvi',selected,params);
     return true;
   }
+  window.gelFitxaBoto=(container,r)=>{
+    button(container,t('Fitxa completa','Ficha completa','Full profile'),()=>go('fitxa',r[9]??index,{id:r[0]}),'gx-btn ge-record');
+  };
+  const cur=document.querySelector('#results [aria-pressed="true"]');
+  if(cur)window.gelFitxaBoto(document.getElementById('card'),ctx.items.find(r=>r[0]===+cur.value));
+  const optionsBar=el(document.querySelector('#gel .g-fitxa'),'div','ge-actions ge-record-actions');
+  button(optionsBar,t('Fitxa completa','Ficha completa','Full profile'),()=>profile(index));
+  tools.share(optionsBar,()=>{ctx.saveComparison();return location.href});
+  window.gelComparteixAtles=tools.atlas;
+  const atlas=document.getElementById('atlas');
+  tools.download(atlas);
+  atlas.querySelector('h3')?.before(atlas.querySelector('.ge-download'));
   const shortcuts=document.querySelector('#intro .g-fila');
   if(shortcuts){
     const inventory=shortcuts.querySelector('.g-action');
@@ -208,14 +264,14 @@ window.gelExplora = function(ctx){
     if(source)icon(source,'M5 19 19 5 M6 5H19V18');
     jump.onclick=e=>{e.preventDefault();open('canvi',true);shell.scrollIntoView({block:'start'})};
     shortcuts.prepend(jump);
-    archiveJump=link(shortcuts,fields.find(f=>f[0]==='memoria')[1],locationFor('memoria'));
-    archiveJump.className='g-action';
-    icon(archiveJump,fields.find(f=>f[0]==='memoria')[2]);
-    jump.after(archiveJump);
-    archiveJump.onclick=e=>{
-      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-      e.preventDefault();open('memoria',true);shell.scrollIntoView({block:'start'});
-    };
+    const detail=link(shortcuts,t('Fitxa','Ficha','Profile'),'#explora-gel/fitxa/0');
+    detail.onclick=e=>{e.preventDefault();profile(index)};
+    const compare=link(shortcuts,t('Compara','Compara','Compare'),'#explora-gel/compara/0');
+    compare.onclick=e=>{e.preventDefault();go('compara',index,{ca:index,cb:index===0?2:0,cp:sectors[index][2023]?0:2})};
+    for(const a of [detail,compare]){
+      a.className='ge-jump';
+      icon(a,fields[a===detail?6:7][2]);
+    }
   }
   shell.hidden=false;
   window.addEventListener('hashchange',fromHash);
@@ -235,6 +291,8 @@ window.gelExplora = function(ctx){
     const top=el(root,'div','gx-subhead');
     const heading=el(top,'h3');
     const period=select(top,t('Període del mapa','Periodo del mapa','Map period'),options,v=>{pair=+v;render()});
+    const gap=el(root,'p','ge-caution',missing);
+    gap.setAttribute('role','status');
     const wrap=el(root,'div','gx-layout');
     const box=el(wrap,'div','gel-atles gx-box');
     const canvas=el(box,'div','gx-map');
@@ -332,6 +390,7 @@ window.gelExplora = function(ctx){
     });
     function render(){
       const site=sectors[idx];
+      gap.hidden=!!site[2023];
       if(!site[2023])pair=2;
       for(const opt of period.options)opt.disabled=!site[periods[+opt.value][1]];
       period.value=pair;
@@ -396,11 +455,19 @@ window.gelExplora = function(ctx){
       if(i!==idx){pair=0;idx=i}
       render();
     }
-    update.resume=()=>{ map.invalidateSize({pan:false});center(); };
+    update.resume=()=>{map.invalidateSize({pan:false})};
+    update.state=()=>({pair,...tools.mapState(map,box)});
+    update.restore=p=>{
+      const v=p.get('pair');
+      if(['0','1','2'].includes(v)&&+v!==pair){pair=+v;render()}
+      tools.restoreMap(map,box,p);
+    };
+    map.on('moveend',()=>{if(active?.key==='canvi')changed()});
     update(start);
     return update;
   }
-  function ranking({root}){
+  function ranking(config){
+    const {root}=config;
     // Petits perfils planimètrics, tots orientats al nord. L'escala varia per sector.
     function shape(i,year){
       const rings=sectors[i][year].polys.flat();
@@ -482,7 +549,15 @@ window.gelExplora = function(ctx){
         'Mean thinning over three years. Only the 12 glaciers with measurements for this period are included.'):periodNote;
     }
     render();
-    return render;
+    const groupsRoot=el(root,'div','ge-groups');
+    const groups=window.gelGrups({...config,root:groupsRoot});
+    function update(i){render();groups(i)}
+    update.state=()=>({metric:metric.value,period:period.value,aspect:aspect.value,...groups.state?.()});
+    update.restore=p=>{
+      apply(metric,p.get('metric'));apply(period,p.get('period'));apply(aspect,p.get('aspect'));
+      render();groups.restore?.(p);
+    };
+    return update;
   }
 
   function climate({root}){
@@ -514,7 +589,7 @@ window.gelExplora = function(ctx){
           'La escasa nieve de abril dejó el hielo expuesto antes. El calor continuó en septiembre, con una anomalía de +2,64\u00a0°C.',
           'Low snow cover in April exposed ice earlier. Warm conditions persisted into September, 2.64\u00a0°C above average.')]
     ];
-    let current=2,summary,region;
+    let current=2,summary,region,pendingZone=null;
     const buttons=series.map((_,i)=>button(controls,(2020+i)+'–'+(21+i),()=>{current=i;draw()}));
     function describe(){
       if(!summary)return;
@@ -555,7 +630,17 @@ window.gelExplora = function(ctx){
     fetch('dades/clima/resum.json').then(r=>r.ok?r.json():Promise.reject()).then(json=>{
       summary=json;
       region=select(zone,t('Zona de neu','Zona de nieve','Snow region'),summary.zones.map((name,i)=>[name,i?name:t('Tot el Pirineu català','Todo el Pirineo catalán','Catalan Pyrenees')]),describe);
+      apply(region,pendingZone);
       describe();
     }).catch(()=>{help.hidden=true;result.textContent=t('Dades regionals no disponibles.','Datos regionales no disponibles.','Regional data unavailable.')});
+    const update=()=>{};
+    update.state=()=>({season:current,zone:region?.value||pendingZone||''});
+    update.restore=p=>{
+      if(['0','1','2'].includes(p.get('season')))current=+p.get('season');
+      pendingZone=p.get('zone');
+      if(region)apply(region,pendingZone);
+      draw();
+    };
+    return update;
   }
 };

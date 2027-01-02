@@ -232,6 +232,11 @@ _TEXTOS = {
         'Map of glaciers in the Pyrenees',
     ),
     # Fonts, citació i peu de pàgina
+    'Petita Edat de Gel i arxiu fotogràfic': ('Pequeña Edad de Hielo y archivo fotográfico', 'Little Ice Age and photographic archive'),
+    '· 93 contorns del Pirineu francès, ≈1820–1850 ·': ('· 93 contornos del Pirineo francés, ≈1820–1850 ·', '· 93 outlines in the French Pyrenees, c. 1820–1850 ·'),
+    'Fotografies i cartografia dels 18 sectors': ('Fotografías y cartografía de los 18 sectores', 'Photographs and maps for all 18 sectors'),
+    'Fotografies i crèdits de cada imatge': ('Fotografías y créditos de cada imagen', 'Photographs and individual image credits'),
+    '· Bibliothèque de Toulouse, AFCEC i Wikimedia Commons.': ('· Bibliothèque de Toulouse, AFCEC y Wikimedia Commons.', '· Bibliothèque de Toulouse, AFCEC and Wikimedia Commons.'),
     'A La neu en xifres elaborem les comparacions i els rànquings a partir dels inventaris i els estudis citats. Les dades i les imatges originals conserven les seves llicències.': (
         'En La neu en xifres elaboramos las comparaciones y las clasificaciones a partir de los inventarios y los estudios citados. Los datos y las imágenes originales conservan sus licencias.',
         'At La neu en xifres we use the inventories and studies cited here to produce the comparisons and rankings. The original data and images retain their own licences.',
