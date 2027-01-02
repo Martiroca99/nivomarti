@@ -1,0 +1,66 @@
+/* Fitxes independents per als sectors de Glaceres. */
+body header.gp{padding:1.35rem 1rem 1.15rem;background:linear-gradient(112deg,#0b213e,#124c7d);color:white}
+header.gp .contingut,.gp-main{max-width:1060px;margin:auto}
+body header.gp .contingut{display:block}
+header.gp .pagines{gap:7px}
+header.gp .pagines .pag{font-size:.875rem;padding:6px 10px}
+header.gp .idiomes{position:static;float:right;display:flex;align-items:center;gap:4px}
+header.gp .idiomes a{font-size:.875rem;display:grid;place-items:center;min-height:40px;min-width:40px;color:#fff;text-decoration:none;border-radius:10px}
+header.gp .idiomes [aria-current]{background:#ffffff30}
+header.gp .gp-home{display:inline-flex;min-height:40px;align-items:center;font-size:.95rem;color:#c5eaff;text-decoration:none;font-weight:650}
+header.gp .gp-home:hover{text-decoration:underline}
+header.gp .contingut h1{clear:both;padding:0;margin:6px 0 3px;color:#fff}
+header.gp p span{white-space:nowrap}
+header.gp p{color:#d8ecff;margin:0}
+.gp-main{margin:1rem auto 2rem;font-variant-numeric:tabular-nums}
+.gp-main .dades{padding:clamp(1rem,3vw,1.7rem);margin-bottom:1rem}
+.gp-main h2{margin:0 0 .75rem;line-height:1.25}
+.gp-main p,.gp-main figcaption{text-align:left;margin:.6rem 0 0}
+.gp-main .gp-overview{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);align-items:start;gap:1rem 1.4rem}
+.gp-main .gp-overview p{grid-column:1/-1;margin:0}
+.gp-stats{padding:clamp(1rem,2.4vw,1.65rem);color:#eaf6ff;border-radius:14px;background:linear-gradient(115deg,#0b2342,#104775)}
+.gp-stats h2{font-size:1.1rem;color:#eaf6ff;letter-spacing:normal}
+.gp-number{display:flex;align-items:baseline;gap:.2rem 1rem;flex-wrap:wrap;font-size:1.14rem;font-weight:650}
+.gp-number strong{color:#b4edff;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.03em;line-height:1.1}
+.gp-stats ul{list-style:none;padding:0;margin:1.35rem 0}
+.gp-stats li{display:flex;flex-wrap:wrap;justify-content:space-between;margin:0 0 .8rem;gap:.3rem .6rem;font-size:.94rem}
+.gp-stats li i{width:100%;height:7px;border-radius:6px;background:linear-gradient(to right,#89dcfa var(--width),#ffffff24 var(--width))}
+.gp-stats li:first-child i{background:#ffcf74}
+.gp-stats li:last-child i{background:linear-gradient(to right,#71e6ff var(--width),#ffffff24 var(--width))}
+.gp-stats a.gp-action,.gp-links a{display:flex;justify-content:center;align-items:center;padding:10px 14px;min-height:46px;color:#0b325b;background:#b9eaff;border-radius:10px;font-weight:700;text-decoration:none}
+.gp-stats a.gp-action:hover,.gp-links a:hover{background:#e2f5ff;color:#113e6d}
+.gp-main figure{margin:0}
+.gp-map,.gp-photos a{display:block;position:relative;overflow:hidden;border-radius:13px;background:#0b2342}
+.gp-map img,.gp-photos img{display:block;width:100%;height:auto}
+.gp-map svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #071a2c)}
+.gp-map path{fill:#35cef870;stroke:#71e6ff;stroke-width:4;stroke-linejoin:round;fill-rule:evenodd}
+.gp-map .y2000{stroke:#ffcf74;fill:#ffcf7418;stroke-dasharray:13 6}
+.gp-map .gp-key,.gp-photos span{position:absolute;top:10px;left:10px;background:#092343eb;color:#fff;border-radius:7px;padding:4px 10px;font-weight:650;font-size:.88rem;display:flex;gap:1rem}
+.gp-key span:before{content:'';display:inline-block;width:20px;margin:0 6px 4px 0;border-bottom:3px solid #71e6ff}
+.gp-key span:first-child:before{border-bottom:3px dashed #ffcf74}
+.gp-note,.gp-main figcaption,.gp-refs p{font-size:.91rem;color:var(--suau)}
+.gp-note strong,.gp-refs b{color:var(--text)}
+.gp-photos,.gp-index details div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1rem 0 .8rem}
+.gp-photos a{aspect-ratio:var(--ratio,3 / 2)}
+.gp-photos img{height:100%;object-fit:contain}
+.gp-photos a:hover img{opacity:.9}
+.gp-links{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+.gp-links a{background:var(--targeta-a);border:1px solid var(--targeta-vora);color:var(--xifra)}
+.gp-index details{margin:1rem 0}
+.gp-index summary{padding:10px 0;color:var(--xifra);cursor:pointer;font-weight:650}
+.gp-index details div{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.1rem}
+.gp-index details a{display:flex;align-items:center;min-height:44px}
+@media(max-width:820px){
+.gp-main .gp-overview,.gp-photos{grid-template-columns:minmax(0,1fr)}
+.gp-main .dades{margin-inline:8px}
+.gp-links a{flex:auto}
+.gp-main{margin-top:8px}
+}
+@media(max-width:700px){
+body header.gp{padding-top:calc(.7rem + env(safe-area-inset-top));padding-bottom:1rem}
+header.gp .idiomes a{min-width:34px}
+header.gp .gp-home{font-size:.86rem}
+header.gp nav{margin:0}
+}
+@media(max-width:361px){header.gp .gp-home{max-width:38%;line-height:1.2}}
+@media print{header.gp nav,.gp-index,.gp-action,.gp-links,.gp .idiomes{display:none!important}.gp-main .dades{break-inside:avoid}.gp-main{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

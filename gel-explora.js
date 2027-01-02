@@ -122,6 +122,7 @@ window.gelExplora = function(ctx){
   const star=button(head,'',()=>{
     if(stars.has(index))stars.delete(index);else stars.add(index);
     save('estrelles',[...stars]);fill();favorite();
+    sections.get('canvi').update?.favorites?.();
   },'gx-star');
   icon(star,'M12 2L15.1 8.3L22 9.3L17 14.2L18.2 21L12 17.8L5.8 21L7 14.2L2 9.3L8.9 8.3Z');
   function favorite(){
@@ -212,7 +213,7 @@ window.gelExplora = function(ctx){
     return '#explora-gel/'+(active?.key||defaultTool)+'/'+index+(state.size?'?'+state:'');
   }
   function updateLink(){
-    if(!active?.initialized||restoring)return;
+    if(!active?.initialized||restoring||(active.key==='canvi'&&(history.state?.mg||document.getElementById('gx-map')?.classList.contains('mapa-gran'))))return;
     const hash=locationFor();
     if(hash!==location.hash)history.replaceState(null,'',location.pathname+location.search+hash);
     ownedHash=location.hash;
@@ -380,10 +381,10 @@ window.gelExplora = function(ctx){
   }
 
   function change({root,index:start}){
-    let idx=start, layer, pair=0, measuring=false, marks=[], rings, currentBounds;
+    let idx=start, layer, pair=0, previousPair=0, stages=false, measuring=false, marks=[], rings, currentBounds;
     const top=el(root,'div','gx-subhead');
     const heading=el(top,'h3');
-    const period=select(top,t('Període del mapa','Periodo del mapa','Map period'),options,v=>{pair=+v;render()});
+    const period=select(top,t('Període del mapa','Periodo del mapa','Map period'),options,v=>{pair=+v;stages=false;render()});
     const gap=el(root,'p','ge-caution',missing);
     gap.setAttribute('role','status');
     const wrap=el(root,'div','gx-layout');
@@ -428,6 +429,14 @@ window.gelExplora = function(ctx){
       'Net change uses published areas. The map overlays polygons. Areas unique to the later survey may reflect mapping differences or seasonal snow.'));
     const credit=references(root);
     const drawing=L.layerGroup().addTo(map);
+    const analysis=window.gelAnalisi?.({...shared,root,box,canvas,map,legend,methods,stars,periods,
+      toggleStages:()=>{
+        if(!stages)previousPair=pair;
+        stages=!stages;pair=stages?0:previousPair;
+        render(true);changed();
+      },
+      stopMeasure:()=>startMeasure(false)});
+
     function center(){
       if(currentBounds)map.fitBounds(currentBounds,{padding:[35,37],maxZoom:17,animate:false});
     }
@@ -445,6 +454,7 @@ window.gelExplora = function(ctx){
       msg.textContent+=' ('+fmt(Math.round(distance/(b-a)*10)/10)+t(' m/any equivalents',' m/año equivalentes',' equivalent m/year')+')';
     }
     function startMeasure(on){
+      if(on)analysis?.clear();
       marks=[];drawing.clearLayers();measuring=on;
       canvas.classList.toggle('gx-pick',on);
       measure.setAttribute('aria-pressed',String(on));
@@ -477,20 +487,23 @@ window.gelExplora = function(ctx){
       }
       instruction();
     }
-    map.on('click',e=>pick(e.latlng));
+    map.on('click',e=>measuring?pick(e.latlng):analysis?.query(e.latlng));
     canvas.addEventListener('keydown',e=>{
-      if(!measuring)return;
+      if(!measuring){
+        if(e.key==='Enter'&&e.target===canvas){e.preventDefault();analysis?.query(map.getCenter())}
+        return;
+      }
       if(e.key==='Escape')startMeasure(false);
       if(e.key==='Enter'&&e.target===canvas){e.preventDefault();pick(map.getCenter())}
     });
-    function render(){
+    function render(keepView=false){
       const site=sectors[idx];
       gap.hidden=!!site[2023];
-      if(!site[2023])pair=2;
+      if(!site[2023]){pair=2;stages=false}
       for(const opt of period.options)opt.disabled=!site[periods[+opt.value][1]];
       period.value=pair;
       const [a,b]=periods[pair], A=site[a], B=site[b];
-      outlines(credit,[a,b]);
+      outlines(credit,analysis&&site[2023]?[2000,2011,2023]:[a,b]);
       startMeasure(false);
       heading.textContent=idx===3?name(idx):t('On ha canviat el gel?','¿Dónde ha cambiado el hielo?','Where has the ice changed?');
       canvas.setAttribute('aria-label',name(idx)+' · '+a+' – '+b);
@@ -508,10 +521,15 @@ window.gelExplora = function(ctx){
         row.style.setProperty('--extent',100*f.ha/Math.max(A.ha,B.ha)+'%');
       }
       legend.replaceChildren();
-      for(const [label,color] of [
+      const keys=stages?[
+        [t('Als tres inventaris','En los tres inventarios','In all three inventories'),'#3bbaf9'],
+        [t('Només el 2000','Solo en 2000','2000 only'),'#ed5a54'],
+        [t('Només el 2000 i el 2011','Solo en 2000 y 2011','2000 and 2011 only'),'#ffb74a'],
+        [t('Altres combinacions','Otras combinaciones','Other combinations'),'#b592f1']]:[
         [t('Tots dos anys','Ambos años','Both years'),'#3bbaf9'],
         [t('Només el ','Solo en ','Only in ')+a,'#ed5a54'],
-        [t('Només el ','Solo en ','Only in ')+b,'#b592f1']]){
+        [t('Només el ','Solo en ','Only in ')+b,'#b592f1']];
+      for(const [label,color] of keys){
         const row=el(legend,'div');
         el(row,'i').style.background=color;
         el(row,'span','',label);
@@ -522,6 +540,7 @@ window.gelExplora = function(ctx){
         'Mark one point per outline. The horizontal distance is approximate. It indicates retreat only for the same front along the flow direction.');
       const asLL=f=>f.polys.flat().map(r=>r.map(([x,y])=>L.latLng(y,x)));
       rings=[asLL(A),asLL(B)];
+      if(stages)rings.push(asLL(site[2011]));
       currentBounds=L.latLngBounds(rings.flat(2)).pad(.02);
       const proj=p=>L.CRS.EPSG3857.project(p);
       const origin=proj(currentBounds.getNorthWest()),end=proj(currentBounds.getSouthEast());
@@ -534,27 +553,42 @@ window.gelExplora = function(ctx){
       svg.setAttribute('viewBox',[0,0,w,h].join(' '));
       svg.setAttribute('preserveAspectRatio','none');
       // Fins i tot les illes de roca queden excloses gràcies a la regla parell-senar.
-      svg.innerHTML='<defs><path id="gx-a" fill-rule="evenodd" clip-rule="evenodd" d="'+paths[0]+'"/><path id="gx-b" fill-rule="evenodd" clip-rule="evenodd" d="'+paths[1]+'"/><clipPath id="gx-common"><use href="#gx-a" clip-rule="evenodd"/></clipPath></defs>'+
-        '<g opacity=".74"><use href="#gx-a" fill="#ed5a54"/><use href="#gx-b" fill="#b592f1"/><use href="#gx-b" clip-path="url(#gx-common)" fill="#3bbaf9"/></g>'+
+      const ids=['a','b','mid'];
+      const defs=paths.map((d,i)=>'<path id="gx-'+ids[i]+'" fill-rule="evenodd" clip-rule="evenodd" d="'+d+'"/>').join('');
+      // Lila per a combinacions discontínues o absents el 2000. Cap inferència d’avanç.
+      const clips='<clipPath id="gx-common"><use href="#gx-a" clip-rule="evenodd"/></clipPath>'+
+        (stages?'<clipPath id="gx-midclip"><use href="#gx-mid" clip-rule="evenodd"/></clipPath>':'');
+      const fills=stages?
+        '<use href="#gx-mid" fill="#b592f1"/><use href="#gx-a" fill="#ed5a54"/>'+
+        '<use href="#gx-mid" clip-path="url(#gx-common)" fill="#ffb74a"/><use href="#gx-b" fill="#b592f1"/>'+
+        '<g clip-path="url(#gx-midclip)"><use href="#gx-b" clip-path="url(#gx-common)" fill="#3bbaf9"/></g>':
+        '<use href="#gx-a" fill="#ed5a54"/><use href="#gx-b" fill="#b592f1"/><use href="#gx-b" clip-path="url(#gx-common)" fill="#3bbaf9"/>';
+      svg.innerHTML='<defs>'+defs+clips+'</defs><g opacity=".74">'+fills+'</g>'+
+        (stages?'<path d="'+paths[2]+'" fill="none" stroke="#613810" stroke-dasharray="4 3" stroke-width="1.5" vector-effect="non-scaling-stroke"/>':'')+
         ['a','b'].map((k,i)=>'<path d="'+paths[i]+'" fill="none" stroke="#061d37" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="'+paths[i]+'" fill="none" stroke="'+(i?'#80efff':'#ffce46')+'" stroke-width="2" vector-effect="non-scaling-stroke"/>').join('');
       if(document.querySelector('base')){
         const local=location.href.split('#')[0];
         for(const ref of svg.querySelectorAll('use'))ref.setAttribute('href',local+ref.getAttribute('href'));
-        svg.querySelector('[clip-path]').setAttribute('clip-path','url('+local+'#gx-common)');
+        for(const node of svg.querySelectorAll('[clip-path]'))node.setAttribute('clip-path',node.getAttribute('clip-path').replace('url(#','url('+local+'#'));
       }
       if(layer)layer.remove();
-      layer=L.svgOverlay(svg,currentBounds,{interactive:false,attribution:[a,b].map(y=>'<a href="https://doi.org/'+doi[y]+'">'+source[y]+'</a>').join(' · ')}).addTo(map);
-      center();
+      layer=L.svgOverlay(svg,currentBounds,{interactive:false,attribution:(stages?[a,2011,b]:[a,b]).map(y=>'<a href="https://doi.org/'+doi[y]+'">'+source[y]+'</a>').join(' · ')}).addTo(map);
+      if(!keepView)center();
+      analysis?.render(idx,pair,stages);
     }
     function update(i){
-      if(i!==idx){pair=0;idx=i}
+      if(i!==idx){pair=0;previousPair=0;idx=i}
       render();
     }
-    update.resume=()=>{map.invalidateSize({pan:false})};
-    update.state=()=>({pair,...tools.mapState(map,box)});
+    update.resume=()=>{map.invalidateSize({pan:false});analysis?.favorites()};
+    update.pause=()=>analysis?.exit();
+    update.favorites=()=>analysis?.favorites();
+    update.state=()=>({pair,...(stages?{stages:1}:{}),...tools.mapState(map,box)});
     update.restore=p=>{
       const v=p.get('pair');
-      if(['0','1','2'].includes(v)&&+v!==pair){pair=+v;render()}
+      const nextPair=['0','1','2'].includes(v)?+v:0;
+      const phased=!!(analysis&&sectors[idx][2023]&&nextPair===0&&p.get('stages')==='1');
+      if(nextPair!==pair||stages!==phased){pair=nextPair;previousPair=0;stages=phased;render()}
       tools.restoreMap(map,box,p);
     };
     map.on('moveend',()=>{if(active?.key==='canvi')changed()});
