@@ -107,6 +107,9 @@ def pinta(ll, avui, base):
     sub = T.del_dia(t['img'], avui['data'], ll)
     T.escriu(dr, reg, (x + e(2), e(166)), sub, T.encongeix(dr, sub, 'm', 25, ample), suau)
     n = nota_est.nota(avui, ll, regio=True)      # les zones que ja tenen una imatge més nova que la del total
+    if n and len(n['frase']) > 54:
+        n = dict(n, frase={'ca': 'Dades locals més recents fins al ', 'es': 'Datos locales más recientes hasta el ',
+                           'en': 'Newer local data through '}[ll] + nota_est.curta(n['data'], ll))
     if n:
         T.escriu(dr, reg, (x + e(2), e(196)), n['frase'], T.encongeix(dr, n['frase'], 'm', 21, ample, 15), suau)
     pct = str(z['pct_nevat']) if ll == 'en' else str(z['pct_nevat']).replace('.', ',')

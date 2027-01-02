@@ -32,6 +32,10 @@ def main():
         print('avui.json encara és d\'una altra imatge: el refarà %s.' % ('scripts/neu_regio.py' if sys.argv[1:] else 'xarxes/targeta.py'))
         return
     bloc = avui_est(act, llegeix('serie.json')['dies'])
+    if bloc and sys.argv[1:]:
+        for nom, resum in bloc['zones'].items():
+            z = act['est']['zones'][nom]
+            resum.update({k: z[k] for k in ('neu_obs_ha', 'neu_est_ha', 'pct_sense_dades', 'sense_suport_ha') if k in z})
     if bloc == avui.get('est'):
         print('avui.json ja va amb la imatge de les zones més noves.' if bloc else 'avui.json: cap zona amb una imatge més nova.')
         return

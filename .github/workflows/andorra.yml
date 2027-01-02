@@ -5,6 +5,12 @@ name: Neu d'Andorra
 # i rellotge.yml.
 # Les imatges arriben als arxius públics unes 3 hores després del pas del satèl·lit (cap a les 11 UTC).
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/neu_regio.py'
+      - 'scripts/parcials_regio.py'
+      - 'scripts/vist.py'
   schedule:
     - cron: '11 4,14,18 * * *'
   workflow_dispatch:
@@ -74,7 +80,7 @@ jobs:
           exit 1
 
   est:
-    if: ${{ !inputs.regio }}
+    if: ${{ !inputs.regio && github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

@@ -430,6 +430,18 @@ def genera(html, carpeta):
     for x in sorted(noms, key=len, reverse=True):
         p.h = re.sub(r'<script(?![^>]*ld\+json)[^>]*>.*?</script>', lambda m: re.sub(r"(?<!\\)" + re.escape(x), lambda _: x.replace("'", "\\'"), m[0]), p.h, flags=re.S)
     p.h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], p.h)
+    # La data de la regió no es rejoveneix amb una passada local. L'avís es deriva de la
+    # mateixa resposta que les xifres, també quan és la còpia desada de l'app.
+    p.canvia('data-avis-dada="nova"', 'data-avis-regio translate="no" role="status"')
+    p.canvia("r.closest('section').querySelector('[data-avis-dada]')", "r.closest('section').querySelector('[data-avis-regio]')")
+    p.canvia('return zona === ZONA_TOTA && actual.est ? actual.est.data : actual.data;', 'return actual.data;')
+    p.canvia('actual.zones[k].pct_sense_dades > 50;', 'window.vistaZona(sencer(), k).zones[k].pct_sense_dades > 50;')
+    p.canvia('    quines.innerHTML = tapades.length', '    mosaicRegio(sencer(), capesNeu, falta);\n    quines.innerHTML = tapades.length')
+    p.canvia("    pD.textContent = det.join(' ');", "    detallRegio(zona, z, det, bons);\n    pD.textContent = det.join(' ');")
+    p.canvia("if (desc.length) { det.push(L.passades(desc, desc.map(function (d) { return num(pas[d]) + '\\u00a0%'; }))); }",
+             "if (desc.length) { det.push(textRegio('Passades sense total regional', 'Pasadas sin total regional', 'Passes without a regional total') + ' · ' + desc.map(diaRegio).join(', ') + '.'); }")
+    with open(os.path.join(ARREL, 'scripts', 'vigencia_regio.js'), encoding='utf-8') as fitxer:
+        p.canvia('  function pintaResum(zona, z) {', fitxer.read() + '  function pintaResum(zona, z) {')
     return credits.anys(idiomes.posa_blocs(unitats.html(p.h), r['carpeta'] + '/', 'ca'), r['carpeta'])
 
 
@@ -454,6 +466,20 @@ CANVIS = {'andorra': {
 INTACTES = r'<details class="regions".*?</details>|<section class="bloc-main ample.*?</section>|<p class="procedencia">.*?</p>|<nav>.*?</nav>|<footer\b.*?</footer>|<head>.*?</title>'
 
 
+def textos_locals(carpeta, idioma):
+    # Només aquestes portades necessiten aquestes variants del nom de la regió.
+    noms = {'luchon-navarra': {'es': 'todo el Pirineo de Luchon a Navarra', 'en': 'the whole Pyrenees from Luchon to Navarre'},
+            'catalunya-nord-arieja': {'es': 'toda la Cataluña Norte y Ariège', 'en': 'all of Northern Catalonia and Ariège'}}
+    if carpeta not in noms:
+        return {}
+    tot = 't' + REGIONS[carpeta]['tot']
+    nom = noms[carpeta][idioma]
+    return {'Imatge de ' + tot: ('Imagen de ' if idioma == 'es' else 'Image of ') + nom,
+            "La imatge més nova d'aquesta zona, del 24 des. 2026, no és de " + tot + " i no es pot comparar aquí.":
+                ('La imagen más nueva de esta zona, del 24 dic. 2026, no es de ' + nom + ' y no se puede comparar aquí.' if idioma == 'es' else
+                 'The newest image of this zone, from 24 Dec 2026, does not cover ' + nom + ' and cannot be compared here.')}
+
+
 def tradueix(ca, carpeta, idioma):
     """La pàgina de la regió en castellà o en anglès, amb el diccionari i les funcions de scripts/idiomes.py."""
     with open(os.path.join(ARREL, 'i18n', idioma + '.json'), encoding='utf-8') as f:
@@ -461,6 +487,11 @@ def tradueix(ca, carpeta, idioma):
     avui = xifra_portada.llegeix_avui(carpeta)
     with open(os.path.join(ARREL, idioma, 'index.html'), encoding='utf-8') as f:
         i18n = re.search(r'  <script src="i18n/%s\.js\?v=\w+"></script>\n  <script src="i18n/idioma\.js\?v=\w+"></script>\n' % idioma, f.read())[0]
+    extra = textos_locals(carpeta, idioma)
+    if extra:
+        # Abans d'idioma.js, perquè les plantilles s'indexin sense donar per carregat el diccionari diferit.
+        inici, final = i18n.split('\n', 1)
+        i18n = inici + '\n  <script>if(window.I18N){Object.assign(window.I18N.t, %s)}</script>\n' % json.dumps(extra, ensure_ascii=False) + final
     tr.idioma, pag, nom = idioma, carpeta + '/', idiomes.IDIOMES[idioma]
     ca = credits.anys(ca, carpeta, torna=True)
     dins = lambda x: idiomes.norm(re.sub(r'^<p[^>]*>|</p>$', '', x))  # noqa: E731

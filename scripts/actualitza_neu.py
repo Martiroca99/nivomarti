@@ -882,7 +882,10 @@ def resum_zona(files, filtre_zona, amb_perfil=False):
     if amb_perfil:
         def pct(b):
             return r1(100 * b['neu'] / b['obs']) if b['obs'] >= MIN_HA_GRAFIC else None
+        # Les franges sense suport no es poden distingir dels valors <1 ha amb el percentatge sol.
+        sortida['sense_suport_ha'] = round(sum(b['tot'] for b in p if b['obs'] == 0), 2)
         sortida['perfil'] = {
+            'obs_ha': [round(b['obs'], 2) for b in p],
             'franges': ['%d-%d' % (COTA_MIN + i * PAS, COTA_MIN + (i + 1) * PAS) for i in range(N_FRANGES)],
             'total': [pct(b) for b in p],
         }

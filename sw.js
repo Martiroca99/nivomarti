@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v27';
+var VERSIO = 'v28';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -311,11 +311,26 @@ function acaba(id, canvi, e, error) {
     }, 1500);
   }
 }
-function igual(a, b) {
+// La memòria cau rep sempre la resposta nova. Per avisar, només ignorem el rellotge
+// del procés i el calendari previst. Compten les correccions, capes, qualitat i parcials.
+function mateixaObservacio(x, url) {
+  try {
+    if (!url || !/\/dades\/(actual|avui)\.json$/.test(new URL(url).pathname)) { return false; }
+    var parella = x.map(function (b) {
+      var a = JSON.parse(new TextDecoder().decode(b));
+      if (!a || !a.data || !a.zones || typeof a.zones !== 'object') { throw new Error('format'); }
+      delete a.actualitzat;
+      delete a.properes;
+      return JSON.stringify(a);
+    });
+    return parella[0] === parella[1];
+  } catch (e) { return false; }
+}
+function igual(a, b, url) {
   return Promise.all([a.arrayBuffer(), b.clone().arrayBuffer()]).then(function (x) {
-    if (x[0].byteLength !== x[1].byteLength) { return false; }
+    if (x[0].byteLength !== x[1].byteLength) { return mateixaObservacio(x, url); }
     var u = new Uint8Array(x[0]), v = new Uint8Array(x[1]);
-    for (var i = 0; i < u.length; i++) { if (u[i] !== v[i]) { return false; } }
+    for (var i = 0; i < u.length; i++) { if (u[i] !== v[i]) { return mateixaObservacio(x, url); } }
     return true;
   });
 }
@@ -331,7 +346,7 @@ function desatPrimer(req, cau, max, clau, e, id, compara, navegacio) {
       var feina = revalida(req).then(function (r) {
         if (!r || !r.ok || r.type !== 'basic') { acaba(id, false, e, true); return; }
         if (anterior(r, pubDesat)) { acaba(id, false, e); return; }   // un servidor endarrerit: la desada és més nova
-        return (vell ? igual(vell, r) : Promise.resolve(true)).then(function (iguals) {
+        return (vell ? igual(vell, r, req.url) : Promise.resolve(true)).then(function (iguals) {
           return c.put(clau, r).then(function () { return retalla(cau, max); }).then(function () { acaba(id, !iguals, e); });
         });
       }).catch(function () { acaba(id, false, e, true); });

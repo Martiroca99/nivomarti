@@ -243,6 +243,7 @@ def regions(br, B):
     # Una regió que cap imatge no veu sencera: la zona que es veu bé a la nova es compara amb la nova
     carpeta, zona, altra = 'catalunya-nord-arieja', 'Cerdanya - Canigó', 'Coserans'
     a, s = llegeix(carpeta + '/dades/actual.json'), llegeix(carpeta + '/dades/serie.json')
+    a.pop('est', None)  # la imatge simulada no porta les parcials de producció
     m = a['mapa']
     if not m.get('clara') or not m.get('anterior') or m['clara'].get('fitxer') is None:
         print('  --   sense imatge sencera anterior a %s: no es prova la comparació per zona' % carpeta)

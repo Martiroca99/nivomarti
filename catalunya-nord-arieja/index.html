@@ -1062,9 +1062,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();</script>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
-  <div class="avis" data-avis-dada="nova" hidden></div>
+  <div class="avis" data-avis-regio translate="no" role="status" hidden></div>
   <script>(function () {   // L'espai de la resposta i de l'avís, el de l'última visita: quan surten, el mapa no fa un salt cap avall
-    var r = document.getElementById('resposta-curta'), a = r.closest('section').querySelector('[data-avis-dada]'), CLAU = 'dalt-mapa:' + location.pathname, m = null, qui = document.documentElement.lang + innerWidth;
+    var r = document.getElementById('resposta-curta'), a = r.closest('section').querySelector('[data-avis-regio]'), CLAU = 'dalt-mapa:' + location.pathname, m = null, qui = document.documentElement.lang + innerWidth;
     try { m = JSON.parse(localStorage.getItem(CLAU)); } catch (e) {}
     if (m && m.q === qui && !location.hash) {
       r.style.minHeight = m.r + 'px';
@@ -3106,10 +3106,11 @@ quanScripts(function () {
     posaDataMapa(actual.base ? actual.data : m.data, zona !== ZONA_TOTA ? netejaNom(zona) : '');
     if (zona === ZONA_TOTA) { pintaPeuEst(m); }   // una zona té una sola data, la seva: ja l'ha posada posaDataMapa
     // On no es veu el terreny, el mapa no hi pinta res o, a les altres regions, la neu vista un altre dia (scripts/parcials_regio.py): es diu, i quines zones són les que queden gairebé buides
-    var falta = document.getElementById('mapa-falta'), quines = document.getElementById('mapa-falta-zones'), tapades = zona !== ZONA_TOTA ? [] : Object.keys(actual.zones).filter(function (k) { return k !== ZONA_TOTA && actual.zones[k].pct_sense_dades > 50; });
+    var falta = document.getElementById('mapa-falta'), quines = document.getElementById('mapa-falta-zones'), tapades = zona !== ZONA_TOTA ? [] : Object.keys(actual.zones).filter(function (k) { return k !== ZONA_TOTA && window.vistaZona(sencer(), k).zones[k].pct_sense_dades > 50; });
     var capesNeu = (sencer().est && sencer().est.mapa || m).capes, omplert = !!capesNeu && (capesNeu.omple || []).length > 0;
     falta.hidden = !(window.partNoVista && window.partNoVista(actual, zona) || omplert && zona === ZONA_TOTA);
     falta.firstChild.textContent = omplert ? 'Una part no es veu: s\'hi pinta la neu vista un altre dia' : 'Una part no es veu: núvols o fora de la imatge';
+    mosaicRegio(sencer(), capesNeu, falta);
     quines.innerHTML = tapades.length ? '. <span>Zones amb menys de la meitat visible:</span> ' + tapades.map(function (k) { return '<span>' + netejaNom(k) + '</span>'; }).join(', ') : '';
     if (m.capes && m.limits && window.L) {
       document.getElementById('mapa-int').hidden = false;
@@ -3139,7 +3140,7 @@ quanScripts(function () {
   }
 
   // El dia de la imatge més nova que surt al mapa de la zona. Amb l'est més nou, la frase de dalt ja diu de quin dia és la resta
-  function dataNova(zona) { return zona === ZONA_TOTA && actual.est ? actual.est.data : actual.data; }
+  function dataNova(zona) { return actual.data; }
   // Les zones de l'est de la Catalunya Nord i l\'Arieja són totes de la mateixa imatge. A les altres regions, cadascuna diu el seu dia
   function diesDeZones(e) { return !!e && Object.keys(e.zones).some(function (k) { return e.zones[k].data; }); }
   // Dues dates al mateix mapa: el títol del peu les diu totes dues
@@ -3748,6 +3749,96 @@ quanScripts(function () {
   window.addEventListener('resize', encaixaTitular);
   // La lletra pròpia pot arribar quan el titular ja és pintat amb la del sistema, que fa una altra amplada
   if (document.fonts && document.fonts.addEventListener) { document.fonts.addEventListener('loadingdone', encaixaTitular); }
+  // Integrat a la portada regional per regions.py, dins el mateix àmbit que pintaResum.
+  function textRegio(ca, es, en) {
+    return ({es: es, en: en})[document.documentElement.lang.slice(0, 2)] || ca;
+  }
+  function diaRegio(d) { return d.split('-').reverse().join('/'); }
+  function mosaicRegio(a, capes, falta) {
+    var locals = a.est && a.est.zones || {};
+    var dates = [a.data].concat(capes && capes.omple || [], Object.keys(locals).map(function (k) {
+      return locals[k].data || a.est.data;
+    })).sort();
+    var nota = falta.querySelector('.interval-mosaic');
+    if (nota) { nota.remove(); }
+    if (dates[0] === dates[dates.length - 1]) { return; }
+    falta.hidden = false;
+    nota = document.createElement('span');
+    nota.className = 'interval-mosaic';
+    nota.setAttribute('translate', 'no');
+    falta.appendChild(nota);
+    nota.textContent = '. ' + textRegio('Mosaic regional', 'Mosaico regional', 'Regional mosaic') +
+      ' · ' + diaRegio(dates[0]) + ' – ' + diaRegio(dates[dates.length - 1]) + '. ' +
+      textRegio('Toca un punt per consultar-ne la data. El farciment no entra al recompte',
+        'Toca un punto para consultar su fecha. El relleno no entra en el recuento',
+        'Tap a point to check its date. Gap fills are excluded from the figures');
+  }
+  function detallRegio(zona, z, det, bons) {
+    var a = sencer(), feble = z.pct_sense_dades > MAX_TAPAT;
+    var decimal = function (v) { return Number(v.toFixed(2)).toLocaleString(document.documentElement.lang); };
+    var km2 = function (ha) { return decimal(ha / 100) + ' km²'; };
+    var frase = document.getElementById('ra-frase');
+    var visible = z.pct_sense_dades == null ? null : 100 - z.pct_sense_dades;
+    var fora = !actual.base && a.fora && a.fora[zona];
+    var estat = window.estatDada && window.estatDada(actual.data);
+    var av = document.querySelector('[data-avis-regio]');
+    if (av && estat) {
+      av.style.visibility = av.style.height = '';
+      av.hidden = estat.estat === 'recent';
+      av.textContent = av.hidden ? '' : (zona === ZONA_TOTA ?
+        textRegio('Total regional', 'Total regional', 'Regional total') : nomZona(zona)) + ' · ' +
+        diaRegio(actual.data) + ' · ' + estat.dies + textRegio(' dies. La neu pot haver canviat.',
+          ' días. La nieve puede haber cambiado.', ' days old. Snow cover may have changed.');
+    }
+    document.querySelectorAll('#resum-ara .ra-xifres, #resum-ara .ra-repe, .xifra[data-origen="cota"], .xifra[data-origen="orient"]').forEach(function (el) {
+      if (feble) { el.style.setProperty('display', 'none', 'important'); } else { el.style.removeProperty('display'); }
+    });
+    if (feble) {
+      var d = vistaClara(zona), anterior = (serie.dies || []).find(function (x) { return x.data === d; });
+      var ha = anterior && anterior.zones[zona].neu_est_ha;
+      frase.hidden = false;
+      frase.textContent = ha != null ? textRegio('Última estimació amb prou visibilitat', 'Última estimación con suficiente visibilidad',
+        'Last estimate with sufficient visibility') + ' · ' + diaRegio(d) + ' · ' + km2(ha) :
+        textRegio('Sense estimació fiable', 'Sin estimación fiable', 'No reliable estimate');
+    }
+    if (visible != null) {
+      det.push(textRegio('Terreny analitzat visible', 'Terreno analizado visible', 'Visible share of analysed terrain') +
+        ' · ' + decimal(visible) + ' %' + (fora ? ' · ' + decimal(fora) + textRegio(' % fora de la passada', ' % fuera de la pasada', ' % outside the swath') : '') + '.');
+    }
+    if (visible === 0) {
+      det.push(textRegio('Superfície indeterminada.', 'Superficie indeterminada.', 'Snow cover unknown.'));
+    } else if (z.neu_obs_ha != null && z.neu_est_ha != null) {
+      var inf = z.neu_est_ha - z.neu_obs_ha;
+      det.push((feble ? textRegio('Estimació poc fiable', 'Estimación poco fiable', 'Low-confidence estimate') :
+        textRegio('Estimació', 'Estimación', 'Estimate')) + ' · ' + km2(z.neu_est_ha) + ' = ' +
+        km2(z.neu_obs_ha) + ' ' + msgNeu().obs + ' + ' + km2(inf) + ' ' + msgNeu().est +
+        (inf > 0 && z.neu_est_ha > 0 ? ' (' + decimal(100 * inf / z.neu_est_ha) + ' %)' : '') + '.');
+      if (z.sense_suport_ha > 0) {
+        det.push(textRegio('Terreny en franges sense observacions', 'Terreno en franjas sin observaciones',
+          'Terrain in elevation bands without observations') + ' · ' + km2(z.sense_suport_ha) + '.');
+      }
+    }
+    if (zona === ZONA_TOTA && bons.length) {
+      det.push(textRegio('Imatges locals', 'Imágenes locales', 'Local images') + ' · ' +
+        Array.from(new Set(bons)).sort().map(diaRegio).join(', ') + '.');
+    }
+    // Una correcció de la mateixa imatge no és una adquisició nova.
+    try {
+      var clau = 'neu-observada:' + window.regio + ':' + zona;
+      var abans = JSON.parse(sessionStorage.getItem(clau) || 'null');
+      var valor = [z.neu_obs_ha, z.neu_est_ha, z.pct_sense_dades].join('/');
+      var canvi = !!(abans && abans.data === actual.data && (abans.canvi || abans.valor !== valor));
+      sessionStorage.setItem(clau, JSON.stringify({data: actual.data, valor: valor, canvi: canvi}));
+      if (canvi) { det.push(textRegio('Revisió de la mateixa imatge.', 'Revisión de la misma imagen.', 'Same image, revised figures.')); }
+    } catch (e) { /* emmagatzematge desactivat */ }
+    if (a.actualitzat && !isNaN(Date.parse(a.actualitzat))) {
+      det.push(textRegio('Processament', 'Procesamiento', 'Processed') + ' · ' +
+        new Date(a.actualitzat).toLocaleString(document.documentElement.lang, {
+          timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+        }) + '.');
+    }
+  }
   function pintaResum(zona, z) {
     var caixa = document.getElementById('resum-ara');
     if (!caixa) { return; }
@@ -3839,7 +3930,7 @@ quanScripts(function () {
     // Els dies que només hi passa l'òrbita que veu la part est (actual.parcials, scripts/passades.py) no es donen per ennuvolats
     var parc = Array.isArray(actual.parcials) ? actual.parcials : [], mig = desc.filter(function (d) { return parc.indexOf(d) >= 0; });
     desc = desc.filter(function (d) { return parc.indexOf(d) < 0; });
-    if (desc.length) { det.push(L.passades(desc, desc.map(function (d) { return num(pas[d]) + '\u00a0%'; }))); }
+    if (desc.length) { det.push(textRegio('Passades sense total regional', 'Pasadas sin total regional', 'Passes without a regional total') + ' · ' + desc.map(diaRegio).join(', ') + '.'); }
     if (mig.length && (zona === ZONA_TOTA || !bons.length || zEst[zona])) { det.push(L.parcials(mig, mig.map(function (d) { return num(pas[d]) + '\u00a0%'; }))); }
     if (pintaCotes.motiu != null && araVista) { det.push(L.senseCota(pintaCotes.motiu)); }
     if (prop) { det.push(L.properaLlarga(prop.quan === 'data' ? L.elDia(L.data(prop.data)) : L[prop.quan])); }
@@ -3849,6 +3940,7 @@ quanScripts(function () {
     // La mateixa comparació amb la imatge d'abans, per a la frase «Des d'ahir» (resposta.js)
     window.canviImatge = { zona: zona, tapada: !araVista, km: canvis.length ? canvis[0].v : 0, data: canvis.length ? dies[dies.length - 1].data : null };
     var pD = document.getElementById('ra-detall');
+    detallRegio(zona, z, det, bons);
     pD.textContent = det.join(' ');
   }
   // Primera data prevista (actual.properes, scripts/passades.py: només passades que cobreixen tota l'àrea) d'avui endavant,

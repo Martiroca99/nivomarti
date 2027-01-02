@@ -56,11 +56,11 @@ REGIONS = {
               'parcials': ('R051', 'R094'), 'per_zones': True},
     # Cap òrbita la veu sencera: a la R051 li falta l'est de Cerdanya-Canigó i a la R008, l'oest del Coserans. Cada zona compta
     # els dies que se'n veu almenys la meitat, com a la resta del web (scripts/serie_s2.py)
-    'catalunya-nord-arieja': {'fus': '31', 'tesseles': ('CH', 'DH', 'DG'), 'orbites': None, 'cotes': (1000, 3200), 'mida_tl': 1000, 'px': 1800},
+    'catalunya-nord-arieja': {'fus': '31', 'tesseles': ('CH', 'DH', 'DG'), 'orbites': None, 'cotes': (1000, 3200), 'mida_tl': 1000, 'px': 1800, 'per_zones': True},
     # Les mateixes tessel·les i la mateixa òrbita que l'Aragó. La R051 veu senceres totes les zones menys l'extrem oest del País Basc
     # (en veu el 82-85 %); la R094 no veu ni Luchon ni l'Aura, i no es fa servir perquè el total no depengui de la passada
     'luchon-navarra': {'fus': '30', 'tesseles': ('XN', 'YN'), 'orbites': ('R051',), 'cotes': (1000, 3400), 'mida_tl': 1000, 'px': 1800,
-                       'parcials': ('R051', 'R094')},
+                       'parcials': ('R051', 'R094'), 'per_zones': True},
 }
 TOTA = "Tota l'àrea"                    # mateix nom que a dades/serie.json
 FINESTRA = 14                           # com scripts/timelapse_neu.py: dies enrere on es busca l'última observació clara
@@ -93,8 +93,13 @@ def configura(regio):
 
 
 def dates_disponibles(des, fins, totes=False):
+    """Descobreix dies a totes les tessel·les. Una sola peça encara no acredita cobertura."""
+    return sorted({dia for t in motor.TESSELES for dia in dates_tessela(t, des, fins, totes)})
+
+
+def dates_tessela(t, des, fins, totes=False):
     """Dies amb imatge L2A a l'arxiu públic entre dues dates (incloses). totes: també fora de la temporada de neu."""
-    dies, (a, m), t = set(), (int(des[:4]), int(des[5:7])), motor.TESSELES[-1]
+    dies, (a, m) = set(), (int(des[:4]), int(des[5:7]))
     while '%d-%02d' % (a, m) <= fins[:7]:
         if motor.ORBITES:                   # l'òrbita només surt al nom de l'L1C
             noms = [n for sat in 'ABCD' for n in motor.llista_gcs(prefix='tiles/%s/T/%s/S2%s_MSIL1C_%d%02d' % (motor.FUS, t, sat, a, m), delimiter='/')[0]]
@@ -108,12 +113,19 @@ def dates_disponibles(des, fins, totes=False):
     return sorted(d for d in dies if des <= d <= fins and (totes or web.dins_temporada(d)))
 
 
-def fraccio_sense_nuvol(data, c):
+def fraccio_sense_nuvol(data, c, info=None):
     """Fracció de la regió amb imatge i sense núvol segur (classe 9 de l'SCL): decideix si cal baixar les bandes. Les altres classes
     de núvol poden ser un vel transparent, i això només ho diuen les bandes (motor.es_nuvol)."""
     dins, vist = c['zona'] > 0, np.zeros(c['forma'], bool)
+    cobertura = np.zeros(c['forma'], bool)
     for t in motor.TESSELES:
-        for _, u in motor.escenes_l2a(data, t):
+        escenes = motor.escenes_l2a(data, t)
+        if info is not None:
+            info.setdefault('peces_scl', {})[t] = [sat for sat, _ in escenes]
+        if not escenes:
+            raise motor.SenseImatge('falta L2A/SCL de ' + t)
+        te_scl = False
+        for _, u in escenes:
             try:
                 scl, (r0, r1, q0, q1) = motor.llegeix_banda(u + 'SCL.tif', c['T'], c['forma'])
             except urllib.error.HTTPError as e:     # a l'arxiu públic, algun dia li falta el mapa de núvols: sense, no es pot jutjar
@@ -121,7 +133,16 @@ def fraccio_sense_nuvol(data, c):
                     raise
                 raise motor.SenseImatge("sense el mapa de núvols de l'arxiu") from e
             if scl is not None:
+                te_scl |= bool((scl > 0).any())
+                cobertura[r0:r1, q0:q1] |= scl > 0
                 vist[r0:r1, q0:q1] |= (scl > 0) & (scl != 9)
+        if not te_scl:
+            raise motor.SenseImatge('SCL buit de ' + t)
+    if not cobertura[dins].any():
+        raise motor.SenseImatge('SCL sense píxels vàlids')
+    if info is not None:
+        info['cobertura_scl'] = round(100 * float(cobertura[dins].mean()), 3)
+        info['prefiltre_scl'] = round(100 * float(vist[dins].mean()), 3)
     return float(vist[dins].mean())
 
 
@@ -146,21 +167,27 @@ def marc_timelapse(ample=None):
     return m
 
 
-def calcula_dia(data, c):
+def calcula_dia(data, c, info=None):
     """(registre, perfils) d'un dia, i les seves classes. (None, % visible) si aquell dia no es veu prou terreny.
     El registre porta el perfil per franges de cada zona, amb decimals, i el % on no arriba la imatge («fora»): només es
     desen a actual.json (vegeu actualitza)."""
-    vist_scl = fraccio_sense_nuvol(data, c)
+    info = {} if info is None else info
+    vist_scl = fraccio_sense_nuvol(data, c, info)
     if vist_scl < MIN_SENSE_NUVOL:
+        info['motiu'] = 'prefiltre_scl'
         return None, round(100 * vist_scl)
     im = motor.imatge(data, 'l1c', c)
     files, vist, neu = motor.calcula(im, c)
     visible = float(vist[c['zona'] > 0].mean())
+    info['visible'] = round(100 * visible, 4)
     if visible < web.MIN_VISIBLE:
+        info['motiu'] = 'visibilitat'
         return None, round(100 * visible)
     glac, tapat = motor.nuvol_de_glac(im, c)
     if glac or data in web.llegeix(F_GLAC, {'dies': {}})['dies'].get(os.path.basename(REGIO), []):                                # sembla neu, però és un núvol: el que se'n veu de debò, com a molt
+        info['motiu'] = 'nuvol_glac'
         return None, round(100 * visible * (1 - tapat))
+    info['motiu'] = 'admesa'
     desa_classes(data, vist, neu & vist, c)
     return dict(web.resultat_dia(files, c['noms'], data, visible, amb_perfil=True), fora=fora_imatge(im, c)), web.perfils_dia(files, c['noms'])
 
@@ -368,7 +395,13 @@ def scripts_del_web(*noms):
             os.symlink(os.path.join(ARREL, carpeta), os.path.join(t, carpeta))
         os.symlink(DADES, os.path.join(t, 'dades'))
         for nom in noms:
-            subprocess.run([sys.executable, os.path.join(t, 'scripts', nom)], check=True, cwd=t)
+            # L'import de neu_punt via un enllaç simbòlic resol el directori real.
+            env = dict(os.environ, NEU_ARREL_REGIO=REGIO) if nom == 'vist.py' else None
+            subprocess.run([sys.executable, os.path.join(t, 'scripts', nom)], check=True, cwd=t, env=env)
+            if nom == 'vist.py':
+                fitxa = web.llegeix(os.path.join(DADES, 'neu_punt', 'vist.json'), {})
+                if fitxa.get('data') != web.llegeix(F_ACTUAL, {})['data'] or fitxa.get('limits') != web.llegeix(F_TL, {})['limits']:
+                    raise ValueError('vist.json no correspon a la data o al territori de ' + REGIO)
 
 
 def desa_avui(actual, dies):
@@ -379,7 +412,22 @@ def desa_avui(actual, dies):
     web.desa(F_AVUI, {'data': actual['data'], 'actualitzat': actual['actualitzat'], 'habitual': h['pct'] if h and not h['poca'] else None, 'zones': {
         n: {'km2': serie_s2.km2(z['neu_est_ha']), 'pct_nevat': z['pct_nevat'], 'cota': z['cota'] if mostra_cota(z) else None,
             'visible': actual['visible'] if n == TOTA else round(100 - z['pct_sense_dades']),
-            'posicio': serie_s2.posicio(dies, actual['data'], n)} for n, z in actual['zones'].items()}})
+            'posicio': serie_s2.posicio(dies, actual['data'], n),
+            **detall_neu(z, dies, n)} for n, z in actual['zones'].items()}})
+
+
+def detall_neu(z, dies, nom):
+    d = {k: z[k] for k in ('neu_obs_ha', 'neu_est_ha', 'pct_sense_dades', 'sense_suport_ha') if k in z}
+    if z['pct_sense_dades'] > 50:
+        d.update(cota=None, posicio=None, qualitat='insuficient')
+        if z['pct_sense_dades'] >= 100:
+            d.update(km2=None, pct_nevat=None, neu_est_ha=None, qualitat='indeterminada')
+        for dia in reversed(dies):
+            v = dia['zones'].get(nom)
+            if v and v['pct_sense_dades'] <= 50 and v.get('neu_est_ha') is not None:
+                d['darrera_valida'] = {'data': dia['data'], 'neu_est_ha': v['neu_est_ha']}
+                break
+    return d
 
 
 def amb_perfil(dia, perfils, fi, vell):
@@ -435,13 +483,23 @@ def actualitza(dies, c, avui, refes=False, refes_mapes=False):
     serie, perfils = web.llegeix(F_SERIE, {'dies': []}), web.llegeix(F_PERFILS, {'dies': {}})['dies']
     fets, fora = {d['data']: d for d in serie['dies']}, set(web.llegeix(F_DESCARTATS, []))
     nous, fins, fora_ara, passades = [], {}, {}, dict(serie.get('passades') or {})     # passades: les ennuvolades posteriors a la imatge (% visible)
+    # Reintents independents de la finestra de descoberta, amb límit per als buits permanents.
+    registre = os.path.join(DADES, 'revisio_s2.json')
+    inici = (dt.date.fromisoformat(avui) - dt.timedelta(days=30)).isoformat()
+    log = {d: x for d, x in web.llegeix(registre, {}).items() if d >= inici}
+    if not refes:
+        dies = sorted(set(dies) | {d for d, x in log.items() if x['motiu'] == 'pendent' and d <= avui})
     for data in dies:
         if not refes and (data in fora or fets.get(data, {}).get('m') == web.VERSIO_MASCARA):
             continue
         t = time.time()
         try:
-            dia, perfil = calcula_dia(data, c)
+            info = {'mascara': web.VERSIO_MASCARA, 'font': 'L1C + SCL L2A',
+                    'orbites_admeses': motor.ORBITES, 'revisat': ara()}
+            log[data] = info
+            dia, perfil = calcula_dia(data, c, info)
         except motor.SenseImatge as e:          # encara no ha arribat sencera: es tornarà a mirar a la propera execució
+            info.update(motiu='pendent', detall=str(e))
             print('%s: imatge incompleta (%s)' % (data, e), flush=True)
             continue
         if not dia:
@@ -449,7 +507,7 @@ def actualitza(dies, c, avui, refes=False, refes_mapes=False):
             fets.pop(data, None)            # recalculat (--refes): si abans comptava i ara no, no es pot quedar a la sèrie
             perfils.pop(data, None)
             passades[data] = perfil
-            print('%s: massa núvols (%d %% visible)' % (data, perfil), flush=True)
+            print('%s: descartada (%s, indicador %d %%)' % (data, info['motiu'], perfil), flush=True)
         else:
             fins[data], fora_ara[data] = {n: z.pop('perfil') for n, z in dia['zones'].items()}, dia.pop('fora')
             fets[data], perfils[data] = dia, perfil
@@ -459,6 +517,7 @@ def actualitza(dies, c, avui, refes=False, refes_mapes=False):
             print('%s: %.0f km² (%s %%), cota %s, visible %d %%, %.0f s' % (
                 data, z['neu_est_ha'] / 100, z['pct_nevat'], z['cota'], dia['visible'], time.time() - t), flush=True)
         desa_series(fets, perfils, fora, c['noms'], passades)
+    web.desa(registre, {d: log[d] for d in sorted(log) if d >= inici})
     anys = sorted({serie_s2.temporada(d) for d in nous} | {serie_s2.temporada(avui)})
     acaba(fets, perfils, fins, fora_ara, c, avui, anys, refes_mapes or max(fets) in nous)
 

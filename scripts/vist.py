@@ -25,9 +25,11 @@ from PIL import Image
 import neu_punt as np_
 import omple
 
-ARREL = np_.ARREL
-F_PNG = os.path.join(np_.DIR, 'vist.png')
-F_JSON = os.path.join(np_.DIR, 'vist.json')
+ARREL = os.environ.get('NEU_ARREL_REGIO') or np_.ARREL
+DADES = os.path.join(ARREL, 'dades')
+DIR = os.path.join(DADES, 'neu_punt')
+F_PNG = os.path.join(DIR, 'vist.png')
+F_JSON = os.path.join(DIR, 'vist.json')
 VERSIO = 1
 CLAPES_RGB = (147, 197, 253)
 MAI = 255
@@ -54,7 +56,7 @@ def posa(dia, cls, c, d):
 
 
 def main():
-    act, idx, zones = (np_.llegeix(f) for f in (os.path.join(ARREL, 'dades', 'actual.json'), np_.F_INDEX, np_.F_ZONES))
+    act, idx, zones = (np_.llegeix(os.path.join(DADES, f)) for f in ('actual.json', 'timelapse/index.json', 'zones.geojson'))
     if not (act and idx and zones and act.get('mapa')):
         print('Falten dades: res a fer.')
         return 0
@@ -71,7 +73,8 @@ def main():
     ambit = np_.rasteritza_zones(zones, limits, mida)[0] > 0
     vell = np_.llegeix(F_JSON) or {}
     imatges = []
-    if vell.get('versio') == VERSIO and vell.get('temporada') == t and os.path.exists(F_PNG):
+    if (vell.get('versio') == VERSIO and vell.get('temporada') == t and vell.get('limits') == limits
+            and vell.get('data', '') <= data and os.path.exists(F_PNG) and Image.open(F_PNG).size == mida):
         a = np.asarray(Image.open(F_PNG).convert('RGB')).astype(np.int16)
         dia, cls = a[..., 0] + 256 * a[..., 1], a[..., 2].astype(np.uint8)
         imatges = [x for x in vell.get('imatges', []) if x != data]
@@ -87,7 +90,7 @@ def main():
     posa(dia, cls, ara, d)
     dia[~ambit | (cls == MAI)] = 0
     cls[~ambit] = MAI
-    os.makedirs(np_.DIR, exist_ok=True)
+    os.makedirs(DIR, exist_ok=True)
     Image.fromarray(np.stack([dia % 256, dia // 256, cls], axis=2).astype(np.uint8), 'RGB').save(F_PNG, format='PNG', optimize=True)
     area = np_.area_fila_km2(limits, mida)
     tot = float(ambit.sum(axis=1) @ area)

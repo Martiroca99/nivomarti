@@ -11,6 +11,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 
 import numpy as np
@@ -136,7 +137,7 @@ def regio(r):
             cal(abs(dif) <= max(3, 0.04 * z['neu_obs_ha'] / 100), '%s (%s): %s té %.0f km² de neu al mapa i %.0f a la xifra' % (r, nom, n, neu[n], z['neu_obs_ha'] / 100))
     if e:
         cal(p.nr.REGIONS[r].get('per_zones'), r + ': no hi pot haver zones d\'un altre dia')
-        cal(p.nr.TOTA not in e['zones'] and set(e['zones']) < {f['properties']['nom'] for f in fs}, r + ': el total no es toca')
+        cal(p.nr.TOTA not in e['zones'] and set(e['zones']) <= {f['properties']['nom'] for f in fs}, r + ': el total no es toca')
         cal(e['data'] == max(z['data'] for z in e['zones'].values()) == e['mapa']['data'], r + ': data del bloc')
         for n, z in e['zones'].items():
             v = estat['dies'][z['data']]['zones'][n]
@@ -145,6 +146,9 @@ def regio(r):
             cal(os.path.exists(os.path.join(ARREL, r, f)), 'falta %s/%s' % (r, f))
 
 
+if not sys.argv[1:]:   # validació completa abans de publicar
+    subprocess.run([sys.executable, '.github/scripts/prova_vigencia.py'], cwd=ARREL, check=True)
+    subprocess.run(['node', '.github/scripts/prova_vigencia.js'], cwd=ARREL, check=True)
 for r in sys.argv[1:] or p.nr.REGIONS:
     regio(r)
 for x in mal[:20]:

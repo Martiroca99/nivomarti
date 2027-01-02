@@ -3,12 +3,12 @@
 
 El mapa d'una regió és el de l'última imatge que en veu almenys la meitat (scripts/neu_regio.py). Dues coses hi faltaven (26-12-2026):
 
-1. ZONES (REGIONS[…]['per_zones'], ara només l'Aragó). Una imatge més nova que en veu menys de la meitat es descarta sencera, encara
+1. ZONES (REGIONS[…]['per_zones'], Aragó, Luchon–Navarra i Catalunya Nord–Arieja). Una imatge més nova que en veu menys de la meitat es descarta sencera, encara
    que alguna zona s'hi vegi bé. Com les zones de l'est del Pirineu català (scripts/est.py), cada zona porta la xifra i la data de la
    imatge més nova que la veu: almenys el 95 % dins la passada i com a molt el 50 % sense veure. Bloc «est» d'actual.json (el nom és el
-   de la portada, que ja el sap llegir), amb una data per zona. El total, la sèrie, avui.json i els CSV no canvien.
+   de la portada, que ja el sap llegir), amb una data per zona. El total, la sèrie i els CSV no canvien. avui_est.py actualitza el bloc local d’avui.json.
 2. FORATS. On el terreny no es va veure, el mapa hi deixava l'ortofoto d'estiu i semblava que no hi hagués neu. Ara hi va la neu de
-   l'última imatge que sí que el va veure, de fins a FINESTRA dies abans. Només s'hi afegeix neu: si aquella imatge no n'hi veia,
+   l'última imatge que sí que el va veure, dins la finestra anterior o en passades posteriors, amb la data del píxel. Només s'hi afegeix neu: si aquella imatge no n'hi veia,
    continua sent «no es veu», perquè després hi pot haver nevat. Cap xifra no en surt: les zones estimen la part tapada com sempre.
    Els píxels omplerts porten el seu dia al color (scripts/omple.py) i la fitxa del punt el diu.
 
@@ -34,7 +34,7 @@ import neu_regio as nr
 import omple
 from neu_regio import mapes, motor, web
 
-VERSIO = 2                      # es puja si canvien les regles d'aquí
+VERSIO = 3                      # es puja si canvien les regles d'aquí
 MIN_DINS = 0.95                 # com scripts/est.py
 MAX_TAPAT = 50
 MIN_BOSC = 50                   # ha de bosc dens que s'han de veure per jutjar una zona sola; amb menys, val el que es vegi a tota la regió
@@ -50,14 +50,7 @@ def dies_abans(data, n):
 def candidats(regio, des, avui):
     """Dies amb imatge a qualsevol tessel·la, de les òrbites de sempre i de les parcials. El més nou, primer."""
     motor.ORBITES = nr.REGIONS[regio].get('parcials', nr.REGIONS[regio]['orbites'])
-    dies, tess = set(), motor.TESSELES
-    try:
-        for t in tess:
-            motor.TESSELES = (t,)
-            dies |= set(nr.dates_disponibles(des, avui))
-    finally:
-        motor.TESSELES = tess
-    return sorted(dies, reverse=True)
+    return sorted(nr.dates_disponibles(des, avui), reverse=True)
 
 
 def zones_clares(vermell, vist, dens, zona, noms):
@@ -89,7 +82,7 @@ def mira(data, c, regio):
     clares, info = zones_clares(vermell, vist, motor.bosc_dens(c), c['zona'], c['noms']), {}
     for i, n in enumerate(c['noms'], 1):
         z = c['rang'] & (c['zona'] == i)
-        info[n] = {'dins': round(100 * float(hi_es[z].mean()), 1), 'vist': round(100 * float(vist[z].mean()), 1), 'clar': clares[n]}
+        info[n] = {'dins': 100 * float(hi_es[z].mean()), 'vist': 100 * float(vist[z].mean()), 'clar': clares[n]}
     return {'estat': 'bo', 'zones': info}, {'files': files, 'vist': vist, 'neu': neu & vist, 'cl': mapes.classes(im, vist, neu, c)}
 
 
@@ -251,6 +244,7 @@ def calcula(regio, c, actual, dates, estat):
                 info, vists[d] = mira(d, c, regio)
             except motor.SenseImatge as e:
                 print('  %s: encara no ha arribat sencera (%s)' % (d, e), flush=True)
+                estat.setdefault('pendents', {})[d] = str(e)
                 dies.pop(d, None)
                 return False
             dies[d] = info
@@ -260,6 +254,10 @@ def calcula(regio, c, actual, dates, estat):
     for d in nous:
         dia(d)
     zones = tria_zones(dies, data, noms) if nr.REGIONS[regio].get('per_zones') else {}
+    # Si el catàleg perd temporalment una peça no desfem una observació vàlida.
+    for nom, d in estat.get('anteriors', {}).items():
+        if d > data and zones.get(nom, '') < d and d not in dies:
+            raise motor.SenseImatge('pendent la passada anterior de %s (%s)' % (nom, d))
     zona_dia = {n: zones.get(n, data) for n in noms}
 
     # Els forats, del dia més nou al més vell, fins que ja no en queden
@@ -348,18 +346,21 @@ def main():
     data, avui = actual['data'], dt.datetime.now(dt.timezone.utc).date().isoformat()
     # Una zona pot tenir una imatge més nova que la de la regió, i la finestra dels forats es compta des de la seva
     dates = [d for d in candidats(a.regio, dies_abans(data, nr.FINESTRA - 1), avui)]
-    base = [VERSIO, data, mapa['m'], mapa['mm'], actual['m']]
+    base = [VERSIO, data, mapa['m'], mapa['mm'], actual['m'], bool(nr.REGIONS[a.regio].get('per_zones')),
+            MIN_DINS, MAX_TAPAT, nr.FINESTRA, motor.NUVOL_VERD, motor.BOSC_CLAR]
+    dates = sorted(set(dates) | {d for d in estat.get('pendents', {}) if dies_abans(avui, 30) <= d <= avui and d > dies_abans(data, nr.FINESTRA)}, reverse=True)
     if vigent(estat, base, dates, mapa):
         print('%s: cap imatge nova per mirar.' % a.regio)
     else:
         print('%s: mapa del %s, %d dies per mirar' % (a.regio, data, len(dates)), flush=True)
-        estat = {'base': base, 'dies': {}}
+        estat = {'base': base, 'dies': {}, 'anteriors': estat.get('zones', {})}
         zones, omplen, est = calcula(a.regio, motor.capes_fixes(a.cau), actual, dates, estat)
+        estat.pop('anteriors', None)
         mapa['capes']['omple'] = omplen
         nr.posa_versio(mapa)
         # Els dies més vells que ja no calien també queden per mirats. Els que no han arribat sencers es tornen a mirar, però no sempre
-        mes_vell, fa3 = min(estat['dies'], default=data), dies_abans(avui, 3)
-        estat.update(mirats=sorted(d for d in dates if d in estat['dies'] or d < mes_vell or d < fa3), zones=zones, omple=omplen, est=est)
+        limit = dies_abans(avui, 30)
+        estat.update(mirats=sorted(d for d in dates if d not in estat.get('pendents', {}) or d < limit), zones=zones, omple=omplen, est=est)
         web.desa(f_estat, estat)
     est = estat.get('est')
     actual.pop('est', None)
