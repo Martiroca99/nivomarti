@@ -1,0 +1,21 @@
+{
+ "versio": 1,
+ "data": "2026-12-25",
+ "temporada": 2026,
+ "limits": [
+  [
+   42.67418,
+   -1.30985
+  ],
+  [
+   43.1571,
+   0.7504
+  ]
+ ],
+ "imatges": [
+  "2026-12-25"
+ ],
+ "pct_no_vist": 35.3,
+ "pct_mai_vist": 35.3,
+ "codi": "dia de temporada (des de l'1 d'octubre) = R + 256 * G; B = 0 sense neu, 1 neu, 2 clapes, 255 no vist"
+}
